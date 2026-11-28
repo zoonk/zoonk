@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- Keep this standalone developer workflow in one dependency-free script. */
+/* oxlint-disable max-lines -- Keep this standalone developer workflow in one dependency-free script. */
 import { type ChildProcess, type SpawnSyncReturns, spawn, spawnSync } from "node:child_process";
 import { accessSync, constants } from "node:fs";
 import { platform } from "node:os";
