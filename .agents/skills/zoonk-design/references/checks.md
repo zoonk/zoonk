@@ -26,3 +26,8 @@ The first-glance test asks whether a screen is understood; the craft read asks w
 Fix every finding in what the change drew that misleads a learner or breaks a named rule, and every one that is [drift](../../../../AGENTS.md#architecture-shared-by-all-workspaces) from a screen that does the same job, file the rest in an issue, and have a reader check only that each fix held and nothing got worse, once. A fault in a shared piece (a bar, a button, a list row, a token's use) is fixed in that piece, so every screen gets it, never with a margin on the one screen. A finding that the design system itself breaks a rule goes to the user once, as a decision about the system. When a finding is one of the system's [deliberate choices](craft.md#deliberate-choices) or an [exception the user granted](craft.md#exceptions-the-user-granted), say so and leave it.
 
 A screen's own readers can't see that it differs from another area's. So when a change draws or moves one of the [roles](../SKILL.md#find-the-piece-before-you-build-one), touches a role's piece, or was built by more than one agent, run [the role read](craft.md#the-role-read).
+
+Two things a still misreads:
+
+- Chromium names a button, radio or heading badly when its content is KaTeX MathML: the name comes out empty, or the formula is flattened or dropped. A control whose label can be math also carries words from `useSpokenText()`. Check names in Chromium's accessibility tree (CDP `Accessibility.getFullAXTree`), since Playwright's aria snapshot computes its own.
+- A box wider than its card (a table, a program, a keyboard) scrolls under a fade with its native scrollbar, never arrows, and headless Chromium hides scrollbars: no visible scrollbar or arrow in a still isn't a fault.
