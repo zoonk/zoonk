@@ -38,8 +38,8 @@
   "activities_code_row_missing": "3326800ee1688a7181e742e0e660b49351be154a73089f36e2d9119c24396ff6",
   "activities_code_run": "502a6541d831f54a0b1642d8f323c0a4bf8f4d71c2b06750daae660ad063e16c",
   "activities_code_run_again": "bffe7b22f864dc69558f15cd98c13149a617034b30c130a1a4b9b55bf3c12c43",
-  "activities_code_run_failed": "3ca48c627417c2916da40d30b83c44d5378514f616c0af5a333d1b8a9396aa40",
-  "activities_code_run_offline": "3ee02d8dc6790b8fe6977911967c4e2c2b2a751d1af4291a61d2a46de19c9d39",
+  "activities_code_run_failed": "83678b928b21ece846a034b72ae1e9fbec17cab3ce2000b70ccf2b114000b5b8",
+  "activities_code_run_offline": "54009ea78a0c5d0bab876015c1f02427c3c52188b6d2e265ab8b35412dff9938",
   "activities_code_run_to_see": "39aa537ade0af9439133d199714ce025f627c65d5d92149c17e2831c00ed0083",
   "activities_code_runtime_failed": "bdf6a4b5d01fd8b4642b52007c85fe70027ec4e9cef96e9ee78c584991ee4b3c",
   "activities_code_runtime_loading": "68fefdaeb16ca8599e27bef1318e2d89b8e22b7d7516df29733a058c508271c8",
@@ -108,8 +108,8 @@
     <string name="activities_code_phase_starting">Preparando %1$s…</string>
     <string name="activities_code_phase_compiling">Compilando tu código…</string>
     <string name="activities_code_phase_running">Ejecutando tu código…</string>
-    <string name="activities_code_run_offline">Para ejecutar código de %1$s, necesitas conexión. Revisa la tuya e inténtalo de nuevo.</string>
-    <string name="activities_code_run_failed">No se ejecutó tu código. Inténtalo de nuevo.</string>
+    <string name="activities_code_run_offline">Ejecutar código de %1$s requiere conexión.</string>
+    <string name="activities_code_run_failed">No pudimos ejecutar tu código.</string>
     <string name="activities_code_too_long">Este programa es demasiado largo para ejecutarlo. Acórtalo e inténtalo de nuevo.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Código</string>

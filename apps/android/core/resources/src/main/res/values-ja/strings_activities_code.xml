@@ -38,8 +38,8 @@
   "activities_code_row_missing": "5783437c28fd2c9b5798b4111136fdfdde10324d673fef931dca0f1528858b0d",
   "activities_code_run": "d1bb5bdfab924332ba88a701522639f300a1c1fd6cf8118dd00ce88b98c23aee",
   "activities_code_run_again": "c46b173a3d7ef981aaaa6b1ca8cf9144eeeced75e4ae4ac54a08165f54c3c7f5",
-  "activities_code_run_failed": "1c1c099bee3bccc4355bee2f3137612090cd419d3ba2f8e80e7b14bf8ca2c923",
-  "activities_code_run_offline": "f82d4202534b112df4047a922837d5c803ec9fd7d6dc6af4d26366d5f16e2f58",
+  "activities_code_run_failed": "7b2daff48f6e6d816533a8ffd7dfd6b775071dfe50fb21636fb6bcdd52668616",
+  "activities_code_run_offline": "a6f22ac317cc14e3ffbb3ff86de8fc8d0f319a9fbf538a149dbabc55896ccb1d",
   "activities_code_run_to_see": "f7e73f80c094d7f4fafcbab8829f56b6cc115c73beba0dd7204335429e23d06a",
   "activities_code_runtime_failed": "9840681ca11f8adf7279051bb8a8ef29c3ff9393e0829b96a9032035f51515a8",
   "activities_code_runtime_loading": "9c36f5fb24f5ba8b0d87c339af44c3885396c82a94ed77d7ba57c0316706e11d",
@@ -108,8 +108,8 @@
     <string name="activities_code_phase_starting">%1$sを準備しています…</string>
     <string name="activities_code_phase_compiling">コードをコンパイルしています…</string>
     <string name="activities_code_phase_running">コードを実行しています…</string>
-    <string name="activities_code_run_offline">%1$sのコードを実行するには接続が必要です。接続を確認して、もう一度お試しください。</string>
-    <string name="activities_code_run_failed">コードを実行できませんでした。もう一度お試しください。</string>
+    <string name="activities_code_run_offline">%1$sのコードを実行するには、インターネット接続が必要です。</string>
+    <string name="activities_code_run_failed">コードを実行できませんでした。</string>
     <string name="activities_code_too_long">このプログラムは長すぎて実行できません。短くしてもう一度お試しください。</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">コード</string>

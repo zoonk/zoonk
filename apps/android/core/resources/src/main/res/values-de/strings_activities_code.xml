@@ -38,8 +38,8 @@
   "activities_code_row_missing": "155fb6809e55f91ebc463aee155641412e0ae24a0d7ce15e376a828e39fc5f4f",
   "activities_code_run": "89d1764a30cfdb1a0fd418c350d071dcda2665765f8560de7e27ac5175514486",
   "activities_code_run_again": "6e1b580294f19af115f16a5adfe8083172f19bc855ee2cd005aca153147838fb",
-  "activities_code_run_failed": "383122362518d534d903cb2bd4372be5009024104c72ecf2ddf510d8d2d01489",
-  "activities_code_run_offline": "26e5b78e30c96a692928f28171a7b42e461850214442745a670d5a7f05caea2f",
+  "activities_code_run_failed": "b037ca6620fc840d55130e5e9485cc206f762f35cc2487eef1c852de9f245d65",
+  "activities_code_run_offline": "8eef8474bc23b9e31deee2646f887c8970eed98e7eb465547ccd0a20859b1934",
   "activities_code_run_to_see": "a82978082c389b38155a45e91ee88eccf4a7be8b0df73ef0c371bb2aa241e2dc",
   "activities_code_runtime_failed": "eb78f3c8821e6c8c245a9b6d4cb7040e67ef4993f387692a37ead81ed1791f77",
   "activities_code_runtime_loading": "3a075fa7c7f92981df10d41cbd33907b3fb8116b85b2af449af0470bd3caa51e",
@@ -108,8 +108,8 @@
     <string name="activities_code_phase_starting">%1$s wird vorbereitet…</string>
     <string name="activities_code_phase_compiling">Dein Code wird kompiliert…</string>
     <string name="activities_code_phase_running">Dein Code wird ausgeführt…</string>
-    <string name="activities_code_run_offline">Zum Ausführen von %1$s-Code brauchst du eine Verbindung. Prüfe deine Verbindung und versuch es noch einmal.</string>
-    <string name="activities_code_run_failed">Dein Code wurde nicht ausgeführt. Versuch es noch einmal.</string>
+    <string name="activities_code_run_offline">Zum Ausführen von %1$s-Code ist eine Verbindung erforderlich.</string>
+    <string name="activities_code_run_failed">Wir konnten deinen Code nicht ausführen.</string>
     <string name="activities_code_too_long">Dieses Programm ist zu lang, um ausgeführt zu werden. Kürze es und versuch es noch einmal.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Code</string>

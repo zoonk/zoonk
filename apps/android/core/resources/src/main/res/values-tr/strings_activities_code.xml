@@ -38,8 +38,8 @@
   "activities_code_row_missing": "6c78961188369cb8aacfcb969223098c7aec5729ef90163144fa6ba9cb4cdd58",
   "activities_code_run": "696afaacc8efc5aee6a351a00ef778f87e1cc0107f456e00bc9427ccdab1fb19",
   "activities_code_run_again": "56ab2c215d236355d11940197edd8a104d0b219ab67f5f2482da87ed6eb5d61b",
-  "activities_code_run_failed": "2c0bd17a27754df55ec7a38438ccbfe43a5e0fd2eb8e232732e9d9bec4052edb",
-  "activities_code_run_offline": "5ffaf096d86d351c3e38846cbf3c50c8e668f9d3cf0422e54c40057836ad7cdd",
+  "activities_code_run_failed": "b00f30f9e708e3d119896ef1293e14c454ff619decfac1baf88009898af18c13",
+  "activities_code_run_offline": "65b3b038d62fb8d6920cee9deb0604360b69f66c09d768569ff3ade53eabdcc8",
   "activities_code_run_to_see": "1b8a4282bf0afe66da8f2be87c334ff198b368d93654c3cef7d3f1cc185fbe6b",
   "activities_code_runtime_failed": "80c99054e2a1bd6913131b3c6b32be048e7b86c2ffc8b7e35d614cabc0fafd31",
   "activities_code_runtime_loading": "ec3bc523804eab04a73678cca4c1ed4c4993bf4ebe5912aced7f2ccb6679ca05",
@@ -108,8 +108,8 @@
     <string name="activities_code_phase_starting">%1$s için hazırlık yapıyoruz…</string>
     <string name="activities_code_phase_compiling">Kodunu derliyoruz…</string>
     <string name="activities_code_phase_running">Kodunu çalıştırıyoruz…</string>
-    <string name="activities_code_run_offline">%1$s kodunu çalıştırmak için bağlantı gerekiyor. Bağlantını kontrol edip tekrar dene.</string>
-    <string name="activities_code_run_failed">Kodun çalışmadı. Tekrar dene.</string>
+    <string name="activities_code_run_offline">%1$s kodunu çalıştırmak için internet bağlantısı gerekiyor.</string>
+    <string name="activities_code_run_failed">Kodunu çalıştıramadık.</string>
     <string name="activities_code_too_long">Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Kod</string>
