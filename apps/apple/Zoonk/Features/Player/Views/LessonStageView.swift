@@ -767,7 +767,7 @@ private struct LessonNotice: View {
   }
 
   private func skipped(_ notice: LessonPlayerState.Notice, systemImage: String) -> some View {
-    HStack(alignment: .firstTextBaseline) {
+    HStack {
       Label {
         Text(notice.line)
       } icon: {

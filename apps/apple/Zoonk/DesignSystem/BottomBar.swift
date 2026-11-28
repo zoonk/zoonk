@@ -234,7 +234,7 @@ struct BarNote: View {
   }
 
   private var line: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(spacing: 12) {
       switch tone {
       case .failure:
         FailureLine(message: message)
