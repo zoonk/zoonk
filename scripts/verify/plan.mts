@@ -69,5 +69,23 @@ export function planChecks(input: PlanInput): Plan {
       : []),
   ];
 
-  return { checks, questions: learnerPathQuestions(input, paths) };
+  const audited = checks.some((planned) => planned.id === "audit");
+  const built = checks.some((planned) => planned.id === "verify-diff");
+
+  return {
+    checks: [
+      ...checks,
+      ...(built && !audited
+        ? [
+            check(
+              "audit",
+              "pnpm audit --audit-level high",
+              "advisories published since the base reach the branch too",
+              { evidence: "no high or critical advisory", stage: "ready" },
+            ),
+          ]
+        : []),
+    ],
+    questions: learnerPathQuestions(input, paths),
+  };
 }

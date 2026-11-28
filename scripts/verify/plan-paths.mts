@@ -128,7 +128,7 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
           check(
             "android:build",
             "make -C apps/android lint build",
-            "Android's lint and release build run only after merge",
+            "Android's lint and release build run on GitHub only after merge, or on demand with `gh workflow run android.yml --ref <branch>`",
             { stage: "ready" },
           ),
         ]
@@ -163,7 +163,7 @@ function translationChecks(
       check(
         `i18n:${workspace.name}`,
         `pnpm --filter ${workspace.name} i18n && pnpm --filter ${workspace.name} i18n:lint`,
-        "its copy or catalog changed; run once the English is final",
+        "its copy or catalog changed; run once the English is final, or only `i18n:extract` when strings only moved",
         { evidence: "the filled catalogs committed and i18n:lint passing" },
       ),
     );
