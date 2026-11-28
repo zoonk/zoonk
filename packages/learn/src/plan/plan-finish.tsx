@@ -9,9 +9,13 @@ export function PlanFinish({ pending }: { pending: boolean }) {
   const { paused, plan, today } = usePlanScreen();
   const { endDate } = plan.estimate;
 
+  if (paused) {
+    return null;
+  }
+
   // The end is the saved schedule's last day, laid out again only by a change: once it has
   // passed, it no longer says when the learner finishes.
-  const shown = !paused && !plan.end && (endDate === null || endDate >= today);
+  const shown = !plan.end && (endDate === null || endDate >= today);
 
   return (
     <PickedTimeFinish

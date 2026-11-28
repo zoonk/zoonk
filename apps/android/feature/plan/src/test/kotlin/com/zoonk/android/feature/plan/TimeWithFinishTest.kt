@@ -1,8 +1,12 @@
 package com.zoonk.android.feature.plan
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +31,28 @@ import java.time.LocalDate
 class TimeWithFinishTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun theNextRowStaysInPlaceWhenTheForecastDisappears() {
+        val forecast = mutableStateOf<PlanForecast?>(PlanForecast.On(LocalDate.of(2027, 8, 1), year = false))
+        compose.setContent {
+            ZoonkTheme {
+                Column {
+                    TimeWithFinish(forecast.value) {
+                        DailyTimePicker(times = listOf(5L), minutes = 5, label = "Time a day", onChange = {})
+                    }
+                    Text("Study days")
+                }
+            }
+        }
+
+        compose.onNodeWithText("estimated finish", useUnmergedTree = true).assertIsDisplayed()
+        val before = bounds("Study days").top
+        compose.runOnIdle { forecast.value = null }
+
+        assertEquals(before.value, bounds("Study days").top.value, 0.5f)
+        compose.onNodeWithText("estimated finish", useUnmergedTree = true).assertDoesNotExist()
+    }
 
     /** At twice the text size, a language aim and its "by" line stay one block at the time's end, as main's do, never wrapped under it. */
     @Test

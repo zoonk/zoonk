@@ -150,8 +150,14 @@ export function PickedTimeFinish({
     <div
       aria-busy={updating || undefined}
       aria-live="polite"
-      className={cn("min-w-0 transition-opacity", updating && "opacity-50")}
+      className={cn(
+        "grid min-w-0 transition-opacity *:col-start-1 *:row-start-1",
+        updating && "opacity-50",
+      )}
     >
+      <Readout className="invisible" label={"\u00A0"}>
+        {"\u00A0"}
+      </Readout>
       {forecast && <FinishReadout aim={aim} className="items-end text-end" forecast={forecast} />}
     </div>
   );

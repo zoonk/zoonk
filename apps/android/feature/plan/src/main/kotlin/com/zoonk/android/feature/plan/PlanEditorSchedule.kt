@@ -99,7 +99,7 @@ private fun DailyMinutes(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // The picker carries the name for screen readers; this is its visible title.
         SectionLabel(stringResource(R.string.plan_daily_study_time), Modifier.clearAndSetSemantics {})
-        TimeWithFinish(shownFinish(page), aim = page.plan.aimAhead, updating = pending) {
+        TimeWithFinish(shownFinish(page), aim = page.plan.aimAhead, reservesFinish = !dated && !page.isPaused, updating = pending) {
             DailyTimePicker(
                 times = page.plan.schedule.dailyTimes,
                 minutes = shown,

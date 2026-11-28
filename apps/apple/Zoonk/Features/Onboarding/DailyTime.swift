@@ -47,6 +47,7 @@ struct DailyTimeRow<Time: View>: View {
 
   let finish: PlanForecast?
   var aim: String?
+  var reservesFinish = false
   var updating = false
   @ViewBuilder let time: Time
 
@@ -68,6 +69,12 @@ struct DailyTimeRow<Time: View>: View {
           .frame(maxWidth: .infinity, alignment: stacks ? .leading : .trailing)
           .opacity(updating ? 0.5 : 1)
           .announcesStatus(updating ? nil : readout.spoken)
+      } else if reservesFinish {
+        Readout(label: " ") {
+          Text(verbatim: " ").typeStyle(.readout)
+        }
+        .hidden()
+        .accessibilityHidden(true)
       }
     }
   }

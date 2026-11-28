@@ -49,7 +49,7 @@ private fun monthYear(date: LocalDate): String = formatDate(date, currentLocale(
  */
 @Composable
 fun FinishReadout(
-    forecast: PlanForecast,
+    forecast: PlanForecast?,
     modifier: Modifier = Modifier,
     aim: String? = null,
     end: Boolean = false,
@@ -64,6 +64,11 @@ fun FinishReadout(
     ) {
         val label =
             when {
+                forecast == null -> {
+                    Text(" ", style = MaterialTheme.typography.headlineSmall)
+                    " "
+                }
+
                 forecast is PlanForecast.Beyond -> {
                     Readout(stringResource(R.string.plan_finish_years_plus), textAlign = align)
                     stringResource(R.string.plan_finish_to_finish)
@@ -99,17 +104,19 @@ fun TimeWithFinish(
     forecast: PlanForecast?,
     modifier: Modifier = Modifier,
     aim: String? = null,
+    reservesFinish: Boolean = true,
     updating: Boolean = false,
     picker: @Composable () -> Unit,
 ) {
     val busy = stringResource(R.string.plan_finish_working)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
         picker()
-        forecast?.let {
+        if (forecast != null || reservesFinish) {
             FinishReadout(
-                it,
+                forecast,
                 Modifier
                     .weight(1f)
+                    .hiddenIf(forecast == null)
                     .alpha(if (updating) UPDATING_ALPHA else 1f)
                     .semantics {
                         liveRegion = LiveRegionMode.Polite

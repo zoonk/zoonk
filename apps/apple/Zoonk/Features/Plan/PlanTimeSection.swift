@@ -17,7 +17,11 @@ struct PlanTimeSection: View {
     let suggested = ScheduleTime.suggestedMinutes(found)
 
     Section {
-      DailyTimeRow(finish: finish, aim: plan.languageAim?.aimAhead, updating: editor.isSaving) {
+      DailyTimeRow(
+        finish: finish, aim: plan.languageAim?.aimAhead,
+        reservesFinish: plan.schedule.targetDate == nil && goal.status != .paused,
+        updating: editor.isSaving
+      ) {
         DailyTimeMenu(
           minutes: current,
           times: ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current, suggested),

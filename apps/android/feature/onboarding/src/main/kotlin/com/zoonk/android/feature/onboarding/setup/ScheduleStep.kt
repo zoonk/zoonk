@@ -268,7 +268,12 @@ private fun ColumnScope.ScheduleTime(
             val label = stringResource(R.string.onboarding_schedule_time_label)
             // The picker carries the name for screen readers; this is its visible title.
             Text(label, Modifier.clearAndSetSemantics {}, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
-            TimeWithFinish((shown.line as? TimeLine.Finish)?.forecast, aim = aimAhead, updating = shown.updating) {
+            TimeWithFinish(
+                (shown.line as? TimeLine.Finish)?.forecast,
+                aim = aimAhead,
+                reservesFinish = !dated,
+                updating = shown.updating,
+            ) {
                 DailyTimePicker(
                     times = timeChoices.map { it.minutes },
                     minutes = minutes,

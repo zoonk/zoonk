@@ -300,7 +300,8 @@ struct ScheduleQuestion: View {
     let suggested = ScheduleTime.suggestedMinutes(shown.found)
 
     return DailyTimeRow(
-      finish: finish(shown), aim: view.languageAimView?.aimAhead, updating: shown.updating
+      finish: finish(shown), aim: view.languageAimView?.aimAhead, reservesFinish: !shown.dated,
+      updating: shown.updating
     ) {
       DailyTimeMenu(
         minutes: minutes,
