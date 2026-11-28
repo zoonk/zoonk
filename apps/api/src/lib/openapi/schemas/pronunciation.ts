@@ -1,4 +1,4 @@
-import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/contract";
+import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

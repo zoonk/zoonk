@@ -4,7 +4,7 @@ import {
   type QuickExplanation,
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-course";
+import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { type ExplainGoal, loadExplainGoal } from "@zoonk/core/library/explanations/explain-goal";
 import {
   type ExplanationStep,
@@ -17,9 +17,9 @@ import {
   linkExplanationToGoal,
   linkGoFurtherCourse,
   saveExplanationLesson,
-} from "@zoonk/core/library/explanations/save";
-import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve";
-import { createSkill } from "@zoonk/core/library/skills/create";
+} from "@zoonk/core/library/explanations/save-explanation";
+import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve-library-identity";
+import { createSkill } from "@zoonk/core/library/skills/create-skill";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type ExplanationStreamStep } from "./explain-progress-step";
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { type PracticeBlockResult, openPracticeBlock } from "@/lib/session/open-practice-block";
-import { addAreaPracticeBlock } from "@zoonk/core/sessions/area-practice";
+import { addAreaPracticeBlock } from "@zoonk/core/sessions/add-area-practice-block";
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 
 export async function practiceAreaAction(

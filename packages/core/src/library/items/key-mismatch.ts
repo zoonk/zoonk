@@ -1,4 +1,4 @@
-import { type ItemSolution, type SolvableItem } from "@zoonk/ai/tasks/items/solve";
+import { type ItemSolution, type SolvableItem } from "@zoonk/ai/tasks/items/solve-items";
 
 function quoteOptions(item: Extract<SolvableItem, { format: "multipleChoice" }>, picks: number[]) {
   return picks.map((index) => `"${item.options[index]?.text ?? "?"}"`).join(", ");

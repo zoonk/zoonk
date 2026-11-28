@@ -5,7 +5,7 @@ import {
   languageUnitQuerySchema,
 } from "@/lib/openapi/schemas/language";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { getLanguageUnitView } from "@zoonk/core/view-models/language/unit";
+import { getLanguageUnitView } from "@zoonk/core/view-models/language/get-language-unit-view";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function getLanguageUnit(

@@ -4,7 +4,7 @@ import {
   type CompletedLanguageConversation,
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
 import { useCallback, useEffect, useRef, useState } from "react";

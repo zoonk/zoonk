@@ -4,16 +4,16 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
+import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import {
   type OnboardingDraftView,
   goalUnderstandingInputSchema,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
-import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-draft";
-import { reviseOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-draft";
-import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-understanding";
-import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/view-schemas";
-import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/actions";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
+import { reviseOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
+import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
+import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";

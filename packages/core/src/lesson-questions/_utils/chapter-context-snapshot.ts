@@ -1,5 +1,5 @@
 import "server-only";
-import { type ChapterScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type ChapterScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
 import { getLibraryChapter } from "../../library/chapters/get-library-chapter";
 

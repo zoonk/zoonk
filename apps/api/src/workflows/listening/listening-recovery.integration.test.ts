@@ -1,6 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
-import { speechModels } from "@zoonk/ai/speech-models";
-import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare";
+import { speechModels } from "@zoonk/ai/tasks/audio/speech-models";
+import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {

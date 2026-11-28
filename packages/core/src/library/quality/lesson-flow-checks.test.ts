@@ -1,5 +1,8 @@
-import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { describe, expect, it } from "vitest";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";

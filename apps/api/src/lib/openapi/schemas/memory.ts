@@ -1,6 +1,6 @@
-import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/contract";
-import { planChangeQuoteSchema } from "@zoonk/core/plans/decision-contract";
-import { planEffectSchema } from "@zoonk/core/plans/effect-contract";
+import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/memory-contract";
+import { planChangeQuoteSchema } from "@zoonk/core/plans/plan-decision-contract";
+import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
 import { MemoryFactStatus, MemoryInsightKind, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

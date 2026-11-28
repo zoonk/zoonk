@@ -5,7 +5,7 @@ import {
   liveCallEndResponseSchema,
 } from "@/lib/openapi/schemas/language";
 import { readPathParams } from "@/lib/request-input";
-import { endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-connection";
+import { endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
 import { NextResponse } from "next/server";
 
 async function endConnection(

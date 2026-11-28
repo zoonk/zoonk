@@ -3,15 +3,15 @@ import {
   type StatuteDrill,
   generateStatuteDrills,
 } from "@zoonk/ai/tasks/items/statute-drills";
-import { checkStatuteDrillKeys } from "@zoonk/core/exams/statutes/drill-targets";
-import { type KeyCheckedItem } from "@zoonk/core/library/items/check-keys";
-import { replaceFlaggedDrills } from "@zoonk/core/library/review-flags/drills";
+import { checkStatuteDrillKeys } from "@zoonk/core/exams/statutes/statute-drill-targets";
+import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import {
   type FlaggedContent,
   type FlaggedDrillGroup,
   prepareFlaggedContent,
   recordFailedDrillRewrites,
-} from "@zoonk/core/library/review-flags/flagged";
+} from "@zoonk/core/library/review-flags/flagged-content";
+import { replaceFlaggedDrills } from "@zoonk/core/library/review-flags/rewrite-flagged-drills";
 
 export async function prepareFlaggedContentStep(input: {
   flagIds?: string[];

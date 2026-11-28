@@ -7,9 +7,12 @@ import {
   type PasskeyApprovalOptions,
   passkeyAssertionSchema,
 } from "@zoonk/auth/passkey-approval-contract";
-import { getContentFixApprovalOptions } from "@zoonk/core/staff/content-fixes/decide";
-import { proposeContentFixRevertInAdmin } from "@zoonk/core/staff/content-fixes/propose";
-import { rejectContentFix, rejectContentFixBatch } from "@zoonk/core/staff/content-fixes/reject";
+import { getContentFixApprovalOptions } from "@zoonk/core/staff/content-fixes/decide-content-fix";
+import { proposeContentFixRevertInAdmin } from "@zoonk/core/staff/content-fixes/propose-content-fix";
+import {
+  rejectContentFix,
+  rejectContentFixBatch,
+} from "@zoonk/core/staff/content-fixes/reject-content-fix";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";

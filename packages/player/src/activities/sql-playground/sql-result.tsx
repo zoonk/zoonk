@@ -1,6 +1,6 @@
 "use client";
 
-import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/expected-answer";
+import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel } from "../_components/activity-canvas";

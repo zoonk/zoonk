@@ -1,9 +1,9 @@
-import { updateLessonClock } from "@zoonk/core/lesson-player/clock";
+import { updateLessonClock } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as updateClock } from "./route";
 
-vi.mock("@zoonk/core/lesson-player/clock", () => ({ updateLessonClock: vi.fn() }));
+vi.mock("@zoonk/core/lesson-player/update-lesson-clock", () => ({ updateLessonClock: vi.fn() }));
 
 const LESSON = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 

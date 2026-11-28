@@ -1,4 +1,4 @@
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { describe, expect, it } from "vitest";
 import {
   checkpointDuelReducer,

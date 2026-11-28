@@ -1,4 +1,4 @@
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { describe, expect, it } from "vitest";
 import { readWritingPrompt } from "../../exams/essays/writing-contract";
 import { generatedMultipleChoice } from "./_test-utils/generated-items";

@@ -2,11 +2,11 @@ import "server-only";
 import {
   LIBRARY_IDENTITY_MIN_PROBABILITY,
   decideLibraryIdentity,
-} from "@zoonk/ai/tasks/identity/decision";
+} from "@zoonk/ai/tasks/identity/library-identity-decision";
 import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
-} from "@zoonk/ai/tasks/identity/subject";
+} from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";

@@ -1,8 +1,13 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/enter-button";
-import { FinishReady } from "@zoonk/learn/finish-ready";
-import { TaskActionBar, TaskActionLabel, TaskActions, TaskBody } from "@zoonk/learn/task-layout";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { FinishReady } from "@zoonk/learn/_components/finish-ready";
+import {
+  TaskActionBar,
+  TaskActionLabel,
+  TaskActions,
+  TaskBody,
+} from "@zoonk/learn/_components/task-layout";
 import { useExtracted } from "next-intl";
 
 /** Saved answers can resume at the end, but finishing may start memory work and needs a new tap. */

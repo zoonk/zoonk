@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type FixLanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
-import { listLanguageReviewScreens } from "@zoonk/core/library/language/review-screens";
+import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "../language-lesson-check/language-lessons";
 import { type LanguageLessonCheckInput } from "../language-lesson-check/test-cases";
 

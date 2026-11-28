@@ -1,4 +1,4 @@
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const QUESTION_CLASS = "text-base leading-snug font-semibold";

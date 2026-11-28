@@ -1,11 +1,11 @@
-import { writingAttemptSchema } from "@zoonk/core/exams/essays/contract";
+import { writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
 import {
   saveWritingDraftSchema,
   writingResultSchema,
   writingStartInputSchema,
   writingStartSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
-import { writtenTestShapeSchema } from "@zoonk/core/exams/mocks/contract";
+import { writtenTestShapeSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type CreateDocumentOptions,
   type ZodOpenApiOperationObject,

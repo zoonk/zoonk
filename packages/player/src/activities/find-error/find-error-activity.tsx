@@ -1,8 +1,8 @@
 "use client";
 
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";

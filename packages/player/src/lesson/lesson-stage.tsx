@@ -1,6 +1,6 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";

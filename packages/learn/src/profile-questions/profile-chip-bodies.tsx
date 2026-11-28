@@ -4,7 +4,7 @@ import {
   MAX_PROFILE_FAVORITES_LENGTH,
   MAX_PROFILE_JOB_LENGTH,
   MAX_PROFILE_SUBJECT_LENGTH,
-} from "@zoonk/core/profile/questions/contract";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { InputGroupButton } from "@zoonk/ui/components/input-group";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";

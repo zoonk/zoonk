@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getQuickLessonIdentityKey } from "@zoonk/core/library/quick-lessons/identity";
+import { getQuickLessonIdentityKey } from "@zoonk/core/library/quick-lessons/quick-lesson-identity";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";

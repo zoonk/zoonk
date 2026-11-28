@@ -1,4 +1,4 @@
-import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prep";
+import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";

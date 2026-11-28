@@ -1,11 +1,11 @@
 "use client";
 
+import { type LanguageLevelTestOutResult } from "@zoonk/core/language/level-test/language-level-test-out";
 import {
   type LanguageLevelTestView,
   type LevelTestLength,
   type LevelTestResult,
-} from "@zoonk/core/language/level-test/contract";
-import { type LanguageLevelTestOutResult } from "@zoonk/core/language/level-test/test-out";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { useState, useTransition } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type PlacementAnswer, type PlacementQuestion } from "../../onboarding/onboarding-actions";

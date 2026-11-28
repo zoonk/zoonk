@@ -4,8 +4,8 @@ import { CourseStartFailureNote } from "@/components/public/course-start-failure
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { DailyTimeField } from "@zoonk/learn/daily-time-picker";
-import { EnterButton } from "@zoonk/learn/enter-button";
+import { DailyTimeField } from "@zoonk/learn/_components/daily-time-picker";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

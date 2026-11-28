@@ -10,7 +10,9 @@ import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { CHAPTER_PARAM, MINUTES_PARAM } from "@/lib/public/public-hrefs";
-import { type LimitWords, useLiveLimit } from "@zoonk/learn/help-limit";
+import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
 import {
   ONBOARDING_ACTION_LINK_CLASS,
   OnboardingBottomBar,
@@ -21,14 +23,12 @@ import {
   OnboardingPrimaryButton,
   OnboardingSubject,
   OnboardingTitle,
-} from "@zoonk/learn/onboarding/frame";
-import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
+} from "@zoonk/learn/onboarding/onboarding-frame";
 import {
   type LevelChoice,
   LevelChoiceList,
   toLevelAnswer,
-} from "@zoonk/learn/onboarding/level-choices";
-import { TaskActions } from "@zoonk/learn/task-layout";
+} from "@zoonk/learn/onboarding/steps/level-choices";
 import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

@@ -4,7 +4,7 @@ import {
   type PronunciationAnswerGrade,
   type PronunciationReviewsView,
   type PronunciationRoundResult,
-} from "@zoonk/core/language/pronunciation/contract";
+} from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zoonk/ui/components/empty";

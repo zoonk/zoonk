@@ -1,4 +1,7 @@
-import { certificateFactsShape, ownedCertificateShape } from "@zoonk/core/certificates/contract";
+import {
+  certificateFactsShape,
+  ownedCertificateShape,
+} from "@zoonk/core/certificates/certificate-contract";
 import { z } from "zod";
 
 const certificateLinksShape = {

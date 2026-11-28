@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { usePhaseName } from "./use-phase-name";
 
 export function PlanPhaseName({

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamDocument } from "@zoonk/core/exams/document";
+import { type ExamDocument } from "@zoonk/core/exams/exam-document";
 import { useExtracted } from "next-intl";
 
 /** Names study the exam doesn't test, such as its strategy, wherever the plan shows it. */

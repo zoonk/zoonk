@@ -1,7 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   type CheckedVersion,

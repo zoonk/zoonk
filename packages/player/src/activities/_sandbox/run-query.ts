@@ -1,10 +1,10 @@
-import { type ActivityCell } from "@zoonk/core/library/activities/expected-answer";
-import { MAX_QUERY_ROWS } from "@zoonk/core/library/activities/program-limits";
+import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
+import { MAX_QUERY_ROWS } from "@zoonk/core/library/activities/programs/program-limits";
 import {
   type SqlTable,
   sqlSetupStatements,
   toSqlCell,
-} from "@zoonk/core/library/activities/sql-setup";
+} from "@zoonk/core/library/activities/programs/sql-setup";
 import { runInSandbox } from "./sandbox-host";
 
 export type QueryResult = { columns: string[]; rows: ActivityCell[][] };

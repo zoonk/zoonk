@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { createContext, use, useMemo, useState } from "react";
 
 type EditorChange = { change: PlanChangeView; undone: boolean };

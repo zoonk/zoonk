@@ -1,8 +1,13 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { getLearningProfile } from "@zoonk/core/profile/get";
-import { getSession } from "@zoonk/core/users/session";
-import { ListGroup } from "@zoonk/learn/list";
-import { Page, PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import { getSession } from "@zoonk/core/users/get-session";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import {
+  Page,
+  PageSection,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import {

@@ -1,6 +1,6 @@
 import "server-only";
 import { waitUntil } from "@vercel/functions";
-import { type AiGeneration } from "@zoonk/ai/ai-generation-sink";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { logError } from "@zoonk/utils/logger";
 import { type AiCallRow, toAiCallRow, writeAiCalls } from "./write-ai-calls";
 

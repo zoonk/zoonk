@@ -1,4 +1,4 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
 export const EXPLORE_LESSON_SPECS = {
   "en-compound-growth-explore": {

@@ -6,7 +6,7 @@ import { levelTestError } from "@/lib/level-test-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readAudioForm, readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { gradeLevelTestSpeech } from "@zoonk/core/language/level-test/speech";
+import { gradeLevelTestSpeech } from "@zoonk/core/language/level-test/grade-level-test-speech";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 

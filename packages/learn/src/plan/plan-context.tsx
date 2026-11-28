@@ -1,12 +1,12 @@
 "use client";
 
-import { type PlanBasesAdvice } from "@zoonk/core/plans/bases-advice-contract";
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanChangeAnswer } from "@zoonk/core/plans/decision-contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
+import { type PlanBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/plan-tools-contract";
+import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { type PlanTimeToCover } from "@zoonk/core/plans/time-advice-contract";
-import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/tools-contract";
-import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/view-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
 import { type FocusTarget, useKeepFocus } from "../_utils/use-keep-focus";

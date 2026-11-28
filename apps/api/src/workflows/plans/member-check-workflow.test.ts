@@ -1,7 +1,7 @@
 import { checkMemberCoverage } from "@zoonk/ai/tasks/curriculum/member-coverage";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";

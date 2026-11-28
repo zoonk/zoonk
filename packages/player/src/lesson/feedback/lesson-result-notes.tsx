@@ -1,6 +1,6 @@
 "use client";
 
-import { FeedbackNote } from "@zoonk/learn/feedback-panel";
+import { FeedbackNote } from "@zoonk/learn/_components/feedback-panel";
 import { useExtracted } from "next-intl";
 import { createContext } from "react";
 

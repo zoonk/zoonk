@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
-import { type ScenarioState, seedPersonaCopy } from "@zoonk/core/seed";
+import { type ScenarioState, seedPersonaCopy } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
 import { seedPlus } from "@zoonk/db/seed";
 import { type SeedLanguage } from "@zoonk/db/seed/localize";

@@ -9,23 +9,23 @@ import {
   readLessonOrigin,
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
-import { getActiveGoalId } from "@zoonk/core/goals/active-goal";
-import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/finished-study-block";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
+import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
 import {
   type PlayableLibraryLessonResult,
   getLibraryLessonOutline,
   getPlayableLibraryLesson,
-} from "@zoonk/core/lesson-player/get";
+} from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { getLessonVisit } from "@zoonk/core/lesson-player/progress";
-import { getChallengeTeam } from "@zoonk/core/library/challenges/get-team";
-import { getWarmUp } from "@zoonk/core/library/warm-ups/get";
-import { getLessonWaitingState } from "@zoonk/core/lookahead/lesson-waiting-state";
-import { getLearningProfile } from "@zoonk/core/profile/get";
-import { getSession } from "@zoonk/core/users/session";
+import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
+import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
+import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
+import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { TaskSkeleton } from "@zoonk/learn/task-layout";
 import { wordTutorSuggestions } from "@zoonk/player/tutor/suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";

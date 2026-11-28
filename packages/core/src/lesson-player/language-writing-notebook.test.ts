@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/cause";
+import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it, vi } from "vitest";

@@ -1,8 +1,14 @@
-import { type ExtractedMemoryFact, extractMemoryFacts } from "@zoonk/ai/tasks/memory/extraction";
-import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/insight";
-import { type MemoryInsightOutput } from "@zoonk/ai/tasks/memory/insight-rules";
-import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/reconcile";
-import { type SessionPattern, findSessionPatterns } from "@zoonk/ai/tasks/memory/session-patterns";
+import {
+  type ExtractedMemoryFact,
+  extractMemoryFacts,
+} from "@zoonk/ai/tasks/memory/memory-extraction";
+import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/memory-insight";
+import { type MemoryInsightOutput } from "@zoonk/ai/tasks/memory/memory-insight-rules";
+import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
+import {
+  type SessionPattern,
+  findSessionPatterns,
+} from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { type LanguageConversationKind, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";

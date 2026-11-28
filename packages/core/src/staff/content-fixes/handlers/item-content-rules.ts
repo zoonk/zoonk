@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
 import { z } from "zod";
 import { checkItem } from "../../../library/items/item-checks";

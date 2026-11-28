@@ -1,4 +1,4 @@
-import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-set";
+import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { describe, expect, it } from "vitest";
 import { writtenItemSet } from "./_test-utils/generated-items";

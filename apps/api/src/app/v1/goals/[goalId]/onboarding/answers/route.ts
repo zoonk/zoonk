@@ -5,9 +5,9 @@ import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { dayTooShort } from "@/lib/plan-errors";
 import { profileQuestionError } from "@/lib/profile-question-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer";
-import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/contract";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
+import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { type NextRequest, NextResponse } from "next/server";
 

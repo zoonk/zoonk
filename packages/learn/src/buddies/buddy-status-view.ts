@@ -1,4 +1,4 @@
-import { type BuddyStatusResult } from "@zoonk/core/milestones/buddy";
+import { type BuddyStatusResult } from "@zoonk/core/milestones/get-buddy-status";
 import { type LearnBuddy } from "./use-buddy-name";
 
 export type BuddyStatusView = Extract<BuddyStatusResult, { status: "ready" }>["buddy"];

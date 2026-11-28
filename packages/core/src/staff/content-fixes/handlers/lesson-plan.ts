@@ -3,7 +3,7 @@ import {
   type LessonSpec,
   estimateLessonMinutes,
   getLessonSpecIssues,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";

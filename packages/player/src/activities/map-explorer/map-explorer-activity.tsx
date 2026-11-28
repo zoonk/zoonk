@@ -1,8 +1,8 @@
 "use client";
 
 import { getActivityBaseMap } from "@zoonk/core/library/activities/base-maps";
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

@@ -7,7 +7,7 @@ import { VisitorLook } from "@/components/learner/visitor-look";
 import { Link } from "@/i18n/navigation";
 import { useBeltLabel } from "@/lib/belt-label";
 import { getMenu } from "@/lib/menu";
-import { LearnLevelLink, PendingLevel } from "@zoonk/learn/level-link";
+import { LearnLevelLink, PendingLevel } from "@zoonk/learn/shell/level-link";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { Suspense } from "react";
 

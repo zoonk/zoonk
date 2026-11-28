@@ -1,6 +1,9 @@
 "use client";
 
-import { type ChapterMindMapView, type MindMapStatus } from "@zoonk/core/mind-maps/contract";
+import {
+  type ChapterMindMapView,
+  type MindMapStatus,
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { useState, useTransition } from "react";
 import { type MindMapLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";

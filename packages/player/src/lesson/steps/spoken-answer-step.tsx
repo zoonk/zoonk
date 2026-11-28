@@ -1,8 +1,8 @@
 "use client";
 
-import { toListeningStep } from "@zoonk/core/lesson-player/grade";
-import { MainActionInBar } from "@zoonk/learn/main-action-slot";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
+import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { useRecordNote } from "@zoonk/learn/speech/record-note";
 import {

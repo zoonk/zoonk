@@ -3,14 +3,15 @@ import { type OnboardingProgress } from "@zoonk/core/analytics/onboarding-progre
 import {
   type CourseContentWrite,
   collectCourseContentTags,
-} from "@zoonk/core/cache/course-content";
+} from "@zoonk/core/cache/revalidate-course-content";
 import {
   type SavedGoalOpening,
   findOpeningLesson,
   readSavedGoalOpening,
   saveGoalOpening,
-} from "@zoonk/core/goals/opening";
+} from "@zoonk/core/goals/goal-opening";
 import { getCourseBandContext } from "@zoonk/core/library/curriculum/course-outline-state";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { writeGoalOpening } from "@zoonk/core/library/curriculum/goal-opening";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
@@ -18,7 +19,6 @@ import {
   type OutlineChapter,
   saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";

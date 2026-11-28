@@ -1,5 +1,5 @@
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
-import { completeLessonContent } from "@zoonk/core/library/generation/state";
+import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -11,7 +11,7 @@ import { mockLastRunEvent } from "../../../../../../../mocks/workflow-runtime";
 import { POST as writeLesson } from "../generations/route";
 import { GET as readLesson } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const OWNER = "wrun_lesson_owner";
 

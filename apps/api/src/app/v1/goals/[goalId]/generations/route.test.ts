@@ -10,7 +10,7 @@ import { start } from "workflow/api";
 import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as startGeneration } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 function startRequest(goalId: string) {
   return startGeneration(

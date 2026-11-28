@@ -1,7 +1,7 @@
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { NextStop, type NextStopActions } from "@zoonk/learn/session/next-stop";
-import { type DayStep } from "@zoonk/learn/session/types";
+import { type DayStep } from "@zoonk/learn/session/session-types";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";

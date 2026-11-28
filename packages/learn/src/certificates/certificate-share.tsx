@@ -1,6 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Drawer,

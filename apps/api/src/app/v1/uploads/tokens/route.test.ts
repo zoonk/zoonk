@@ -1,9 +1,11 @@
-import { createSourceUploadToken } from "@zoonk/core/library/sources/upload-token";
+import { createSourceUploadToken } from "@zoonk/core/library/sources/create-upload-token";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createUploadToken } from "./route";
 
-vi.mock("@zoonk/core/library/sources/upload-token", () => ({ createSourceUploadToken: vi.fn() }));
+vi.mock("@zoonk/core/library/sources/create-upload-token", () => ({
+  createSourceUploadToken: vi.fn(),
+}));
 
 const PATHNAME = "sources/019c9bd7-bf11-73cb-9cc8-fe371298190b/edital.pdf";
 const VALID_UNTIL = Date.now() + 15 * 60 * 1000;

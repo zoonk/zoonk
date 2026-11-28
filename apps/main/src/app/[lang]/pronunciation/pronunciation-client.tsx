@@ -4,11 +4,11 @@ import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { postToApp } from "@/lib/http/post-to-app";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
-import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/contract";
+import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import {
   type PronunciationAnswerOutcome,
   PronunciationReviewScreen,
-} from "@zoonk/learn/language/pronunciation";
+} from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { finishPronunciationRoundAction } from "./pronunciation-actions";

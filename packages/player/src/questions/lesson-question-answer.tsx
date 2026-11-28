@@ -1,6 +1,6 @@
 "use client";
 
-import { useLiveLimit } from "@zoonk/learn/help-limit";
+import { useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { Button } from "@zoonk/ui/components/button";
 import { Marker, MarkerContent } from "@zoonk/ui/components/marker";
 import { RotateCcwIcon } from "lucide-react";

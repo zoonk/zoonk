@@ -1,6 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { LinkedinBrandIcon } from "@zoonk/ui/components/brand-icons";
 import { Button } from "@zoonk/ui/components/button";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";

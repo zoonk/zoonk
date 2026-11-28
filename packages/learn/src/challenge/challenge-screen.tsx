@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import {
   GenerationTimelineDescription,
   GenerationTimelineTitle,

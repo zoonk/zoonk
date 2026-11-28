@@ -17,7 +17,7 @@ import {
   type WritingGrader,
   getWritingMargin,
   writingCalibrationSchema,
-} from "@zoonk/core/exams/essays/writing-calibration";
+} from "@zoonk/core/exams/essays/_utils/writing-calibration";
 import { type WritingRowKind, writingRowKind } from "@zoonk/core/exams/essays/writing-contract";
 
 const RESULT_DIRECTORY = "eval-results/written-calibration";

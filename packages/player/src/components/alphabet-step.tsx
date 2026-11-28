@@ -1,6 +1,6 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";

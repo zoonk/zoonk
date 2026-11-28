@@ -1,7 +1,7 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/locale";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {

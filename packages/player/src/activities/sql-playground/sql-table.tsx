@@ -1,7 +1,7 @@
 "use client";
 
-import { type ActivityCell } from "@zoonk/core/library/activities/expected-answer";
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";

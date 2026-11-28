@@ -1,6 +1,6 @@
 import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ExamFormatPick } from "@zoonk/core/lookahead/exam-format-skills";
 import { prisma } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";

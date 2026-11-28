@@ -1,6 +1,6 @@
 "use client";
 
-import { valenceOf } from "@zoonk/core/library/activities/chemistry";
+import { valenceOf } from "@zoonk/core/library/activities/templates/_utils/chemistry";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Trash, Undo2 } from "lucide-react";

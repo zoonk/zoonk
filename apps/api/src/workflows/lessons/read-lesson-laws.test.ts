@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
-import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
-import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/laws";
+import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/law-sources";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {

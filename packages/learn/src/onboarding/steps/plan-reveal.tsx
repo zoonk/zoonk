@@ -1,8 +1,8 @@
 "use client";
 
-import { type PlanView } from "@zoonk/core/plans/view-contract";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/plan-reveal";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";

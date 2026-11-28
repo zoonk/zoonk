@@ -3,10 +3,10 @@
 import {
   getActivityRoundedAnswer,
   getCheckedAnswerDigits,
-} from "@zoonk/core/library/activities/answers";
-import { getActivityExpected } from "@zoonk/core/library/activities/expected";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { NumericAnswerField } from "@zoonk/learn/numeric-answer-field";
+} from "@zoonk/core/library/activities/activity-answers";
+import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   exactFractionDigitsFor,

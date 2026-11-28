@@ -1,4 +1,4 @@
-import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/question";
+import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";

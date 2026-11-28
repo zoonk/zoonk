@@ -1,3 +1,4 @@
+import { chapterLessonMapsSchema } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
   chapterMindMapSchema,
   chapterMindMapStatusSchema,
@@ -5,8 +6,7 @@ import {
   goalMindMapsSchema,
   saveMindMapSchema,
   savedMindMapStateSchema,
-} from "@zoonk/core/mind-maps/contract";
-import { chapterLessonMapsSchema } from "@zoonk/core/mind-maps/lesson-maps-contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { z } from "zod";
 import { mindMapGenerationSchema } from "../schemas/mind-maps";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";

@@ -12,8 +12,8 @@ import {
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
-import { useFormatTimeOfDay } from "@zoonk/learn/time-format";
+} from "@zoonk/learn/_components/list-group";
+import { useFormatTimeOfDay } from "@zoonk/learn/_utils/time-format";
 import { useExtracted } from "next-intl";
 
 export type SettingsPagesShown = { plus: boolean; showLogout: boolean; showProfile: boolean };

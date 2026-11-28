@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { hashSeed } from "@zoonk/utils/seeded-random";

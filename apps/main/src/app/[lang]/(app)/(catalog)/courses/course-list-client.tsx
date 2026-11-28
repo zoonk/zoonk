@@ -4,10 +4,10 @@ import { CatalogBackToTop } from "@/components/catalog/catalog-back-to-top";
 import { CourseMark } from "@/components/catalog/course-mark";
 import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
-import { type CourseWithOrg } from "@zoonk/core/courses/list";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { SubjectLabel, getSubject } from "@zoonk/learn/subject-label";
-import { useFormatDuration } from "@zoonk/learn/time-format";
+import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
+import { SubjectLabel, getSubject } from "@zoonk/learn/_components/subject-label";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Empty,

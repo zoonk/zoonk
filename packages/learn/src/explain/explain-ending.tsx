@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExplanationView } from "@zoonk/core/view-models/explain/contract";
+import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleHelpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

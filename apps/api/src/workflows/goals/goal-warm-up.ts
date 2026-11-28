@@ -1,5 +1,5 @@
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
-import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { sleep } from "workflow";
 import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";

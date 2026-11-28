@@ -1,7 +1,7 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

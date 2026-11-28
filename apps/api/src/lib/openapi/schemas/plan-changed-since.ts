@@ -1,4 +1,4 @@
-import { planWatchSchema } from "@zoonk/core/plans/changed-since-contract";
+import { planWatchSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import { z } from "zod";
 
 export const planChangedSinceQuerySchema = z

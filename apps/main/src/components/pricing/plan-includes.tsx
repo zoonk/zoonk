@@ -1,5 +1,5 @@
 import { CheckItem } from "@/components/public/check-mark";
-import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/check";
-import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/image";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/schema";
-import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/structure";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
+import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
+import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { prisma } from "@zoonk/db";
 import {
   chapterLessonFixture,

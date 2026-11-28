@@ -1,6 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useCertificateDate, useCertificateName } from "./certificate-labels";
 

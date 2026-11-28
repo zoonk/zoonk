@@ -1,19 +1,19 @@
 import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { Link } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { getGoalResumePreview } from "@zoonk/core/plans/resume-preview";
-import { EnterLink } from "@zoonk/learn/enter-button";
-import { ResumeEffect } from "@zoonk/learn/journey/resume-effect";
-import { ResumeGoalBar } from "@zoonk/learn/journey/resume-goal-bar";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { getGoalResumePreview } from "@zoonk/core/plans/get-goal-resume-preview";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   NoticeCard,
   NoticeCardContent,
   NoticeCardDescription,
   NoticeCardTitle,
-} from "@zoonk/learn/notice";
-import { Page } from "@zoonk/learn/page";
-import { TodayAtRest, TodayPageHeader, TodayPractice } from "@zoonk/learn/today/at-rest";
+} from "@zoonk/learn/_components/notice-card";
+import { Page } from "@zoonk/learn/_components/page";
+import { ResumeEffect } from "@zoonk/learn/journey/resume-effect";
+import { ResumeGoalBar } from "@zoonk/learn/journey/resume-goal-bar";
+import { TodayAtRest, TodayPageHeader, TodayPractice } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FlagIcon, PauseIcon } from "lucide-react";

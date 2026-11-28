@@ -2,8 +2,8 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan";
-import { mockPlanOfferInputSchema } from "@zoonk/core/exams/mocks/contract";
+import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan-from-mock";
+import { mockPlanOfferInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postPlanChange(

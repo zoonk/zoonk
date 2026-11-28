@@ -1,12 +1,12 @@
 import { type getCatalogChapter } from "@zoonk/core/catalog/chapter";
 import { type listCatalogChapterLessons } from "@zoonk/core/catalog/chapter-lessons";
 import { type listCatalogCourseChapters } from "@zoonk/core/catalog/course-chapters";
-import { type searchCatalog } from "@zoonk/core/catalog/search";
-import { type getCourseDetail } from "@zoonk/core/courses/get-detail";
-import { parseCourseLandingPageContent } from "@zoonk/core/courses/landing-page";
-import { type listCourses } from "@zoonk/core/courses/list";
-import { supportsCourseEditions } from "@zoonk/core/goals/course-start-language";
-import { type getPublicLibraryLesson } from "@zoonk/core/library/lessons/public";
+import { type searchCatalog } from "@zoonk/core/catalog/search-catalog";
+import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
+import { type getCourseDetail } from "@zoonk/core/courses/get-course-detail";
+import { type listCourses } from "@zoonk/core/courses/list-courses";
+import { supportsCourseEditions } from "@zoonk/core/goals/resolve-course-start-language";
+import { type getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { toApiImageUrl } from "./file-urls";
 

@@ -25,10 +25,10 @@ import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/team";
+import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter-map";
 import { LessonPlayerProvider, type LessonPlayerProviderProps } from "@zoonk/player/lesson";
 import { LessonPlayerShell } from "@zoonk/player/lesson/shell";
 import {

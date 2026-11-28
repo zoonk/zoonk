@@ -1,10 +1,10 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/schema";
-import { checkWrittenLesson } from "@zoonk/core/library/quality/code-checks";
-import { checkLessonPrograms } from "@zoonk/core/library/quality/program-checks";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { checkWrittenLesson } from "@zoonk/core/library/quality/lesson-code-checks";
+import { checkLessonPrograms } from "@zoonk/core/library/quality/lesson-program-checks";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { findEmDashes } from "@zoonk/utils/text-flaws";
 import { LESSON_WRITER_SCORE_CATEGORIES } from "./score-categories";

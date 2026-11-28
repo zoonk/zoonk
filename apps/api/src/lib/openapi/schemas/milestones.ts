@@ -1,4 +1,4 @@
-import { learningBuddySchema } from "@zoonk/core/profile/contract";
+import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
 import {
   firstStepKindSchema,
   milestoneSchema,

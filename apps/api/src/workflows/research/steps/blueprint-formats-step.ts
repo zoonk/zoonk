@@ -4,7 +4,7 @@ import {
   applyQuestionFormats,
   extractQuestionFormats,
 } from "@zoonk/ai/tasks/research/extract-question-formats";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 
 export async function readBlueprintFormatsStep({
   extraction,

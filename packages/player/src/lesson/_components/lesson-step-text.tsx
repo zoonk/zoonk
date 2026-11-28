@@ -1,6 +1,6 @@
-import { QuestionTitle } from "@zoonk/learn/question-title";
-import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { useLessonPlayerConfig } from "../lesson-player-context";

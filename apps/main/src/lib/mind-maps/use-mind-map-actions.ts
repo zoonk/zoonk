@@ -2,6 +2,7 @@
 
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
+import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
   type ChapterMindMapView,
   type GoalMindMapGenerations,
@@ -13,14 +14,13 @@ import {
   goalMindMapGenerationsSchema,
   goalMindMapsSchema,
   savedMindMapStateSchema,
-} from "@zoonk/core/mind-maps/contract";
-import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import {
   type MindMapActions,
   type MindMapLibraryActions,
   type MindMapLimit,
   type MindMapRequestOutcome,
-} from "@zoonk/learn/mind-maps";
+} from "@zoonk/learn/mind-maps/mind-maps-screen";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/reader";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { useMemo } from "react";

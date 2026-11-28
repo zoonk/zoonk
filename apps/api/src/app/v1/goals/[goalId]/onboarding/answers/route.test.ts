@@ -1,9 +1,11 @@
-import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer";
+import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { POST as answer } from "./route";
 
-vi.mock("@zoonk/core/view-models/onboarding/answer", () => ({ answerOnboardingQuestion: vi.fn() }));
+vi.mock("@zoonk/core/view-models/onboarding/answer-onboarding-question", () => ({
+  answerOnboardingQuestion: vi.fn(),
+}));
 
 const GOAL_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 

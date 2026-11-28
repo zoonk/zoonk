@@ -1,7 +1,7 @@
 "use client";
 
 import { splitExcerpt } from "@zoonk/core/library/activities/excerpt-passages";
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenText, CheckIcon, ScrollText } from "lucide-react";
 import { useExtracted } from "next-intl";

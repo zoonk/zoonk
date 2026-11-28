@@ -1,4 +1,4 @@
-import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/contract";
+import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";

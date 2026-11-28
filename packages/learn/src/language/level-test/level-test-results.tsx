@@ -3,7 +3,7 @@
 import {
   type LevelTestLength,
   type LevelTestResult,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";

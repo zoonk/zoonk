@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/contract";
+import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-contract";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
 import { createWritingClock } from "./writing-clock";

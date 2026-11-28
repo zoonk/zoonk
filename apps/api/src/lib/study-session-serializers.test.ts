@@ -1,4 +1,4 @@
-import { type StudySessionSummaryResult } from "@zoonk/core/sessions/summary";
+import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
 import { getBeltStartBrainPower } from "@zoonk/utils/belt-level";
 import { describe, expect, it } from "vitest";
 import { serializeStudySessionSummary } from "./study-session-serializers";

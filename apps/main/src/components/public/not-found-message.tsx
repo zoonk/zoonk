@@ -1,6 +1,6 @@
 import { StatusMessage } from "@/components/errors/status-message";
 import { MainDocumentLink } from "@/components/main-document-link";
-import { Page } from "@zoonk/learn/page";
+import { Page } from "@zoonk/learn/_components/page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";

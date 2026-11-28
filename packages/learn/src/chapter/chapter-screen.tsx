@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterView } from "@zoonk/core/view-models/chapter/contract";
+import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { NotebookTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-page";

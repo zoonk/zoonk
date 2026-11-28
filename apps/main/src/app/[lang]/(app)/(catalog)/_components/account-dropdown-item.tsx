@@ -2,7 +2,7 @@
 
 import { getPathname } from "@/i18n/navigation";
 import { logout } from "@/lib/logout";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending";
 import { LogInIcon, LogOutIcon, UserPlusIcon } from "lucide-react";

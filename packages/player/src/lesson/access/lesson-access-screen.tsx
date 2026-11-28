@@ -1,7 +1,11 @@
 "use client";
 
-import { EnterButton, EnterLink } from "@zoonk/learn/enter-button";
-import { type LessonLimit, useFreeLessonReady, useLessonLimitWords } from "@zoonk/learn/help-limit";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import {
+  type LessonLimit,
+  useFreeLessonReady,
+  useLessonLimitWords,
+} from "@zoonk/learn/_components/help-limit-notice";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, HourglassIcon, SparklesIcon, UserRoundPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { mistakePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { answerMistakePractice } from "@zoonk/core/mistakes/answer-mistake-practice";
 import { mistakePracticeAnswerInputSchema } from "@zoonk/core/mistakes/contract";
-import { answerMistakePractice } from "@zoonk/core/mistakes/practice-answer";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createMistakePracticeAnswer(

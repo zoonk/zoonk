@@ -3,7 +3,7 @@
 import {
   type CertificateFacts,
   type OwnedCertificateFacts,
-} from "@zoonk/core/certificates/contract";
+} from "@zoonk/core/certificates/certificate-contract";
 import { Burst } from "@zoonk/ui/components/burst";
 import { Button } from "@zoonk/ui/components/button";
 import { useCelebration } from "@zoonk/ui/hooks/celebration";

@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studySessionError } from "@/lib/study-session-errors";
-import { listCurrentUserMilestones } from "@zoonk/core/milestones/list";
+import { listCurrentUserMilestones } from "@zoonk/core/milestones/list-milestones";
 import { serializeMilestone } from "@zoonk/core/sessions/completion-contract";
 import { NextResponse } from "next/server";
 

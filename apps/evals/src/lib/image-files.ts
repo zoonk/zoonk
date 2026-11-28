@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { optimizeImage } from "@zoonk/core/images/optimize";
+import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { hash } from "./comparisons/identity";
 import { writeBytes } from "./comparisons/storage";
 

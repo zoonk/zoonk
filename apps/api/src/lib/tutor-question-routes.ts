@@ -7,8 +7,8 @@ import {
   createLessonQuestionInputSchema,
   getLessonQuestionThreadInputSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { createLessonQuestion } from "@zoonk/core/lesson-questions/create";
-import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-thread";
+import { createLessonQuestion } from "@zoonk/core/lesson-questions/create-lesson-question";
+import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-lesson-question-thread";
 import { wordTutorSuggestion } from "@zoonk/player/tutor/suggestion-words";
 import { type NextRequest, NextResponse } from "next/server";
 import { type z } from "zod";

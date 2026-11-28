@@ -1,5 +1,9 @@
-import { MOCK_PURPOSES, MOCK_SCORINGS, mockShapeSchema } from "@zoonk/core/exams/mocks/contract";
-import { type ExamMockSummary } from "@zoonk/core/exams/view/contract";
+import {
+  MOCK_PURPOSES,
+  MOCK_SCORINGS,
+  mockShapeSchema,
+} from "@zoonk/core/exams/mocks/mock-contract";
+import { type ExamMockSummary } from "@zoonk/core/exams/view/exam-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

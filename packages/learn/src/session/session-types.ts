@@ -1,9 +1,9 @@
-import { type StudyBlockResult } from "@zoonk/core/sessions/block";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { type QuestionAnswer, type StudyAnswerResult } from "@zoonk/core/sessions/contract";
 import { type DayBlockView, type DayView } from "@zoonk/core/sessions/day-view";
-import { type StudySessionResult } from "@zoonk/core/sessions/get";
-import { type StudySessionSummaryResult } from "@zoonk/core/sessions/summary";
+import { type StudyBlockResult } from "@zoonk/core/sessions/get-study-block";
+import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
+import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
 
 export type StudySession = Extract<StudySessionResult, { status: "ready" }>["session"];
 

@@ -3,7 +3,7 @@
 import {
   type LanguageMistakeSkill,
   type LanguageUnitView,
-} from "@zoonk/core/view-models/language/contract";
+} from "@zoonk/core/view-models/language/language-view-contract";
 import { useExtracted } from "next-intl";
 import { AnswerPair } from "../../_components/answer-pair";
 import { Eyebrow } from "../../_components/eyebrow";

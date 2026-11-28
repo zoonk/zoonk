@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";

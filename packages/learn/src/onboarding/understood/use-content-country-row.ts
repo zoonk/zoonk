@@ -1,6 +1,6 @@
 "use client";
 
-import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/contract";
+import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useLessonLanguageLine } from "../../country/use-country-lines";
 import { type UnderstoodRow } from "./use-understood-rows";

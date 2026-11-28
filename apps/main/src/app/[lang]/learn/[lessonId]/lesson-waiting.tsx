@@ -6,27 +6,27 @@ import { type LessonRequest, useLessonWriting } from "@/lib/lessons/use-lesson-w
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
-import { type LessonWaitingResult } from "@zoonk/core/lookahead/lesson-waiting-state";
-import { GenerationFailureNotice, GenerationWait } from "@zoonk/learn/generation";
-import { type LessonKind } from "@zoonk/learn/generation/kinds";
-import { useReportStopped } from "@zoonk/learn/generation/report-stopped";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationRun,
   UNNAMED_RUN,
   hasStopped,
   toAwaitedRun,
   toHeldRun,
-} from "@zoonk/learn/generation/run";
-import { useVisibleWait } from "@zoonk/learn/generation/wait-clock";
-import { LessonNotWrittenNotice } from "@zoonk/learn/lesson-not-written";
-import { useLessonReadiness } from "@zoonk/learn/session/lesson-readiness";
+} from "@zoonk/learn/generation/generation-run";
+import { GenerationFailureNotice, GenerationWait } from "@zoonk/learn/generation/generation-wait";
+import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
+import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop";
-import { TaskMainButton } from "@zoonk/learn/task-frame";
-import { TaskActionBar, TaskActions } from "@zoonk/learn/task-layout";
-import { WaitContent, WaitScreen, WaitSlot, useWaitScreen } from "@zoonk/learn/wait";
-import { useReadyHold } from "@zoonk/learn/wait/hold";
-import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-status";
+import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
+import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
+import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-wait-status";
+import { useReadyHold } from "@zoonk/learn/wait/use-ready-hold";
+import { WaitContent, WaitScreen, WaitSlot, useWaitScreen } from "@zoonk/learn/wait/wait-screen";
 import { useMountTime } from "@zoonk/ui/hooks/mount-time";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";

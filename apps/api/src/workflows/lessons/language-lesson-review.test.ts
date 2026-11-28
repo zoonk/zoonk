@@ -1,11 +1,11 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import {
   type LanguageLessonContent,
   fixLanguageLesson,
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";

@@ -1,7 +1,7 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { SortableList } from "@zoonk/learn/sortable-list";
+import { SortableList } from "@zoonk/learn/_components/sortable-list";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";

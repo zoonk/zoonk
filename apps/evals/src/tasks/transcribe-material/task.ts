@@ -5,7 +5,7 @@ import { type Reasoning } from "@zoonk/ai/provider-options";
 import {
   type MaterialTranscription,
   transcribeMaterial,
-} from "@zoonk/ai/tasks/material/transcribe";
+} from "@zoonk/ai/tasks/material/transcribe-material";
 import { renderPhotoPage } from "@zoonk/core/library/sources/render-photo-page";
 import { TEST_CASES, type TranscribeMaterialCaseInput } from "./test-cases";
 import { type TranscribeMaterialExpected, checkTranscription } from "./transcription-checks";

@@ -4,7 +4,7 @@ import {
   type LanguageConversationView,
   type SpeakingCriterion,
   type SpeakingMockExam,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { useExtracted } from "next-intl";
 
 export function useSpeakingMockTitle() {

@@ -1,4 +1,7 @@
-import { type MindMapStructure, mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/schema";
+import {
+  type MindMapStructure,
+  mindMapStructureSchema,
+} from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";

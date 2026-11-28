@@ -1,8 +1,8 @@
 "use client";
 
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";

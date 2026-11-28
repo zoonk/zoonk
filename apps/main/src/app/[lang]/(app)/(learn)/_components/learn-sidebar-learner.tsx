@@ -13,8 +13,8 @@ import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
-} from "@zoonk/core/learner/summary/contract";
-import { BeltLevel } from "@zoonk/learn/level-link";
+} from "@zoonk/core/learner/summary/learner-summary-contract";
+import { BeltLevel } from "@zoonk/learn/shell/level-link";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import {
   SIDEBAR_ACCOUNT_CLASS,

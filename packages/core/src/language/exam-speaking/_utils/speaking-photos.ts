@@ -1,5 +1,5 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { drawExamSpeakingPhoto } from "@zoonk/ai/tasks/language/exam-speaking-photo";
 import { optimizeImage } from "../../../images/optimize-image";
 import { uploadImage } from "../../../images/upload-image";

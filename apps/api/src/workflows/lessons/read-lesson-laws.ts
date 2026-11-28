@@ -1,5 +1,5 @@
-import { type LessonLaw } from "@zoonk/ai/tasks/lesson-laws";
-import { type FoundLessonLaw } from "@zoonk/core/library/lessons/laws";
+import { type LessonLaw } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { type FoundLessonLaw } from "@zoonk/core/library/lessons/lesson-laws";
 import { canLookUpLaw, getLawLookupToken } from "@zoonk/core/library/sources/law-identity";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { startOnce, waitForRun } from "../_shared/run-token";

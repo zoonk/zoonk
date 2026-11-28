@@ -1,4 +1,9 @@
-import { ListGroup, ListRow, ListRowContent, ListRowNumberedTitle } from "@zoonk/learn/list";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowNumberedTitle,
+} from "@zoonk/learn/_components/list-group";
 import { getExtracted } from "next-intl/server";
 import {
   EXAMPLE_ROWS_CLASS,

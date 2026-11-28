@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../../_utils/time-format";
 import { readOwnLevel } from "../_utils/setup-level";

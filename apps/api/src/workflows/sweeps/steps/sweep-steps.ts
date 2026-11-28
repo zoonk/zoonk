@@ -1,18 +1,18 @@
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
-import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-verifications";
-import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge";
-import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive";
-import { checkLevelTestAnswers } from "@zoonk/core/language/level-test/check-answers";
-import { listOwedLevelTestBankChecks } from "@zoonk/core/language/level-test/check-bank";
+import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
+import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
+import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
+import { checkLevelTestAnswers } from "@zoonk/core/language/level-test/check-level-test-answers";
+import { listOwedLevelTestBankChecks } from "@zoonk/core/language/level-test/check-level-test-bank";
 import { type FreshnessTarget } from "@zoonk/core/library/exams/check-freshness";
 import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-checks";
-import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate";
+import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
-import { deleteRetiredSteps } from "@zoonk/core/library/lessons/versions";
-import { listOwedPictureChecks } from "@zoonk/core/library/media/check-image";
-import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged";
-import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-levels";
-import { purgeMemoryFacts } from "@zoonk/core/memory/purge";
+import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
+import { listOwedPictureChecks } from "@zoonk/core/library/media/check-image-asset";
+import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
+import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
+import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
 
 export async function listDueFreshnessTargetsStep(): Promise<FreshnessTarget[]> {
   "use step";

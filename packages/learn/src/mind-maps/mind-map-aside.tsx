@@ -4,7 +4,7 @@ import {
   type ChapterMindMapView,
   type MindMapImage,
   type MindMapOutline as Outline,
-} from "@zoonk/core/mind-maps/contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Maximize2Icon } from "lucide-react";

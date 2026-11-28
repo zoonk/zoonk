@@ -2,7 +2,7 @@ import {
   JEV_MODEL_ID,
   LUNA_DECISIONS_MODEL_ID,
   isNativeEvaluationModel,
-} from "@zoonk/ai/evaluate/models";
+} from "@zoonk/ai/evaluate/evaluation-models";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 
 type ModelKind = "generation" | "evaluation" | "image" | "realtime" | "speech" | "transcription";

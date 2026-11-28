@@ -1,7 +1,7 @@
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
-import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/steps";
-import { EnterLink } from "@zoonk/learn/enter-button";
-import { TodayAtRest } from "@zoonk/learn/today/at-rest";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TodayAtRest } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { ListChecksIcon, MapIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

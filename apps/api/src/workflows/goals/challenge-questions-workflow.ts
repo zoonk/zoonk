@@ -1,8 +1,8 @@
-import { type ChallengeQuestionWrite } from "@zoonk/core/checkpoints/rules";
+import { type ChallengeQuestionWrite } from "@zoonk/core/checkpoints/checkpoint-rules";
 import {
   CHALLENGE_QUESTIONS_READY_STEP,
   type ChallengeQuestionsStepName,
-} from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { type PlacementItemsWritten, preparePlacementItems } from "./placement-items";

@@ -6,10 +6,10 @@ import { getCourseStartHref, getGoalStartHref } from "@/lib/public/public-hrefs"
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
-import { type ExplanationView } from "@zoonk/core/view-models/explain/contract";
-import { ExplainEnding } from "@zoonk/learn/explain/ending";
-import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/waiting";
-import { useVisibleWait } from "@zoonk/learn/generation/wait-clock";
+import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
+import { ExplainEnding } from "@zoonk/learn/explain/explain-ending";
+import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/explain-waiting";
+import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
 import { useExtracted } from "next-intl";

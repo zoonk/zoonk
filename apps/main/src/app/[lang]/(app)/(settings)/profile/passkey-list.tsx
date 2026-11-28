@@ -7,16 +7,16 @@ import {
   renamePasskey,
 } from "@zoonk/auth/passkey-client";
 import { type PasskeyView } from "@zoonk/core/users/passkeys";
-import { useFormatMomentDate } from "@zoonk/learn/dates";
-import { findRowMenu, useKeepFocus } from "@zoonk/learn/keep-focus";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowTitle,
-} from "@zoonk/learn/list";
-import { SettingRow } from "@zoonk/learn/setting-rows";
+} from "@zoonk/learn/_components/list-group";
+import { SettingRow } from "@zoonk/learn/_components/setting-rows";
+import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { findRowMenu, useKeepFocus } from "@zoonk/learn/_utils/use-keep-focus";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,

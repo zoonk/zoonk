@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/intent";
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal as runUnderstandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";

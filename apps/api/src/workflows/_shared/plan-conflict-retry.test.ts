@@ -1,4 +1,4 @@
-import { PlanConflictError } from "@zoonk/core/plans/conflict";
+import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { catchPlanConflict } from "./plan-conflict-outcome";

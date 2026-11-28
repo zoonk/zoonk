@@ -1,15 +1,15 @@
 import { UserAvatar } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar";
 import { getMenu } from "@/lib/menu";
-import { getStudyReminder } from "@zoonk/core/reminders/get";
-import { getSession } from "@zoonk/core/users/session";
+import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
+import { getSession } from "@zoonk/core/users/get-session";
 import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
   ListRowLink,
   ListRowTitle,
-} from "@zoonk/learn/list";
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/page";
+} from "@zoonk/learn/_components/list-group";
+import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

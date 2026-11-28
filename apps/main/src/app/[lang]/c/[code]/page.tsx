@@ -3,11 +3,14 @@ import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicPage } from "@/components/public/public-page";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
-import { type CertificateFacts, normalizeCertificateCode } from "@zoonk/core/certificates/contract";
-import { listCurrentUserCertificates } from "@zoonk/core/certificates/list";
-import { getPublicCertificate } from "@zoonk/core/certificates/public";
-import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/page";
-import { SubscribeMainAction } from "@zoonk/learn/subscribe-gate";
+import {
+  type CertificateFacts,
+  normalizeCertificateCode,
+} from "@zoonk/core/certificates/certificate-contract";
+import { getPublicCertificate } from "@zoonk/core/certificates/get-public-certificate";
+import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
+import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
+import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

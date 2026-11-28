@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExplanationView } from "@zoonk/core/view-models/explain/contract";
+import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useTakingLong } from "@zoonk/ui/hooks/taking-long";

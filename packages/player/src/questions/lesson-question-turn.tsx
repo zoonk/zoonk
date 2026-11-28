@@ -4,7 +4,7 @@ import {
   type LessonQuestionContextSummary,
   type LessonQuestionMemoryChange,
 } from "@zoonk/core/lesson-questions/contract";
-import { type TutorIdentity, TutorMessage } from "@zoonk/learn/tutor-identity";
+import { type TutorIdentity, TutorMessage } from "@zoonk/learn/conversation/tutor-identity";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button } from "@zoonk/ui/components/button";
 import {

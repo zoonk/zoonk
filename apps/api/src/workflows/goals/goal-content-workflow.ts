@@ -1,7 +1,7 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { type GoalRebuildFollowUp } from "@zoonk/core/goals/rebuild-follow-up";
+import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { GOAL_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";

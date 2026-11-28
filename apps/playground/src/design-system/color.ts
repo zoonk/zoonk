@@ -209,7 +209,7 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
   {
     id: "kinds",
     intro:
-      "What a thing is, by its icon in its job's hue from `KIND_MARKS` (`@zoonk/learn/kind-tile`), shown where kinds sit side by side in one list. Kinds doing the same job share a hue and differ by icon. A lesson, the default, is neutral; a list of one kind marks state instead.",
+      "What a thing is, by its icon in its job's hue from `KIND_MARKS` (`@zoonk/learn/_components/kind-tile`), shown where kinds sit side by side in one list. Kinds doing the same job share a hue and differ by icon. A lesson, the default, is neutral; a list of one kind marks state instead.",
     title: "Kinds",
     tokens: [
       {

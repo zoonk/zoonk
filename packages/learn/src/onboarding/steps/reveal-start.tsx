@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/plan-reveal";
+import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { DayStepOpener } from "../../session/day-step-opener";
 import { type DayStep } from "../../session/session-types";
 import { isFinished } from "../../today/today-queue";

@@ -1,5 +1,5 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
-import { type GradedStepAnswer } from "@zoonk/core/lesson-player/grade";
+import { type GradedStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import {
   type LessonRunAnswers,

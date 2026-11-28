@@ -1,11 +1,13 @@
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
-import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate";
+import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate-lessons";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { POST as createLessonRegeneration } from "./route";
 
-vi.mock("@zoonk/core/library/lessons/regenerate", () => ({ pullLessonsForRegeneration: vi.fn() }));
+vi.mock("@zoonk/core/library/lessons/regenerate-lessons", () => ({
+  pullLessonsForRegeneration: vi.fn(),
+}));
 
 vi.mock("@/workflows/lessons/lesson-content-workflow", () => ({ lessonContentWorkflow: vi.fn() }));
 

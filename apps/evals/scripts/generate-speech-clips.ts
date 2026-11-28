@@ -4,7 +4,7 @@ import path from "node:path";
 import { PRONUNCIATION_CLIP_CASES } from "@/tasks/assess-pronunciation/test-cases";
 import { SPEECH_CLIPS_DIR } from "@/tasks/transcribe-speech/task";
 import { TEST_CASES } from "@/tasks/transcribe-speech/test-cases";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { logInfo } from "@zoonk/utils/logger";
 
 type SpeechClip = { id: string; userInput: { language: string; spokenText: string } };

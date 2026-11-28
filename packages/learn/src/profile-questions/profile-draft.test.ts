@@ -1,7 +1,7 @@
 import {
   MAX_PROFILE_JOB_LENGTH,
   type ProfileQuestionView,
-} from "@zoonk/core/profile/questions/contract";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { assert, property, string } from "fast-check";
 import { describe, expect, it } from "vitest";
 import {

@@ -2,8 +2,8 @@ import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { memoryErrorCodes } from "@/lib/memory-error-codes";
 import { readBody } from "@/lib/request-input";
-import { memoryUndoInputSchema } from "@zoonk/core/memory/contract";
-import { undoMemoryChanges } from "@zoonk/core/memory/undo";
+import { memoryUndoInputSchema } from "@zoonk/core/memory/memory-contract";
+import { undoMemoryChanges } from "@zoonk/core/memory/undo-memory-changes";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function reverseChanges(request: NextRequest) {

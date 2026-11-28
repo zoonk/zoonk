@@ -1,5 +1,5 @@
-import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
-import { type LessonVisual } from "@zoonk/ai/tasks/visuals/schema";
+import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
+import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type z } from "zod";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
 import { type ItemImage } from "../../library/items/item-image";

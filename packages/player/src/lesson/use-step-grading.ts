@@ -2,7 +2,7 @@
 
 import { MAX_ANSWER_DURATION_MS } from "@zoonk/core/learner/contract";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
-import { CHECK_SLOW_MS } from "@zoonk/learn/check-note";
+import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useCallback, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";

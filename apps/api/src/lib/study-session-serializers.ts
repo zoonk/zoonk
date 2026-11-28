@@ -1,9 +1,9 @@
-import { type WeeklyChallengeResult } from "@zoonk/core/checkpoints/weekly-challenge";
-import { type WeeklyRecapResult } from "@zoonk/core/milestones/weekly-recap";
+import { type WeeklyChallengeResult } from "@zoonk/core/checkpoints/get-weekly-challenge";
+import { type WeeklyRecapResult } from "@zoonk/core/milestones/get-weekly-recap";
 import { serializeMilestone } from "@zoonk/core/sessions/completion-contract";
-import { type StudySessionResult } from "@zoonk/core/sessions/get";
-import { type StudySessionSummaryResult } from "@zoonk/core/sessions/summary";
-import { type TodayViewResult } from "@zoonk/core/view-models/today/get";
+import { type StudySessionResult } from "@zoonk/core/sessions/get-study-session";
+import { type StudySessionSummaryResult } from "@zoonk/core/sessions/get-study-session-summary";
+import { type TodayViewResult } from "@zoonk/core/view-models/today/get-today-view";
 
 const LOGICAL_DATE_LENGTH = 10;
 

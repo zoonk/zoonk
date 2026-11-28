@@ -1,6 +1,6 @@
 import { getMinutesFormatter } from "@/lib/public/public-labels";
-import { KindMark } from "@zoonk/learn/kind-tile";
-import { DoneMark } from "@zoonk/learn/status-mark";
+import { KindMark } from "@zoonk/learn/_components/kind-tile";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { getExtracted, getFormatter } from "next-intl/server";

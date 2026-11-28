@@ -9,7 +9,7 @@ import {
   GoalFieldLabel,
   GoalFieldSubmit,
   GoalFieldText,
-} from "@zoonk/learn/onboarding/goal-field";
+} from "@zoonk/learn/onboarding/entry/goal-field";
 import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

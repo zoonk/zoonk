@@ -5,8 +5,8 @@ import {
   type ItemFormat,
   type NumericEntry,
   type OptionSelect,
-} from "@zoonk/ai/tasks/items/schemas";
-import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/checks";
+} from "@zoonk/ai/tasks/items/item-schemas";
+import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
 import { type GenerateItemsExpected } from "./test-cases";
 

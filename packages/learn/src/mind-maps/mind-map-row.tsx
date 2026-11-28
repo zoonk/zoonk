@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterMindMapView } from "@zoonk/core/mind-maps/contract";
+import { type ChapterMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";

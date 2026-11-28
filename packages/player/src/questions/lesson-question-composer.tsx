@@ -1,8 +1,8 @@
 "use client";
 
 import { MAX_LESSON_QUESTION_LENGTH } from "@zoonk/core/lesson-questions/contract";
-import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/help-limit";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/tutor-composer";
+import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/_components/help-limit-notice";
+import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
 import {
   InputGroup,
   InputGroupAddon,

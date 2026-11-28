@@ -2,12 +2,12 @@
 
 import { hasAccount } from "@/components/public/no-account-note";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+import { getHandedOffGoal, getSentGoal } from "@zoonk/learn/onboarding/entry/understanding-start";
 import {
   StartEntrySkeleton,
   StartSentGoal,
   StartWaitSkeleton,
-} from "@zoonk/learn/onboarding/skeletons";
-import { getHandedOffGoal, getSentGoal } from "@zoonk/learn/onboarding/understanding-start";
+} from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { useSearchParams } from "next/navigation";
 import { DRAFT_PARAM } from "./start-params";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { CODE_FIELD_TEXT, CodeLineNumber, CodeTokens } from "@zoonk/learn/code";
-import { codeLineText, highlightCode } from "@zoonk/learn/code/highlight";
+import { CODE_FIELD_TEXT, CodeLineNumber, CodeTokens } from "@zoonk/learn/code/code-listing";
+import { codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";

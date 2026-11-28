@@ -1,4 +1,4 @@
-import { LONE_STAT_CLASS } from "@zoonk/learn/stat-tile";
+import { LONE_STAT_CLASS } from "@zoonk/learn/_components/stat-tile";
 import { StatSkeleton } from "@zoonk/ui/components/stat";
 import { cn } from "@zoonk/ui/lib/utils";
 

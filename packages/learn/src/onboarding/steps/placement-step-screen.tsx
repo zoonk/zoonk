@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useState } from "react";
 import { FocusTestFlow } from "../../focus-test/focus-test-flow";
 import { type GenerationRun } from "../../generation/generation-run";

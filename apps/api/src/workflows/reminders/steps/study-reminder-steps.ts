@@ -3,12 +3,12 @@ import { sendFcmReminder } from "@/lib/reminders/fcm";
 import { type PushOutcome } from "@/lib/reminders/push-outcome";
 import { loadReminderWords, writeReminderText } from "@/lib/reminders/reminder-copy";
 import { type EmailOutcome, sendReminderEmail } from "@/lib/reminders/reminder-email";
-import { clearStudyReminderPhone } from "@zoonk/core/reminders/clear-phone";
+import { clearStudyReminderPhone } from "@zoonk/core/reminders/clear-study-reminder-phone";
 import {
   type ReminderClaim,
   claimStudyReminder,
   readStudyReminderDelivery,
-} from "@zoonk/core/reminders/send";
+} from "@zoonk/core/reminders/send-study-reminders";
 import { RetryableError } from "workflow";
 
 export async function claimStudyReminderStep(userId: string) {

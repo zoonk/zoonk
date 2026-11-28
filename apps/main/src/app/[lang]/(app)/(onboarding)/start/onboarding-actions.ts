@@ -2,34 +2,34 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
-import { goalCreateInputSchema } from "@zoonk/core/goals/contract";
-import { updateGoal } from "@zoonk/core/goals/update";
-import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/contract";
-import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join";
-import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer";
-import {
-  placementAnswerInputSchema,
-  placementCompletionInputSchema,
-} from "@zoonk/core/learner/placement/contract";
-import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
+import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
+import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
+import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
+import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import {
   type FocusTestView,
   placementSittingInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
-import { getGoalPlacement } from "@zoonk/core/learner/placement/get";
-import { startPlacementSitting } from "@zoonk/core/learner/placement/sitting";
-import { getGoalPlan } from "@zoonk/core/plans/get";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
-import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/contract";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
+import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
+import {
+  placementAnswerInputSchema,
+  placementCompletionInputSchema,
+} from "@zoonk/core/learner/placement/placement-contract";
+import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import {
   type AnswerOutcome,
   type CreateGoalsOutcome,
   type PlacementOutcome,
   type PlanOutcome,
   type WaitlistOutcome,
-} from "@zoonk/learn/onboarding/actions";
-import { type PlacementPartOutcome } from "@zoonk/learn/placement-test/actions";
+} from "@zoonk/learn/onboarding/onboarding-actions";
+import { type PlacementPartOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";

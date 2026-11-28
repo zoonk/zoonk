@@ -1,6 +1,9 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
 import realLessons from "./real-lessons.json";

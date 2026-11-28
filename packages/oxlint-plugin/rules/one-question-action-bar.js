@@ -45,7 +45,7 @@ export default defineRule({
     docs: { description: "A question's actions are drawn by `QuestionActions`." },
     messages: {
       actions:
-        "A question's actions are `QuestionActions` (`@zoonk/learn/question-actions`): it draws \"I don't know yet\", the main action and its ⏎ the same way on every question.",
+        "A question's actions are `QuestionActions` (`@zoonk/learn/_components/question-actions`): it draws \"I don't know yet\", the main action and its ⏎ the same way on every question.",
     },
     schema: [],
     type: "problem",

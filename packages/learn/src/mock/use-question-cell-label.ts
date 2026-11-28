@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockQuestion } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useExtracted } from "next-intl";
 
 /** An answer sheet cell's spoken name: the question's, and whether the learner marked it "Not sure". */

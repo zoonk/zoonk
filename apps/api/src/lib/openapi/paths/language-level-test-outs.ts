@@ -1,8 +1,8 @@
-import { startLanguageLevelTestOutInputSchema } from "@zoonk/core/language/level-test/contract";
+import { startLanguageLevelTestOutInputSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import {
   levelTestOutAnswerSchema,
   levelTestOutFinishSchema,
-} from "@zoonk/core/language/level-test/test-out-contract";
+} from "@zoonk/core/language/level-test/level-test-out-contract";
 import { languageLevelTestOutViewSchema } from "../schemas/language";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {

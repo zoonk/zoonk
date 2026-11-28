@@ -7,7 +7,7 @@ import { studySessionErrorCodes } from "@/lib/study-session-errors";
 import { ensureWritingPrompts } from "@/workflows/sessions/writing-prompt-workflow";
 import { startWriting } from "@zoonk/core/exams/essays/start-writing";
 import { writingStartInputSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { canFundWritingPrompts } from "@zoonk/core/library/items/writing-prompt-spend";
+import { canFundWritingPrompts } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
 import { NextResponse } from "next/server";
 
 function writingConflict({

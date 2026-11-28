@@ -1,8 +1,8 @@
 "use server";
 
-import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete";
+import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
-import { getLessonPictures } from "@zoonk/core/lesson-player/pictures";
+import { getLessonPictures } from "@zoonk/core/lesson-player/get-lesson-pictures";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonCompletionOutcome } from "@zoonk/player/lesson/types";
 import { safeAsync } from "@zoonk/utils/error";

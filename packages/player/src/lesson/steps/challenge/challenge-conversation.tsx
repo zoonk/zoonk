@@ -1,11 +1,11 @@
 "use client";
 
-import { getChallengeMeters } from "@zoonk/core/library/challenges/run";
-import { Disclosure } from "@zoonk/learn/disclosure";
-import { ListRowIcon } from "@zoonk/learn/list";
-import { QuestionTitle } from "@zoonk/learn/question-title";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { LessonVisual } from "@zoonk/learn/visual";
+import { getChallengeMeters } from "@zoonk/core/library/challenges/challenge-run";
+import { Disclosure } from "@zoonk/learn/_components/disclosure";
+import { ListRowIcon } from "@zoonk/learn/_components/list-group";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
 import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

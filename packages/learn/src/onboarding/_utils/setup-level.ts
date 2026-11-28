@@ -1,4 +1,4 @@
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { parseCefrScore } from "@zoonk/utils/cefr";
 
 const OWN_LEVELS: readonly OnboardingOwnLevel[] = ["advanced", "basic", "intermediate", "none"];

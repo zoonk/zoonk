@@ -1,5 +1,5 @@
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft, type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft, type MockSectionView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { describe, expect, it } from "vitest";
 import { getCurrentSectionMoves, getSectionMoves, replayKeptAnswers } from "./section-moves";
 

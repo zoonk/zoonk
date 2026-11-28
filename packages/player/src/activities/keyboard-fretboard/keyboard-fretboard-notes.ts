@@ -1,10 +1,10 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { type ActivityExpected } from "@zoonk/core/library/activities/expected-answer";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { type ActivityExpected } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
   type ChordQuality,
   chordPitchClasses,
   notesPitchClasses,
-} from "@zoonk/core/library/activities/music";
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type GuitarVoicing, findGuitarVoicing, stringNoteMidi } from "../_utils/guitar-voicing";

@@ -1,4 +1,4 @@
-import { type ChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
+import { type ChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import { describe, expect, it } from "vitest";
 import { checkChallengePlan } from "./challenge-plan-check";
 

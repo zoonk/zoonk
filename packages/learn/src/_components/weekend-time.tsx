@@ -1,6 +1,6 @@
 "use client";
 
-import { isWeekend } from "@zoonk/core/plans/week-shape";
+import { isWeekend } from "@zoonk/core/plans/planner/week-shape";
 import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

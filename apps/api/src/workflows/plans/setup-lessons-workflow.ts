@@ -1,9 +1,9 @@
 import {
   SETUP_LESSONS_READY_STEP,
   type SetupLessonStepName,
-} from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/generation/generation-steps";
+import { writeSetupLesson } from "@zoonk/core/library/tools/find-or-create-setup-lesson";
 import { type SetupLessonWriting } from "@zoonk/core/library/tools/setup-lesson-contract";
-import { writeSetupLesson } from "@zoonk/core/library/tools/write-setup-lesson";
 import { type QuestionWritingResult, runQuestionWriting } from "../goals/question-writing-run";
 
 async function writeSetupLessonStep(input: {

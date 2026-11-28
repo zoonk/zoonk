@@ -1,6 +1,9 @@
 "use client";
 
-import { type MindMapImage, type MindMapOutline as Outline } from "@zoonk/core/mind-maps/contract";
+import {
+  type MindMapImage,
+  type MindMapOutline as Outline,
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import {
   Dialog,

@@ -1,4 +1,4 @@
-import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/scoring-sheet-examples";
+import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { FGV_ANSWERS } from "./fgv-answers";
 import { type WritingCase, type ZeroKind, publishedCase, publishedQuestion } from "./shared";
 

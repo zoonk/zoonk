@@ -1,4 +1,4 @@
-import { EXAM_SCALES } from "@zoonk/core/exams/scales";
+import { EXAM_SCALES } from "@zoonk/core/exams/scoring/exam-scales";
 import { writtenProjectionSchema } from "@zoonk/core/exams/scoring/written-points-contract";
 import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

@@ -3,14 +3,14 @@ import {
   type ReadingCheck,
   type ReadingProblem,
 } from "@zoonk/core/library/exams/blueprint-contract";
-import { type ExamIdentity } from "@zoonk/core/library/exams/identity";
+import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
   isPastEdition,
   previewExamBlueprintChanges,
   saveExamBlueprint,
-} from "@zoonk/core/library/exams/save";
+} from "@zoonk/core/library/exams/save-exam-blueprint";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";

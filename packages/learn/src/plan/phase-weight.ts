@@ -1,4 +1,4 @@
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { daysBetween } from "../_utils/iso-date";
 
 type DatedPhase = Pick<PlanPhaseView, "endDate" | "startDate">;

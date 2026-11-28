@@ -1,5 +1,5 @@
 import { BlobNotFoundError, get, head, put } from "@vercel/blob";
-import { createWavAudio } from "@zoonk/ai/tasks/audio/wav-fixture";
+import { createWavAudio } from "@zoonk/ai/tasks/audio/_test-utils/wav-fixture";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { type SpeechResult, generateSpeech } from "ai";
 import { vi } from "vitest";

@@ -1,8 +1,8 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { findSharedPicture } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
-import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { findSharedPicture } from "@zoonk/ai/tasks/lesson-spec/visuals";
 
 export type PlannedPicture = {
   lesson: number;

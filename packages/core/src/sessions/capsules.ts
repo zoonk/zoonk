@@ -1,4 +1,4 @@
-import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/schemas";
+import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleave } from "@zoonk/utils/interleave";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddy";
+import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddies/buddy-screen";
 import { useSearchParams } from "next/navigation";
 
 /** Reading the goal waits for the learner's confirmation in onboarding. */

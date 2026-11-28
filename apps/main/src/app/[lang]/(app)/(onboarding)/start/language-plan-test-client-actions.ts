@@ -1,5 +1,5 @@
 import { decidePlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
-import { type LanguagePlanTestActions } from "@zoonk/learn/language/level-test-flow";
+import { type LanguagePlanTestActions } from "@zoonk/learn/language/level-test/level-test-flow";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   answerLevelTestOutAction,

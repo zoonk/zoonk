@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanView } from "@zoonk/core/plans/view-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 import { Page } from "../_components/page";

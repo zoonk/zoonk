@@ -1,7 +1,6 @@
-import { checkMistakePattern } from "@zoonk/core/language/patterns/check";
+import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
 import { voiceWord } from "@zoonk/core/library/language/voice-word";
-import { checkFactSensitivity } from "@zoonk/core/memory/fact-sensitivity";
-import { proposeOnboardingMemory, proposeSessionMemory } from "@zoonk/core/memory/follow-ups";
+import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import {
   type InsightClaim,
   type InsightDay,
@@ -9,9 +8,13 @@ import {
   claimDailyInsight,
   saveDailyInsight,
   writeDailyInsight,
-} from "@zoonk/core/memory/insights/daily";
-import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-cause";
-import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-day";
+} from "@zoonk/core/memory/insights/daily-insight";
+import {
+  proposeOnboardingMemory,
+  proposeSessionMemory,
+} from "@zoonk/core/memory/memory-follow-ups";
+import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-mistake-cause";
+import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-session-day";
 import { updateLessonsShowing } from "@zoonk/core/staff/content-fixes/update-lessons-showing";
 import {
   askToCancelSecondStorePlus,

@@ -8,7 +8,7 @@ import {
   MAX_PASTED_TEXT_LENGTH,
   reusePolicySchema,
   sourceReadStatusSchema,
-} from "@zoonk/core/library/sources/contract";
+} from "@zoonk/core/library/sources/source-contract";
 import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

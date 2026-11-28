@@ -4,7 +4,7 @@ import {
   type PronunciationAnswerGrade,
   type PronunciationReviewsView,
   type PronunciationRoundResult,
-} from "@zoonk/core/language/pronunciation/contract";
+} from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 import { type RecordProblem } from "../../speech/record-note";

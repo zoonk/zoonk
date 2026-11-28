@@ -1,6 +1,6 @@
 import { getBrowserLocale } from "@/i18n/locale";
 import { getRouterPayloadFallback } from "@zoonk/core/navigation/document-route";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest } from "next/server";
 import {

@@ -3,7 +3,7 @@
 import { postFromBrowser } from "@/lib/api/browser-api";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { type SaveLessonInput, saveLessonSchema } from "@zoonk/core/saved-lessons/contract";
-import { type SaveLesson } from "@zoonk/learn/saved-lessons/saves";
+import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 
 /**
  * From the browser, as a map's save is: a Server Action would expire the learner's tags and render

@@ -1,7 +1,7 @@
 import "server-only";
-import { type ImageSceneParams, generateImageScene } from "@zoonk/ai/tasks/images/scene";
-import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/scene-schema";
-import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/style";
+import { type ImageSceneParams, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { resolveLibraryIdentity } from "../../identity/resolve-library-identity";

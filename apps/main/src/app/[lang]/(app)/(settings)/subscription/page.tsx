@@ -1,5 +1,5 @@
 import { PlusPricingSkeleton, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
-import { Page } from "@zoonk/learn/page";
+import { Page } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { Suspense } from "react";

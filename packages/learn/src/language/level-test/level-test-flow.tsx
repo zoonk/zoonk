@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalView } from "@zoonk/core/goals/contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { useExtracted } from "next-intl";
 import { type OnboardingActions } from "../../onboarding/onboarding-actions";

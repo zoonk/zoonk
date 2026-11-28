@@ -1,5 +1,5 @@
-import { countryLanguageQuerySchema } from "@zoonk/core/goals/countries";
-import { learningProfileUpdateSchema } from "@zoonk/core/profile/contract";
+import { countryLanguageQuerySchema } from "@zoonk/core/goals/country-catalog";
+import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profile-contract";
 import { accessErrorCodes } from "../../access-error-codes";
 import { allowanceResponseSchema } from "../schemas/allowance";
 import { learningProfileResponseSchema } from "../schemas/learning-profile";

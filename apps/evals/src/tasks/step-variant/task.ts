@@ -5,7 +5,7 @@ import {
   type GenerateStepVariantParams,
   generateStepVariant,
 } from "@zoonk/ai/tasks/variants/step-variant";
-import { toVariantContent } from "@zoonk/core/library/variants/variant-content";
+import { toVariantContent } from "@zoonk/core/library/variants/_utils/variant-content";
 import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
 import { STEP_VARIANT_SCORE_CATEGORIES } from "./score-categories";
 import { TEST_CASES } from "./test-cases";

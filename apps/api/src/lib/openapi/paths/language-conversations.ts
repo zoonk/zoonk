@@ -9,7 +9,7 @@ import {
   languageConversationViewSchema,
   liveCallSdpInputSchema,
   liveCallSdpResponseSchema,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {

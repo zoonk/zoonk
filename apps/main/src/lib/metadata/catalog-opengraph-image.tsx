@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { FONT_WEIGHTS } from "@/lib/certificates/certificate-fonts";
-import { optimizeImage } from "@zoonk/core/images/optimize";
+import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
 import {

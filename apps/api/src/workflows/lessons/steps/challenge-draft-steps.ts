@@ -9,16 +9,16 @@ import {
   recheckChallenge,
   reviewChallenge,
   scriptChallenge,
-} from "@zoonk/core/library/challenges/draft";
+} from "@zoonk/core/library/challenges/challenge-draft";
 import {
   holdBackChallengeLessonDraft,
   publishChallengeLessonDraft,
-} from "@zoonk/core/library/challenges/lesson-draft";
+} from "@zoonk/core/library/challenges/challenge-lesson-draft";
 import {
   canRedraftLesson,
   getLessonGenerationState,
   isLessonSavedByRun,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import { type LessonStreamStep } from "./lesson-progress-step";
 import {
   type ChallengeDraftStage,

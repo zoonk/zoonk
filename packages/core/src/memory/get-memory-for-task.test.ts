@@ -1,4 +1,4 @@
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/relevance";
+import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { type MemoryCategory, prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";

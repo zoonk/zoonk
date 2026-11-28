@@ -3,7 +3,7 @@ import {
   linkGoalToResearchSources,
   refreshFollowerSummaries,
   unlinkGoalFromSharedExam,
-} from "@zoonk/core/library/exams/learners";
+} from "@zoonk/core/library/exams/exam-learners";
 
 export async function linkGoalToBlueprintStep(input: {
   examBlueprintId: string;

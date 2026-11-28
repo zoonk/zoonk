@@ -1,4 +1,4 @@
-import { type GeneratedMathProblem, type NumericEntry } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedMathProblem, type NumericEntry } from "@zoonk/ai/tasks/items/item-schemas";
 import { evaluateExpression, evaluateFormula } from "../activities/expression/evaluate-expression";
 import {
   type ExpressionNode,

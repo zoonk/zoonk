@@ -4,7 +4,7 @@ import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { serializeStudySession } from "@/lib/study-session-serializers";
 import { todayUnavailableError } from "@/lib/today-errors";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { getPlanRevealToday } from "@zoonk/core/view-models/today/plan-reveal";
+import { getPlanRevealToday } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { NextResponse } from "next/server";
 
 async function getRevealToday(

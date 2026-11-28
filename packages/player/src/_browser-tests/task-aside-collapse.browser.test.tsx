@@ -1,6 +1,6 @@
-import { LearnProvider } from "@zoonk/learn/provider";
-import { SessionSummary } from "@zoonk/learn/session/summary";
-import { WritingScreen } from "@zoonk/learn/writing";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
+import { SessionSummary } from "@zoonk/learn/session/summary/session-summary";
+import { WritingScreen } from "@zoonk/learn/writing/writing-screen";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { SIDEBAR_STATE } from "@zoonk/ui/components/sidebar";
 import { afterEach, describe, expect, it, vi } from "vitest";

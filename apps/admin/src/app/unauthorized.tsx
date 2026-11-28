@@ -1,7 +1,7 @@
 import { AdminGateScreen } from "@/components/admin-gate-screen";
 import { LogoutButton } from "@/components/logout";
 import { LINK_CLASS } from "@/lib/link-class";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { Suspense } from "react";
 

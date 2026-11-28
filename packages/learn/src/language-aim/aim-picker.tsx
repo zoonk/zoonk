@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims";
+import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
 import {
   Drawer,
   DrawerContent,

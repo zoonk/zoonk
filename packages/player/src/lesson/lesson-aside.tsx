@@ -1,6 +1,6 @@
 "use client";
 
-import { Disclosure } from "@zoonk/learn/disclosure";
+import { Disclosure } from "@zoonk/learn/_components/disclosure";
 import {
   ListGroup,
   ListRow,
@@ -10,13 +10,13 @@ import {
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
-import { RichInlineSegments } from "@zoonk/learn/rich-text/inline";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+} from "@zoonk/learn/_components/list-group";
+import { TaskAside, TaskAsideContent } from "@zoonk/learn/_components/task-layout";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
-import { TaskAside, TaskAsideContent } from "@zoonk/learn/task-layout";
-import { LessonVisual } from "@zoonk/learn/visual";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, CircleHelpIcon, TextQuoteIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

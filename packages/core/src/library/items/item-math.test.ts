@@ -1,4 +1,4 @@
-import { type GeneratedMathProblem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedMathProblem } from "@zoonk/ai/tasks/items/item-schemas";
 import { describe, expect, it } from "vitest";
 import {
   discountMath,

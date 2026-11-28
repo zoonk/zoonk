@@ -1,5 +1,8 @@
-import { CONSOLE_VALUE_SOURCE } from "@zoonk/core/library/activities/console-values";
-import { SQL_JS_CONFIG, SQL_LAST_TABLE_SOURCE } from "@zoonk/core/library/activities/sql-setup";
+import { CONSOLE_VALUE_SOURCE } from "@zoonk/core/library/activities/programs/console-values";
+import {
+  SQL_JS_CONFIG,
+  SQL_LAST_TABLE_SOURCE,
+} from "@zoonk/core/library/activities/programs/sql-setup";
 
 const PYODIDE_INDEX_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const SQL_JS_BASE_URL = "https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/";

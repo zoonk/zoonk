@@ -4,7 +4,7 @@ import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contrac
 import {
   type NotPlannedReason,
   type SyllabusSubject,
-} from "@zoonk/core/view-models/syllabus/contract";
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { CircleMinusIcon, ListPlusIcon } from "lucide-react";

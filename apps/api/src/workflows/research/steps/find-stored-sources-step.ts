@@ -1,8 +1,8 @@
-import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-plan";
+import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
 import {
   type ResearchSourceTopic,
   findStoredResearchSources,
-} from "@zoonk/core/library/sources/stored";
+} from "@zoonk/core/library/sources/stored-research-sources";
 
 export async function findStoredSourcesStep({
   plan,

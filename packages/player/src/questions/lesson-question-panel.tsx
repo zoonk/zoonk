@@ -1,7 +1,7 @@
 "use client";
 
-import { BUDDY_NAME_CLASS, BuddyIdentityRow } from "@zoonk/learn/buddy-identity-row";
-import { type TutorIdentity } from "@zoonk/learn/tutor-identity";
+import { BUDDY_NAME_CLASS, BuddyIdentityRow } from "@zoonk/learn/buddies/buddy-identity-row";
+import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Drawer,

@@ -40,7 +40,7 @@
             "name": "next-intl",
             "importNames": ["useLocale"],
             "allowTypeImports": true,
-            "message": "Use useAppLocale from @zoonk/learn/locale for routing and content. next-intl's locale is for formatting."
+            "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
           },
           {
             "name": "next-intl/server",

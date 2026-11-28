@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import {
   type AlphabetLessonContent,
   fixAlphabetLesson,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import {
   publishAlphabetLesson,
   writeAlphabetLesson,
-} from "@zoonk/core/library/language/write-alphabet-lesson";
+} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";

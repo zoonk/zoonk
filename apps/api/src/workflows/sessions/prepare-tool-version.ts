@@ -1,5 +1,5 @@
-import { getToolVersionToken } from "@zoonk/core/library/variants/tool-token";
-import { type ToolVersionTarget } from "@zoonk/core/library/variants/version-targets";
+import { type ToolVersionTarget } from "@zoonk/core/library/variants/learner-version-targets";
+import { getToolVersionToken } from "@zoonk/core/library/variants/tool-version-token";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { claimRunToken } from "../_shared/run-token";
 import { prepareToolVersionStep } from "./steps/personal-versions-steps";

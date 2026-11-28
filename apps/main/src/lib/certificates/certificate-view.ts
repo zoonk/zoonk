@@ -1,6 +1,6 @@
 import "server-only";
 import { getCategoryNames } from "@/lib/categories/category";
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { getCertificateDisplayUrl, getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { getCourseLevelNames } from "@zoonk/utils/course-level-names";
 import { getLanguageName } from "@zoonk/utils/languages";

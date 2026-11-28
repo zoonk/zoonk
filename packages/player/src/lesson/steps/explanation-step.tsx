@@ -1,8 +1,8 @@
 "use client";
 
-import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
-import { LessonVisual } from "@zoonk/learn/visual";
+import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 import { ActivityBadge } from "../../activities/_components/activity-badge";

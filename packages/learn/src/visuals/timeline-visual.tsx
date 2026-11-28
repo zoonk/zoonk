@@ -1,4 +1,4 @@
-import { type TimelineVisual } from "@zoonk/core/library/steps/contract";
+import { type TimelineVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SURFACE_CLASS } from "../_components/surface";
 

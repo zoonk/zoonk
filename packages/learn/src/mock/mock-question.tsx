@@ -1,7 +1,7 @@
 "use client";
 
-import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/contract";
-import { type MockQuestion } from "@zoonk/core/exams/mocks/view-contract";
+import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-contract";
+import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { countWords } from "@zoonk/utils/string";

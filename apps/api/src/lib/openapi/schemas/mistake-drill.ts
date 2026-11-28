@@ -1,4 +1,4 @@
-import { MISTAKE_DRILL_KINDS } from "@zoonk/core/mistakes/drills";
+import { MISTAKE_DRILL_KINDS } from "@zoonk/core/mistakes/mistake-drills";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

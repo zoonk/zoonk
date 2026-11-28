@@ -1,11 +1,11 @@
 "use client";
 
+import { type NoSitting } from "@zoonk/core/plans/plan-view-contract";
 import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
-import { type NoSitting } from "@zoonk/core/plans/view-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingDateProblem,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { Input, InputError } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { CalendarIcon } from "lucide-react";

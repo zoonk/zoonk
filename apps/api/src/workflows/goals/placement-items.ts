@@ -1,5 +1,5 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
