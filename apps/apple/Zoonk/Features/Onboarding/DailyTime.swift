@@ -11,7 +11,7 @@ struct DailyTimeMenu: View {
 
   var body: some View {
     Menu {
-      Picker(selection: Binding(get: { minutes }, set: onPick)) {
+      Picker(selection: Binding(get: { minutes }, set: { onPick($0) })) {
         ForEach(times, id: \.self) { time in
           Text(TimeAnswer.choiceLabel(time, suggested: suggested))
             .tag(time)
