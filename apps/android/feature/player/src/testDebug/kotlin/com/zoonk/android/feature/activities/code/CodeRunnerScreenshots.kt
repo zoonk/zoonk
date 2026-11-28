@@ -12,10 +12,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.LocalSnackbarHostState
@@ -66,6 +68,8 @@ private class Scene(
     val updates: List<CodeRunUpdate>?,
     val holds: Boolean = false,
     val python: Boolean = false,
+    /** What the learner's line reads after the run ends, to show the run as stale. */
+    val editedTo: String? = null,
 )
 
 private fun refused(
@@ -93,6 +97,16 @@ private val scenes =
         Scene("java-sign-up-required", listOf(refused(403, "SIGN_UP_REQUIRED"))),
         Scene("java-free-limit", listOf(refused(402, "USAGE_LIMIT_REACHED", """{"limit":{"tier":"free"}}"""))),
         Scene("java-slow-down", listOf(refused(429, "SLOW_DOWN", """{"retryAfterSeconds":30}"""))),
+        Scene(
+            "java-code-run-ceiling",
+            listOf(refused(429, "USAGE_LIMIT_REACHED", """{"limit":{"limit":300,"period":"day","resource":"codeRun","tier":"free"}}""")),
+        ),
+        Scene("java-too-long", listOf(refused(400, "CODE_TOO_LONG", """{"maxBytes":65536}"""))),
+        Scene(
+            "java-stale-after-edit",
+            listOf(ended(printed("4950\n"))),
+            editedTo = "        for (int n = 1; n <= 100; n++) total += n;",
+        ),
         Scene("python-idle", updates = null, python = true),
         Scene("python-done", emptyList(), python = true),
     )
@@ -206,6 +220,10 @@ class CodeRunnerScreenshots {
             if (scene.updates != null) {
                 compose.onNodeWithText("Run").performClick()
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
+                compose.waitForIdle()
+            }
+            scene.editedTo?.let {
+                compose.onNode(hasSetTextAction()).performTextReplacement(it)
                 compose.waitForIdle()
             }
             write("${scene.name}-$size", compose.onRoot().captureRender().asAndroidBitmap())
