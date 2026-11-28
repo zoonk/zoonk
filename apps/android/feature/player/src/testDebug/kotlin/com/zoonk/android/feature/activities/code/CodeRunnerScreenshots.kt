@@ -46,6 +46,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +87,31 @@ private fun refused(
 private const val COMPILER_ERROR =
     "Main.java:4: error: ';' expected\n        for (int n = 1; n < 100; n++) total += n\n                                                ^\n1 error\n"
 
+/** A Python step whose deepest line is longer than a phone's, to show how a wrapped line hangs at its indent. */
+private val wrappingPython =
+    ActivityFixtures.step(
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": { "explanation": "range(1, limit + 1) stops after limit, so the loop reaches 100.", "kind": "interaction" },
+              "fields": {
+                "editableLines": [3],
+                "expectedOutput": "Every whole number from 1 to 100 adds up to 5050",
+                "language": "python",
+                "mistakes": [],
+                "solution": "def report(limit):\n    total = 0\n    for n in range(1, limit + 1):\n        total += n\n        if n == limit:\n            print(\"Every whole number from 1 to \" + str(limit) + \" adds up to \" + str(total))\n\nreport(100)",
+                "starterCode": "def report(limit):\n    total = 0\n    for n in range(1, limit):\n        total += n\n        if n == limit:\n            print(\"Every whole number from 1 to \" + str(limit) + \" adds up to \" + str(total))\n\nreport(100)"
+              },
+              "prompt": "Fix the loop so it reaches 100 and prints the sum.",
+              "template": "codeRunner"
+            }
+            """.trimIndent(),
+        ),
+        "python-wrap-idle",
+    )
+
+private const val WRAPPING_PYTHON = "wrappingPython"
+
 private val scenes =
     listOf(
         Scene("java-idle", updates = null),
@@ -114,6 +140,7 @@ private val scenes =
         ),
         Scene("python-idle", updates = null, fixture = "codeRunner"),
         Scene("python-done", emptyList(), fixture = "codeRunner"),
+        Scene("python-wrap-idle", updates = null, fixture = WRAPPING_PYTHON),
         Scene("sql-error", emptyList(), fixture = "sqlPlayground", typed = "SELECT name, population FROM countries;"),
     )
 
@@ -192,7 +219,12 @@ class CodeRunnerScreenshots {
                 ) {
                     key(index) {
                         val scene = scenes[index]
-                        val step = scene.fixture?.let { ActivityFixtures.step(it, id = scene.name) } ?: JavaCodeRunner.step(scene.name)
+                        val step =
+                            when (scene.fixture) {
+                                null -> JavaCodeRunner.step(scene.name)
+                                WRAPPING_PYTHON -> wrappingPython
+                                else -> ActivityFixtures.step(scene.fixture, id = scene.name)
+                            }
                         val lesson = remember { playable(listOf(step)) }
                         val viewModel =
                             remember {
