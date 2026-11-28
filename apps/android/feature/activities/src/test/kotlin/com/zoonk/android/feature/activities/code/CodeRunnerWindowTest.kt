@@ -9,10 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.ActivityPhase
@@ -81,6 +83,37 @@ class CodeRunnerWindowTest {
         assertNull(CodeRunnerWindow.answer)
     }
 
+    @Test
+    fun aRunShowsAsCurrentWhenTheLearnerEditedAndUndidTheCodeWhileItRan() {
+        val held = startARun()
+
+        editLine(LOOP.replace("n < 100", "n <= 100"))
+        editLine(LOOP)
+        held.complete(Unit)
+        rule.waitForIdle()
+
+        rule.onNodeWithText("4950").assertExists()
+        rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
+        assertEquals(ScriptedCodeRuns.RUN_ID, CodeRunnerWindow.answer.runId)
+    }
+
+    @Test
+    fun aRunOfCodeTheLearnerChangedWhileItRanShowsAsStaleAndAnswersNothing() {
+        val held = startARun()
+
+        editLine(LOOP.replace("n < 100", "n <= 100"))
+        held.complete(Unit)
+        rule.waitForIdle()
+
+        rule.onNodeWithText(CHANGED_CODE).assertExists()
+        assertNull(CodeRunnerWindow.answer)
+    }
+
+    private fun editLine(text: String) {
+        rule.onNode(hasSetTextAction()).performTextReplacement(text)
+        rule.waitForIdle()
+    }
+
     /** A Java step whose Run is out, its end held until the returned call completes. */
     private fun startARun(): CompletableDeferred<Unit> {
         val application = RuntimeEnvironment.getApplication()
@@ -99,6 +132,11 @@ class CodeRunnerWindowTest {
         rule.onNodeWithText("Run").performClick()
         rule.waitForIdle()
         return held
+    }
+
+    private companion object {
+        const val LOOP = "        for (int n = 1; n < 100; n++) total += n;"
+        const val CHANGED_CODE = "You changed the code. Run it again to see the new output."
     }
 
     private val ActivityAnswer?.runId: String?
