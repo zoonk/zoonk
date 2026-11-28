@@ -36,13 +36,16 @@ case "$action" in
     # Every learner process shares one group: bounded tasks and memory, killed together.
     if [[ ! -d "$jail" ]]; then
       # A group hands controllers to its children only once its own processes move to a leaf.
+      # Boot tasks keep starting short-lived processes for a moment after a fork, so retry until they settle.
       mkdir -p /sys/fs/cgroup/sandbox
-      for attempt in {1..5}; do
+      for attempt in {1..40}; do
         for pid in $(< /sys/fs/cgroup/cgroup.procs); do
           echo "$pid" > /sys/fs/cgroup/sandbox/cgroup.procs 2>/dev/null || true
         done
         echo "+memory +pids" 2>/dev/null > /sys/fs/cgroup/cgroup.subtree_control && break
+        sleep 0.025
       done
+      [[ $(< /sys/fs/cgroup/cgroup.subtree_control) == *memory*pids* ]] || exit 125
       mkdir "$jail"
       ram=$(awk '/^MemTotal:/ { print $2 * 1024 }' /proc/meminfo)
       echo $((ram - ${RESERVED_MEMORY_BYTES})) > "$jail/memory.max"
