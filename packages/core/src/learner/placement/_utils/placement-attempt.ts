@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { testEventContext, trackTestEvents } from "../../../analytics/test-events";
+import { testEventContext, testStartRow, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
@@ -98,7 +98,7 @@ export async function openPlacementAttempt({ goalId, userId }: { goalId: string;
               test: "course",
             }),
             resumed: false,
-            row: goal.planRevealedAt ? ("quick" as const) : ("direct" as const),
+            row: testStartRow(goal),
           },
         },
         goal,

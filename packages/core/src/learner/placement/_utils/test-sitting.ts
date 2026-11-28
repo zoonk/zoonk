@@ -4,7 +4,7 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
 import { type AnalyticsEvent } from "../../../analytics/events";
-import { testEventContext, trackTestEvents } from "../../../analytics/test-events";
+import { testEventContext, testStartRow, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import {
   getGoalsCacheTag,
@@ -98,14 +98,15 @@ export async function openTestSitting({
   });
 
   const continuation = sitting.kind === "continuation";
-  const details = isJsonObject(goal.details) ? goal.details : {};
-  const direct = !goal.planRevealedAt && details.placementRequested === true;
-  const firstRow = direct ? "direct" : "quick";
 
   const events: AnalyticsEvent[] = [
     {
       name: "Test Started",
-      properties: { ...properties, resumed: false, row: continuation ? "continue" : firstRow },
+      properties: {
+        ...properties,
+        resumed: false,
+        row: continuation ? "continue" : testStartRow(goal),
+      },
     },
   ];
 

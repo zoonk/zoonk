@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { testEventContext, trackTestEvents } from "../../analytics/test-events";
+import { testEventContext, testStartRow, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -122,10 +122,7 @@ export async function startLanguageLevelTest({ goalId }: { goalId: string }) {
             test: "language",
           }),
           resumed: selected.resumed,
-          row:
-            readGoalDetails(goal).placementRequested === true && !goal.planRevealedAt
-              ? "direct"
-              : "quick",
+          row: testStartRow(goal),
         },
       },
     ]);

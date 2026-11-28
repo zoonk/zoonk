@@ -55,6 +55,12 @@ export function gradedTestAnswer({
   return correct ? "correct" : "incorrect";
 }
 
+/** A start is direct only when the learner asked for the test before their plan was shown; otherwise it was picked from the offer. */
+export function testStartRow(goal: Pick<Goal, "details" | "planRevealedAt">): "direct" | "quick" {
+  const requested = isJsonObject(goal.details) && goal.details.placementRequested === true;
+  return requested && !goal.planRevealedAt ? "direct" : "quick";
+}
+
 export function testSkipRow(
   goal: Pick<Goal, "details" | "planRevealedAt">,
   attemptId?: string | null,
