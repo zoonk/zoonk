@@ -1838,64 +1838,6 @@
         }
       }
     },
-    "Running %@ code needs a connection. Check yours and try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Ausführen von %@-Code brauchst du eine Verbindung. Prüfe deine Verbindung und versuch es noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para ejecutar código de %@, necesitas conexión. Revisa la tuya e inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour exécuter du code %@, il faut une connexion. Vérifie la tienne et réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per eseguire codice con %@ serve una connessione. Controlla la connessione e riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@のコードを実行するには接続が必要です。接続を確認して、もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 코드를 실행하려면 인터넷 연결이 필요해요. 연결 상태를 확인하고 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do uruchomienia kodu %@ potrzebujesz połączenia. Sprawdź swoje połączenie i spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Executar código em %@ exige conexão. Confira sua conexão e tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kodunu çalıştırmak için bağlantı gerekiyor. Bağlantını kontrol edip tekrar dene."
-          }
-        }
-      }
-    },
     "Running your code…" : {
       "localizations" : {
         "de" : {
@@ -3612,64 +3554,6 @@
         }
       }
     },
-    "Your code didn't run. Try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Code wurde nicht ausgeführt. Versuch es noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se ejecutó tu código. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton code ne s’est pas exécuté. Réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo codice non è stato eseguito. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コードを実行できませんでした。もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "코드가 실행되지 않았어요. 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się uruchomić kodu. Spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu código não foi executado. Tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kodun çalışmadı. Tekrar dene."
-          }
-        }
-      }
-    },
     "Your result" : {
       "comment" : "VoiceOver: the rows a query returned",
       "localizations" : {
@@ -3966,7 +3850,9 @@
           }
         }
       }
-    }
+    },
+    "Running %@ code needs a connection." : {},
+    "We couldn't run your code." : {}
   },
   "version" : "1.1"
 }
