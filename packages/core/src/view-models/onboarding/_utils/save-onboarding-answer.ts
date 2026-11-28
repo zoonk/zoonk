@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { readExamPicks } from "../../../exams/choices/exam-choices";
 import { getLeastDailyBudget, splitDailyBudget } from "../../../goals/daily-budget";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -20,6 +21,7 @@ import {
   type GoalAnswerInput,
   getCountryAnswerData,
   getDetailChanges,
+  hasGoalAnswer,
   isInvalidGoalAnswer,
   withoutReplacedAnswer,
 } from "./onboarding-answer-details";
@@ -121,12 +123,37 @@ async function getAnswerOperations({
 
 type OnboardingAnswerWrite = { previousGoal?: Goal; status: "invalid" | "notFound" | "saved" };
 
+/** Read under the write's lock: no goal to answer, or one that already holds this answer. */
+function findStoppedAnswer({
+  currentGoals,
+  goalId,
+  input,
+  onlyIfMissing,
+}: {
+  currentGoals: (Goal & { plan: Plan | null })[];
+  goalId: string;
+  input: GoalAnswerInput;
+  onlyIfMissing: boolean;
+}): "notFound" | "saved" | null {
+  const current = currentGoals.find(({ id }) => id === goalId);
+
+  if (!current) {
+    return "notFound";
+  }
+
+  const picked = readExamPicks(current.plan?.settings).examChoices;
+  return onlyIfMissing && hasGoalAnswer({ current, input, picked }) ? "saved" : null;
+}
+
+/** `onlyIfMissing` saves nothing when the goal already holds an answer to the question. */
 export async function saveAnswerInputs({
   goal,
   input,
+  onlyIfMissing = false,
 }: {
   goal: Goal;
   input: GoalAnswerInput;
+  onlyIfMissing?: boolean;
 }): Promise<
   | { goalIds: string[]; previousGoal?: Goal; status: "invalid" | "notFound" | "saved" }
   | { goals: number; minutes: number; status: "dayTooShort" }
@@ -163,8 +190,10 @@ export async function saveAnswerInputs({
         where: { id: { in: goalIds }, userId: goal.userId },
       });
 
-      if (!currentGoals.some((current) => current.id === goal.id)) {
-        return unchanged({ status: "notFound" });
+      const stopped = findStoppedAnswer({ currentGoals, goalId: goal.id, input, onlyIfMissing });
+
+      if (stopped) {
+        return unchanged({ status: stopped });
       }
 
       for (const current of currentGoals) {

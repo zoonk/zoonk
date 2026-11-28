@@ -23,8 +23,8 @@ import {
   type VocabularyModel,
   type VocabularyRow,
   clipSchema,
-  loadClip,
   loadRow,
+  resolveClip,
   romanizationSchema,
   toClipData,
 } from "./vocabulary-row";
@@ -144,6 +144,8 @@ type SetStored<Model extends VocabularyModel> = {
 };
 
 type SetProposed<Model extends VocabularyModel> = {
+  /** New text that says exactly what the clip already says, such as "12" spelled out as it's read. */
+  keepClip?: true;
   /** Only a revert sends it: the clip its old text had. */
   restoredClip?: Clip;
   id: string;
@@ -153,7 +155,7 @@ type SetProposed<Model extends VocabularyModel> = {
 
 async function resolveSet<Model extends VocabularyModel>(
   db: TransactionClient,
-  { id, model, restoredClip, set }: SetProposed<Model>,
+  { id, keepClip, model, restoredClip, set }: SetProposed<Model>,
 ): Promise<Resolution<SetStored<Model>>> {
   const parsed = setValuesSchema.safeParse(set);
 
@@ -194,11 +196,17 @@ async function resolveSet<Model extends VocabularyModel>(
     return refuse(collision);
   }
 
-  const before = changesText ? await loadClip(db, { id, model }) : null;
-  const clip = before ? { clip: { after: restoredClip ?? null, before } } : {};
+  const clips = await resolveClip(db, { changesText, id, keepClip, model, restoredClip });
+
+  if ("problem" in clips) {
+    return refuse(clips.problem);
+  }
+
+  const { after, before } = clips;
+  const clip = before ? { clip: { after: after ?? null, before } } : {};
 
   const media =
-    changesText && !restoredClip
+    changesText && !after
       ? vocabularyClipNeed({
           language: row.targetLanguage,
           model,
@@ -300,8 +308,8 @@ function setTargets(stored: SetStored<VocabularyModel>) {
 
 const RULES = {
   Sentence:
-    "A shared sentence's text and romanization. New text can't match another sentence of the language. A new clip is voiced before it can be approved, and approving writes both; a revert puts the old text's clip back. Every lesson showing it changes at once: its spoken screens copy the new text, and its word orders are written again.",
-  Word: "A shared word's text and romanization. New text can't match another word of the language, and only its case can change while lessons' reading, fill-in-the-blank or distractor tiles find it by its text: fix those tiles first. A new clip is voiced before it can be approved, and approving writes both; a revert puts the old text's clip back. Pronunciation guides stay unless the fix sets them (WordPronunciation).",
+    "A shared sentence's text and romanization. New text can't match another sentence of the language. A new clip is voiced before it can be approved, and approving writes both; { keepClip: true } next to set keeps the clip it has instead, for new text that says exactly what the clip already says (a number in digits spelled out the way the clip reads it), and the approver hears it. A revert puts the old text's clip back. Every lesson showing it changes at once: its spoken screens copy the new text, and its word orders are written again.",
+  Word: "A shared word's text and romanization. New text can't match another word of the language, and only its case can change while lessons' reading, fill-in-the-blank or distractor tiles find it by its text: fix those tiles first. A new clip is voiced before it can be approved, and approving writes both; { keepClip: true } next to set keeps the clip it has instead, for new text that says exactly what the clip already says, and the approver hears it. A revert puts the old text's clip back. Pronunciation guides stay unless the fix sets them (WordPronunciation).",
 } as const satisfies Record<VocabularyModel, string>;
 
 function vocabularySet<Model extends VocabularyModel>(model: Model) {
@@ -312,7 +320,12 @@ function vocabularySet<Model extends VocabularyModel>(model: Model) {
     proposal: {
       fields: [TEXT_FIELD[model], "romanization"],
       rules: RULES[model],
-      schema: z.strictObject({ id: idSchema, model: z.literal(model), set: setFieldsSchema }),
+      schema: z.strictObject({
+        id: idSchema,
+        keepClip: z.literal(true).optional(),
+        model: z.literal(model),
+        set: setFieldsSchema,
+      }),
     },
     resolve: (db, proposed: SetProposed<Model>) => resolveSet(db, proposed),
     revert: (db, stored) =>

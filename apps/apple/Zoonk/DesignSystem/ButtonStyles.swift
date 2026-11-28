@@ -4,7 +4,7 @@ import SwiftUI
 /// pointer behavior. `controlSize` picks main's sizes: `.large` for a screen's action (44pt),
 /// `.regular` (36pt), `.small` beside text (30pt). A destructive role draws main's destructive
 /// button in any of them; `.icon` on any of them is main's square icon button (`size="icon"`), and
-/// `.endsRow` on a ghost one is main's `edge="end"`. Glass stays on floating controls and toolbar
+/// `.onEdge(_:)` on a ghost one is main's `edge`. Glass stays on floating controls and toolbar
 /// items. Each shows its label and the one icon it carries, before its words or, with
 /// `.labelStyle(.trailingIcon)`, after them; the main action that Return presses carries none, as
 /// main's `EnterButton` takes none.
@@ -29,17 +29,24 @@ struct ZoonkButtonStyle: ButtonStyle {
 
   let variant: Variant
   var isIcon = false
-  var isAtRowEnd = false
+  var edge: HorizontalEdge?
   var isTight = false
 
   /// Main's `size="icon"`: a square as tall as the size, for a label that is only an icon.
-  var icon: ZoonkButtonStyle { ZoonkButtonStyle(variant: variant, isIcon: true) }
-
-  /// Main's `edge="end"`, for a ghost button that ends a row or a header: its glyph or its words
-  /// sit on the column's edge, where the row's other marks end, and its pressed box hangs past it.
-  var endsRow: ZoonkButtonStyle {
-    ZoonkButtonStyle(variant: variant, isIcon: isIcon, isAtRowEnd: true)
+  var icon: ZoonkButtonStyle {
+    var style = self
+    style.isIcon = true
+    return style
   }
+
+  /// A ghost button's label lines up with the column while its pressed box hangs past the edge.
+  func onEdge(_ edge: HorizontalEdge?) -> ZoonkButtonStyle {
+    var style = self
+    style.edge = edge
+    return style
+  }
+
+  var endsRow: ZoonkButtonStyle { onEdge(.trailing) }
 
   /// Main's `px-3` on a large button, for the quieter of two answers on a phone's bar, so the main
   /// action beside it keeps the larger part.
@@ -47,7 +54,7 @@ struct ZoonkButtonStyle: ButtonStyle {
 
   func makeBody(configuration: Configuration) -> some View {
     ZoonkButton(
-      configuration: configuration, variant: variant, isIcon: isIcon, isAtRowEnd: isAtRowEnd,
+      configuration: configuration, variant: variant, isIcon: isIcon, edge: edge,
       isTight: isTight
     )
     .layoutAction(configuration.role == .destructive ? "destructive" : variant.layoutName)
@@ -102,7 +109,7 @@ private struct ZoonkButton: View {
   let configuration: ButtonStyleConfiguration
   let variant: ZoonkButtonStyle.Variant
   let isIcon: Bool
-  let isAtRowEnd: Bool
+  let edge: HorizontalEdge?
   let isTight: Bool
 
   var body: some View {
@@ -121,15 +128,13 @@ private struct ZoonkButton: View {
       .padding(.horizontal, isIcon ? 0 : horizontalPadding)
       .padding(.vertical, isIcon ? 0 : verticalPadding)
       .frame(
-        minWidth: isIcon ? (isAtRowEnd ? nil : side) : variant == .main ? mainMinWidth : nil,
+        minWidth: isIcon ? (edge == nil ? side : nil) : variant == .main ? mainMinWidth : nil,
         minHeight: side, maxHeight: sharesHeight ? .infinity : nil
       )
       .frame(maxWidth: fills && !isIcon ? .infinity : nil)
       .background {
-        // At a row's end the box is centered on the glyph and as wide as any icon button's, so
-        // it's the glyph, not the box, that ends on the edge.
         shape.fill(fill)
-          .frame(width: isIcon && isAtRowEnd ? side : nil)
+          .frame(width: isIcon && edge != nil ? side : nil)
       }
       .overlay {
         if variant == .outline && !isDestructive {
@@ -141,8 +146,8 @@ private struct ZoonkButton: View {
       .scaleEffect(isPressed && !reduceMotion ? 0.97 : 1)
       .animation(.easeOut(duration: 0.15), value: isPressed)
       .contentShape(MinimumHitArea())
-      .padding(
-        .trailing, isAtRowEnd && !isIcon ? -ZoonkButtonStyle.horizontalPadding(controlSize) : 0)
+      .padding(.leading, edge == .leading && !isIcon ? -horizontalPadding : 0)
+      .padding(.trailing, edge == .trailing && !isIcon ? -horizontalPadding : 0)
   }
 
   private var fills: Bool { sizing == .flexible || (variant == .main && fillsRow) }

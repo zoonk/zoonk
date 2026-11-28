@@ -1,5 +1,7 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import "server-only";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { RECENTLY_ANSWERED_MS } from "./load-practice";
+
 /** Listening-only skills without a voiced recording not heard in the last day release their reserved subject time. */
 export async function loadIdleListeningSkillIds({
   examBlueprintId,
@@ -24,7 +26,8 @@ export async function loadIdleListeningSkillIds({
 
   const askable = sets.filter(
     (set) =>
-      set.kind === "audio" && (set.lastAnsweredAt?.getTime() ?? 0) <= now.getTime() - MS_PER_DAY,
+      set.kind === "audio" &&
+      (set.lastAnsweredAt?.getTime() ?? 0) <= now.getTime() - RECENTLY_ANSWERED_MS,
   );
 
   return new Set(
