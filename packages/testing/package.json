@@ -48,6 +48,8 @@
     "./fixtures/users": "./src/fixtures/users.ts",
     "./fixtures/warm-ups": "./src/fixtures/warm-ups.ts",
     "./fixtures/words": "./src/fixtures/words.ts",
+    "./no-database": "./src/no-database.ts",
+    "./once-per-run": "./src/once-per-run.ts",
     "./skip-after-timeout": "./src/skip-after-timeout.ts",
     "./stalled-run-reporter": "./src/stalled-run-reporter.ts",
     "./statement-counter": "./src/statement-counter.ts",

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { oncePerRun } from "@zoonk/testing/once-per-run";
 import setupTestDatabase from "../db/src/test-database";
 import { getTestRunEnvironment } from "../db/src/test-environment";
 
@@ -39,7 +40,7 @@ function seedRunLibrary(): void {
   process.stdout.write(`[core-library-setup] ${Math.round(performance.now() - started)} ms\n`);
 }
 
-export default async function setupCoreDatabase(): Promise<() => Promise<void>> {
+async function setupCoreDatabase(): Promise<() => Promise<void>> {
   const teardown = await setupTestDatabase();
 
   try {
@@ -50,3 +51,5 @@ export default async function setupCoreDatabase(): Promise<() => Promise<void>> 
     throw error;
   }
 }
+
+export default oncePerRun("core-database", setupCoreDatabase);
