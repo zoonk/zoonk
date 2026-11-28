@@ -123,6 +123,27 @@ describe("a program run on our servers", () => {
     });
   });
 
+  it("stops reading at the result, without waiting for the stream to close", async () => {
+    const opened = new TextEncoder().encode(frame("result", done));
+    const cancel = vi.fn();
+
+    respond(
+      new ReadableStream({
+        cancel,
+        start(controller) {
+          controller.enqueue(opened);
+        },
+      }),
+    );
+
+    await expect(run()).resolves.toStrictEqual({
+      outcome: { result: done, status: "finished" },
+      phases: [],
+    });
+
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it("can't run when the server couldn't start one", async () => {
     const unavailable = { error: null, errorOutput: "", output: "", runId: RUN_ID };
     respond(streamOf(frame("result", { ...unavailable, stop: "unavailable" })));

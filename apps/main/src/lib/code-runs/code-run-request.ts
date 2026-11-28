@@ -28,7 +28,10 @@ function toFinished(result: CodeRunResult): CodeRunOutcome {
   return result.stop === "unavailable" ? UNAVAILABLE : { result, status: "finished" };
 }
 
-/** A stream that ends before its result broke off on the way, so it counts as offline. */
+/**
+ * Read until the result, then let the stream go: nothing after it matters. A stream that ends
+ * before its result broke off on the way, so it counts as offline.
+ */
 async function readRunStream({
   body,
   onPhase,
@@ -65,6 +68,12 @@ async function readRunStream({
     /* eslint-disable no-await-in-loop -- A stream is read in order, one chunk at a time. */
     while (!chunk.done) {
       parser.feed(decoder.decode(chunk.value, { stream: true }));
+
+      if (read.outcome) {
+        await reader.cancel();
+        return;
+      }
+
       chunk = await reader.read();
     }
     /* eslint-enable no-await-in-loop */
