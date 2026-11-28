@@ -45,16 +45,16 @@ When updating an issue, change its priority only when what you learned changes i
 
 ## Labels
 
-Give every new issue at least one label: one for each app or package the problem is in, such as `main:gameplay`, `packages:core` or `ios:player` (the Apple app's labels start with `ios:`). List them with `gh label list --repo zoonk/zoonk --limit 200`, check how recent issues about the same screen or code are labeled, and pass each with `--label <name>`, or `gh issue edit <number> --add-label <name>` for an existing issue. Skip labels for an app or package that's no longer in the repo.
+Give every new issue at least one label: one for each app or package the problem is in, named after its folder (such as `main`, `apple`, `android`, `core` or `learn`), or `tooling` for root scripts, local checks and agent tooling. List them with `gh label list --repo zoonk/zoonk --limit 200`, check how recent issues about the same code are labeled, and pass each with `--label <name>`, or `gh issue edit <number> --add-label <name>` for an existing issue. Skip labels for an app or package that's no longer in the repo.
 
 When no label fits, create the one the issue needs, not a set of them:
 
-- Name it `<prefix>:<area>`, with the prefix the app's other labels use (`packages` for a package) and an area that will last, like a screen or feature (`plan`) rather than the bug.
-- Give it its prefix's color. A new prefix, for a part of the repo no label covers yet, gets a color no other prefix uses.
+- Name it after the app or package folder, with no prefix or `:area` suffix (such as `mailbox` or `i18n`).
+- Give a package `0e8a16` (the color shared by package labels); give a new app a color no other app label uses.
 - Describe what it covers in a few words.
 
 ```sh
-gh label create <prefix>:<area> --repo zoonk/zoonk --color <prefix's color> --description "<what it covers>"
+gh label create <name> --repo zoonk/zoonk --color <hex> --description "<what it covers>"
 ```
 
 When updating an issue that has no label, add one.

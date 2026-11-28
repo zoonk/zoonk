@@ -4,7 +4,7 @@ description: Use when filing or updating a Zoonk GitHub issue (its type, priorit
 license: MIT
 metadata:
   author: zoonk
-  version: "2.9.0"
+  version: "2.10.0"
 ---
 
 # GitHub issues
