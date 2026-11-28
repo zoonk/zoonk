@@ -44,10 +44,7 @@ function typegen(directory: string): Promise<boolean> {
   });
 }
 
-/**
- * Type-aware lint reads each Next.js app's generated route types, and a new worktree has none, so
- * lint reported hundreds of errors on route props. Apps whose routes didn't change are skipped.
- */
+/** Type-aware lint reads each Next.js app's generated route types, which a new worktree lacks. */
 async function generateRouteTypes(root: string): Promise<string[]> {
   const apps = readdirSync(join(root, "apps")).filter((app) =>
     existsSync(join(root, "apps", app, "next.config.ts")),

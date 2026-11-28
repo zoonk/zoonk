@@ -18,7 +18,6 @@ const INPUTS = ["prisma.config.ts", "src/prisma/generate-metadata.mts"];
 const OUTPUTS = ["src/generated/prisma/client.ts", "src/generated/metadata/schema.json"];
 const STAMP = "src/generated/.inputs";
 
-/** What the generated client is made from: the schema, the generators and the installed Prisma. */
 export function prismaInputs(directory: string): string {
   const hash = createHash("sha256");
   const prisma = createRequire(join(directory, "package.json")).resolve("prisma/package.json");
@@ -40,9 +39,9 @@ export function prismaInputs(directory: string): string {
 }
 
 /**
- * Turbo runs `db:generate` before every build, typecheck, lint and test, and two at once in one
- * checkout used to rewrite the client while the other read it. Generations take turns, and one
- * whose inputs match the last finished generation leaves the files alone.
+ * Turbo runs `db:generate` before every build, typecheck, lint and test, so runs in one checkout
+ * overlap: they take turns, and one whose inputs match the last generation leaves alone the files
+ * another task is reading.
  */
 export async function generatePrismaClient(worktree: string): Promise<"current" | "generated"> {
   const directory = join(worktree, "packages/db");

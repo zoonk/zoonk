@@ -60,15 +60,15 @@ function isRunning(pid: number): boolean {
   }
 }
 
-async function waitForExit(pids: number[], timeoutMs: number): Promise<number[]> {
-  const deadline = Date.now() + timeoutMs;
+async function waitForExit(pids: number[], deadline: number): Promise<number[]> {
+  const running = pids.filter((pid) => isRunning(pid));
 
-  while (pids.some((pid) => isRunning(pid)) && Date.now() < deadline) {
-    // oxlint-disable-next-line no-await-in-loop -- each check waits for the processes to exit since the last
-    await sleep(POLL_MS);
+  if (running.length === 0 || Date.now() >= deadline) {
+    return running;
   }
 
-  return pids.filter((pid) => isRunning(pid));
+  await sleep(POLL_MS);
+  return waitForExit(running, deadline);
 }
 
 async function stop(checkout: string): Promise<void> {
@@ -85,13 +85,13 @@ async function stop(checkout: string): Promise<void> {
 
   const launchersLeft = await waitForExit(
     launchers.map(({ pid }) => pid),
-    LAUNCHER_EXIT_MS,
+    Date.now() + LAUNCHER_EXIT_MS,
   );
 
   // Each service stops on its own within seconds of its launcher; see `stop-with-launcher.mts`.
   const servicesLeft = await waitForExit(
     services.map(({ pid }) => pid),
-    SERVICE_EXIT_MS,
+    Date.now() + SERVICE_EXIT_MS,
   );
 
   const left = [...launchersLeft, ...servicesLeft];

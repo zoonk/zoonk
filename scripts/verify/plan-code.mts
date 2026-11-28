@@ -87,7 +87,6 @@ function testCheck({
   };
 }
 
-/** Sends each test to the config that includes it, so a run never skips a changed test. */
 function testChecks(workspace: Workspace, paths: string[], input: PlanInput): PlannedCheck[] {
   const other = OTHER_CONFIGS[workspace.name];
 

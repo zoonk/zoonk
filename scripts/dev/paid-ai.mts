@@ -36,7 +36,6 @@ function appValue({
   return undefined;
 }
 
-/** One line saying whether the apps about to start can spend on paid AI calls. */
 export function describePaidAi({
   apps,
   environment,
