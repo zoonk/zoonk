@@ -34,7 +34,28 @@ function testsFor(path: string, tracked: Set<string>, all: string[]): string[] {
   );
 }
 
-function testCheck(workspace: Workspace, paths: string[], input: PlanInput): PlannedCheck {
+/** Test files a workspace's `test` config excludes, and the script whose config runs them. */
+const OTHER_CONFIGS: Record<string, { pattern: RegExp; script: string; why: string }> = {
+  api: {
+    pattern: /\.integration\.test\.ts$/u,
+    script: "test:workflow",
+    why: "integration tests run the real Workflow runtime in their own config",
+  },
+};
+
+function testCheck({
+  id,
+  input,
+  paths,
+  script,
+  workspace,
+}: {
+  id: string;
+  input: PlanInput;
+  paths: string[];
+  script: string;
+  workspace: Workspace;
+}): PlannedCheck {
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
   const tracked = new Set(all);
   const tests = [...new Set(paths.flatMap((path) => testsFor(path, tracked, all)))];
@@ -50,9 +71,9 @@ function testCheck(workspace: Workspace, paths: string[], input: PlanInput): Pla
   const browser = tests.some((path) => path.includes(".browser.test."));
 
   return {
-    command: `${queued}pnpm --filter ${workspace.name} test ${targets.join(" ")}`,
+    command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.join(" ")}`,
     evidence: "passed and failed counts; every failure fixed",
-    id: `test:${workspace.name}`,
+    id,
     kind: "command",
     needs: [
       ...(DATABASE_TESTS.has(workspace.name) ? [DATABASE] : []),
@@ -64,6 +85,64 @@ function testCheck(workspace: Workspace, paths: string[], input: PlanInput): Pla
         ? `no test sits beside ${untested.length} changed file(s), so this runs their folders' tests`
         : `${tests.length} test file(s) beside or among the changed files`,
   };
+}
+
+/** Sends each test to the config that includes it, so a run never skips a changed test. */
+function testChecks(workspace: Workspace, paths: string[], input: PlanInput): PlannedCheck[] {
+  const other = OTHER_CONFIGS[workspace.name];
+
+  if (!other || !workspace.scripts.includes(other.script)) {
+    return [testCheck({ id: `test:${workspace.name}`, input, paths, script: "test", workspace })];
+  }
+
+  const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
+  const owned = all.filter((path) => other.pattern.test(path));
+  const regular = all.filter((path) => !other.pattern.test(path));
+  const ownTests = (path: string) => testsFor(path, new Set(owned), owned);
+  const regularTests = (path: string) => testsFor(path, new Set(regular), regular);
+
+  const main = paths.filter(
+    (path) =>
+      !other.pattern.test(path) && (regularTests(path).length > 0 || ownTests(path).length === 0),
+  );
+
+  const elsewhere = paths.filter(
+    (path) =>
+      other.pattern.test(path) ||
+      ownTests(path).length > 0 ||
+      (regularTests(path).length === 0 &&
+        owned.some((test) => test.startsWith(`${dirname(path)}/`))),
+  );
+
+  const rest = { ...input, tracked: input.tracked.filter((path) => !other.pattern.test(path)) };
+
+  return [
+    ...(main.length > 0
+      ? [
+          testCheck({
+            id: `test:${workspace.name}`,
+            input: rest,
+            paths: main,
+            script: "test",
+            workspace,
+          }),
+        ]
+      : []),
+    ...(elsewhere.length > 0
+      ? [
+          {
+            ...testCheck({
+              id: `${other.script}:${workspace.name}`,
+              input: { ...input, tracked: owned },
+              paths: elsewhere,
+              script: other.script,
+              workspace,
+            }),
+            why: other.why,
+          },
+        ]
+      : []),
+  ];
 }
 
 export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
@@ -124,6 +203,6 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
       : []),
     ...touched
       .filter((workspace) => workspace.scripts.includes("test"))
-      .map((workspace) => testCheck(workspace, byWorkspace.get(workspace.name) ?? [], input)),
+      .flatMap((workspace) => testChecks(workspace, byWorkspace.get(workspace.name) ?? [], input)),
   ];
 }
