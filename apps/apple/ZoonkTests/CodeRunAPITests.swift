@@ -153,9 +153,43 @@ struct CodeRunAPITests {
 
   @Test func aRequestTheServerCantTakeIsUnavailableAndAnEndedSessionThrows() async throws {
     #expect(try await run([.status(400, "VALIDATION_ERROR")]).0 == .unavailable)
-    #expect(try await run([.status(500, "INTERNAL_ERROR")]).0 == .unavailable)
     await #expect(throws: APIError.unauthorized) {
       try await run([.status(401, "UNAUTHORIZED")])
+    }
+  }
+
+  @Test func aServerErrorThrowsSinceTheProgramMayHaveRun() async throws {
+    await #expect(throws: APIError.unavailable) {
+      try await run([.status(500, "INTERNAL_ERROR")])
+    }
+    await #expect(throws: APIError.unavailable) {
+      try await run([.status(502, "BAD_GATEWAY")])
+    }
+  }
+
+  @Test func aRunWhoseEndNeverArrivedIsSentAgainUnderItsRequest() {
+    var requests = CodeRunRequests()
+    let first = requests.id(for: "class Main {}")
+
+    for outcome in [CodeRunOutcome.offline, .unanswered, nil] {
+      requests.end(after: outcome)
+      #expect(requests.id(for: "class Main {}") == first)
+    }
+
+    #expect(requests.id(for: "class Main { }") != first)
+  }
+
+  @Test func ourServersAnswerEndsTheRequest() {
+    let answers: [CodeRunOutcome] = [
+      .finished(CodeProgramRun(stop: .done, output: "hi\n", runID: Self.runID)),
+      .refused(.signUpRequired), .unavailable,
+    ]
+
+    for answer in answers {
+      var requests = CodeRunRequests()
+      let first = requests.id(for: "class Main {}")
+      requests.end(after: answer)
+      #expect(requests.id(for: "class Main {}") != first)
     }
   }
 

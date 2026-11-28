@@ -83,7 +83,7 @@ private struct CodeRunnerCanvas: View {
   @State private var showsPhase = false
   @State private var issue: CodeRunIssue?
   /// A run that broke off is sent again under its request, so the server answers it once.
-  @State private var retryRequest: (code: String, id: String)?
+  @State private var requests = CodeRunRequests()
   @State private var revision = 0
   @ActivityState("isStale") private var isStale = false
   @State private var runtime: CodeRuntimeStatus
@@ -358,7 +358,7 @@ private struct CodeRunnerCanvas: View {
         issue = .refused(limit)
       case .offline:
         issue = .offline
-      case .unavailable:
+      case .unavailable, .unanswered:
         issue = .unavailable
       case nil:
         break
@@ -371,11 +371,9 @@ private struct CodeRunnerCanvas: View {
       return .finished(await runner.run(code))
     }
 
-    let requestID =
-      retryRequest.flatMap { $0.code == code ? $0.id : nil } ?? UUID().uuidString.lowercased()
     let outcome = await codeRuns.run(
       CodeRuns.Request(
-        code: code, language: fields.language, id: requestID,
+        code: code, language: fields.language, id: requests.id(for: code),
         phase: { phase in
           if activeRun == id {
             runPhase = phase
@@ -383,7 +381,7 @@ private struct CodeRunnerCanvas: View {
         },
         keepWaiting: { activeRun == id }))
 
-    retryRequest = outcome == .offline ? (code, requestID) : nil
+    requests.end(after: outcome)
     return outcome
   }
 

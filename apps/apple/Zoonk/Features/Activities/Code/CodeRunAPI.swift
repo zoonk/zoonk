@@ -14,6 +14,41 @@ enum CodeRunOutcome: Equatable, Sendable {
   case offline
   /// The program didn't run this time.
   case unavailable
+  /// We took the run but failed before its result, so it may have run.
+  case unanswered
+
+  /// Our servers' answer to the request. Anything else may have run and spent the learner's
+  /// allowance, so the same program runs again under the same request, which the server answers
+  /// with that run's result.
+  var answersRequest: Bool {
+    switch self {
+    case .offline, .unanswered: false
+    case .finished, .refused, .unavailable: true
+    }
+  }
+}
+
+/// The request each run on our servers goes under: a new one for each program, kept until our
+/// servers answer it.
+struct CodeRunRequests {
+  private var unanswered: (code: String, id: String)?
+
+  mutating func id(for code: String) -> String {
+    if let unanswered, unanswered.code == code {
+      return unanswered.id
+    }
+
+    let id = UUID().uuidString.lowercased()
+    unanswered = (code, id)
+    return id
+  }
+
+  /// Nil when nothing waited for the outcome, which leaves the request open as well.
+  mutating func end(after outcome: CodeRunOutcome?) {
+    if outcome?.answersRequest == true {
+      unanswered = nil
+    }
+  }
 }
 
 /// Runs a program in a language the device can't run (`CodeLanguage.runsOnDevice`) on our servers.
@@ -44,7 +79,7 @@ struct CodeRuns: Sendable {
       switch result {
       case .done(let outcome): return outcome
       case .failed(.network): return .offline
-      case .failed: return .unavailable
+      case .failed: return .unanswered
       case .obsolete: return nil
       }
     }
@@ -74,7 +109,8 @@ struct CodeRunAPI: Sendable {
   /// A learner runs one program at a time, on any device, so "already running" waits and asks
   /// again under the same request: that request's own run answers once it ends, and another
   /// device's run lets this one start once it ends. The server ends a lost run, so the asking ends
-  /// too. A connection that fails or closes before the result throws `APIError.network`.
+  /// too. A connection that fails or closes before the result throws `APIError.network`, and a
+  /// server error `APIError.unavailable`: either may come after the program ran.
   func run(_ request: CodeRuns.Request, token: String?) async throws -> CodeRunOutcome {
     guard
       let language = Operations.RunCode.Input.Body.JsonPayload.LanguagePayload(
@@ -134,7 +170,15 @@ struct CodeRunAPI: Sendable {
         return Self.refused(status: 429, try? response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
-      case .badRequest, .internalServerError, .undocumented:
+      case .badRequest:
+        return .unavailable
+      case .internalServerError:
+        throw APIError.unavailable
+      case .undocumented(let status, _):
+        if status >= 500 {
+          throw APIError.unavailable
+        }
+
         return .unavailable
       }
     } catch {

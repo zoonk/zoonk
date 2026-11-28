@@ -87,7 +87,7 @@
         } catch APIError.network {
           return .offline
         } catch {
-          return .unavailable
+          return .unanswered
         }
       }
     }
