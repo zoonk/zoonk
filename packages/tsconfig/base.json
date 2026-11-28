@@ -5,7 +5,7 @@
     "allowArbitraryExtensions": true,
     "allowJs": true,
     "esModuleInterop": true,
-    "incremental": true,
+    "incremental": false,
     "isolatedModules": true,
     "lib": ["dom", "dom.iterable", "esnext"],
     "module": "esnext",
