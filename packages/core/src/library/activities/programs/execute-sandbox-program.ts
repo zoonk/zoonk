@@ -22,8 +22,8 @@ const TRAILING_PROJECT = /\s+\[[^\]]+\]$/u;
 
 /**
  * The one line that names what went wrong, without the file and position the editor already
- * marks and without the compiler's severity label: clients show it beside the line it points at,
- * and show the full diagnostics separately.
+ * marks and without the compiler's severity label, since clients show only it beside the line
+ * it points at.
  */
 function errorMessage(errorLine: RegExp, errorOutput: string) {
   const lines = errorOutput
