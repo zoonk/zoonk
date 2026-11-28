@@ -2,6 +2,7 @@
 // it imports may come from node_modules.
 import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
 import { writeAndroidSdkLocation } from "./android-sdk.mts";
@@ -12,7 +13,6 @@ import {
 } from "./cleanup.mts";
 import {
   databaseName,
-  generatePrisma,
   markDatabase,
   migrateDatabase,
   prepareDatabases,
@@ -101,7 +101,7 @@ async function setupDatabases({ isolated, source }: { isolated: boolean; source:
   log("Generating Prisma and applying migrations…");
 
   await together([
-    generatePrisma(worktree),
+    generatePrismaClient(worktree),
     ...databases.map((database) => migrateDatabase({ database, worktree })),
   ]);
 
@@ -163,7 +163,7 @@ async function main(): Promise<void> {
     );
 
     await installDependencies();
-    await generatePrisma(worktree);
+    await generatePrismaClient(worktree);
   }
 
   if (!process.env.CI) {
