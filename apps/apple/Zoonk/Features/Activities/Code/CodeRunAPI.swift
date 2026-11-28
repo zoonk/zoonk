@@ -200,8 +200,20 @@ struct CodeRunAPI: Sendable {
     }
   }
 
+  /// Paying doesn't lift the day's ceiling on runs, so a free learner reads it as a subscriber
+  /// does: more tomorrow, with nothing to buy.
   private static func refused(status: Int, _ error: Components.Schemas._Error?) -> CodeRunOutcome {
-    voiceRefusal(status: status, error: error).limit.map(CodeRunOutcome.refused) ?? .unavailable
+    let refusal = voiceRefusal(status: status, error: error)
+
+    guard let limit = refusal.limit else {
+      return .unavailable
+    }
+
+    if refusal.resource == "codeRun", case .limitReached(let period, .free) = limit {
+      return .refused(.limitReached(period: period, tier: .plus))
+    }
+
+    return .refused(limit)
   }
 }
 

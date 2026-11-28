@@ -105,6 +105,13 @@ struct VoiceRefusal: Error, Equatable, Sendable {
     code == "PLUS_REQUIRED"
   }
 
+  /// What ran out, as the server names it, such as `codeRun`.
+  var resource: String? {
+    let object = details?.value as? [String: (any Sendable)?]
+    let limit = (object?["limit"] ?? nil) as? [String: (any Sendable)?]
+    return (limit?["resource"] ?? nil) as? String
+  }
+
   /// Mirrors main's `readRefusedLimit`: 403 asks a guest to sign up, 402 a free learner to wait or
   /// subscribe, a 429 is a short break or a subscriber's cap for today.
   var limit: HelpLimit? {

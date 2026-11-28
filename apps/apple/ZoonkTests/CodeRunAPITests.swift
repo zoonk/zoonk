@@ -142,6 +142,18 @@ struct CodeRunAPITests {
         == .refused(.limitReached(period: .day, tier: .plus)))
     #expect(try await run([.status(403, "SIGN_UP_REQUIRED")]).0 == .refused(.signUpRequired))
 
+    let ceiling = { (tier: String) in
+      #"{"limit":{"period":"day","resource":"codeRun","limit":300,"tier":"\#(tier)"}}"#
+    }
+    for tier in ["free", "plus"] {
+      #expect(
+        try await run([.status(429, "USAGE_LIMIT_REACHED", details: ceiling(tier))]).0
+          == .refused(.limitReached(period: .day, tier: .plus)))
+    }
+    #expect(
+      try await run([.status(403, "USAGE_LIMIT_REACHED", details: ceiling("guest"))]).0
+        == .refused(.limitReached(period: .day, tier: .guest)))
+
     let slowDown = try await run([
       .status(429, "SLOW_DOWN", details: #"{"retryAfterSeconds":20}"#)
     ]).0
