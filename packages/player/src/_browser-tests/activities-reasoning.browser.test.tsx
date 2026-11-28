@@ -293,13 +293,14 @@ describe("reasoning activities", () => {
       await matchCards(left, right);
     }
 
-    for (const { left, right } of pairs) {
-      // oxlint-disable-next-line no-await-in-loop -- Each pair is checked once the board settles.
-      await expectSideBySide(
-        page.getByRole("button", { name: `${left}, matched` }),
-        page.getByRole("button", { name: `${right}, matched` }),
-      );
-    }
+    await Promise.all(
+      pairs.map(({ left, right }) =>
+        expectSideBySide(
+          page.getByRole("button", { name: `${left}, matched` }),
+          page.getByRole("button", { name: `${right}, matched` }),
+        ),
+      ),
+    );
   });
 
   it("match pairs: after a wrong pair the first card stays picked, and the result names the miss under a board that marks its pair", async () => {

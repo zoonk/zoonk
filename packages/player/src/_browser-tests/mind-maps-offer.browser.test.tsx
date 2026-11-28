@@ -205,10 +205,11 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("9", { exact: true })).toBeVisible();
 
     // Atoms writes its lessons first, so the five chapters made at once come before it.
-    for (const title of ["Bonds", "Reactions", "Acids", "Gases", "Solutions"]) {
-      // oxlint-disable-next-line no-await-in-loop -- One row after the other.
-      await expect.element(rowCreate(title)).toBeVisible();
-    }
+    await Promise.all(
+      ["Bonds", "Reactions", "Acids", "Gases", "Solutions"].map((title) =>
+        expect.element(rowCreate(title)).toBeVisible(),
+      ),
+    );
 
     await expect.element(notMade().getByText("Atoms")).not.toBeInTheDocument();
 
@@ -497,17 +498,18 @@ describe("the Mind maps page's gate is the list's offer", () => {
 
       await expect.element(notMade().getByText(/didn't finish/u)).not.toBeInTheDocument();
 
-      for (const title of titles) {
-        // oxlint-disable-next-line no-await-in-loop -- One row after the other.
-        await expect
-          .element(
-            notMade()
-              .getByRole("listitem")
-              .filter({ hasText: title })
-              .getByRole("button", { name: "Try again" }),
-          )
-          .toBeVisible();
-      }
+      await Promise.all(
+        titles.map((title) =>
+          expect
+            .element(
+              notMade()
+                .getByRole("listitem")
+                .filter({ hasText: title })
+                .getByRole("button", { name: "Try again" }),
+            )
+            .toBeVisible(),
+        ),
+      );
     },
   );
 
