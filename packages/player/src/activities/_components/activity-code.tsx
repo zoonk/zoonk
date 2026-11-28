@@ -1,6 +1,12 @@
 "use client";
 
-import { CODE_FIELD_TEXT, CodeLineNumber, CodeTokens } from "@zoonk/learn/code";
+import {
+  CODE_FIELD_TEXT,
+  CodeLineNumber,
+  CodeTokens,
+  codeIndent,
+  wrapIndent,
+} from "@zoonk/learn/code";
 import { codeLineText, highlightCode } from "@zoonk/learn/code/highlight";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
@@ -22,12 +28,14 @@ export function ActivityCodeLineInput({
   value: string;
 }) {
   const kept = useKeptTyping({ value });
+  const hang = wrapIndent(codeIndent(value));
 
   return (
     <span className="grid min-w-0 flex-1" data-slot="activity-code-line-input">
       <span
         aria-hidden="true"
-        className="col-start-1 row-start-1 wrap-anywhere whitespace-pre-wrap"
+        className="col-start-1 row-start-1 break-all wrap-anywhere whitespace-pre-wrap"
+        style={hang}
       >
         <CodeTokens field tokens={highlightCode(value, language)[0] ?? []} />
       </span>
@@ -39,11 +47,12 @@ export function ActivityCodeLineInput({
         autoCorrect="off"
         className={cn(
           FIELD_RESET,
-          "relative z-10 -my-(--target-pad) w-full py-(--target-pad) wrap-anywhere whitespace-pre-wrap [--target-pad:max(0px,calc((44px-1lh)/2))]",
+          "relative z-10 -my-(--target-pad) w-full py-(--target-pad) break-all wrap-anywhere whitespace-pre-wrap [--target-pad:max(0px,calc((44px-1lh)/2))]",
         )}
         onChange={(event) => onChange(event.target.value.replaceAll(/[\r\n]/gu, ""))}
         rows={1}
         spellCheck={false}
+        style={hang}
         value={value}
         {...props}
         {...kept}

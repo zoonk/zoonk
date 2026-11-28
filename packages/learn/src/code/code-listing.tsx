@@ -98,8 +98,9 @@ export function CodeLineNumber({ number, style }: { number: number; style?: Reac
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
 
-function indentOf(tokens: readonly CodeToken[]): number {
-  const leading = /^[ \t]*/u.exec(codeLineText(tokens))?.[0] ?? "";
+/** How many columns a line's leading spaces and tabs take. */
+export function codeIndent(text: string): number {
+  const leading = /^[ \t]*/u.exec(text)?.[0] ?? "";
 
   return leading
     .split("")
@@ -110,9 +111,13 @@ function indentOf(tokens: readonly CodeToken[]): number {
     );
 }
 
-/** The rows a wrapped line takes after its first start `indent` characters in. */
-function wrapIndent(indent: number): React.CSSProperties | undefined {
-  return indent > 0 ? { paddingInlineStart: `${indent}ch`, textIndent: `-${indent}ch` } : undefined;
+/**
+ * The rows a wrapped line takes after its first start `indent` characters in, but never more than a
+ * third of the way across, so a deep indent in a narrow column (large text) leaves room for code.
+ */
+export function wrapIndent(indent: number): React.CSSProperties | undefined {
+  const hang = `min(${indent}ch, 33%)`;
+  return indent > 0 ? { paddingInlineStart: hang, textIndent: `calc(-1 * ${hang})` } : undefined;
 }
 
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
@@ -266,7 +271,7 @@ export function CodeListing(props: CodeListingProps) {
         return (
           <CodeLine
             aria-current={tone === "current" ? "step" : undefined}
-            indent={indentOf(tokens)}
+            indent={codeIndent(text)}
             key={key}
             number={index + 1}
             spoken={speakLine(text, index + 1)}
@@ -306,7 +311,7 @@ export function CodeSnippet({ code, language }: { code: string; language: string
 
       {highlightCode(code, language).map((tokens, index) => {
         const key = `${index}:${codeLineText(tokens)}`;
-        const indent = indentOf(tokens);
+        const indent = codeIndent(codeLineText(tokens));
 
         return (
           <span

@@ -1,7 +1,7 @@
 "use client";
 
 import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/program-languages";
-import { CodeFrame, CodeLine, CodeTokens } from "@zoonk/learn/code";
+import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code";
 import { highlightCode } from "@zoonk/learn/code/highlight";
 import { useSpokenCode } from "@zoonk/learn/code/spoken";
 import { useAppLocale } from "@zoonk/learn/locale";
@@ -123,6 +123,7 @@ export function CodeRunnerActivity({
 
             return (
               <CodeLine
+                indent={canEdit ? 0 : codeIndent(line)}
                 key={number}
                 number={number}
                 spoken={canEdit ? undefined : spoken.line(line, number)}
