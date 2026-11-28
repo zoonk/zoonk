@@ -25,6 +25,8 @@ import {
 } from "./media.mts";
 import { type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
 
+const DEFAULT_TEXT_PX = 16;
+
 /**
  * Waits until the page stops changing, unless `settle` is false, as for a loading state.
  * `scenario` names the state shown, with the id every platform uses for it.
@@ -92,6 +94,16 @@ function watchDocuments(page: Page): () => Promise<string> {
     const pages = await Promise.all(loads);
     return pages.findLast((html) => html.length > 0) ?? "";
   };
+}
+
+/** The browser's default text size, which a steps file may raise (`Page.setFontSizes`). */
+function readTextScale(defaultTextPx: number) {
+  const probe = document.createElement("div");
+  probe.style.fontSize = "medium";
+  document.body.append(probe);
+  const size = Number(getComputedStyle(probe).fontSize.replace(/px$/u, ""));
+  probe.remove();
+  return size / defaultTextPx;
 }
 
 async function captureScreen({
@@ -179,10 +191,11 @@ async function captureScreen({
 
     // The layout of the state just shot, read before a step can change it.
     const layout = await page.evaluate(readAlignment, WEB_TABLE);
+    const textScale = await page.evaluate(readTextScale, DEFAULT_TEXT_PX);
     const path = new URL(page.url()).pathname;
 
     captures.push({
-      ...webCapture({ app: checkout.app, page: layout, path, scheme, viewport }),
+      ...webCapture({ app: checkout.app, page: layout, path, scheme, textScale, viewport }),
       scenario: scenario ?? null,
     });
 
