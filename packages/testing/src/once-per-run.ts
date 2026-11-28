@@ -19,7 +19,12 @@ export function oncePerRun(name: string, setup: () => Promise<Teardown>): () => 
 
     setups.set(name, shared);
     shared.users += 1;
-    const teardown = await shared.pending;
+
+    // A watch session that reruns after a failed setup tries again instead of reusing the failure.
+    const teardown = await shared.pending.catch((error: unknown) => {
+      setups.delete(name);
+      throw error;
+    });
 
     return async () => {
       shared.users -= 1;
