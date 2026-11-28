@@ -162,7 +162,6 @@ function panel(slot: string, content = "") {
 }
 
 /** A laptop's viewport less the 15 px a classic scrollbar's gutter keeps. */
-// oxlint-disable-next-line no-magic-numbers -- A laptop's room in pixels.
 const ROOM = new DOMRect(0, 0, 1425, 900);
 
 /** A drawer whose backdrop fills the room, every other element drawn at `box`. */
@@ -286,7 +285,7 @@ describe("shared panel readings", () => {
       configurable: true,
       value: () => [{ finished: promise }],
     });
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The adapter implements the page's serialized-evaluation boundary.
+
     const page = {
       evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
     } as unknown as Page;

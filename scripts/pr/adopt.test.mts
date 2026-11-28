@@ -153,7 +153,6 @@ describe("pr:media adopt, an Android render into a capture folder", () => {
       after.result.problems.filter((problem) =>
         /measurements were not recorded/u.test(problem.detail ?? ""),
       ).length,
-      // oxlint-disable-next-line no-magic-numbers -- Version 1 omits four new relationships.
       4,
     );
 

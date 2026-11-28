@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* oxlint-disable no-magic-numbers -- Review fixtures describe browser geometry in pixels. */
 import assert from "node:assert/strict";
 import { describe, it, vi } from "vitest";
 import { element, fixtureCapture } from "./alignment-fixtures.mts";

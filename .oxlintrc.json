@@ -249,7 +249,7 @@
       }
     },
     {
-      "files": ["*.test.ts", "*.test.tsx"],
+      "files": ["*.test.ts", "*.test.tsx", "*.test.mts"],
       "rules": {
         "eslint/max-lines": "off",
         "eslint/max-lines-per-function": "off",
@@ -273,6 +273,10 @@
         "vitest/require-hook": "error",
         "vitest/require-top-level-describe": "error"
       }
+    },
+    {
+      "files": ["*.test.mts"],
+      "rules": { "vitest/require-hook": "off", "vitest/require-top-level-describe": "off" }
     },
     {
       "files": [
@@ -359,7 +363,10 @@
       ],
       "rules": { "zoonk/no-custom-retry": "error" }
     },
-    { "files": ["*.test.ts", "*.test.tsx"], "rules": { "zoonk/no-custom-retry": "off" } },
+    {
+      "files": ["*.test.ts", "*.test.tsx", "*.test.mts"],
+      "rules": { "zoonk/no-custom-retry": "off" }
+    },
     {
       "files": [
         "apps/main/**",
