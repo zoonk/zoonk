@@ -16,6 +16,8 @@ enum CodeRunOutcome: Equatable, Sendable {
   case unavailable
   /// We took the run but failed before its result, so it may have run.
   case unanswered
+  /// Longer than our servers run (`CodeLanguage.maxCodeBytes`).
+  case tooLong
 
   /// Our servers' answer to the request. Anything else may have run and spent the learner's
   /// allowance, so the same program runs again under the same request, which the server answers
@@ -23,7 +25,7 @@ enum CodeRunOutcome: Equatable, Sendable {
   var answersRequest: Bool {
     switch self {
     case .offline, .unanswered: false
-    case .finished, .refused, .unavailable: true
+    case .finished, .refused, .unavailable, .tooLong: true
     }
   }
 }
@@ -120,6 +122,10 @@ struct CodeRunAPI: Sendable {
   /// too. A connection that fails or closes before the result throws `APIError.network`, and a
   /// server error `APIError.unavailable`: either may come after the program ran.
   func run(_ request: CodeRuns.Request, token: String?) async throws -> CodeRunOutcome {
+    guard request.code.utf8.count <= CodeLanguage.maxCodeBytes else {
+      return .tooLong
+    }
+
     guard
       let language = Operations.RunCode.Input.Body.JsonPayload.LanguagePayload(
         rawValue: request.language.rawValue)
@@ -178,8 +184,8 @@ struct CodeRunAPI: Sendable {
         return Self.refused(status: 429, try? response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
-      case .badRequest:
-        return .unavailable
+      case .badRequest(let response):
+        return (try? response.body.json)?.error.code == "CODE_TOO_LONG" ? .tooLong : .unavailable
       case .internalServerError:
         throw APIError.unavailable
       case .undocumented(let status, _):

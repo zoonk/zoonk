@@ -3,6 +3,9 @@
 enum CodeLanguage: String, Decodable, Sendable {
   case cpp, csharp, go, java, javascript, kotlin, php, python, ruby, rust, swift, typescript
 
+  /// Core's `MAX_CODE_BYTES`: the longest program, in UTF-8 bytes, our servers run.
+  static let maxCodeBytes = 65_536
+
   var runtimeName: String {
     switch self {
     case .cpp: "C++"

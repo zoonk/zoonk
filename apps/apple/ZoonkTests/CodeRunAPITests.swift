@@ -33,6 +33,7 @@ struct CodeRunAPITests {
 
   private func run(
     _ responses: [CodeRunResponse],
+    code: String = "class Main {}",
     keepWaiting: @escaping @MainActor @Sendable () -> Bool = {
       true
     }
@@ -40,7 +41,7 @@ struct CodeRunAPITests {
     let transport = CodeRunTransport(responses)
     let phases = Mutex<[CodeRunPhase]>([])
     let request = CodeRuns.Request(
-      code: "class Main {}", language: .java, id: Self.requestID,
+      code: code, language: .java, id: Self.requestID,
       phase: { phase in phases.withLock { $0.append(phase) } }, keepWaiting: keepWaiting)
 
     let outcome = try await api(transport).run(request, token: "learner-token")
@@ -193,7 +194,7 @@ struct CodeRunAPITests {
   @Test func ourServersAnswerEndsTheRequest() {
     let answers: [CodeRunOutcome] = [
       .finished(CodeProgramRun(stop: .done, output: "hi\n", runID: Self.runID)),
-      .refused(.signUpRequired), .unavailable,
+      .refused(.signUpRequired), .unavailable, .tooLong,
     ]
 
     for answer in answers {
@@ -202,6 +203,19 @@ struct CodeRunAPITests {
       requests.end(after: answer)
       #expect(requests.id(for: "class Main {}") != first)
     }
+  }
+
+  @Test func aProgramTooLongToRunIsNeverSentAndTheServersRefusalReadsTheSame() async throws {
+    let longest = String(repeating: "\u{E9}", count: CodeLanguage.maxCodeBytes / 2)
+    #expect(try await run([.events(Self.fixture)], code: longest).2.count == 1)
+
+    let (outcome, _, requests) = try await run([.events(Self.fixture)], code: longest + "a")
+    #expect(outcome == .tooLong)
+    #expect(requests.isEmpty)
+
+    #expect(
+      try await run([.status(400, "CODE_TOO_LONG", details: #"{"maxBytes":65536}"#)]).0
+        == .tooLong)
   }
 
   @Test func theAnswerNamesTheRunWhoseOutputTheServerGrades() throws {
@@ -225,6 +239,9 @@ struct CodeRunAPITests {
       of: #/  (\w+): \{[\s\S]*?fileName: "([^"]+)",\s*name: "([^"]+)",\s*runs: "(\w+)"/#)
 
     #expect(entries.count == 12)
+
+    let maxBytes = try #require(source.firstMatch(of: #/MAX_CODE_BYTES = ([\d_]+);/#))
+    #expect(Int(maxBytes.1.replacing("_", with: "")) == CodeLanguage.maxCodeBytes)
 
     for entry in entries {
       let language = try #require(CodeLanguage(rawValue: String(entry.1)))

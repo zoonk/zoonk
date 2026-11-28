@@ -62,7 +62,7 @@ extension ActivityAnswer {
 
 /// Why the last Run on our servers brought no output.
 private enum CodeRunIssue: Equatable {
-  case offline, unavailable
+  case offline, unavailable, tooLong
   case refused(HelpLimit)
 }
 
@@ -148,9 +148,17 @@ private struct CodeRunnerCanvas: View {
         table: "ActivitiesCode")
     case .unavailable:
       LocalizedStringResource("Your code didn't run. Try again.", table: "ActivitiesCode")
-    case .refused, nil:
+    case .refused, .tooLong, nil:
       nil
     }
+  }
+
+  /// A run that can't work until the learner changes the code, so nothing offers to try again.
+  private var codeProblem: LocalizedStringResource? {
+    issue == .tooLong
+      ? LocalizedStringResource(
+        "This program is too long to run. Shorten it and try again.", table: "ActivitiesCode")
+      : nil
   }
 
   private var phaseLine: String? {
@@ -190,7 +198,8 @@ private struct CodeRunnerCanvas: View {
           hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
           run: { startRun() },
           retry: retry,
-          reset: edits.isEmpty ? nil : { reset() }, failure: runFailure, progress: phaseLine)
+          reset: edits.isEmpty ? nil : { reset() }, failure: runFailure, problem: codeProblem,
+          progress: phaseLine)
       }
     }
     .announcesStatus(refusal?.words(.runs).said)
@@ -361,6 +370,8 @@ private struct CodeRunnerCanvas: View {
         issue = .offline
       case .unavailable, .unanswered:
         issue = .unavailable
+      case .tooLong:
+        issue = .tooLong
       case nil:
         break
       }
