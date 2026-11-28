@@ -3,7 +3,7 @@ package com.zoonk.android.feature.activities.reasoning
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Core's `excerpt-passages.test.ts`. */
+/** Core's `excerpt-passages.unit.test.ts`. */
 class ExcerptPassagesTest {
     private val excerpt = "On our coming near them they fired one or two shots, upon which our men rushed in."
 
