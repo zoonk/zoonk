@@ -1,10 +1,8 @@
 package com.zoonk.android.feature.activities.code
 
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.MainTestClock
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
@@ -18,23 +16,12 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.activities.ActivityPhase
-import com.zoonk.android.feature.activities.ActivityProps
-import com.zoonk.android.ui.components.LocalClock
-import com.zoonk.android.ui.theme.ZoonkTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
 
 /**
  * A refused run on our servers never leaves Run to bring the same refusal: a way on (an account, Plus) takes Run's place, the
@@ -60,31 +47,7 @@ class CodeRunnerLimitTest {
                     CodeRunUpdate.Ended(MutationResult.Failed(ApiError.Unavailable, code, status, details?.let(Json::parseToJsonElement))),
                 ),
             )
-        val sandbox = CodeSandbox(openPage = { null }, scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-        rule.setContent {
-            CompositionLocalProvider(
-                LocalClock provides FollowingClock(rule.mainClock),
-                LocalCodeSandbox provides sandbox,
-                LocalCodeRuns provides runs,
-            ) {
-                ZoonkTheme {
-                    codeRunnerRenderer.canvas(
-                        ActivityProps(
-                            JavaCodeRunner.content,
-                            answer = null,
-                            expected = null,
-                            isCorrect = null,
-                            phase = ActivityPhase.Answering,
-                            isLocked = false,
-                            onAnswerChange = {},
-                            stepId = "java",
-                        ),
-                    )
-                }
-            }
-        }
-        rule.onNodeWithText("Run").performClick()
-        rule.waitForIdle()
+        rule.runJava(runs)
     }
 
     private fun pressEnterInTheLine() {
@@ -127,20 +90,6 @@ class CodeRunnerLimitTest {
         rule.onNodeWithText("Run").performClick()
         rule.waitForIdle()
         assertEquals(2, runs.requests.size)
-    }
-
-    /** The device's time as the test moves it, from now: a refusal is stamped with the device's own clock as it arrives. */
-    private class FollowingClock(
-        private val main: MainTestClock,
-    ) : Clock() {
-        private val origin = main.currentTime
-        private val start = Instant.now()
-
-        override fun instant(): Instant = start.plusMillis(main.currentTime - origin)
-
-        override fun getZone(): ZoneId = ZoneOffset.UTC
-
-        override fun withZone(zone: ZoneId): Clock = this
     }
 
     private companion object {

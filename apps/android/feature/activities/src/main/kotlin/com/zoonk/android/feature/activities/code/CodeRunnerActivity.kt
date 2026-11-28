@@ -449,7 +449,8 @@ private fun CodeRunnerOutput(
             )
         }
         if (run != null && !isStale) StopNotice(language, run)
-        if (run != null && run.errorOutput.isNotEmpty() && !isStale) {
+        // An error that names its line is marked there and named above; the raw output is the only detail of one that doesn't.
+        if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
             Text(
                 run.errorOutput,
                 Modifier
