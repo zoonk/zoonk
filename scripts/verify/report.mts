@@ -88,7 +88,6 @@ function list(title: string, groups: Group[], screensPerPage: Map<string, number
 
 const SCREENSHOTS_SHOWN = 4;
 
-/** `--failures`: each failure with the screenshots of the loads it showed on. */
 function failureLines(
   failures: Group[],
   {

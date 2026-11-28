@@ -3,11 +3,6 @@ import { codeChecks } from "./plan-code.mts";
 import { learnerPathQuestions, pageChecks } from "./plan-pages.mts";
 import { pathChecks } from "./plan-paths.mts";
 
-/**
- * `pnpm verify:diff --plan` turns the changed paths into the commands `.agents/guides/checks.md`
- * and the verify skill's sizing ask for. A check runs before each commit or before the PR is marked
- * ready; what a path can't tell becomes a question.
- */
 const FORMATTED = /\.(?:[cm]?[jt]sx?|json|jsonc|md|mdx|ya?ml|css|html)$/u;
 
 const INSTRUCTIONS =
@@ -20,6 +15,11 @@ function listed(paths: string[], whole: string): string {
   return paths.length > LISTED_FILES ? whole : paths.join(" ");
 }
 
+/**
+ * `pnpm verify:diff --plan` turns the changed paths into the commands `.agents/guides/checks.md`
+ * and the verify skill's sizing ask for. A check runs before each commit or before the PR is marked
+ * ready; what a path can't tell becomes a question.
+ */
 export function planChecks(input: PlanInput): Plan {
   const paths = input.files.map((file) => file.path);
   const formatted = paths.filter((path) => FORMATTED.test(path));

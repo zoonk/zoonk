@@ -1,10 +1,5 @@
 import { type ChangedFile, type Flag } from "./diff-audit.mts";
 
-/**
- * `pnpm verify:diff --plan` turns the changed paths into the commands `.agents/guides/checks.md`
- * and the verify skill's sizing ask for. A check runs before each commit or before the PR is marked
- * ready; what a path can't tell becomes a question.
- */
 export type Stage = "commit" | "ready";
 
 export type PlannedCheck = {
