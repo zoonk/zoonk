@@ -1251,17 +1251,20 @@ struct LeftOutTopicsRows: View {
 struct FoldedNames: View {
   let names: [String]
 
+  @ScaledMetric(relativeTo: .subheadline) private var bulletWidth = 8.0
+  @ScaledMetric(relativeTo: .subheadline) private var bulletGap = 6.0
+
   var body: some View {
-    let hang = Self.bulletWidth + Self.bulletGap
+    let hang = bulletWidth + bulletGap
 
     RowLayout(hasMark: true) {
       Color.clear.frame(width: 0, height: 0)
     } words: {
       VStack(alignment: .leading, spacing: 4) {
         ForEach(Array(names.enumerated()), id: \.offset) { _, name in
-          HStack(alignment: .firstTextBaseline, spacing: Self.bulletGap) {
+          HStack(alignment: .firstTextBaseline, spacing: bulletGap) {
             Text(verbatim: "•")
-              .frame(width: Self.bulletWidth, alignment: .leading)
+              .frame(width: bulletWidth, alignment: .leading)
               .accessibilityHidden(true)
             Text(name)
           }
@@ -1274,7 +1277,4 @@ struct FoldedNames: View {
     }
     .listRowSeparator(.hidden)
   }
-
-  private static let bulletWidth = 8.0
-  private static let bulletGap = 6.0
 }
