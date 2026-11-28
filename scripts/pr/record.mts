@@ -15,6 +15,7 @@ import { openPage, waitForQuiet } from "../verify/browser.mts";
 import { screenshot } from "../verify/screenshot.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "../verify/viewports.mts";
 import { carryReads } from "./carry.mts";
+import { type BuildInputs, INPUTS } from "./inputs.mts";
 import {
   type CaptureItem,
   type Side,
@@ -64,6 +65,7 @@ type Scene = {
   baseUrl: string;
   browser: Browser;
   checkout: CheckoutBuild;
+  inputs?: BuildInputs;
   side: Side;
   steps: Steps;
   stepsDigest: string;
@@ -247,6 +249,11 @@ export async function captureSide({
   // `pr:media check` fails an after folder on what this leaves unresolved.
   const alignment = { captures, ...evaluateFile({ captures }) };
   await writeFile(join(scratch, "alignment.json"), `${JSON.stringify(alignment, null, 2)}\n`);
+
+  // What the build compiled, so a later commit outdates these pictures only if it changes that.
+  if (scene.inputs) {
+    await writeFile(join(scratch, INPUTS), `${JSON.stringify(scene.inputs)}\n`);
+  }
 
   const items = await carryReads({
     folder: scratch,
