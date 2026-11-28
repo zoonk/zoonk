@@ -172,10 +172,11 @@ private fun RoadmapCompact(
             Modifier
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(onClickLabel = stringResource(R.string.plan_your_path), role = Role.Button, onClick = onOpen)
+                .heightIn(min = 48.dp)
         }
 
     Column(
-        modifier = clickable.heightIn(min = 48.dp).padding(vertical = 4.dp),
+        modifier = clickable.padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
