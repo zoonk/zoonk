@@ -16,6 +16,9 @@ test.each([
   "git commit --no-verify -m 'fix'",
   "git push --no-verify",
   "gh pr merge 42 --squash",
+  "git push --force origin main",
+  "git push -f",
+  "git push --force-with-lease origin cw/x",
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });
@@ -29,6 +32,9 @@ test.each([
   "git log --grep stash",
   "git commit --allow-empty -m 'ci'",
   "gh pr view 42",
+  "git stash list",
+  "git stash show -p stash@{0}",
+  "git push -u origin cw/agent-first-codebase-audit",
   "pnpm lint",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();

@@ -14,7 +14,7 @@ const RULES = [
     reason: "Stage this change's paths with `git add <path>…`, then commit without `-a`.",
   },
   {
-    pattern: new RegExp(String.raw`${GIT}stash\b`, "u"),
+    pattern: new RegExp(String.raw`${GIT}stash\b(?!\s+(?:list|show)\b)`, "u"),
     reason:
       "The stash is shared by every worktree on this machine. Set work aside in a WIP commit on your branch instead.",
   },
@@ -25,6 +25,11 @@ const RULES = [
   {
     pattern: /\bgit\b[^;&|\n]*--no-verify\b/u,
     reason: "Fix what the hook reports instead of skipping it.",
+  },
+  {
+    pattern: /\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*(?:--force(?:-with-lease)?\b|\s-f\b)/u,
+    reason:
+      "Push new commits instead: a force-push rewrites a branch other agents and reviewers have pulled.",
   },
   {
     pattern: /\bgh\s+pr\s+merge\b/u,
