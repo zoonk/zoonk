@@ -1,12 +1,12 @@
 # Measuring the Android app
 
-How to measure requests, memory, leaks, CPU and jank for the Android app on an emulator from `apps/android/README.md`. Measure the screens a change touches, before and after, on the same emulator, and put the numbers in the report. Looking at a screen and measuring its layout need no emulator: [Android screens without an emulator](android-renders.md).
+How to measure requests, memory, leaks, CPU and jank for the Android app on an emulator from [Android setup](../../../../apps/android/setup.md). Measure the screens a change touches, before and after, on the same emulator, and put the numbers in the report. Looking at a screen and measuring its layout need no emulator: [Android screens without an emulator](android-renders.md).
 
 ## Set up the emulator
 
-- Start only main and the API from your checkout, with the mailbox that comes along for sign-in codes: `pnpm dev main api` to iterate, `pnpm start main api` for timings. Debug builds call the URL it writes to `apps/android/local-development.properties`; on the emulator, `localhost` names resolve to the host machine at `10.0.2.2`. A request that fails after 30 seconds with `SocketTimeoutException` means the app lacks `ACCESS_LOCAL_NETWORK` (see the README's "Local API").
+- Start only main and the API from your checkout, with the mailbox that comes along for sign-in codes: `pnpm dev main api` to iterate, `pnpm start main api` for timings. Debug builds call the URL it writes to `apps/android/local-development.properties`; on the emulator, `localhost` names resolve to the host machine at `10.0.2.2`. A request that fails after 30 seconds with `SocketTimeoutException` means the app lacks `ACCESS_LOCAL_NETWORK` (see [the local API](../../../../apps/android/setup.md#local-api)).
 - Boot your AVD once and keep it: `emulator -avd <avd> -no-window -no-snapshot-save &` with a name from `emulator -list-avds`, then `adb wait-for-device`. Install and launch: `pnpm android:phone -- <avd>`.
-- Sign in as a persona copy (`pnpm dev:persona <name>`) with the token recipe in `apps/android/README.md`'s "Local API", and open pages with the link recipe there.
+- Sign in as a persona copy (`pnpm dev:persona <name>`) with the token recipe in [Android setup's local API](../../../../apps/android/setup.md#local-api), and open pages with the link recipe there.
 - Other agents may run Zoonk on another emulator: pass `-s <serial>` to every `adb` command (`adb devices`), and take your app's process: `PID=$(adb -s $SERIAL shell pidof com.zoonk.debug)`.
 
 ## Requests per screen and per tab switch

@@ -1,6 +1,6 @@
-# Zoonk for Android
+# Android setup and commands
 
-Native Kotlin/Jetpack Compose app for phones, tablets, and foldables. Every page of the web app has a typed route that opens its screen.
+Setting up the toolchain, the commands, the local API, and the details behind [AGENTS.md](AGENTS.md)'s rules.
 
 ## Setup
 
@@ -68,8 +68,6 @@ Without `-n`, a path outside the app's link filter opens the browser, and launch
 
 [`app/`](app) is the shell: the activity, the application, navigation between features and error reporting. Product code lives in feature modules, organized by `feature/<feature>/` packages. [`core/designsystem/`](core/designsystem) holds the theme and the shared `ui/` pieces; [`core/ui/`](core/ui) the learning pieces several features show; [`feature/account/`](feature/account) sign-in, account, settings, statistics and Plus; [`feature/activities/`](feature/activities) the activities and everything that draws a lesson step; [`feature/catalog/`](feature/catalog) the catalog and search; [`feature/conversation/`](feature/conversation) live calls and speaking practice; [`feature/exam/`](feature/exam) exams, mocks and essays; [`feature/onboarding/`](feature/onboarding) starting a goal or a course, the goal switcher, the setup and the Focus test; [`feature/plan/`](feature/plan) the plan, goal content, language units and the tutor; [`feature/player/`](feature/player) the lesson player, explanations and pronunciation reviews; [`feature/practice/`](feature/practice) practice, checkpoints, challenges, test-outs, patterns and mistakes; [`feature/today/`](feature/today) Today, the session screen, buddy and recap; [`core/data/`](core/data) holds the container, `data/` (cache, session, drafts, API runtime), every store and the models they return; [`core/navigation/`](core/navigation) the routes and the navigator; [`core/resources/`](core/resources) every string, translation, drawable, font and asset. [`api/`](api) generates the Kotlin client from `api/openapi.json` on build. `lint-checks/` is build-time tooling, not part of the APK.
 
-Read [AGENTS.md](AGENTS.md) for architecture, platform, and contribution constraints.
-
 ## Design system
 
 The theme (`ui/theme`), shared pieces (`ui/components`), formatters (`ui/format`), all in `:core:designsystem`, icons and the debug gallery follow the [design-system reference](../../.agents/skills/android-material-guidelines/references/design-system.md): what each Zoonk meaning maps to, how to regenerate the palette from `globals.css` (`pnpm palette`), add a Material Symbol (`pnpm --filter android symbol <name>`) and capture the gallery's review screenshots.
@@ -78,7 +76,7 @@ The theme (`ui/theme`), shared pieces (`ui/components`), formatters (`ui/format`
 
 ## Localization
 
-Author English copy in your feature's `core/resources/src/main/res/values/strings_<feature>.xml`, with names prefixed by the feature (`today_blocks_left`); shared words live in [strings.xml](core/resources/src/main/res/values/strings.xml). Each file is its own Eloqnt catalog. Then use `stringResource` or `pluralStringResource`. Android resources are explicit, not automatically extracted from Kotlin.
+Where copy goes is in [AGENTS.md](AGENTS.md#localization-contract); Android resources are explicit, never extracted from Kotlin.
 
 ```sh
 pnpm --filter android i18n        # Translate missing/changed copy and prune removed entries

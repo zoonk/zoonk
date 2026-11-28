@@ -1,8 +1,6 @@
-# Zoonk for iPhone and iPad
+# Apple setup and commands
 
-This directory contains the native SwiftUI app for iPhone and iPad. One adaptive iOS target supports both devices.
-
-The iPad app also remains available in Apple's Designed for iPad compatibility mode on Apple silicon Macs and Apple Vision Pro. These compatibility destinations use the iOS build; they are not separate native app targets.
+The toolchain, the commands, the API client, StoreKit testing, local sign-in, localization, crash reports and analytics, behind [AGENTS.md](AGENTS.md)'s rules.
 
 ## Requirements
 
@@ -44,7 +42,7 @@ To check a Release build, run `make build CONFIGURATION=Release`.
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'
 ```
 
-For a manual walk, wait until `pnpm iphone:hold "iPhone 17"` prints `Holding` before using the simulator. See the [simulator guidance](AGENTS.md#simulators) for lease timeouts and signed builds.
+See the [simulator guidance](AGENTS.md#simulators) for walks, lease timeouts and signed builds.
 
 Run one test or test class by passing an Xcode test identifier:
 
