@@ -138,9 +138,7 @@ describe("a code runner in a language our servers run", () => {
 
     await runButton().click();
 
-    await expect
-      .element(page.getByText("Running Java code needs a connection. Check yours and try again."))
-      .toBeVisible();
+    await expect.element(page.getByText("Running Java code needs a connection.")).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -163,7 +161,7 @@ describe("a code runner in a language our servers run", () => {
     });
 
     await runButton().click();
-    await expect.element(page.getByText("Your code didn't run. Try again.")).toBeVisible();
+    await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.poll(() => requests).toHaveLength(2);
     await page.getByRole("button", { name: "Try again" }).click();
@@ -270,7 +268,7 @@ describe("a code runner in a language our servers run", () => {
   it("says the code didn't run when the server couldn't run it", async () => {
     openJava(async () => ({ status: "unavailable" }));
     await runButton().click();
-    await expect.element(page.getByText("Your code didn't run. Try again.")).toBeVisible();
+    await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
   });
 
   it("puts Subscribe in Run's place when the day's runs are used up", async () => {

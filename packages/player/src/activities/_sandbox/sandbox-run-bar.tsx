@@ -25,13 +25,11 @@ function useProblemText({
   const t = useExtracted();
 
   if (problem === "offline") {
-    return t("Running {runtime} code needs a connection. Check yours and try again.", {
-      runtime: runtimeName,
-    });
+    return t("Running {runtime} code needs a connection.", { runtime: runtimeName });
   }
 
   if (problem === "unavailable") {
-    return t("Your code didn't run. Try again.");
+    return t("We couldn't run your code.");
   }
 
   if (problem === "tooLong") {
