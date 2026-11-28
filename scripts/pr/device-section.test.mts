@@ -291,9 +291,6 @@ describe("the pictures device-section names", () => {
 
     await assertProperty(asyncProperty(folder, take), { numRuns: 60 });
 
-    for (const plain of ["shots", "día/über", "日本/写真", "a.b-c_d"]) {
-      // oxlint-disable-next-line no-await-in-loop -- Each writes its own folder; order doesn't matter.
-      await take(plain);
-    }
+    await Promise.all(["shots", "día/über", "日本/写真", "a.b-c_d"].map((plain) => take(plain)));
   });
 });
