@@ -2,19 +2,20 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type SandboxLanguage } from "./program-languages";
 import { SANDBOX_TOOLCHAINS } from "./sandbox-languages";
-import { SANDBOX_WRAPPER, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
+import { AS_LEARNER, SANDBOX_WRAPPER, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 const HASH_LENGTH = 12;
 
 /** Installs the toolchain, the unprivileged learner and the wrapper every run goes through. */
 export function baseRecipe(language: SandboxLanguage) {
-  const { install } = SANDBOX_TOOLCHAINS[language];
+  const { install, warm } = SANDBOX_TOOLCHAINS[language];
 
   return `
 . /etc/os-release
 test "$VERSION_ID" = '26.04'
 ${install}
 id learner >/dev/null 2>&1 || useradd --create-home --user-group --shell /usr/sbin/nologin learner
+${warm ? `(cd /home/learner && ${AS_LEARNER} ${warm})` : ""}
 install -d -o root -g root -m 0711 /var/tmp/zoonk-code
 cat > '${SANDBOX_WRAPPER_PATH}' <<'ZOONK_WRAPPER'
 ${SANDBOX_WRAPPER}

@@ -3,6 +3,10 @@ import "server-only";
 export const SANDBOX_STAGING_DIR = "/vercel/sandbox/runs";
 export const SANDBOX_WRAPPER_PATH = "/usr/local/bin/zoonk-code-run";
 
+/** Runs what follows as the learner, in the same clean environment every compile and run gets. */
+export const AS_LEARNER =
+  "runuser -u learner -- env -i HOME=/home/learner USER=learner LOGNAME=learner PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1";
+
 const MAX_LEARNER_TASKS = 128;
 // The sandbox's own processes and the wrapper keep this much of the machine's memory.
 const RESERVED_MEMORY_BYTES = 536_870_912;
@@ -55,10 +59,7 @@ case "$action" in
     set +e
     # Ubuntu's uutils timeout exits 124 after its kill; preserving the status reports SIGKILL as 137.
     timeout --preserve-status -s KILL "$limit" bash -c 'echo $$ > "$0/cgroup.procs" && exec "$@"' "$jail" \\
-      runuser -u learner -- env -i \\
-      HOME=/home/learner USER=learner LOGNAME=learner PATH=/usr/local/bin:/usr/bin:/bin \\
-      LANG=C.UTF-8 TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 \\
-      "$@" </dev/null > "$staged/$action.stdout.pipe" 2> "$staged/$action.stderr.pipe"
+      ${AS_LEARNER} "$@" </dev/null > "$staged/$action.stdout.pipe" 2> "$staged/$action.stderr.pipe"
     status=$?
     set -e
     echo 1 > "$jail/cgroup.kill"

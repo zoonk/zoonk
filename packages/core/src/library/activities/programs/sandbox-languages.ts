@@ -10,6 +10,8 @@ type SandboxToolchain = {
   smoke: { hello: string; invalid: string };
   files?: Record<string, string>;
   vcpus: 1 | 2;
+  /** Fills the learner's caches in the base, for work too slow to fit a learner's first compile. */
+  warm?: string;
 };
 
 const swiftArchive =
@@ -70,6 +72,8 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       hello: 'package main\nimport "fmt"\nfunc main() { fmt.Println("hello") }',
       invalid: "package main\nfunc main() { missing() }",
     },
+    // A cold build cache compiles fmt alone for longer than the compile limit at one vCPU.
+    warm: "go build std",
   },
   java: {
     ...defaultResources,

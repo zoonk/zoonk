@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { SANDBOX_LANGUAGE_IDS } from "./program-languages";
-import { sandboxBaseName } from "./sandbox-bases";
+import { baseRecipe, sandboxBaseName } from "./sandbox-bases";
+import { AS_LEARNER, SANDBOX_WRAPPER } from "./sandbox-wrapper";
 import type * as Wrapper from "./sandbox-wrapper";
 
 describe(sandboxBaseName, () => {
@@ -23,5 +24,15 @@ describe(sandboxBaseName, () => {
 
     expect(changed.sandboxBaseName("cpp")).not.toBe(sandboxBaseName("cpp"));
     vi.doUnmock("./sandbox-wrapper");
+  });
+});
+
+describe(baseRecipe, () => {
+  it("warms go's build cache as the learner its compiles run as, once the learner exists", () => {
+    const recipe = baseRecipe("go");
+    const warm = recipe.indexOf(`${AS_LEARNER} go build std`);
+
+    expect(SANDBOX_WRAPPER).toContain(`${AS_LEARNER} "$@"`);
+    expect(warm).toBeGreaterThan(recipe.indexOf("useradd"));
   });
 });
