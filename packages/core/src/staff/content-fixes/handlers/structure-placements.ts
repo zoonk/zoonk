@@ -80,7 +80,7 @@ export const courseChapters = collectionHandler({
 
     for (const chapter of chapters) {
       const position = positions.get(chapter.level) ?? 0;
-      // oxlint-disable-next-line no-await-in-loop -- ordered placements share the approval transaction
+      // oxlint-disable-next-line no-await-in-loop -- Each attach shares the approval's interactive transaction, which runs one statement at a time.
       await attachChapterToCourseInTransaction(tx, { ...chapter, courseId: id, position });
       positions.set(chapter.level, position + 1);
     }
