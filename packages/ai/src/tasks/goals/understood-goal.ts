@@ -11,6 +11,8 @@ type UnderstoodExamDay = "booked" | "official";
 
 /** Every field present, null when the text didn't say. */
 export type RawUnderstoodGoal = {
+  /** A test the learner's own teacher or course sets, which no public notice describes. */
+  classTest?: boolean;
   contentCountry: string | null;
   countryDependent: boolean;
   displayName?: string;
@@ -22,6 +24,7 @@ export type RawUnderstoodGoal = {
   examSubjects: string[] | null;
   examTarget: UnderstoodExamTarget | null;
   examYear: number | null;
+  followUps: string[];
   institution: string | null;
   kind: UnderstoodGoalKind;
   level: string | null;
@@ -41,7 +44,6 @@ export type RawUnderstoodGoal = {
 
 export type RawGoalUnderstanding = {
   dailyMinutes: number | null;
-  followUps: string[];
   goals: RawUnderstoodGoal[];
   instrument: string | null;
   question: string | null;
@@ -65,6 +67,8 @@ export type UnderstoodGoal = {
    * always false.
    */
   countryDependent: boolean;
+  /** A test the learner's own teacher or course sets: no public notice, name or day comes with it. */
+  classTest?: true;
   displayName?: string;
   examDay?: UnderstoodExamDay;
   /** 1 to 12, for an exam named without its day ("in March"). */

@@ -86,6 +86,14 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: auditClipsCommand, options: ["after", "limit", "voiced-before"] },
   ],
   [
+    "staff lesson-activities",
+    {
+      arguments: "at least one",
+      build: (lessonIds) => post("/staff/lesson-activities", { lessonIds }),
+      options: [],
+    },
+  ],
+  [
     "staff models",
     {
       arguments: "any",
