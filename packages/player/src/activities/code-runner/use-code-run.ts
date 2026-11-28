@@ -7,7 +7,7 @@ import {
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/program-languages";
 import { type CodeRunPhase } from "@zoonk/core/library/activities/sandbox-contract";
-import { type HelpLimit, useLiveLimit } from "@zoonk/learn/help-limit";
+import { type HelpLimit, timedSlowDown, useLiveLimit } from "@zoonk/learn/help-limit";
 import { useRef, useState } from "react";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type CodeRunOutcome } from "../../lesson/lesson-player-types";
@@ -31,8 +31,8 @@ function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
 /**
  * Runs the learner's program on this device, or on our servers for a language that needs them.
  * There, `phase` is what the run is doing, `problem` why it didn't come back, and `limit` a refused
- * run; a run whose answer never arrived is sent again under its request, so the server answers it
- * once.
+ * run, which holds the next run back until it ends; a run whose answer never arrived is sent again
+ * under its request, so the server answers it once.
  */
 export function useCodeRun({
   answer,
@@ -82,7 +82,7 @@ export function useCodeRun({
   }
 
   async function start(code: string) {
-    const started = isChecked ? null : editorRun.start();
+    const started = isChecked || limit ? null : editorRun.start();
 
     if (started === null) {
       return;
@@ -109,7 +109,7 @@ export function useCodeRun({
     }
 
     if (outcome.status !== "finished") {
-      setRefusal(outcome);
+      setRefusal(timedSlowDown(outcome));
       return;
     }
 
@@ -135,6 +135,7 @@ export function useCodeRun({
     run,
     runsOnServer,
     runtimeStatus: runtime.status,
+    shortBreak: refusal?.status === "slowDown",
     start,
   };
 }

@@ -14,7 +14,7 @@ import {
   useOpeningDay,
 } from "./comes-back-words";
 import { CreateAccountLink } from "./create-account-link";
-import { useSlowDownWords } from "./slow-down-words";
+import { slowDownEnd, useSlowDownWords } from "./slow-down-words";
 import {
   GateWords,
   SignUpMainAction,
@@ -151,6 +151,21 @@ export function needsAccount(limit: NoticeLimit): boolean {
   return (
     limit.status === "signUpRequired" || (limit.status === "limitReached" && limit.tier === "guest")
   );
+}
+
+/** Whether the notice offers a way on: making an account, or subscribing where that lifts the cap. */
+export function hasWayOn(limit: NoticeLimit): boolean {
+  return needsAccount(limit) || subscribingLifts(limit);
+}
+
+/** A short break as it arrives, given the instant it ends so `useLiveLimit` brings the action back then. */
+export function timedSlowDown<Limit extends HelpLimit>(limit: Limit): Limit {
+  return limit.status === "slowDown" && !limit.availableAt
+    ? {
+        ...limit,
+        availableAt: new Date(slowDownEnd(Date.now(), limit.retryAfterSeconds)).toISOString(),
+      }
+    : limit;
 }
 
 function toWayOn({

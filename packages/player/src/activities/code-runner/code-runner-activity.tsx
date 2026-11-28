@@ -3,6 +3,7 @@
 import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/program-languages";
 import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code";
 import { highlightCode } from "@zoonk/learn/code/highlight";
+import { WaitOverStatus, hasWayOn } from "@zoonk/learn/help-limit";
 import { useSpokenCode } from "@zoonk/learn/code/spoken";
 import { useAppLocale } from "@zoonk/learn/locale";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -63,7 +64,7 @@ export function CodeRunnerActivity({
   const isExploring = phase === "explore";
   const [edits, setEdits] = useState<Record<number, string>>({});
   const codeRun = useCodeRun({ answer, isChecked, language, onAnswerChange });
-  const { isRunning, isStale, run } = codeRun;
+  const { isRunning, isStale, limit, run } = codeRun;
   const matches = run !== null && sameOutput(run.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
   const base = baseProgram({ edited, fields, matches, phase });
@@ -162,12 +163,15 @@ export function CodeRunnerActivity({
 
       {!isChecked && (
         <div aria-live="polite" className="empty:hidden">
-          {codeRun.limit && <LessonHelpLimitNotice kind="runs" limit={codeRun.limit} />}
+          {limit && <LessonHelpLimitNotice kind="runs" limit={limit} />}
         </div>
       )}
 
-      {!isChecked && (
+      {!isChecked && codeRun.shortBreak && <WaitOverStatus over={limit === null} />}
+
+      {!isChecked && !(limit && hasWayOn(limit)) && (
         <SandboxRunBar
+          canRun={limit === null}
           hasRun={run !== null}
           isRunning={isRunning}
           isExploring={isExploring}

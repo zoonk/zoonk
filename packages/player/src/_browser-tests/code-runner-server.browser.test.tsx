@@ -3,7 +3,7 @@ import { type CodeRunResult } from "@zoonk/core/library/activities/sandbox-contr
 import { LearnProvider } from "@zoonk/learn/provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { checkActivity, expectVerdict } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
 import { buildAdapters, lessonPlayerElement } from "../_test-utils/render-lesson-player";
@@ -273,25 +273,51 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("Your code didn't run. Try again.")).toBeVisible();
   });
 
-  it("shows a used-up day of runs the way other help shows it, and keeps Run", async () => {
+  it("puts Subscribe in Run's place when the day's runs are used up", async () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
     await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-    await expect.element(runButton()).toBeEnabled();
+    expect(runButton().query()).toBeNull();
   });
 
-  it("offers no plan for the day's run ceiling, which every plan shares", async () => {
-    openJava(async () => ({ ceiling: true, period: "day", status: "limitReached", tier: "free" }));
+  it("offers no plan for the day's run ceiling, which every plan shares, and turns Run off", async () => {
+    const runCode = vi.fn<RunCode>(async () => ({
+      ceiling: true,
+      period: "day",
+      status: "limitReached",
+      tier: "free",
+    }));
+
+    openJava(runCode);
     await runButton().click();
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
     await expect.element(page.getByText("More tomorrow.")).toBeVisible();
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
+    await expect.element(runButton()).toBeDisabled();
+
+    await lineThree().fill('        System.out.println("Hi");');
+    await userEvent.keyboard("{Enter}");
+    expect(runCode).toHaveBeenCalledOnce();
   });
 
-  it("asks a guest for an account when running needs one", async () => {
+  it("puts making an account in Run's place when running needs one", async () => {
     openJava(async () => ({ status: "signUpRequired" }));
     await runButton().click();
     await expect.element(page.getByText("This needs a free account")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    expect(runButton().query()).toBeNull();
+  });
+
+  it("turns Run off for a short break and brings it back when the break ends", async () => {
+    const outcomes: CodeRunOutcome[] = [{ retryAfterSeconds: 1, status: "slowDown" }];
+    openJava(async () => outcomes.shift() ?? printed("Hello\n"));
+
+    await runButton().click();
+    await expect.element(page.getByText("Take a short break.").first()).toBeVisible();
+    await expect.element(runButton()).toBeDisabled();
+    await expect.element(runButton()).toBeEnabled();
+    await runButton().click();
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
   });
 });
