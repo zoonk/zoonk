@@ -215,12 +215,27 @@ describe("questioning a diff", () => {
     ];
 
     assert.deepEqual(names([file("apps/main/src/goal.tsx", lines)]), [
-      "Rule or test turned off 5",
+      "Rule or test turned off 4,5",
       "Comment 1,2,3",
     ]);
 
     assert.deepEqual(names([file("apps/apple/Zoonk/Goal.swift", ["// MARK: - Goal"])]), [
       "Comment 1",
+    ]);
+  });
+});
+
+describe("questioning suppressions", () => {
+  it("asks about every added suppression, a reason after `--` included", () => {
+    const lines = [
+      "// oxlint-disable-next-line no-await-in-loop -- Each answer reads the last one's state.",
+      "/* eslint-disable no-await-in-loop */",
+      "/* oxlint-enable no-await-in-loop */",
+      "const answers = await Promise.all(items.map(answer));",
+    ];
+
+    assert.deepEqual(names([file("scripts/dev/answers.mts", lines)]), [
+      "Rule or test turned off 1,2",
     ]);
   });
 });

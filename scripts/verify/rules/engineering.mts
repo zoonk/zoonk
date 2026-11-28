@@ -192,10 +192,10 @@ export const ENGINEERING_RULES: Rule[] = [
   },
   {
     files: CODE,
-    // A disable that says why (`-- reason`, the repo's convention) has already answered.
-    line: /oxlint-disable(?!.*\s--\s)|@ts-(?:ignore|expect-error|nocheck)|\bas unknown as\b|:\s*any\b|\.(?:skip|todo|fixme)\(/u,
+    line: /\b(?:oxlint|eslint)-disable|@ts-(?:ignore|expect-error|nocheck)|\bas unknown as\b|:\s*any\b|\.(?:skip|todo|fixme)\(/u,
     name: "Rule or test turned off",
-    question: "Why can't the code satisfy the rule, the type or the test? Say it beside the line.",
+    question:
+      "Did the code try to satisfy the rule, the type or the test first? Say what made it impossible. A `-- reason` beside the line counts only when it is specific and true.",
     role: "engineering",
   },
   {
