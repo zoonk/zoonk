@@ -29,6 +29,9 @@ sealed interface ServerRunIssue {
     /** Our servers couldn't run it. */
     data object Unavailable : ServerRunIssue
 
+    /** Over [MAX_CODE_BYTES], which our servers never run: only a shorter program runs. */
+    data object TooLong : ServerRunIssue
+
     data class Limited(
         val limit: Limit,
     ) : ServerRunIssue
@@ -68,6 +71,10 @@ class CodeRunModel(
         language: CodeLanguage,
     ) {
         if (isRunning) return
+        if (isCodeTooLong(code)) {
+            issue.send(visit.number, ServerRunIssue.TooLong)
+            return
+        }
         val requestId = unanswered?.takeIf { it.code == code && it.language == language }?.requestId ?: UUID.randomUUID()
         val started = visit.number
         unanswered = Unanswered(requestId, code, language)
@@ -110,6 +117,10 @@ class CodeRunModel(
                 issue.send(started, ServerRunIssue.Limited(limit))
             }
 
+            result is MutationResult.Failed && result.code == CODE_TOO_LONG -> {
+                issue.send(started, ServerRunIssue.TooLong)
+            }
+
             result is MutationResult.Failed && result.error == ApiError.Network -> {
                 issue.send(started, ServerRunIssue.Offline)
             }
@@ -137,3 +148,6 @@ internal fun codeRunModel(key: String): CodeRunModel {
 }
 
 private const val SERVER_ERROR = 500
+
+/** The API's error code for a program over [MAX_CODE_BYTES]. */
+private const val CODE_TOO_LONG = "CODE_TOO_LONG"

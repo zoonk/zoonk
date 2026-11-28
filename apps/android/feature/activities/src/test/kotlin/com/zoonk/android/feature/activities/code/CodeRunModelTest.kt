@@ -145,6 +145,35 @@ class CodeRunModelTest {
         }
 
     @Test
+    fun aProgramOverTheSizeLimitInUtf8BytesIsNeverSent() =
+        runTest(dispatcher) {
+            // Fewer characters than the limit, but each takes two bytes.
+            model.run("é".repeat(MAX_CODE_BYTES / 2 + 1), CodeLanguage.Java)
+            runCurrent()
+
+            assertEquals(ServerRunIssue.TooLong, model.issue.value)
+            assertFalse(model.isRunning)
+            assertTrue(asked.isEmpty())
+
+            model.run("é".repeat(MAX_CODE_BYTES / 2), CodeLanguage.Java)
+            runCurrent()
+
+            assertNull(model.issue.value)
+            assertEquals(1, asked.size)
+        }
+
+    @Test
+    fun aProgramTheServerRefusesAsTooLongSaysSo() =
+        runTest(dispatcher) {
+            model.run("a", CodeLanguage.Java)
+            runCurrent()
+            end(MutationResult.Failed(ApiError.Unavailable, "CODE_TOO_LONG", 400))
+            runCurrent()
+
+            assertEquals(ServerRunIssue.TooLong, model.issue.value)
+        }
+
+    @Test
     fun aRunStillGoingWhenTheLearnerLeavesStopsAndShowsNothing() =
         runTest(dispatcher) {
             model.run("a", CodeLanguage.Java)

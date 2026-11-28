@@ -90,6 +90,12 @@ enum class CodeLanguage(
             }
 }
 
+/** Core's `MAX_CODE_BYTES`: the largest program, in UTF-8 bytes, that our servers run. */
+const val MAX_CODE_BYTES = 65_536
+
+/** Core's `isCodeTooLong`: our servers refuse a program over [MAX_CODE_BYTES], so it isn't sent. */
+fun isCodeTooLong(code: String): Boolean = code.encodeToByteArray().size > MAX_CODE_BYTES
+
 /** [runId] names a run on our servers, whose output the step's check reads from the server rather than the answer. */
 @Serializable
 data class ProgramRun(

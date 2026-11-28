@@ -199,7 +199,8 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
 /**
  * The run bar for a language our servers run: no runtime to load, how far a run got once it takes a moment, why the last one
- * didn't run with Try again in Run's place, and a limit the learner reached over Run, which asks the server again.
+ * didn't run with Try again in Run's place, and over Run a program too long to run, which no Try again fixes, or a limit the
+ * learner reached, which Run asks the server about again.
  */
 @Composable
 private fun ServerRunBar(
@@ -222,6 +223,15 @@ private fun ServerRunBar(
 
         else -> {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Only a shorter program runs, so Run stays for after the learner shortens it, with no Try again.
+                if (issue == ServerRunIssue.TooLong) {
+                    Text(
+                        stringResource(R.string.activities_code_too_long),
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 if (issue is ServerRunIssue.Limited) {
                     LimitNotice(
                         issue.limit,
