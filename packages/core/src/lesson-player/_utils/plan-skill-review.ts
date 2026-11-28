@@ -3,6 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { applyAnswerToLearnerSkill } from "../../learner/_utils/update-learner-skill";
 import { gradeLessonAnswers } from "../../learner/answer-rating";
 import { loadExamWritingSkillIdsForLearner } from "../../learner/writing-skills";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { isAnswerableStep } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { type loadPlayedLesson } from "./load-played-lesson";
@@ -29,7 +30,12 @@ export async function loadLessonAttempts({
       skillId: true,
       stepId: true,
     },
-    where: { answeredAt: { gte: sittings[0]?.startedAt }, stepId: { in: answerable }, userId },
+    where: {
+      ...NOT_MISTAKE_PRACTICE,
+      answeredAt: { gte: sittings[0]?.startedAt },
+      stepId: { in: answerable },
+      userId,
+    },
   });
 }
 
