@@ -83,6 +83,8 @@ adb shell cmd locale set-app-locales com.zoonk.debug --locales en-XA   # pseudol
 
 TalkBack: boot the emulator with a window (without `-no-window`), turn TalkBack on in its Settings (Play images) and use the window for gestures. `adb shell input` bypasses TalkBack, but the emulator console's touches reach it: `adb -s <serial> emu event mouse <x> <y> 0 1`, then `... 0 0` half a second later, puts TalkBack's focus on what's under that point, and two quick touches double-tap the focused item. TalkBack's focus shows as a green box in `screencap`. Restore every setting you changed, TalkBack included.
 
+agent-device's test keyboard never shows a soft keyboard. To check what the keyboard covers, open the app with `--no-test-ime` and set Gboard with `adb -s <serial> shell ime set com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME`.
+
 ## Report
 
 For each screen or flow the change touches: the JVM renders you checked (sizes, dark, contrast, font scale), requests on first open, on return and on each tab switch (before and after), `TOTAL PSS` after one and ten loops, LeakCanary's result, idle CPU ticks, janky frames for scrolls and tab switches, and what survived rotation and process death. Save the commands' output next to the screenshots.

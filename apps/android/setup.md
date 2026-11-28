@@ -36,6 +36,8 @@ pnpm android:phone -- Medium_Phone
 pnpm android:tablet -- Pixel_Tablet
 ```
 
+Gradle's `installDebug` installs on every connected device, other agents' emulators included: build with `assembleDebug` and install with `adb -s <serial> install -r`, or use the launcher.
+
 Use Android Studio for Compose previews. APKs are under `app/build/`, and each module's test reports are under its own `build/`.
 
 The Makefile shortcuts require GNU Make and a POSIX shell. On native Windows, use `.\gradlew.bat` from this directory with the tasks listed in the [Makefile](Makefile), for example `.\gradlew.bat :app:assembleRelease`.
@@ -56,6 +58,8 @@ curl -s "$API/v1/sessions/email-code" -H 'Content-Type: application/json' -d '{"
 adb shell am broadcast -a com.zoonk.debug.SIGN_IN -n com.zoonk.debug/com.zoonk.android.app.DebugSignInReceiver --es token <token>
 ```
 
+The broadcast doesn't replace an account already signed in, and works only after the app has run once. `pm clear` also revokes `ACCESS_LOCAL_NETWORK` and drops the app's language, so grant the permission again, set the language with `cmd locale set-app-locales`, and open the app before broadcasting.
+
 To open a page, send main's URL to `MainActivity` by name; a running app takes it in place, so don't force-stop the app first:
 
 ```sh
@@ -63,6 +67,8 @@ adb shell am start -a android.intent.action.VIEW -d 'https://www.zoonk.com/<path
 ```
 
 Without `-n`, a path outside the app's link filter opens the browser, and launching `com.zoonk.debug` without its activity finds two launcher activities (LeakCanary adds one) and can leave the home screen up.
+
+With agent-device, the same launch is `open com.zoonk.debug --activity com.zoonk.debug/com.zoonk.android.MainActivity "--launch-args=-a" "--launch-args=android.intent.action.VIEW" "--launch-args=-d" "--launch-args=https://www.zoonk.com/<path>"`, without `--relaunch`: the activity as package/full class, and each launch argument in the `=` form.
 
 ## Structure
 

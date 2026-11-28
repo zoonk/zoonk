@@ -37,3 +37,11 @@ What an agent does when a rule looks wrong for its case, and where a task with l
 ## Sharing one machine
 
 The queue for heavy jobs, device limits, worktrees, branches and what to do before handing back: [sharing one machine](shared-machine.md).
+
+## Testing an instruction change
+
+Running agents on the old and new text of a rule before keeping it: [testing an instruction change](instruction-changes.md).
+
+## In T3 Code
+
+What T3 Code's own instructions leave out about starting, messaging, waiting on and moving subagents: [T3 Code](t3-code.md).

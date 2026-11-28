@@ -37,6 +37,8 @@ pnpm zoonk staff count <Model> --where "userId eq <id>" --where "createdAt gte 2
 - Rows can carry large JSON columns, so pass `--fields` with only what the question needs.
 - A wrong model, field, operator or value fails with a message listing the valid ones, enum values included. Correct the command from it rather than guessing.
 - Run staff commands one at a time, never in parallel or in loops: each one holds a connection to the production database next to learners' traffic. Keep filters narrow and limits small: 20 rows by default, 100 at most, `--offset` for the next page. A query that times out needs a narrower filter, such as one learner or a time window.
+- Every AI call is an `AiCall` row (task, model, tokens, `costUsd`, `latencyMs`, `goalId`, `traceId`). `createdAt` is when it ended, so `createdAt` minus `latencyMs` is its start, and a goal's calls in order rebuild what its learner waited for. Production runs the latest published release (`gh release list`), not `main`.
+- For what a learner saw, what Sentry timed or what the firewall stopped, see [other production signals](references/signals.md).
 
 ## Rules
 

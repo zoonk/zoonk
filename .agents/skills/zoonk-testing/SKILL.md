@@ -5,7 +5,7 @@ description: Use when designing, adding or debugging a Zoonk test of any kind (E
 
 # Zoonk testing
 
-Choose the cheapest boundary that exercises the behavior under investigation. A behavior change starts with a failing regression test when practical. Which checks to run, and when to repeat one, is in [checks for a change](../../guides/checks.md).
+Choose the cheapest boundary that exercises the behavior under investigation. A behavior change starts with a failing regression test when practical: it fails at the assertion the fix changes, not in its setup, and passes once the fix is in. Which checks to run, and when to repeat one, is in [checks for a change](../../guides/checks.md).
 
 ## Choose coverage
 
@@ -34,4 +34,4 @@ Do not write React component unit tests or add tests for `admin`, `evals`, or `b
 
 Use the owning package's scripts and its isolated database ([running tests locally](../../guides/local-tests.md), which also covers a timed-out test's skips). Vitest files in one run still share rows; a fresh run does not replace test-owned fixtures. Confirm setup and reset commands target the intended disposable database.
 
-Test only what the assertion needs (a database simulation names its asserted `rules`; use fake timers, not real waits).
+Test only what the assertion needs (a database simulation names its asserted `rules`; use fake timers, not real waits). Keep each Vitest file well under 20 seconds: CI shards by whole file.
