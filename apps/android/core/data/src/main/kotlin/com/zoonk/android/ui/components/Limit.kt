@@ -24,11 +24,15 @@ sealed interface Limit {
         val until: Instant,
     ) : Limit
 
-    /** Help without a `period` was the day's; [availableAt] is when the next one opens, where the API says. */
+    /**
+     * Help without a `period` was the day's; [availableAt] is when the next one opens, where the API says. [liftedByPlus] is
+     * false for a ceiling every learner shares, such as the day's code runs, which subscribing doesn't raise.
+     */
     data class Reached(
         val tier: LimitTier,
         val period: LimitPeriod? = null,
         val availableAt: Instant? = null,
+        val liftedByPlus: Boolean = true,
     ) : Limit
 
     data object SignUpRequired : Limit
@@ -91,8 +95,9 @@ sealed interface Limit {
                             ?.jsonPrimitive
                             ?.contentOrNull
                             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                    val resource = limit?.field("resource")?.jsonPrimitive?.contentOrNull
                     // Like main's readRefusedLimit, the status says whose cap it was when the details don't.
-                    Reached(tier ?: tierOf(status), period, availableAt).received(receivedAt)
+                    Reached(tier ?: tierOf(status), period, availableAt, liftedByPlus = resource != CODE_RUN).received(receivedAt)
                 }
 
                 else -> {
@@ -110,6 +115,9 @@ fun Limit.Reached.received(now: Instant = Instant.now()): Limit.Reached =
     if (availableAt?.isAfter(now) == false) copy(availableAt = null) else this
 
 private const val DEFAULT_RETRY_SECONDS = 60
+
+/** The day's code runs: one ceiling for every signed-in learner, free or Plus, that only a script reaches. */
+private const val CODE_RUN = "codeRun"
 
 private fun tierOf(status: Int?): LimitTier =
     when (status) {
