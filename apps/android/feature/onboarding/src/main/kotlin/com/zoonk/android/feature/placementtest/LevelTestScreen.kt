@@ -107,7 +107,9 @@ private fun ColumnScope.LevelTestPlanFlow(
     val tracker = LocalEventTracker.current
     val vm = viewModel(key = "level-test-plan:$goalId") { LevelTestPlanViewModel(goalId, store, createSavedStateHandle()) }
     VisitOf(vm.visit)
-    val plan by app.plans.plan[goal.id].collectShown()
+    val planResource = app.plans.plan[goal.id]
+    val plan by planResource.collectShown()
+    val scope = rememberCoroutineScope()
     val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestOneOf1Value)?.value
     val testOutLevel = row?.nextTestOutLevel?.value
     val opened by store.levelTest(goalId, null).collectShown()
@@ -165,8 +167,13 @@ private fun ColumnScope.LevelTestPlanFlow(
             )
         }
 
-        opened.isPending || open != null -> {
+        // The offer's test-out card and its picked choice come from the plan, so it waits for it.
+        opened.isPending || open != null || plan.isPending -> {
             StepLoading()
+        }
+
+        plan is LoadState.Failed -> {
+            SetupContent { LoadFailedMessage(onRetry = { scope.launch { planResource.refresh() } }) }
         }
 
         else -> {
