@@ -9,7 +9,7 @@ const DATABASE_TESTS = new Set(["@zoonk/auth", "@zoonk/core", "api", "main"]);
 const DATABASE =
   "the checkout's test database (in a new worktree run `pnpm worktree:setup --skip-install` first; no `.env` may name `zoonk`)";
 
-export function workspaceOf(path: string, workspaces: Workspace[]): Workspace | undefined {
+function workspaceOf(path: string, workspaces: Workspace[]): Workspace | undefined {
   return workspaces.find((workspace) => path.startsWith(`${workspace.dir}/`));
 }
 

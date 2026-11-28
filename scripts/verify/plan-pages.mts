@@ -93,7 +93,7 @@ function pageCommand(app: string, urls: string[], flags: string[]): string {
   ].join(" ");
 }
 
-export function pageFlags(input: PlanInput, paths: string[]): string[] {
+function pageFlags(input: PlanInput, paths: string[]): string[] {
   const ids = new Set(input.flags.map((flag) => ruleId(flag.rule.name)));
 
   const speed =
