@@ -540,6 +540,11 @@ describe("word and sentence fixes", () => {
     expect(result).toMatchObject({ status: "invalid" });
     expect(result).toHaveProperty("message", expect.stringContaining("has no clip to keep"));
 
+    await prisma.sentence.update({
+      data: { audioUrl: "https://blob.test/rent.mp3" },
+      where: { id: sentence.id },
+    });
+
     const unchanged = await proposeContentFix({
       fixes: [
         {

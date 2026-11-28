@@ -20,9 +20,11 @@ function restoredClipOf(change: StoredChange) {
     return null;
   }
 
-  return change.clip.after.audioUrl === change.clip.before.audioUrl
-    ? { clip: change.clip.after, label: "Keeps the clip it has. Check it says the new text." }
-    : { clip: change.clip.after, label: "Puts back the clip it had before." };
+  const { after, before } = change.clip;
+
+  return after.audioUrl && after.audioUrl === before.audioUrl
+    ? { clip: after, label: "Keeps the clip it has. Check it says the new text." }
+    : { clip: after, label: "Puts back the clip it had before." };
 }
 
 export function RestoredClip({ change }: { change: StoredChange }) {
