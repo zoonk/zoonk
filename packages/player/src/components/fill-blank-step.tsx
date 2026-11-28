@@ -125,7 +125,7 @@ function TemplateText({
       heading={false}
     >
       {segments.map((segment, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Template segments from split() can repeat, no unique ID
+        // oxlint-disable-next-line react/no-array-index-key -- The template's segments are fixed and can repeat, so their place is their identity.
         <span key={`seg-${segment}-${index}`}>
           {segment}
 

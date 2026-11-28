@@ -143,7 +143,7 @@ function SourceCard({
               text={segment.text}
             />
           ) : (
-            // oxlint-disable-next-line react/no-array-index-key -- Plain text between passages has no id
+            // oxlint-disable-next-line react/no-array-index-key -- The text between passages is fixed and has no ID, so its place is its identity.
             <span key={segmentIndex}>{segment.text}</span>
           );
         })}
