@@ -41,6 +41,7 @@
     "./tasks/curriculum/goal-opening": "./src/tasks/curriculum/goal-opening.ts",
     "./tasks/curriculum/skill-graph-calls": "./src/tasks/curriculum/skill-graph-calls.ts",
     "./tasks/curriculum/skill-graph-generation": "./src/tasks/curriculum/skill-graph-generation.ts",
+    "./tasks/curriculum/skill-graph-sections": "./src/tasks/curriculum/_utils/skill-graph-sections.ts",
     "./tasks/curriculum/skill-graph": "./src/tasks/curriculum/skill-graph.ts",
     "./tasks/curriculum/skill-graph-checks": "./src/tasks/curriculum/_utils/skill-graph-checks.ts",
     "./tasks/curriculum/skill-twins": "./src/tasks/curriculum/_utils/skill-twins.ts",

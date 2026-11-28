@@ -2847,6 +2847,91 @@ describe(goalContentWorkflow, () => {
     }
   });
 
+  it("writes every missing notice subject within six section calls", async () => {
+    const { goal } = await newGoal({ details: { examName: "Board exam" }, kind: "exam" });
+
+    const known = {
+      citation,
+      name: "Immunology",
+      questions: null,
+      topics: ["Vaccines"],
+      weight: 1,
+    };
+
+    const sections = Array.from({ length: 8 }, (_, index) => ({
+      area: `Statistics ${index + 1}`,
+      course: "notice-course",
+      estimatedLessons: 10,
+      phases: [1],
+      skills: 1,
+      subject: `S${index + 2}`,
+    }));
+
+    const subjects = sections.map(({ area }) => ({
+      ...known,
+      name: area,
+      topics: [`${area} methods`],
+    }));
+
+    const blueprint = await examBlueprintFixture({
+      name: "Board exam",
+      structure: { ...examStructure([]), subjects: [known, ...subjects] },
+    });
+
+    const { data: _, ...result } = taskResult(null);
+    const level = "beginner";
+
+    vi.mocked(generateSkillGraphFrame).mockResolvedValue({
+      ...result,
+      output: {
+        courses: [
+          {
+            countrySpecific: false,
+            key: "notice-course",
+            levels: [level],
+            title: `Statistics ${goal.id}`,
+          },
+        ],
+        phases: [{ milestone: "Apply the tested ideas", title: "Foundations" }],
+        sections,
+      },
+    });
+
+    vi.mocked(generateSkillGraphSection).mockImplementation(async ({ part }) => ({
+      ...result,
+      output: {
+        skills: part.sections.map(({ area, course, subject }) => ({
+          area,
+          course,
+          description: `Use ${area} methods.`,
+          estimatedLessons: 10,
+          examWeight: 3,
+          key: subject,
+          level,
+          name: `Use ${area} methods ${goal.id}`,
+          outcome: false,
+          phase: 1,
+          prerequisites: [],
+          topics: [`${subject}.1`],
+        })),
+      },
+    }));
+
+    researchEndsWhenAsked(async () => {
+      await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    });
+
+    await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
+
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(planPlacesSchema.parse(plan.graph).skills).toStrictEqual(
+      expect.arrayContaining(subjects.map(({ name, topics }) => ({ area: name, topics }))),
+    );
+
+    expect(generateSkillGraphSection).toHaveBeenCalledTimes(6);
+  });
+
   it("follows a late notice and asks separately about its date", async () => {
     const { goal, user } = await newGoal({
       details: { examName: "Late board exam", level: "basic" },

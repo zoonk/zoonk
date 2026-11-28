@@ -5,6 +5,7 @@ import {
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
+import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/skill-graph-sections";
 import { applyGraphCoverage } from "@zoonk/core/library/curriculum/add-coverage-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
@@ -109,21 +110,25 @@ export async function extendNoticeFrameStep({
     buildNoticeFramePrompt({ graph, outline: params.examBlueprint, params }),
   );
 
-  return extendNoticeFrame({ draft: output, graph, subjects });
+  const frame = extendNoticeFrame({ draft: output, graph, subjects });
+
+  const batches = toSectionCalls(
+    frame.sections.filter((section) => subjects.includes(section.subject)),
+  );
+
+  return { batches, frame };
 }
 
-export async function writeNoticeSubjectStep({
+export async function writeNoticeSectionsStep({
   frame,
   params,
-  subject,
+  sections,
 }: {
   frame: SkillsPart["frame"];
   params: NoticeGraphParams;
-  subject: string;
+  sections: SkillsPart["sections"];
 }) {
   "use step";
-
-  const sections = frame.sections.filter((section) => section.subject === subject);
 
   const { output, provenance } = await writeSkillGraphSection({
     params: { ...params, librarySkills: false },
@@ -131,7 +136,7 @@ export async function writeNoticeSubjectStep({
   });
 
   if (output.skills.length === 0) {
-    throw new Error(`No skills were written for notice subject ${subject}.`);
+    throw new Error("No skills were written for the notice sections.");
   }
 
   return { output, provenance };
@@ -150,7 +155,7 @@ export async function addNoticeSectionsStep({
   needsCoverage: boolean;
   outline: NoticeGraphParams["examBlueprint"];
   subjects: readonly string[];
-  written: Awaited<ReturnType<typeof writeNoticeSubjectStep>>[];
+  written: Awaited<ReturnType<typeof writeNoticeSectionsStep>>[];
 }) {
   "use step";
 
@@ -160,12 +165,14 @@ export async function addNoticeSectionsStep({
       .map((section) => section.area),
   );
 
-  const skills = normalizeNoticeSections({
+  const additions = normalizeNoticeSections({
     frame,
     outline,
     skills: graph.skills,
-    written: written.map(({ output }) => output),
-  }).filter((skill) => areas.has(skill.area));
+    written,
+  }).filter(({ skill }) => areas.has(skill.area));
+
+  const skills = additions.map(({ skill }) => skill);
 
   if ([...areas].some((area) => !skills.some((skill) => skill.area === area))) {
     throw new Error("The graph writer must teach every missing notice subject.");
@@ -173,6 +180,13 @@ export async function addNoticeSectionsStep({
 
   const used = new Set(skills.map((skill) => skill.course));
   const existing = new Set(graph.courses.map((course) => course.key));
+  const existingSkills = new Set(graph.skills.map((skill) => skill.key));
+
+  const provenanceByKey = Object.fromEntries(
+    additions.flatMap(({ provenance, skill }) =>
+      provenance && !existingSkills.has(skill.key) ? [[skill.key, provenance]] : [],
+    ),
+  );
 
   const extended = {
     ...graph,
@@ -191,6 +205,7 @@ export async function addNoticeSectionsStep({
     graph: extended,
     needsCoverage:
       needsCoverage || findUncoveredTopics({ outline, skills: extended.skills }).length > 0,
+    provenanceByKey,
   };
 }
 

@@ -3,7 +3,7 @@ import {
   coverNoticeRemainderStep,
   extendNoticeFrameStep,
   placeNoticeSkillsStep,
-  writeNoticeSubjectStep,
+  writeNoticeSectionsStep,
 } from "./steps/notice-graph-steps";
 
 export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeSkillsStep>[0]) {
@@ -13,16 +13,14 @@ export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeS
     return { ...placed, provenanceByKey: {} };
   }
 
-  const frame = await extendNoticeFrameStep({
+  const { batches, frame } = await extendNoticeFrameStep({
     ...input,
     graph: placed.graph,
     subjects: placed.missingSubjects,
   });
 
   const written = await Promise.all(
-    placed.missingSubjects.map((subject) =>
-      writeNoticeSubjectStep({ frame, params: input.params, subject }),
-    ),
+    batches.map((sections) => writeNoticeSectionsStep({ frame, params: input.params, sections })),
   );
 
   const added = await addNoticeSectionsStep({
@@ -38,21 +36,5 @@ export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeS
     ? await coverNoticeRemainderStep({ ...input, graph: added.graph })
     : { graph: added.graph, provenance: placed.provenance };
 
-  const provenanceByArea = new Map(
-    frame.sections.flatMap((section) => {
-      const part = written[placed.missingSubjects.indexOf(section.subject)];
-      return part ? [[section.area, part.provenance]] : [];
-    }),
-  );
-
-  const existing = new Set(placed.graph.skills.map((skill) => skill.key));
-
-  const provenanceByKey = Object.fromEntries(
-    added.graph.skills.flatMap((skill) => {
-      const provenance = provenanceByArea.get(skill.area);
-      return !existing.has(skill.key) && provenance ? [[skill.key, provenance]] : [];
-    }),
-  );
-
-  return { ...checked, changed: true, provenanceByKey };
+  return { ...checked, changed: true, provenanceByKey: added.provenanceByKey };
 }

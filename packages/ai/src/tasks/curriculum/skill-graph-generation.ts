@@ -9,6 +9,7 @@ import { addLibraryCourses, formatLibrarySkills } from "./_utils/library-skills"
 import { type SkillGraph, normalizeSkillGraph, toKey } from "./_utils/normalize-skill-graph";
 import {
   type GraphFrameSection,
+  getSectionCall,
   joinSections,
   shouldWriteInSections,
   toSectionCalls,
@@ -134,8 +135,8 @@ export function normalizeNoticeSections({
   frame: SkillsPart["frame"];
   outline: ExamOutline;
   skills: SkillGraph["skills"];
-  written: Awaited<ReturnType<typeof generateSkillGraphSection>>["output"][];
-}): SkillGraph["skills"] {
+  written: Pick<Awaited<ReturnType<typeof generateSkillGraphSection>>, "output" | "provenance">[];
+}) {
   const known = skills.map((skill, index) => ({
     ...skill,
     key: String(index),
@@ -146,8 +147,8 @@ export function normalizeNoticeSections({
     ),
   }));
 
-  const additions = written.map(({ skills: drafted }) =>
-    drafted.filter((skill) => !("extra" in skill && skill.extra)),
+  const additions = written.map(({ output }) =>
+    output.skills.filter((skill) => !("extra" in skill && skill.extra)),
   );
 
   const normalized = normalizeSkillGraph(
@@ -164,8 +165,11 @@ export function normalizeNoticeSections({
   return normalized.skills
     .filter((skill) => !originalKeys.has(skill.key))
     .map((skill) => ({
-      ...skill,
-      key: `notice-${skill.key}`,
-      prerequisites: skill.prerequisites.map((key) => originalKeys.get(key) ?? `notice-${key}`),
+      provenance: written[(getSectionCall(skill.key) ?? 0) - 1]?.provenance,
+      skill: {
+        ...skill,
+        key: `notice-${skill.key}`,
+        prerequisites: skill.prerequisites.map((key) => originalKeys.get(key) ?? `notice-${key}`),
+      },
     }));
 }
