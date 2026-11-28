@@ -92,8 +92,10 @@ export async function decideGoalScopeStep({
     };
   }
 
-  // Lessons from the learner's own material cite it, so they're never shared.
-  if (inputs.hasMaterial) {
+  // Lessons from the learner's own material cite it, a shared graph never reads the learner's
+  // answers to follow-up questions, and only a class decides what its own test covers, so none of
+  // them is shared.
+  if (inputs.hasMaterial || inputs.classTest || inputs.asksFollowUps) {
     return toPrivateScope(goal);
   }
 
