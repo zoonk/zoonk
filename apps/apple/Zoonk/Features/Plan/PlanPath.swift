@@ -1267,6 +1267,7 @@ struct FoldedNames: View {
               .frame(width: bulletWidth, alignment: .leading)
               .accessibilityHidden(true)
             Text(name)
+              .layoutPart(.label, text: Text(name))
           }
         }
       }
@@ -1275,6 +1276,7 @@ struct FoldedNames: View {
       .foregroundStyle(.mutedForeground)
     } value: {
     }
+    .layoutNest()
     .listRowSeparator(.hidden)
   }
 }
