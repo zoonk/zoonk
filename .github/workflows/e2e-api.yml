@@ -1,7 +1,8 @@
 name: E2E Tests (API App)
 
-# The API's Playwright suite (`pnpm e2e:api`): on every PR, and again on each push to `main`,
-# where `ci.yml` calls this workflow.
+# The API's Playwright suite (`pnpm e2e:api`): on every PR that changes more than documentation and
+# agent instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls
+# this workflow.
 on:
   workflow_call:
     inputs:
@@ -23,7 +24,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  e2e-api:
+  changes:
+    uses: ./.github/workflows/code-changes.yml
+
+  suite:
+    name: e2e (api)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -92,3 +99,17 @@ jobs:
       # CI default holds a task's output until it ends, and a hung task's never does.
       - name: Run E2E tests
         run: pnpm --filter @zoonk/db db:setup:e2e && pnpm turbo run e2e --filter api --env-mode=loose --log-order=stream --log-prefix=none
+
+  # The one check branch protection requires: it passes when the suite passed, or when the pull
+  # request changes nothing the suite reads.
+  e2e-api:
+    if: always()
+    needs: [changes, suite]
+    runs-on: ubuntu-latest
+    steps:
+      - name: The suite passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          SUITE: ${{ needs.suite.result }}
+        run: test "$SUITE" = success || { test "$CHANGES" = success && test "$CODE" = false; }

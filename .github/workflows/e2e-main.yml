@@ -1,7 +1,8 @@
 name: E2E Tests (Main App)
 
-# Main's Playwright suite (`pnpm e2e:main`): on every PR, and again on each push to `main`,
-# where `ci.yml` calls this workflow.
+# Main's Playwright suite (`pnpm e2e:main`): on every PR that changes more than documentation and
+# agent instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls
+# this workflow.
 on:
   workflow_call:
     inputs:
@@ -36,7 +37,12 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
+  changes:
+    uses: ./.github/workflows/code-changes.yml
+
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: e2e (build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -212,11 +218,16 @@ jobs:
           pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream
           --log-prefix=none -- ${{ matrix.args }} --workers=2
 
-  # The one check branch protection requires: it passes only when every part passed.
+  # The one check branch protection requires: it passes only when every part passed, or when the
+  # pull request changes nothing the suite reads.
   e2e-main:
     if: always()
-    needs: suites
+    needs: [changes, suites]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
-        run: test "${{ needs.suites.result }}" = success
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          SUITES: ${{ needs.suites.result }}
+        run: test "$SUITES" = success || { test "$CHANGES" = success && test "$CODE" = false; }
