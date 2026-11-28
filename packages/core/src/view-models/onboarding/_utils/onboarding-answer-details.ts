@@ -1,9 +1,11 @@
 import { type Goal } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
-import { isCountryGoal } from "../../../goals/_utils/goal-content-country";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type ExamChoice } from "../../../exams/choices/exam-choices";
+import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
-import { getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
+import { getAnsweredQuestions, getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
 import { getReasonDetails } from "./reason-answer";
 
 /** Profile answers are saved on the learner before an answer reaches the goal. */
@@ -98,6 +100,11 @@ export function getDetailChanges({
   }
 }
 
+/** An exam goal read before readings recorded whether its country matters takes its first one. */
+function takesCountryAnswer(goal: Goal): boolean {
+  return isCountryGoal(goal) || (goal.kind === "exam" && !hasCountryReading(goal));
+}
+
 export function isInvalidGoalAnswer({
   current,
   input,
@@ -116,10 +123,34 @@ export function isInvalidGoalAnswer({
 
   return (
     input.question === "contentCountry" &&
-    (!isCountryGoal(current) || (input.country !== null && !isCountryCode(input.country)))
+    (!takesCountryAnswer(current) || (input.country !== null && !isCountryCode(input.country)))
   );
 }
 
 export function getCountryAnswerData(input: GoalAnswerInput) {
   return input.question === "contentCountry" ? { contentCountry: input.country } : {};
+}
+
+/** Whether the goal already holds an answer to this country or option question, skipped included. */
+export function hasGoalAnswer({
+  current,
+  input,
+  picked,
+}: {
+  current: Goal;
+  input: GoalAnswerInput;
+  picked: readonly ExamChoice[];
+}): boolean {
+  if (input.question === "contentCountry") {
+    const details = isJsonObject(current.details) ? current.details : {};
+
+    return (
+      current.contentCountry !== null || getAnsweredQuestions(details).includes("contentCountry")
+    );
+  }
+
+  return (
+    input.question === "examChoice" &&
+    (input.choices ?? []).some(({ group }) => picked.some((pick) => pick.group === group))
+  );
 }

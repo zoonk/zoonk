@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
+import { examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
@@ -14,7 +15,7 @@ export type ApiRequest =
 
 export type Command =
   | { name: "help" }
-  | { name: "login"; writingRepair?: true }
+  | { name: "login"; repair?: true }
   | { name: "logout" }
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -25,12 +26,14 @@ type Options = {
   apply?: boolean;
   batch?: string;
   check?: boolean;
+  choice?: string;
+  country?: string;
   fields?: string;
   limit?: string;
   offset?: string;
   order?: string;
   reason?: string;
-  "repair-writing"?: boolean;
+  repair?: boolean;
   "voiced-before"?: string;
   where?: string[];
 };
@@ -60,9 +63,9 @@ const COMMANDS = new Map<string, CommandSpec>([
       arguments: 0,
       build: (_args, options) => ({
         name: "login",
-        ...(options["repair-writing"] && { writingRepair: true as const }),
+        ...(options.repair && { repair: true as const }),
       }),
-      options: ["repair-writing"],
+      options: ["repair"],
     },
   ],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -73,6 +76,10 @@ const COMMANDS = new Map<string, CommandSpec>([
   [
     "staff repair-writing",
     { arguments: 1, build: writingRepairCommand, options: ["after", "apply"] },
+  ],
+  [
+    "staff repair-exam-goal",
+    { arguments: 1, build: examGoalRepairCommand, options: ["apply", "choice", "country"] },
   ],
   [
     "staff audit-clips",
@@ -261,13 +268,15 @@ function parseCommandLine(argv: string[]) {
         apply: { type: "boolean" },
         batch: { type: "string" },
         check: { type: "boolean" },
+        choice: { type: "string" },
+        country: { type: "string" },
         fields: { type: "string" },
         help: { short: "h", type: "boolean" },
         limit: { type: "string" },
         offset: { type: "string" },
         order: { type: "string" },
         reason: { type: "string" },
-        "repair-writing": { type: "boolean" },
+        repair: { type: "boolean" },
         "voiced-before": { type: "string" },
         where: { multiple: true, type: "string" },
       },
