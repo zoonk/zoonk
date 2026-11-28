@@ -179,6 +179,17 @@ struct CodeRunAPITests {
     #expect(requests.id(for: "class Main { }") != first)
   }
 
+  @Test func aProgramIsTheSameOnlyByteForByte() {
+    let composed = "print(\"caf\u{E9}\")"
+    let decomposed = "print(\"cafe\u{301}\")"
+    var requests = CodeRunRequests()
+    let first = requests.id(for: composed)
+
+    #expect(composed == decomposed)
+    #expect(!composed.isSameProgram(as: decomposed))
+    #expect(requests.id(for: decomposed) != first)
+  }
+
   @Test func ourServersAnswerEndsTheRequest() {
     let answers: [CodeRunOutcome] = [
       .finished(CodeProgramRun(stop: .done, output: "hi\n", runID: Self.runID)),

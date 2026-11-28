@@ -84,7 +84,6 @@ private struct CodeRunnerCanvas: View {
   @State private var issue: CodeRunIssue?
   /// A run that broke off is sent again under its request, so the server answers it once.
   @State private var requests = CodeRunRequests()
-  @State private var revision = 0
   @ActivityState("isStale") private var isStale = false
   @State private var runtime: CodeRuntimeStatus
   @State private var runtimeAttempt = 0
@@ -119,6 +118,10 @@ private struct CodeRunnerCanvas: View {
     return (isExploring || reopenedRight ? fields.solution : fields.starterCode)
       .components(separatedBy: "\n").enumerated()
       .map { edits[$0.offset + 1] ?? $0.element }
+  }
+
+  private var code: String {
+    lines.joined(separator: "\n")
   }
 
   private var matches: Bool {
@@ -308,7 +311,7 @@ private struct CodeRunnerCanvas: View {
   private func edit(_ number: Int, _ value: String) {
     let line = value.filter { !$0.isNewline }
 
-    guard line != lines[number - 1] else {
+    guard !line.isSameProgram(as: lines[number - 1]) else {
       return
     }
 
@@ -323,7 +326,6 @@ private struct CodeRunnerCanvas: View {
 
   /// A run from before an edit still shows, dimmed, but isn't this code's answer.
   private func changed() {
-    revision += 1
     isStale = true
     context.setAnswer(nil)
   }
@@ -334,8 +336,7 @@ private struct CodeRunnerCanvas: View {
     }
 
     let id = UUID()
-    let started = revision
-    let code = lines.joined(separator: "\n")
+    let program = code
     activeRun = id
     runPhase = .starting
     issue = nil
@@ -343,7 +344,7 @@ private struct CodeRunnerCanvas: View {
     editingLine = nil
 
     Task {
-      let outcome = await outcome(of: code, run: id)
+      let outcome = await outcome(of: program, run: id)
 
       guard activeRun == id else {
         return
@@ -353,7 +354,7 @@ private struct CodeRunnerCanvas: View {
 
       switch outcome {
       case .finished(let result):
-        show(result, startedAt: started)
+        show(result, ran: program)
       case .refused(let limit):
         issue = .refused(limit)
       case .offline:
@@ -394,9 +395,10 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  private func show(_ result: CodeProgramRun, startedAt started: Int) {
+  /// A result counts only for the exact program it ran, so an edit undone during the run keeps it.
+  private func show(_ result: CodeProgramRun, ran program: String) {
     run = result
-    isStale = revision != started
+    isStale = !program.isSameProgram(as: code)
     // A worker a timeout ended reloads Pyodide on the next run, which can fail offline.
     if result.stop == .unavailable, fields.language == .python {
       runtime = .failed

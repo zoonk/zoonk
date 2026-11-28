@@ -28,13 +28,21 @@ enum CodeRunOutcome: Equatable, Sendable {
   }
 }
 
+extension String {
+  /// Byte for byte: `==` takes "é" written as one character and as "e" with an accent for the
+  /// same text, though a program reads and prints them differently.
+  func isSameProgram(as other: String) -> Bool {
+    utf8.elementsEqual(other.utf8)
+  }
+}
+
 /// The request each run on our servers goes under: a new one for each program, kept until our
 /// servers answer it.
 struct CodeRunRequests {
   private var unanswered: (code: String, id: String)?
 
   mutating func id(for code: String) -> String {
-    if let unanswered, unanswered.code == code {
+    if let unanswered, unanswered.code.isSameProgram(as: code) {
       return unanswered.id
     }
 
