@@ -1,7 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { ROOT_ENTRIES } from "../committed-source.mts";
+import { installedSkills } from "../instruction-files.mts";
 import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
 
 const KNOWN_ROOT = [...ROOT_ENTRIES].map((entry) => RegExp.escape(entry)).join("|");
+
+const EXTERNAL_SKILLS = [
+  ...installedSkills(fileURLToPath(new URL("../../..", import.meta.url))),
+].map((skill) => RegExp.escape(skill));
 
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
@@ -14,6 +20,16 @@ export const ENGINEERING_RULES: Rule[] = [
     question:
       "Task notes, status files, briefs and handoffs stay outside the repository: move this file to `~/zoonk-review` or your harness's scratchpad and leave it out of the commit. If it's a product file, give it a name that says what it holds.",
     role: "engineering",
+  },
+  {
+    blocks: true,
+    files: new RegExp(`^\\.agents/skills/(?:${EXTERNAL_SKILLS.join("|")})/`, "u"),
+    line: /^/u,
+    name: "External skill edited",
+    question:
+      "This skill comes from another repository (`skills-lock.json`), and the next skills update overwrites it. External skills change only through a skills update, which rewrites `skills-lock.json` too: revert the edit and put Zoonk's guidance in our own skill or guide.",
+    role: "engineering",
+    unless: /^skills-lock\.json$/u,
   },
   {
     blocks: true,

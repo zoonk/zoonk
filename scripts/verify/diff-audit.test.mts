@@ -51,6 +51,14 @@ describe("reading a diff", () => {
 });
 
 describe("files that never belong in a commit", () => {
+  it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
+    const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
+    const own = file(".agents/skills/verify/SKILL.md", ["- our own rule"]);
+
+    assert.deepEqual(names([edit, own]), ["External skill edited 1"]);
+    assert.deepEqual(names([edit, file("skills-lock.json", ['"computedHash": "x"'])]), []);
+  });
+
   it("blocks task notes and new top-level entries, and leaves product files alone", () => {
     assert.deepEqual(
       names([
