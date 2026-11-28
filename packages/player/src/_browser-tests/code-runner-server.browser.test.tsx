@@ -106,11 +106,12 @@ describe("a code runner in a language our servers run", () => {
     );
   });
 
-  it("marks the line a build error names, and says a run took too long without a time", async () => {
+  it("marks the line a build error names and names the error once, and says a run took too long without a time", async () => {
     const outcomes = [
       printed("", {
-        error: { line: 3, message: "Main.java:3: error: ';' expected" },
-        errorOutput: "Main.java:3: error: ';' expected\n",
+        error: { line: 3, message: "';' expected" },
+        errorOutput:
+          "Main.java:3: error: ';' expected\n        System.out.println(\"Hello\")\n1 error\n",
         stop: "error",
       }),
       printed("", { stop: "timeout" }),
@@ -118,12 +119,29 @@ describe("a code runner in a language our servers run", () => {
 
     openJava(async () => outcomes.shift() ?? printed(""));
     await runButton().click();
-    await expect.element(page.getByText("Line 3: Main.java:3: error: ';' expected")).toBeVisible();
+    await expect.element(page.getByText("Line 3: ';' expected")).toBeVisible();
+    expect(page.getByText("1 error").query()).toBeNull();
 
     await runButton().click();
 
     await expect
       .element(page.getByText("Stopped because it took too long. Is there a loop that never ends?"))
+      .toBeVisible();
+  });
+
+  it("keeps what the program printed as it stopped when its error names no line", async () => {
+    openJava(async () =>
+      printed("", {
+        error: { line: null, message: "The program ran out of memory." },
+        errorOutput: 'Exception in thread "main" java.lang.OutOfMemoryError: Java heap space\n',
+        stop: "error",
+      }),
+    );
+
+    await runButton().click();
+    await expect.element(page.getByText("The program ran out of memory.")).toBeVisible();
+    await expect
+      .element(page.getByText("java.lang.OutOfMemoryError: Java heap space"))
       .toBeVisible();
   });
 

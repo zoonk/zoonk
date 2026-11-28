@@ -163,7 +163,7 @@ export function CodeRunnerOutput({
 
       {run && !isStale && <StopNotice language={language} run={run} />}
 
-      {run?.errorOutput && !isStale && (
+      {run?.errorOutput && (run.error?.line ?? null) === null && !isStale && (
         <SidewaysScroll label={t("Error")}>
           <pre className="text-muted-foreground min-w-max font-mono text-xs whitespace-pre">
             {run.errorOutput}
