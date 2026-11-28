@@ -10,6 +10,7 @@
     "./hooks/use-celebration": "./src/hooks/use-celebration.tsx",
     "./hooks/use-clipboard": "./src/hooks/use-clipboard.ts",
     "./hooks/use-command-palette-search": "./src/hooks/use-command-palette-search.ts",
+    "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
     "./hooks/use-hide-element": "./src/hooks/use-hide-element.ts",
     "./hooks/use-infinite-list": "./src/hooks/use-infinite-list.ts",
     "./hooks/use-is-mounted": "./src/hooks/use-is-mounted.ts",

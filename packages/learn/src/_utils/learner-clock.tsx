@@ -1,8 +1,9 @@
 "use client";
 
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { createContext, use, useState } from "react";
+import { createContext, use } from "react";
 
 /** What the server drew a page's dates with: the learner's zone and the moment it rendered. */
 export type LearnerClockSnapshot = { now: number; timeZone: string };
@@ -46,8 +47,7 @@ export function useLearnerClock(): LearnerClock {
   const clock = use(LearnerClockContext);
   const mounted = useIsMounted();
   const snapshot = clock && !mounted ? use(clock) : null;
-  // oxlint-disable-next-line react/hook-use-state -- Read once and never updated, so there is no setter.
-  const [drawn] = useState(() => readClock({ mounted, snapshot }));
+  const drawn = useFirstValue(() => readClock({ mounted, snapshot }));
 
   return drawn;
 }
