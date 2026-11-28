@@ -71,6 +71,43 @@ export async function loadClip(
   return row && { ...row, audioGeneratedAt: row.audioGeneratedAt?.toISOString() ?? null };
 }
 
+/**
+ * The clip new text replaces, and the one it takes instead of a new recording: a revert's, or the
+ * clip it has when the fix keeps it. A row without a clip has nothing to keep.
+ */
+export async function resolveClip(
+  db: TransactionClient,
+  {
+    changesText,
+    id,
+    keepClip,
+    model,
+    restoredClip,
+  }: {
+    changesText: boolean;
+    id: string;
+    keepClip?: true;
+    model: VocabularyModel;
+    restoredClip?: Clip;
+  },
+): Promise<{ after?: Clip; before: Clip | null } | { problem: string }> {
+  if (!changesText) {
+    return keepClip
+      ? { problem: `keepClip goes with new ${TEXT_FIELD[model]} text.` }
+      : { before: null };
+  }
+
+  const before = await loadClip(db, { id, model });
+
+  if (!keepClip) {
+    return { after: restoredClip, before };
+  }
+
+  return before?.audioUrl
+    ? { after: before, before }
+    : { problem: `${model} ${id} has no clip to keep.` };
+}
+
 export function toClipData({ audioGeneratedAt, ...clip }: Clip) {
   return { ...clip, audioGeneratedAt: audioGeneratedAt ? new Date(audioGeneratedAt) : null };
 }
