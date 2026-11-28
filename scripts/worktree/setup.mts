@@ -4,6 +4,7 @@ import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
+import { writeAndroidSdkLocation } from "./android-sdk.mts";
 import {
   listRemovedWorktrees,
   pruneDatabases,
@@ -134,6 +135,12 @@ async function main(): Promise<void> {
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
   configureAndroidDebugSigning(worktree);
+  const sdkLocation = writeAndroidSdkLocation({ worktree });
+
+  if (sdkLocation) {
+    log(`Wrote the Android SDK location to ${sdkLocation}.`);
+  }
+
   const source = process.env.CI ? null : localSource(primary);
 
   const problem = source && (await findPostgresProblem(source));
