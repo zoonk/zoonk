@@ -140,9 +140,7 @@ private struct SQLPlaygroundCanvas: View {
       }
 
       if let errorLine {
-        Text(errorLine)
-          .typeStyle(.body.monospaced())
-          .foregroundStyle(.destructiveText)
+        RunFailure(errorLine, tone: .error)
       }
 
       if let result {
@@ -153,7 +151,7 @@ private struct SQLPlaygroundCanvas: View {
         review
       }
     }
-    .announcesStatus(errorLine)
+    .announcesStatus(errorLine.map { String($0.characters) })
     .announcesStatus(result.map(resultLine))
     .task(id: runtimeAttempt) {
       runtime = .loading
@@ -315,7 +313,7 @@ private struct SQLPlaygroundCanvas: View {
     }
   }
 
-  private var errorLine: String? {
+  private var errorLine: AttributedString? {
     guard let queryRun, !isStale else {
       return nil
     }
@@ -324,14 +322,14 @@ private struct SQLPlaygroundCanvas: View {
     case .done, .unavailable:
       return nil
     case .error(let message):
-      return message
+      return RunFailure.code(message)
     case .timeout:
-      return String(
+      return AttributedString(
         localized:
           "The query took more than \(CodeSQLRunner.timeLimitSeconds) seconds and was stopped.",
         table: "ActivitiesCode", locale: .appLanguage, comment: "A SQL query ran out of time")
     case .tooManyRows:
-      return String(
+      return AttributedString(
         localized: "The query returned too many rows. Is a join missing its condition?",
         table: "ActivitiesCode",
         comment:

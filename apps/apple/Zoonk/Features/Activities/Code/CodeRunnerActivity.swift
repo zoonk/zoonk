@@ -515,7 +515,7 @@ private struct CodeRunnerOutput: View {
         }
       }
     }
-    .announcesStatus(isStale ? nil : run.flatMap(stopMessage))
+    .announcesStatus(isStale ? nil : run.flatMap(stopMessage).map { String($0.characters) })
   }
 
   private func cell(
@@ -589,20 +589,14 @@ private struct CodeRunnerOutput: View {
   @ViewBuilder
   private func stopNotice(_ run: CodeProgramRun) -> some View {
     if let message = stopMessage(run) {
-      Label {
-        Text(message)
-      } icon: {
-        Image(systemName: "xmark.circle")
-      }
-      .typeStyle(.body.monospaced())
-      .foregroundStyle(.destructiveText)
+      RunFailure(message, tone: .error)
     }
   }
 
-  private func stopMessage(_ run: CodeProgramRun) -> String? {
+  private func stopMessage(_ run: CodeProgramRun) -> AttributedString? {
     switch run.stop {
     case .error:
-      guard let error = run.error else {
+      guard let error = run.error.map(RunFailure.code) else {
         return nil
       }
 
@@ -610,21 +604,21 @@ private struct CodeRunnerOutput: View {
         return error
       }
 
-      return String(
+      return AttributedString(
         localized: "Line \(line): \(error)", table: "ActivitiesCode",
         locale: .appLanguage, comment: "A program's error and the line it happened on")
     // Our servers stop a program's build and its run at different limits, so a time can't be named.
     case .timeout where !language.runsOnDevice:
-      return String(
+      return AttributedString(
         localized: "Stopped because it took too long. Is there a loop that never ends?",
         table: "ActivitiesCode")
     case .timeout:
-      return String(
+      return AttributedString(
         localized:
           "Stopped after \(language.timeLimitSeconds) seconds. Is there a loop that never ends?",
         table: "ActivitiesCode", locale: .appLanguage, comment: "A program ran out of time")
     case .tooMuchOutput:
-      return String(
+      return AttributedString(
         localized: "Stopped because it printed too much. Is there a loop that never ends?",
         table: "ActivitiesCode", comment: "A program printed past the output limit")
     case .done, .unavailable:

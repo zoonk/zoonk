@@ -5,6 +5,45 @@ enum CodeRuntimeStatus {
   case loading, ready, failed
 }
 
+/// Main's `RunFailure`: why a run stopped or didn't happen, after the ⊗ mark. `error` is the
+/// learner's program (its error, its loop, its length); `neutral` is ours (the connection, our
+/// servers, a runtime that didn't load), so it isn't drawn as their mistake. The words are ours;
+/// only the program's or compiler's own text takes the code's font (`RunFailure.code`).
+struct RunFailure: View {
+  enum Tone {
+    case error, neutral
+  }
+
+  let message: AttributedString
+  let tone: Tone
+
+  init(_ message: AttributedString, tone: Tone) {
+    self.message = message
+    self.tone = tone
+  }
+
+  init(_ message: LocalizedStringResource, tone: Tone) {
+    self.init(AttributedString(localized: message), tone: tone)
+  }
+
+  /// Text the program or its compiler wrote, for inside a message.
+  static func code(_ text: String) -> AttributedString {
+    var code = AttributedString(text)
+    code.font = TypeStyle.body.monospaced().attributeFont
+    return code
+  }
+
+  var body: some View {
+    Label {
+      Text(message)
+    } icon: {
+      Image(systemName: "xmark.circle")
+    }
+    .typeStyle(.body)
+    .foregroundStyle(tone == .error ? Color.destructiveText : .mutedForeground)
+  }
+}
+
 /// Run stays secondary, so the screen's Check stands out. While the runtime loads, Run still works:
 /// the run starts as soon as it's ready.
 struct CodeRunBar: View {
@@ -39,13 +78,14 @@ struct CodeRunBar: View {
   var body: some View {
     VStack(alignment: .leading, spacing: status == .failed ? 8 : 6) {
       if status == .failed {
-        FailureLine(
-          message: failure
-            ?? LocalizedStringResource(
-              "\(runtimeName) didn't load. Check your connection and try again.",
-              table: "ActivitiesCode", comment: "A code runtime (Python) failed to download")
-        )
-        .typeStyle(.body)
+        let failure =
+          failure
+          ?? LocalizedStringResource(
+            "\(runtimeName) didn't load. Check your connection and try again.",
+            table: "ActivitiesCode", comment: "A code runtime (Python) failed to download")
+
+        RunFailure(failure, tone: .neutral)
+          .announcesAlert(String(localized: failure))
 
         Button(action: retry) {
           Label {
@@ -57,8 +97,8 @@ struct CodeRunBar: View {
         .buttonStyle(.outline)
       } else {
         if let problem {
-          FailureLine(message: problem)
-            .typeStyle(.body)
+          RunFailure(problem, tone: .error)
+            .announcesAlert(String(localized: problem))
         }
 
         HStack(spacing: 8) {
