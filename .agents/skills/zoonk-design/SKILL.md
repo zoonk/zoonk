@@ -113,7 +113,7 @@ When a screen keeps missing the bar, reviews return to the same screen, or each 
 
 ## Check the experience
 
-Use what you built in the production build, at every size, as the people it serves would, with a mistake walked through recovery. Then readers who built none of it judge each new or changed screen from its pictures alone: [the first-glance test](references/checks.md#the-first-glance-test) asks whether it's understood, [the craft read](references/checks.md#the-craft-read) whether it's drawn right, and the role read whether each role is drawn one way. [Check the experience](references/checks.md) has the sizes, what each reader gets and asks, and how findings get fixed.
+Use what you built in the production build, at every size, as the people it serves would, with a mistake walked through recovery. Then one agent that built none of it judges each new or changed screen from its pictures alone, in this order: [the first-glance test](references/checks.md#the-first-glance-test) asks whether it's understood, [the craft read](references/checks.md#the-craft-read) whether it's drawn right, and the role read whether each role is drawn one way. [Check the experience](references/checks.md) has the sizes, what each reader gets and asks, and how findings get fixed.
 
 ## iOS and Android
 

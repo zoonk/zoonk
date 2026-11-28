@@ -5,7 +5,7 @@ description: Use when work is finished, before calling it done, committing, or o
 
 # Verify
 
-Tests, types and lint prove what they exercise. What proves a change does what was meant is using it the way people will and measuring what can be measured. Run this loop whenever you finish work, before each commit, and before handing off: pick the steps the change needs, run them, fix what fails, run them again, and report the evidence. In Claude Code this skill replaces the built-in `/verify`.
+Tests, types and lint prove what they exercise; using the change the way people will and measuring it proves it does what was meant. Run this loop when you finish work, before each commit and before handing off: pick the steps the change needs, run them, fix what fails, and report the evidence. In Claude Code this skill replaces the built-in `/verify`.
 
 A check is a lead, and a guard against a fault coming back. A pass says what was measured holds, not that the work is good: look at what you made either way ([designer's eye](../../../AGENTS.md#principles)).
 
@@ -44,27 +44,27 @@ Passing checks don't show the change working. Run the app on `pnpm start` and do
 - Open each page's contact sheets (`screens.png`, `paints.png`) whether the run passed or not, then a full screenshot where something looks off. A screen that passes and looks worse for a rule is a finding against the rule ([when a rule looks wrong](../../guides/exceptions.md)).
 - On a busy machine the report marks timings inconclusive; counts and bytes still hold.
 
-## 5. Review it as a principal engineer, a security researcher and a designer
+## 5. Review it with fresh eyes, sized to the risk
 
-You can't unsee how you built the change. For anything beyond a small fix, the reviews run once on the branch before the PR is marked ready, each in a separate agent that didn't write it, all at once, given the diff range, the running app's URL and its checklist ([models](../../guides/models.md)). Start only the roles the change needs:
+You can't unsee how you built the change. For anything beyond a small fix, review runs once on the branch before the PR is marked ready, in agents that didn't write it, started together, each given the diff range, the running app's URL and its checklist ([models](../../guides/models.md)). Start only what the diff calls for:
 
-- **[Principal engineer](references/review-engineer.md)** for code: failure paths, data and cost. This one comes from the other model family ([cross-model review](../../guides/cross-model-review.md)).
-- **[Security researcher](references/security.md)** for the entry-points row in step 1: who else can reach the change and what it spends.
-- **[Designer](references/review-designer.md)** for the screens row: what every screen looks like and how it's used.
+- **Code:** one adversarial review from the other model family, with the [principal engineer](references/review-engineer.md) checklist ([cross-model review](../../guides/cross-model-review.md)). It is the default, and for most changes the only review.
+- **Security:** a [security researcher](references/security.md) only when the diff touches entry points (actions, routes, the API), auth, learner data, spend (model calls, uploads) or dependencies.
+- **What a learner sees:** one UX reviewer on a design model, only when the change alters a screen, a flow or what a learner reads. It first reads step 7's numbered pictures blind, then walks the change as step 6's personas, with the [designer](references/review-designer.md) checklist, so one agent reads every screen once instead of separate readers.
 
 Each tries to break the change and reports only what it can show or trace ([evidence before findings](../zoonk-code-review/SKILL.md#evidence-before-findings)). The builder fixes what they find.
 
 ## 6. Walk it as learners
 
-For anything a learner can notice, use the product as contrasting personas, a bad day included, from entry to outcome and back the next day ([zoonk-persona-walkthrough](../zoonk-persona-walkthrough/SKILL.md)). Use the screen, don't only look at it: is it clear, quick, honest and recoverable, and is anything there that needn't be?
+For anything a learner can notice, use the product as contrasting personas, a bad day included, from entry to outcome and back the next day ([zoonk-persona-walkthrough](../zoonk-persona-walkthrough/SKILL.md)). Use the screen, don't only look at it: is it clear, quick, honest and recoverable, and is anything there that needn't be? Before a PR, step 5's UX reviewer makes the walk that counts.
 
 ## 7. Capture and review every screen the branch touches
 
-Faults get through in what nobody looked at: a size or a language nobody pictured, a state nothing reaches, a screen that imports a changed piece and was never reopened. So before a PR that changes what a learner sees, every screen the branch touches is pictured and read once by eyes that built none of it. Size it to the change: a copy fix covers the screens that show the string, and a shared piece covers every screen that imports it. [Screen coverage](references/screen-coverage.md) has the steps.
+Faults get through in what nobody looked at: a size or a language nobody pictured, a state nothing reaches, a screen that imports a changed piece and was never reopened. So before a PR that changes what a learner sees, every screen the branch touches is pictured and read once, by step 5's UX reviewer. Size it to the change: a copy fix covers the screens that show the string, and a shared piece covers every screen that imports it. [Screen coverage](references/screen-coverage.md) has the steps.
 
 ## 8. Fix and run it again
 
-Fix what fails within the change's scope, rerun the check that caught it, and once everything passes run the change's set once more, since fixes break other things. Never loosen a budget or skip a check to pass: a budget is a product decision, so propose a change to it with the evidence. A finding you leave (a client fetch that has to poll, a shift you can't remove yet) is named in the report with the reason.
+Once everything passes, run the change's set once more, since fixes break other things. Never loosen a budget or skip a check to pass: a budget is a product decision, so propose a change to it with the evidence. A finding you leave is named in the report with the reason.
 
 ## 9. Report the evidence
 

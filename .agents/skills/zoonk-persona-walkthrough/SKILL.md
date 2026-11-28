@@ -24,7 +24,7 @@ Use it for any change a learner can see or feel: screens, flows, copy, plan beha
 ## 3. Walk with fresh eyes
 
 - Walk the production build `pnpm start` serves, not a dev server ([which server](../../guides/local-app.md#which-server)).
-- A builder can't unknow the implementation. For substantial changes, have a separate agent walk with only the persona brief, the journeys to cover and the app URL, without the diff, and report back; the builder fixes. When you walk your own work, write down what the persona knows before each screen and judge only from what the screen shows.
+- A builder can't unknow the implementation. Before a PR, the walk that counts is made by [verify](../verify/SKILL.md#5-review-it-with-fresh-eyes-sized-to-the-risk)'s UX reviewer, given the persona brief, the journeys to cover and the app URL, and the builder fixes what it reports. When you walk your own work while building, write down what the persona knows before each screen and judge only from what the screen shows.
 - Start with zoonk-design's [first-glance test](../zoonk-design/references/checks.md#the-first-glance-test) on every new or changed screen, before the walk, so the walker's first read is still a first read.
 - Enter through the normal UI, reach the outcome, then come back: the next day, after a gap, on another device.
 - Cover the unhappy paths in [journeys](references/journeys.md) for every surface the change reaches, not only the screen you edited.
