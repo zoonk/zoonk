@@ -5,10 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
@@ -56,6 +57,7 @@ import java.io.File
  * Review screenshots of the line over Record on the lesson's spoken screen and the pronunciation review, and of a lesson's
  * check line, written only on demand:
  * `./gradlew :feature:player:testDebugUnitTest --tests '*RecordNoteScreenshots*' --rerun -Pzoonk.shots=<folder>`.
+ * Taps are semantics clicks: Robolectric keeps a pointer tap's ripple in the picture, which a device never shows.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -192,7 +194,7 @@ class RecordNoteScreenshots {
     private fun typed(name: String) {
         harness.play(listOf(typedAnswerStep("why"), summaryStep("end"))) { checkFailures = 1 }
         rule.onNodeWithText("Your answer").performTextInput("Water droplets float")
-        rule.onNodeWithText("Check").performClick()
+        rule.onNodeWithText("Check").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil {
             harness.viewModel.state.value
                 ?.checkFailed == true
@@ -206,8 +208,8 @@ class RecordNoteScreenshots {
         direction: LayoutDirection? = null,
     ) {
         harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
-        rule.onNodeWithText("I can't talk now").performClick()
-        if (restore) rule.onNodeWithText("Turn back on").performClick()
+        rule.onNodeWithText("I can't talk now").performSemanticsAction(SemanticsActions.OnClick)
+        if (restore) rule.onNodeWithText("Turn back on").performSemanticsAction(SemanticsActions.OnClick)
         shoot(name)
     }
 
@@ -264,13 +266,13 @@ class RecordNoteScreenshots {
 
     private fun record() {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performClick()
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithText("Stop").fetchSemanticsNode()
     }
 
     private fun refuseOnce(lasting: Boolean = false) {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performClick()
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle {
             shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, !lasting)
             val request = shadowOf(rule.activity).lastRequestedPermission
