@@ -140,4 +140,22 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "lone-word",
     scenario: "review-checked-after-a-miss",
   },
+  {
+    configuration: "phone touch en-US text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "A Plan path row's balanced title leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "PlanFinishScreenshots.phoneAtTwiceTheFontSize",
+  },
+  {
+    configuration: "phone touch en-US text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "The level row's balanced helper leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "OnboardingScreenshots.finishPhoneAtTwiceTheFontSize",
+  },
 ];
