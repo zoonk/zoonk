@@ -5,7 +5,7 @@ description: Use when writing a Zoonk commit message, or a pull request's title 
 
 # Commit and PR wording
 
-Commit each change's own files as it lands. Stage only that change's paths; never use `git add -A`, `git add .`, or `git commit -a` on a shared tree. Before committing, check the path list and diff for secrets, `.env*`, keys, logs, and temporary or scratch files. Never amend, force-push, or use `--no-verify`. Push when you open or update the task's pull request ([zoonk-pull-request](../zoonk-pull-request/SKILL.md)), and otherwise only when asked.
+Commit each change's own files as it lands, staging only that change's paths: a tree can hold other agents' work, so `git add -A`, `git add .` and `git commit -a` sweep in what isn't yours. Check the path list and diff for secrets, `.env*`, keys, logs and scratch files. Never amend or force-push, since other agents and the user may have pulled the branch, and never skip hooks with `--no-verify`. A command guard blocks these and says why. Push when you open or update the task's pull request ([zoonk-pull-request](../zoonk-pull-request/SKILL.md)), and otherwise only when asked.
 
 Before each commit, run the change's checks ([checks for a change](../../guides/checks.md)). Report them and their results, and include the final ones in the PR's verification section.
 
