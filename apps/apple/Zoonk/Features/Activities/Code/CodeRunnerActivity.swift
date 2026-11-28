@@ -147,10 +147,9 @@ private struct CodeRunnerCanvas: View {
     switch issue {
     case .offline:
       LocalizedStringResource(
-        "Running \(fields.language.runtimeName) code needs a connection. Check yours and try again.",
-        table: "ActivitiesCode")
+        "Running \(fields.language.runtimeName) code needs a connection.", table: "ActivitiesCode")
     case .unavailable:
-      LocalizedStringResource("Your code didn't run. Try again.", table: "ActivitiesCode")
+      LocalizedStringResource("We couldn't run your code.", table: "ActivitiesCode")
     case .refused, .tooLong, nil:
       nil
     }
