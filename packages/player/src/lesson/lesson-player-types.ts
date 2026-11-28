@@ -110,12 +110,14 @@ export type SpokenAnswerOutcome =
  * `offline`: the request or its stream broke off; `serverError`: the server failed before it
  * answered. Either way the same `requestId` may still have run, so it is sent again to retry, and
  * the server answers it once. `unavailable`: the server answered that it couldn't run it.
+ * `tooLong`: the program is over `MAX_CODE_BYTES`, so it never runs as it is.
  */
 export type CodeRunOutcome =
   | { result: CodeRunResult; status: "finished" }
   | { status: "alreadyRunning" }
   | { status: "offline" }
   | { status: "serverError" }
+  | { status: "tooLong" }
   | { status: "unavailable" }
   | HelpLimit;
 

@@ -10,8 +10,8 @@ import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 /** A warm run answers sooner, so its phases never flash. */
 const PHASE_AFTER_MS = 400;
 
-/** Why a run on our servers didn't come back: the connection, or the server. */
-export type ServerRunProblem = "offline" | "unavailable";
+/** Why a run on our servers didn't come back: the connection, the server, or a program too long. */
+export type ServerRunProblem = "offline" | "tooLong" | "unavailable";
 
 function useProblemText({
   problem,
@@ -32,6 +32,10 @@ function useProblemText({
 
   if (problem === "unavailable") {
     return t("Your code didn't run. Try again.");
+  }
+
+  if (problem === "tooLong") {
+    return t("This program is too long to run. Shorten it and try again.");
   }
 
   return runtimeStatus === "failed"
@@ -85,7 +89,8 @@ function PhaseLine({
 
 /**
  * `phase` is set for a language our servers run: what the run is doing, shown once it takes a
- * moment. `problem` says why the last of those runs didn't come back, in place of Run.
+ * moment. `problem` says why the last of those runs didn't come back, in place of Run, except for a
+ * program too long to run: running it again can't help until the learner shortens it.
  */
 export function SandboxRunBar({
   canRun = true,
@@ -115,7 +120,7 @@ export function SandboxRunBar({
   const t = useExtracted();
   const problemText = useProblemText({ problem, runtimeName, runtimeStatus });
 
-  if (problemText) {
+  if (problemText && problem !== "tooLong") {
     return (
       <div className="flex flex-col gap-2" role="alert">
         <p className="text-destructive-text text-sm">{problemText}</p>
@@ -129,6 +134,12 @@ export function SandboxRunBar({
 
   return (
     <div className="flex flex-col gap-1.5">
+      {problemText && (
+        <p className="text-destructive-text text-sm" role="alert">
+          {problemText}
+        </p>
+      )}
+
       <div className="flex items-center gap-2">
         {onReset && (
           <Button

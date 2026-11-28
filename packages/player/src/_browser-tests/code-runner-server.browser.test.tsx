@@ -1,3 +1,4 @@
+import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/program-languages";
 import { type CodeRunResult } from "@zoonk/core/library/activities/sandbox-contract";
 import { LearnProvider } from "@zoonk/learn/provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
@@ -222,6 +223,33 @@ describe("a code runner in a language our servers run", () => {
     await runButton().click();
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect.element(page.getByText(STALE)).toBeVisible();
+  });
+
+  it("says a program over the size limit is too long, without sending it or offering to try again", async () => {
+    const runCode = vi.fn<RunCode>(async () => printed("Hello\n"));
+    openJava(runCode);
+
+    await lineThree().fill(`        // ${"é".repeat(MAX_CODE_BYTES / 2)}`);
+    await runButton().click();
+
+    await expect
+      .element(page.getByText("This program is too long to run. Shorten it and try again."))
+      .toBeVisible();
+
+    expect(page.getByRole("button", { name: "Try again" }).query()).toBeNull();
+    expect(runCode).not.toHaveBeenCalled();
+    await expect.element(lineThree()).toBeEnabled();
+  });
+
+  it("says a program is too long when the server refuses it for its size", async () => {
+    openJava(async () => ({ status: "tooLong" }));
+    await runButton().click();
+
+    await expect
+      .element(page.getByText("This program is too long to run. Shorten it and try again."))
+      .toBeVisible();
+
+    expect(page.getByRole("button", { name: "Try again" }).query()).toBeNull();
   });
 
   it("stays busy while another run of the learner's is going, then shows its own", async () => {

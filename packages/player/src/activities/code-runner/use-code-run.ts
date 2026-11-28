@@ -3,6 +3,7 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
 import {
   type ProgramLanguage,
+  isCodeTooLong,
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/program-languages";
 import { type CodeRunPhase } from "@zoonk/core/library/activities/sandbox-contract";
@@ -60,6 +61,10 @@ export function useCodeRun({
       return { result: await runProgram({ code, language }), status: "finished" };
     }
 
+    if (isCodeTooLong(code)) {
+      return { status: "tooLong" };
+    }
+
     const requestId = retry.current?.code === code ? retry.current.requestId : crypto.randomUUID();
 
     const outcome = await runOnServer({
@@ -93,8 +98,8 @@ export function useCodeRun({
       return;
     }
 
-    if (outcome.status === "offline") {
-      setProblem("offline");
+    if (outcome.status === "offline" || outcome.status === "tooLong") {
+      setProblem(outcome.status);
       return;
     }
 

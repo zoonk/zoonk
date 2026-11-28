@@ -285,6 +285,16 @@ describe("a program run on our servers", () => {
     await expect(run()).resolves.toMatchObject({ outcome: { status: "unavailable" } });
   });
 
+  it("says a program is too long when the server refuses it for its size", async () => {
+    refuse(400, {
+      code: "CODE_TOO_LONG",
+      details: { maxBytes: 65_536 },
+      message: "The program is longer than the largest one that runs",
+    });
+
+    await expect(run()).resolves.toStrictEqual({ outcome: { status: "tooLong" }, phases: [] });
+  });
+
   it.each([500, 502, 503])(
     "counts a %i as a server error, since the request may still have run",
     async (status) => {

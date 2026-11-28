@@ -18,6 +18,8 @@ const HTTP_SERVER_ERROR = 500;
 const OFFLINE: CodeRunOutcome = { status: "offline" };
 const UNAVAILABLE: CodeRunOutcome = { status: "unavailable" };
 
+const codeTooLongSchema = z.object({ error: z.object({ code: z.literal("CODE_TOO_LONG") }) });
+
 /** The day's run ceiling is the same on every plan, so its notice offers none. */
 const runCeilingSchema = z.object({
   error: z.object({ details: z.object({ limit: z.object({ resource: z.literal("codeRun") }) }) }),
@@ -111,6 +113,11 @@ async function toCodeRunOutcome({
   }
 
   const body: unknown = await response.json().catch(() => null);
+
+  if (codeTooLongSchema.safeParse(body).success) {
+    return { status: "tooLong" };
+  }
+
   const limit = readRefusedLimit({ body, status: response.status });
 
   if (
