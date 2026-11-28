@@ -3,7 +3,7 @@ import { type Browser, type Locator, type Page } from "@playwright/test";
 import { type Finding } from "./checks.mts";
 import { pressKeys } from "./keys.mts";
 import { type Target, slug } from "./measure.mts";
-/* oxlint-disable no-await-in-loop, max-lines-per-function -- The walk acts on one page, one step at a time, and its steps share that page and its counters. */
+/* oxlint-disable max-lines-per-function -- The walk acts on one page, one step at a time, and its steps share that page and its counters. */
 import { installPageHelpers } from "./page-helpers.mts";
 import { OVERLAY, closeOverlay, focusCameBack, inspectPanel, panelFindings } from "./panels.mts";
 import { type PressCoverage, type PressRecord, pressWalk } from "./press-walk.mts";
@@ -166,6 +166,7 @@ async function walk(
         }
 
         for (const id of picked.filter((other) => other !== action.id)) {
+          // oxlint-disable-next-line no-await-in-loop -- Each unpick is a click on the walk's one page, and the next reads what it left.
           await page
             .locator(`[data-zoonk-act="${id}"]`)
             .first()
@@ -200,6 +201,7 @@ async function walk(
       coverage.actionsSkipped += inside.length - choices.length;
 
       for (const nested of choices) {
+        // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one choice at a time, and measures what each moved.
         await act(nested);
       }
     }
@@ -309,6 +311,7 @@ async function walk(
   await presses?.overlaps("at rest", "");
 
   for (const action of await page.evaluate(markActions, "body")) {
+    // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one action at a time, and measures what each moved.
     await act(action);
   }
 

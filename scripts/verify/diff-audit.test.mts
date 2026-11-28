@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { type ChangedFile, auditDiff, parseDiff, renderAudit } from "./diff-audit.mts";
 
-/** Built at runtime, so this file never holds a credential or a focused test the audit would flag. */
+/** Built at runtime, so this file never holds a credential the audit would flag. */
 const LIVE_KEY = ["sk", "live", "4eC39HqLyjWDarjtT1zdp7dc"].join("_");
-const FOCUSED = ["it", "only"].join(".");
-const FOCUSED_EACH = ["it", "only", "each"].join(".");
 
 function file(path: string, lines: string[], created = false): ChangedFile {
   return { added: lines.map((text, index) => ({ line: index + 1, text })), created, path };
@@ -67,12 +65,10 @@ describe("questioning a diff", () => {
     );
   });
 
-  it("blocks credentials and focused tests, and asks about new entry points", () => {
+  it("blocks credentials and asks about new entry points", () => {
     const flags = auditDiff(
       [
         file("apps/main/src/config.ts", [`const key = "${LIVE_KEY}";`]),
-        file("apps/main/src/x.test.ts", [`${FOCUSED}("works", () => {});`]),
-        file("apps/main/src/y.test.ts", [`${FOCUSED_EACH}([1, 2])("works with %i", () => {});`]),
         file("apps/main/src/app/api/x/route.ts", ["export async function POST() {}"], true),
       ],
       () => false,
@@ -80,7 +76,7 @@ describe("questioning a diff", () => {
 
     assert.deepEqual(
       flags.map((flag) => `${flag.rule.name}${flag.rule.blocks ? " (blocks)" : ""}`),
-      ["Secret (blocks)", "Focused test (blocks)", "Focused test (blocks)", "Route handler"],
+      ["Secret (blocks)", "Route handler"],
     );
 
     assert.match(
@@ -104,7 +100,7 @@ describe("questioning a diff", () => {
     assert.deepEqual(names([loop, workflow]), ["Work per item 1", "Unpinned action 2"]);
   });
 
-  it("asks what a custom retry covers that the defaults miss", () => {
+  it("asks what a retry loop or wrapper covers that the defaults miss, leaving maxRetries to lint", () => {
     const step = file("apps/api/src/workflows/v2/lessons/steps/write.ts", [
       "writeLessonStep.maxRetries = 1;",
       "const written = await withAiRetry(() => write(input));",
@@ -120,7 +116,7 @@ describe("questioning a diff", () => {
       "for (const attempt of answers) {",
     ]);
 
-    assert.deepEqual(names([step]), ["Custom retry 1,2,3,4,5,6,7", "Workflow step 2"]);
+    assert.deepEqual(names([step]), ["Custom retry 2,5,6,7", "Workflow step 2"]);
   });
 
   it("asks whether work after the response should be a follow-up, but not about analytics", () => {

@@ -1,8 +1,7 @@
-/* oxlint-disable no-await-in-loop -- Keys are pressed on one page, one at a time. */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { type Finding } from "./checks.mts";
 import {
   type Pressed,
@@ -200,6 +199,26 @@ async function pressSidebar(page: Page, key: string, side: string) {
   };
 }
 
+async function pressGroup(page: Page, group: Locator): Promise<KeyFacts["groups"]> {
+  const options = group.locator("[role=radio]:not([disabled], [aria-disabled=true])");
+
+  if ((await options.count()) < 2) {
+    return [];
+  }
+
+  await options.first().focus();
+  await page.keyboard.press("ArrowDown");
+  const tabStops = await group.locator("[role=radio][tabindex='0']").count();
+
+  return [
+    {
+      label: (await group.getAttribute("aria-label")) ?? "a pick-one group",
+      moved: await options.nth(1).evaluate((option) => option === document.activeElement),
+      tabStops,
+    },
+  ];
+}
+
 async function pressGroups(page: Page) {
   const groups = page.locator(
     "[data-slot=answer-option-group][role=radiogroup]:visible, [data-slot=radio-group]:visible",
@@ -208,19 +227,8 @@ async function pressGroups(page: Page) {
   const facts: KeyFacts["groups"] = [];
 
   for (const group of await groups.all()) {
-    const options = group.locator("[role=radio]:not([disabled], [aria-disabled=true])");
-
-    if ((await options.count()) >= 2) {
-      await options.first().focus();
-      await page.keyboard.press("ArrowDown");
-      const tabStops = await group.locator("[role=radio][tabindex='0']").count();
-
-      facts.push({
-        label: (await group.getAttribute("aria-label")) ?? "a pick-one group",
-        moved: await options.nth(1).evaluate((option) => option === document.activeElement),
-        tabStops,
-      });
-    }
+    // oxlint-disable-next-line no-await-in-loop -- Each group takes the page's one keyboard focus in turn.
+    facts.push(...(await pressGroup(page, group)));
   }
 
   return facts;
@@ -269,6 +277,31 @@ export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): 
     return press(page, digit ? keycap.keycap : keyOf(shortcuts, keycap.name));
   }
 
+  async function pressKeycap(keycap: (typeof hooks.keycaps)[number]): Promise<Keycap> {
+    const digit = /^\d$/u.test(keycap.keycap);
+
+    const wasChecked = await page.evaluate(
+      (id) =>
+        document
+          .querySelector(`[data-zoonk-key="${id}"]`)
+          ?.matches(":checked, [aria-checked=true]") ?? false,
+      keycap.id,
+    );
+
+    const pressed = await pressHint(keycap);
+    await back();
+
+    return {
+      announced: keycap.announced,
+      expected: digit ? keycap.keycap : shortcuts.shortcutKeys(keycap.name),
+      id: keycap.id,
+      label: keycap.control,
+      name: keycap.name,
+      pressed,
+      wasChecked,
+    };
+  }
+
   const keycaps: Keycap[] = [];
 
   for (const keycap of hooks.keycaps) {
@@ -278,25 +311,8 @@ export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): 
       ["sidebar", "search"].includes(keycap.name) || (keycap.name === "pick" && !digit);
 
     if (!skipped) {
-      const wasChecked = await page.evaluate(
-        (id) =>
-          document
-            .querySelector(`[data-zoonk-key="${id}"]`)
-            ?.matches(":checked, [aria-checked=true]") ?? false,
-        keycap.id,
-      );
-
-      keycaps.push({
-        announced: keycap.announced,
-        expected: digit ? keycap.keycap : shortcuts.shortcutKeys(keycap.name),
-        id: keycap.id,
-        label: keycap.control,
-        name: keycap.name,
-        pressed: await pressHint(keycap),
-        wasChecked,
-      });
-
-      await back();
+      // oxlint-disable-next-line no-await-in-loop -- Each key is pressed on the one page, which goes back to its address before the next.
+      keycaps.push(await pressKeycap(keycap));
     }
   }
 

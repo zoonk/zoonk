@@ -169,6 +169,23 @@ function connect(repository: string, production: boolean): Client {
   });
 }
 
+/** A statement Postgres can't plan generically is skipped; the others still count. */
+async function filteredScansOf(client: Client, sql: string) {
+  await client.query("BEGIN");
+
+  try {
+    await client.query("SET LOCAL enable_seqscan = off");
+    const { rows } = await client.query(`EXPLAIN (GENERIC_PLAN, FORMAT JSON) ${sql}`);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Postgres's JSON plan format.
+    const [plan] = (rows[0]?.["QUERY PLAN"] ?? []) as { Plan: PlanNode }[];
+    return plan ? filteredScans(plan.Plan) : [];
+  } catch {
+    return [];
+  } finally {
+    await client.query("ROLLBACK");
+  }
+}
+
 /**
  * With sequential scans off, Postgres uses any index that can serve the query, so a sequential scan
  * that remains is a filter no index serves, even on a small local table.
@@ -187,29 +204,13 @@ async function findUnindexed(
 
   try {
     for (const sql of reads) {
-      // oxlint-disable-next-line no-await-in-loop -- One plan at a time on one connection.
-      await client.query("BEGIN");
-
-      try {
-        // oxlint-disable-next-line no-await-in-loop -- Inside this read's transaction.
-        await client.query("SET LOCAL enable_seqscan = off");
-        // oxlint-disable-next-line no-await-in-loop -- Inside this read's transaction.
-        const { rows } = await client.query(`EXPLAIN (GENERIC_PLAN, FORMAT JSON) ${sql}`);
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Postgres's JSON plan format.
-        const [plan] = (rows[0]?.["QUERY PLAN"] ?? []) as { Plan: PlanNode }[];
-
-        for (const { filter, table } of plan ? filteredScans(plan.Plan) : []) {
-          found.set(`${table} ${filter}`, {
-            check: "no index",
-            level: "warn",
-            message: `${table} is read through every row for ${filter}: add an index that serves it, or say why the table stays small`,
-          });
-        }
-      } catch {
-        // A statement Postgres can't plan generically is skipped; the others still count.
-      } finally {
-        // oxlint-disable-next-line no-await-in-loop -- Ends this read's transaction.
-        await client.query("ROLLBACK");
+      // oxlint-disable-next-line no-await-in-loop -- Plans run one at a time, each in its own transaction on the one connection.
+      for (const { filter, table } of await filteredScansOf(client, sql)) {
+        found.set(`${table} ${filter}`, {
+          check: "no index",
+          level: "warn",
+          message: `${table} is read through every row for ${filter}: add an index that serves it, or say why the table stays small`,
+        });
       }
     }
   } finally {

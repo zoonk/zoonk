@@ -23,4 +23,3 @@ export const SOURCE =
 export const SERVER_SOURCE =
   /^(?:apps\/(?:api|main)|packages\/(?:ai|auth|core|db|utils))\/src\/(?!.*\.test\.).*\.(?:mts|tsx?)$/u;
 export const UI = /\.tsx$/u;
-export const TESTS = /\.test\.(?:mts|tsx?)$/u;

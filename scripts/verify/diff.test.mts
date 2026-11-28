@@ -4,6 +4,20 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 
+function expectMachineReadable(audit: (...args: string[]) => string) {
+  const report: unknown = JSON.parse(audit("--base", "main", "--json"));
+  expect(report).toMatchObject({ base: "main", blocking: 0, items: [] });
+
+  expect(report).toHaveProperty(
+    "files",
+    expect.arrayContaining(["committed.txt", "untracked.txt"]),
+  );
+
+  expect(audit("--base", "main", "--plan")).toContain(
+    "`verify-diff`: `pnpm verify:diff --base main`",
+  );
+}
+
 test("audits branch and working tree changes without changes from the base branch's tip", () => {
   const root = mkdtempSync(join(tmpdir(), "zoonk-diff-"));
 
@@ -58,6 +72,7 @@ test("audits branch and working tree changes without changes from the base branc
 
     expect(audit("--base", "main")).toContain("4 changed files");
     expect(audit()).toContain("3 changed files");
+    expectMachineReadable(audit);
   } finally {
     rmSync(root, { force: true, recursive: true });
   }
