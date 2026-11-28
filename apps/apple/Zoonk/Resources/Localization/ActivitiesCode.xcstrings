@@ -3136,6 +3136,64 @@
         }
       }
     },
+    "This program is too long to run. Shorten it and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Programm ist zu lang, um ausgeführt zu werden. Kürze es und versuch es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este programa es demasiado largo para ejecutarlo. Acórtalo e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce programme est trop long pour être exécuté. Raccourcis-le et réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo programma è troppo lungo da eseguire. Accorcialo e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプログラムは長すぎて実行できません。短くしてもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este programa é longo demais para executar. Encurte-o e tente de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene."
+          }
+        }
+      }
+    },
     "Try again" : {
       "comment" : "Load a code runtime again",
       "localizations" : {
@@ -3908,8 +3966,7 @@
           }
         }
       }
-    },
-    "This program is too long to run. Shorten it and try again." : {}
+    }
   },
   "version" : "1.1"
 }
