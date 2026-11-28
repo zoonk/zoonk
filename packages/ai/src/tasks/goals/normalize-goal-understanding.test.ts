@@ -10,6 +10,7 @@ const TODAY = "2026-09-26";
 
 function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal {
   return {
+    classTest: false,
     contentCountry: null,
     countryDependent: false,
     examDay: null,
@@ -20,6 +21,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     examSubjects: null,
     examTarget: null,
     examYear: null,
+    followUps: [],
     institution: null,
     kind: "learn",
     level: null,
@@ -42,7 +44,6 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
 function raw(overrides: Partial<RawGoalUnderstanding> = {}): RawGoalUnderstanding {
   return {
     dailyMinutes: null,
-    followUps: [],
     goals: [rawGoal()],
     instrument: null,
     question: null,
@@ -52,6 +53,14 @@ function raw(overrides: Partial<RawGoalUnderstanding> = {}): RawGoalUnderstandin
     studyTimeNote: null,
     ...overrides,
   };
+}
+
+function readGoals(goals: RawUnderstoodGoal[]) {
+  return normalizeGoalUnderstanding({
+    dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+    raw: raw({ goals }),
+    today: TODAY,
+  });
 }
 
 function readWithIntent(
@@ -109,6 +118,28 @@ describe(normalizeGoalUnderstanding, () => {
         { examSubjects: undefined },
         { examSubjects: undefined },
       ],
+    });
+  });
+
+  it("asks only what the main goal needs, since onboarding asks while setting that goal up", () => {
+    const finals = rawGoal({
+      followUps: ["  Which subjects do your finals cover?  "],
+      kind: "exam",
+      subject: "finals",
+      title: "Get ready for my finals",
+    });
+
+    expect(readGoals([rawGoal(), finals])).toMatchObject({ followUps: [] });
+
+    expect(readGoals([finals, rawGoal()])).toMatchObject({
+      followUps: ["Which subjects do your finals cover?"],
+    });
+
+    expect(
+      readGoals([rawGoal({ followUps: ["Lost with its goal"], title: " " }), finals]),
+    ).toMatchObject({
+      followUps: ["Which subjects do your finals cover?"],
+      goals: [expect.objectContaining({ title: "Get ready for my finals" })],
     });
   });
 
@@ -232,6 +263,41 @@ describe(normalizeGoalUnderstanding, () => {
       { examDay: undefined, examTarget: undefined },
       { examDay: undefined, examTarget: undefined },
     ]);
+  });
+
+  it("never names a class test as a public exam, so nothing treats a school term's name as one", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            classTest: true,
+            examDay: "official",
+            examName: "기말고사",
+            examSubjects: ["국어", "수학", "영어"],
+            examTarget: "score",
+            kind: "exam",
+            subject: "기말고사",
+          }),
+          rawGoal({ classTest: false, examDay: "official", examName: "수능", kind: "exam" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [
+        {
+          classTest: true,
+          examDay: undefined,
+          examName: undefined,
+          examSubjects: ["국어", "수학", "영어"],
+          examTarget: undefined,
+          subject: "기말고사",
+        },
+        { classTest: undefined, examDay: "official", examName: "수능" },
+      ],
+    });
   });
 
   it("drops past or invalid dates, invalid times and out-of-range weekdays", () => {

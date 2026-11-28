@@ -58,7 +58,7 @@ export type Finding = FindingState &
 export function blocks({ before, misleads, rule }: Finding): boolean {
   return (
     before === false &&
-    (misleads === true || (rule !== undefined && !/^none(?:\s*:|$)/iu.test(rule.trim())))
+    (misleads === true || (rule !== undefined && !/^none\b/iu.test(rule.trim())))
   );
 }
 

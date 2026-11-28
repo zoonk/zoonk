@@ -71,6 +71,7 @@ const NOT_FIXED: Record<string, string> = {
   LearnerWord: ONE_LEARNERS,
   LearningEvent: ONE_LEARNERS,
   "Lesson: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
+  LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,

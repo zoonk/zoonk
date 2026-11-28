@@ -28,7 +28,8 @@ export const PROGRAM_LANGUAGES = {
     runs: "sandbox",
   },
   javascript: {
-    convention: "console.log prints like Node (arrays as [ 1, 2 ], objects as { a: 1 }).",
+    convention:
+      "It runs on its own, with no web page (no document, window or DOM), and console.log prints like Node on one line (arrays as [ 1, 2 ], objects as { a: 1 }).",
     fileName: "main.js",
     name: "JavaScript",
     runs: "device",
@@ -42,7 +43,7 @@ export const PROGRAM_LANGUAGES = {
   },
   php: { convention: "Start with <?php.", fileName: "main.php", name: "PHP", runs: "sandbox" },
   python: {
-    convention: "Use Python's standard library.",
+    convention: "Use Python's standard library; there is no input().",
     fileName: "main.py",
     name: "Python",
     runs: "device",

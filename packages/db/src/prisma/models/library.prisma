@@ -186,6 +186,20 @@ model Lesson {
   @@map("library_lessons")
 }
 
+/// A staff draft of the activities an older lesson's skills call for, claimed before its model calls
+/// start and kept for the plan and screens it was drafted from, so a repeated request replays it.
+model LessonActivityDraft {
+  lessonId       String   @map("lesson_id") @db.Uuid
+  /// The fingerprint of the lesson's plan and live screens (`readLessonRepairBase`).
+  base           String
+  claimExpiresAt DateTime @map("claim_expires_at")
+  draft          Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@id([lessonId, base], name: "source")
+  @@map("lesson_activity_drafts")
+}
+
 model ChapterLesson {
   chapterId String   @map("chapter_id") @db.Uuid
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)

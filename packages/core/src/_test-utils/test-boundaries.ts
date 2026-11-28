@@ -54,6 +54,12 @@ export const boundaries = {
   "@zoonk/ai/tasks/courses/icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/courses/intent": { classifyCourseIntent: vi.fn() },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
+  // A goal that names no complete list, unless a test says otherwise.
+  "@zoonk/ai/tasks/curriculum/member-coverage": {
+    checkMemberCoverage: vi.fn(async () => ({
+      data: { members: [], reason: null, set: null, uncovered: [] },
+    })),
+  },
   "@zoonk/ai/tasks/curriculum/setup-lesson-outline": { generateSetupLessonOutline: vi.fn() },
   "@zoonk/ai/tasks/goals/find-exam-date": { findExamDate: vi.fn() },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
@@ -96,7 +102,9 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
   "@zoonk/ai/tasks/language/transcribe-speech": { transcribeSpeech: vi.fn() },
   "@zoonk/ai/tasks/lesson-marks": { tagLesson: vi.fn() },
+  "@zoonk/ai/tasks/lesson-spec/activity-plan": { planLessonActivities: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer": { writeLessonDraft: vi.fn() },
+  "@zoonk/ai/tasks/lesson-writer/activities": { writeLessonActivities: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/listening/write-set": { writeListeningSet: vi.fn() },
   "@zoonk/ai/tasks/material/answer": { answerFromMaterial: vi.fn() },
