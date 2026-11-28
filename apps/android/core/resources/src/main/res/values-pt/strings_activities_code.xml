@@ -81,6 +81,7 @@
   "activities_code_symbols": "25c582279fdc49a310953715b0ed853827df2f7616f8fb585ad646132567d2da",
   "activities_code_table_named": "d1f571d9388a3de56eca5e732b181a06a4f42064eb0abfa9676c89f361342b8e",
   "activities_code_table_rows": "258766812d19f0226c66f42437551d40b1c57ec723a0f1085c6cbed02239dbea",
+  "activities_code_too_long": "4bf6ff40d1b5cd0c670943aba107a797b4111762cff2170254666d52e379db85",
   "activities_code_too_much_output": "6329f025dc7bd703e0b2b6d1ec243b08442445d5e115b206e4e04a060272e73f",
   "activities_code_took_too_long": "8e4c59d42b81f398a64b437133ea78c6734dea657ce047cb94f50a01e6b9551c",
   "activities_code_value_was": "070a5533c833e3fad82ba418973d50d1970267ac06c721953fc1dc3e613e6270",
@@ -109,6 +110,7 @@
     <string name="activities_code_phase_running">Executando seu código…</string>
     <string name="activities_code_run_offline">Executar código em %1$s exige conexão. Confira sua conexão e tente de novo.</string>
     <string name="activities_code_run_failed">Seu código não foi executado. Tente de novo.</string>
+    <string name="activities_code_too_long">Este programa é longo demais para executar. Encurte-o e tente de novo.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Código</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->

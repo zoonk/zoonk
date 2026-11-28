@@ -81,6 +81,7 @@
   "activities_code_symbols": "f50c37253c0f2908b6cd3a2c2473127497ff0ef8d5c963fcc91d8c727d92b0fb",
   "activities_code_table_named": "5c4e90bafbb29747af6cb8e4b3331ca8f315d472a8857c1ee9e9700db07caf32",
   "activities_code_table_rows": "646df18c8be60a053b8e65eafcab2a706394ba391f9a60a508d2ce836511f788",
+  "activities_code_too_long": "3601f6eeb65abd215b49f7bcead5822e61f7aa2a04efc0c6d4352fdbec2ceb98",
   "activities_code_too_much_output": "75a8f2a38d1a53a5b9f5b3d574ec58f776d48fdd2efae864a4b1c83bf682d3fc",
   "activities_code_took_too_long": "a6c3623129c7f8655d958f6244158d4f7456f06820aaf112914155b6b7e592e2",
   "activities_code_value_was": "c39dfeb968560570dfe0b57538bc3466510926bbfc0cb59ac2d5bff4e4962be6",
@@ -109,6 +110,7 @@
     <string name="activities_code_phase_running">코드를 실행하고 있어요…</string>
     <string name="activities_code_run_offline">%1$s 코드를 실행하려면 인터넷 연결이 필요해요. 연결 상태를 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run_failed">코드가 실행되지 않았어요. 다시 시도해 보세요.</string>
+    <string name="activities_code_too_long">이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">코드</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->

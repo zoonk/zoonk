@@ -81,6 +81,7 @@
   "activities_code_symbols": "30fde27a88e2c8c3e73cc6e32b45a904959d4b00f292358fe55c61066d85ff6d",
   "activities_code_table_named": "9d1543fc523e0de0d682db661c51c2deb287d7aff84e1ef351bd2709da9f32d9",
   "activities_code_table_rows": "ff39c311a27c3683acf0a326176216842b3f6df2ef78b4b70ffb69e7b5c3e05a",
+  "activities_code_too_long": "d398945e0740c5250d37c4b142c26ccecfa018a957a607bfb5e9cfe5001d1d08",
   "activities_code_too_much_output": "6225648c93f026aea6f7a941cbe24eada54509a138e463e990b8c2c9c3ff1514",
   "activities_code_took_too_long": "92ffa6927bda98fd492026a9e38a64751b233c9e42ebdda30b888d8451759ecf",
   "activities_code_value_was": "d9768b14a185a3c5988c29ea4cf5a97e72987e0da048d7cfb9b268d81e34b7be",
@@ -109,6 +110,7 @@
     <string name="activities_code_phase_running">Kodunu çalıştırıyoruz…</string>
     <string name="activities_code_run_offline">%1$s kodunu çalıştırmak için bağlantı gerekiyor. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run_failed">Kodun çalışmadı. Tekrar dene.</string>
+    <string name="activities_code_too_long">Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Kod</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->

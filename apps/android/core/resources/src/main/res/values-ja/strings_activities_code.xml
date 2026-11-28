@@ -81,6 +81,7 @@
   "activities_code_symbols": "08c29c7f67ec6cb3890878e6679377b8c0ef24ebd388ee0a294a0315eede1218",
   "activities_code_table_named": "3b61ed04c5777f413ce4f82cb89df8869452fea0405dbd1e31ea229241e52db7",
   "activities_code_table_rows": "e340277c5dd7bc6ea0815ec3bdd35b42438f99fe1d5f298be914295d44510f57",
+  "activities_code_too_long": "54e63ad216afc8ef90894b012cbecaa41592d7dea21f5babcfa0f0abdee116fd",
   "activities_code_too_much_output": "2cd511b347d5e18f845a6ec566a50456546ba4b14e76dbcd4998bae276d84655",
   "activities_code_took_too_long": "f637c9d5f4fefa84f601beea8775e46dc187d49c52a9966ea88032ab8ae030de",
   "activities_code_value_was": "49229a1222a3416833d6b02707255597beda89ae991579a84ef542e5fbfac9e8",
@@ -109,6 +110,7 @@
     <string name="activities_code_phase_running">コードを実行しています…</string>
     <string name="activities_code_run_offline">%1$sのコードを実行するには接続が必要です。接続を確認して、もう一度お試しください。</string>
     <string name="activities_code_run_failed">コードを実行できませんでした。もう一度お試しください。</string>
+    <string name="activities_code_too_long">このプログラムは長すぎて実行できません。短くしてもう一度お試しください。</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">コード</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
