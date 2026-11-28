@@ -186,6 +186,11 @@ msgid "Your code didn't run. Try again."
 msgstr "Nie udało się uruchomić kodu. Spróbuj ponownie."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "Nie udało się wczytać środowiska: {runtime}. Sprawdź połączenie i spróbuj ponownie."

@@ -186,6 +186,11 @@ msgid "Your code didn't run. Try again."
 msgstr "코드가 실행되지 않았어요. 다시 시도해 보세요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime}을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
