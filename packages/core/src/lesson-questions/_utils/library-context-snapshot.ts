@@ -15,6 +15,7 @@ import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getAnsweredShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonScopeContextInput } from "../contract";
 import { type LibraryQuestionLesson } from "./question-access";
 
@@ -83,7 +84,7 @@ async function getRecordedAnswer({
       userId,
       ...(mistakeId
         ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } }
-        : { stepId: step.id }),
+        : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
     },
   });
 
