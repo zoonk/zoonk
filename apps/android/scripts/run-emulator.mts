@@ -429,7 +429,7 @@ async function waitForEmulatorSerial({
       );
     }
 
-    // eslint-disable-next-line no-await-in-loop -- Emulator discovery must poll sequentially.
+    // oxlint-disable-next-line no-await-in-loop -- Waits before asking adb for the emulator again.
     await delay(POLL_INTERVAL_MS);
   }
 
@@ -496,7 +496,7 @@ async function waitForBoot({
       return;
     }
 
-    // eslint-disable-next-line no-await-in-loop -- Boot completion must poll sequentially.
+    // oxlint-disable-next-line no-await-in-loop -- Waits before asking the emulator whether it finished booting.
     await delay(POLL_INTERVAL_MS);
   }
 
