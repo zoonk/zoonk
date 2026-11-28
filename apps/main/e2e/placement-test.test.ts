@@ -445,6 +445,20 @@ test("the ways out go back to the question by their own ✕, Esc or a press outs
     await expect(testLeave(page)).toBeFocused();
   };
 
+  await testLeave(page).click();
+
+  const heights = await Promise.all(
+    ["Finish later", "Stop and use my answers"].map(async (name) =>
+      // The layout's height: the sheet scales in, which a drawn box would include.
+      waysOut.getByRole("button", { name }).evaluate((node) => (node as HTMLElement).offsetHeight),
+    ),
+  );
+
+  // A one-line label keeps the set's control height, 36px with a mouse.
+  expect(heights).toEqual([36, 36]);
+  await page.keyboard.press("Escape");
+  await expect(waysOut).toBeHidden();
+
   await backToTheQuestion(() => waysOut.getByRole("button", { name: "Close" }).click());
   await backToTheQuestion(() => page.keyboard.press("Escape"));
   await backToTheQuestion(() => page.mouse.click(8, 400));

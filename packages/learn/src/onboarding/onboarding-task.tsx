@@ -16,7 +16,7 @@ const PERCENT = 100;
 
 /** The set's button height for the pointer in use, growing only when a long label wraps. */
 const WAY_OUT_CLASS =
-  "h-auto min-h-control max-w-full py-2 text-center text-balance whitespace-normal";
+  "h-auto min-h-control max-w-full py-1.5 text-center text-balance whitespace-normal";
 
 /**
  * A test's two ways out, behind its ✕: leave and come back to it, or end it with the answers
