@@ -15,7 +15,13 @@ import { describeActivityTemplates, listPlannerTemplates } from "../activities/w
 import { readSavedStepMarks } from "../marks/step-marks";
 import { getStepImageRequest } from "../media/_utils/step-image-request";
 import { toReviewProblems } from "../quality/lesson-review-problems";
-import { loadPublishedLessonInputs, toWritingContext } from "./_utils/lesson-writing-inputs";
+import { claimLessonActivitiesDraft } from "./_utils/lesson-activities-draft-claim";
+import { readLessonRepairBase } from "./_utils/lesson-repair-base";
+import {
+  type LessonWritingInputs,
+  loadPublishedLessonInputs,
+  toWritingContext,
+} from "./_utils/lesson-writing-inputs";
 import { ACTIVITY_SERVICE_TIER, writeCheckedActivities } from "./_utils/written-activities";
 import { readLessonMap } from "./lesson-map";
 import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
@@ -36,7 +42,7 @@ type ScreenEntry =
     };
 
 export type LessonActivitiesDraft =
-  | { lessonId: string; status: "skipped"; reason: string }
+  | { lessonId: string; status: "running" | "skipped"; reason: string }
   | {
       lessonId: string;
       status: "drafted";
@@ -257,6 +263,30 @@ export async function draftLessonActivities({
     return skipped(lessonId, "Its screens no longer follow its plan one to one.");
   }
 
+  const base = await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 });
+
+  if (!base) {
+    return skipped(lessonId, "Not written yet.");
+  }
+
+  return claimLessonActivitiesDraft({
+    base,
+    draft: () => writeDraft({ analytics, inputs, lesson, lessonId }),
+    lessonId,
+  });
+}
+
+async function writeDraft({
+  analytics,
+  inputs,
+  lesson,
+  lessonId,
+}: {
+  analytics?: Analytics;
+  inputs: LessonWritingInputs;
+  lesson: StoredLesson;
+  lessonId: string;
+}): Promise<LessonActivitiesDraft> {
   const { steps } = lesson;
   const screens = steps.map((step) => ({ content: step.content, kind: step.kind }));
 

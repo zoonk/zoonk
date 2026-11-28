@@ -76,16 +76,20 @@ function revisedSpec(): LessonSpec {
   };
 }
 
-function mockPlan(
+function planResult(
   changes: PlannedActivityChange[] = [{ activityTemplate: "codeRunner", index: PRACTICE }],
 ) {
-  vi.mocked(planLessonActivities).mockResolvedValueOnce({
+  return {
     data: { changes, spec: changes.length > 0 ? revisedSpec() : temperatureSpec() },
     provenance: provenance("openai/gpt-6.1-sol"),
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
-  });
+  };
+}
+
+function mockPlan(changes?: PlannedActivityChange[]) {
+  vi.mocked(planLessonActivities).mockResolvedValueOnce(planResult(changes));
 }
 
 function mockWrite(content: object) {
@@ -275,8 +279,8 @@ describe(draftLessonActivities, () => {
     });
   });
 
-  it("leaves out an activity the check flags and reports findings on other screens", async () => {
-    const { lesson, steps } = await publishLesson();
+  it("leaves out an activity the check flags", async () => {
+    const { lesson } = await publishLesson();
     mockPlan();
     mockWrite(runner());
 
@@ -290,7 +294,10 @@ describe(draftLessonActivities, () => {
       reason: expect.stringContaining(`The check flagged screen ${PRACTICE + 1}`),
       status: "skipped",
     });
+  });
 
+  it("reports what the check finds on the screens it keeps", async () => {
+    const { lesson, steps } = await publishLesson();
     mockPlan();
     mockWrite(runner());
     mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
@@ -299,6 +306,55 @@ describe(draftLessonActivities, () => {
       findings: [{ problem: expect.stringContaining("The hook's start"), stepId: steps[0]?.id }],
       status: "drafted",
     });
+  });
+
+  it("drafts a lesson once and replays the draft to a repeated or concurrent request", async () => {
+    const { lesson } = await publishLesson();
+    const planning = Promise.withResolvers<null>();
+    const planned = Promise.withResolvers<null>();
+
+    vi.mocked(planLessonActivities).mockImplementationOnce(async () => {
+      planned.resolve(null);
+      await planning.promise;
+      return planResult();
+    });
+
+    mockWrite(runner());
+    mockReview();
+
+    const first = draftLessonActivities({ lessonId: lesson.id });
+    await planned.promise;
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "running",
+    });
+
+    planning.resolve(null);
+    const drafted = await first;
+
+    expect(drafted).toMatchObject({ status: "drafted" });
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(
+      await Response.json(drafted).json(),
+    );
+
+    expect(planLessonActivities).toHaveBeenCalledOnce();
+    expect(writeLessonActivities).toHaveBeenCalledOnce();
+  });
+
+  it("drafts again after a draft that failed", async () => {
+    const { lesson } = await publishLesson();
+    vi.mocked(planLessonActivities).mockRejectedValueOnce(new Error("provider down"));
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).rejects.toThrow("provider down");
+
+    mockPlan([]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+
+    expect(planLessonActivities).toHaveBeenCalledTimes(2);
   });
 
   it("prints a batch the content-fix flow accepts as it is and applies", async () => {
