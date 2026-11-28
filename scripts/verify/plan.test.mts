@@ -77,6 +77,37 @@ describe("planning the checks a diff needs", () => {
     );
   });
 
+  it("runs api integration tests in the workflow config that includes them", () => {
+    const api: Workspace = {
+      dir: "apps/api",
+      name: "api",
+      scripts: ["test", "test:workflow", "typecheck"],
+    };
+
+    const result = plan(
+      [
+        file("apps/api/src/workflows/plan/plan-workflow.integration.test.ts"),
+        file("apps/api/src/workflows/plan/steps/save-plan.ts"),
+        file("apps/api/src/lib/parse.ts"),
+      ],
+      {
+        tracked: [
+          "apps/api/src/workflows/plan/plan-workflow.integration.test.ts",
+          "apps/api/src/workflows/plan/steps/save-plan.integration.test.ts",
+          "apps/api/src/lib/parse.test.ts",
+        ],
+        workspaces: [...WORKSPACES, api],
+      },
+    );
+
+    assert.equal(commands(result)["test:api"], "pnpm --filter api test src/lib/parse.test.ts");
+
+    assert.equal(
+      commands(result)["test:workflow:api"],
+      "pnpm --filter api test:workflow src/workflows/plan/plan-workflow.integration.test.ts src/workflows/plan/steps/save-plan.integration.test.ts",
+    );
+  });
+
   it("measures the pages a route file belongs to and asks what only a reader can tell", () => {
     const result = plan(
       [
@@ -120,6 +151,14 @@ describe("planning the checks a diff needs", () => {
 
     assert.equal(commands(result)["db-generate"], "pnpm db:generate");
     assert.ok(result.questions.some((question) => question.id === "migration"));
+  });
+
+  it("checks both native apps when the API contract changes", () => {
+    const result = plan([file("apps/api/src/app/v1/goals/route.ts")]);
+
+    assert.equal(commands(result).openapi, "pnpm openapi:generate && pnpm openapi:check");
+    assert.equal(commands(result)["android:check"], "pnpm android:check");
+    assert.equal(commands(result)["apple:check"], "pnpm apple:check");
   });
 
   it("checks dependencies, the lockfile and a Next.js upgrade", () => {

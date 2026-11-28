@@ -50,6 +50,30 @@ describe("reading a diff", () => {
   });
 });
 
+describe("files that never belong in a commit", () => {
+  it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
+    const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
+    const own = file(".agents/skills/verify/SKILL.md", ["- our own rule"]);
+
+    assert.deepEqual(names([edit, own]), ["External skill edited 1"]);
+    assert.deepEqual(names([edit, file("skills-lock.json", ['"computedHash": "x"'])]), []);
+  });
+
+  it("blocks task notes and new top-level entries, and leaves product files alone", () => {
+    assert.deepEqual(
+      names([
+        file("STATUS.md", ["done"], true),
+        file("apps/main/HANDOFF-lane-2.md", ["next"], true),
+        file("notes/plan.txt", ["a"], true),
+        file("packages/core/src/library/sources/_test-fixtures/release.md", ["x"], true),
+        file("scripts/dev/stop.mts", ["export {};"], true),
+        file("README.md", ["x"], false),
+      ]),
+      ["Task notes ", "New top-level entry ", "Task notes ", "New top-level entry "],
+    );
+  });
+});
+
 describe("questioning a diff", () => {
   it("asks about effects, and about browser fetches only in client files", () => {
     const lines = ['"use client";', "useEffect(() => {", "  fetch(`/api/goals`).then(setGoals);"];

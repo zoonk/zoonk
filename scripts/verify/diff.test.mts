@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { expect, test } from "vitest";
 
 function expectMachineReadable(audit: (...args: string[]) => string) {
@@ -10,7 +10,7 @@ function expectMachineReadable(audit: (...args: string[]) => string) {
 
   expect(report).toHaveProperty(
     "files",
-    expect.arrayContaining(["committed.txt", "untracked.txt"]),
+    expect.arrayContaining(["apps/committed.txt", "apps/untracked.txt"]),
   );
 
   expect(audit("--base", "main", "--plan")).toContain(
@@ -37,7 +37,10 @@ test("audits branch and working tree changes without changes from the base branc
         { cwd: root },
       );
 
-    const write = (name: string, content: string) => writeFileSync(join(root, name), content);
+    const write = (name: string, content: string) => {
+      mkdirSync(dirname(join(root, name)), { recursive: true });
+      writeFileSync(join(root, name), content);
+    };
 
     cpSync(import.meta.dirname, join(root, "scripts/verify"), { recursive: true });
     const json = "packages/utils/src/json.ts";
@@ -56,13 +59,13 @@ test("audits branch and working tree changes without changes from the base branc
     git("commit", "-qam", "change on main");
     git("switch", "-q", "topic");
 
-    write("committed.txt", "committed change\n");
-    git("add", "committed.txt");
+    write("apps/committed.txt", "committed change\n");
+    git("add", "apps/committed.txt");
     git("commit", "-qm", "change on topic");
-    write("staged.txt", "staged change\n");
-    git("add", "staged.txt");
+    write("apps/staged.txt", "staged change\n");
+    git("add", "apps/staged.txt");
     write("working.txt", "unstaged change\n");
-    write("untracked.txt", "untracked change\n");
+    write("apps/untracked.txt", "untracked change\n");
 
     const audit = (...args: string[]) =>
       execFileSync(process.execPath, [join(root, "scripts/verify/diff.mts"), ...args], {

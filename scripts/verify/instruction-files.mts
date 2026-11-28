@@ -56,7 +56,7 @@ function listMarkdown(path: string): string[] {
     .filter((file) => file.endsWith(".md") && !file.includes("node_modules") && isFile(file));
 }
 
-function installedSkills(root: string): Set<string> {
+export function installedSkills(root: string): Set<string> {
   const lock = join(root, "skills-lock.json");
 
   return new Set(

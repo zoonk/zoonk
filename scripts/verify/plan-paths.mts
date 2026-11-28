@@ -116,15 +116,20 @@ function e2eChecks(paths: string[]): PlannedCheck[] {
   });
 }
 
+/** A contract change reaches both apps through the clients `openapi:generate` writes. */
 function nativeChecks(paths: string[]): PlannedCheck[] {
   const built = paths.filter((path) => !/\.mdx?$/u.test(path));
-  const android = built.some((path) => path.startsWith("apps/android/"));
-  const apple = built.some((path) => path.startsWith("apps/apple/"));
+  const contract = paths.some((path) => CONTRACT.test(path));
+  const android = contract || built.some((path) => path.startsWith("apps/android/"));
+  const apple = contract || built.some((path) => path.startsWith("apps/apple/"));
+
+  const changed = (app: string) =>
+    contract ? "the API contract changed" : `the ${app} app changed`;
 
   return [
     ...(android
       ? [
-          check("android:check", "pnpm android:check", "the Android app changed"),
+          check("android:check", "pnpm android:check", changed("Android")),
           check(
             "android:build",
             "make -C apps/android lint build",
@@ -138,7 +143,7 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
           check(
             "apple:check",
             "pnpm apple:check",
-            "the Apple app changed: formatting, translations, String Catalogs and the Mac unit tests",
+            `${changed("Apple")}: formatting, translations, String Catalogs and the Mac unit tests`,
             { needs: ["Xcode"] },
           ),
         ]

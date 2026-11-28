@@ -12,6 +12,8 @@ export type Rule = {
   created?: RegExp;
   files?: RegExp;
   line?: RegExp;
+  /** The rule stays quiet when the change also touches a path that matches. */
+  unless?: RegExp;
   name: string;
   question: string;
   role: Role;

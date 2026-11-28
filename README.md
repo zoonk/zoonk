@@ -46,7 +46,7 @@ No environment variable is required: the apps use local defaults, sign-in codes 
 - `pnpm dev:direct` to bypass Portless and use the original fixed localhost ports
 - `pnpm dev:prune` to let Portless remove orphaned servers left by crashed sessions. A stack's services stop by themselves within seconds of its `pnpm dev` or `pnpm start` ending, even when that process is force-killed
 - `pnpm build` to create a production build
-- `pnpm start` to build every app and serve the production builds at the same Portless URLs as `pnpm dev`, with local sign-in and the mailbox working the same way. Stop the checkout's `pnpm dev` first, since both use the same routes
+- `pnpm start` to build every app and serve the production builds at the same Portless URLs as `pnpm dev`, with local sign-in and the mailbox working the same way. Stop the checkout's `pnpm dev` first (`pnpm dev:stop`), since both use the same routes
 - `pnpm lint` to run linting
 - `pnpm typecheck` to run TypeScript type checking
 - `pnpm knip --production` to check for unused code

@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 
-const ROOT_ENTRIES = new Set([
+export const ROOT_ENTRIES = new Set([
   ".agents",
   ".claude",
   ".codex",
