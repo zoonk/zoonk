@@ -4,7 +4,7 @@ import { Link, getPathname } from "@/i18n/navigation";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";

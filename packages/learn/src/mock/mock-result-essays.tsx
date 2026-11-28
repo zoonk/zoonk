@@ -3,7 +3,7 @@
 import { type MockEssayView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";

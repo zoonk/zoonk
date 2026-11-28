@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { OPEN_PAGE_HERE_SCRIPT } from "@zoonk/ui/lib/open-page-here-script";
 
 /**

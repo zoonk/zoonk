@@ -1,6 +1,6 @@
 "use client";
 
-import { useScrolled } from "@zoonk/ui/hooks/scrolled";
+import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export function PublicTopBarSurface({ className, ...props }: React.ComponentProps<"header">) {

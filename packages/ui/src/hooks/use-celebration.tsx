@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 
 const CelebrationContext = createContext(true);

@@ -12,8 +12,8 @@ import {
   GenerationTimelineStepLabel,
   GenerationTimelineSteps,
 } from "@zoonk/ui/components/generation-timeline";
-import { useAnimatedProgress } from "@zoonk/ui/hooks/animated-progress";
-import { useTickCount } from "@zoonk/ui/hooks/tick-count";
+import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
+import { useTickCount } from "@zoonk/ui/hooks/use-tick-count";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { getDetailLine } from "../../generation/_utils/detail-line";

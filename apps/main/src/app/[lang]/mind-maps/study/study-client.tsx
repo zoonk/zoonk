@@ -4,8 +4,8 @@ import { hasUntakenAppWrites, takeSettledAppWrites } from "@/lib/http/app-write-
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type MindMapTab, buildMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
-import { type DeckSlide, type LessonMindMap } from "@zoonk/player/mind-maps/deck";
-import { MindMapReader } from "@zoonk/player/mind-maps/reader";
+import { type DeckSlide, type LessonMindMap } from "@zoonk/player/mind-maps/mind-map-deck";
+import { MindMapReader } from "@zoonk/player/mind-maps/mind-map-reader";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { StudySkeleton } from "./study-skeleton";

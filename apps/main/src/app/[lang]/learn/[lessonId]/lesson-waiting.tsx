@@ -27,7 +27,7 @@ import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-wait-status";
 import { useReadyHold } from "@zoonk/learn/wait/use-ready-hold";
 import { WaitContent, WaitScreen, WaitSlot, useWaitScreen } from "@zoonk/learn/wait/wait-screen";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";

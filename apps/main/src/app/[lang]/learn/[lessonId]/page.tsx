@@ -26,7 +26,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { wordTutorSuggestions } from "@zoonk/player/tutor/suggestion-words";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";

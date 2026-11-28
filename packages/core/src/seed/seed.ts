@@ -1,6 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type SeededPast, type SeededToday, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/seed";
+import {
+  type SeededPast,
+  type SeededToday,
+  writeSeed,
+  writeSeedPersonaCopy,
+} from "@zoonk/db/prisma/seed";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";

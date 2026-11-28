@@ -1,6 +1,6 @@
 "use client";
 
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { useExtracted } from "next-intl";
 
 export type EssayStatus = "error" | "idle" | "pending";

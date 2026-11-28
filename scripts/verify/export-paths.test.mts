@@ -1,20 +1,41 @@
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const PACKAGES = ["ai", "core", "learn"];
+
+const KEPT_KEYS: Record<string, Record<string, string>> = {
+  "@zoonk/auth": { ".": "the package's main entry, src/auth.ts" },
+  "@zoonk/db": { "./enums": "Prisma's generated output, which git ignores" },
+  "@zoonk/mailer": { ".": "the package's main entry, src/client.ts" },
+};
 
 const manifestSchema = z.object({ exports: z.record(z.string(), z.string()), name: z.string() });
 
 type Manifest = z.infer<typeof manifestSchema>;
 
+const PACKAGES = readdirSync(join(ROOT, "packages")).filter((folder) => {
+  const manifest = statSync(join(ROOT, "packages", folder, "package.json"), {
+    throwIfNoEntry: false,
+  });
+
+  return manifest?.isFile() === true && "exports" in readManifestJson(folder);
+});
+
+function readManifestJson(folder: string): object {
+  return z
+    .looseObject({})
+    .parse(JSON.parse(readFileSync(join(ROOT, "packages", folder, "package.json"), "utf8")));
+}
+
 function pathKey(target: string): string {
-  return target.replace(/^\.\/src\//u, "./").replace(/\.tsx?$/u, "");
+  const key = target.replace(/^\.\/src\//u, "./").replace(/\.tsx?$/u, "");
+  return key === "./index" ? "." : key.replace(/\/index$/u, "");
 }
 
 function exportPathProblems({ exports, name }: Manifest, hasFile: (target: string) => boolean) {
+  const kept = KEPT_KEYS[name] ?? {};
   const keys = Object.keys(exports);
   const unsorted = keys.find((key, index) => index > 0 && key < String(keys[index - 1]));
 
@@ -23,7 +44,7 @@ function exportPathProblems({ exports, name }: Manifest, hasFile: (target: strin
     : [];
 
   const entries = Object.entries(exports).flatMap(([key, target]) => {
-    if (key !== pathKey(target)) {
+    if (!Object.hasOwn(kept, key) && key !== pathKey(target)) {
       return [
         `${name}: "${key}" must be "${pathKey(target)}", the path of ${target} under src. Rename the key and the imports that use it.`,
       ];
@@ -62,6 +83,24 @@ describe("an import path names its file", () => {
     expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
   });
 
+  it("accepts a key that leaves out a folder's index file", () => {
+    const manifest = {
+      exports: { ".": "./src/index.ts", "./prisma/seed": "./src/prisma/seed/index.ts" },
+      name: "@zoonk/db",
+    };
+
+    expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
+  });
+
+  it("accepts a key kept on purpose, such as generated output", () => {
+    const manifest = {
+      exports: { "./enums": "./src/generated/prisma/enums.ts" },
+      name: "@zoonk/db",
+    };
+
+    expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
+  });
+
   it("rejects exports that aren't sorted, so two branches rarely add at the same line", () => {
     const exports = Object.fromEntries([
       ["./gateway", "./src/gateway.ts"],
@@ -86,9 +125,7 @@ describe("an import path names its file", () => {
   it.each(PACKAGES)("holds in packages/%s", (folder) => {
     const dir = join(ROOT, "packages", folder);
 
-    const manifest = manifestSchema.parse(
-      JSON.parse(readFileSync(join(dir, "package.json"), "utf8")),
-    );
+    const manifest = manifestSchema.parse(readManifestJson(folder));
 
     const hasFile = (target: string) =>
       statSync(join(dir, target), { throwIfNoEntry: false })?.isFile() === true;

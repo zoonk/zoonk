@@ -1,7 +1,7 @@
 import {
   restoreKeyRequestSchema,
   restoreKeySessionRequestSchema,
-} from "@zoonk/auth/restore-key-contract";
+} from "@zoonk/auth/restore-keys/restore-key-contract";
 import { z } from "zod";
 
 const EMAIL_CODE_PATTERN = /^\d{6}$/u;

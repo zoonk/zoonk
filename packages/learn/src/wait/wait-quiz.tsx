@@ -6,8 +6,8 @@ import {
   type WarmUpDeck,
 } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
-import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
 import {

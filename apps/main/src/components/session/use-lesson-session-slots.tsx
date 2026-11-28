@@ -10,7 +10,7 @@ import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment, LessonMomentHeader } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
-import { type LessonPlayerProviderProps } from "@zoonk/player/lesson";
+import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
 import { useEffect, useMemo } from "react";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;

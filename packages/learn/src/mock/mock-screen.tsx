@@ -1,7 +1,7 @@
 "use client";
 
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
-import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { TimerOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

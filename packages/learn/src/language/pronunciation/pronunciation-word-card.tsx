@@ -2,7 +2,7 @@
 
 import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/voice-recorder";
+import { useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/use-voice-recorder";
 import { SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";

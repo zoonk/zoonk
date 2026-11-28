@@ -2,7 +2,7 @@
 
 import { type ChapterTestOutResult } from "@zoonk/core/learner/test-out/get-chapter-test-out";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
+import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";

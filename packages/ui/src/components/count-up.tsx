@@ -1,6 +1,6 @@
 "use client";
 
-import { useCelebration } from "@zoonk/ui/hooks/celebration";
+import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { readDuration, readEasing } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";

@@ -29,14 +29,17 @@ import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-tea
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter-map";
-import { LessonPlayerProvider, type LessonPlayerProviderProps } from "@zoonk/player/lesson";
-import { LessonPlayerShell } from "@zoonk/player/lesson/shell";
+import {
+  LessonPlayerProvider,
+  type LessonPlayerProviderProps,
+} from "@zoonk/player/lesson/lesson-player-provider";
+import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
   type PlayableLibraryLesson,
-} from "@zoonk/player/lesson/types";
+} from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo, useState } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";

@@ -11,7 +11,7 @@ import {
   type MistakePracticeFeedback,
   MistakePracticeRun,
 } from "@zoonk/learn/mistakes/mistake-practice-run";
-import { LessonPracticeStep } from "@zoonk/player/lesson/practice";
+import { LessonPracticeStep } from "@zoonk/player/lesson/lesson-practice-step";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type ComponentProps } from "react";
 import { finishMistakePracticeAction, loadMistakePracticeAction } from "./practice-actions";

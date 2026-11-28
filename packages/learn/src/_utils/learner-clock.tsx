@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { createContext, use, useState } from "react";
 

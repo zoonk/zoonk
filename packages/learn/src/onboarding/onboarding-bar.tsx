@@ -2,7 +2,7 @@
 
 import { BackLink, PageTopBar, PageTopRow } from "@zoonk/ui/components/page-top";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
-import { useEscapeClick } from "@zoonk/ui/hooks/keyboard";
+import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";

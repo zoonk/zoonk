@@ -8,7 +8,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { MediaPending } from "@zoonk/ui/components/media-pending";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ImageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

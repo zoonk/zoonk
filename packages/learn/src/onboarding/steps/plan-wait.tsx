@@ -2,7 +2,7 @@
 
 import { type ExamDocument } from "@zoonk/core/exams/exam-document";
 import { type OnboardingLibraryCourse } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { use, useState } from "react";
 import {

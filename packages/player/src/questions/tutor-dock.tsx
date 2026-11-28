@@ -10,7 +10,7 @@ import { BOTTOM_BAR_ROOM_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { BusyIcon, Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";

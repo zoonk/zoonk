@@ -1,6 +1,6 @@
 import "server-only";
-import { isUnpaid, saveSubscription, toDate } from "@zoonk/auth/stop-web-plus";
-import { stripeClient } from "@zoonk/auth/stripe-client";
+import { stripeClient } from "@zoonk/auth/stripe/client";
+import { isUnpaid, saveSubscription, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type Subscription } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSubscriptionCacheTag } from "../../cache/tags";

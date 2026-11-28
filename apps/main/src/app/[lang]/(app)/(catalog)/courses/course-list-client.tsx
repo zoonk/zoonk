@@ -16,7 +16,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
-import { useInfiniteList } from "@zoonk/ui/hooks/infinite-list";
+import { useInfiniteList } from "@zoonk/ui/hooks/use-infinite-list";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { getFirstSentence } from "@zoonk/utils/string";
 import { Loader2Icon, PencilLineIcon, RefreshCwIcon } from "lucide-react";

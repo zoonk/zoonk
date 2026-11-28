@@ -1,6 +1,6 @@
 "use client";
 
-import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { type NoteTimingEvent, type TimingCallbacks, type TuneObject, type renderAbc } from "abcjs";
 import { useEffect, useState } from "react";
 import { type SoundEvent } from "../_utils/sound-events";

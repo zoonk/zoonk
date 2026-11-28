@@ -5,7 +5,7 @@ import {
   type StudyReminderView,
 } from "@zoonk/core/reminders/study-reminder-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { PauseIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useOptimistic } from "react";

@@ -10,7 +10,7 @@ import {
   getActivityTemplate,
   isExploreTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
-import { getBaseMapView } from "@zoonk/player/base-map-view";
+import { getBaseMapView } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 import {
   activityContentFixtures,
   engineModeFixtures,

@@ -12,7 +12,7 @@ import {
   SidebarToggleRoom,
   useSidebarOpen,
 } from "@zoonk/ui/components/sidebar-toggle";
-import { useScrolled } from "@zoonk/ui/hooks/scrolled";
+import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
