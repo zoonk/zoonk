@@ -137,6 +137,7 @@ import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LocalOptionKeys
@@ -846,7 +847,7 @@ private fun Notice(
 
     NoticeLine(icon, text) {
         if (state.notice == LessonNotice.SkillSkipped && state.phase == LessonPhase.Playing) {
-            TextButton(onClick = viewModel::restoreSkill) { Text(stringResource(R.string.player_turn_back_on)) }
+            TextButton(onClick = viewModel::restoreSkill, edge = ButtonEdge.End) { Text(stringResource(R.string.player_turn_back_on)) }
         }
     }
 }
@@ -862,7 +863,12 @@ private fun NoticeLine(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(
             text = stringResource(text),
             modifier = Modifier.weight(1f),

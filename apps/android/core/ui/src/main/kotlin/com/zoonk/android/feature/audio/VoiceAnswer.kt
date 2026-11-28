@@ -316,16 +316,14 @@ fun MicrophoneOff(
             }
         }
         Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(
-            onClick = {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-                )
-            },
-        ) {
+        OutlinedButton(onClick = { context.openMicrophoneSettings() }) {
             Text(stringResource(R.string.audio_open_settings))
         }
     }
+}
+
+internal fun Context.openMicrophoneSettings() {
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 }
 
 private const val MILLIS_PER_SECOND = 1_000L

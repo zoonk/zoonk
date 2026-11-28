@@ -1,21 +1,31 @@
 package com.zoonk.android.feature.audio
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import kotlinx.coroutines.delay
 
 /**
@@ -30,8 +40,29 @@ fun recordNote(
 ): (@Composable () -> Unit)? {
     VisitOf(model.visit)
     val status by model.recorder.state.collectAsStateWithLifecycle()
-    if (model.microphoneOff) return { MicrophoneOff(stringResource(R.string.audio_microphone_blocked), titled = false) }
+    if (model.microphoneOff) return { MicrophoneOffNote(stringResource(R.string.audio_microphone_blocked)) }
     return recordNote(status, model.checking, model.issue.value, navigator)
+}
+
+@Composable
+fun MicrophoneOffNote(text: String) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = barNoteTextAlign(),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = { context.openMicrophoneSettings() }, size = ButtonSize.Small, edge = ButtonEdge.End) {
+            Text(stringResource(R.string.audio_open_settings))
+        }
+    }
 }
 
 /**

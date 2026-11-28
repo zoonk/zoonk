@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
@@ -97,6 +98,30 @@ class RecordNoteScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
+    fun spokenBlockedPhone() = spoken("lesson-spoken-blocked-phone") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun spokenBlockedDark() = spoken("lesson-spoken-blocked-dark") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingSkippedPhone() = speakingSkipped("lesson-speaking-skipped-phone")
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun speakingSkippedDark() = speakingSkipped("lesson-speaking-skipped-dark")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingSkippedRtl() = speakingSkipped("lesson-speaking-skipped-rtl", direction = LayoutDirection.Rtl)
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingRestoredPhone() = speakingSkipped("lesson-speaking-restored-phone", restore = true)
+
+    @Test
+    @Config(qualifiers = PHONE)
     fun spokenFailedPhone() = spoken("lesson-spoken-failed-phone") { takeChecked() }
 
     @Test
@@ -136,6 +161,10 @@ class RecordNoteScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
+    fun pronunciationBlockedPhone() = pronunciation("pronunciation-blocked-phone") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE)
     fun pronunciationNoSpeechPhone() = pronunciation("pronunciation-no-speech-phone", taken = Take.NoSpeech)
 
     @Test
@@ -168,6 +197,17 @@ class RecordNoteScreenshots {
             harness.viewModel.state.value
                 ?.checkFailed == true
         }
+        shoot(name)
+    }
+
+    private fun speakingSkipped(
+        name: String,
+        restore: Boolean = false,
+        direction: LayoutDirection? = null,
+    ) {
+        harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
+        rule.onNodeWithText("I can't talk now").performClick()
+        if (restore) rule.onNodeWithText("Turn back on").performClick()
         shoot(name)
     }
 
@@ -228,12 +268,11 @@ class RecordNoteScreenshots {
         rule.onNodeWithText("Stop").fetchSemanticsNode()
     }
 
-    /** The learner says no to the microphone the first time, so Android will ask again on Record. */
-    private fun refuseOnce() {
+    private fun refuseOnce(lasting: Boolean = false) {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
         rule.onNodeWithText("Record").performClick()
         rule.runOnIdle {
-            shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, true)
+            shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, !lasting)
             val request = shadowOf(rule.activity).lastRequestedPermission
             rule.activity.activityResultRegistry.dispatchResult(request.requestCode, false)
         }
@@ -259,11 +298,12 @@ class RecordNoteScreenshots {
 
     private fun shoot(name: String) {
         rule.waitForIdle()
-        writeRender(File(folder, "$name.png"), rule.onRoot().captureRender().asAndroidBitmap())
+        writeRender(File(folder, "$name.png"), rule.onRoot().captureRender(scenario = name).asAndroidBitmap())
     }
 
     private companion object {
         const val PHONE = "w411dp-h891dp-xxhdpi"
+        const val PHONE_DARK = "w411dp-h891dp-night-xxhdpi"
         const val MEDIUM = "w700dp-h1000dp-xhdpi"
         const val WIDE = "w1280dp-h800dp-land-xhdpi"
     }

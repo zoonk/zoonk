@@ -787,10 +787,10 @@ private struct LessonNotice: View {
               "Takes back \"Skip writing questions today\" or \"I can't talk now\": the questions it left out come back"
           )
         }
-        .buttonStyle(.ghost)
+        .buttonStyle(.ghost.onEdge(.trailing))
       }
     }
-    .typeStyle(.body)
+    .typeStyle(.note)
   }
 }
 

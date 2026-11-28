@@ -319,9 +319,8 @@ struct SaveFailureReportButton: View {
         Image(systemName: "flag")
       }
     }
-    .buttonStyle(.ghost)
+    .buttonStyle(.ghost.onEdge(.leading))
     .controlSize(.small)
-    .padding(.leading, -ZoonkButtonStyle.horizontalPadding(.small))
   }
 }
 
