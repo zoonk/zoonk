@@ -1,4 +1,4 @@
-import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { type TextLayout } from "@zoonk/utils/text-flaws";
 

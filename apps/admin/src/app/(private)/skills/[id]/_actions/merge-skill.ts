@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { mergeSkillForAdmin } from "@zoonk/core/library/skills/merge";
+import { mergeSkillForAdmin } from "@zoonk/core/library/skills/merge-skill";
 import { parseFormField } from "@zoonk/utils/form";
 import { revalidatePath } from "next/cache";
 

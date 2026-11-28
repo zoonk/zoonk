@@ -19,7 +19,7 @@ import { POST as answerMistake } from "../mistakes/[mistakeId]/answers/route";
 import { POST as finishPractice } from "./completions/route";
 import { GET as readPractice } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const SHOWN_DATE = "2026-09-30";
 const NOW = new Date(`${SHOWN_DATE}T12:00:00Z`);

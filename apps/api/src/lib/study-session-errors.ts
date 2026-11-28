@@ -1,5 +1,5 @@
-import { type ExtraStudyBlockResult } from "@zoonk/core/sessions/extra-block";
-import { type StartStudyBlockResult } from "@zoonk/core/sessions/start-block";
+import { type ExtraStudyBlockResult } from "@zoonk/core/sessions/add-extra-study-block";
+import { type StartStudyBlockResult } from "@zoonk/core/sessions/start-study-block";
 import { createErrorResponse, errors, httpStatus } from "./api-errors";
 
 export const studySessionErrorCodes = {

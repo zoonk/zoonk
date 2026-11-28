@@ -1,6 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
-import { type WriteItemSetParams, writeItemSet } from "@zoonk/ai/tasks/items/write-set";
+import { type WriteItemSetParams, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { readCriteria } from "../plain-language-criterion";
 import { WRITE_ITEM_SET_SCORE_CATEGORIES } from "./score-categories";
 import { checkWriteItemSetOutput, scoreWriteItemSet } from "./scorer";

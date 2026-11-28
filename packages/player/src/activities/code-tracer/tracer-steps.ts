@@ -1,4 +1,4 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 
 type TraceValue = string | number | boolean;
 type TraceStep = { line: number; values: readonly { name: string; value: TraceValue }[] };

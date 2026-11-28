@@ -1,9 +1,9 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
-import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/view-contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, Undo2Icon } from "lucide-react";

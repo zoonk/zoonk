@@ -1,9 +1,9 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prep";
-import { type KeyCheckedItem } from "@zoonk/core/library/items/check-keys";
-import { createItems } from "@zoonk/core/library/items/create";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
+import { createItems } from "@zoonk/core/library/items/create-items";
 import { recordNumericWrite } from "@zoonk/core/library/items/numeric-skills";
 import {
   type ExamFormatPick,

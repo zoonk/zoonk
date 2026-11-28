@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/contract";
+import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { BookmarkIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";

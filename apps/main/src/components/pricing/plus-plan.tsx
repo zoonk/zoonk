@@ -1,7 +1,7 @@
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
 import { getAppLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending";

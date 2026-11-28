@@ -1,4 +1,4 @@
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 
 export function isSavedQuestionExpired({

@@ -1,8 +1,8 @@
 import {
   type CallWriting,
   getCallWritingKey,
-} from "@zoonk/core/language/conversations/call-writing";
-import { listLanguageCallWritings } from "@zoonk/core/language/conversations/prepare";
+} from "@zoonk/core/language/conversations/call-writing-contract";
+import { listLanguageCallWritings } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { startOnce } from "../../_shared/run-token";
 import { callContentWorkflow } from "../../calls/call-content-workflow";
 import { startAll } from "../../goals/goal-outlines";

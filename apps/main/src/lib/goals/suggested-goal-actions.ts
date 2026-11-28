@@ -1,10 +1,10 @@
 "use server";
 
+import { respondToSuggestedGoal } from "@zoonk/core/goals/suggestions/respond-to-suggested-goal";
 import {
   type SuggestedGoalView,
   suggestedGoalAnswerSchema,
-} from "@zoonk/core/goals/suggestions/contract";
-import { respondToSuggestedGoal } from "@zoonk/core/goals/suggestions/respond";
+} from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

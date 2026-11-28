@@ -10,8 +10,8 @@ import {
   languageConversationObjectiveCheckInputSchema,
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
-} from "@zoonk/core/language/conversations/contract";
-import { type ConversationConnection } from "@zoonk/learn/language/conversation";
+} from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { hasLocale } from "next-intl";
 import { revalidatePath } from "next/cache";

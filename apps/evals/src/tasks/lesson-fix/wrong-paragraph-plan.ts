@@ -1,4 +1,4 @@
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import realLessons from "./real-lessons.json";
 
 type LessonWriterInput = Omit<

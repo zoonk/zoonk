@@ -1,8 +1,8 @@
-import { getLanguageAudioPrompt } from "@zoonk/ai/tasks/audio/prompt";
+import { getLanguageAudioPrompt } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import { describe, expect, it, vi } from "vitest";
 import { getSpeechClipKey } from "./speech-clip-key";
 
-vi.mock("@zoonk/ai/tasks/audio/prompt", () => ({ getLanguageAudioPrompt: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/audio/language-audio-prompt", () => ({ getLanguageAudioPrompt: vi.fn() }));
 
 describe(getSpeechClipKey, () => {
   it("keys a clip by its language and words, whatever instructions the voice has now", () => {

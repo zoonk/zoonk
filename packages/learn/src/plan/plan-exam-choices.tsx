@@ -1,7 +1,7 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon } from "lucide-react";

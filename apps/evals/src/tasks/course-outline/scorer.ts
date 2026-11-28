@@ -1,7 +1,7 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/outline-areas";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
 import { COURSE_OUTLINE_SCORE_CATEGORIES } from "./score-categories";
 

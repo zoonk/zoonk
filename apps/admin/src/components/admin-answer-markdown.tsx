@@ -1,6 +1,6 @@
 "use client";
 
-import { readCodeLine } from "@zoonk/learn/code/spoken";
+import { readCodeLine } from "@zoonk/learn/code/spoken-code";
 import { LessonQuestionMarkdown } from "@zoonk/player/tutor/markdown";
 import Link from "next/link";
 

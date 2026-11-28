@@ -1,4 +1,4 @@
-import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-set";
+import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";

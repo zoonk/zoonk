@@ -1,6 +1,6 @@
 import { CONTROL_RULES, EDGE_RULES, MEASURES, RADII, SHAPE_RULES } from "@/design-system/shape";
-import { kindFillClass } from "@zoonk/learn/kind-tile";
-import { Surface } from "@zoonk/learn/surface";
+import { kindFillClass } from "@zoonk/learn/_components/kind-tile";
+import { Surface } from "@zoonk/learn/_components/surface";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

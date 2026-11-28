@@ -2,10 +2,13 @@ import { type Task } from "@/lib/types";
 import {
   type CheckLessonQualityParams,
   checkLessonQuality,
-} from "@zoonk/ai/tasks/quality/lesson-check";
+} from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
-import { toAlphabetLessonCheck } from "@zoonk/core/library/language/alphabet-lesson-check";
-import { checkWrittenLesson, toReviewedLesson } from "@zoonk/core/library/quality/code-checks";
+import { toAlphabetLessonCheck } from "@zoonk/core/library/language/alphabet/alphabet-lesson-check";
+import {
+  checkWrittenLesson,
+  toReviewedLesson,
+} from "@zoonk/core/library/quality/lesson-code-checks";
 import { type AlphabetCheckInput } from "./alphabet-lessons";
 import { REAL_REVIEW_CASES, type RealReviewInput } from "./real-cases";
 import { scoreLessonQualityCheck } from "./scorer";

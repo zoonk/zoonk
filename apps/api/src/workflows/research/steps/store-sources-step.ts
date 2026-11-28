@@ -1,14 +1,14 @@
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
-import { type SourceTopic } from "@zoonk/core/library/sources/contract";
-import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch";
+import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
 import { isOfficialSite } from "@zoonk/core/library/sources/law-identity";
+import { type SourceTopic } from "@zoonk/core/library/sources/source-contract";
 import {
   findWebSourceCopy,
   getWebSourceSearchSubject,
   listReadableSourceIds,
   storeWebSource,
-} from "@zoonk/core/library/sources/web";
+} from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 import { type ResearchAnalytics } from "../_utils/research-analytics";

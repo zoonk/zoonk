@@ -1,5 +1,5 @@
 import { type StepStreamMessage } from "@zoonk/core/workflows/steps";
-import { type GenerationKind } from "@zoonk/learn/generation/kinds";
+import { type GenerationKind } from "@zoonk/learn/generation/generation-kinds";
 import { describe, expect, it } from "vitest";
 import {
   INITIAL_WORKFLOW_RUN_STATE,

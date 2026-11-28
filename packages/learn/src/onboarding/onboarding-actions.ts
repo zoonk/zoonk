@@ -1,28 +1,28 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type GoalCreateInput } from "@zoonk/core/goals/contract";
-import { type LanguageAim } from "@zoonk/core/language/aims";
-import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
+import { type LanguageAim } from "@zoonk/core/language/aims/language-aims";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
+import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { type SourceReadStatus } from "@zoonk/core/library/sources/contract";
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
-import { type LessonVisual } from "@zoonk/core/library/steps/contract";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
+import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import {
   type PlanTimeAdvice,
   type PlanTimeAdviceInput,
   type PlanTimeToCover,
   type PlanTimeToCoverInput,
 } from "@zoonk/core/plans/time-advice-contract";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingDraftView,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/plan-reveal";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";

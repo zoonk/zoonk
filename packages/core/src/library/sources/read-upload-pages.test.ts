@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe";
+import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { readUploadPage } from "./read-upload-pages";
@@ -8,7 +8,7 @@ import { readUploadedBlob } from "./upload-blob";
 // Exercise the image pipeline without reaching blob storage or spending on a model call.
 vi.mock("./upload-blob", () => ({ readUploadedBlob: vi.fn() }));
 
-vi.mock("@zoonk/ai/tasks/material/transcribe", () => ({
+vi.mock("@zoonk/ai/tasks/material/transcribe-material", () => ({
   transcribeMaterial: vi.fn().mockResolvedValue({ data: { text: "Notes" } }),
 }));
 

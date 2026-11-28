@@ -1,4 +1,4 @@
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { getOwnBrainPower } from "../session/block-brain-power";
 
 type ResultCheckpoint = Pick<CheckpointView, "reward">;

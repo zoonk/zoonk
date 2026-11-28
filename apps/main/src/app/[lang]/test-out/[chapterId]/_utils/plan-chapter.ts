@@ -1,4 +1,4 @@
-import { type PlanChapterView } from "@zoonk/core/plans/view-contract";
+import { type PlanChapterView } from "@zoonk/core/plans/plan-view-contract";
 
 type ChapterRow = Pick<PlanChapterView, "chapterId" | "lessonsDone" | "lessonsTotal" | "title">;
 

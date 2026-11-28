@@ -2,7 +2,11 @@
 
 import { asksNumberedPicture } from "@zoonk/core/lesson-player/picture-policy";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
-import { DRAWN_PICTURE_SIZE, PICTURE_BOX_CLASS, pictureBoxStyle } from "@zoonk/learn/picture-box";
+import {
+  DRAWN_PICTURE_SIZE,
+  PICTURE_BOX_CLASS,
+  pictureBoxStyle,
+} from "@zoonk/learn/_components/picture-box";
 import { MediaPending } from "@zoonk/ui/components/media-pending";
 import { useMountTime } from "@zoonk/ui/hooks/mount-time";
 import { cn } from "@zoonk/ui/lib/utils";

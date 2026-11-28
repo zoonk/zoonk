@@ -9,8 +9,8 @@ import {
   LearnShell,
   LearnShellContent,
   LearnSkipLink,
-} from "@zoonk/learn/shell";
-import { LearnTabRootBar } from "@zoonk/learn/tab-root-bar";
+} from "@zoonk/learn/shell/learn-shell";
+import { LearnTabRootBar } from "@zoonk/learn/shell/tab-root-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { LearnBarEnd } from "./learn-bar-end";

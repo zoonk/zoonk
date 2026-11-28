@@ -1,5 +1,5 @@
 import "server-only";
-import { type MockScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type MockScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { getMock } from "../../exams/mocks/get-mock";
 import { type MockResult } from "../../exams/mocks/mock-contract";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingLibraryCourse } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingLibraryCourse } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

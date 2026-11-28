@@ -2,7 +2,7 @@ import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { type UserMemory, listUserMemory } from "@/data/users/list-user-memory";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { type MemoryCategory } from "@zoonk/db/enums";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import {
   CalendarClockIcon,

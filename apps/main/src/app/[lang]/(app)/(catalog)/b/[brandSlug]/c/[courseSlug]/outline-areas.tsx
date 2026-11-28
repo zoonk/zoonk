@@ -1,6 +1,6 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { type DatedEstimate } from "@zoonk/core/catalog/course-plan-example-contract";
-import { RouteZone } from "@zoonk/learn/route-line";
+import { RouteZone } from "@zoonk/learn/_components/route-line";
 import { getExtracted } from "next-intl/server";
 import {
   type OutlineChapter,

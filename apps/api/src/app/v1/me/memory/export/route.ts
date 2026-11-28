@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { exportCurrentUserMemory } from "@zoonk/core/memory/export";
+import { exportCurrentUserMemory } from "@zoonk/core/memory/export-current-user-memory";
 import { NextResponse } from "next/server";
 
 async function exportMemory() {

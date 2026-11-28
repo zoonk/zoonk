@@ -1,4 +1,4 @@
-import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/schemas";
+import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
 import { StepKind, StepVariantKind } from "@zoonk/db";
 import { z } from "zod";
 import { screenQuestionSchema } from "../../../../library/lessons/_utils/screen-question-item";

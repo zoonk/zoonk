@@ -1,6 +1,6 @@
 import { setTimeout } from "node:timers/promises";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import {
   generateCourseOutline,
   streamCourseOutline,
@@ -11,31 +11,35 @@ import {
   generateSkillGraphFrame,
   generateWholeSkillGraph,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
 import { extractPastQuestions } from "@zoonk/ai/tasks/items/past-questions";
 import {
   type PlacementItemsParams,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
-import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/schemas";
-import { solveItems } from "@zoonk/ai/tasks/items/solve";
+import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
-import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-set";
+import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/routine-fit";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
 import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
-import { claimWarmUp, failWarmUp, readWarmUpState } from "@zoonk/core/library/warm-ups/claim";
+import {
+  claimWarmUp,
+  failWarmUp,
+  readWarmUpState,
+} from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { loadPlanLessons } from "@zoonk/core/lookahead/speculative-lessons";
-import { isPlanConflictError } from "@zoonk/core/plans/conflict";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
+import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { prisma } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";

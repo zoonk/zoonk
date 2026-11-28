@@ -1,4 +1,4 @@
-import { gateMemoryFact } from "@zoonk/ai/tasks/memory/gate";
+import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { prisma } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";

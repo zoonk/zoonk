@@ -1,5 +1,5 @@
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import {
   ChartInspector,
   ChartInspectorPoint,

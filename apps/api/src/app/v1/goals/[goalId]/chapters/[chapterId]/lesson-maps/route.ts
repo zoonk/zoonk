@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { listChapterLessonMaps } from "@zoonk/core/mind-maps/lesson-maps";
+import { listChapterLessonMaps } from "@zoonk/core/mind-maps/list-chapter-lesson-maps";
 import { NextResponse } from "next/server";
 
 async function getLessonMaps(

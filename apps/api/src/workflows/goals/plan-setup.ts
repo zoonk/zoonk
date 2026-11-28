@@ -1,4 +1,4 @@
-import { type PlanSetupTask } from "@zoonk/core/plans/setup";
+import { type PlanSetupTask } from "@zoonk/core/plans/plan-setup";
 import {
   fitPlanToRoutineStep,
   runPlanSetupTaskStep,

@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
 import { googlePlayNotificationSchema } from "@zoonk/core/subscriptions/google-play-contract";
-import { processGooglePlayNotification } from "@zoonk/core/subscriptions/google-play-notification";
+import { processGooglePlayNotification } from "@zoonk/core/subscriptions/process-google-play-notification";
 import { safeAsync } from "@zoonk/utils/error";
 import { API_URL } from "@zoonk/utils/url";
 import { type NextRequest } from "next/server";

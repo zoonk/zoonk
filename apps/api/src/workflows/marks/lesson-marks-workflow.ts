@@ -1,6 +1,6 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type IconClaim } from "@zoonk/core/library/icons/library";
-import { type PickedIcon } from "@zoonk/core/library/marks/icons";
+import { type IconClaim } from "@zoonk/core/library/icons/lesson-icon-library";
+import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { waitForRunToken } from "../_shared/run-token";

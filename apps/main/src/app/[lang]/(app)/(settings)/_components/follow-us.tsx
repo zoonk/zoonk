@@ -1,6 +1,6 @@
 import { getAppLocale } from "@/i18n/locale";
 import { getMenu } from "@/lib/menu";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getSocialProfiles } from "@zoonk/ui/lib/social-profiles";
 import { cn } from "@zoonk/ui/lib/utils";

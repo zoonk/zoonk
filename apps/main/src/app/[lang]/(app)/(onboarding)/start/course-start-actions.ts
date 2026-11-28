@@ -11,9 +11,9 @@ import {
   readDailyMinutes,
 } from "@/lib/public/public-hrefs";
 import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { findCourseGoalStart } from "@zoonk/core/goals/start-course";
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/contract";
-import { type GoalLimit } from "@zoonk/learn/onboarding/actions";
+import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
+import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { COURSE_START_ERROR_PARAM } from "./course/course-start-params";

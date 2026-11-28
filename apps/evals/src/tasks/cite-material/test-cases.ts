@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type CiteMaterialInput } from "@zoonk/ai/tasks/material/cite";
+import { type CiteMaterialInput } from "@zoonk/ai/tasks/material/cite-material";
 import {
   CELL_NOTES,
   CONSTITUTION_ARTICLES,

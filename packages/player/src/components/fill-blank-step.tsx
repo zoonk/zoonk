@@ -1,11 +1,11 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   type SerializedStep,
   type WordBankOption,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { QuestionTitle } from "@zoonk/learn/question-title";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";

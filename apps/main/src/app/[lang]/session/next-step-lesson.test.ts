@@ -1,5 +1,5 @@
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
-import { type DayStep, type LessonStatus } from "@zoonk/learn/session/types";
+import { type DayStep, type LessonStatus } from "@zoonk/learn/session/session-types";
 import { describe, expect, it } from "vitest";
 import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-step-lesson";
 

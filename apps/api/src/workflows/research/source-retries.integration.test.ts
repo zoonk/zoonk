@@ -1,6 +1,6 @@
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
-import { generateExamResearchPlan } from "@zoonk/ai/tasks/research/plan";
+import { generateExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
@@ -9,7 +9,7 @@ import { start } from "workflow/api";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { researchWorkflow } from "./research-workflow";
 
-vi.mock("@zoonk/ai/tasks/identity/search-terms", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/identity/library-search-terms", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateSearchTerms: vi.fn(),
 }));
@@ -19,7 +19,7 @@ vi.mock("undici", async (importOriginal) => ({
   fetch: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/research/plan", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/research/research-plan", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateExamResearchPlan: vi.fn(),
 }));

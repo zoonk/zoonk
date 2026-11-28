@@ -1,5 +1,5 @@
 import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   choiceItemContent,

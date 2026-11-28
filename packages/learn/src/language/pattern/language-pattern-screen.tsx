@@ -1,6 +1,6 @@
 "use client";
 
-import { type MistakePatternView } from "@zoonk/core/language/patterns/contract";
+import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon } from "lucide-react";

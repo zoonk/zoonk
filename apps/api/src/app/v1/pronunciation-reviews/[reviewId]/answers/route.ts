@@ -5,8 +5,8 @@ import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { pronunciationReviewPathParamsSchema } from "@/lib/openapi/schemas/pronunciation";
 import { readAudioForm, readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer";
-import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/contract";
+import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer-pronunciation-review";
+import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createPronunciationAnswer(

@@ -1,7 +1,7 @@
 import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { type ContentView } from "@zoonk/core/view-models/content/get";
-import { type ProgressView } from "@zoonk/core/view-models/progress/get";
+import { type ContentView } from "@zoonk/core/view-models/content/get-content-view";
+import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { GoalKind, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

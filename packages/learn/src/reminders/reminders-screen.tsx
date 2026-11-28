@@ -3,7 +3,7 @@
 import {
   type StudyReminderUpdateInput,
   type StudyReminderView,
-} from "@zoonk/core/reminders/contract";
+} from "@zoonk/core/reminders/study-reminder-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending";
 import { PauseIcon, UserPlusIcon } from "lucide-react";

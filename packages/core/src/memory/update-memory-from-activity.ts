@@ -1,11 +1,11 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import {
   type MemoryCallInput,
   type MemoryExtractionInput,
   extractMemoryFacts,
-} from "@zoonk/ai/tasks/memory/extraction";
-import { findSessionPatterns } from "@zoonk/ai/tasks/memory/session-patterns";
+} from "@zoonk/ai/tasks/memory/memory-extraction";
+import { findSessionPatterns } from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";

@@ -1,4 +1,4 @@
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 

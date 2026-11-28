@@ -1,12 +1,15 @@
-import { examChoiceViewSchema } from "@zoonk/core/exams/choices/contract";
+import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { countryChoiceSchema, suggestedCountriesSchema } from "@zoonk/core/goals/country-contract";
-import { languageAimViewSchema, languageReasonViewSchema } from "@zoonk/core/language/aims/schemas";
+import {
+  languageAimViewSchema,
+  languageReasonViewSchema,
+} from "@zoonk/core/language/aims/language-aim-schemas";
 import { daySplitSchema, planReadinessSchema } from "@zoonk/core/plans/time-advice-contract";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   ONBOARDING_QUESTIONS,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalSchema } from "./goals";

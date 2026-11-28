@@ -4,10 +4,10 @@ import { saveBuddyAction } from "@/app/[lang]/(app)/(settings)/settings/appearan
 import {
   type CertificateFacts,
   type OwnedCertificateFacts,
-} from "@zoonk/core/certificates/contract";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
-import { MilestoneCeremony } from "@zoonk/learn/ceremony";
-import { CertificateMoment } from "@zoonk/learn/certificates/moment";
+} from "@zoonk/core/certificates/certificate-contract";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { MilestoneCeremony } from "@zoonk/learn/ceremonies/milestone-ceremony";
+import { CertificateMoment } from "@zoonk/learn/certificates/certificate-moment";
 import { type EarnedMoments } from "@zoonk/learn/session/moment-ceremony";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { useState, useSyncExternalStore } from "react";

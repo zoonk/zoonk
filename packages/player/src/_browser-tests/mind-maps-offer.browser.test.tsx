@@ -2,8 +2,8 @@ import {
   type GoalMindMapView,
   type GoalMindMapsView,
   type MindMapAllowanceStop,
-} from "@zoonk/core/mind-maps/contract";
-import { LearnProvider } from "@zoonk/learn/provider";
+} from "@zoonk/core/mind-maps/mind-map-contract";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { toMindMapsPage } from "../../../learn/src/mind-maps/_utils/mind-maps-page";

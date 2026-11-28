@@ -1,9 +1,9 @@
 import { type TestCase } from "@/lib/types";
-import { type GenerateLessonQuestionAnswerParams } from "@zoonk/ai/tasks/lessons/question";
+import { type GenerateLessonQuestionAnswerParams } from "@zoonk/ai/tasks/lessons/lesson-question";
 import {
   type LessonQuestionStepContext,
   type LessonScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import {
   COMPOUND_INTEREST_CHAPTER,
   ENEM_MOCK,

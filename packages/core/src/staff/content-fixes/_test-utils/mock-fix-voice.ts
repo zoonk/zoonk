@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { vi } from "vitest";
 import { storeBlobUploads } from "../../../_test-utils/blob-uploads";
 

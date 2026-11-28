@@ -4,7 +4,7 @@ import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { settleRunActivity } from "@/workflows/_shared/run-activity";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
-import { readLiveLessonWaitingState } from "@zoonk/core/lookahead/lesson-waiting-state";
+import { readLiveLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { safeAsync } from "@zoonk/utils/error";
 import { NextResponse } from "next/server";
 import { getHookByToken } from "workflow/api";

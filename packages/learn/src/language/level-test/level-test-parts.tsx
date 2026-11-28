@@ -3,7 +3,7 @@
 import {
   type LanguageLevelTestView,
   type LevelTestRanges,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { MediaPending } from "@zoonk/ui/components/media-pending";

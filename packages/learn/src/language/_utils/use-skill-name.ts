@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageProgressView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { useExtracted } from "next-intl";
 
 type Skill = LanguageProgressView["levels"][number]["skill"];

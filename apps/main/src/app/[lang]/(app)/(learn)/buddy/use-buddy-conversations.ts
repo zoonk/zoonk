@@ -7,7 +7,10 @@ import {
   type LessonQuestionResource,
   buddyConversationsSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { type BuddyConversation, type BuddyConversationList } from "@zoonk/learn/buddy";
+import {
+  type BuddyConversation,
+  type BuddyConversationList,
+} from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useState } from "react";
 

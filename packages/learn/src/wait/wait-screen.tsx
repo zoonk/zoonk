@@ -1,7 +1,7 @@
 "use client";
 
 import { type WarmUpSurface } from "@zoonk/core/analytics/events";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { Button, FORWARD_ICON } from "@zoonk/ui/components/button";
 import { useEnterKey, useEscapeClick } from "@zoonk/ui/hooks/keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";

@@ -1,6 +1,10 @@
 "use client";
 
-import { type HelpKind, type HelpLimit, HelpLimitNotice } from "@zoonk/learn/help-limit";
+import {
+  type HelpKind,
+  type HelpLimit,
+  HelpLimitNotice,
+} from "@zoonk/learn/_components/help-limit-notice";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 
 export function LessonHelpLimitNotice({

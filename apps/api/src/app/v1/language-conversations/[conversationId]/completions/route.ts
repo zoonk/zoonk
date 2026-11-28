@@ -3,8 +3,8 @@ import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { languageError } from "@/lib/language-errors";
 import { languageConversationPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete";
-import { languageConversationCompletionInputSchema } from "@zoonk/core/language/conversations/contract";
+import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete-language-conversation";
+import { languageConversationCompletionInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function completeConversation(

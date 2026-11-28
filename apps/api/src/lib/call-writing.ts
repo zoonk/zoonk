@@ -4,7 +4,7 @@ import { callContentWorkflow } from "@/workflows/calls/call-content-workflow";
 import {
   type CallWriting,
   getCallWritingKey,
-} from "@zoonk/core/language/conversations/call-writing";
+} from "@zoonk/core/language/conversations/call-writing-contract";
 
 export function startCallWriting(writing: CallWriting): Promise<string> {
   return startOnce(callContentWorkflow, [writing], getCallWritingKey(writing));

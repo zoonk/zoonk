@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-check";
+import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import fixtures from "./real-lessons.json";
 import { type LessonQualityCheckExpected } from "./test-cases";
 

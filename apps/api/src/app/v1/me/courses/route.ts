@@ -4,7 +4,7 @@ import { toCourseSummary } from "@/lib/catalog-responses";
 import { currentUserCoursesQuerySchema } from "@/lib/openapi/schemas/current-learning";
 import { createPaginatedResponse, decodeCursor } from "@/lib/pagination";
 import { readQueryParams } from "@/lib/request-input";
-import { listCurrentUserCoursesPage } from "@zoonk/core/courses/list-current-user";
+import { listCurrentUserCoursesPage } from "@zoonk/core/courses/list-current-user-courses";
 import { NextResponse } from "next/server";
 
 async function listCurrentUserCourses(request: Request) {

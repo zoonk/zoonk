@@ -147,11 +147,11 @@ describe("questioning a diff", () => {
       '} from "@zoonk/ai/tasks/language/live-call-session";',
       'import { type ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
       'import type { ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
-      'import { lessonVisualSchema, type LessonVisual } from "@zoonk/ai/tasks/visuals/schema";',
+      'import { lessonVisualSchema, type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";',
       'import { SPEAKING_EXAMS } from "@zoonk/ai/tasks/language/exam-speaking-exams";',
-      'export type { LessonVisual } from "@zoonk/ai/tasks/visuals/schema";',
+      'export type { LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";',
       'import { type ExamCard as Card, SPEAKING_EXAMS as EXAMS } from "@zoonk/ai/tasks/x";',
-      'import { lessonVisualSchema as visualSchema } from "@zoonk/ai/tasks/visuals/schema";',
+      'import { lessonVisualSchema as visualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";',
     ];
 
     assert.deepEqual(
@@ -185,7 +185,7 @@ describe("questioning a diff", () => {
   it("reads a long malformed import without backtracking for seconds", () => {
     const repeatedSpecifiers = 40;
     const started = performance.now();
-    const line = `import { ${"TYPE ".repeat(repeatedSpecifiers)}write } from "@zoonk/ai/tasks/lesson-writer";`;
+    const line = `import { ${"TYPE ".repeat(repeatedSpecifiers)}write } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";`;
 
     assert.deepEqual(names([file("packages/core/src/x.ts", [line])]), [
       "Model task in reach of a request 1",

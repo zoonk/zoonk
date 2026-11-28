@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";

@@ -3,8 +3,8 @@ import { PROMPT_OUTCOMES, type PromptOutcome } from "@/data/prompts/_utils/promp
 import { formatCount, toWords } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
 import { readEnumQueryParam } from "@/lib/query-param";
-import { type GoalUnderstandingView } from "@zoonk/core/view-models/onboarding/contract";
-import { goalUnderstandingViewSchema } from "@zoonk/core/view-models/onboarding/view-schemas";
+import { type GoalUnderstandingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { goalUnderstandingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { type GoalKind } from "@zoonk/db/enums";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 

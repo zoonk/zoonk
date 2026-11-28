@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { type LucideIcon, Undo2Icon } from "lucide-react";

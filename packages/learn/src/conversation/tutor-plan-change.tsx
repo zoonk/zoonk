@@ -3,8 +3,8 @@
 import {
   type PlanChangeAnswer,
   type PlanChangeDecisionInput,
-} from "@zoonk/core/plans/decision-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+} from "@zoonk/core/plans/plan-decision-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";

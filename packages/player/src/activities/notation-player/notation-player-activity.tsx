@@ -1,6 +1,6 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";

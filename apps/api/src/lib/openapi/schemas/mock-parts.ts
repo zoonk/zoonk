@@ -1,4 +1,4 @@
-import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/view-contract";
+import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

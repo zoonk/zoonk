@@ -1,7 +1,7 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
-import { type getLessonWaitingState } from "@zoonk/core/lookahead/lesson-waiting-state";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonWaiting } from "./lesson-waiting";
 
 type LessonOutline = { description: string; estimatedMinutes: number; id: string; title: string };

@@ -1,7 +1,7 @@
 "use client";
 
 import { COLUMN_CONTENT_CLASS } from "@/components/public/column-screen";
-import { EnterButton } from "@zoonk/learn/enter-button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";

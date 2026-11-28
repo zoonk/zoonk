@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { Burst } from "@zoonk/ui/components/burst";
 import { CountUp } from "@zoonk/ui/components/count-up";
 import { cn } from "@zoonk/ui/lib/utils";

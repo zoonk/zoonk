@@ -1,12 +1,12 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import {
   isCompleteMolecule,
   parseMolecularFormula,
   valenceOf,
-} from "@zoonk/core/library/activities/chemistry";
-import { useSentenceSpace } from "@zoonk/learn/locale";
+} from "@zoonk/core/library/activities/templates/_utils/chemistry";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {

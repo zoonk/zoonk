@@ -1,7 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type CheckRecallOverlapParams } from "@zoonk/ai/tasks/items/check-recall-overlap";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type RecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
 
 export type CheckRecallOverlapInput = Pick<
   CheckRecallOverlapParams,

@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { checkpointMovePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeConflict } from "@/lib/plan-errors";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { undoWeeklyChallengeMove } from "@zoonk/core/checkpoints/move";
+import { undoWeeklyChallengeMove } from "@zoonk/core/checkpoints/move-weekly-challenge";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { NextResponse } from "next/server";
 

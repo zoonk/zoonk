@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { getLearnerSummary } from "@zoonk/core/learner/summary";
-import { getSession } from "@zoonk/core/users/session";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
+import { getSession } from "@zoonk/core/users/get-session";
 import { prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/seed";
 import { listSeedPersonas } from "@zoonk/db/seed/personas";
@@ -15,7 +15,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clonePersona, createPersona } from "./personas";
 import { findTestLearners, removeTestLearner } from "./test-learners";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const NOVEMBER = 10;
 const SUNDAY = 0;

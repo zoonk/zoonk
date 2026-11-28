@@ -1,6 +1,6 @@
-import { getLiveCallModel } from "@zoonk/ai/tasks/language/live-call-provider";
+import { getLiveCallModel } from "@zoonk/ai/tasks/language/_utils/live-call-provider";
 import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 

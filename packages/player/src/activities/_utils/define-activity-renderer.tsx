@@ -2,7 +2,7 @@ import {
   type ActivityContentFor,
   type ActivityStepContent,
   type ActivityTemplateId,
-} from "@zoonk/core/library/activities/templates";
+} from "@zoonk/core/library/activities/activity-templates";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { type ActivityBadgeKind } from "../_components/activity-badge";
 import { type ActivityRenderer, type AnyActivityRendererProps } from "../activity-renderer";

@@ -4,7 +4,7 @@ import { findTeachingChapters } from "@zoonk/ai/tasks/curriculum/teaching-chapte
 import {
   type CourseContentWrite,
   collectCourseContentTags,
-} from "@zoonk/core/cache/course-content";
+} from "@zoonk/core/cache/revalidate-course-content";
 import {
   claimCourseOutline,
   findUntaughtSkills,
@@ -14,6 +14,11 @@ import {
   needsLegacyCourseDetails,
   releaseStaleCourseOutline,
 } from "@zoonk/core/library/curriculum/course-outline-state";
+import {
+  type CourseBandNeed,
+  type CurriculumScope,
+  type GoalSkillRef,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { placeChaptersAfter } from "@zoonk/core/library/curriculum/place-chapters-after";
 import {
   listGoalsWaitingOnSkills,
@@ -24,18 +29,13 @@ import {
   type SavedOutlineChapter,
   saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
-import {
-  type CourseBandNeed,
-  type CurriculumScope,
-  type GoalSkillRef,
-} from "@zoonk/core/library/curriculum/scope";
 import { planSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
 import {
   keepToOneSubject,
   loadBandChapters,
   tagTeachingChapters,
 } from "@zoonk/core/library/curriculum/teaching-chapters";
-import { type CourseOutlineStepName } from "@zoonk/core/library/generation/steps";
+import { type CourseOutlineStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { logError } from "@zoonk/utils/logger";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";

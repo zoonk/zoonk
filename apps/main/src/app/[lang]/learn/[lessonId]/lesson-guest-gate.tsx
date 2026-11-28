@@ -3,7 +3,7 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { TaskActionBar, TaskActions } from "@zoonk/learn/task-layout";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { LogInIcon } from "lucide-react";

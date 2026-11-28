@@ -1,11 +1,11 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
-import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
-import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import {
   checkLikeTheKeys,
   writtenLevel,
   writtenPart,
-} from "@zoonk/ai/tasks/language/level-test-bank-fixture";
+} from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
+import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
+import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import {
   getLevelTestQuestionBatches,
   writeLevelTestBankParts,

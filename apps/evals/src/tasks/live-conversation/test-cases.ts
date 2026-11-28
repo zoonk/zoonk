@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { conversationScenarioSchema } from "@zoonk/core/language/conversations/contract";
+import { conversationScenarioSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { listSeedPersonas } from "@zoonk/db/seed/personas";
 import { SEED_LEARNERS_TODAY } from "../../datasets/seed-learners";
 import { type LiveConversationInput } from "./run-call";

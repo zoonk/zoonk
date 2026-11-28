@@ -1,5 +1,5 @@
 import "server-only";
-import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/outline-areas";
+import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";

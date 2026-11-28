@@ -1,6 +1,6 @@
 "use client";
 
-import { type CheckpointQuestion } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";

@@ -1,7 +1,7 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
 import { CalendarClockIcon } from "lucide-react";

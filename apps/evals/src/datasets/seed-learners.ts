@@ -1,4 +1,4 @@
-import { type MemoryFactText } from "@zoonk/ai/tasks/memory/facts";
+import { type MemoryFactText } from "@zoonk/ai/tasks/memory/memory-facts";
 import { localizeObject, localizeText } from "@zoonk/db/seed/localize";
 import { listSeedPersonas } from "@zoonk/db/seed/personas";
 

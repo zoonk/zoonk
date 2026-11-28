@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockSectionView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {

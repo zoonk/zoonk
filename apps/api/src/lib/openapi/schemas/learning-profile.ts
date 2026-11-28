@@ -1,5 +1,8 @@
 import { countryCodeSchema, suggestedCountriesSchema } from "@zoonk/core/goals/country-contract";
-import { type LearningProfileView, learningBuddySchema } from "@zoonk/core/profile/contract";
+import {
+  type LearningProfileView,
+  learningBuddySchema,
+} from "@zoonk/core/profile/learning-profile-contract";
 import { BuddyGlasses } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

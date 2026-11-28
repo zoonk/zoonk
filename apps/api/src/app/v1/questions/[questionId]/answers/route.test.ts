@@ -1,4 +1,4 @@
-import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/question";
+import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import { createCardTools } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import { createLookUpTool } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
@@ -8,11 +8,11 @@ import {
   failLessonQuestionAnswer,
   rememberLessonQuestionAnswer,
 } from "@zoonk/core/lesson-questions/answer-lifecycle";
-import { lookUpTutorData } from "@zoonk/core/lesson-questions/look-up";
-import { offerTutorTool } from "@zoonk/core/lesson-questions/offer-tool";
-import { proposeTutorPlanChange } from "@zoonk/core/lesson-questions/propose-plan-change";
-import { type MemoryChange } from "@zoonk/core/memory/contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { lookUpTutorData } from "@zoonk/core/lesson-questions/look-up-tutor-data";
+import { offerTutorTool } from "@zoonk/core/lesson-questions/offer-tutor-tool";
+import { proposeTutorPlanChange } from "@zoonk/core/lesson-questions/propose-tutor-plan-change";
+import { type MemoryChange } from "@zoonk/core/memory/memory-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { logError } from "@zoonk/utils/logger";
 import { isStepCount, simulateReadableStream, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
@@ -21,13 +21,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as postAnswer } from "./route";
 import type * as NextServer from "next/server";
 
-vi.mock("@zoonk/core/lesson-questions/propose-plan-change", () => ({
+vi.mock("@zoonk/core/lesson-questions/propose-tutor-plan-change", () => ({
   proposeTutorPlanChange: vi.fn(),
 }));
 
-vi.mock("@zoonk/core/lesson-questions/offer-tool", () => ({ offerTutorTool: vi.fn() }));
+vi.mock("@zoonk/core/lesson-questions/offer-tutor-tool", () => ({ offerTutorTool: vi.fn() }));
 
-vi.mock("@zoonk/core/lesson-questions/look-up", () => ({ lookUpTutorData: vi.fn() }));
+vi.mock("@zoonk/core/lesson-questions/look-up-tutor-data", () => ({ lookUpTutorData: vi.fn() }));
 
 vi.mock("next-intl/server", () => ({
   getExtracted:

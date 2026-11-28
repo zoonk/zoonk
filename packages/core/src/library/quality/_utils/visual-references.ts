@@ -2,7 +2,7 @@ import {
   type ChartVisual,
   type LessonVisual,
   type PlotVisual,
-} from "@zoonk/ai/tasks/visuals/schema";
+} from "@zoonk/ai/tasks/visuals/visual-schema";
 import { removeCode } from "@zoonk/utils/code-fence";
 import { findMarkdownTables, findRaggedTableRows } from "@zoonk/utils/markdown-table";
 import { normalizeString } from "@zoonk/utils/string";

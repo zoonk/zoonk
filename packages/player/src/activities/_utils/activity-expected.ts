@@ -1,7 +1,7 @@
 import {
   type ActivityExpected,
   type ActivityExpectedAnswer,
-} from "@zoonk/core/library/activities/expected-answer";
+} from "@zoonk/core/library/activities/activity-expected-answer";
 
 type ExpectedOfKind<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
   ActivityExpectedAnswer,

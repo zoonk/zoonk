@@ -1,4 +1,4 @@
-import { isAnswerableStep } from "@zoonk/core/lesson-player/run";
+import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,

@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";

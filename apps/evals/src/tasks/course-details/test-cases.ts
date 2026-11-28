@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type CourseDetailsParams } from "@zoonk/ai/tasks/courses/details";
+import { type CourseDetailsParams } from "@zoonk/ai/tasks/courses/course-details";
 import { type CourseDetailsExpected } from "./scorer";
 
 const SHARED_EXPECTATIONS = `

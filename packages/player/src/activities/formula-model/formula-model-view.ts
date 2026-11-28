@@ -1,5 +1,9 @@
-import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/answers";
-import { displayDigits, roundForDisplay, useFormatNumber } from "@zoonk/learn/format-number";
+import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
+import {
+  displayDigits,
+  roundForDisplay,
+  useFormatNumber,
+} from "@zoonk/learn/_utils/use-format-number";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { KindDot } from "../_components/kind-tile";

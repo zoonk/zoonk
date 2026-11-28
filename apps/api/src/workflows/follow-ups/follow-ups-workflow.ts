@@ -1,6 +1,6 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
-import { type OwedFollowUp } from "@zoonk/core/follow-ups/contract";
-import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing";
+import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
+import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";

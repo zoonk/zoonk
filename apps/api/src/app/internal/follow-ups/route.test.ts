@@ -1,6 +1,6 @@
 import { followUpsWorkflow } from "@/workflows/follow-ups/follow-ups-workflow";
 import { chapterMindMapWorkflow } from "@/workflows/mind-maps/chapter-mind-map-workflow";
-import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/contract";
+import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { POST as startFollowUps } from "./route";

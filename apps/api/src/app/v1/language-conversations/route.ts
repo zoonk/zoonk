@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startCallWriting } from "@/lib/call-writing";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { readBody } from "@/lib/request-input";
-import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/contract";
-import { startLanguageConversation } from "@zoonk/core/language/conversations/start";
+import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { startLanguageConversation } from "@zoonk/core/language/conversations/start-language-conversation";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;

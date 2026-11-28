@@ -2,9 +2,9 @@ import {
   findGoalResearch,
   finishGoalRebuild,
   isGoalRebuildOwed,
-} from "@zoonk/core/goals/rebuild-follow-up";
-import { recordGoalBuildFailure } from "@zoonk/core/goals/record-generation";
-import { requestGoalPlacement } from "@zoonk/core/learner/placement/request";
+} from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { recordGoalBuildFailure } from "@zoonk/core/goals/record-goal-generation";
+import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { readGoalGraphState } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
   readPlacementPlanRunId,

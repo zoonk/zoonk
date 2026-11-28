@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageUnitView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";

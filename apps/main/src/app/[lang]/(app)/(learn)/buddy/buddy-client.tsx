@@ -17,7 +17,7 @@ import {
   type BuddyStatusView,
   type TutorSituation,
   useBuddyTutor,
-} from "@zoonk/learn/buddy";
+} from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/tutor/conversation";
 import { useSearchParams } from "next/navigation";
 import { type BuddyPageRead } from "./buddy-first-page";

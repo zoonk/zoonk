@@ -1,4 +1,4 @@
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { MOBILITY_LESSON } from "../lesson-writer/mobility-lesson-spec";
 
 const lesson: WrittenLesson = {

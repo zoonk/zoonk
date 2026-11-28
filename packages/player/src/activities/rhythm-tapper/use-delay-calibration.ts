@@ -1,6 +1,6 @@
 "use client";
 
-import { estimateDeviceDelay } from "@zoonk/core/library/activities/music";
+import { estimateDeviceDelay } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useEffect, useRef, useState } from "react";
 import { scheduleClick, silenceClicks, startActivityAudio } from "../_utils/activity-audio";
 import {

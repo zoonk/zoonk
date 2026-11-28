@@ -1,10 +1,10 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { type ActivityExpected } from "@zoonk/core/library/activities/expected-answer";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { type ActivityExpected } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
   type ActivityContentFor,
   type ActivityStepContent,
   type ActivityTemplateId,
-} from "@zoonk/core/library/activities/templates";
+} from "@zoonk/core/library/activities/activity-templates";
 import { type ComponentType } from "react";
 
 export type ActivityPhase = "answering" | "checked" | "explore";

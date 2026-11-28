@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useCallback, useMemo, useRef } from "react";
 import { useLearnAnalytics } from "../../learn-context";

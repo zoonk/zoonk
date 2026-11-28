@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-set";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { type KeyCheckedItem } from "../check-item-keys";
 
 type ItemOf<FORMAT extends GeneratedItem["format"]> = Extract<GeneratedItem, { format: FORMAT }>;

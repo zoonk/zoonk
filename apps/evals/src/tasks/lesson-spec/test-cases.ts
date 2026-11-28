@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec";
+import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { LEI_12813_ARTICLES, WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { BUDGET_LESSON_SPECS } from "../lesson-writer/budget-lesson-specs";

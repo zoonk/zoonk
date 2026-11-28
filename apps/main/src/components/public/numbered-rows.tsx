@@ -1,4 +1,9 @@
-import { ListGroup, ListRow, ListRowDescription, ListRowNumberedTitle } from "@zoonk/learn/list";
+import {
+  ListGroup,
+  ListRow,
+  ListRowDescription,
+  ListRowNumberedTitle,
+} from "@zoonk/learn/_components/list-group";
 
 type NumberedRow = { description?: string; id: string; title: React.ReactNode };
 

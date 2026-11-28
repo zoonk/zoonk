@@ -1,6 +1,6 @@
 "use client";
 
-import { type EssayDraft } from "@zoonk/core/exams/essays/contract";
+import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";

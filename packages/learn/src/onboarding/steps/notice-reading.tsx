@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamDocument } from "@zoonk/core/exams/document";
+import { type ExamDocument } from "@zoonk/core/exams/exam-document";
 import {
   GenerationTimeline,
   GenerationTimelineHeader,

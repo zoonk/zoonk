@@ -1,6 +1,6 @@
 import "server-only";
-import { getActiveGoalId } from "@zoonk/core/goals/active-goal";
-import { getSession } from "@zoonk/core/users/session";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getSession } from "@zoonk/core/users/get-session";
 import { getLearnerBuddy } from "./learner-buddy";
 
 export async function getTutorViewer() {

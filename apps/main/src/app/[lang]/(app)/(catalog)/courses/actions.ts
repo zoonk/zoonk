@@ -1,6 +1,6 @@
 "use server";
 
-import { listCourses } from "@zoonk/core/courses/list";
+import { listCourses } from "@zoonk/core/courses/list-courses";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
 export async function loadMoreCourses(params: {

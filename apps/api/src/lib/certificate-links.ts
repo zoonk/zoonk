@@ -1,7 +1,7 @@
 import {
   type CertificateFacts,
   type OwnedCertificateFacts,
-} from "@zoonk/core/certificates/contract";
+} from "@zoonk/core/certificates/certificate-contract";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
 
 /** Native apps draw no links of their own: every certificate the API returns carries them. */

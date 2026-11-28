@@ -5,7 +5,7 @@ import { signUpRequiredError } from "@/lib/lesson-player-errors";
 import { challengePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { startChallenge } from "@zoonk/core/checkpoints/challenge-start";
+import { startChallenge } from "@zoonk/core/checkpoints/start-challenge";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
 import { type NextRequest, NextResponse } from "next/server";
 

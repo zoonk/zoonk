@@ -1,6 +1,6 @@
 import "server-only";
-import { toIconNeed } from "@zoonk/ai/tasks/icons/need";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
+import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { prisma, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { generateLanguageAudio } from "../../audio/generate-language-audio";

@@ -1,7 +1,11 @@
 "use client";
 
-import { DRAWN_PICTURE_SIZE, PICTURE_BOX_CLASS, pictureBoxStyle } from "@zoonk/learn/picture-box";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import {
+  DRAWN_PICTURE_SIZE,
+  PICTURE_BOX_CLASS,
+  pictureBoxStyle,
+} from "@zoonk/learn/_components/picture-box";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useState } from "react";
 import {

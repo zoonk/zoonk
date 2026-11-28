@@ -1,4 +1,4 @@
-import { type ProfileAnswerResult } from "@zoonk/core/profile/questions/answer";
+import { type ProfileAnswerResult } from "@zoonk/core/profile/questions/answer-profile-question";
 import { createErrorResponse, errors, httpStatus } from "./api-errors";
 
 export function profileQuestionError(status: Exclude<ProfileAnswerResult["status"], "saved">) {

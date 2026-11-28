@@ -1,5 +1,8 @@
-import { type getGoalPlacement } from "@zoonk/core/learner/placement/get";
-import { type PlacementOutcome, type PlacementQuestion } from "@zoonk/learn/onboarding/actions";
+import { type getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
+import {
+  type PlacementOutcome,
+  type PlacementQuestion,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 
 type PlacementState = Extract<
   Awaited<ReturnType<typeof getGoalPlacement>>,

@@ -3,7 +3,7 @@
 import {
   type LanguageLevelTestView,
   type LevelTestAnswerInput,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/voice-recorder";
 import { useExtracted } from "next-intl";
 import { useCallback, useState, useTransition } from "react";

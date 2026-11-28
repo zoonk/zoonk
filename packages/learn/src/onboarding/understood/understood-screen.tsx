@@ -3,8 +3,8 @@
 import {
   type OnboardingDraftView,
   type UnderstoodGoalView,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { CreateAccountLink } from "../../_components/create-account-link";

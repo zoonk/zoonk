@@ -1,5 +1,5 @@
 import "server-only";
-import { QUICK_LESSON_KEY_WHERE } from "@zoonk/core/library/quick-lessons/identity";
+import { QUICK_LESSON_KEY_WHERE } from "@zoonk/core/library/quick-lessons/quick-lesson-identity";
 import { prisma } from "@zoonk/db";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";

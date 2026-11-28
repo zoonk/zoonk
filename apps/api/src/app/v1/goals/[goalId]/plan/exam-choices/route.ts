@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { chooseExamOption } from "@zoonk/core/exams/choices/choose";
-import { examChoiceInputSchema } from "@zoonk/core/exams/choices/contract";
+import { chooseExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
+import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createExamChoice(

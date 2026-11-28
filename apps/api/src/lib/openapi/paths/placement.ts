@@ -1,14 +1,14 @@
 import {
-  placementAnswerInputSchema,
-  placementCompletionInputSchema,
-  placementQuerySchema,
-} from "@zoonk/core/learner/placement/contract";
-import {
   focusTestControlsInputSchema,
   focusTestSummarySchema,
   placementSittingInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
-import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/contract";
+import {
+  placementAnswerInputSchema,
+  placementCompletionInputSchema,
+  placementQuerySchema,
+} from "@zoonk/core/learner/placement/placement-contract";
+import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { z } from "zod";
 import {
   placementAnswerResponseSchema,

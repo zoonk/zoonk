@@ -1,8 +1,8 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { type ActivityStepContent } from "@zoonk/core/library/activities/templates";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   PlayerChoiceSceneOptionText,

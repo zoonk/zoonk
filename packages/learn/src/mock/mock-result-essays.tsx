@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockEssayView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockEssayView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useTakingLong } from "@zoonk/ui/hooks/taking-long";

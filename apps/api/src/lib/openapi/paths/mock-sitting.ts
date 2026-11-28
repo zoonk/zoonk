@@ -1,9 +1,9 @@
 import {
   mockAnswerInputSchema,
   mockPlayInputSchema,
-} from "@zoonk/core/exams/mocks/answer-contract";
-import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/contract";
-import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
+import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
 import { mockStepResponseSchema } from "../schemas/mock-exam";
 import { mockPlayResponseSchema } from "../schemas/mock-parts";

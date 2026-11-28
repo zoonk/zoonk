@@ -1,6 +1,6 @@
 "use client";
 
-import { EnterLink } from "@zoonk/learn/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { useFormatter } from "next-intl";
 
 export function usePickedNames(choice: ExamChoiceView): string | null {

@@ -1,9 +1,9 @@
 "use client";
 
-import { AnswerOption } from "@zoonk/learn/answer-option";
-import { ANSWER_TONE } from "@zoonk/learn/answer-tone";
-import { CHIP_CLASS } from "@zoonk/learn/chip";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { AnswerOption } from "@zoonk/learn/_components/answer-option";
+import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
+import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";

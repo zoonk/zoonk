@@ -4,7 +4,7 @@ import {
   type ReadingPromptWord,
   type SerializedStep,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   Popover,
   PopoverContent,

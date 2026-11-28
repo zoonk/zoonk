@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/subject";
+import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import {
   matchesSearchTerms,
   parseSearchTerms,

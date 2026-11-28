@@ -1,5 +1,8 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { findQuestionBases } from "../steps/question-bases";
 import { type ConvertedScreen } from "../steps/written-screens";
 import { findGuessGiveaways } from "./_utils/guess-giveaways";

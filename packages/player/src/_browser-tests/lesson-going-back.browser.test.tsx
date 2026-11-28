@@ -1,4 +1,4 @@
-import { type LessonMap } from "@zoonk/core/library/lessons/map";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import {
   activityContentFixtures,
   engineModeFixtures,

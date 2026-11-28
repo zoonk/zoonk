@@ -1,4 +1,4 @@
-import { examDocumentSchema } from "@zoonk/core/exams/document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { GoalKind, ResearchUploadReason } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

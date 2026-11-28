@@ -1,6 +1,6 @@
 "use client";
 
-import { type ToolSystem } from "@zoonk/core/plans/tools-contract";
+import { type ToolSystem } from "@zoonk/core/plans/plan-tools-contract";
 import { useExtracted } from "next-intl";
 
 /** `phone` is a phone with no computer. */

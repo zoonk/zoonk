@@ -1,7 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { deliverCourseContent } from "../_shared/course-content-notification";

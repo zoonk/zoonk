@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";

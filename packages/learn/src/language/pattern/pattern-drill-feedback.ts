@@ -1,4 +1,4 @@
-import { type MistakePatternView } from "@zoonk/core/language/patterns/contract";
+import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
 import { type ChoiceFeedback } from "../../questions/choice-question";
 
 export type DrillQuestion = MistakePatternView["drill"][number];

@@ -1,5 +1,5 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { prisma } from "@zoonk/db";
 import { type ItemSetToStore, type WrittenSetItem } from "../../library/items/create-item-set";

@@ -2,7 +2,7 @@
 
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
-import { type QuestionTutor } from "@zoonk/learn/question-tutor";
+import { type QuestionTutor } from "@zoonk/learn/questions/question-tutor";
 import { getQuestionTutor } from "@zoonk/player/tutor/item";
 import { useMemo } from "react";
 import { type TutorViewer } from "./main-ask-tutor";

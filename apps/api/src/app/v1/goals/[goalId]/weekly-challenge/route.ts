@@ -3,7 +3,7 @@ import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeWeeklyChallenge } from "@/lib/study-session-serializers";
-import { getWeeklyChallenge } from "@zoonk/core/checkpoints/weekly-challenge";
+import { getWeeklyChallenge } from "@zoonk/core/checkpoints/get-weekly-challenge";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { NextResponse } from "next/server";
 

@@ -1,5 +1,5 @@
-import { MOCK_PURPOSES, mockShapeSchema } from "@zoonk/core/exams/mocks/contract";
-import { type ExamMockProgress } from "@zoonk/core/exams/view/contract";
+import { MOCK_PURPOSES, mockShapeSchema } from "@zoonk/core/exams/mocks/mock-contract";
+import { type ExamMockProgress } from "@zoonk/core/exams/view/exam-view-contract";
 import { z } from "zod";
 
 export const examMockProgressSchema = z

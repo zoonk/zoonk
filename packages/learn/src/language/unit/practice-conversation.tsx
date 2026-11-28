@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageUnitView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import {
   Drawer,
   DrawerContent,

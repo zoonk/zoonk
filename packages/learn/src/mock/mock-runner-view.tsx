@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockQuestion } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Popover,

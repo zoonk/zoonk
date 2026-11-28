@@ -1,8 +1,8 @@
 "use client";
 
 import { type LessonStepCitation } from "@zoonk/core/lesson-player/playable-lesson";
-import { useCitationLabel } from "@zoonk/learn/citation-label";
-import { SourcesChip } from "@zoonk/learn/sources-chip";
+import { SourcesChip } from "@zoonk/learn/_components/sources-chip";
+import { useCitationLabel } from "@zoonk/learn/_utils/use-citation-label";
 import { FileQuestionIcon, FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../../components/step-layouts";

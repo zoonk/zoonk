@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamDayChecklistKey } from "@zoonk/core/exams/final-stretch/rules";
+import { type ExamDayChecklistKey } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
 import { useExtracted } from "next-intl";
 import { Checklist } from "../_components/checklist";
 import { useExamChecklistLabel } from "./exam-labels";

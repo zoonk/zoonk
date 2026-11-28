@@ -1,6 +1,6 @@
 "use client";
 
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/contract";
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@zoonk/ui/components/empty";

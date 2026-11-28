@@ -3,7 +3,7 @@
 import {
   type LanguageLevelTestView,
   type LevelTestAnswerInput,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { usePoll } from "../../_utils/use-poll";
 import { LevelTestQuestion, SpeakingStep } from "./level-test-questions";
 

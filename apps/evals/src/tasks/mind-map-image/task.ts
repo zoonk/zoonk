@@ -5,9 +5,9 @@ import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
-import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/check";
-import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/image";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/schema";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
+import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type ReadCriterion } from "../plain-language-criterion";
 import { type MindMapImageInput, TEST_CASES } from "./test-cases";
 

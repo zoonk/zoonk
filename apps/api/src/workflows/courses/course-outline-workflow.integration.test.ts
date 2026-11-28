@@ -1,5 +1,5 @@
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { COURSE_OUTLINE_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { COURSE_OUTLINE_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {

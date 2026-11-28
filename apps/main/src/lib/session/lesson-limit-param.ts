@@ -1,4 +1,4 @@
-import { type LessonLimit } from "@zoonk/learn/help-limit";
+import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 
 /** Only the copy's inputs travel in the address. */
 export const LESSON_LIMIT_PARAM = "limit";

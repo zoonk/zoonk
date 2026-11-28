@@ -2,8 +2,8 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { updateLessonClock } from "@zoonk/core/lesson-player/clock";
-import { lessonClockInputSchema } from "@zoonk/core/lesson-player/clock-contract";
+import { lessonClockInputSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
+import { updateLessonClock } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function updateLibraryLessonClock(

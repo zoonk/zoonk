@@ -3,7 +3,7 @@
 import {
   type NotPlannedReason,
   type SyllabusTopic,
-} from "@zoonk/core/view-models/syllabus/contract";
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted } from "next-intl";
 
 export function useNotPlannedReason({ isModule }: { isModule: boolean }) {

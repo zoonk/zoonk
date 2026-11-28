@@ -4,7 +4,7 @@ import {
   type LessonScopeContext,
   type MockScopeContext,
   type PlanScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 
 export const EXPONENTS_CHAPTER = {
   chapter: {

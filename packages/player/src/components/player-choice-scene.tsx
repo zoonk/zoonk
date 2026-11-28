@@ -1,7 +1,7 @@
 "use client";
 
-import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/answer-option";
-import { type AnswerOptionResult } from "@zoonk/learn/answer-tone";
+import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
+import { type AnswerOptionResult } from "@zoonk/learn/_components/answer-tone";
 import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { type TestOutStart } from "@zoonk/learn/chapter";
+import { type TestOutStart } from "@zoonk/learn/chapter/chapter-screen";
 import { useCallback } from "react";
 import { TEST_OUT_FROM_SESSION_PARAM, TEST_OUT_RUN_PARAM } from "./test-out-params";
 import { requestTestOutWriting } from "./test-out-writing";

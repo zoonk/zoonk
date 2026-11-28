@@ -1,11 +1,11 @@
 "use client";
 
-import { MainActionSlotProvider } from "@zoonk/learn/main-action-slot";
-import { OwnFeedbackReveal } from "@zoonk/learn/reveal-when-shown";
-import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/saves";
+import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
+import { OwnFeedbackReveal } from "@zoonk/learn/_components/reveal-when-shown";
+import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
+import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
 import { MomentAfterCeremony } from "@zoonk/learn/session/moment-ceremony";
-import { getTaskAsideRootProps } from "@zoonk/learn/task-layout";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, useRef, useState } from "react";

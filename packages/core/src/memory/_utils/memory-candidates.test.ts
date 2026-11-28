@@ -1,4 +1,4 @@
-import { type ExtractedMemoryFact } from "@zoonk/ai/tasks/memory/extraction";
+import { type ExtractedMemoryFact } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { describe, expect, it } from "vitest";
 import { memoryFactUpdateSchema } from "../memory-contract";
 import { isSameStatement, toMemoryCandidates, toSessionFacts } from "./memory-candidates";

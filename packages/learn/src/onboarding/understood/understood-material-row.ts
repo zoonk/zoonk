@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { type UnderstoodRow } from "./use-understood-rows";
 

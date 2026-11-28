@@ -1,7 +1,7 @@
 "use client";
 
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/plan-reveal";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";

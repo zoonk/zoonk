@@ -1,6 +1,6 @@
 "use client";
 
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/contract";
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLevelName } from "../course/use-level-name";
 import { useCertificateName } from "./certificate-labels";

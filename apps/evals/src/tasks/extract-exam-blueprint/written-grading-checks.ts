@@ -1,4 +1,4 @@
-import { isComputableSheet } from "@zoonk/core/exams/essays/writing-sheet";
+import { isComputableSheet } from "@zoonk/core/exams/essays/_utils/writing-sheet";
 
 /** A written task as the notice states it; a field left out isn't checked, `null` must be unknown. */
 export type WrittenTaskFact = {

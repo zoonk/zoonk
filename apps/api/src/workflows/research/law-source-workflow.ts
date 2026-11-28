@@ -1,4 +1,4 @@
-import { type LessonLaw } from "@zoonk/ai/tasks/lesson-laws";
+import { type LessonLaw } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
 import { isOfficialSite } from "@zoonk/core/library/sources/law-identity";
 import { getWorkflowMetadata } from "workflow";

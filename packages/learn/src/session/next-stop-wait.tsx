@@ -1,6 +1,6 @@
 "use client";
 
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { GenerationTimelineDescription } from "@zoonk/ui/components/generation-timeline";
 import { useMountTime } from "@zoonk/ui/hooks/mount-time";
 import { useExtracted } from "next-intl";

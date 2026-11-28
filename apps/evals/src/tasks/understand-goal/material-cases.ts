@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type UnderstandGoalInput } from "@zoonk/ai/tasks/goals/understand-goal";
-import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "@zoonk/core/library/sources/contract";
+import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "@zoonk/core/library/sources/source-contract";
 import { type UnderstandGoalExpected } from "./scorer";
 
 type CaseSource = { mimeType?: string; text: string; title: string };

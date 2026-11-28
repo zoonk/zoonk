@@ -1,7 +1,7 @@
-import { type ConnectLanguageConversationResult } from "@zoonk/core/language/conversations/connect";
-import { type endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-connection";
-import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-sdp";
-import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start";
+import { type ConnectLanguageConversationResult } from "@zoonk/core/language/conversations/connect-language-conversation";
+import { type endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
+import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
+import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start-language-conversation";
 import { createErrorResponse, errors, httpStatus, slowDownError } from "./api-errors";
 import { signUpRequiredError, usageDecisionError } from "./lesson-player-errors";
 import { studySessionError } from "./study-session-errors";

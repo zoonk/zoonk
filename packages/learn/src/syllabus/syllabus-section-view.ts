@@ -2,7 +2,7 @@ import {
   type SyllabusSubject,
   type SyllabusTopic,
   type SyllabusView,
-} from "@zoonk/core/view-models/syllabus/contract";
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 
 export type SyllabusSectionSubject = Omit<SyllabusSubject, "chapters" | "topics"> & {
   topics: Omit<SyllabusTopic, "chapters">[];

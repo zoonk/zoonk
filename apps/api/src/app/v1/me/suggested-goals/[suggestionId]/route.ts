@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { suggestedGoalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { todayErrorCodes } from "@/lib/today-errors";
-import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/contract";
-import { respondToSuggestedGoal } from "@zoonk/core/goals/suggestions/respond";
+import { respondToSuggestedGoal } from "@zoonk/core/goals/suggestions/respond-to-suggested-goal";
+import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function answerSuggestedGoal(

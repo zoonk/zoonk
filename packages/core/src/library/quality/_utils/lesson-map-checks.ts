@@ -1,5 +1,5 @@
-import { getLessonMapIdeaKey } from "@zoonk/ai/tasks/lesson-writer/map";
-import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { getLessonMapIdeaKey } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { findBareLatex } from "@zoonk/utils/bare-latex";
 import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";
 import { findMathSpans } from "@zoonk/utils/math-spans";

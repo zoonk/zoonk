@@ -1,7 +1,7 @@
 import { COURSE_HERO_PAIR_CLASS } from "@/components/catalog/catalog-hero";
 import { CheckItem } from "@/components/public/check-mark";
-import { type CourseLandingPageContent } from "@zoonk/core/courses/landing-page";
-import { RouteMark, RouteStop, RouteTitle } from "@zoonk/learn/route-line";
+import { type CourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
+import { RouteMark, RouteStop, RouteTitle } from "@zoonk/learn/_components/route-line";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 

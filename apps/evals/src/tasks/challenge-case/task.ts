@@ -1,16 +1,16 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task, type TaskCodeChecks } from "@/lib/types";
-import { sumLanguageModelUsage } from "@zoonk/ai/combine-task-provenance";
-import { assembleChallengeCase } from "@zoonk/ai/tasks/challenge/assemble";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
+import { sumLanguageModelUsage } from "@zoonk/ai/provenance/combine-task-provenance";
+import { assembleChallengeCase } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import {
   type ChallengeCaseParams,
   type WrittenChallengeCase,
-} from "@zoonk/ai/tasks/challenge/schema";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/script";
-import { checkWrittenChallenge } from "@zoonk/core/library/challenges/case-content";
-import { checkChallengePlan } from "@zoonk/core/library/challenges/plan-check";
+} from "@zoonk/ai/tasks/challenge/challenge-schema";
+import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
+import { checkWrittenChallenge } from "@zoonk/core/library/challenges/challenge-case-content";
+import { checkChallengePlan } from "@zoonk/core/library/challenges/challenge-plan-check";
 import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
 import { CHALLENGE_CASE_SCORE_CATEGORIES } from "./score-categories";

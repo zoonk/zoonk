@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { submitEssay } from "@zoonk/core/exams/essays/submit";
+import { submitEssay } from "@zoonk/core/exams/essays/submit-essay";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { POST as postSubmission } from "./route";
 
-vi.mock("@zoonk/core/exams/essays/submit", () => ({ submitEssay: vi.fn() }));
+vi.mock("@zoonk/core/exams/essays/submit-essay", () => ({ submitEssay: vi.fn() }));
 
 const blockId = randomUUID();
 const draft = { durationMs: 1000, text: "This is my response.", timeZone: "UTC" };

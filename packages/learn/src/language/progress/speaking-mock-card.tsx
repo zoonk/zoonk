@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingMockExam } from "@zoonk/core/language/conversations/contract";
+import { type SpeakingMockExam } from "@zoonk/core/language/conversations/conversation-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { PhoneOffIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

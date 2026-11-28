@@ -1,4 +1,4 @@
-import { type EssayView } from "@zoonk/core/exams/essays/contract";
+import { type EssayView } from "@zoonk/core/exams/essays/essay-contract";
 import {
   writingDraftSchema,
   writingPacingSchema,

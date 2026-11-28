@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockOptionsView, type MockShape } from "@zoonk/core/exams/mocks/contract";
+import { type MockOptionsView, type MockShape } from "@zoonk/core/exams/mocks/mock-contract";
 
 /**
  * `preparing` is the start's answer, for the page as it was read when Start was pressed (`over`): a

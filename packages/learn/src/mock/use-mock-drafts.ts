@@ -1,14 +1,14 @@
 "use client";
 
-import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/contract";
+import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-contract";
 import {
   MAX_OBJECTIVE_ANSWER_DURATION_MS,
   MOCK_ANSWER_DEADLINE_GRACE_MS,
   type MockAnswer,
   type MockAnswerInput,
-} from "@zoonk/core/exams/mocks/answer-contract";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft, type MockQuestion } from "@zoonk/core/exams/mocks/view-contract";
+} from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft, type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { type DraftSaveStatus, createDraftSaveQueue } from "./draft-save-queue";

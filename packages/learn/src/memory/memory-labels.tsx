@@ -1,6 +1,6 @@
 "use client";
 
-import { type MemoryFactView } from "@zoonk/core/memory/contract";
+import { type MemoryFactView } from "@zoonk/core/memory/memory-contract";
 import { useExtracted } from "next-intl";
 import { useFormatMomentDate } from "../_utils/iso-date";
 

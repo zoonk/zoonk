@@ -1,4 +1,4 @@
-import { type MistakeCauseInput } from "@zoonk/ai/tasks/mistakes/cause";
+import { type MistakeCauseInput } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";

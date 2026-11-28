@@ -4,7 +4,7 @@ import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudySessionSummary } from "@/lib/study-session-serializers";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { stopStudySession } from "@zoonk/core/sessions/stop";
+import { stopStudySession } from "@zoonk/core/sessions/stop-study-session";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createStop(

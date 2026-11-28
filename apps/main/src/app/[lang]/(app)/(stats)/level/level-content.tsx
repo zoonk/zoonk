@@ -1,6 +1,6 @@
 import { getMenu } from "@/lib/menu";
 import { getBeltLevel } from "@zoonk/core/progress/get-belt-level";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { LevelProgression, LevelProgressionSkeleton } from "./level-progression";

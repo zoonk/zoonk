@@ -1,5 +1,5 @@
 import { toApiImageUrl } from "@/lib/file-urls";
-import { type CurrentUser } from "@zoonk/core/users/current";
+import { type CurrentUser } from "@zoonk/core/users/current-user";
 import { type Subscription } from "@zoonk/db";
 import { serializeDate } from "@zoonk/utils/date";
 

@@ -1,4 +1,4 @@
-import { toListeningStep } from "@zoonk/core/lesson-player/grade";
+import { toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,

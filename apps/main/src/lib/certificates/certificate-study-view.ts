@@ -1,5 +1,5 @@
 import "server-only";
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { getExtracted } from "next-intl/server";
 import {
   formatCertificateDate,

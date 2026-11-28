@@ -1,11 +1,11 @@
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { checkItemSetKeys } from "@zoonk/core/library/items/check-set-keys";
+import { checkItemSetKeys } from "@zoonk/core/library/items/check-item-set-keys";
 import {
   type ItemSetToStore,
   type WrittenSetItem,
   createItemSet,
-} from "@zoonk/core/library/items/create-set";
+} from "@zoonk/core/library/items/create-item-set";
 
 async function checkItemSetKeysStep({
   wait,

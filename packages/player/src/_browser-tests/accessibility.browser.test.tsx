@@ -1,5 +1,8 @@
-import { type ContentFeedbackAdapters, ContentFeedbackProvider } from "@zoonk/learn/feedback";
-import { ReportProblemItem } from "@zoonk/learn/feedback/menu-items";
+import {
+  type ContentFeedbackAdapters,
+  ContentFeedbackProvider,
+} from "@zoonk/learn/feedback/content-feedback-provider";
+import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";

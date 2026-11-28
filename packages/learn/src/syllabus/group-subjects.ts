@@ -1,4 +1,4 @@
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 
 type GroupableSubject = Pick<SyllabusSubject, "group"> & Partial<Pick<SyllabusSubject, "extra">>;
 

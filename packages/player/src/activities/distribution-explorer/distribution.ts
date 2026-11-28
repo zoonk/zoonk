@@ -1,4 +1,4 @@
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
 import { type NumericDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { isMultiple } from "../_utils/snap-value";

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import {
@@ -10,14 +10,17 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
-import { type ExamResearchPlan, generateExamResearchPlan } from "@zoonk/ai/tasks/research/plan";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
+import {
+  type ExamResearchPlan,
+  generateExamResearchPlan,
+} from "@zoonk/ai/tasks/research/research-plan";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
-import { saveExamBlueprint } from "@zoonk/core/library/exams/save";
-import { storeWebSource } from "@zoonk/core/library/sources/web";
+import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";

@@ -1,11 +1,11 @@
 "use client";
 
-import { MindMapDescription } from "@zoonk/learn/mind-maps/description";
-import { MindMapOutline } from "@zoonk/learn/mind-maps/outline";
-import { type MindMapSave } from "@zoonk/learn/mind-maps/save";
-import { MindMapThumbnail } from "@zoonk/learn/mind-maps/thumbnail";
-import { MindMapViewer } from "@zoonk/learn/mind-maps/viewer";
-import { TASK_COLUMN_CLASS } from "@zoonk/learn/task-layout";
+import { TASK_COLUMN_CLASS } from "@zoonk/learn/_components/task-layout";
+import { MindMapDescription } from "@zoonk/learn/mind-maps/mind-map-description";
+import { MindMapOutline } from "@zoonk/learn/mind-maps/mind-map-outline";
+import { type MindMapSave } from "@zoonk/learn/mind-maps/mind-map-save-button";
+import { MindMapThumbnail } from "@zoonk/learn/mind-maps/mind-map-thumbnail";
+import { MindMapViewer } from "@zoonk/learn/mind-maps/mind-map-viewer";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";

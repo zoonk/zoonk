@@ -1,5 +1,5 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { Page } from "@zoonk/learn/page";
+import { Page } from "@zoonk/learn/_components/page";
 
 export function StatsPage({ children, title }: { children: React.ReactNode; title: string }) {
   return (

@@ -1,4 +1,4 @@
-import { rhythmDelayShift } from "@zoonk/core/library/activities/music";
+import { rhythmDelayShift } from "@zoonk/core/library/activities/templates/_utils/music";
 
 const MATCH_WINDOW_SHARE = 0.5;
 

@@ -1,9 +1,14 @@
 "use client";
 
-import { type LessonWaitingResult } from "@zoonk/core/lookahead/lesson-waiting-state";
-import { KindMark } from "@zoonk/learn/kind-tile";
-import { ListRowContent, ListRowLeading, ListRowLink, ListRowTitle } from "@zoonk/learn/list";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/page";
+import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { KindMark } from "@zoonk/learn/_components/kind-tile";
+import {
+  ListRowContent,
+  ListRowLeading,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 
 export type ReadyAlternative = NonNullable<

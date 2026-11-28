@@ -1,6 +1,6 @@
 "use client";
 
-import { getBreakEven } from "@zoonk/core/exams/net-score";
+import { getBreakEven } from "@zoonk/core/exams/scoring/net-score";
 import { FlagIcon, GaugeIcon, ScaleIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import {

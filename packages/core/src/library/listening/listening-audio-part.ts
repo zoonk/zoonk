@@ -1,13 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { BlobNotFoundError, get, head, put } from "@vercel/blob";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type ListeningPart,
   getListeningVoicePromptVersion,
   voiceListeningPart,
-} from "@zoonk/ai/tasks/audio/listening";
+} from "@zoonk/ai/tasks/audio/voice-listening-script";
 import { z } from "zod";
 
 const PART_LIFETIME_DAYS = 7;

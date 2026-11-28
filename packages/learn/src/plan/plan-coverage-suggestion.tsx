@@ -1,6 +1,6 @@
 "use client";
 
-import { type SuggestedDailyTime } from "@zoonk/core/plans/view-contract";
+import { type SuggestedDailyTime } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import {
   SuggestionAction,

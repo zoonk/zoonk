@@ -1,5 +1,5 @@
-import { FEEDBACK_MARKER_CLASS } from "@zoonk/learn/feedback-panel";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { FEEDBACK_MARKER_CLASS } from "@zoonk/learn/_components/feedback-panel";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { LightbulbIcon } from "lucide-react";
 

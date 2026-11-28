@@ -1,4 +1,4 @@
-import { type MistakeSnapshot } from "@zoonk/core/mistakes/snapshot";
+import { type MistakeSnapshot } from "@zoonk/core/mistakes/mistake-snapshot";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemSupport } from "../questions/item-text";
 

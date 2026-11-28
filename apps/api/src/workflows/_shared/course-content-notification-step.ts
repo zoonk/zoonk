@@ -1,4 +1,4 @@
-import { notifyCourseContent } from "@zoonk/core/cache/course-content";
+import { notifyCourseContent } from "@zoonk/core/cache/revalidate-course-content";
 import { safeAsync } from "@zoonk/utils/error";
 import { RetryableError, getStepMetadata } from "workflow";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { useExtracted } from "next-intl";

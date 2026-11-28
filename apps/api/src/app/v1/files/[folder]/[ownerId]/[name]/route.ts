@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { ownFilePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own";
+import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own-file";
 import { type NextRequest } from "next/server";
 
 async function getOwnFileRoute(

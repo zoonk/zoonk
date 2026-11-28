@@ -1,9 +1,9 @@
 "use server";
 
-import { mistakePatternPracticeInputSchema } from "@zoonk/core/language/patterns/contract";
-import { dismissMistakePattern } from "@zoonk/core/language/patterns/dismiss";
-import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice";
-import { type PatternPracticeResult } from "@zoonk/learn/language/pattern";
+import { dismissMistakePattern } from "@zoonk/core/language/patterns/dismiss-mistake-pattern";
+import { mistakePatternPracticeInputSchema } from "@zoonk/core/language/patterns/pattern-contract";
+import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice-mistake-pattern";
+import { type PatternPracticeResult } from "@zoonk/learn/language/pattern/language-pattern-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 

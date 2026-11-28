@@ -1,4 +1,4 @@
-import { type GoalLimitReason, needsAccountFor } from "@zoonk/learn/onboarding/actions";
+import { type GoalLimitReason, needsAccountFor } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type CourseStartFailure } from "./use-course-start";
 
 type CourseStartRemedy = "signUp" | "subscribe" | "upgrade" | "retry" | null;

@@ -1,4 +1,4 @@
-import { PlanConflictError } from "@zoonk/core/plans/conflict";
+import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { assertTargetDates } from "@zoonk/core/plans/target-date-range";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

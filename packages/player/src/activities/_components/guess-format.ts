@@ -1,5 +1,5 @@
 "use client";
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { splitMoneyUnit } from "@zoonk/utils/math-answer";
 import { useExtracted } from "next-intl";
 

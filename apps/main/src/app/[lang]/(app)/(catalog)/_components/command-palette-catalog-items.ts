@@ -1,4 +1,7 @@
-import { type ChapterSearchResult, type CourseSearchResult } from "@zoonk/core/catalog/search";
+import {
+  type ChapterSearchResult,
+  type CourseSearchResult,
+} from "@zoonk/core/catalog/search-catalog";
 
 export type CoursePaletteItem = {
   course: CourseSearchResult;

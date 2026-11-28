@@ -2,7 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit";
-import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/contract";
+import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { z } from "zod";
 
 export type LanguageConversationRequest =

@@ -2,8 +2,8 @@ import { type TestCase } from "@/lib/types";
 import {
   type MemoryCallInput,
   type MemoryExtractionParams,
-} from "@zoonk/ai/tasks/memory/extraction";
-import { type MemoryFactCategory } from "@zoonk/ai/tasks/memory/facts";
+} from "@zoonk/ai/tasks/memory/memory-extraction";
+import { type MemoryFactCategory } from "@zoonk/ai/tasks/memory/memory-facts";
 
 export type ExpectedFact = {
   categories: MemoryFactCategory[];

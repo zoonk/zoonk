@@ -9,11 +9,11 @@ import { getGoalContentToken, goalContentWorkflow } from "@/workflows/goals/goal
 import { getGoalRebuildAsk } from "@/workflows/goals/goal-rebuild-ask";
 import { rebuildGoalCurriculumWorkflow } from "@/workflows/goals/rebuild-goal-curriculum-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
-import { type SavedRuns } from "@zoonk/core/goals/create";
-import { getGoalGenerationId } from "@zoonk/core/goals/generation-id";
-import { type GoalRebuildFollowUp } from "@zoonk/core/goals/rebuild-follow-up";
-import { recordGoalGeneration } from "@zoonk/core/goals/record-generation";
-import { isResearchedGoalKind } from "@zoonk/core/goals/research";
+import { type SavedRuns } from "@zoonk/core/goals/create-goals";
+import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
+import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { isResearchedGoalKind } from "@zoonk/core/goals/goal-research";
+import { recordGoalGeneration } from "@zoonk/core/goals/record-goal-generation";
 import { type GoalKind } from "@zoonk/db";
 import { type z } from "zod";
 import { type goalGenerationSchema } from "./openapi/schemas/content-generation";

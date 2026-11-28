@@ -17,7 +17,7 @@ import {
   type CreateGoalsOutcome,
   type OnboardingActions,
   type OnboardingRoutes,
-} from "@zoonk/learn/onboarding/actions";
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";

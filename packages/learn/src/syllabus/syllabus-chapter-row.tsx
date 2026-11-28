@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ChapterMark } from "../_components/chapter-mark";

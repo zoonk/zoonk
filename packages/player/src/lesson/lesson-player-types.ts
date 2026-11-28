@@ -1,18 +1,18 @@
-import { type LessonClockOutcome } from "@zoonk/core/lesson-player/clock";
-import { type LessonClockInput } from "@zoonk/core/lesson-player/clock-contract";
 import {
   type LessonStepAnswer,
   type LessonStepCheckResult,
   type LibraryLessonCompletion,
   type LibraryLessonRun,
 } from "@zoonk/core/lesson-player/contract";
+import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import {
   type LessonPicture,
   type PlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/playable-lesson";
+import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
-import { type SaveLesson } from "@zoonk/learn/saved-lessons/saves";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 
 export type {
   PlayableLanguageStep,

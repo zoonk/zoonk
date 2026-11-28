@@ -1,4 +1,4 @@
-import { type GoalRebuildFollowUp } from "@zoonk/core/goals/rebuild-follow-up";
+import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";

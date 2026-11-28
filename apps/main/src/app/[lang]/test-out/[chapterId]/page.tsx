@@ -10,11 +10,11 @@ import {
   TEST_OUT_RESULT_PARAM,
   TEST_OUT_RUN_PARAM,
 } from "@/lib/test-out/test-out-params";
-import { getChapterTestOut } from "@zoonk/core/learner/test-out/get";
-import { getRecordedTestOut } from "@zoonk/core/learner/test-out/recorded";
-import { getGoalPlan } from "@zoonk/core/plans/get";
+import { getChapterTestOut } from "@zoonk/core/learner/test-out/get-chapter-test-out";
+import { getRecordedTestOut } from "@zoonk/core/learner/test-out/get-recorded-test-out";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

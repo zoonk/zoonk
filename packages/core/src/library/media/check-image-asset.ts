@@ -1,12 +1,12 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import {
   type ImageScene,
   describeImageScene,
   imageSceneSchema,
-} from "@zoonk/ai/tasks/images/scene-schema";
-import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/style";
+} from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";

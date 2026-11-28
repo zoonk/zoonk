@@ -3,7 +3,7 @@
 import {
   type SyllabusChapter,
   type SyllabusTopic,
-} from "@zoonk/core/view-models/syllabus/contract";
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import {
   Collapsible,
   CollapsibleContent,

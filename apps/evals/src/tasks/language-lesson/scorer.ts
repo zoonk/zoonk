@@ -4,7 +4,7 @@ import { generateScore } from "@/lib/score";
 import { type TaskCodeChecks, type TaskScorer, getJudgeExpectations } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
-import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-lesson-content";
+import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { LANGUAGE_LESSON_SCORE_CATEGORIES } from "./score-categories";
 import { type LanguageLessonInput } from "./test-cases";

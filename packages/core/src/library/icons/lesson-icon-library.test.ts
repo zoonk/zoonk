@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/image";
+import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { prisma } from "@zoonk/db";
 import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";

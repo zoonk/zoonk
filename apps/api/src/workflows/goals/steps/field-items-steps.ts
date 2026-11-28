@@ -1,7 +1,7 @@
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { type KeyCheckedItem } from "@zoonk/core/library/items/check-keys";
-import { createItems } from "@zoonk/core/library/items/create";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
+import { createItems } from "@zoonk/core/library/items/create-items";
 import {
   FIELD_ITEMS_PER_SKILL,
   type FieldItemTarget,

@@ -4,7 +4,7 @@ import {
   type CourseDetails,
   type CourseDetailsParams,
   generateCourseDetails,
-} from "@zoonk/ai/tasks/courses/details";
+} from "@zoonk/ai/tasks/courses/course-details";
 import { readCriteria } from "../plain-language-criterion";
 import {
   COURSE_DETAILS_SCORE_CATEGORIES,

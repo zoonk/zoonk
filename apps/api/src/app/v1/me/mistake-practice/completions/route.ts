@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { mistakePracticeFinishInputSchema } from "@zoonk/core/mistakes/contract";
-import { finishMistakePractice } from "@zoonk/core/mistakes/practice-finish";
+import { finishMistakePractice } from "@zoonk/core/mistakes/finish-mistake-practice";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createMistakePracticeCompletion(request: NextRequest) {

@@ -7,7 +7,7 @@ import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { getCompletionLessonHref } from "@/lib/session/lesson-opening";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment, LessonMomentHeader } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson";

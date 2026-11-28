@@ -1,9 +1,9 @@
 import "server-only";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
-import { type LessonLimit } from "@zoonk/learn/help-limit";
-import { type LessonNotWritten } from "@zoonk/learn/lesson-not-written";
+import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type LessonNotWritten } from "@zoonk/learn/_components/lesson-not-written-notice";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop";
-import { type DayStep } from "@zoonk/learn/session/types";
+import { type DayStep } from "@zoonk/learn/session/session-types";
 
 /** A run the learner just started is waited for even while the saved lesson still says the last try failed. */
 export function getNextStopLesson({

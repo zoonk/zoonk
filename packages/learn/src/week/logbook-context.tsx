@@ -1,6 +1,6 @@
 "use client";
 
-import { type WeeklyRecapResult } from "@zoonk/core/milestones/weekly-recap";
+import { type WeeklyRecapResult } from "@zoonk/core/milestones/get-weekly-recap";
 import { createContext, use } from "react";
 
 export type WeeklyRecapView = Extract<WeeklyRecapResult, { status: "ready" }>["recap"];

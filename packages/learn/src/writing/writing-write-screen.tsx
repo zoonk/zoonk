@@ -1,6 +1,6 @@
 "use client";
 
-import { type EssayDraft, MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/contract";
+import { type EssayDraft, MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-contract";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 "use client";
 
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
-import { MissionMoment } from "@zoonk/learn/mission-moment";
+import { MissionMoment } from "@zoonk/learn/missions/mission-moment";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** A moment belongs to the conversation whose question earned it, and shows only there. */

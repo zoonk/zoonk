@@ -1,10 +1,10 @@
 "use server";
 
-import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/contract";
+import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type StartAnytimeMockResult,
   startAnytimeMock,
-} from "@zoonk/core/exams/mocks/start-anytime";
+} from "@zoonk/core/exams/mocks/start-anytime-mock";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const goalIdSchema = uuidSchema();

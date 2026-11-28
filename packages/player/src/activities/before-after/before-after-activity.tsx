@@ -1,8 +1,8 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { ArrowDown, Eye } from "lucide-react";
 import { useExtracted } from "next-intl";

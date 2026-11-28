@@ -3,11 +3,11 @@ import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/extraction";
-import { gateMemoryFact } from "@zoonk/ai/tasks/memory/gate";
-import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete";
-import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare";
-import { getSession } from "@zoonk/core/users/session";
+import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
+import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
+import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete-language-conversation";
+import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare-language-calls";
+import { getSession } from "@zoonk/core/users/get-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -34,9 +34,9 @@ vi.mock("@zoonk/ai/tasks/language/speaking-mock-scenario", () => ({
   generateSpeakingMockScenario: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/memory/extraction", () => ({ extractMemoryFacts: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/memory/gate", () => ({ gateMemoryFact: vi.fn() }));
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/language/speaking-score", () => ({ scoreSpeaking: vi.fn() }));
 
 const PROVENANCE = {

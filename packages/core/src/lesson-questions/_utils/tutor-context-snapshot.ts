@@ -4,7 +4,7 @@ import {
   type PlanScopeContext,
   type SubjectScopeContext,
   type TutorScreenContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { type LessonQuestionContextInput, type LessonScopeContextInput } from "../contract";
 import { buildChapterContextSnapshot } from "./chapter-context-snapshot";

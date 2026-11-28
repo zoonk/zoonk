@@ -1,5 +1,5 @@
 import { getCategories } from "@/lib/categories/category";
-import { type Subject, SubjectLabel } from "@zoonk/learn/subject-label";
+import { type Subject, SubjectLabel } from "@zoonk/learn/_components/subject-label";
 
 export async function CourseSubjectLabel({ subject }: { subject: Subject }) {
   const categories = await getCategories();
