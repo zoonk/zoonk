@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { describe, it } from "vitest";
+import { type ChangedFile, type Flag } from "./diff-audit.mts";
+import { type PlanInput, type Workspace } from "./plan-check.mts";
+import { pagesOf } from "./plan-pages.mts";
+import { planChecks } from "./plan.mts";
+
+const WORKSPACES: Workspace[] = [
+  { dir: "apps/main", name: "main", scripts: ["i18n", "i18n:lint", "test", "typecheck"] },
+  { dir: "packages/core", name: "@zoonk/core", scripts: ["test", "typecheck"] },
+  { dir: "packages/db", name: "@zoonk/db", scripts: ["db:generate", "typecheck"] },
+];
+
+const PAGES = [
+  "apps/main/src/app/[lang]/(app)/today/page.tsx",
+  "apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx",
+];
+
+function file(path: string, lines: string[] = ["const a = 1;"], created = false): ChangedFile {
+  return { added: lines.map((text, index) => ({ line: index + 1, text })), created, path };
+}
+
+function plan(files: ChangedFile[], extra: Partial<PlanInput> = {}) {
+  return planChecks({
+    base: "origin/main",
+    deleted: [],
+    files,
+    flags: [],
+    tracked: [...PAGES, "packages/core/src/goals/read-goal.test.ts"],
+    workspaces: WORKSPACES,
+    ...extra,
+  });
+}
+
+function commands(result: ReturnType<typeof plan>): Record<string, string> {
+  return Object.fromEntries(result.checks.map((check) => [check.id, check.command]));
+}
+
+describe("planning the checks a diff needs", () => {
+  it("asks only for the docs checks on a docs-only change", () => {
+    const result = plan([file(".agents/skills/verify/SKILL.md")]);
+
+    assert.deepEqual(commands(result), {
+      "agent-rules": "pnpm agent-rules:check",
+      "diff-check": "git diff --check",
+      format: "pnpm exec oxfmt .agents/skills/verify/SKILL.md",
+    });
+
+    assert.deepEqual(result.questions, []);
+  });
+
+  it("runs the test beside a changed core file on the test database, and typechecks its importers", () => {
+    const result = plan([file("packages/core/src/goals/read-goal.ts")]);
+    const test = result.checks.find((check) => check.id === "test:@zoonk/core");
+
+    assert.equal(test?.command, "pnpm --filter @zoonk/core test src/goals/read-goal.test.ts");
+    assert.match(test?.needs.join("; ") ?? "", /test database/u);
+    assert.equal(commands(result).typecheck, "pnpm turbo typecheck --filter=...@zoonk/core");
+    assert.equal(commands(result).lint, "pnpm lint packages/core/src/goals/read-goal.ts");
+
+    assert.deepEqual(
+      result.questions.map((question) => question.id),
+      ["cross-model-review"],
+    );
+  });
+
+  it("runs a folder's tests through the queue when no test sits beside the file", () => {
+    const result = plan([file("packages/core/src/plans/place.ts")]);
+
+    assert.equal(
+      commands(result)["test:@zoonk/core"],
+      "pnpm dev:queue pnpm --filter @zoonk/core test src/plans",
+    );
+  });
+
+  it("measures the pages a route file belongs to and asks what only a reader can tell", () => {
+    const result = plan(
+      [
+        file("apps/main/src/app/[lang]/(app)/today/today-header.tsx"),
+        file("apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx"),
+      ],
+      {
+        flags: [
+          {
+            lines: [1],
+            path: "x",
+            rule: { name: "Effect", question: "", role: "engineering" },
+            sample: "",
+          } satisfies Flag,
+        ],
+      },
+    );
+
+    assert.equal(
+      commands(result)["pages:main"],
+      "pnpm verify:pages --email <persona>@zoonk.test --press --throttle --nav --baseline <a run saved before the change> --soak 10 /today /b/<brandSlug>",
+    );
+
+    assert.deepEqual(
+      result.questions.map((question) => question.id),
+      ["learner-sees", "native-parity", "cross-model-review"],
+    );
+  });
+
+  it("finds the pages under a changed layout", () => {
+    assert.deepEqual(pagesOf("apps/main/src/app/[lang]/(app)/layout.tsx", PAGES), {
+      app: "main",
+      urls: ["/today", "/b/<brandSlug>"],
+    });
+
+    assert.equal(pagesOf("apps/main/src/lib/dates.ts", PAGES), null);
+  });
+
+  it("asks for a migration with a schema change, and generates the client", () => {
+    const result = plan([file("packages/db/src/prisma/models/goals.prisma", ["  focus String"])]);
+
+    assert.equal(commands(result)["db-generate"], "pnpm db:generate");
+    assert.ok(result.questions.some((question) => question.id === "migration"));
+  });
+
+  it("checks dependencies, the lockfile and a Next.js upgrade", () => {
+    const result = plan([
+      file("pnpm-workspace.yaml", ["  next: 16.5.0"]),
+      file("pnpm-lock.yaml", ["  next@16.5.0:"]),
+    ]);
+
+    assert.deepEqual(
+      ["knip", "audit", "agent-rules-sync"].map((id) => commands(result)[id]),
+      [
+        "pnpm knip && pnpm knip --production",
+        "pnpm audit --audit-level high",
+        "pnpm agent-rules:sync",
+      ],
+    );
+  });
+
+  it("runs a changed E2E spec with its own suite, not Vitest", () => {
+    const result = plan([file("apps/main/e2e/today.test.ts")]);
+
+    assert.equal(commands(result)["e2e:main"], "pnpm e2e:main e2e/today.test.ts");
+    assert.equal(commands(result)["test:main"], undefined);
+  });
+
+  it("translates a workspace whose code adds a string", () => {
+    const result = plan([file("apps/main/src/components/x.tsx", ['  const label = t("Start");'])]);
+
+    assert.equal(
+      commands(result)["i18n:main"],
+      "pnpm --filter main i18n && pnpm --filter main i18n:lint",
+    );
+  });
+});

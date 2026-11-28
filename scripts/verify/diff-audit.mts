@@ -13,6 +13,14 @@ export type ChangedFile = {
 
 export type Flag = { lines: number[]; path: string; rule: Rule; sample: string };
 
+/** A rule's name as a stable id, such as `rule-or-test-turned-off`. */
+export function ruleId(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll(/[^a-z\d]+/gu, "-")
+    .replaceAll(/^-|-$/gu, "");
+}
+
 const HUNK = /^@@ -\d+(?:,\d+)? \+(?<start>\d+)(?:,\d+)? @@/u;
 const SAMPLE_LENGTH = 100;
 

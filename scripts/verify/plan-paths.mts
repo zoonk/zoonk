@@ -1,0 +1,170 @@
+import { CODE, type PlanInput, type PlannedCheck, check } from "./plan-check.mts";
+
+const INSTALLS = /(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
+const KNIP = /^knip\.jsonc?$/u;
+
+const APP_RUNTIME =
+  /^apps\/(?<app>[^/]+)\/(?:next\.config\.[cm]?[jt]s|vercel\.json|tsconfig\.json|package\.json|src\/(?:instrumentation[\w-]*|proxy)\.ts)$/u;
+
+const NEXT_VERSION = /^\s*["']?next["']?\s*:/u;
+
+const TRANSLATED =
+  /\bt\(|\buse(?:Extracted|Translations)\(|\bgetExtracted\(|\bString\(localized:|\bstringResource\(|\bR\.string\./u;
+
+const CATALOG = /(?:\/messages\/[\w-]+\.po|\.xcstrings|\/res\/values[\w-]*\/strings[\w-]*\.xml)$/u;
+const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
+const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
+const CONTRACT = /^apps\/api\/src\/(?:lib\/openapi\/|app\/.*\/route\.ts$)/u;
+
+export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
+  const added = input.files.flatMap((file) =>
+    file.added.map(({ text }) => ({ path: file.path, text })),
+  );
+
+  const created = input.files.filter((file) => file.created).map((file) => file.path);
+  const apps = [...new Set(paths.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []))];
+  const installs = paths.filter((path) => INSTALLS.test(path));
+
+  const moduleChange =
+    installs.length > 0 ||
+    paths.some((path) => KNIP.test(path)) ||
+    [...created, ...input.deleted].some((path) => CODE.test(path)) ||
+    added.some(({ path, text }) => CODE.test(path) && /^export\b/u.test(text));
+
+  return [
+    ...(moduleChange
+      ? [
+          check(
+            "knip",
+            "pnpm knip && pnpm knip --production",
+            "a file, an export or a dependency was added or removed",
+          ),
+        ]
+      : []),
+    ...(installs.some((path) => path.startsWith("pnpm-"))
+      ? [
+          check(
+            "audit",
+            "pnpm audit --audit-level high",
+            "the lockfile or the install policy changed",
+            { evidence: "no high or critical advisory" },
+          ),
+        ]
+      : []),
+    ...(added.some(({ path, text }) => INSTALLS.test(path) && NEXT_VERSION.test(text))
+      ? [
+          check(
+            "agent-rules-sync",
+            "pnpm agent-rules:sync",
+            "the Next.js version changed: it rewrites the block Next.js writes into each app's AGENTS.md",
+            { evidence: "the rewritten AGENTS.md blocks committed" },
+          ),
+        ]
+      : []),
+    ...apps.map((app) =>
+      check(
+        `build:${app}`,
+        `pnpm build --filter=${app}`,
+        "the app's runtime or build setup changed",
+        { needs: ["`.env` files, or prefix `VERCEL_ENV=development` as `pnpm start` does"] },
+      ),
+    ),
+    ...(paths.some((path) => SCHEMA.test(path) || MIGRATION.test(path))
+      ? [
+          check("db-generate", "pnpm db:generate", "the Prisma schema or a migration changed", {
+            evidence: "the generated migration committed with the schema",
+          }),
+        ]
+      : []),
+    ...(paths.some((path) => CONTRACT.test(path))
+      ? [
+          check(
+            "openapi",
+            "pnpm openapi:generate && pnpm openapi:check",
+            "an API route or the OpenAPI document changed",
+            { evidence: "the regenerated Apple and Android contracts committed" },
+          ),
+        ]
+      : []),
+    ...e2eChecks(paths),
+    ...nativeChecks(paths),
+    ...translationChecks(input, paths, added),
+  ];
+}
+
+function e2eChecks(paths: string[]): PlannedCheck[] {
+  return (["main", "api"] as const).flatMap((app) => {
+    const specs = paths.filter(
+      (path) => path.startsWith(`apps/${app}/e2e/`) && /\.(?:spec|test)\.ts$/u.test(path),
+    );
+
+    return specs.length > 0
+      ? [
+          check(
+            `e2e:${app}`,
+            `pnpm e2e:${app} ${specs.map((path) => path.slice(`apps/${app}/`.length)).join(" ")}`,
+            "E2E specs changed",
+            {
+              evidence: "passed and failed counts",
+              needs: [
+                "the checkout's E2E database (`pnpm worktree:setup` in a worktree); one E2E command per checkout at a time",
+              ],
+            },
+          ),
+        ]
+      : [];
+  });
+}
+
+function nativeChecks(paths: string[]): PlannedCheck[] {
+  const built = paths.filter((path) => !/\.mdx?$/u.test(path));
+  const android = built.some((path) => path.startsWith("apps/android/"));
+  const apple = built.some((path) => path.startsWith("apps/apple/"));
+
+  return [
+    ...(android
+      ? [
+          check("android:check", "pnpm android:check", "the Android app changed"),
+          check(
+            "android:build",
+            "make -C apps/android lint build",
+            "Android's lint and release build run only after merge",
+            { stage: "ready" },
+          ),
+        ]
+      : []),
+    ...(apple
+      ? [
+          check(
+            "apple:check",
+            "pnpm apple:check",
+            "the Apple app changed: formatting, translations, String Catalogs and the Mac unit tests",
+            { needs: ["Xcode"] },
+          ),
+        ]
+      : []),
+  ];
+}
+
+function translationChecks(
+  input: PlanInput,
+  paths: string[],
+  added: { path: string; text: string }[],
+): PlannedCheck[] {
+  const copy = new Set([
+    ...paths.filter((path) => CATALOG.test(path)),
+    ...added.filter(({ text }) => TRANSLATED.test(text)).map(({ path }) => path),
+  ]);
+
+  return input.workspaces
+    .filter((workspace) => workspace.scripts.includes("i18n:lint"))
+    .filter((workspace) => [...copy].some((path) => path.startsWith(`${workspace.dir}/`)))
+    .map((workspace) =>
+      check(
+        `i18n:${workspace.name}`,
+        `pnpm --filter ${workspace.name} i18n && pnpm --filter ${workspace.name} i18n:lint`,
+        "its copy or catalog changed; run once the English is final",
+        { evidence: "the filled catalogs committed and i18n:lint passing" },
+      ),
+    );
+}
