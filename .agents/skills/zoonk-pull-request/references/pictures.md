@@ -14,4 +14,4 @@ A harness tool that opens or edits a PR without taking files can't upload pictur
 
 ## After a push
 
-A push to the app or `packages/` makes its after pictures stale: capture them again, read the changed ones, and pass `pnpm pr:media check` before the body is edited.
+A push that changes what draws a picture makes it stale, and `pnpm pr:media check` names the file and commit that did: capture it again, read the changed ones, and pass `pnpm pr:media check` before the body is edited.
