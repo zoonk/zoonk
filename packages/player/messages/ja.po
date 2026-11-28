@@ -3241,7 +3241,7 @@ msgstr "この画面のヘルプ"
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
-msgstr "記述式の問題を再開する"
+msgstr "再開する"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
