@@ -66,7 +66,8 @@ export function CodeRunnerActivity({
   const { isRunning, isStale, run } = codeRun;
   const matches = run !== null && sameOutput(run.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
-  const program = programWithEdits(baseProgram({ edited, fields, matches, phase }), edits);
+  const base = baseProgram({ edited, fields, matches, phase });
+  const program = programWithEdits(base, edits);
   const lines = program.split("\n");
   const highlighted = highlightCode(program, language);
   const editable = new Set(fields.editableLines);
@@ -82,17 +83,14 @@ export function CodeRunnerActivity({
   }
 
   function edit(lineNumber: number, value: string) {
-    setEdits((current) => ({ ...current, [lineNumber]: value }));
-
-    codeRun.edit();
-    onAnswerChange(null);
+    const next = { ...edits, [lineNumber]: value };
+    setEdits(next);
+    codeRun.edit(programWithEdits(base, next));
   }
 
   function reset() {
     setEdits({});
-
-    codeRun.edit();
-    onAnswerChange(null);
+    codeRun.edit(base);
   }
 
   const yours = new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(

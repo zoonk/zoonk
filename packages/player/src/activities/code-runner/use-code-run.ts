@@ -53,9 +53,9 @@ export function useCodeRun({
   const [refusal, setRefusal] = useState<HelpLimit | null>(null);
   const limit = useLiveLimit(refusal);
   const retry = useRef<{ code: string; requestId: string } | null>(null);
-  const editorRun = useEditorRun({ isChecked });
+  const editorRun = useEditorRun({ isChecked, onAnswerChange });
 
-  async function runProgramOnce(code: string, revision: number): Promise<RunOutcome> {
+  async function runProgramOnce(code: string, started: number): Promise<RunOutcome> {
     if (!isSandboxLanguage(language)) {
       return { result: await runProgram({ code, language }), status: "finished" };
     }
@@ -64,7 +64,7 @@ export function useCodeRun({
 
     const outcome = await runOnServer({
       code,
-      keepWaiting: () => editorRun.isActive(revision),
+      keepWaiting: () => editorRun.isActive(started),
       language,
       onPhase: setPhase,
       requestId,
@@ -77,9 +77,9 @@ export function useCodeRun({
   }
 
   async function start(code: string) {
-    const revision = isChecked ? null : editorRun.start();
+    const started = isChecked ? null : editorRun.start();
 
-    if (revision === null) {
+    if (started === null) {
       return;
     }
 
@@ -87,10 +87,9 @@ export function useCodeRun({
     setProblem(null);
     setRefusal(null);
 
-    const outcome = await runProgramOnce(code, revision);
-    const status = editorRun.finish(revision);
+    const outcome = await runProgramOnce(code, started);
 
-    if (status === "cancelled") {
+    if (!editorRun.finish(started)) {
       return;
     }
 
@@ -112,8 +111,9 @@ export function useCodeRun({
     const { result } = outcome;
     setRun(result);
 
-    onAnswerChange(
-      status !== "current" || result.stop === "unavailable"
+    editorRun.show(
+      code,
+      result.stop === "unavailable"
         ? null
         : { kind: "output", output: result.output, ...(result.runId && { runId: result.runId }) },
     );

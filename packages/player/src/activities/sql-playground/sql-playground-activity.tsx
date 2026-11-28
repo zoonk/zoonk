@@ -49,7 +49,7 @@ export function SqlPlaygroundActivity({
   const runtime = useSandboxRuntime("sql");
   const [query, setQuery] = useState(phase === "explore" ? fields.solution : "");
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
-  const editorRun = useEditorRun({ isChecked });
+  const editorRun = useEditorRun({ isChecked, onAnswerChange });
   const { isRunning, isStale } = editorRun;
   const expectedRows = expectedInteraction(expected, "rows");
   const result = state?.status === "done" ? state.result : null;
@@ -58,9 +58,7 @@ export function SqlPlaygroundActivity({
 
   function change(next: string) {
     setQuery(next);
-
-    editorRun.edit();
-    onAnswerChange(null);
+    editorRun.edit(next);
   }
 
   const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
@@ -86,33 +84,26 @@ export function SqlPlaygroundActivity({
       return;
     }
 
-    const revision = editorRun.start();
+    const started = editorRun.start();
 
-    if (revision === null) {
+    if (started === null) {
       return;
     }
 
     const run = await runQuery({ query, tables: fields.tables });
-    const status = editorRun.finish(revision);
 
-    if (status === "cancelled") {
+    if (!editorRun.finish(started)) {
       return;
     }
 
     if (run.status === "done") {
       setState(run);
-
-      onAnswerChange(
-        status === "current"
-          ? { columns: run.result.columns, kind: "rows", rows: run.result.rows }
-          : null,
-      );
-
+      editorRun.show(query, { columns: run.result.columns, kind: "rows", rows: run.result.rows });
       return;
     }
 
     setState({ message: runErrorMessage(run), status: "error" });
-    onAnswerChange(null);
+    editorRun.show(query, null);
   }
 
   const isCorrect =

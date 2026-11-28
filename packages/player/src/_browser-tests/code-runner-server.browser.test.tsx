@@ -62,6 +62,7 @@ function openJava(runCode: RunCode) {
 
 const lineThree = () => page.getByRole("textbox", { name: "Line 3, yours to edit" });
 const runButton = () => page.getByRole("button", { exact: true, name: "Run" });
+const STALE = "You changed the code. Run it again to see the new output.";
 
 describe("a code runner in a language our servers run", () => {
   it("names the language's file, shows each phase once a run takes a moment, and checks the run it graded", async () => {
@@ -169,6 +170,58 @@ describe("a code runner in a language our servers run", () => {
 
     expect(requests[1]).toBe(requests[0]);
     expect(requests[2]).not.toBe(requests[1]);
+  });
+
+  it("counts a run for the code it ran when the learner changed it and changed it back meanwhile", async () => {
+    const finished = Promise.withResolvers<CodeRunOutcome>();
+    const adapters = openJava(async () => finished.promise);
+    const right = '        System.out.println("Hello, Java");';
+
+    await lineThree().fill(right);
+    await runButton().click();
+    await lineThree().fill('        System.out.println("Hello, Javá");');
+    await lineThree().fill(right);
+    finished.resolve(printed("Hello, Java\n"));
+
+    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+    await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
+    await checkActivity();
+    await expectVerdict("Correct!");
+
+    expect(adapters.checkStep).toHaveBeenCalledWith(
+      expect.objectContaining({
+        answer: {
+          answer: { kind: "output", output: "Hello, Java\n", runId: RUN_ID },
+          kind: "activity",
+        },
+      }),
+    );
+  });
+
+  it("shows a run as stale when its code differs from the editor's by one composed letter", async () => {
+    const finished = Promise.withResolvers<CodeRunOutcome>();
+    openJava(async () => finished.promise);
+
+    await lineThree().fill('        System.out.println("Hello, Javá");');
+    await runButton().click();
+    await lineThree().fill('        System.out.println("Hello, Java\u0301");');
+    finished.resolve(printed("Hello, Javá\n"));
+
+    await expect.element(page.getByText(STALE)).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+  });
+
+  it("keeps the old output marked stale when the edited program can't run", async () => {
+    const outcomes: CodeRunOutcome[] = [printed("Hello\n"), { status: "offline" }];
+    openJava(async () => outcomes.shift() ?? printed(""));
+
+    await runButton().click();
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+    await lineThree().fill('        System.out.println("Hi");');
+    await expect.element(page.getByText(STALE)).toBeVisible();
+    await runButton().click();
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect.element(page.getByText(STALE)).toBeVisible();
   });
 
   it("stays busy while another run of the learner's is going, then shows its own", async () => {
