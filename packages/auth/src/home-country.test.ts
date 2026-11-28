@@ -105,7 +105,6 @@ describe("home country from the sign-in's location", () => {
 
     await rememberHomeCountryAfterSessionCreate(
       { createdAt: new Date(), impersonatedBy: randomUUID(), userId },
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the hook reads only the headers.
       { headers: new Headers({ "x-vercel-ip-country": "US" }) } as Parameters<
         typeof rememberHomeCountryAfterSessionCreate
       >[1],

@@ -110,7 +110,6 @@ function useQueueLifecycle({
   const stopOnUnmount = useEffectEvent(stopText);
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- Device storage can be read only after hydration.
     enterOnMount();
     globalThis.addEventListener("online", queue.retryNow);
 

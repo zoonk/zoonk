@@ -1652,10 +1652,9 @@ async function graphResetCase(): Promise<WriterCase> {
 
   const plan = await examPlan(blueprint.id);
 
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The command reads only trusted identity and role.
-    { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+    ReturnType<typeof getSession>
+  >);
 
   return {
     expectWritten: () =>

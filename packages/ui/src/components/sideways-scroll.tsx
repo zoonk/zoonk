@@ -104,7 +104,6 @@ function SidewaysScroll({
         onKeyDown={scrollToEnd}
         ref={ref}
         role={role}
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- What scrolls must be reachable by keyboard when nothing inside it takes focus.
         tabIndex={takesFocus ? 0 : undefined}
       >
         {children}

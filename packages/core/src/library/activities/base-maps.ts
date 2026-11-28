@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Map areas are coordinates in degrees. */
 type GeoArea = { east: number; north: number; south: number; west: number };
 
 type BaseMapDefinition = { covers: string; id: string; areas: readonly GeoArea[] };

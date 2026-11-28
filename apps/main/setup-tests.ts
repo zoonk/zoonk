@@ -1,5 +1,3 @@
-// oxlint-disable jest/prefer-ending-with-an-expect
-
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type cookies, type draftMode, headers } from "next/headers";
 import { beforeEach, vi } from "vitest";

@@ -273,7 +273,6 @@ export function PatternChartSkeleton({
 
       <div className={CHART_CLASS} style={getColumnsStyle(columns)}>
         {Array.from({ length: columns }, (_, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- Static placeholders.
           <PatternColumnSkeleton icons={icons} key={index} />
         ))}
       </div>

@@ -7,7 +7,6 @@ import { type ContentPlace, resolveContentCountry } from "./language-context";
  */
 type CastPool = { names: string; places: string };
 
-/* oxlint-disable eslint/sort-keys -- Names alternate women and men; places spread over regions. */
 const CAST_POOLS: Readonly<Record<string, CastPool>> = {
   BR: {
     names:
@@ -88,7 +87,6 @@ const CAST_POOLS: Readonly<Record<string, CastPool>> = {
       "Boise, Tucson, Omaha, Albuquerque, Raleigh, Spokane, Tulsa, Madison, Richmond, Fresno, Savannah, Anchorage, Des Moines, Louisville, Sacramento, Baton Rouge, Little Rock, Wichita, El Paso, Providence",
   },
 };
-/* oxlint-enable eslint/sort-keys */
 
 /** Enough for a whole set (placement writes several skills' questions in one call). */
 const CAST_NAMES = 8;

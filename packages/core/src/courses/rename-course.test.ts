@@ -11,10 +11,9 @@ import { getSession } from "../users/get-session";
 import { renameCourseForAdmin } from "./rename-course";
 
 function mockAdminSession(userId: string) {
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the identity and role are read.
-    { user: { id: userId, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role: "admin" } } as Awaited<
+    ReturnType<typeof getSession>
+  >);
 }
 
 async function brandCourse() {

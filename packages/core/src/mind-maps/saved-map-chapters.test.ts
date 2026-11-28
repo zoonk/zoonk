@@ -22,7 +22,6 @@ import { requestChapterMindMap } from "./request-chapter-mind-map";
 
 type DriverClient = { query: (...args: unknown[]) => unknown };
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The pg driver @zoonk/db's adapter uses, to read the SQL it sends.
 const { Client } = createRequire(import.meta.resolve("@zoonk/db"))("pg") as {
   Client: { prototype: DriverClient };
 };

@@ -181,7 +181,6 @@ export function TaskAside({
         )}
         data-slot="task-aside-body"
         role={scrollsByKeyboard ? "region" : undefined}
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WebKit scrolls a container by keyboard only when it takes focus (https://bugs.webkit.org/show_bug.cgi?id=277290).
         tabIndex={scrollsByKeyboard ? 0 : undefined}
       >
         {children}

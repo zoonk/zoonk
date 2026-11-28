@@ -23,7 +23,6 @@ function drawnIcon(
     },
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the image bytes.
   return result as unknown as Awaited<ReturnType<typeof generateCourseIcon>>;
 }
 

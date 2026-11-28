@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Tolerances in logical units shared by all capture formats. */
 import {
   type AlignmentFinding,
   type Bounds,
