@@ -1,84 +1,60 @@
 import "server-only";
-import { isDeepStrictEqual } from "node:util";
+import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type Goal, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { findOfferedChoices } from "../exams/choices/choose-exam-option";
-import { type ExamChoice } from "../exams/choices/exam-choices";
+import { type ExamChoice, isSamePick } from "../exams/choices/exam-choices";
 import { loadExamPicks } from "../exams/choices/load-exam-choices";
 import {
   type GoalAnswerInput,
+  hasGoalAnswer,
   isInvalidGoalAnswer,
 } from "../view-models/onboarding/_utils/onboarding-answer-details";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { settleGoalAnswer } from "../view-models/onboarding/answer-onboarding-question";
-import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
+import { getStaffActor } from "./get-staff-actor";
 
 type Answer = { choice: ExamChoice } | { country: string };
 
 type GoalAnswers = { contentCountry: string | null; examChoices: readonly ExamChoice[] };
 
-type Refusal = { status: "conflict" | "invalid" | "notFound" | "unchanged" };
+type Refusal = {
+  status: "conflict" | "forbidden" | "invalid" | "missingScope" | "notFound" | "unauthorized";
+};
 
 export type ExamGoalRepairResult =
-  | { status: "conflict" | "invalid" | "notFound" }
+  | Refusal
   | { after: GoalAnswers; before: GoalAnswers; status: "applied" | "preview" | "unchanged" };
 
-type Planned = Refusal | { after: GoalAnswers; input: GoalAnswerInput };
+type RepairInput = Extract<GoalAnswerInput, { question: "contentCountry" | "examChoice" }>;
 
-function planCountry({
-  before,
-  country,
-  goal,
-}: {
-  before: GoalAnswers;
-  country: string;
-  goal: Goal;
-}): Planned {
-  const input = { country, question: "contentCountry" } as const;
-
-  if (goal.contentCountry === country) {
-    return { status: "unchanged" };
+function holdsAnswer({ answers, input }: { answers: GoalAnswers; input: RepairInput }): boolean {
+  if (input.question === "contentCountry") {
+    return answers.contentCountry === input.country;
   }
 
-  const details = isJsonObject(goal.details) ? goal.details : {};
-
-  if (goal.contentCountry !== null || getAnsweredQuestions(details).includes("contentCountry")) {
-    return { status: "conflict" };
-  }
-
-  return isInvalidGoalAnswer({ current: goal, input })
-    ? { status: "invalid" }
-    : { after: { ...before, contentCountry: country }, input };
+  return (input.choices ?? []).every((choice) =>
+    answers.examChoices.some((pick) => isSamePick(pick, choice)),
+  );
 }
 
-async function planChoice({
-  before,
-  choice,
+async function toAnswerInput({
+  answer,
   goal,
 }: {
-  before: GoalAnswers;
-  choice: ExamChoice;
+  answer: Answer;
   goal: Goal;
-}): Promise<Planned> {
-  const [offered] = (await findOfferedChoices({ choices: [choice], goal })) ?? [];
-
-  if (!offered) {
-    return { status: "invalid" };
+}): Promise<RepairInput | null> {
+  if ("country" in answer) {
+    const input = { country: answer.country, question: "contentCountry" } as const;
+    return isInvalidGoalAnswer({ current: goal, input }) ? null : input;
   }
 
-  const picked = before.examChoices.find(({ group }) => group === offered.group);
+  const offered = await findOfferedChoices({ choices: [answer.choice], goal });
 
-  if (picked) {
-    return isDeepStrictEqual(picked.subjects, offered.subjects)
-      ? { status: "unchanged" }
-      : { status: "conflict" };
-  }
-
-  return {
-    after: { ...before, examChoices: [...before.examChoices, offered] },
-    input: { choices: [offered], question: "examChoice", timeZone: goal.timezone ?? undefined },
-  };
+  return offered
+    ? { choices: offered, question: "examChoice", timeZone: goal.timezone ?? undefined }
+    : null;
 }
 
 async function readAnswers(goalId: string): Promise<GoalAnswers> {
@@ -90,23 +66,76 @@ async function readAnswers(goalId: string): Promise<GoalAnswers> {
   return { contentCountry: goal.contentCountry, examChoices: picks.examChoices };
 }
 
+function withAnswer({ answers, input }: { answers: GoalAnswers; input: RepairInput }): GoalAnswers {
+  return input.question === "contentCountry"
+    ? { ...answers, contentCountry: input.country }
+    : { ...answers, examChoices: [...answers.examChoices, ...(input.choices ?? [])] };
+}
+
+async function saveMissingAnswer({
+  before,
+  goal,
+  input,
+}: {
+  before: GoalAnswers;
+  goal: Goal;
+  input: RepairInput;
+}): Promise<ExamGoalRepairResult> {
+  const saved = await saveAnswerInputs({ goal, input, onlyIfMissing: true });
+
+  if (saved.status !== "saved") {
+    return { status: saved.status === "notFound" ? "notFound" : "invalid" };
+  }
+
+  if (saved.goalIds.includes(goal.id)) {
+    await settleGoalAnswer({ goal, goalIds: saved.goalIds, input });
+  }
+
+  const after = await readAnswers(goal.id);
+
+  if (saved.goalIds.includes(goal.id)) {
+    return { after, before, status: "applied" };
+  }
+
+  return holdsAnswer({ answers: after, input })
+    ? { after, before, status: "unchanged" }
+    : { status: "conflict" };
+}
+
 /**
- * Fills one answer an active exam goal is missing, for a release repair, only where the
- * learner's own words state it, and never over an answer the learner gave. It saves the
+ * Fills one answer an active exam goal is missing, for a release repair by a staff login, only
+ * where the learner's own words state it, and never over an answer the learner gave. It saves the
  * learner's own answer, so research, plan and curriculum follow as they would after it and
- * finished lessons stay. A preview writes nothing.
+ * finished lessons stay. A preview writes nothing; applying needs the repair scope.
  */
 export async function repairExamGoal({
-  actor,
   answer,
   apply,
   goalId,
 }: {
-  actor: { clientId: string; userId: string };
   answer: Answer;
   apply: boolean;
   goalId: string;
 }): Promise<ExamGoalRepairResult> {
+  const actor = await getStaffActor(apply ? STAFF_REPAIR_SCOPE : undefined);
+  const identified = "userId" in actor ? actor : null;
+
+  const audit = (fields: object) =>
+    logInfo(
+      JSON.stringify({
+        actorUserId: identified?.userId ?? null,
+        clientId: identified?.clientId ?? null,
+        event: "staff.exam-goal-repair",
+        goalId,
+        ...fields,
+      }),
+    );
+
+  if (actor.status !== "ready") {
+    audit({ status: actor.status });
+    return { status: actor.status };
+  }
+
   const goal = await prisma.goal.findFirst({
     where: { id: goalId, kind: "exam", status: "active" },
   });
@@ -115,47 +144,35 @@ export async function repairExamGoal({
     return { status: "notFound" };
   }
 
-  const before = await readAnswers(goal.id);
+  const [before, input] = await Promise.all([
+    readAnswers(goal.id),
+    toAnswerInput({ answer, goal }),
+  ]);
 
-  const planned =
-    "country" in answer
-      ? planCountry({ before, country: answer.country, goal })
-      : await planChoice({ before, choice: answer.choice, goal });
-
-  if ("status" in planned) {
-    return planned.status === "unchanged"
-      ? { after: before, before, status: "unchanged" }
-      : { status: planned.status };
+  if (!input) {
+    return { status: "invalid" };
   }
 
-  const audit = {
-    actorUserId: actor.userId,
-    clientId: actor.clientId,
-    goalId,
-    learnerId: goal.userId,
-  };
+  if (holdsAnswer({ answers: before, input })) {
+    return { after: before, before, status: "unchanged" };
+  }
+
+  if (hasGoalAnswer({ current: goal, input, picked: before.examChoices })) {
+    return { status: "conflict" };
+  }
 
   if (!apply) {
-    logInfo(JSON.stringify({ ...audit, event: "staff.exam-goal-repair", status: "preview" }));
-    return { after: planned.after, before, status: "preview" };
+    audit({ learnerId: goal.userId, status: "preview" });
+    return { after: withAnswer({ answers: before, input }), before, status: "preview" };
   }
 
-  const saved = await saveAnswerInputs({ goal, input: planned.input });
+  const result = await saveMissingAnswer({ before, goal, input });
 
-  if (saved.status !== "saved") {
-    return { status: saved.status === "notFound" ? "notFound" : "invalid" };
-  }
+  audit({
+    learnerId: goal.userId,
+    ...("after" in result && { after: result.after, before: result.before }),
+    status: result.status,
+  });
 
-  const changed = saved.goalIds.includes(goal.id);
-
-  if (changed) {
-    await settleGoalAnswer({ goal, goalIds: saved.goalIds, input: planned.input });
-  }
-
-  const after = await readAnswers(goal.id);
-  const status = changed ? "applied" : "unchanged";
-
-  logInfo(JSON.stringify({ ...audit, after, before, event: "staff.exam-goal-repair", status }));
-
-  return { after, before, status };
+  return result;
 }

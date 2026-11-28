@@ -1,7 +1,14 @@
+import {
+  STAFF_PROPOSE_SCOPE,
+  STAFF_READ_SCOPE,
+  STAFF_REPAIR_SCOPE,
+} from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { headers } from "next/headers";
+import { describe, expect, it, vi } from "vitest";
+import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import {
   ENGLISH,
   FOREIGN,
@@ -15,9 +22,17 @@ import {
 } from "../exams/choices/_test-utils/choice-blueprint";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { parsePlanSettings } from "../plans/planner/plan-state";
+import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { repairExamGoal } from "./repair-exam-goal";
 
-const actor = { clientId: "zoonk-cli", userId: "staff" };
+async function signInCli({
+  role = "admin",
+  scopes = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE],
+}: { role?: "admin" | "user"; scopes?: string[] } = {}) {
+  const user = await userFixture({ role });
+  const { accessToken } = await cliTokenFixture({ scopes, user });
+  vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
+}
 
 async function revealedExamGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
   const user = await userFixture();
@@ -68,11 +83,52 @@ async function loadChoices(planId: string) {
 }
 
 describe(repairExamGoal, () => {
+  it("previews with a staff read login, applies only with the repair scope, and refuses a learner", async () => {
+    const { goal } = await revealedExamGoal();
+
+    const repair = (apply: boolean) =>
+      repairExamGoal({ answer: { country: "CA" }, apply, goalId: goal.id });
+
+    await signInCli({ scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
+    await expect(repair(false)).resolves.toMatchObject({ status: "preview" });
+    await expect(repair(true)).resolves.toStrictEqual({ status: "missingScope" });
+
+    await signInCli({ role: "user" });
+    await expect(repair(false)).resolves.toStrictEqual({ status: "forbidden" });
+
+    vi.mocked(headers).mockResolvedValue(new Headers());
+    await expect(repair(true)).resolves.toStrictEqual({ status: "unauthorized" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      contentCountry: null,
+    });
+  });
+
+  it("saves nothing over an answer that arrived after the repair read the goal", async () => {
+    const { goal } = await revealedExamGoal({ contentCountry: "AU" });
+
+    await expect(
+      saveAnswerInputs({
+        goal: { ...goal, contentCountry: null },
+        input: { country: "CA", question: "contentCountry" },
+        onlyIfMissing: true,
+      }),
+    ).resolves.toStrictEqual({ goalIds: [], status: "saved" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      contentCountry: "AU",
+    });
+
+    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([]);
+  });
+
   it("previews a country without writing anything", async () => {
+    await signInCli();
+
     const { goal } = await revealedExamGoal();
 
     await expect(
-      repairExamGoal({ actor, answer: { country: "CA" }, apply: false, goalId: goal.id }),
+      repairExamGoal({ answer: { country: "CA" }, apply: false, goalId: goal.id }),
     ).resolves.toStrictEqual({
       after: { contentCountry: "CA", examChoices: [] },
       before: { contentCountry: null, examChoices: [] },
@@ -88,10 +144,12 @@ describe(repairExamGoal, () => {
   });
 
   it("saves the country as the learner's answer on a goal read before exams recorded it, keeping finished work", async () => {
+    await signInCli();
+
     const { finished, goal } = await revealedExamGoal();
 
     await expect(
-      repairExamGoal({ actor, answer: { country: "CA" }, apply: true, goalId: goal.id }),
+      repairExamGoal({ answer: { country: "CA" }, apply: true, goalId: goal.id }),
     ).resolves.toMatchObject({
       after: { contentCountry: "CA" },
       before: { contentCountry: null },
@@ -114,10 +172,11 @@ describe(repairExamGoal, () => {
   });
 
   it("reports a repeated apply as unchanged and owes its work once", async () => {
+    await signInCli();
+
     const { goal } = await revealedExamGoal();
 
-    const apply = () =>
-      repairExamGoal({ actor, answer: { country: "CA" }, apply: true, goalId: goal.id });
+    const apply = () => repairExamGoal({ answer: { country: "CA" }, apply: true, goalId: goal.id });
 
     const results = await Promise.all([apply(), apply(), apply()]);
 
@@ -130,9 +189,11 @@ describe(repairExamGoal, () => {
   });
 
   it("rebuilds for a first country that matches the goal language's own country", async () => {
+    await signInCli();
+
     const { goal } = await revealedExamGoal({ language: "en" });
 
-    await repairExamGoal({ actor, answer: { country: "US" }, apply: true, goalId: goal.id });
+    await repairExamGoal({ answer: { country: "US" }, apply: true, goalId: goal.id });
 
     await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([
       { kind: "rebuildGoalCurriculum" },
@@ -141,6 +202,8 @@ describe(repairExamGoal, () => {
   });
 
   it("leaves a country the learner already gave, and refuses one for an exam read as the same everywhere", async () => {
+    await signInCli();
+
     const answered = await revealedExamGoal({ contentCountry: "AU" });
 
     const sameEverywhere = await revealedExamGoal({
@@ -148,20 +211,15 @@ describe(repairExamGoal, () => {
     });
 
     await expect(
-      repairExamGoal({ actor, answer: { country: "CA" }, apply: true, goalId: answered.goal.id }),
+      repairExamGoal({ answer: { country: "CA" }, apply: true, goalId: answered.goal.id }),
     ).resolves.toStrictEqual({ status: "conflict" });
 
     await expect(
-      repairExamGoal({ actor, answer: { country: "AU" }, apply: true, goalId: answered.goal.id }),
+      repairExamGoal({ answer: { country: "AU" }, apply: true, goalId: answered.goal.id }),
     ).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(
-      repairExamGoal({
-        actor,
-        answer: { country: "CA" },
-        apply: true,
-        goalId: sameEverywhere.goal.id,
-      }),
+      repairExamGoal({ answer: { country: "CA" }, apply: true, goalId: sameEverywhere.goal.id }),
     ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(
@@ -176,11 +234,12 @@ describe(repairExamGoal, () => {
   });
 
   it("saves an option the exam offers and refuses one it doesn't", async () => {
+    await signInCli();
+
     const { goal, plan } = await choiceGoal();
 
     await expect(
       repairExamGoal({
-        actor,
         answer: { choice: { group: FOREIGN, subjects: ["Klingon"] } },
         apply: true,
         goalId: goal.id,
@@ -189,7 +248,6 @@ describe(repairExamGoal, () => {
 
     await expect(
       repairExamGoal({
-        actor,
         answer: { choice: { group: FOREIGN, subjects: [SPANISH] } },
         apply: true,
         goalId: goal.id,
@@ -206,13 +264,14 @@ describe(repairExamGoal, () => {
   });
 
   it("never replaces an option the learner picked", async () => {
+    await signInCli();
+
     const { goal, plan } = await choiceGoal({
       examChoices: [{ group: FOREIGN, subjects: [ENGLISH] }],
     });
 
     await expect(
       repairExamGoal({
-        actor,
         answer: { choice: { group: FOREIGN, subjects: [SPANISH] } },
         apply: true,
         goalId: goal.id,
@@ -225,6 +284,8 @@ describe(repairExamGoal, () => {
   });
 
   it("previews an option beside the learner's other picks", async () => {
+    await signInCli();
+
     const [user, blueprint] = await Promise.all([userFixture(), twoChoiceBlueprintFixture()]);
     const history = { group: HISTORY, subjects: [PHILOSOPHY] };
     const language = { group: FOREIGN_LANGUAGE, subjects: [FRENCH] };
@@ -238,7 +299,7 @@ describe(repairExamGoal, () => {
     });
 
     await expect(
-      repairExamGoal({ actor, answer: { choice: language }, apply: false, goalId: goal.id }),
+      repairExamGoal({ answer: { choice: language }, apply: false, goalId: goal.id }),
     ).resolves.toMatchObject({
       after: { examChoices: [history, language] },
       before: { examChoices: [history] },
@@ -247,11 +308,13 @@ describe(repairExamGoal, () => {
   });
 
   it("finds no goal that isn't an active exam", async () => {
+    await signInCli();
+
     const user = await userFixture();
     const goal = await goalFixture({ kind: "learn", userId: user.id });
 
     await expect(
-      repairExamGoal({ actor, answer: { country: "CA" }, apply: true, goalId: goal.id }),
+      repairExamGoal({ answer: { country: "CA" }, apply: true, goalId: goal.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });
