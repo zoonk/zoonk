@@ -126,6 +126,11 @@ class CodeHighlightTest {
     }
 
     @Test
+    fun `takes a PHP attribute for code, not a comment to the line's end`() {
+        assertEquals(listOf(keyword("class")), coloredLine("#[Attribute] class Example {}", "php"))
+    }
+
+    @Test
     fun `takes a Rust lifetime for a name, not a string to the line's end`() {
         assertEquals(
             listOf(keyword("fn"), builtin("str"), builtin("char"), string("'x'")),

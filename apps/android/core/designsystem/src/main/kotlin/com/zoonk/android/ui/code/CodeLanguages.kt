@@ -217,7 +217,8 @@ private val LANGUAGES =
             names = listOf("php"),
             rules =
                 listOf(
-                    rule(RuleKind.Comment, """//[^\n]*|#[^\n]*|/\*[\s\S]*?(?:\*/|$END)"""),
+                    // `#[` starts an attribute, which is code.
+                    rule(RuleKind.Comment, """//[^\n]*|#(?!\[)[^\n]*|/\*[\s\S]*?(?:\*/|$END)"""),
                     rule(RuleKind.Keyword, """<\?php|\?>"""),
                 ) + C_LIKE_RULES.drop(1),
             keywords =
