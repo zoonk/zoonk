@@ -35,7 +35,12 @@ import {
   PATH_ROW_LEADING_CLASS,
   PathRowBody,
 } from "../../journey/journey-phase-events";
-import { PHASE_END_CLASS, PhaseMark, usePhaseRowName } from "../../journey/path-phase-row";
+import {
+  PHASE_END_CLASS,
+  PhaseMark,
+  PhaseTitleText,
+  usePhaseRowName,
+} from "../../journey/path-phase-row";
 import { PhaseWhen } from "../../journey/phase-when";
 import { usePlanScreen } from "../../plan/plan-context";
 import { LeftOutTopicsLine } from "../../syllabus/left-out-topics";
@@ -55,7 +60,9 @@ function PhaseRow({ alignChevron, phase }: { alignChevron: boolean; phase: PlanP
         <PhaseMark phase={phase} />
       </span>
       <PathRowBody value={<PhaseWhen className={PHASE_END_CLASS} phase={phase} />}>
-        <span className="font-medium">{phaseRowName(phase)}</span>
+        <span className="font-medium">
+          <PhaseTitleText name={phaseRowName(phase)} />
+        </span>
         <LeftOutTopicsLine count={phase.leftOut.length} />
       </PathRowBody>
     </>

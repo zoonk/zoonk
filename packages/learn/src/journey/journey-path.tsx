@@ -24,7 +24,7 @@ import {
   PathRowBody,
   usePhaseMocksLine,
 } from "./journey-phase-events";
-import { usePhaseRowName } from "./path-phase-row";
+import { PhaseTitleText, usePhaseRowName } from "./path-phase-row";
 import { PhaseDetails } from "./phase-details";
 import { PhaseWhen } from "./phase-when";
 import { useRoadmapFinish, useRoadmapFinishLater } from "./use-roadmap";
@@ -74,7 +74,7 @@ function PhaseTitle({ note, phase }: { note?: string | null; phase: PlanPhaseVie
       <span
         className={cn("text-sm font-medium", phase.state === "done" && "text-muted-foreground")}
       >
-        {phaseRowName(phase)}
+        <PhaseTitleText name={phaseRowName(phase)} />
         {phase.state === "current" && <span className="sr-only">{t(", you are here")}</span>}
         {phase.state === "done" && <span className="sr-only">{t(", done")}</span>}
       </span>

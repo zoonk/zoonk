@@ -35,7 +35,7 @@ export function PathRowBody({
       data-slot="path-row-body"
     >
       <span
-        className="flex min-w-0 flex-[1_1_9rem] flex-col wrap-break-word *:first:text-balance"
+        className="@container/path-words flex min-w-0 flex-[1_1_9rem] flex-col wrap-break-word *:first:text-balance"
         data-slot="path-row-words"
       >
         {children}

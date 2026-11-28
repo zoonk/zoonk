@@ -150,6 +150,25 @@ export function usePhaseLabel() {
   return (phase: PlanPhaseView): string => `${phaseRowName(phase)}${phaseState(phase)}`;
 }
 
+const FINAL_WORD_PAIR = /(?<=\s)\S+\s+\S+$/u;
+
+export function PhaseTitleText({ name }: { name: string }) {
+  const phrase = FINAL_WORD_PAIR.exec(name)?.[0];
+
+  if (!phrase) {
+    return name;
+  }
+
+  return (
+    <>
+      {name.slice(0, -phrase.length)}
+      <span className="contents @max-[8rem]/path-words:inline-block @max-[8rem]/path-words:max-w-full">
+        {phrase}
+      </span>
+    </>
+  );
+}
+
 export function PhaseName({
   byPlace = false,
   isNext = false,
@@ -172,13 +191,15 @@ export function PhaseName({
       <span className={cn("font-medium", phase.state === "done" && "text-muted-foreground")}>
         {byPlace && !phase.milestone && phase.state !== "current" ? (
           <>
-            <span className="in-data-panel-open:hidden">{name}</span>
+            <span className="in-data-panel-open:hidden">
+              <PhaseTitleText name={name} />
+            </span>
             <span className="hidden in-data-panel-open:inline">
               {phaseName(phase, { byPlace })}
             </span>
           </>
         ) : (
-          name
+          <PhaseTitleText name={name} />
         )}
         {state && <span className="sr-only">{state}</span>}
       </span>
