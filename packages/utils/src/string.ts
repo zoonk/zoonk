@@ -1,5 +1,6 @@
 import { editProse, findCodeFences } from "./code-fence";
 import { parseInlineMarkupRanges } from "./inline-markup";
+import { CELL_PIPE } from "./markdown-table";
 
 const SLUG_MAX_LENGTH = 50;
 const WORD_CONNECTOR_PATTERN = /^[-'’‐‑‒–]$/u;
@@ -13,16 +14,29 @@ export function removeAccents(str: string): string {
     .normalize("NFC");
 }
 
+/**
+ * A hyphen between letters becomes a non-breaking one, so a name like "An-Nahl" wraps whole: a
+ * line break inside it splits the name and leaves half of it alone on a line.
+ */
+export function keepHyphenatedWords(text: string): string {
+  return text.replaceAll(/(?<=\p{L})-(?=\p{L})/gu, "\u2011");
+}
+
 export function normalizeString(str: string): string {
   return removeAccents(str).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/** "C", "C++" and "C#" name different languages, and "C" and "C#" different notes. */
+export function spellOutSymbols(str: string): string {
+  return str.replaceAll("+", " plus ").replaceAll(/(?<=[\p{L}\p{N}])#/gu, " sharp ");
+}
+
 export function toSlug(str: string): string {
-  return removeAccents(str.trim())
-    .normalize("NFC")
-    .replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot ")
-    .replaceAll("+", " plus ")
-    .replaceAll(/(?<=[\p{L}\p{N}])#/gu, " sharp ")
+  return spellOutSymbols(
+    removeAccents(str.trim())
+      .normalize("NFC")
+      .replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot "),
+  )
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}\p{M}\s-]/gu, "")
     .replaceAll(/\s+/gu, "-")
@@ -49,8 +63,14 @@ export function normalizePunctuation(text: string): string {
   return text.replaceAll(/(?<!\s)\s+(?<punctuation>[!?.,;:!?。、！？؟])/gu, "$<punctuation>");
 }
 
+const NONE_CELL_DASH = new RegExp(
+  String.raw`(?<=${CELL_PIPE.source}[ \t]*)—(?=[ \t]*${CELL_PIPE.source})`,
+  "gu",
+);
+
 function replaceProseEmDashes(text: string): string {
   return text
+    .replaceAll(NONE_CELL_DASH, "–")
     .replaceAll(/^[ \t]*—[ \t]*/gmu, "")
     .replaceAll(/[ \t]*—[ \t]*(?=[,.;:!?)]|$)/gmu, "")
     .replaceAll(/[ \t]*—[ \t]*/gu, ", ");
@@ -58,8 +78,8 @@ function replaceProseEmDashes(text: string): string {
 
 /**
  * The app never shows em dashes in prose: one that opens a line or closes a clause before
- * punctuation goes, any other becomes a comma. En dashes stay: they join ranges ("B1–B2"). Code
- * keeps every character as written.
+ * punctuation goes, any other becomes a comma. A table cell that holds only a dash keeps an en dash
+ * as its mark. En dashes stay: they join ranges ("B1–B2"). Code keeps every character as written.
  */
 export function replaceEmDashes(text: string): string {
   return text.includes("—") ? editProse(text, replaceProseEmDashes) : text;

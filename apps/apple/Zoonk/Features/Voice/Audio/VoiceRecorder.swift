@@ -61,6 +61,12 @@ final class VoiceRecorder {
     status.startProblem ?? (AVAudioApplication.shared.recordPermission == .denied ? .denied : nil)
   }
 
+  /// False before the learner is asked: tapping Record asks.
+  var isDenied: Bool { microphoneProblem == .denied }
+
+  /// The microphone is allowed but didn't start: there's none, or something else holds it.
+  var isUnavailable: Bool { status == .failedToStart(.unavailable) }
+
   /// A microphone that couldn't start may work for the next word; a denied permission stays denied.
   func clearStartFailure() {
     if status == .failedToStart(.unavailable) {

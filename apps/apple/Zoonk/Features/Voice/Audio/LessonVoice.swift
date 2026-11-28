@@ -55,7 +55,6 @@ private struct SpokenStepRecorder: View {
               feedback: grade.explanation, heard: SpokenHeard(grade),
               checked: grade.checked != false))
         },
-        onMicrophoneProblem: context.onMicrophoneProblem,
         onCheckingChanged: context.onCheckingChanged)
     }
   }

@@ -15,10 +15,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +37,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.goalcontent.examSyllabus
+import com.zoonk.android.feature.goalcontent.modulesWithTopicsLeftOut
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.feature.onboarding.DAILY_TIMES
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -255,6 +262,7 @@ class PlanScreenshots {
                 group = group,
                 leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = 24 * take),
                 options = options.map { ExamChoiceOptionsInner(name = it, shortName = null) },
+                required = false,
                 subjects = emptyList(),
                 take = take,
             )
@@ -410,6 +418,9 @@ class PlanScreenshots {
                 "09-score-before-levels" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_LEVELS)), links) },
                 "10-score-after" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_AFTER)), links) },
                 "10b-score-below-minimum" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_BELOW)), links) },
+                "10c-score-overlaps-minimum" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_OVERLAPS)), links) },
+                "10d-score-unmeasured-estimate" to
+                    { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_UNMEASURED)), links) },
                 "plan-sheet-phase-details" to { links -> PhaseDetails(page, page.plan.phases[1], links) },
                 "plan-change-diff" to
                     { _ ->
@@ -651,6 +662,8 @@ class PlanScreenshots {
         val fitOperations = laterFitPlan.fitOffer!!.operations.map { it.op }
         val pastDate = pastDatePlan()
         val timeLeft = plan("\"status\":{\"kind\":\"needsAdjusting\",\"options\":[\"addTime\"]},\"fitOffer\":null")
+        val oneLanguage = plan(""""examChoices":[$LANGUAGE_CHOICE]""")
+        val twoModules = plan(""""examChoices":[${MODULES_CHOICE.replace(""""subjects":["Biología"]""", """"subjects":[]""")}]""")
         val goalRevision = planAdviceRevision(goalCard)
         val dateFound = TimeToCoverState.Answered(goalRevision, timeToCover(recommended = 105, fittingDate = "2027-04-18"))
         val noDate = TimeToCoverState.Answered(goalRevision, timeToCover(recommended = 105))
@@ -757,6 +770,10 @@ class PlanScreenshots {
                     Shot(pagedPlan, edits = PlanEdits(changes = mapOf(change.id to EditorChange(change))), state = {
                         SlotState(position = 1).apply { result = SlotResult(SlotItem.FitLessons(pagedPlan.fitOffer!!), change) }
                     }),
+                "plan-slot-exam-choice" to Shot(oneLanguage, summary = exam),
+                "plan-slot-exam-modules" to Shot(twoModules, summary = exam),
+                "plan-slot-exam-modules-saving" to
+                    Shot(twoModules, summary = exam, edits = PlanEdits(pending = setOf(PlanPart.ExamChoices))),
                 "plan-slot-time-left" to Shot(timeLeft),
                 "plan-slot-past-date" to Shot(pastDate),
                 "plan-slot-past-date-exam" to Shot(pastDate, summary = exam),
@@ -827,6 +844,16 @@ class PlanScreenshots {
         val examAreas = "[${area("Administrative law")},${area("Constitutional law")},${area("Portuguese")},${area("Logical reasoning")}]"
         val examFocusPage = PlanPageState(exam.goals.first(), coveragePlan(kind = "exam", areas = examAreas).withFocusTest(CHECKED), exam)
         val found = TimeToCoverState.Answered(planAdviceRevision(goalPlan), timeToCover(recommended = 75, fittingDate = "2027-04-18"))
+        val language = learnerSummary(kind = "language", title = "Spanish")
+        val writingOff =
+            plan(
+                """"steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":["writing"]}""",
+            )
+        val activities = PlanPageState(language.goals.first(), writingOff, language)
+        val modulesFull = plan(EDITOR_CHOICES.replace(""""subjects":["Biología"]""", """"subjects":["Biología","Química"]"""))
+        val examChoices = PlanPageState(exam.goals.first(), modulesFull, exam)
+        val writingBack = mapOf(PlanPart.Activities to listOf<PlanOp>(PlanOp.RestoreActivities(listOf("writing"))))
+        val modulesSaving = mapOf(PlanPart.ExamChoices to listOf<PlanOp>(PlanOp.ExamChoice("Módulos", listOf("Biología", "Química"))))
 
         fun preview(
             operations: List<PlanOp>,
@@ -860,6 +887,17 @@ class PlanScreenshots {
                 "plan-coverage-exam" to { PlanScheduleSection(examPage, PlanEdits(), EditorDrafts()) },
                 "plan-date-study-everything" to { PlanDateSection(goal, PlanEdits(), EditorDrafts()) },
                 "plan-sheet-focus" to { ChooseFocusBody(goal, PlanEdits(), onFocusTest = {}, onDone = {}) },
+                "plan-sheet-focus-saving" to {
+                    ChooseFocusBody(goal, PlanEdits(pending = setOf(PlanPart.Focus)), onFocusTest = {}, onDone = {})
+                },
+                "plan-exam-choices" to { PlanExamChoices(examChoices, PlanEdits()) },
+                "plan-exam-choices-saving" to {
+                    PlanExamChoices(examChoices, PlanEdits(pending = setOf(PlanPart.ExamChoices), asked = modulesSaving))
+                },
+                "plan-activities" to { PlanActivities(activities, PlanEdits()) },
+                "plan-activities-saving" to {
+                    PlanActivities(activities, PlanEdits(pending = setOf(PlanPart.Activities), asked = writingBack))
+                },
                 "plan-sheet-study-everything" to { StudyEverythingBody(goal, PlanEdits(), everything, onPreview = {}, onDone = {}) },
                 "plan-sheet-study-everything-checking" to {
                     StudyEverythingBody(
@@ -1112,6 +1150,34 @@ class PlanScreenshots {
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
     fun callsOutOfTimePathPhone() = captureCallsPath("calls-time-path-phone", "time")
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun partlyPlannedModulesPhone() {
+        show(structure = modulesWithTopicsLeftOut())
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 topics not in your plan"))
+        write("plan-modules-partly-left-out-phone", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun topicsLeftOutOfPathPhone() {
+        val original = page()
+        val phases =
+            original.plan.phases.map { phase ->
+                if (phase.state == PlanPhase.State.CURRENT) {
+                    phase.copy(leftOut = listOf("Reading and writing CSV files", "Cleaning messy data"))
+                } else {
+                    phase
+                }
+            }
+        show(exam = original.copy(plan = original.plan.copy(phases = phases)))
+        val omittedTopics = hasText("2 topics not in your plan") and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+        // Opened through its expand action, as TalkBack does, so the render shows the row at rest, without a tap's ripple.
+        compose.onNode(omittedTopics).performSemanticsAction(SemanticsActions.Expand)
+        compose.onNodeWithText("Cleaning messy data").assertExists()
+        write("path-left-out-open-phone", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
     private fun captureCallsPath(
         name: String,
         outsideReason: String = "skippedBase",
@@ -1291,13 +1357,30 @@ class PlanScreenshots {
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":12,"high":14}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":29,"high":33}}]}]}"""
 
+        val WRITTEN_OVERLAPS =
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":109,"high":122},"max":200,
+            "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":47,"high":54},"standing":"overlaps",
+              "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":14,"high":16}},
+               {"key":"long","name":"60-line question","max":70,"range":{"low":33,"high":38}}]}]}"""
+
+        val WRITTEN_UNMEASURED =
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"unmeasured",
+              "scale":"points","tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
+               {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
+
+        const val LANGUAGE_CHOICE =
+            """{"group":"Língua estrangeira","leftOut":{"examPoints":null,"examQuestions":180,"name":"Língua estrangeira","points":null,"questions":5},
+             "options":[{"name":"Inglês","shortName":null},{"name":"Espanhol","shortName":null}],"subjects":[],"take":1,"required":false}"""
+
+        const val MODULES_CHOICE =
+            """{"group":"Módulos","leftOut":{"examPoints":null,"examQuestions":null,"name":"Módulos","points":null,"questions":48},
+             "options":[{"name":"Biología","shortName":null},{"name":"Química","shortName":null},{"name":"Derecho","shortName":null},
+              {"name":"Premedicina","shortName":null}],"subjects":["Biología"],"take":2,"required":false}"""
+
         val EDITOR_CHOICES =
             """
-            "examChoices":[{"group":"Língua estrangeira","leftOut":{"examPoints":null,"examQuestions":180,"name":"Língua estrangeira","points":null,"questions":5},"options":[{"name":"Inglês","shortName":null},
-             {"name":"Espanhol","shortName":null}],"subjects":[],"take":1},
-             {"group":"Módulos","leftOut":{"examPoints":null,"examQuestions":null,"name":"Módulos","points":null,"questions":48},
-              "options":[{"name":"Biología","shortName":null},{"name":"Química","shortName":null},{"name":"Derecho","shortName":null},
-               {"name":"Premedicina","shortName":null}],"subjects":["Biología"],"take":2}],
+            "examChoices":[$LANGUAGE_CHOICE,$MODULES_CHOICE],
             "bases":{"daysLeft":12,"knownCount":1,"items":[
              {"area":"Matemática","choice":"essential","choices":["deep","essential","quick","skip"],
               "minutes":{"deep":120,"essential":40,"quick":10},"name":"Frações","neededFor":["Probabilidade"],

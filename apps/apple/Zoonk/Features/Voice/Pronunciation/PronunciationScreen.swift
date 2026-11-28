@@ -228,7 +228,7 @@ private struct PronunciationRoundView: View {
 
     switch recorder.microphoneProblem {
     case .unavailable:
-      return .microphoneUnavailable
+      return .microphoneUnavailableSkip
     case .denied:
       return .microphoneOff(
         String(

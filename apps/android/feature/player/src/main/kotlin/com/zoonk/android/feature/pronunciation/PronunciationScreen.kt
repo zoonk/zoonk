@@ -71,7 +71,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.ListenButton
-import com.zoonk.android.feature.audio.MicrophoneOff
+import com.zoonk.android.feature.audio.MicrophoneOffNote
 import com.zoonk.android.feature.audio.RecordButton
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
@@ -259,7 +259,7 @@ private fun WordStep(
         rememberRecordTap(
             recorder = model.recorder,
             onAllowed = { model.microphoneOff = false },
-            onRefused = { lasting -> if (lasting) model.microphoneOff = true },
+            onRefused = model::refused,
             record = {
                 normal.cancel()
                 slow.cancel()
@@ -274,7 +274,7 @@ private fun WordStep(
             }
 
             model.microphoneOff -> {
-                ({ MicrophoneOff(stringResource(R.string.pronunciation_microphone_off), titled = false) })
+                ({ MicrophoneOffNote(stringResource(R.string.pronunciation_microphone_off)) })
             }
 
             else -> {

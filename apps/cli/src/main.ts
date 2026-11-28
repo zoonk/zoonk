@@ -1,6 +1,7 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
 import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
+import { AUDIT_CLIPS_PATH, checkAuditPage } from "./audit-clips.ts";
 import { credentialsPath } from "./credentials.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 import { HELP } from "./help.ts";
@@ -31,9 +32,9 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
     );
   }
 
-  if (result.status === FORBIDDEN && error?.code === "WRITING_REPAIR_SCOPE_REQUIRED") {
+  if (result.status === FORBIDDEN && error?.code === "REPAIR_SCOPE_REQUIRED") {
     return new CliError(
-      `Log in to ${origin} with writing repair access: \`${loginCommand(origin)} --repair-writing\`.`,
+      `Log in to ${origin} with repair access: \`${loginCommand(origin)} --repair\`.`,
     );
   }
 
@@ -81,6 +82,10 @@ async function runRequest({
 
   process.stdout.write(`${JSON.stringify(shapeOutput({ body: result.body, shape }), null, 2)}\n`);
 
+  if (request.path === AUDIT_CLIPS_PATH) {
+    checkAuditPage(result.body);
+  }
+
   if (note) {
     process.stderr.write(`${note(result.body)}\n`);
   }
@@ -103,7 +108,7 @@ async function run(argv: string[]) {
   }
 
   if (command.name === "login") {
-    await logIn({ file, origin, writingRepair: command.writingRepair });
+    await logIn({ file, origin, repair: command.repair });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
     return;
   }

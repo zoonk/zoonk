@@ -1,20 +1,23 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import { generateLanguageLesson } from "./language-lesson";
+import { fixLanguageLesson, generateLanguageLesson } from "./language-lesson";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
-  default: "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.",
+  default:
+    "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
 }));
 
 vi.mock("./language-lesson-respelling-pt.prompt.md", () => ({
   default: "- Portuguese readers.\n",
 }));
 
-vi.mock("./language-lesson-fix.prompt.md", () => ({ default: "Fix the problems." }));
+vi.mock("./language-lesson-fix.prompt.md", () => ({
+  default: "Fix the problems as a {{TARGET_LANGUAGE}} teacher.",
+}));
 
 vi.mock("./language-lesson-respelling-es.prompt.md", () => ({ default: "- Spanish readers.\n" }));
 vi.mock("./language-lesson-respelling-en.prompt.md", () => ({ default: "- English readers.\n" }));
@@ -60,11 +63,33 @@ describe(generateLanguageLesson, () => {
 
     const german = await generateLanguageLesson({ ...LESSON, learnerLanguage: "de" });
 
-    expect(portuguese.systemPrompt).toBe(
-      "Respell words:\n- Portuguese readers.\n- Stress the accent.",
+    expect(portuguese.systemPrompt).toMatch(
+      /^Respell words:\n- Portuguese readers\.\n- Stress the accent\.\n/u,
     );
 
-    expect(english.systemPrompt).toBe("Respell words:\n- English readers.\n- Stress the accent.");
-    expect(german.systemPrompt).toBe("Respell words:\n- Stress the accent.");
+    expect(english.systemPrompt).toMatch(
+      /^Respell words:\n- English readers\.\n- Stress the accent\.\n/u,
+    );
+
+    expect(german.systemPrompt).toMatch(/^Respell words:\n- Stress the accent\.\n/u);
+  });
+
+  it("names the practiced and the learner's language in the rules", async () => {
+    const { systemPrompt } = await generateLanguageLesson(LESSON);
+
+    expect(systemPrompt).toContain("Reply in US English, explain in Português Brasileiro.");
+  });
+
+  it("names the languages in the fix rules it appends to the writer's", async () => {
+    const { systemPrompt } = await fixLanguageLesson({
+      ...LESSON,
+      lesson: createGenerateTextResult({}).output,
+      problems: [],
+      screens: [],
+    });
+
+    expect(systemPrompt).toMatch(
+      /explain in Português Brasileiro\.\nFix the problems as a US English teacher\.$/u,
+    );
   });
 });

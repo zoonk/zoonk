@@ -173,6 +173,7 @@ struct BarNote: View {
   struct Action {
     let label: Text
     var isEnabled = true
+    var isQuiet = false
     let perform: () -> Void
   }
 
@@ -230,13 +231,14 @@ struct BarNote: View {
   }
 
   private var line: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(spacing: 12) {
       switch tone {
       case .failure:
         FailureLine(message: message)
       case .status:
         Text(message)
           .foregroundStyle(.mutedForeground)
+          .frame(maxWidth: action?.isQuiet == true ? .infinity : nil, alignment: .leading)
       case .waiting:
         Text(message)
           .foregroundStyle(.destructiveText)
@@ -246,7 +248,7 @@ struct BarNote: View {
         Button(action: action.perform) {
           action.label
         }
-        .buttonStyle(.outline)
+        .buttonStyle(action.isQuiet ? .ghost.onEdge(.trailing) : .outline)
         .controlSize(.small)
         .disabled(!action.isEnabled)
       }

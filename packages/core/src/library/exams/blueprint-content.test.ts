@@ -669,6 +669,38 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
+  it("keeps a subject's other part only when the check confirmed it for that subject", () => {
+    const [languages, math] = blueprintExtraction().subjects;
+
+    const extraction = blueprintExtraction({
+      subjects: [
+        { ...languages!, group: "Segunda Fase", otherGroups: ["Primeira Fase"] },
+        {
+          ...math!,
+          group: "Segunda Fase",
+          otherGroups: ["Primeira Fase", "Segunda Fase"],
+          passages: languages!.passages,
+        },
+      ],
+    });
+
+    const content = readWith({ extraction, keep: (id) => id !== "subjects.1.otherGroups.0" });
+
+    expect(
+      content.structure.subjects.map(({ group, otherGroups }) => ({ group, otherGroups })),
+    ).toStrictEqual([
+      { group: "Segunda Fase", otherGroups: ["Primeira Fase"] },
+      { group: "Segunda Fase", otherGroups: undefined },
+    ]);
+
+    const ungrouped = readWith({ extraction, keep: (id) => !id.endsWith(".group") });
+
+    expect(ungrouped.structure.subjects.map((subject) => subject.otherGroups)).toStrictEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
   it("keeps a choice the check confirmed for two options or more, and only a part of a kept subject", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
@@ -1143,17 +1175,23 @@ describe("keeping written facts from a checked notice", () => {
           ...task,
           description: "a professional brief",
           grading: {
+            combination: null,
+            conventions: [],
             criteria: [
               {
+                awards: [],
                 document: 1,
                 id: "brief",
+                parts: [],
                 passage: score,
                 points: 5,
                 text: "Applying the relevant law",
+                weight: null,
               },
             ],
-            kind: "oab",
+            deductions: [],
             language: null,
+            limits: [],
             rounding: null,
             zeroing: [
               {
@@ -1183,7 +1221,6 @@ describe("keeping written facts from a checked notice", () => {
       {
         grading: {
           criteria: [{ id: "brief", points: 5 }],
-          kind: "oab",
           zeroing: [{ kinds: ["wrongForm"], text: form }],
         },
         points: 5,
@@ -1202,7 +1239,7 @@ describe("keeping written facts from a checked notice", () => {
     });
 
     expect(listWrittenTasks({ structure })).toMatchObject([
-      { description: "an essay", grading: { kind: "levels" }, lines: 30, points: null },
+      { description: "an essay", grading: { criteria: [] }, lines: 30, points: null },
     ]);
   });
 });

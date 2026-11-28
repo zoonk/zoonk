@@ -307,15 +307,14 @@ private struct MistakeEntryView: View {
       AccessibilityStack {
         Group {
           if let cause = causeLabel {
-            Chip(Text(cause), systemImage: causeIcon)
+            Chip(Text(cause), systemImage: causeIcon, filled: true)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
         Text(entryDate)
-          .monospacedDigit()
+          .typeStyle(.data)
       }
-      .typeStyle(.meta.weight(.medium))
       .foregroundStyle(.mutedForeground)
 
       if let set = try? snapshot.set.map({ try PracticeJSON.recode($0.value1) as PracticeItemSet })
@@ -376,9 +375,7 @@ private struct MistakeEntryView: View {
           "Open the lesson", tableName: "Practice",
           comment: "Opens the lesson that teaches a mistake's idea.")
       }
-      .buttonStyle(.ghost)
-      .padding(
-        .leading, skillId == nil ? -ZoonkButtonStyle.horizontalPadding(.small) : 0)
+      .buttonStyle(.ghost.onEdge(skillId == nil ? .leading : nil))
     }
     .controlSize(.small)
     if lesson.failed.contains(mistake.id) {

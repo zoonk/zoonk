@@ -8,6 +8,7 @@ import { challengeFixTask } from "./challenge-fix/task";
 import { challengeReviewTask } from "./challenge-review/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
+import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
@@ -32,6 +33,7 @@ import { extractExamBlueprintTask } from "./extract-exam-blueprint/task";
 import { extractQuestionFormatsTask } from "./extract-question-formats/task";
 import { findChoiceOptionsTask } from "./find-choice-options/task";
 import { findCourseWeightsTask } from "./find-course-weights/task";
+import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findProductPagesTask } from "./find-product-pages/task";
@@ -56,6 +58,8 @@ import { languageLessonCheckTask } from "./language-lesson-check/task";
 import { languageLessonFixTask } from "./language-lesson-fix/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
+import { lessonActivitiesTask } from "./lesson-activities/task";
+import { lessonActivityPlanTask } from "./lesson-activity-plan/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonImageTask } from "./lesson-image/task";
 import { lessonLawsTask } from "./lesson-laws/task";
@@ -69,6 +73,7 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
+import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
 import { memoryInsightTask } from "./memory-insight/task";
@@ -86,6 +91,7 @@ import { planRoutineFitTask } from "./plan-routine-fit/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { setupLessonOutlineTask } from "./setup-lesson-outline/task";
 import { skillGraphTask } from "./skill-graph/task";
@@ -125,6 +131,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       skillGraphTask,
       skillLevelsTask,
       coverageCheckTask,
+      memberCoverageTask,
       topicSkillNamesTask,
       planEditIntentTask,
       planRoutineFitTask,
@@ -151,6 +158,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       extractExamBlueprintTask,
       extractQuestionFormatsTask,
       findWrittenTaskSubjectsTask,
+      findDomainSharesTask,
+      readWrittenGradingTask,
       checkCitedFactsTask,
       checkExamReadingTask,
       examIdentityDecisionTask,
@@ -175,6 +184,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonMarksTask,
       lessonQualityCheckTask,
       lessonFixTask,
+      lessonActivityPlanTask,
+      lessonActivitiesTask,
       stepVariantTask,
       exampleLinesTask,
       setupLessonOutlineTask,
@@ -263,6 +274,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       languageAudioTask,
       wordIpaTask,
       checkWordPronunciationTask,
+      checkClipEndingTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

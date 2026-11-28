@@ -1,24 +1,35 @@
 package com.zoonk.android.feature.audio
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import kotlinx.coroutines.delay
 
 /**
  * Main's `RecordNote` for [model]'s take, the bar's note right over its Record. This is where the take's screen composes it, so it
  * also stands for the take's visit there. A limit shows here with its way on when [navigator] is given; without it, the screen's
- * column shows it ([VoiceAnswerLimit]).
+ * column shows it ([VoiceAnswerLimit]). A microphone the learner turned off says how to turn it on, and Record stays to try again.
  */
 @Composable
 fun recordNote(
@@ -27,7 +38,29 @@ fun recordNote(
 ): (@Composable () -> Unit)? {
     VisitOf(model.visit)
     val status by model.recorder.state.collectAsStateWithLifecycle()
+    if (model.microphoneOff) return { MicrophoneOffNote(stringResource(R.string.audio_microphone_blocked)) }
     return recordNote(status, model.checking, model.issue.value, navigator)
+}
+
+@Composable
+fun MicrophoneOffNote(text: String) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = barNoteTextAlign(),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = { context.openMicrophoneSettings() }, size = ButtonSize.Small, edge = ButtonEdge.End) {
+            Text(stringResource(R.string.audio_open_settings))
+        }
+    }
 }
 
 @Composable
@@ -40,11 +73,12 @@ fun recordNote(
 ): (@Composable () -> Unit)? {
     val check = checkNote(checking, failed = status == VoiceRecorder.Status.Idle && issue == VoiceIssue.Failed)
     return when {
-        status == VoiceRecorder.Status.Unavailable -> unavailable?.let { ({ NoteLine(it) }) }
+        status == VoiceRecorder.Status.Unavailable -> ({ NoteLine(unavailable ?: stringResource(R.string.audio_microphone_unavailable)) })
         status != VoiceRecorder.Status.Idle -> null
         checking || issue == VoiceIssue.Failed -> check
         issue == VoiceIssue.NoSpeech -> ({ NoteLine(stringResource(R.string.audio_no_speech), wrong = true) })
         issue == VoiceIssue.MissedStart -> ({ NoteLine(stringResource(R.string.audio_missed_start)) })
+        issue == VoiceIssue.Refused -> ({ NoteLine(stringResource(R.string.audio_microphone_ask_again)) })
         issue is VoiceIssue.Limited -> navigator?.let { ({ LimitNote(issue, it) }) }
         else -> null
     }

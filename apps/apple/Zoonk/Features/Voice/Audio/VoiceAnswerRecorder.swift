@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Records an answer from the screen's bottom bar: Record is the bar's main action and the line
+/// about it (`RecordNote`) sits right over it, so the step draws only a limit here.
 struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @Environment(VoiceServices.self) private var voice
   @Environment(RecordInBar.self) private var bar: RecordInBar?
@@ -13,9 +15,6 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
   let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
   let onGraded: @MainActor (Grade) -> Void
-  /// A microphone that's off hands over to the screen's other way to answer; without one, the bar
-  /// says how to turn it on and the screen's other way on (Skip) stays.
-  var onMicrophoneProblem: ((MicrophoneProblem) -> Void)?
   var onCheckingChanged: ((Bool) -> Void)?
 
   private enum Issue: Equatable {
@@ -31,15 +30,11 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
         LimitNotice(limit: limit)
       }
     }
-    .recordsInBar(
-      bar, recorder: recorder, isChecking: checking, note: note, canRecord: !isOff
-    ) {
+    // Record stays when the microphone is off, so it works once the learner turns it on.
+    .recordsInBar(bar, recorder: recorder, isChecking: checking, note: note) {
       Task { await record() }
     }
     .announcesStatus(announcement)
-    .onChange(of: recorder.status.startProblem) { _, problem in
-      if let problem { onMicrophoneProblem?(problem) }
-    }
     .onChange(of: checking) { _, value in onCheckingChanged?(value) }
     .onDisappear {
       recorder.cancel()
@@ -48,20 +43,23 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     .slowCheck(checking, isSlow: $isSlow)
   }
 
-  private var isOff: Bool {
-    recorder.microphoneProblem == .denied && onMicrophoneProblem == nil
-  }
-
   private var note: RecordNote? {
-    if isOff {
+    if recorder.isDenied {
       return .microphoneOff(
         String(
-          localized: "Turn on the microphone for Zoonk in Settings to answer out loud.",
-          table: "Voice", comment: "How to turn the microphone back on to record a spoken answer"))
+          localized: "Allow the microphone in Settings, then tap Record.",
+          table: "Voice",
+          comment:
+            "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
+        ))
     }
 
     if recorder.status == .acquiring || recorder.isRecording {
       return nil
+    }
+
+    if recorder.isUnavailable {
+      return .microphoneUnavailable
     }
 
     if checking {

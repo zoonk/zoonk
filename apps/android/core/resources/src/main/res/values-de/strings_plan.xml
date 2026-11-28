@@ -17,7 +17,7 @@
   "plan_archive_goal": "2735c94e20ade6c1271a4b6df1629a872b16751d288b4ce445a3336312f63939",
   "plan_archive_goal_short": "76094bfa6e38e42854b00e7cbb60b2ec40c3cb7e43ea8fd3938bc81ebed29883",
   "plan_archive_title": "28191ae1ab35ec926a4ff695ab669acbe8b7e3e10207964e4aa765d0ba564cb0",
-  "plan_ask_add_topics": "ca58c09207397c97d93b97de26cd0d77d5d2162e51c62e8cffb641acd889d732",
+  "plan_ask_add_topics": "953da9b2cf4ee76c6d21b2c64b2d3a9a7f5f4260eb88d29dc8f49a1bab034e1b",
   "plan_ask_aim": "cb1a634d6b8d992db6c103d94ee4486cebdf3ddcae304f0a913b5686bed738ee",
   "plan_ask_change": "6ae8be64f3594efdc5d489df03a571bda29b40195e1f39c88f5eb81737e2a332",
   "plan_ask_daily_time": "93ea33fb85ecd8006806264b18d4a1cfd4d3f098b0eb960cdd17943829ec52bf",
@@ -243,6 +243,7 @@
   "plan_estimated_score": "7945c81279e5e3cceee7d6444fac1882bf0b5d514ce94fee80924050bd9c73c2",
   "plan_every_day": "dff76e68074267fac608ca3548d475c2b38a68853e7de1fbc8c1bf6ffaf92e45",
   "plan_everything": "aa341f8ab06b9339e6326075f87d572047e40fc36499203a7d975a79e1171b69",
+  "plan_exam_choice_not_set": "de1fa557297ff4bb4e2e7051d83e0a599e47568ff9d2009ac6e852a033ee75fb",
   "plan_exam_choice_question": "e6f6a84003dc02c9643fab75454bf8c0fd9db98059451fbd9066d9910c34c2f6",
   "plan_exam_choice_question_several": "7effe10d651c6898e8e1009e5960e1adf7ae53700c3b6aa58957c373f74f6148",
   "plan_exam_date": "41a05252c5d853f8537f4ee8b40bfe29e2d2e6e6e4ee696a5ad46f2dd843f02c",
@@ -269,9 +270,8 @@
   "plan_finished_title": "683e031a676874792ce1fbb61516c3e562c70c623a43cebc52d3b45c5ab4c0c4",
   "plan_fit_time_left": "29c79b9f8e09eaec251531dee5c2cdabecafeb33b34657c99186184ffacc4415",
   "plan_focus_already_in": "d83f5e01cb119dfd4d88f14e75e3f813c6c5060fdfb9599d2a31022e8c71f608",
-  "plan_focus_cant_move": "ab3f510505ebfda02965a04a5c6595491d6f08a691eaf54bd1809fcaec5f716a",
+  "plan_focus_cant_move": "753b2fdab987884e9bdf0f8c7f38289860f8b2d12322446bcb156c943991b60b",
   "plan_focus_includes": "75fadde81d0b4240b92fbffedcb506de212f39ecf7e96e026bfed5812eb0aea3",
-  "plan_focus_on_these": "42b4ed2739886017c797421da262e537f3626fd49ee2acde7c8cbe4967ece08d",
   "plan_focus_only": "021973b613c87e47147675868a8b71c7e9d5ac259745cefa58c40eaf33ddbb70",
   "plan_fridays": "a73f8ddb2136c00c4f9eb9205aafd0d0e624f362a844d26dc551645e6b9b8ced",
   "plan_full_course": "3aeb35c1aaff06d5659736c71cc09e08b4ce82dc96316ff41e006c7c5c0ffcb5",
@@ -281,6 +281,7 @@
   "plan_going_deeper": "fea689e4d7bfde9c769d43469297ec6852a449c7904b82a9e18ea74a798d9f24",
   "plan_how_calculated": "0739cd6e655c7f2749b75c10ea4dd2ba2866b4d58c54f8ac05514fc0539dfa06",
   "plan_keep_studying": "9ada847af1875e7b362a18294cd07ef0c4e36c5486b80281ea65723d7f92fdd2",
+  "plan_left_out_topics": "a64ec60ad06937304295c2c78b3515d30859a11244ab05e21b926bed79c01ea5",
   "plan_legend_phase_questions": "ff9b5a5054417223374b8c0f2b2f59ee9058425fc2b1c3243b9ed6482cd9eef8",
   "plan_lessons": "99948753edd71a789e3be2c03926c6c38f227595fc5cf4d5185c4e955bd97c4f",
   "plan_lessons_done_of": "a9bce00871f113a2e5afe30edfbccf9510a09cba8c6431db29620f512130a5f9",
@@ -507,20 +508,21 @@
   "plan_what_you_practice": "b48053cf02e54c10370cf9e9325e7f850ec39b499e5c5b7079345ca85219a528",
   "plan_when_to_practice_writing": "2af7b1ecb42b3083a5e9b03a4ea000bf75c0dc581f3ddcb304be5bd733aa8f7b",
   "plan_where_to_focus": "644f9f3b38103f6ed871e2c1a78d36a556c169120b7bc6aafd41090b3a90f86b",
-  "plan_where_to_focus_description": "1f031aef9a4eabbe2c47433e16629e40c3f4dbeafb094f8675d5af420fd16d2e",
+  "plan_where_to_focus_description": "10a72bb1e9303b0f00bca9cc653c865d2906f9b6b1b34435e5d4b703bf8ab806",
   "plan_why_phase_dates_later": "6812f1dc23b34cc3f7142eadeb26fbb475f833c8999fd9d50c3108b413c87991",
   "plan_why_phase_end_later": "c89d5afd200e585cb8daee1092de648d7d22123225860b90e55f99b0cd32f16f",
   "plan_why_phase_end_off_rest": "d1b7c316bc2e2b587f32107546bc4b3740b0d3759cf6f76dcab4a47915a1d7e4",
-  "plan_written_above_minimum": "3e8975e0634ea7eb1b75b3474a858a64168c0ccb6a1132f43ea2ffae6b651448",
+  "plan_written_above_minimum": "8dc43362ff7990413471cca377a62e63675e1ee0b7944e1fe847146ea4692fd2",
   "plan_written_asks_for": "85a37f4e1bf969e9abba1c9928c6ea151b9a63584fc28378fd225b1dad6f37e0",
   "plan_written_asks_for_share": "610a849744c9ffda2d5ecf2a625115b17c8d1e225b13b20a49bd2c5677277dc9",
-  "plan_written_below_minimum": "c053bdd75b3a2346a266118cf3ec2739d32551cd6f4c5dc36bf82a93d153e7f6",
-  "plan_written_close_to_minimum": "ca5457f84698b5fdfcc67cb9c8f53105d9c7090ab9d36af9f3776e6221d09a57",
+  "plan_written_below_minimum": "fe50e4e31b2394b112109cc6ef9fffa109767bef31c0b17a57f461b06b2357be",
+  "plan_written_cant_say": "a1018cf4bb6322187732f1977b41e1fdd9fa21e3ef7197c9b91baeb64a877278",
+  "plan_written_close_to_minimum": "bb4d0637f068a9415cf965618de97be1ccc4aa8b5595b596394b400e4532dd6b",
+  "plan_written_likely_below": "1696087eee53599c516c3308ab4f76d0051d0df2930de5b851329d48ae1f453c",
   "plan_written_not_measured": "b50490f4a08691adf36c66a4ab4d283a51a52bb55c68b5a744371c2e541db71c",
   "plan_written_not_measured_half": "815e4db0aedbbf608cee2ebd1a6faeef4fd467e39d299e74489456c9b8c4dd56",
   "plan_written_not_measured_share": "06ad2d63475c0adabc5a00b526c17bb52ef12d3d6ac2da7fc6dce043a0c93e55",
   "plan_written_objective": "ae4ce54b153d5337216fa665c770969c8b9b4ad6257a51d4d9e74f38b39152a9",
-  "plan_written_points_below": "251d6d3a1e2b17dac277b297c591cb801063eb73fde7597813f3702c1449ae97",
   "plan_you_are_here_suffix": "e684aeae685654ec93b7579a2c61dd59d8fd0d657e6f108c416fa0932fce3402",
   "plan_your_level": "8638f4b2cdfc8f8c7c9acaeb033f2a1c51db01a47e0f2f4c50bd4d5649bcf0df",
   "plan_your_pace": "84cf20d28a7d5542b675bf888be5f7a06cb229ec3c93fce19bcddc66831e0709",
@@ -618,6 +620,11 @@
         <item quantity="other">%1$d von %2$d Lektionen abgeschlossen</item>
     </plurals>
     <string name="plan_not_in_your_plan">Nicht in deinem Plan</string>
+    <!-- Under a module or a phase of the learner's plan, and on the row that lists them: how many of its topics the plan leaves out because they don't fit before the plan's date. -->
+    <plurals name="plan_left_out_topics">
+        <item quantity="one">%d Thema nicht in deinem Plan</item>
+        <item quantity="other">%d Themen nicht in deinem Plan</item>
+    </plurals>
     <plurals name="plan_lessons_not_studied">
         <item quantity="one">%d Lektion nicht gelernt</item>
         <item quantity="other">%d Lektionen nicht gelernt</item>
@@ -1001,6 +1008,7 @@
     <string name="plan_exam_choice_question">%1$s: Welches Fach wählst du für die Prüfung?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: Welche wählst du?</string>
+    <string name="plan_exam_choice_not_set">Nicht festgelegt</string>
     <string name="plan_prerequisites">Voraussetzungen</string>
     <string name="plan_prerequisites_description">Worauf deine Themen aufbauen. Wähle, wie viel du lernen möchtest.</string>
     <plurals name="plan_bases_mixed">
@@ -1142,14 +1150,12 @@
     <string name="plan_choose_focus">Schwerpunkte wählen</string>
     <!-- Title of the sheet where the learner picks the subjects that come first and get more depth. -->
     <string name="plan_where_to_focus">Dein Schwerpunkt</string>
-    <string name="plan_where_to_focus_description">Die Themen, die du auswählst, kommen zuerst und werden vertieft.</string>
+    <string name="plan_where_to_focus_description">Für die ausgewählten Fächer sieht dein Plan mehr Lernzeit vor.</string>
     <string name="plan_choose_focus_yourself">Oder wähle sie selbst aus</string>
     <string name="plan_focus_includes">Enthält %1$s</string>
     <string name="plan_focus_only">Nur %1$s</string>
     <string name="plan_focus_already_in">Nichts geändert. Alle Lektionen zu %1$s sind bereits in deinem Plan.</string>
-    <string name="plan_focus_cant_move">Nichts geändert: %1$s beginnen bereits so früh, wie es die nötigen Grundlagen erlauben. In deiner verfügbaren Zeit ist kein Platz für weitere Lektionen dazu. Mit mehr Zeit pro Tag passen mehr hinein.</string>
-    <!-- Button that saves the subjects the learner picked to come first and get more depth. -->
-    <string name="plan_focus_on_these">Darauf konzentrieren</string>
+    <string name="plan_focus_cant_move">Nichts geändert. Damit mehr zu %1$s in deinen Plan passt, lerne täglich länger.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Schwerpunkt entfernen</string>
     <string name="plan_couldnt_check_changes">Wir konnten nicht prüfen, was sich ändert.</string>
@@ -1302,7 +1308,8 @@
     <string name="plan_change_areas_from_basics">In %1$s beginnst du mit den Grundlagen.</string>
     <string name="plan_change_exam_date">Prüfungstermin: %1$s.</string>
     <string name="plan_change_end_date">Endtermin: %1$s.</string>
-    <string name="plan_ask_add_topics">%1$s in deinen Plan aufnehmen?</string>
+    <!-- Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence. -->
+    <string name="plan_ask_add_topics">Zu deinem Plan hinzufügen: %1$s?</string>
     <string name="plan_ask_focus">Schwerpunkt auf %1$s legen?</string>
     <string name="plan_ask_remove_focus">Schwerpunkt aufheben?</string>
     <string name="plan_ask_less_time">Weniger Zeit für %1$s?</string>
@@ -1365,14 +1372,15 @@
     <string name="plan_call_not_in_plan">Das Gespräch ist nicht in deinem Plan</string>
     <string name="plan_outside_past_basics">Übersprungen · du kennst die Grundlagen schon</string>
     <string name="plan_outside_skipped_base">Übersprungen · deine Entscheidung</string>
-    <string name="plan_written_below_minimum">Unter dem Mindestwert zum Bestehen</string>
+    <string name="plan_written_below_minimum">Wahrscheinlich unter der Mindestpunktzahl zum Bestehen</string>
     <string name="plan_written_asks_for">Für %1$s brauchst du %2$s Punkte, unabhängig von deinen anderen Ergebnissen.</string>
     <string name="plan_written_asks_for_share">Für %1$s brauchst du %2$s der Punkte, unabhängig von deinen anderen Ergebnissen.</string>
     <string name="plan_written_not_measured">%1$s wurde noch nicht ermittelt.</string>
     <string name="plan_written_not_measured_half">%1$s macht die Hälfte deiner Gesamtpunktzahl aus und wurde noch nicht ermittelt.</string>
     <string name="plan_written_not_measured_share">%1$s macht %2$s deiner Gesamtpunktzahl aus und wurde noch nicht ermittelt.</string>
     <string name="plan_written_objective">Objektiver Test</string>
-    <string name="plan_written_above_minimum">Über den erforderlichen %1$s Punkten</string>
-    <string name="plan_written_points_below">Es fehlen %1$s Punkte bis zu den erforderlichen %2$s</string>
-    <string name="plan_written_close_to_minimum">Knapp an den erforderlichen %1$s Punkten</string>
+    <string name="plan_written_above_minimum">Wahrscheinlich mehr als die benötigten %1$s Punkte</string>
+    <string name="plan_written_likely_below">Wahrscheinlich unter den benötigten %1$s Punkten</string>
+    <string name="plan_written_close_to_minimum">Die Punktzahl könnte über oder unter den benötigten %1$s Punkten liegen</string>
+    <string name="plan_written_cant_say">Es lässt sich noch nicht sagen, ob die benötigten %1$s Punkte erreicht werden</string>
 </resources>

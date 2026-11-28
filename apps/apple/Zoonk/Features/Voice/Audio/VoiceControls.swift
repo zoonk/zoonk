@@ -69,9 +69,11 @@ enum RecordNote: Equatable {
   case missedStart
   case failed
   case slow
-  case microphoneUnavailable
-  /// The microphone is off where skipping is the other way on: how to turn it back on.
+  /// The microphone is off: how to turn it back on.
   case microphoneOff(String)
+  case microphoneUnavailable
+  /// Pronunciation review, where Skip is the way on.
+  case microphoneUnavailableSkip
 
   @MainActor
   var note: BarNote {
@@ -99,6 +101,14 @@ enum RecordNote: Equatable {
     case .microphoneUnavailable:
       BarNote(
         LocalizedStringResource(
+          "We can't use your microphone. Check it, then tap Record.", table: "Voice",
+          comment:
+            "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording."
+        ),
+        tone: .status)
+    case .microphoneUnavailableSkip:
+      BarNote(
+        LocalizedStringResource(
           "We can't use your microphone, so skip this word.", table: "Voice"),
         tone: .status)
     case .microphoneOff(let line):
@@ -106,7 +116,8 @@ enum RecordNote: Equatable {
         line, tone: .status,
         action: BarNote.Action(
           label: Text(
-            "Open Settings", tableName: "Voice", comment: "Button that opens the app's settings")
+            "Open Settings", tableName: "Voice", comment: "Button that opens the app's settings"),
+          isQuiet: true
         ) {
           if let url = URL(string: UIApplication.openSettingsURLString) {
             UIApplication.shared.open(url)

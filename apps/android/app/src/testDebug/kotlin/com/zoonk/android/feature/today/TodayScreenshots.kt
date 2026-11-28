@@ -3,6 +3,7 @@ package com.zoonk.android.feature.today
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,6 +25,8 @@ import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.WithTabRootBar
+import com.zoonk.android.data.ANA
+import com.zoonk.android.data.account
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.toDayView
@@ -220,31 +223,44 @@ class TodayScreenshots {
     fun placementChangeTabletDark() =
         captureFocusTestNotice("today-placement-change-tablet-dark", dark = true, day = "notice-placement-change")
 
+    /** An exam choice that takes several options, beside the day and in a phone's sheet. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun examModulesPanel() = captureFocusTestNotice("today-exam-modules-panel", day = "notice-exam-modules")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-xhdpi")
+    fun examModulesPanelDarkMoreContrast() =
+        captureFocusTestNotice("today-exam-modules-panel-dark", dark = true, day = "notice-exam-modules")
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun examModulesPhone() {
-        showExamModules()
-        compose.onNodeWithText("Choose").performClick()
+    fun examModulesSheet() = captureNoticeSheet("today-exam-modules-sheet", day = "notice-exam-modules", open = "Choose")
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun examModulesSheetAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureNoticeSheet("today-exam-modules-sheet-font200", day = "notice-exam-modules", open = "Choose")
+    }
+
+    private fun captureNoticeSheet(
+        name: String,
+        day: String,
+        open: String,
+    ) {
+        val read = DAYS.first { it.first == day }.second
+        compose.setContent { ZoonkTheme { Screen(read) } }
+        compose.onNodeWithText(open).performClick()
+        compose.waitForIdle()
         write(
-            "today-exam-modules-phone",
+            name,
             compose
                 .onAllNodes(isRoot())
                 .onLast()
-                .captureRender(scenario = "exam-modules")
+                .captureRender()
                 .asAndroidBitmap(),
         )
-    }
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun examModulesTablet() {
-        showExamModules()
-        write("today-exam-modules-tablet", compose.onRoot().captureRender(scenario = "exam-modules").asAndroidBitmap())
-    }
-
-    private fun showExamModules() {
-        val read = DAYS.first { it.first == "notice-exam-modules" }.second
-        compose.setContent { ZoonkTheme { Screen(read) } }
     }
 
     /** The Focus test's suggestion on Today, or its proposal on [day]. */
@@ -268,7 +284,7 @@ class TodayScreenshots {
         var index by mutableIntStateOf(0)
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                key(index) { Screen(DAYS[index].second) }
+                key(index) { Screen(DAYS[index].second, signedIn = DAYS[index].first == "notice-missing-member") }
             }
         }
         DAYS.indices.forEach { day ->
@@ -280,9 +296,16 @@ class TodayScreenshots {
     }
 
     @Composable
-    private fun Screen(read: TodayRead.Day) {
+    private fun Screen(
+        read: TodayRead.Day,
+        signedIn: Boolean = false,
+    ) {
         val context = LocalContext.current
-        val app = remember { AppContainer.preview(context) }
+        val account = if (signedIn) account(ANA) else null
+        val app = remember { AppContainer.preview(context, account = account) }
+        LaunchedEffect(app) {
+            if (signedIn) app.sessions.restore()
+        }
         val navigator = rememberAppNavigator()
         val viewModel = viewModel { TodayViewModel(app.studyOpener, app.today, app.plans, app.focusTests) }
 
@@ -509,6 +532,28 @@ class TodayScreenshots {
                                         "canApply" to true,
                                         "source" to "tutor",
                                         "reason" to "Two more lessons of Biologia a week, where your answers slip most.",
+                                    ),
+                            ),
+                    ),
+                "notice-missing-member" to
+                    day(
+                        blocks = lessons(3),
+                        next = 0,
+                        today =
+                            mapOf(
+                                "notice" to "planChange",
+                                "planChange" to
+                                    fixture(
+                                        "plan-change",
+                                        "status" to "proposed",
+                                        "canApply" to true,
+                                        "source" to "memberCheck",
+                                        "operations" to
+                                            ApiJson.parseToJsonElement(
+                                                """[{"kind":"addSkills","skills":[{"area":"Long surahs","beforeSkillId":null,"lessons":1,
+                                                    "name":"Memorize An-Nahl","skillId":"00000000-0000-0000-0000-000000000001"}]}]""",
+                                            ),
+                                        "reason" to "Your plan covers every surah of the Quran except An-Nahl.",
                                     ),
                             ),
                     ),

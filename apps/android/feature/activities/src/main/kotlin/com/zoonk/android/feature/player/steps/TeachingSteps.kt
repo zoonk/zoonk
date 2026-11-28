@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -63,7 +64,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
@@ -74,7 +74,6 @@ import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
 import com.zoonk.android.feature.audio.VoiceAnswerModel
-import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.checkNote
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.voiceAnswerModel
@@ -105,6 +104,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LessonSummaryIdeas
+import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -112,6 +112,7 @@ import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
+import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.isWideLayout
@@ -592,7 +593,7 @@ internal fun CheckView(
                 locked = locked,
                 onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
                 columns = if (pictured != null && !crowded) 2 else 1,
-                keysAtTop = pictured != null,
+                stacked = pictured != null,
                 optionReadingContent = optionCaption,
                 onReadingOverflow = { crowded = true },
                 optionContent =
@@ -671,9 +672,9 @@ internal fun TypedAnswerView(
 }
 
 /**
- * Main's spoken screen: said into L8's recorder; when the learner can't talk today, built from the
- * heard sentence if the step has its listening exercise, else typed, as when the microphone is
- * blocked. All are graded by the server. An answered screen shows its answer the way it was given.
+ * Main's spoken screen: said into L8's recorder, or built from the heard sentence when the learner can't talk today and the step
+ * has its listening exercise; both are graded by the server. One that can be neither has no answer here: the lesson leaves it out,
+ * and practice keeps only "I can talk now". An answered screen shows its answer the way it was given, typed by an older app too.
  */
 @Composable
 internal fun SpokenAnswerView(
@@ -689,23 +690,18 @@ internal fun SpokenAnswerView(
     val spoken = content.content
     val locked = state.phase != LessonPhase.Playing
     val voice = spokenVoice(step, actions)
-    val recorderStatus by voice.recorder.state.collectAsStateWithLifecycle()
-    val micUnavailable = recorderStatus == VoiceRecorder.Status.Unavailable
-    val micProblem = voice.blocked || micUnavailable
-    val types = state.spokenMode(step, actions.cantTalk, actions.cantListen, micProblem) == SpokenMode.Type
+    val mode = state.spokenMode(step, actions.cantTalk, actions.cantListen)
     val switchTo = { cantTalk: Boolean ->
         actions.select(null)
-        voice.blocked = false
-        voice.recorder.clearStartFailure()
         actions.setCantTalk(cantTalk)
     }
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
 
     if (listening != null) {
-        val typesInstead = remember(actions) { ListeningTurnsToTyping(actions) }
+        val leavesUnheard = remember(actions) { ListeningLeavesUnheard(actions) }
         val canTalkNow: (@Composable () -> Unit)? =
             if (locked) null else ({ StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) } })
-        LanguageStepView(listening, answer, state.results[step.id], locked, language, typesInstead, part, canTalkNow)
+        LanguageStepView(listening, answer, state.results[step.id], locked, language, leavesUnheard, part, canTalkNow)
         return
     }
 
@@ -713,65 +709,40 @@ internal fun SpokenAnswerView(
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TargetText(spoken)
-                if (!types && (!locked || state.phase == LessonPhase.Checking)) {
+                if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
                     SpeakCue(voice.recorder, checking = voice.checking || state.phase == LessonPhase.Checking)
                 }
             }
         }
 
         if (part.showsTurn) {
-            when {
-                types -> {
-                    if (micProblem && !locked) {
-                        Text(
-                            stringResource(
-                                if (micUnavailable) R.string.player_microphone_unavailable else R.string.player_microphone_is_blocked,
-                            ),
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+            when (mode) {
+                SpokenMode.Typed -> {
+                    AnswerField((answer as? LessonAnswer.Spoken)?.text.orEmpty(), {}, state, actions, readOnly = true)
+                }
+
+                SpokenMode.Speak -> {
+                    if (!locked || state.phase == LessonPhase.Checking) VoiceAnswerLimit(voice, navigator)
+                    if (!locked) {
+                        val listensInstead = content.listening != null && !actions.cantListen
+                        StepWayOut(
+                            R.drawable.ic_mic_off,
+                            stringResource(R.string.player_cant_talk_now),
+                            leadsTo = stringResource(R.string.player_listen).takeIf { listensInstead },
+                        ) { switchTo(true) }
                     }
-                    AnswerField(
-                        (answer as? LessonAnswer.Spoken)?.text.orEmpty(),
-                        { actions.select(it?.let(LessonAnswer::Spoken)) },
-                        state,
-                        actions,
-                    )
                 }
 
-                !locked || state.phase == LessonPhase.Checking -> {
-                    VoiceAnswerLimit(voice, navigator)
-                }
-            }
-
-            if (!locked) {
-                if (types) {
-                    StepWayOut(
-                        R.drawable.ic_mic,
-                        stringResource(if (actions.cantTalk) R.string.player_can_talk_now else R.string.player_say_it_instead),
-                    ) { switchTo(false) }
-                } else {
-                    val label = stringResource(R.string.player_cant_talk_now)
-                    val alternative =
-                        stringResource(
-                            if (content.listening !=
-                                null
-                            ) {
-                                R.string.player_spoken_listen
-                            } else {
-                                R.string.player_type_spoken_answer
-                            },
-                        )
-                    StepWayOut(R.drawable.ic_mic_off, label, accessibleLabel = "$label. $alternative") { switchTo(true) }
+                SpokenMode.Listen, null -> {
+                    if (!locked) StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
                 }
             }
         }
     }
 }
 
-/** A spoken screen heard instead turns to typing once the learner can't listen either, so the words placed so far go. */
-private class ListeningTurnsToTyping(
+/** A spoken screen heard instead has nothing left to answer once the learner can't listen either, so the words placed so far go. */
+private class ListeningLeavesUnheard(
     private val actions: StepActions,
 ) : StepActions by actions {
     override fun setCantListen(chosen: Boolean) {
@@ -787,10 +758,7 @@ private fun spokenVoice(
     actions: StepActions,
 ): VoiceAnswerModel = voiceAnswerModel("spoken:${step.id}") { recording -> actions.gradeSpoken(step.id, recording) }
 
-/**
- * A spoken screen's Record and Stop, the bar's main action while the learner answers out loud;
- * null while they type or listen instead, when the bar keeps its Check.
- */
+/** A spoken screen's Record and Stop, the bar's main action while the learner answers out loud; otherwise the bar keeps its Check. */
 @Composable
 fun SpokenRecordAction(
     step: LessonStep,
@@ -798,7 +766,7 @@ fun SpokenRecordAction(
     modifier: Modifier = Modifier,
 ) {
     val voice = spokenVoice(step, actions)
-    VoiceAnswerButton(voice, modifier, onRecordTap = actions::engage, onBlocked = { voice.blocked = true })
+    VoiceAnswerButton(voice, modifier, onRecordTap = actions::engage)
 }
 
 /** Whether a written answer offers "I don't know yet" in the bar; one with its explanation ahead offers that first instead. */
@@ -831,18 +799,13 @@ fun lessonBarNote(
 }
 
 /** Whether [SpokenRecordAction] takes the bar's main action on this screen now: while it's answered out loud. */
-@Composable
 fun recordsInBar(
     step: LessonStep?,
     state: LessonPlayerState,
     actions: StepActions,
-): Boolean {
-    if (step?.content !is StepContent.SpokenAnswer) return false
-    val voice = spokenVoice(step, actions)
-    val status by voice.recorder.state.collectAsStateWithLifecycle()
-    val micProblem = voice.blocked || status == VoiceRecorder.Status.Unavailable
-    return state.spokenMode(step, actions.cantTalk, actions.cantListen, micProblem) == SpokenMode.Speak
-}
+): Boolean =
+    step?.content is StepContent.SpokenAnswer &&
+        state.spokenMode(step, actions.cantTalk, actions.cantListen) == SpokenMode.Speak
 
 @Composable
 private fun TargetText(spoken: SpokenAnswerStepContent) {
@@ -871,6 +834,7 @@ private fun AnswerField(
     state: LessonPlayerState,
     actions: StepActions,
     isNumber: Boolean = false,
+    readOnly: Boolean = state.phase != LessonPhase.Playing,
 ) {
     val field = rememberTextFieldState(text)
     field.ObserveEdits { onChange(it.takeIf(String::isNotEmpty)) }
@@ -885,7 +849,7 @@ private fun AnswerField(
             inputTransformation = InputTransformation.fitTo(MAX_TYPED_ANSWER_LENGTH),
             modifier =
                 if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit),
-            readOnly = state.phase != LessonPhase.Playing,
+            readOnly = readOnly,
             label = stringResource(R.string.player_your_answer),
             placeholder = { if (!isNumber) Text(stringResource(R.string.player_write_your_answer)) },
             lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
@@ -901,7 +865,7 @@ private fun AnswerField(
             textStyle = MaterialTheme.typography.bodyLarge.let { if (isNumber) it.withTabularFigures() else it },
             minHeight = NUMBER_ANSWER_HEIGHT,
         )
-        AnswerHint(state, isNumber)
+        if (!readOnly) AnswerHint(state, isNumber)
     }
 }
 
@@ -962,15 +926,21 @@ internal fun GhostAction(
 internal fun StepWayOut(
     icon: Int,
     label: String,
-    accessibleLabel: String? = null,
+    leadsTo: String? = null,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = if (accessibleLabel == null) Modifier else Modifier.semantics { contentDescription = accessibleLabel },
-        size = ButtonSize.Large,
-        leadingIcon = { ButtonIcon(icon) },
-    ) { Text(label) }
+    val click = onClick
+    // TalkBack reads where the tap leads ("double-tap to listen"), as main's label does.
+    val says =
+        leadsTo?.let { destination ->
+            Modifier.semantics {
+                onClick(destination) {
+                    click()
+                    true
+                }
+            }
+        } ?: Modifier
+    OutlinedButton(onClick = onClick, modifier = says, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) { Text(label) }
 }
 
 data class ChoiceOption(
@@ -982,8 +952,8 @@ data class ChoiceOption(
 /**
  * Options picked by a tap or a number key; tapping a pick again clears it. Once checked, only the
  * right option and a wrong pick stay, marked, unless [keepsEveryOption] (a guess keeps every option
- * too). [columns] lays them out as a grid, as picture options are; [keysAtTop] keeps each number at
- * the top beside a picture, which has no line of words to sit on.
+ * too). [columns] lays them out as a grid, as picture options are, each a [stacked] card whose number
+ * and mark take its picture's top corners, since a picture has no line of words to sit on.
  */
 @Composable
 fun ChoiceOptions(
@@ -994,7 +964,7 @@ fun ChoiceOptions(
     locked: Boolean,
     onSelect: (String?) -> Unit,
     columns: Int = 1,
-    keysAtTop: Boolean = false,
+    stacked: Boolean = false,
     keepsEveryOption: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
@@ -1025,7 +995,7 @@ fun ChoiceOptions(
                         result = item.result,
                         modifier = Modifier.weight(1f),
                         enabled = !locked && !isChecked,
-                        keyAtTop = keysAtTop,
+                        stacked = stacked,
                         guessed = isGuess,
                         readingContent = optionReadingContent?.let { reading -> { reading(item.option) } },
                         onReadingOverflow = onReadingOverflow,
@@ -1045,7 +1015,10 @@ private data class ShownOption(
     val result: AnswerResult?,
 )
 
-/** Main's `PictureOptionContent`: the option's picture, drawn or still drawing, and its name only once checked. */
+/**
+ * Main's `PictureOptionContent`: the option's picture, drawn, still drawing or described where it never came, and its
+ * name only once checked.
+ */
 @Composable
 private fun PictureOption(
     step: LessonStep,
@@ -1089,12 +1062,13 @@ private fun PictureOption(
             }
 
             else -> {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
+                MissingPicture(PictureFrame.Question, Modifier.fillMaxWidth(), PictureShape.Square) {
                     Text(
                         alt,
-                        modifier = Modifier.padding(12.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = StackedCornerClearance),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        onTextLayout = { if (it.hasVisualOverflow) onDescriptionOverflow() },
                     )
                 }
             }

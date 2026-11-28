@@ -16,6 +16,13 @@ const polish: Finding = {
   text: "The helper could sit closer to its field",
 };
 
+/** craft.md asks for `none` with the principle it breaks, in whatever words the reader puts it. */
+const polishWithPrinciple: Finding = {
+  ...polish,
+  id: "polish-2",
+  rule: "none (show before you say: a meter says where the learner is)",
+};
+
 const onBase: Finding = {
   before: true,
   id: "base-1",
@@ -59,9 +66,10 @@ function readWith(findings: Finding[]) {
 
 describe("closing a finding", () => {
   it("files polish and faults already on the base in an issue, misleading ones too, and the check passes them", async () => {
-    const { check, findingsNow, root } = readWith([polish, onBase, misleadingOnBase, unsorted]);
+    const findings = [polish, polishWithPrinciple, onBase, misleadingOnBase, unsorted];
+    const { check, findingsNow, root } = readWith(findings);
 
-    for (const id of [polish.id, onBase.id, misleadingOnBase.id, unsorted.id]) {
+    for (const { id } of findings) {
       // oxlint-disable-next-line no-await-in-loop -- Each close rewrites the same manifest.
       await resolveFinding({ id, root, state: { issue: 2790, state: "issue" } });
     }
@@ -69,7 +77,7 @@ describe("closing a finding", () => {
     const result = await check();
 
     assert.deepEqual(kinds(result), []);
-    assert.match(formatCheck(result, root), /^Findings: 4 filed in an issue;/mu);
+    assert.match(formatCheck(result, root), /^Findings: 5 filed in an issue;/mu);
     const closed = await findingsNow();
     assert.ok(closed.every((finding) => finding.state === "issue"));
   });

@@ -86,6 +86,7 @@ import com.zoonk.android.feature.ceremonies.CertificatesMoment
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.ceremonies.MomentCeremony
 import com.zoonk.android.feature.player.engine.CompletionStatus
+import com.zoonk.android.feature.player.engine.DaySkill
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonNotice
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -117,6 +118,7 @@ import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalResultNotes
 import com.zoonk.android.feature.player.steps.LocalScreenWork
+import com.zoonk.android.feature.player.steps.LocalStepChecked
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.LocalWordBankCheck
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
@@ -135,6 +137,7 @@ import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LocalOptionKeys
@@ -687,6 +690,7 @@ private fun Content(
 
             CompositionLocalProvider(
                 LocalFeedbackReveal provides reveal,
+                LocalStepChecked provides (state.phase == LessonPhase.Feedback),
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
             ) {
@@ -820,18 +824,30 @@ private fun Notice(
     val (icon, text) =
         when (state.notice) {
             // Drawn with what the check adds ([CheckAdded]), so nothing above the answer moves.
-            LessonNotice.SelfCorrect, null -> return
+            LessonNotice.SelfCorrect, null -> {
+                return
+            }
 
-            LessonNotice.AnswerNotSaved -> R.drawable.ic_cloud_off to R.string.player_notice_answer_not_saved
+            LessonNotice.AnswerNotSaved -> {
+                R.drawable.ic_cloud_off to R.string.player_notice_answer_not_saved
+            }
 
-            LessonNotice.PictureReady -> R.drawable.ic_image to R.string.player_notice_picture_ready
+            LessonNotice.PictureReady -> {
+                R.drawable.ic_image to R.string.player_notice_picture_ready
+            }
 
-            LessonNotice.WritingSkipped -> R.drawable.ic_edit_off to R.string.player_notice_writing_skipped
+            LessonNotice.SkillSkipped -> {
+                when (state.skillRestore?.skill) {
+                    DaySkill.Writing -> R.drawable.ic_edit_off to R.string.player_notice_writing_skipped
+                    is DaySkill.Speaking -> R.drawable.ic_mic_off to R.string.player_notice_speaking_skipped
+                    null -> return
+                }
+            }
         }
 
     NoticeLine(icon, text) {
-        if (state.notice == LessonNotice.WritingSkipped && state.writingRestore != null && state.phase == LessonPhase.Playing) {
-            TextButton(onClick = viewModel::restoreWriting) { Text(stringResource(R.string.player_write_again)) }
+        if (state.notice == LessonNotice.SkillSkipped && state.phase == LessonPhase.Playing) {
+            TextButton(onClick = viewModel::restoreSkill, edge = ButtonEdge.End) { Text(stringResource(R.string.player_turn_back_on)) }
         }
     }
 }
@@ -847,7 +863,12 @@ private fun NoticeLine(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(
             text = stringResource(text),
             modifier = Modifier.weight(1f),

@@ -11,7 +11,7 @@ import {
   buildProviderOptions,
 } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
-import { getLanguagePromptContext } from "../_utils/prompt-language";
+import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import fixPrompt from "./language-lesson-fix.prompt.md";
@@ -38,22 +38,32 @@ const RESPELLING_RULES: Partial<Record<string, string>> = {
 
 /**
  * A learner who reads the app in the language they're learning gets definitions instead of
- * translations, and nothing compared with another language.
+ * translations, and nothing compared with another language. A fix appends its rules to the
+ * writer's.
  */
 function getSystemPrompt({
+  fixing = false,
   learnerLanguage,
   targetLanguage,
-}: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage">): string {
+}: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage"> & {
+  fixing?: boolean;
+}): string {
   const respelling = RESPELLING_RULES[learnerLanguage] ?? "";
   const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
 
-  return selectPromptVariants({
+  const writerPrompt = selectPromptVariants({
     template: basePrompt,
     variants: { bilingual: !sameLanguage, sameLanguage },
   }).replace("{{READER_RESPELLING}}\n", () => respelling);
+
+  return fillPromptLanguages({
+    learnerLanguage,
+    targetLanguage,
+    template: fixing ? `${writerPrompt}\n${fixPrompt}` : writerPrompt,
+  });
 }
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, and the tip before its practice. */
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, and the tip before its practice and pattern. */
 const schema = z.object({
   words: z
     .array(
@@ -97,6 +107,50 @@ const schema = z.object({
       }),
     )
     .min(1),
+  patternTable: z
+    .object({
+      prompt: z.string(),
+      modelWord: z.string(),
+      modelMeaning: z.string().nullable(),
+      newWord: z.string(),
+      newMeaning: z.string().nullable(),
+      rows: z
+        .array(
+          z.object({
+            label: z.string(),
+            labelMeaning: z.string().nullable(),
+            model: z.string(),
+            answer: z.string(),
+            blank: z.boolean(),
+          }),
+        )
+        .min(2),
+      choices: z.array(z.string()).min(2),
+      explanation: z.string(),
+    })
+    .nullable(),
+  dialogue: z
+    .object({
+      prompt: z.string(),
+      scene: z.string(),
+      lines: z
+        .array(
+          z.object({ speaker: z.enum(["them", "you"]), text: z.string(), translation: z.string() }),
+        )
+        .min(1),
+      replies: z
+        .array(
+          z.object({
+            text: z.string(),
+            translation: z.string(),
+            isBest: z.boolean(),
+            why: z.string(),
+          }),
+        )
+        .min(2),
+      explanation: z.string(),
+    })
+    .nullable(),
   writing: z.object({
     prompt: z.string(),
     answers: z.array(z.string()).min(1),
@@ -248,7 +302,7 @@ ${formatLessonProblems(params.problems)}
 `;
 
   return runLanguageLessonTask({
-    instructions: `${getSystemPrompt(params)}\n${fixPrompt}`,
+    instructions: getSystemPrompt({ ...params, fixing: true }),
     params,
     task: "language-lesson-fix",
     userPrompt,
