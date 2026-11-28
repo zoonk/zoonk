@@ -458,6 +458,108 @@ describe("word and sentence fixes", () => {
     });
   });
 
+  it("keeps a sentence's clip when its new text says what the clip says, and its revert keeps it too", async () => {
+    const clip = {
+      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
+      audioModel: "old-voice",
+      audioPromptVersion: "v1",
+      audioRunId: "old-run",
+      audioUrl: "https://blob.test/rent-12.mp3",
+    };
+
+    const { sentence } = await languageLessonFixture({ sentenceText: "The rent is 12 dollars" });
+    await prisma.sentence.update({ data: clip, where: { id: sentence.id } });
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [
+        {
+          id: sentence.id,
+          keepClip: true,
+          model: "Sentence",
+          set: { sentence: "The rent is twelve dollars" },
+        },
+      ],
+      reason: "Spell the number out as the clip says it.",
+    });
+
+    expect(fix).toMatchObject({ media: [], mediaOwed: false });
+    expect(fix.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } }),
+    ).resolves.toMatchObject({ ...clip, sentence: "The rent is twelve dollars" });
+
+    await signInProposer();
+    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
+
+    if (revert.status !== "proposed") {
+      throw new Error(`Expected a revert, got ${revert.status}`);
+    }
+
+    expect(revert.fix).toMatchObject({ mediaOwed: false });
+
+    const approver = await signInApprover();
+
+    await expect(approve({ fixId: revert.fix.id, key: approver.key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } }),
+    ).resolves.toMatchObject({ ...clip, sentence: "The rent is 12 dollars" });
+  });
+
+  it("refuses to keep a clip a sentence doesn't have, or one whose text stays", async () => {
+    const { sentence } = await languageLessonFixture();
+    await signInProposer();
+
+    const result = await proposeContentFix({
+      fixes: [
+        {
+          changes: [
+            {
+              id: sentence.id,
+              keepClip: true,
+              model: "Sentence",
+              set: { sentence: "How much is the monthly rent?" },
+            },
+          ],
+        },
+      ],
+      reason: "Spell the number out.",
+    });
+
+    expect(result).toMatchObject({ status: "invalid" });
+    expect(result).toHaveProperty("message", expect.stringContaining("has no clip to keep"));
+
+    const unchanged = await proposeContentFix({
+      fixes: [
+        {
+          changes: [
+            {
+              id: sentence.id,
+              keepClip: true,
+              model: "Sentence",
+              set: { romanization: "how much" },
+            },
+          ],
+        },
+      ],
+      reason: "Add a romanization.",
+    });
+
+    expect(unchanged).toMatchObject({ status: "invalid" });
+    expect(unchanged).toHaveProperty("message", expect.stringContaining("keepClip goes with"));
+  });
+
   it("refuses new text another row of the language already holds, naming it", async () => {
     const { sentence, word } = await languageLessonFixture();
 

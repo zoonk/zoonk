@@ -21,7 +21,7 @@ function RestoredPicture({ change }: { change: StoredChange }) {
   );
 }
 
-/** What a revert puts back as it was, with nothing recorded or drawn again. */
+/** What a fix keeps or a revert puts back as it was, with nothing recorded or drawn again. */
 export function Restored({ change }: { change: StoredChange }) {
   return (
     <>
