@@ -1,20 +1,13 @@
 import "server-only";
 import {
   type PlannedActivityChange,
-  type PublishedLessonScreen,
   planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
-import {
-  type LessonScreen,
-  type LessonSpec,
-  estimateLessonMinutes,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
 import { type StepKind, prisma } from "@zoonk/db";
 import { describeActivityTemplates, listPlannerTemplates } from "../activities/writer-templates";
 import { readSavedStepMarks } from "../marks/step-marks";
 import { getStepImageRequest } from "../media/_utils/step-image-request";
-import { toReviewProblems } from "../quality/lesson-review-problems";
 import { claimLessonActivitiesDraft } from "./_utils/lesson-activities-draft-claim";
 import { readLessonRepairBase } from "./_utils/lesson-repair-base";
 import {
@@ -22,14 +15,11 @@ import {
   loadPublishedLessonInputs,
   toWritingContext,
 } from "./_utils/lesson-writing-inputs";
+import { type ActivityFinding, keepChanges, reviewActivities } from "./_utils/review-activities";
 import { ACTIVITY_SERVICE_TIER, writeCheckedActivities } from "./_utils/written-activities";
-import { readLessonMap } from "./lesson-map";
 import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
 type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
-
-/** `stepId` is the published screen a problem names, or null for the whole lesson. */
-type Finding = { problem: string; stepId: string | null };
 
 type ScreenEntry =
   | { id: string }
@@ -50,7 +40,7 @@ export type LessonActivitiesDraft =
       added: { screen: number; template: string }[];
       dropped: string[];
       /** What the check found on the lesson's other screens, which this fix leaves as they are. */
-      findings: Finding[];
+      findings: ActivityFinding[];
       setPlan: LessonSpec;
       setScreens: { screens: ScreenEntry[]; version: number };
       reason: string;
@@ -95,96 +85,6 @@ async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
   return (await readStagedLessonVersion(lessonId))
     ? "A new version is waiting to replace it."
     : null;
-}
-
-function toReviewScreens({
-  activities,
-  steps,
-}: {
-  activities: ReadonlyMap<number, object>;
-  steps: readonly StoredStep[];
-}): PublishedLessonScreen[] {
-  return steps.map((step, index) => {
-    const content = activities.get(index);
-    return content ? { content, kind: "activity" } : { content: step.content, kind: step.kind };
-  });
-}
-
-function readReviewSummary(summary: unknown) {
-  const map = readLessonMap(summary);
-
-  return map
-    ? { ideas: map.ideas.map(({ label, text }) => ({ label, text })), shape: map.shape }
-    : null;
-}
-
-function keepChanges({
-  original,
-  revised,
-  kept,
-}: {
-  original: LessonSpec;
-  revised: LessonSpec;
-  kept: ReadonlySet<number>;
-}): LessonSpec {
-  const screens = revised.screens.map((screen, index): LessonScreen =>
-    kept.has(index) ? screen : (original.screens[index] ?? screen),
-  );
-
-  return {
-    ...revised,
-    estimatedMinutes: estimateLessonMinutes(screens.map((screen) => screen.kind)),
-    screens,
-  };
-}
-
-/**
- * The lesson check reads the lesson with its new activities. An activity it flags is left out; what
- * it finds on other screens is reported, since this fix keeps those as they are.
- */
-async function reviewActivities({
-  analytics,
-  context,
-  steps,
-  summary,
-  valid,
-  writerModel,
-}: {
-  analytics?: Analytics;
-  context: ReturnType<typeof toWritingContext>;
-  steps: readonly StoredStep[];
-  summary: unknown;
-  valid: ReadonlyMap<number, object>;
-  writerModel: string;
-}) {
-  const { data } = await checkLessonQuality({
-    ...context,
-    analytics,
-    lesson: {
-      screens: toReviewScreens({ activities: valid, steps }),
-      summary: readReviewSummary(summary),
-    },
-    serviceTier: ACTIVITY_SERVICE_TIER,
-    writerModel,
-  });
-
-  const problems = toReviewProblems(data.issues);
-  const onActivity = (screen: number | null) => screen !== null && valid.has(screen);
-  const flagged = new Set(problems.flatMap(({ screen }) => (onActivity(screen) ? [screen] : [])));
-
-  return {
-    dropped: problems.flatMap(({ problem, screen }) =>
-      onActivity(screen) && screen !== null
-        ? [`The check flagged screen ${screen + 1}: ${problem}`]
-        : [],
-    ),
-    findings: problems.flatMap(({ problem, screen }): Finding[] =>
-      onActivity(screen)
-        ? []
-        : [{ problem, stepId: screen === null ? null : (steps[screen]?.id ?? null) }],
-    ),
-    kept: new Map([...valid].filter(([index]) => !flagged.has(index))),
-  };
 }
 
 function toFixScreens({
