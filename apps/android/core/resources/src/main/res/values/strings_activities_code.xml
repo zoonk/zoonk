@@ -10,8 +10,8 @@
     <string name="activities_code_phase_starting">Getting %1$s ready…</string>
     <string name="activities_code_phase_compiling">Compiling your code…</string>
     <string name="activities_code_phase_running">Running your code…</string>
-    <string name="activities_code_run_offline">Running %1$s code needs a connection. Check yours and try again.</string>
-    <string name="activities_code_run_failed">Your code didn\'t run. Try again.</string>
+    <string name="activities_code_run_offline">Running %1$s code needs a connection.</string>
+    <string name="activities_code_run_failed">We couldn\'t run your code.</string>
     <string name="activities_code_too_long">This program is too long to run. Shorten it and try again.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Code</string>
