@@ -62,6 +62,7 @@ import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberSpokenCode
 import com.zoonk.android.ui.components.LimitNotice
@@ -333,8 +334,8 @@ private fun CodePanel(
             }
         }
         val spoken = rememberSpokenCode()
-        // Editable lines are one-line fields, so the program keeps its lines' shape and scrolls.
-        CodeFrame(stringResource(R.string.activities_code_code), wraps = false, stopPerLine = true, holdsFields = true) {
+        val column = codeColumnWidth(style)
+        CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = true) { wraps ->
             lines.forEachIndexed { index, line ->
                 val number = index + 1
                 val isError = errorLine == number
@@ -352,6 +353,7 @@ private fun CodePanel(
                             language = language,
                             label = stringResource(R.string.activities_code_line_yours, number),
                             readOnly = isLocked,
+                            wraps = wraps,
                             onSubmit = onRun,
                             modifier = Modifier.weight(1f),
                         )
@@ -364,7 +366,13 @@ private fun CodePanel(
                         spoken = spoken.line(line, number),
                         style = style,
                     ) {
-                        CodeLineText(highlightedLines.getOrElse(index) { emptyList() }, wraps = false, style = style)
+                        CodeLineText(
+                            highlightedLines.getOrElse(index) { emptyList() },
+                            wraps,
+                            Modifier.weight(1f, fill = wraps),
+                            style = style,
+                            column = column,
+                        )
                     }
                 }
             }

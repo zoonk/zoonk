@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -50,7 +53,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +62,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -211,8 +214,11 @@ fun styledCodeLine(
         }
     }
 
-internal fun indentOf(tokens: List<CodeToken>): Int =
-    codeLineText(tokens).takeWhile { it == ' ' || it == '\t' }.fold(0) { column, char ->
+internal fun indentOf(tokens: List<CodeToken>): Int = codeIndent(codeLineText(tokens))
+
+/** How many columns a line's leading spaces and tabs take. */
+fun codeIndent(text: String): Int =
+    text.takeWhile { it == ' ' || it == '\t' }.fold(0) { column, char ->
         if (char == '\t') column + TAB_SIZE - column % TAB_SIZE else column + 1
     }
 
@@ -221,7 +227,7 @@ internal fun indentOf(tokens: List<CodeToken>): Int =
  * it grows with the text: Android scales large sizes in sp less than the font at a big font scale.
  */
 @Composable
-private fun columnWidth(style: TextStyle): TextUnit {
+fun codeColumnWidth(style: TextStyle): TextUnit {
     val measurer = rememberTextMeasurer(cacheSize = 1)
     val density = LocalDensity.current
     return remember(style, measurer, density) {
@@ -236,11 +242,73 @@ private fun columnWidth(style: TextStyle): TextUnit {
 
 private const val COLUMN_SAMPLE = 20
 
+/** A wrapped line's rows hang in at most this share of its width (main's `min(indent, 33%)`). */
+private const val MAX_HANG = 1f / 3
+
+/**
+ * How far a wrapped line's rows hang in (main's `wrapIndent`): its indentation, but never more than a
+ * third of the line's width, so a deep indent in a narrow column (large text) leaves room for code.
+ * [measure] goes on the line, to read the width it's given.
+ */
+@Stable
+class WrapHang internal constructor() {
+    private var width by mutableIntStateOf(0)
+
+    val measure: Modifier =
+        Modifier.layout { measurable, constraints ->
+            if (constraints.hasBoundedWidth) width = constraints.maxWidth
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+
+    /** [columns] columns of [column] in ems of a [fontSize] px font, held to a third of the width. */
+    fun ems(
+        columns: Int,
+        column: TextUnit,
+        fontSize: Float,
+    ): Float {
+        val full = columns * column.value
+        return if (width == 0) full else minOf(full, width * MAX_HANG / fontSize)
+    }
+}
+
+@Composable
+fun rememberWrapHang(): WrapHang = remember { WrapHang() }
+
+/** Wrapped rows that hang [ems] in, at a [style]'s size. */
+fun TextStyle.hanging(ems: Float): TextStyle = if (ems > 0f) copy(textIndent = TextIndent(restLine = ems.em)) else this
+
+/**
+ * Main's continuation arrows: one for each extra row [rows] wrapped, in [ink], [left] px from the
+ * text's start for a font of `em` px. By default they sit under the line's number, as a listing's do.
+ */
+fun Modifier.wrapMarks(
+    arrow: Painter,
+    ink: Color,
+    rows: () -> TextLayoutResult?,
+    left: Density.(em: Float) -> Float = { em -> -(NUMBER_GAP * 2).toPx() - em * ARROW_SIZE },
+): Modifier =
+    drawBehind {
+        val layout = rows() ?: return@drawBehind
+        val em =
+            layout.layoutInput.style.fontSize
+                .toPx()
+        val size = em * ARROW_SIZE
+        val x = left(em)
+        for (row in 1 until layout.lineCount) {
+            val top = layout.getLineTop(row) + (layout.getLineBottom(row) - layout.getLineTop(row) - size) / 2
+            translate(left = x, top = top) {
+                with(arrow) { draw(Size(size, size), colorFilter = ColorFilter.tint(ink)) }
+            }
+        }
+    }
+
 /**
  * A code line's text. Wrapped, each extra row starts at the line's own indentation plus [hang]
- * columns (an editor's "same indent"), and an arrow marks each one: under the line's number
- * (main's `CodeLine`), or with a [hang], where the row hangs in, at the line's own indentation
- * (main's `CodeSnippet`). A listing measures [column] once for all its lines.
+ * columns (an editor's "same indent"), held to a third of the line's width ([WrapHang]), and an
+ * arrow marks each one: under the line's number (main's `CodeLine`), or with a [hang], where the
+ * row hangs in, at the line's own indentation (main's `CodeSnippet`). A listing measures [column]
+ * once for all its lines.
  */
 @Composable
 fun CodeLineText(
@@ -249,52 +317,35 @@ fun CodeLineText(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.zoonkType.code,
     hang: Int = 0,
-    column: TextUnit = columnWidth(style),
+    column: TextUnit = codeColumnWidth(style),
 ) {
     val indent = remember(tokens) { indentOf(tokens) }
     val colors = codeColors()
-    val text =
-        remember(tokens, indent, colors, column, hang) {
-            val line = styledCodeLine(tokens, colors)
-            if (indent + hang == 0) {
-                line
-            } else {
-                AnnotatedString
-                    .Builder()
-                    .apply {
-                        withStyle(ParagraphStyle(textIndent = TextIndent(restLine = column * (indent + hang)))) { append(line) }
-                    }.toAnnotatedString()
-            }
-        }
+    val text = remember(tokens, colors) { styledCodeLine(tokens, colors) }
+    val wrapHang = rememberWrapHang()
+    val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
+    val ems = if (wraps) wrapHang.ems(indent + hang, column, fontSize) else 0f
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val arrow = painterResource(R.drawable.ic_subdirectory_arrow_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    val gap = NUMBER_GAP * 2
 
     Text(
         text = text,
         modifier =
             modifier.then(
                 if (wraps) {
-                    Modifier.drawBehind {
-                        val rows = layout ?: return@drawBehind
-                        val em =
-                            rows.layoutInput.style.fontSize
-                                .toPx()
-                        val size = em * ARROW_SIZE
-                        val left = if (hang > 0) indent * column.value * em else -gap.toPx() - size
-                        for (row in 1 until rows.lineCount) {
-                            val top = rows.getLineTop(row) + (rows.getLineBottom(row) - rows.getLineTop(row) - size) / 2
-                            translate(left = left, top = top) {
-                                with(arrow) { draw(Size(size, size), colorFilter = ColorFilter.tint(ink)) }
-                            }
+                    val marks =
+                        if (hang > 0) {
+                            Modifier.wrapMarks(arrow, ink, { layout }) { em -> maxOf(0f, (ems - hang * column.value) * em) }
+                        } else {
+                            Modifier.wrapMarks(arrow, ink, { layout })
                         }
-                    }
+                    wrapHang.measure.then(marks)
                 } else {
                     Modifier
                 },
             ),
-        style = style,
+        style = style.hanging(ems),
         softWrap = wraps,
         onTextLayout = { layout = it },
     )
@@ -497,7 +548,7 @@ fun CodeListing(
 ) {
     val lines = remember(code, language) { highlightCode(code, language) }
     val digits = lines.size.toString().length
-    val column = columnWidth(MaterialTheme.zoonkType.code)
+    val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
 
     CodeFrame(label, modifier, variant, stopPerLine = stopPerLine) { wraps ->
@@ -532,7 +583,7 @@ fun CodeSnippet(
     modifier: Modifier = Modifier,
 ) {
     val lines = remember(code, language) { highlightCode(code, language) }
-    val column = columnWidth(MaterialTheme.zoonkType.code)
+    val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
 
     ProvideLayoutDirection(LayoutDirection.Ltr) {

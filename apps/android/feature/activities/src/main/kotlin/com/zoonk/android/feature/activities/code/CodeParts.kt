@@ -19,10 +19,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -65,8 +67,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -74,8 +78,13 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.code.CodeColors
 import com.zoonk.android.ui.code.codeColors
+import com.zoonk.android.ui.code.codeColumnWidth
+import com.zoonk.android.ui.code.codeIndent
+import com.zoonk.android.ui.code.hanging
 import com.zoonk.android.ui.code.highlightCode
+import com.zoonk.android.ui.code.rememberWrapHang
 import com.zoonk.android.ui.code.styledCodeLine
+import com.zoonk.android.ui.code.wrapMarks
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
@@ -114,51 +123,77 @@ internal val codeKeyboard =
 private fun KeyEvent.isEnter() = key == Key.Enter || key == Key.NumPadEnter
 
 /**
- * Measures a field at a 48 dp touch height but takes only one code [line]'s room, reaching into the lines around it,
- * so an editable line keeps the listing's rhythm.
+ * Measures a field at a 48 dp touch height but takes only its rows' room, at least one code [line]'s, reaching into the
+ * lines around it, so an editable line keeps the listing's rhythm.
  */
 private fun Modifier.reachingNeighbors(line: Dp): Modifier =
     layout { measurable, constraints ->
-        val touch = maxOf(constraints.minHeight, TOUCH_HEIGHT.roundToPx())
+        val rows = maxOf(measurable.minIntrinsicHeight(constraints.maxWidth), line.roundToPx())
+        val touch = maxOf(constraints.minHeight, TOUCH_HEIGHT.roundToPx(), rows)
         val placeable = measurable.measure(constraints.copy(minHeight = touch, maxHeight = maxOf(constraints.maxHeight, touch)))
-        val height = line.roundToPx()
-        layout(placeable.width, height) { placeable.placeRelative(0, (height - placeable.height) / 2) }
+        layout(placeable.width, rows) { placeable.placeRelative(0, (rows - placeable.height) / 2) }
     }
 
 private val TOUCH_HEIGHT = 48.dp
 
-/** Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. */
+/** One line stays one line: a pasted line break goes, as main's field drops it. */
+private val OneLine =
+    InputTransformation {
+        val text = asCharSequence()
+        for (index in text.indices.reversed()) {
+            if (text[index] == '\n' || text[index] == '\r') delete(index, index + 1)
+        }
+    }
+
+/**
+ * Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. Where the listing [wraps], the
+ * line wraps with it: its extra rows hang at its indentation, never past a third of its width, each marked with an arrow
+ * under its number, as the lines around it are.
+ */
 @Composable
 internal fun CodeLineField(
     state: TextFieldState,
     language: CodeLanguage,
     label: String,
     readOnly: Boolean,
+    wraps: Boolean,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val style = MaterialTheme.zoonkType.codeField
+    val hang = rememberWrapHang()
+    val column = codeColumnWidth(style)
+    val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
+    val ems = if (wraps) hang.ems(codeIndent(state.text.toString()), column, fontSize) else 0f
+    var rows by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
+    val arrow = painterResource(R.drawable.ic_subdirectory_arrow_right)
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+
     BasicTextField(
         state = state,
         modifier =
             modifier
-                .reachingNeighbors(
-                    with(LocalDensity.current) {
-                        MaterialTheme.zoonkType.codeField.lineHeight
-                            .toDp()
-                    },
-                ).semantics { contentDescription = label }
+                .then(hang.measure)
+                .reachingNeighbors(with(LocalDensity.current) { style.lineHeight.toDp() })
+                .semantics { contentDescription = label }
                 .onPreviewKeyEvent { event ->
                     if (event.isEnter() && event.type == KeyEventType.KeyDown) onSubmit()
                     event.isEnter()
                 },
         readOnly = readOnly,
-        textStyle = MaterialTheme.zoonkType.codeField.copy(color = MaterialTheme.colorScheme.onSurface),
-        keyboardOptions = codeKeyboard,
-        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = OneLine,
+        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(ems),
+        keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Done),
+        lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         onKeyboardAction = { onSubmit() },
+        onTextLayout = { result -> rows = result },
         outputTransformation = Highlighting(language, codeColors()),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        decorator = { field -> Box(contentAlignment = Alignment.CenterStart) { field() } },
+        decorator = { field ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
+            }
+        },
     )
 }
 
