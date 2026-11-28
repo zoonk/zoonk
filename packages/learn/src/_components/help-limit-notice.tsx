@@ -7,6 +7,7 @@ import { type ReactNode } from "react";
 import {
   isRollingCap,
   receivedAtOf,
+  subscribingLifts,
   useComesBackLine,
   useLines,
   useMapLessonsWords,
@@ -82,8 +83,16 @@ type RollingCap = {
   tier: EntitlementTier;
 };
 
-/** A cap counted by the day, or once in total (a guest's). Without a `period`, the day's help is used up. */
-type FixedCap = { period?: "day" | "total"; status: "limitReached"; tier: EntitlementTier };
+/**
+ * A cap counted by the day, or once in total (a guest's). Without a `period`, the day's help is used
+ * up. A `ceiling` is the same on every plan, so subscribing doesn't lift it.
+ */
+type FixedCap = {
+  ceiling?: boolean;
+  period?: "day" | "total";
+  status: "limitReached";
+  tier: EntitlementTier;
+};
 
 export type HelpLimit = SlowDown | FixedCap | RollingCap | SignUpRequired;
 
@@ -134,9 +143,9 @@ export type LimitWords = {
 /** What the learner asked for when the help ran out; without it the notice names no kind. */
 export type HelpKind = "explanations" | "messages" | "questions" | "runs" | "uploads";
 
-type NoticeLimit =
+export type NoticeLimit =
   | { status: "signUpRequired" | "slowDown" }
-  | { status: "limitReached"; tier: EntitlementTier };
+  | { ceiling?: boolean; status: "limitReached"; tier: EntitlementTier };
 
 export function needsAccount(limit: NoticeLimit): boolean {
   return (
@@ -149,15 +158,13 @@ function toWayOn({
   linkComponent,
   routes,
 }: Omit<LimitNoticeProps, "className"> & { limit: NoticeLimit }): ReactNode {
-  if (limit.status === "slowDown" || (limit.status === "limitReached" && limit.tier === "plus")) {
-    return null;
+  if (needsAccount(limit)) {
+    return <CreateAccountLink href={routes.signUp} />;
   }
 
-  return needsAccount(limit) ? (
-    <CreateAccountLink href={routes.signUp} />
-  ) : (
+  return subscribingLifts(limit) ? (
     <SubscribeAction href={routes.upgrade} link={linkComponent} />
-  );
+  ) : null;
 }
 
 function LimitNoticeBody({
@@ -347,7 +354,7 @@ export function LimitMainAction({ limit }: { limit: NoticeLimit }) {
     return <SignUpMainAction />;
   }
 
-  return limit.status === "limitReached" && limit.tier === "free" ? <SubscribeMainAction /> : null;
+  return subscribingLifts(limit) ? <SubscribeMainAction /> : null;
 }
 
 /** `action` sits beside its Subscribe, such as starting the lesson once the free one is back. */

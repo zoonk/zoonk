@@ -217,6 +217,33 @@ describe("a program run on our servers", () => {
     },
     {
       error: {
+        code: "USAGE_LIMIT_REACHED",
+        details: { limit: { limit: 300, period: "day", resource: "codeRun", tier: "free" } },
+        message: "This plan's limit is reached",
+      },
+      expected: { ceiling: true, period: "day", status: "limitReached", tier: "free" },
+      status: 429,
+    },
+    {
+      error: {
+        code: "USAGE_LIMIT_REACHED",
+        details: { limit: { limit: 60, period: "day", resource: "codeRun", tier: "guest" } },
+        message: "This plan's limit is reached",
+      },
+      expected: { ceiling: true, period: "day", status: "limitReached", tier: "guest" },
+      status: 403,
+    },
+    {
+      error: {
+        code: "USAGE_LIMIT_REACHED",
+        details: { limit: { period: "day", resource: "aiSpend", tier: "free" } },
+        message: "This plan's limit is reached",
+      },
+      expected: { period: "day", status: "limitReached", tier: "free" },
+      status: 402,
+    },
+    {
+      error: {
         code: "SLOW_DOWN",
         details: { retryAfterSeconds: 5 },
         message: "Take a short break, then try again",

@@ -176,7 +176,16 @@ describe("a code runner in a language our servers run", () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
     await expect.element(runButton()).toBeEnabled();
+  });
+
+  it("offers no plan for the day's run ceiling, which every plan shares", async () => {
+    openJava(async () => ({ ceiling: true, period: "day", status: "limitReached", tier: "free" }));
+    await runButton().click();
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+    await expect.element(page.getByText("More tomorrow.")).toBeVisible();
+    expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
   });
 
   it("asks a guest for an account when running needs one", async () => {

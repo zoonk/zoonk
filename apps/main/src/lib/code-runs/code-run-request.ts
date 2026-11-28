@@ -11,10 +11,16 @@ import {
 import { type CodeRunOutcome, type RunCode } from "@zoonk/player/lesson/types";
 import { safeAsync } from "@zoonk/utils/error";
 import { createParser } from "eventsource-parser";
+import { z } from "zod";
 
 const HTTP_CONFLICT = 409;
 const OFFLINE: CodeRunOutcome = { status: "offline" };
 const UNAVAILABLE: CodeRunOutcome = { status: "unavailable" };
+
+/** The day's run ceiling is the same on every plan, so its notice offers none. */
+const runCeilingSchema = z.object({
+  error: z.object({ details: z.object({ limit: z.object({ resource: z.literal("codeRun") }) }) }),
+});
 
 function readJson(text: string): unknown {
   try {
@@ -100,7 +106,17 @@ async function toCodeRunOutcome({
   }
 
   const body: unknown = await response.json().catch(() => null);
-  return readRefusedLimit({ body, status: response.status }) ?? UNAVAILABLE;
+  const limit = readRefusedLimit({ body, status: response.status });
+
+  if (
+    limit?.status === "limitReached" &&
+    limit.period !== "rolling30Days" &&
+    runCeilingSchema.safeParse(body).success
+  ) {
+    return { ...limit, ceiling: true };
+  }
+
+  return limit ?? UNAVAILABLE;
 }
 
 /** From the browser, since a run takes seconds and would hold up the lesson's Server Actions. */
