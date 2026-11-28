@@ -252,14 +252,16 @@ async function preparePapers({
 
     const reserved = reservedPapers(papers).toSorted((a, b) => Number(a.later) - Number(b.later));
 
-    /* oxlint-disable no-await-in-loop -- Each chooser alternative can use the last paper's writes. */
-    for (const { key } of first) {
-      if (!reserved.some((supply) => supply.key === key)) {
-        const progress = await open(key);
-        await progress.end("written");
-      }
-    }
+    await Promise.all(
+      first
+        .filter(({ key }) => !reserved.some((supply) => supply.key === key))
+        .map(async ({ key }) => {
+          const progress = await open(key);
+          await progress.end("written");
+        }),
+    );
 
+    /* oxlint-disable no-await-in-loop -- A paper the learner waits on is written first, and the papers after it can take what it wrote; each chooser alternative then recounts after the last write. */
     for (const supply of reserved) {
       await writePaper({ input, progress: await open(supply.key), supply, workflowRunId });
     }
