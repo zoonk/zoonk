@@ -48,6 +48,21 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export const A = { maxRetries: 5, model };",
+      "step.maxRetries = 30;",
+      'export function B() { throw new RetryableError("Busy", { retryAfter: "1m" }); }',
+      'import pRetry from "p-retry";',
+    ],
+    good: [
+      "export const A = { retries: 5, model };",
+      "export const B = options.maxRetries;",
+      "export const C = error instanceof RetryableError;",
+      'export const D = { "max-retries": 1 };',
+    ],
+    rule: "no-custom-retry",
+  },
+  {
+    bad: [
       'export const A = <div role="dialog" />;',
       'export const B = <section role={"alertdialog"} />;',
     ],

@@ -349,6 +349,19 @@
     },
     {
       "files": [
+        "apps/api/src/**",
+        "apps/main/src/**",
+        "packages/ai/src/**",
+        "packages/auth/src/**",
+        "packages/core/src/**",
+        "packages/db/src/**",
+        "packages/utils/src/**"
+      ],
+      "rules": { "zoonk/no-custom-retry": "error" }
+    },
+    { "files": ["*.test.ts", "*.test.tsx"], "rules": { "zoonk/no-custom-retry": "off" } },
+    {
+      "files": [
         "apps/main/**",
         "apps/api/**",
         "packages/learn/**",

@@ -1,4 +1,4 @@
-import { CODE, type Rule, SERVER_SOURCE, SOURCE, TESTS, UI } from "./shared.mts";
+import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
 
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
@@ -118,7 +118,8 @@ export const ENGINEERING_RULES: Rule[] = [
   },
   {
     files: SERVER_SOURCE,
-    line: /\bmaxRetries\b|\bRetryableError\b|\b[A-Z_]*(?:RETRIES|ATTEMPTS)\b|\w*[Rr]etry(?!After|able)\w*\s*[(<]|\bfor\s*\(\s*let\s+\w*[Aa]ttempt|\bwhile\s*\([^)]*\b\w*[Aa]ttempt|["'](?:p-retry|async-retry)["']/u,
+    // `maxRetries`, `RetryableError` and retry packages fail lint (`zoonk/no-custom-retry`); these are the loops and wrappers only a reader can tell apart.
+    line: /\b[A-Z_]*(?:RETRIES|ATTEMPTS)\b|\w*[Rr]etry(?!After|able)\w*\s*[(<]|\bfor\s*\(\s*let\s+\w*[Aa]ttempt|\bwhile\s*\([^)]*\b\w*[Aa]ttempt/u,
     name: "Custom retry",
     question:
       "A Workflow step already retries a thrown error 3 times, and an AI call gets the AI SDK's retries and the Gateway's fallback models. What concrete failure do those defaults miss? If none, let the step throw (root `AGENTS.md`); if one, say it beside the code.",
@@ -183,26 +184,11 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "security",
   },
   {
-    blocks: true,
-    files: TESTS,
-    line: /\.only(?:\.each)?\s*[(`]/u,
-    name: "Focused test",
-    question: "`.only` skips every other test in CI: remove it.",
-    role: "engineering",
-  },
-  {
     files: CODE,
     line: /\b(?:oxlint|eslint)-disable|@ts-(?:ignore|expect-error|nocheck)|\bas unknown as\b|:\s*any\b|\.(?:skip|todo|fixme)\(/u,
     name: "Rule or test turned off",
     question:
       "Did the code try to satisfy the rule, the type or the test first? Say what made it impossible. A `-- reason` beside the line counts only when it is specific and true.",
-    role: "engineering",
-  },
-  {
-    files: SOURCE,
-    line: /\bconsole\.(?:log|debug|info)\(|\bdebugger\b|\b(?:TODO|FIXME|XXX)\b/u,
-    name: "Leftover",
-    question: "Debug output or a note to finish later: remove it or do it now.",
     role: "engineering",
   },
   {

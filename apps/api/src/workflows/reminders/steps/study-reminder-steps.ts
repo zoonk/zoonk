@@ -78,8 +78,8 @@ export async function sendStudyReminderPushStep({
     await clearStudyReminderPhone({ token: delivery.token, userId });
   }
 
-  // The push service said it didn't deliver and asked us to wait; past the claimed window the retry sends nothing.
   if (outcome.status === "retry") {
+    // oxlint-disable-next-line zoonk/no-custom-retry -- The push service said it didn't deliver and asked us to wait; past the claimed window the retry sends nothing.
     throw new RetryableError("Push service asked to retry the study reminder", {
       retryAfter: new Date(Date.now() + outcome.retryAfterMs),
     });
