@@ -1,6 +1,6 @@
 # Lanes
 
-A large task is split among subagents (lanes) whose edits don't overlap. Every slice lands on the task's one branch, and the lead opens the task's one PR ([finishing a task](../../AGENTS.md#finishing-a-task)). Each lane is placed by [models](models.md) and [providers](providers.md).
+A large task is split among subagents (lanes) whose edits don't overlap. Every slice lands on the task's one branch, and the lead opens the task's one PR ([finishing a task](../../AGENTS.md#finishing-a-task)). Each lane's model comes from [models](models.md).
 
 ## Who owns what
 

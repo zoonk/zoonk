@@ -2,7 +2,9 @@
 
 Which model and reasoning effort a task gets. Always use the latest version of each model, resolved from the live catalog: write "the latest Opus", never a version number, in these instructions and in a brief. Map effort names to each provider's supported equivalents.
 
-Claude and OpenAI models pair by tier: Haiku and Luna, Sonnet and Terra, Opus and Sol, Fable and Astra. Where a row names both families, pick the one whose provider comes first by reset ([providers](providers.md)).
+Claude and OpenAI models pair by tier: Haiku and Luna, Sonnet and Terra, Opus and Sol, Fable and Astra. Where a row names both families, either fits.
+
+Which provider account runs an agent is the user's call: follow their own instructions on accounts and quotas, which live outside the repository. Without any, check what each provider has left before a delegation round, and when one hits a usage limit, hand its unfinished work to another with the brief, decisions, changed files, verification and open issues, then stop the original so the work isn't done twice.
 
 | Task                                                                           | Model and reasoning                                                                                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
