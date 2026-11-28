@@ -77,6 +77,7 @@ private struct RevealPhaseRow: View {
       } label: {
         label
       }
+      .disclosureGroupStyle(.foldUnderLabel)
     }
   }
 
