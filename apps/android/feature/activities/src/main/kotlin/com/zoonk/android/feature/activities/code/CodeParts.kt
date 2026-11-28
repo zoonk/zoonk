@@ -66,16 +66,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
 import com.zoonk.android.ui.code.codeColors
 import com.zoonk.android.ui.code.codeColumnWidth
@@ -348,25 +352,45 @@ internal fun SandboxRunBar(
     )
 }
 
-/** Why the code couldn't run, and Try again in Run's place. */
+/** Why the code couldn't run, which is ours (the connection, our servers), and Try again in Run's place. */
 @Composable
 internal fun RunFailed(
     message: String,
     onTryAgain: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            message,
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        RunFailure(AnnotatedString(message), mine = false)
         OutlinedButton(onClick = onTryAgain) {
             Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(18.dp))
             Text(stringResource(R.string.load_failed_try_again), Modifier.padding(start = 8.dp))
         }
     }
 }
+
+/**
+ * Main's `RunFailure`: why a run stopped or didn't happen, after the ⊗ mark. The learner's own failures (their program's error,
+ * its loop, its length) are [mine], in the error's red; ours (the connection, our servers, a runtime that didn't load) are in
+ * the muted ink, so they don't read as the learner's mistake. Words are ours; only the program's or compiler's own text is set
+ * in code ([runText]).
+ */
+@Composable
+internal fun RunFailure(
+    text: AnnotatedString,
+    mine: Boolean,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    val ink = if (mine) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LineMarker(style) { Icon(painterResource(R.drawable.ic_cancel), null, Modifier.size(16.dp), tint = ink) }
+        Text(text, color = ink, style = style)
+    }
+}
+
+/** Text the program or its compiler wrote, in the code's font. */
+internal fun runText(text: String): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(text) } }
 
 /** Start over when the code changed, and Run, with a [status] line under them while it has one. */
 @Composable

@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -183,29 +184,31 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
 
         val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
         if (failure != null) {
-            Text(
-                when (failure) {
-                    is QueryRun.Error -> {
-                        failure.message
-                    }
+            // The engine's own error in the code's font; SQLite not loading is ours, not the query's.
+            when (failure) {
+                is QueryRun.Error -> {
+                    RunFailure(runText(failure.message), mine = true)
+                }
 
-                    QueryRun.Timeout -> {
-                        val seconds = checkNotNull(CodeLanguage.Sql.timeLimitSeconds)
-                        pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)
-                    }
+                QueryRun.Timeout -> {
+                    val seconds = checkNotNull(CodeLanguage.Sql.timeLimitSeconds)
+                    RunFailure(
+                        AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)),
+                        mine = true,
+                    )
+                }
 
-                    QueryRun.TooManyRows -> {
-                        stringResource(R.string.activities_code_query_too_many_rows)
-                    }
+                QueryRun.TooManyRows -> {
+                    RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
+                }
 
-                    else -> {
-                        stringResource(R.string.activities_code_runtime_failed, CodeLanguage.Sql.displayName)
-                    }
-                },
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
-            )
+                else -> {
+                    RunFailure(
+                        AnnotatedString(stringResource(R.string.activities_code_runtime_failed, CodeLanguage.Sql.displayName)),
+                        mine = false,
+                    )
+                }
+            }
         }
 
         if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale)

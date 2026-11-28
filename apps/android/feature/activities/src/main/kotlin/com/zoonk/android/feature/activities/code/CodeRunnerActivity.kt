@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.code
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -236,38 +238,35 @@ private fun ServerRunBar(
         }
 
         else -> {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Only a shorter program runs, so Run stays for after the learner shortens it, with no Try again.
-                if (issue == ServerRunIssue.TooLong) {
-                    Text(
-                        stringResource(R.string.activities_code_too_long),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+            Box {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Only a shorter program runs, so Run stays for after the learner shortens it, with no Try again.
+                    if (issue == ServerRunIssue.TooLong) {
+                        RunFailure(AnnotatedString(stringResource(R.string.activities_code_too_long)), mine = true)
+                    }
+                    if (limit != null) {
+                        LimitNotice(
+                            limit,
+                            LimitSubject.Runs,
+                            onCreateAccount = { navigator?.open(AppRoute.Login) },
+                            onSubscribe = { navigator?.open(AppRoute.Subscription) },
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    if (limit?.hasWayOn != true) {
+                        RunControls(
+                            hasRun = hasRun,
+                            isExploring = isExploring,
+                            isRunning = model.isRunning,
+                            onRun = onRun,
+                            onReset = onReset,
+                            canRun = limit == null,
+                            status = phaseLine(model.isRunning, model.phase, language),
+                        )
+                    }
                 }
-                if (limit != null) {
-                    LimitNotice(
-                        limit,
-                        LimitSubject.Runs,
-                        onCreateAccount = { navigator?.open(AppRoute.Login) },
-                        onSubscribe = { navigator?.open(AppRoute.Subscription) },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-                // The notice leaves as a short break ends, so TalkBack hears here that Run is back.
+                // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
                 if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
-                if (limit?.hasWayOn != true) {
-                    RunControls(
-                        hasRun = hasRun,
-                        isExploring = isExploring,
-                        isRunning = model.isRunning,
-                        onRun = onRun,
-                        onReset = onReset,
-                        canRun = limit == null,
-                        status = phaseLine(model.isRunning, model.phase, language),
-                    )
-                }
             }
         }
     }
@@ -542,35 +541,43 @@ private fun StopNotice(
     val message =
         when {
             run.stop == ProgramStop.Error && error != null -> {
-                error.line?.let { stringResource(R.string.activities_code_error_line, it, error.message) } ?: error.message
+                error.line?.let { lineError(it, error.message) } ?: runText(error.message)
             }
 
             run.stop == ProgramStop.Timeout -> {
-                language.timeLimitSeconds?.let { pluralStringResource(R.plurals.activities_code_stopped_after, it, it) }
-                    ?: stringResource(R.string.activities_code_took_too_long)
+                AnnotatedString(
+                    language.timeLimitSeconds?.let { pluralStringResource(R.plurals.activities_code_stopped_after, it, it) }
+                        ?: stringResource(R.string.activities_code_took_too_long),
+                )
             }
 
             run.stop == ProgramStop.TooMuchOutput -> {
-                stringResource(R.string.activities_code_too_much_output)
+                AnnotatedString(stringResource(R.string.activities_code_too_much_output))
             }
 
             else -> {
                 return
             }
         }
-    val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono)
-    Row(
-        Modifier.semantics(mergeDescendants = true) {
-            liveRegion = LiveRegionMode.Polite
-        },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        LineMarker(
-            style,
-        ) { Icon(painterResource(R.drawable.ic_cancel), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error) }
-        Text(message, color = MaterialTheme.colorScheme.error, style = style)
+    RunFailure(message, mine = true)
+}
+
+/** "Line 4: " in our words, then the compiler's error in its own. */
+@Composable
+private fun lineError(
+    line: Int,
+    message: String,
+): AnnotatedString {
+    val (before, after) = stringResource(R.string.activities_code_error_line, line, ERROR_SLOT).split(ERROR_SLOT, limit = 2)
+    return buildAnnotatedString {
+        append(before)
+        append(runText(message))
+        append(after)
     }
 }
+
+/** Where a translation puts the error, found again once the line's words are filled in. */
+private const val ERROR_SLOT = "\u0000"
 
 @Composable
 private fun NotQuite(mistake: String) {
