@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { useLines } from "./comes-back-words";
-import { type LimitWords, type SlowDown } from "./help-limit-notice";
+import { type HelpLimit, type LimitWords, type SlowDown } from "./help-limit-notice";
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -16,6 +16,16 @@ const LATEST_INSTANT_MS = 8.64e15;
 /** When a short break of `seconds` counted from `from` ends: any wait still lands on an instant. */
 export function slowDownEnd(from: number, seconds: number): number {
   return Math.min(from + seconds * MS_PER_SECOND, LATEST_INSTANT_MS);
+}
+
+/** A short break as it arrives, given the instant it ends so `useLiveLimit` brings the action back then. */
+export function timedSlowDown<Limit extends HelpLimit>(limit: Limit): Limit {
+  return limit.status === "slowDown" && !limit.availableAt
+    ? {
+        ...limit,
+        availableAt: new Date(slowDownEnd(Date.now(), limit.retryAfterSeconds)).toISOString(),
+      }
+    : limit;
 }
 
 /**
