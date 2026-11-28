@@ -21,7 +21,7 @@ struct CodeRunBar: View {
   var reset: (() -> Void)?
   /// Why the last run didn't happen, in place of the runtime's "didn't load".
   var failure: LocalizedStringResource?
-  /// Why the last run can't happen until the code changes, under Run.
+  /// Why the last run can't happen until the code changes, over Run.
   var problem: LocalizedStringResource?
   /// What the run is doing, under Run.
   var progress: String?
@@ -56,6 +56,11 @@ struct CodeRunBar: View {
         }
         .buttonStyle(.outline)
       } else {
+        if let problem {
+          FailureLine(message: problem)
+            .typeStyle(.body)
+        }
+
         HStack(spacing: 8) {
           if let reset {
             Button(action: reset) {
@@ -73,10 +78,7 @@ struct CodeRunBar: View {
         }
         .controlSize(.large)
 
-        if let problem {
-          FailureLine(message: problem)
-            .typeStyle(.body)
-        } else if let line = loadingLine ?? progress {
+        if let line = loadingLine ?? progress {
           ActivityCaption(Text(line))
         }
       }
