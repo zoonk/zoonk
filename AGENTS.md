@@ -87,6 +87,7 @@ When you're:
 - **Picking a model for an agent:** [Models](.agents/guides/models.md)
 - **Waiting for a build, CI or a server:** [Waiting](.agents/guides/waiting.md)
 - **A rule looks wrong for your case:** [When a rule looks wrong](.agents/guides/exceptions.md)
+- **Changing an instruction, a skill or a guide:** [testing an instruction change](.agents/guides/instruction-changes.md)
 
 ## Maintaining these instructions
 
