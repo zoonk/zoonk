@@ -140,6 +140,7 @@ describe("a code runner in a language our servers run", () => {
 
     await runButton().click();
     await expect.element(page.getByText("The program ran out of memory.")).toBeVisible();
+
     await expect
       .element(page.getByText("java.lang.OutOfMemoryError: Java heap space"))
       .toBeVisible();
