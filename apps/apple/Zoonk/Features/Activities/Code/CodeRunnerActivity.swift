@@ -87,7 +87,8 @@ private struct CodeRunnerCanvas: View {
   @ActivityState("isStale") private var isStale = false
   @State private var runtime: CodeRuntimeStatus
   @State private var runtimeAttempt = 0
-  @FocusState private var editingLine: Int?
+  /// The line the keyboard is typing in.
+  @State private var editingLine: Int?
 
   init(context: ActivityCanvasContext, fields: CodeRunnerFields) {
     self.context = context
@@ -289,23 +290,25 @@ private struct CodeRunnerCanvas: View {
           spoken: isEditable ? nil : SpokenCode.line(line, number: number)
         ) {
           if isYours {
-            // Wraps as main's does, and as the lines around it do; Return runs the program.
-            // Checked, it stays a field that can't change: as text, a line is a fraction shorter,
-            // and everything under it would move up.
-            MultilineTextField(
+            // Return runs the program. Checked, it stays a field that can't change: as text, a
+            // line is a fraction shorter, and everything under it would move up.
+            CodeLineField(
               text: Binding(get: { line }, set: { edit(number, $0) }),
-              label: Text(
-                "Line \(number), yours to edit", tableName: "ActivitiesCode",
-                comment: "VoiceOver: a line of a program the learner edits"),
+              isEditing: Binding(
+                get: { editingLine == number },
+                set: { editing in
+                  if editing {
+                    editingLine = number
+                  } else if editingLine == number {
+                    editingLine = nil
+                  }
+                }),
+              language: fields.language.rawValue,
+              label: String(
+                localized: "Line \(number), yours to edit", table: "ActivitiesCode",
+                locale: .appLanguage, comment: "VoiceOver: a line of a program the learner edits"),
               onSubmit: startRun
             )
-            .textFieldStyle(.plain)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .keyboardType(.asciiCapable)
-            .submitLabel(.go)
-            .focused($editingLine, equals: number)
-            .codeColors(line, language: fields.language.rawValue)
             .disabled(isChecked)
           } else {
             CodeText(tokens: colored.indices.contains(index) ? colored[index] : [])

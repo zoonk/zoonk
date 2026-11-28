@@ -210,7 +210,7 @@ private struct ContinuationMarks: View {
 }
 
 /// Main's `CodeTokens`: a line's colored runs. Wrapped, its extra rows start at its own
-/// indentation, `hang` columns further in, each after an arrow there.
+/// indentation (`CodeIndent`), `hang` columns further in, each after an arrow there.
 struct CodeText: View {
   let tokens: [CodeHighlight.Token]
   /// For a line with no number to carry the arrows that mark its extra rows.
@@ -225,23 +225,58 @@ struct CodeText: View {
     let column = codeColumn(dynamicTypeSize, legibility: legibilityWeight)
     let hang = wraps ? CGFloat(hang) * column : 0
 
-    Text(line.drawn(breaks: wraps))
-      .textRenderer(HangingIndent(width: hang))
-      .padding(.leading, CGFloat(line.indent) * column + hang)
-      .fixedSize(horizontal: !wraps, vertical: true)
-      .overlay(alignment: .topLeading) {
-        if hang > 0 {
-          // Half a row's gap above and below, as a numbered line's own padding gives its arrows.
-          ContinuationMarks(
-            rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize), anchor: .leading
-          )
-          .frame(width: hang)
-          .padding(.vertical, -TypeStyle.code.rowGap(dynamicTypeSize) / 2)
-          .offset(x: CGFloat(line.indent) * column)
+    CodeIndent(width: CGFloat(line.indent) * column) {
+      Text(line.drawn(breaks: wraps))
+        .textRenderer(HangingIndent(width: hang))
+        .padding(.leading, hang)
+        .fixedSize(horizontal: !wraps, vertical: true)
+        .overlay(alignment: .topLeading) {
+          if hang > 0 {
+            // Half a row's gap above and below, as a numbered line's own padding gives its arrows.
+            ContinuationMarks(
+              rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize), anchor: .leading
+            )
+            .frame(width: hang)
+            .padding(.vertical, -TypeStyle.code.rowGap(dynamicTypeSize) / 2)
+          }
         }
-      }
-      .accessibilityLabel(Text(verbatim: line.written))
-      .accessibilityHidden(line.written.allSatisfy(\.isWhitespace))
+    }
+    .accessibilityLabel(Text(verbatim: line.written))
+    .accessibilityHidden(line.written.allSatisfy(\.isWhitespace))
+  }
+}
+
+/// Main's `wrapIndent`: a line's rows start at its indentation, but never more than a third of the
+/// way across, so a deep indent in a narrow frame (large text) leaves room for the code.
+struct CodeIndent: Layout {
+  let width: CGFloat
+
+  static func hang(_ width: CGFloat, across available: CGFloat?) -> CGFloat {
+    guard let available, available.isFinite else {
+      return width
+    }
+
+    return min(width, available / 3)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let inset = Self.hang(width, across: proposal.width)
+    let size = subviews.first?.sizeThatFits(rest(of: proposal, after: inset)) ?? .zero
+    return CGSize(width: size.width + inset, height: size.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let inset = Self.hang(width, across: proposal.width)
+    subviews.first?.place(
+      at: CGPoint(x: bounds.minX + inset, y: bounds.minY),
+      proposal: rest(of: proposal, after: inset)
+    )
+  }
+
+  private func rest(of proposal: ProposedViewSize, after inset: CGFloat) -> ProposedViewSize {
+    ProposedViewSize(width: proposal.width.map { max(0, $0 - inset) }, height: proposal.height)
   }
 }
 
