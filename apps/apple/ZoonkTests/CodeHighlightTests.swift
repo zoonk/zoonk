@@ -53,6 +53,7 @@ final class CodeHighlightTests: XCTestCase {
     XCTAssertEqual(
       colored("<?php echo strlen($name); # PHP", "php"),
       ["keyword <?php", "keyword echo", "builtin strlen", "comment # PHP"])
+    XCTAssertEqual(colored("#[Attribute] class Example {}", "php"), ["keyword class"])
     XCTAssertEqual(
       colored(#"def greet = puts "hi" # Ruby"#, "ruby"),
       ["keyword def", "builtin puts", #"string "hi""#, "comment # Ruby"])

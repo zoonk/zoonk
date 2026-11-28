@@ -335,7 +335,8 @@ struct CodeSyntax {
             "array_filter array_map count explode implode in_array json_encode printf sprintf str_repeat strlen strtolower strtoupper var_dump"
           ),
           rules: [
-            Rule(kind: .comment, pattern: #/\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/#),
+            // `#[` starts an attribute, not a comment.
+            Rule(kind: .comment, pattern: #/\/\/[^\n]*|#(?!\[)[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/#),
             Rule(kind: .keyword, pattern: /<\?php|\?>/),
           ] + cLikeRules.dropFirst())
       ),
