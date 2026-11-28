@@ -1,8 +1,8 @@
-import { numericCheck } from "@zoonk/testing/fixtures/activity-checks";
 import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 import {

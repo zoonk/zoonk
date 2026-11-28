@@ -13,8 +13,8 @@ import {
   CommandKeyHints,
   CommandList,
 } from "@zoonk/ui/components/command";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/command-palette-search";
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { FileIcon, type LucideIcon } from "lucide-react";

@@ -16,7 +16,7 @@ const NUMBER_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"] as const;
 
 /**
  * Every key the product answers beyond the control in focus. The handlers in
- * `@zoonk/ui/hooks/keyboard`, `ShortcutKbd` and `shortcutKeys` (for `aria-keyshortcuts`) all read
+ * `@zoonk/ui/hooks/use-keyboard`, `ShortcutKbd` and `shortcutKeys` (for `aria-keyshortcuts`) all read
  * it, and `scripts/verify/shortcut-keys.test.mts` fails on a key bound or drawn anywhere else.
  */
 export const SHORTCUTS = {

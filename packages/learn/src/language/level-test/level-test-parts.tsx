@@ -7,7 +7,7 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { MediaPending } from "@zoonk/ui/components/media-pending";
-import { useAudioKey } from "@zoonk/ui/hooks/keyboard";
+import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { HeadphonesIcon, PlayIcon } from "lucide-react";

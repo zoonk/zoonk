@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/voice-recorder";
+import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type CallLimit, useLiveLimit } from "../../_components/help-limit-notice";

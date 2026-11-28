@@ -3,7 +3,7 @@
 import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { ignoreHeldEnter } from "@zoonk/ui/hooks/keyboard";
+import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useFormatIsoDate } from "../_utils/iso-date";

@@ -15,7 +15,7 @@ import {
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@zoonk/ui/components/accordion";
 import { Button } from "@zoonk/ui/components/button";
 import { SwapLabel } from "@zoonk/ui/components/swap-label";
-import { useClipboard } from "@zoonk/ui/hooks/clipboard";
+import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, Copy } from "lucide-react";
 

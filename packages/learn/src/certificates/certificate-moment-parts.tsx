@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/certificates/certificate-contract";
 import { Burst } from "@zoonk/ui/components/burst";
 import { Button } from "@zoonk/ui/components/button";
-import { useCelebration } from "@zoonk/ui/hooks/celebration";
+import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";

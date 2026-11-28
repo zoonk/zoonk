@@ -9,7 +9,7 @@ function seedRunLibrary(): void {
 
   const script = `
     import { prisma } from "@zoonk/db";
-    import { writeSeedLibrary } from "@zoonk/db/seed";
+    import { writeSeedLibrary } from "@zoonk/db/prisma/seed";
     async function seed() {
       const [database] = await prisma.$queryRaw\`SELECT current_database() AS name\`;
       if (database?.name !== process.env.CORE_TEST_DATABASE_NAME) {

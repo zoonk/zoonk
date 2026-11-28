@@ -14,7 +14,7 @@ import {
   useMindMapSaves,
 } from "@zoonk/learn/mind-maps/use-mind-map-saves";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";

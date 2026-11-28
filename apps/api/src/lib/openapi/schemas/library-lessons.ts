@@ -9,7 +9,7 @@ import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-cont
 import { EXERCISE_KINDS } from "@zoonk/core/player/contracts/exercise-content";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { CourseLevel } from "@zoonk/db";
-import { baseMapViewSchema } from "@zoonk/player/base-map-view";
+import { baseMapViewSchema } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { serializedStepSchema } from "./language-exercise";

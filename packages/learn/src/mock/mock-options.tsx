@@ -2,7 +2,7 @@
 
 import { type MockAnswer, type MockChoice } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
-import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
+import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

@@ -4,7 +4,7 @@ import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fi
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BookOpenIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SURFACE_CLASS } from "../_components/surface";

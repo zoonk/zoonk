@@ -1,8 +1,12 @@
-import { choiceCheck, exampleData, numericCheck } from "@zoonk/testing/fixtures/activity-checks";
 import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  choiceCheck,
+  exampleData,
+  numericCheck,
+} from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import {
   type ActivityTemplateId,

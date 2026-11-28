@@ -12,7 +12,7 @@ import type Stripe from "stripe";
 const stripe = vi.hoisted(() => ({ cancel: vi.fn(), retrieve: vi.fn(), update: vi.fn() }));
 
 // Stripe is an external service; subscription persistence uses the real database.
-vi.mock("@zoonk/auth/stripe-client", () => ({
+vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: {
     subscriptions: { cancel: stripe.cancel, retrieve: stripe.retrieve, update: stripe.update },
   },

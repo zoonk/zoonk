@@ -1,6 +1,6 @@
 import { postToApp } from "@/lib/http/post-to-app";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
-import { type LessonCheckOutcome } from "@zoonk/player/lesson/types";
+import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 /** The player resends a failure with the same `attemptId`, so it's saved once. */

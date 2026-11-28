@@ -6,7 +6,7 @@ import { type AdminActionState } from "@/lib/use-admin-action-state";
 import {
   type PasskeyApprovalOptions,
   passkeyAssertionSchema,
-} from "@zoonk/auth/passkey-approval-contract";
+} from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { getContentFixApprovalOptions } from "@zoonk/core/staff/content-fixes/decide-content-fix";
 import { proposeContentFixRevertInAdmin } from "@zoonk/core/staff/content-fixes/propose-content-fix";
 import {

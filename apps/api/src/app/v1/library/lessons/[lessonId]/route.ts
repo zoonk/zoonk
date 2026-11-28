@@ -6,7 +6,7 @@ import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
 import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
-import { wordTutorSuggestions } from "@zoonk/player/tutor/suggestion-words";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { NextResponse } from "next/server";
 
 async function getLibraryLessonRoute(

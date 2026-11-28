@@ -3,7 +3,7 @@
 import { getLearnerSummaryState, subscribeToLearnerSummary } from "@/lib/learner/learner-store";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { runWhenIdle } from "@/lib/run-when-idle";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import {
   listenForCommandPaletteRequest,
   openCommandPalette,

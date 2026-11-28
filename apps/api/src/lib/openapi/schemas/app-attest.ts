@@ -1,7 +1,7 @@
 import {
   PLAY_INTEGRITY_HEADERS,
   playIntegrityHeadersSchema,
-} from "@zoonk/auth/play-integrity-contract";
+} from "@zoonk/auth/play-integrity/play-integrity-contract";
 import { z } from "zod";
 
 export const appAttestChallengeResponseSchema = z

@@ -7,7 +7,7 @@ import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { BusyContent, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getCourseStartRemedy } from "./course-start-remedy";

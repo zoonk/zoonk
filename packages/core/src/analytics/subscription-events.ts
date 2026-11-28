@@ -1,5 +1,5 @@
 import "server-only";
-import { type SubscriptionChange } from "@zoonk/auth/subscription-events";
+import { type SubscriptionChange } from "@zoonk/auth/stripe/subscription-events";
 import { type AnalyticsEvent } from "./events";
 import { trackLearnerEvents } from "./track-learner-event";
 

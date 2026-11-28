@@ -15,7 +15,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@zoonk/ui/components/popover";
-import { useIsMobile } from "@zoonk/ui/hooks/mobile";
+import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

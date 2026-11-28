@@ -2,7 +2,7 @@
 
 import { HELD_PRESS_SCRIPT } from "@zoonk/ui/lib/held-press-script";
 import { KEEP_TYPING_SCRIPT } from "@zoonk/ui/lib/kept-typing-script";
-import { PENDING_LINK_SCRIPT } from "@zoonk/ui/patterns/links/pending";
+import { PENDING_LINK_SCRIPT } from "@zoonk/ui/patterns/links/pending-link";
 
 /**
  * Scripts for the page's `<head>`, so they listen before anything paints. Client components, so a

@@ -5,7 +5,7 @@ import {
   addPasskey,
   deletePasskey,
   renamePasskey,
-} from "@zoonk/auth/passkey-client";
+} from "@zoonk/auth/passkeys/passkey-client";
 import { type PasskeyView } from "@zoonk/core/users/passkeys";
 import {
   ListGroup,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StripePriceTable, getStripePriceTable } from "@zoonk/auth/stripe-prices";
+import { type StripePriceTable, getStripePriceTable } from "@zoonk/auth/stripe/prices";
 import { BILLING_CURRENCIES, type PriceInfo } from "@zoonk/utils/currency";
 import { safeAsync } from "@zoonk/utils/error";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";

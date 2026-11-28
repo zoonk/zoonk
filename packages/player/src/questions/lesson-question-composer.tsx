@@ -9,7 +9,7 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@zoonk/ui/components/input-group";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

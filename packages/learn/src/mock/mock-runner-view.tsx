@@ -8,7 +8,7 @@ import {
   PopoverContent,
   PopoverDescription,
 } from "@zoonk/ui/components/popover";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookmarkIcon } from "lucide-react";

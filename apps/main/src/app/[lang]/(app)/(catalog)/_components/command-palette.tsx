@@ -18,7 +18,7 @@ import {
   CommandList,
 } from "@zoonk/ui/components/command";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/command-palette-search";
+import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

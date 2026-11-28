@@ -1,7 +1,7 @@
 "use client";
 
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 
 /**
  * A screen's main action, the one Enter presses, as a link that loads a document: sign-in leaves for

@@ -2,7 +2,10 @@
 
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
-import { type AnswerExplanationOutcome, type ExampleLine } from "@zoonk/player/lesson/types";
+import {
+  type AnswerExplanationOutcome,
+  type ExampleLine,
+} from "@zoonk/player/lesson/lesson-player-types";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 async function readBody(response: Response): Promise<unknown> {

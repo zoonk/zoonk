@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import { getWorkflowAuthHeaders } from "@/lib/workflow/auth-headers";
 import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
-import { type LessonTutorConfig } from "@zoonk/player/lesson/types";
+import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
 import { useMemo } from "react";
 import { type MainTutorCards } from "./use-tutor-cards";
 

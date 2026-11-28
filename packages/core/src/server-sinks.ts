@@ -5,7 +5,7 @@ import { registerAuthEventSink } from "@zoonk/auth/auth-events";
 import {
   registerPlusGrantSink,
   registerSubscriptionChangeSink,
-} from "@zoonk/auth/subscription-events";
+} from "@zoonk/auth/stripe/subscription-events";
 
 /**
  * For instrumentation's `register()`, which runs before the first request of every server, each

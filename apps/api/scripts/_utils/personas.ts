@@ -2,9 +2,12 @@ import { randomUUID } from "node:crypto";
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { type ScenarioState, seedPersonaCopy } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
-import { seedPlus } from "@zoonk/db/seed";
-import { type SeedLanguage } from "@zoonk/db/seed/localize";
-import { findSeedPersonaName, listSeedPersonas } from "@zoonk/db/seed/personas";
+import { seedPlus } from "@zoonk/db/prisma/seed";
+import { type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
+import {
+  findSeedPersonaName,
+  listSeedPersonas,
+} from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { type TimeShift, findLastWrite, writeLearnerCopy } from "./copy-learner";

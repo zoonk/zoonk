@@ -21,7 +21,7 @@ import {
   type MindMapLimit,
   type MindMapRequestOutcome,
 } from "@zoonk/learn/mind-maps/mind-maps-screen";
-import { type MindMapReaderActions } from "@zoonk/player/mind-maps/reader";
+import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { useMemo } from "react";
 

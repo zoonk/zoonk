@@ -1,4 +1,4 @@
-import { localizeObject } from "@zoonk/db/seed/localize";
+import { localizeObject } from "@zoonk/db/prisma/seed/_utils/localize";
 import { buildEnemGrading } from "../../../../../../db/src/prisma/seed/library/enem/enem-grading";
 import { writtenGradingSchema } from "../../../../library/exams/written-grading";
 

@@ -6,7 +6,7 @@ import { useLearnerClock } from "@zoonk/learn/_utils/learner-clock";
 import { type TutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { type TutorIdentity, TutorMessage } from "@zoonk/learn/conversation/tutor-identity";
 import { OpenPageHere } from "@zoonk/ui/components/open-page-here";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "../activities/_utils/use-reduced-motion";
 import {

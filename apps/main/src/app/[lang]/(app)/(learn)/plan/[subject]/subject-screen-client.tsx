@@ -10,7 +10,7 @@ import { buildSubjectMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map
 import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
-import { AskTutorEntry } from "@zoonk/player/tutor";
+import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useMemo } from "react";
 import { changePlanAction } from "../journey-actions";
 

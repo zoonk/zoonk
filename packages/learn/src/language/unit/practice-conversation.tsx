@@ -10,7 +10,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { EnterButton, EnterLink } from "../../_components/enter-button";

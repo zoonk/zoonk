@@ -1,6 +1,6 @@
 "use client";
 
-import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { focusStepTitle } from "../../_components/steps";

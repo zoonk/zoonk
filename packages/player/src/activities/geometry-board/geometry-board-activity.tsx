@@ -3,7 +3,7 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Button } from "@zoonk/ui/components/button";
-import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
