@@ -105,24 +105,26 @@ async function setup() {
   };
 }
 
+function expectItems(items: readonly { id: string }[], stored: object) {
+  return expect(
+    Promise.all(items.map((item) => prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }))),
+  ).resolves.toMatchObject(items.map(() => stored));
+}
+
 describe("test-outs across goals", () => {
   it("shares only the assessed scope with active and paused plans while keeping the shown day", async () => {
     const fixture = await setup();
     await fixture.testOut();
 
-    for (const item of [fixture.sourceItem, fixture.shared, fixture.pausedItem]) {
-      // oxlint-disable-next-line no-await-in-loop -- each plan must independently retain completion
-      await expect(
-        prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
-      ).resolves.toMatchObject({ completedAt: NOW, status: "testedOut" });
-    }
+    await expectItems([fixture.sourceItem, fixture.shared, fixture.pausedItem], {
+      completedAt: NOW,
+      status: "testedOut",
+    });
 
-    for (const item of [fixture.broadItem, fixture.chapterItem, fixture.foreignItem]) {
-      // oxlint-disable-next-line no-await-in-loop -- broader and foreign scope must remain open
-      await expect(
-        prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
-      ).resolves.toMatchObject({ completedAt: null, status: "todo" });
-    }
+    await expectItems([fixture.broadItem, fixture.chapterItem, fixture.foreignItem], {
+      completedAt: null,
+      status: "todo",
+    });
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.pending.id } }),

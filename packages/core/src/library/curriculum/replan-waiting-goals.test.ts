@@ -63,14 +63,14 @@ describe(replanGoalsWaitingOnSkills, () => {
     const first = await goalFixture({ userId: user.id });
     const second = await goalFixture({ userId: user.id });
 
-    for (const goalIds of [
+    const orders = [
       [first.id, second.id],
       [second.id, first.id],
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- Both orders must be preserved for the same pair of goals.
-      const waiting = await listGoalsWaitingOnSkills({ goalIds, skillIds: [] });
-      expect(waiting).toStrictEqual(goalIds);
-    }
+    ];
+
+    await expect(
+      Promise.all(orders.map((goalIds) => listGoalsWaitingOnSkills({ goalIds, skillIds: [] }))),
+    ).resolves.toStrictEqual(orders);
   });
 
   it("reports a goal whose plan changed while it re-planned, for later, and re-plans the others", async () => {
