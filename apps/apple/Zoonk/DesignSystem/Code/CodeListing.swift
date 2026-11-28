@@ -219,64 +219,51 @@ struct CodeText: View {
   @Environment(\.codeWraps) private var wraps
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @State private var width: CGFloat?
 
   var body: some View {
     let line = CodeLineText(tokens)
     let column = codeColumn(dynamicTypeSize, legibility: legibilityWeight)
     let hang = wraps ? CGFloat(hang) * column : 0
+    // The first row keeps the whole indentation; the rest start at most a third of the way in.
+    let inset = wraps ? CodeIndent.columns(line.indent, column: column, across: width) : line.indent
 
-    CodeIndent(width: CGFloat(line.indent) * column) {
-      Text(line.drawn(breaks: wraps))
-        .textRenderer(HangingIndent(width: hang))
-        .padding(.leading, hang)
-        .fixedSize(horizontal: !wraps, vertical: true)
-        .overlay(alignment: .topLeading) {
-          if hang > 0 {
-            // Half a row's gap above and below, as a numbered line's own padding gives its arrows.
-            ContinuationMarks(
-              rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize), anchor: .leading
-            )
-            .frame(width: hang)
-            .padding(.vertical, -TypeStyle.code.rowGap(dynamicTypeSize) / 2)
-          }
+    Text(line.drawn(breaks: wraps, held: line.indent - inset))
+      .textRenderer(HangingIndent(width: hang))
+      .padding(.leading, CGFloat(inset) * column + hang)
+      .fixedSize(horizontal: !wraps, vertical: true)
+      .overlay(alignment: .topLeading) {
+        if hang > 0 {
+          // Half a row's gap above and below, as a numbered line's own padding gives its arrows.
+          ContinuationMarks(
+            rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize), anchor: .leading
+          )
+          .frame(width: hang)
+          .padding(.vertical, -TypeStyle.code.rowGap(dynamicTypeSize) / 2)
+          .offset(x: CGFloat(inset) * column)
         }
-    }
-    .accessibilityLabel(Text(verbatim: line.written))
-    .accessibilityHidden(line.written.allSatisfy(\.isWhitespace))
+      }
+      .frame(maxWidth: wraps ? .infinity : nil, alignment: .leading)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        width = $0
+      }
+      .accessibilityLabel(Text(verbatim: line.written))
+      .accessibilityHidden(line.written.allSatisfy(\.isWhitespace))
   }
 }
 
-/// Main's `wrapIndent`: a line's rows start at its indentation, but never more than a third of the
-/// way across, so a deep indent in a narrow frame (large text) leaves room for the code.
-struct CodeIndent: Layout {
-  let width: CGFloat
-
-  static func hang(_ width: CGFloat, across available: CGFloat?) -> CGFloat {
-    guard let available, available.isFinite else {
-      return width
+/// Main's `wrapIndent`: how many columns a line's rows after its first start in. Its indentation,
+/// but never more than a third of the way across, so a deep indent in a narrow frame (large text)
+/// leaves room for the code.
+enum CodeIndent {
+  static func columns(_ indent: Int, column: CGFloat, across width: CGFloat?) -> Int {
+    guard let width, width.isFinite, column > 0 else {
+      return indent
     }
 
-    return min(width, available / 3)
-  }
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let inset = Self.hang(width, across: proposal.width)
-    let size = subviews.first?.sizeThatFits(rest(of: proposal, after: inset)) ?? .zero
-    return CGSize(width: size.width + inset, height: size.height)
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    let inset = Self.hang(width, across: proposal.width)
-    subviews.first?.place(
-      at: CGPoint(x: bounds.minX + inset, y: bounds.minY),
-      proposal: rest(of: proposal, after: inset)
-    )
-  }
-
-  private func rest(of proposal: ProposedViewSize, after inset: CGFloat) -> ProposedViewSize {
-    ProposedViewSize(width: proposal.width.map { max(0, $0 - inset) }, height: proposal.height)
+    return min(indent, Int(width / 3 / column))
   }
 }
 
@@ -346,13 +333,14 @@ struct CodeLineText {
     self.written = tokens.map(\.text).joined()
   }
 
-  /// `breaks` lets a wrapped line split where main's does.
-  func drawn(breaks: Bool) -> AttributedString {
+  /// `breaks` lets a wrapped line split where main's does. `held` columns of the indentation stay
+  /// on the first row as spaces it can't break after, when the rest hang in less (`CodeIndent`).
+  func drawn(breaks: Bool, held: Int = 0) -> AttributedString {
     guard !runs.isEmpty else {
       return AttributedString(" ")
     }
 
-    var text = AttributedString()
+    var text = AttributedString(String(repeating: "\u{00A0}", count: max(0, held)))
     var previous: Character?
 
     for token in runs {

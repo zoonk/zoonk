@@ -17,14 +17,9 @@ struct CodeLineField: UIViewRepresentable {
     Coordinator(self)
   }
 
-  func makeUIView(context: Context) -> UITextView {
-    let field = UITextView(usingTextLayoutManager: true)
+  func makeUIView(context: Context) -> CodeLineTextView {
+    let field = CodeLineTextView()
     field.delegate = context.coordinator
-    field.backgroundColor = .clear
-    field.isScrollEnabled = false
-    field.textContainerInset = .zero
-    field.textContainer.lineFragmentPadding = 0
-    field.textContainer.lineBreakMode = .byCharWrapping
     field.autocapitalizationType = .none
     field.autocorrectionType = .no
     field.spellCheckingType = .no
@@ -34,13 +29,17 @@ struct CodeLineField: UIViewRepresentable {
     field.inlinePredictionType = .no
     field.keyboardType = .asciiCapable
     field.returnKeyType = .go
-    field.adjustsFontForContentSizeCategory = false
     field.setContentHuggingPriority(.defaultLow, for: .horizontal)
     field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    field.widthChanged = { [weak coordinator = context.coordinator, weak field] in
+      if let coordinator, let field {
+        coordinator.show(field.text, in: field)
+      }
+    }
     return field
   }
 
-  func updateUIView(_ field: UITextView, context: Context) {
+  func updateUIView(_ field: CodeLineTextView, context: Context) {
     let coordinator = context.coordinator
     coordinator.parent = self
     coordinator.style = Style(
@@ -64,12 +63,13 @@ struct CodeLineField: UIViewRepresentable {
     }
   }
 
-  func sizeThatFits(_ proposal: ProposedViewSize, uiView field: UITextView, context: Context)
+  /// SwiftUI asks at several widths before it settles, so each is measured on a copy: styling the
+  /// field for a width it won't get would leave its rows laid out for that one.
+  func sizeThatFits(_ proposal: ProposedViewSize, uiView field: CodeLineTextView, context: Context)
     -> CGSize?
   {
     let width = proposal.width ?? .greatestFiniteMagnitude
-    context.coordinator.wrap(field, at: width)
-    let size = field.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+    let size = context.coordinator.size(of: text, at: width)
     return CGSize(width: proposal.width ?? size.width, height: size.height)
   }
 
@@ -83,20 +83,26 @@ struct CodeLineField: UIViewRepresentable {
     var parent: CodeLineField
     var style: Style?
     var isEditing = false
-    private var width = CGFloat.greatestFiniteMagnitude
     private var shown: (text: String, style: Style?, width: CGFloat)?
+    private lazy var measure = CodeLineTextView()
 
     init(_ parent: CodeLineField) {
       self.parent = parent
     }
 
-    func wrap(_ field: UITextView, at width: CGFloat) {
-      self.width = width
-      show(field.text, in: field)
+    func size(of text: String, at width: CGFloat) -> CGSize {
+      guard let style else {
+        return .zero
+      }
+
+      measure.attributedText = attributed(text, style: style, width: width)
+      return measure.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
     }
 
-    /// Restyles in place, so the caret stays where the learner left it.
+    /// Restyles in place for the field's own width, so the caret stays where the learner left it.
     func show(_ text: String, in field: UITextView) {
+      let width = field.bounds.width > 0 ? field.bounds.width : .greatestFiniteMagnitude
+
       guard let style, shown?.text != text || shown?.style != style || shown?.width != width
       else {
         return
@@ -108,24 +114,31 @@ struct CodeLineField: UIViewRepresentable {
         field.text = text
       }
 
-      let colored = colors(of: text, style: style)
+      let colored = attributed(text, style: style, width: width)
       let storage = field.textStorage
       storage.beginEditing()
-      storage.setAttributes(colored.base, range: NSRange(location: 0, length: storage.length))
+      storage.setAttributedString(colored)
+      storage.endEditing()
+      field.typingAttributes =
+        colored.length > 0 ? colored.attributes(at: 0, effectiveRange: nil) : [:]
+    }
+
+    private func attributed(_ text: String, style: Style, width: CGFloat) -> NSAttributedString {
+      let colored = colors(of: text, style: style, width: width)
+      let string = NSMutableAttributedString(string: text, attributes: colored.base)
 
       for (range, color, isComment) in colored.runs {
-        storage.addAttribute(.foregroundColor, value: color, range: range)
+        string.addAttribute(.foregroundColor, value: color, range: range)
 
         if isComment {
-          storage.addAttribute(.font, value: style.font.italic, range: range)
+          string.addAttribute(.font, value: style.font.italic, range: range)
         }
       }
 
-      storage.endEditing()
-      field.typingAttributes = colored.base
+      return string
     }
 
-    private func colors(of text: String, style: Style) -> (
+    private func colors(of text: String, style: Style, width: CGFloat) -> (
       base: [NSAttributedString.Key: Any], runs: [(NSRange, UIColor, Bool)]
     ) {
       let column = ("0" as NSString).size(withAttributes: [.font: style.font]).width
@@ -134,9 +147,11 @@ struct CodeLineField: UIViewRepresentable {
       paragraph.lineSpacing = style.rowGap
       paragraph.defaultTabInterval = CGFloat(CodeLineText.tabSize) * column
       paragraph.tabStops = []
-      paragraph.headIndent = CodeIndent.hang(
-        CGFloat(CodeLineText(text).indent) * column,
-        across: width == .greatestFiniteMagnitude ? nil : width)
+      paragraph.headIndent =
+        CGFloat(
+          CodeIndent.columns(
+            CodeLineText(text).indent, column: column,
+            across: width == .greatestFiniteMagnitude ? nil : width)) * column
 
       var runs: [(NSRange, UIColor, Bool)] = []
       var location = 0
@@ -187,6 +202,37 @@ struct CodeLineField: UIViewRepresentable {
       isEditing = false
       parent.isEditing = false
     }
+  }
+}
+
+/// A field with no room around its text that restyles when its width changes, since its rows hang
+/// by a share of it.
+final class CodeLineTextView: UITextView {
+  var widthChanged: (() -> Void)?
+  private var laidOutWidth: CGFloat = 0
+
+  init() {
+    super.init(frame: .zero, textContainer: nil)
+    backgroundColor = .clear
+    isScrollEnabled = false
+    textContainerInset = .zero
+    textContainer.lineFragmentPadding = 0
+    textContainer.lineBreakMode = .byCharWrapping
+    adjustsFontForContentSizeCategory = false
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  override func layoutSubviews() {
+    if bounds.width != laidOutWidth {
+      laidOutWidth = bounds.width
+      widthChanged?()
+    }
+
+    super.layoutSubviews()
   }
 }
 
