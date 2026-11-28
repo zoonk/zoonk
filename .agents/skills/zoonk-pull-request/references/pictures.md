@@ -1,10 +1,10 @@
 # A PR body with pictures
 
-Read this before `gh pr create` or `gh pr edit` sends a body that shows screenshots or videos.
+Read this before you send a PR body that shows screenshots or videos.
 
 ## Check them first
 
-Before `gh pr create` or `gh pr edit` sends a body with pictures, run `pnpm pr:media check <body.md> --root .` from the repository root and send it only once it passes: every picture captured, current and read ([what it holds a picture to](../../zoonk-commit/references/picture-gate.md)). Write each picture as `![description](path)`, with no spaces in the path; an `<img>`, `<video>` or reference-style picture fails, and so does picture syntax shown as an example in code (leave out the `!`). A picture from `pnpm pr:media device` goes in the body only in the section `pnpm pr:media device-section` writes ([the device section](../../zoonk-commit/references/picture-gate.md)). A picture copied away from its capture folder needs `--manifests <that folder>`. `NO PICTURES` means the body links none, so nothing was checked.
+Before a body with pictures is sent, run `pnpm pr:media check <body.md> --root .` from the repository root and send it only once it passes: every picture captured, current and read ([what it holds a picture to](../../zoonk-commit/references/picture-gate.md)). Write each picture as `![description](path)`, with no spaces in the path; an `<img>`, `<video>` or reference-style picture fails, and so does picture syntax shown as an example in code (leave out the `!`). A picture from `pnpm pr:media device` goes in the body only in the section `pnpm pr:media device-section` writes ([the device section](../../zoonk-commit/references/picture-gate.md)). A picture copied away from its capture folder needs `--manifests <that folder>`. `NO PICTURES` means the body links none, so nothing was checked.
 
 ## Upload them
 

@@ -1,6 +1,6 @@
 # Review threads: list, reply, resolve
 
-Unresolved threads, and the commands to reply and resolve (`<thread id>` is the thread's `id` from the first):
+Use your harness's review tools to list, reply to and resolve threads when it has them. Otherwise these list the unresolved threads and reply and resolve (`<thread id>` is the thread's `id` from the first):
 
 ```sh
 gh api graphql -F pr=<pr> -f query='
@@ -23,4 +23,4 @@ gh api graphql -f thread=<thread id> -f query='
 mutation($thread: ID!) { resolveReviewThread(input: {threadId: $thread}) { thread { isResolved } } }'
 ```
 
-Some reviewers post findings as PR comments (`gh pr view <pr> --comments`), which have no thread to resolve. Answer each with a PR comment that quotes its title and says what you did.
+Some reviewers post findings as PR comments, which have no thread to resolve. Answer each with a PR comment that quotes its title and says what you did.
