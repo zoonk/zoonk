@@ -15,6 +15,7 @@ export type AlignmentException = {
   piece: string;
   reason: string;
   relation: Relation | "column" | "one-filled" | (typeof PAGE_RULES)[number];
+  /** The capture's scenario, or its screen when it declares none (an Android test, a web URL). */
   scenario: string;
 } & ({ grantedBy: "user" } | { issue: number });
 

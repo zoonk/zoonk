@@ -188,6 +188,9 @@ export type AlignmentFinding = {
   source?: string;
 };
 
+/** What Android's capture writes for a screen its test gave no scenario. */
+export const UNDECLARED_SCENARIO = "not declared";
+
 export function configurationName({ locale, pointer, size, textScale }: Configuration) {
   return [size, pointer, locale === "en" ? "" : locale, textScale === 1 ? "" : `text ×${textScale}`]
     .filter(Boolean)

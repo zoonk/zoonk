@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
-import { type Capture } from "../verify/alignment-capture.mts";
+import { type Capture, UNDECLARED_SCENARIO } from "../verify/alignment-capture.mts";
 import { readCaptures } from "../verify/alignment-validate.mts";
 import { carryReads } from "./carry.mts";
 import {
@@ -64,7 +64,7 @@ function itemOf({ capture, picture }: Render, side: Side): CaptureItem {
     platform: "android",
     pointer: pointer === "touch" ? "coarse" : "fine",
     scale: capture.scale,
-    ...(capture.scenario && capture.scenario !== "not declared"
+    ...(capture.scenario && capture.scenario !== UNDECLARED_SCENARIO
       ? { scenario: capture.scenario }
       : {}),
     scheme: scheme === "dark" ? "dark" : "light",
