@@ -1,9 +1,28 @@
+import { ROOT_ENTRIES } from "../committed-source.mts";
 import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
+
+const KNOWN_ROOT = [...ROOT_ENTRIES].map((entry) => RegExp.escape(entry)).join("|");
 
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
 
 export const ENGINEERING_RULES: Rule[] = [
+  {
+    blocks: true,
+    created: /(?:^|\/)(?:status|decisions?|handoff|brief|notes?)(?:[-_.][\w.-]*)?\.(?:md|txt)$/iu,
+    name: "Task notes",
+    question:
+      "Task notes, status files, briefs and handoffs stay outside the repository: move this file to `~/zoonk-review` or your harness's scratchpad and leave it out of the commit. If it's a product file, give it a name that says what it holds.",
+    role: "engineering",
+  },
+  {
+    blocks: true,
+    created: new RegExp(`^(?!(?:${KNOWN_ROOT})(?:/|$))`, "u"),
+    name: "New top-level entry",
+    question:
+      "Put it inside an app, a package or `scripts/`; notes and reports stay outside the repository. If the root really needs it, add it to `ROOT_ENTRIES` in `scripts/verify/committed-source.mts`.",
+    role: "engineering",
+  },
   {
     files: SOURCE,
     line: /^\s*["']use client["']/u,

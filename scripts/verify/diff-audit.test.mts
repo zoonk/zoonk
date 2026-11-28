@@ -50,6 +50,22 @@ describe("reading a diff", () => {
   });
 });
 
+describe("files that never belong in a commit", () => {
+  it("blocks task notes and new top-level entries, and leaves product files alone", () => {
+    assert.deepEqual(
+      names([
+        file("STATUS.md", ["done"], true),
+        file("apps/main/HANDOFF-lane-2.md", ["next"], true),
+        file("notes/plan.txt", ["a"], true),
+        file("packages/core/src/library/sources/_test-fixtures/release.md", ["x"], true),
+        file("scripts/dev/stop.mts", ["export {};"], true),
+        file("README.md", ["x"], false),
+      ]),
+      ["Task notes ", "New top-level entry ", "Task notes ", "New top-level entry "],
+    );
+  });
+});
+
 describe("questioning a diff", () => {
   it("asks about effects, and about browser fetches only in client files", () => {
     const lines = ['"use client";', "useEffect(() => {", "  fetch(`/api/goals`).then(setGoals);"];
