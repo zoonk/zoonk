@@ -50,7 +50,16 @@ Give every new issue at least one label: one for each app or package the problem
 When no label fits, create the one the issue needs, not a set of them:
 
 - Name it after the app or package folder, with no prefix or `:area` suffix (such as `mailbox` or `i18n`).
-- Give a package `0e8a16` (the color shared by package labels); give a new app a color no other app label uses.
+- Give it its group's color:
+
+| Group               | Color    | Examples                                                             |
+| ------------------- | -------- | -------------------------------------------------------------------- |
+| External apps       | `1d76db` | `api`, `blog`, `main`                                                |
+| Mobile apps         | `d97706` | `android`, `apple`                                                   |
+| Internal apps       | `8a63d2` | `admin`, `cli`, `evals`, `mailbox`, `playground`                     |
+| Production packages | `0e8a16` | `ai`, `auth`, `core`, `db`, `i18n`, `learn`, `player`, `ui`, `utils` |
+| Tooling             | `6e7781` | `e2e`, `oxlint-plugin`, `testing`, `tooling`, `tsconfig`             |
+
 - Describe what it covers in a few words.
 
 ```sh
