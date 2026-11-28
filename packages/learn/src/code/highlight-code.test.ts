@@ -191,6 +191,12 @@ describe(highlightCode, () => {
     ]);
   });
 
+  it("takes a PHP attribute for code, not a comment to the line's end", () => {
+    expect(coloredLine("#[Attribute] class Example {}", "php")).toStrictEqual([
+      ["keyword", "class"],
+    ]);
+  });
+
   it("takes a Rust lifetime for a name, not a string to the line's end", () => {
     expect(coloredLine("fn first<'a>(s: &'a str) -> char { 'x' }", "rust")).toStrictEqual([
       ["keyword", "fn"],

@@ -180,7 +180,7 @@ const LANGUAGES: readonly Language[] = [
       "abstract and array as break case catch class const continue default do echo else elseif empty extends false final finally fn for foreach function global if implements instanceof interface isset match namespace new null or print private protected public readonly require return static switch throw trait true try unset use while yield",
     names: ["php"],
     rules: [
-      { kind: "comment", pattern: /\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/uy },
+      { kind: "comment", pattern: /\/\/[^\n]*|#(?!\[)[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/uy },
       { kind: "keyword", pattern: /<\?php|\?>/uy },
       ...C_LIKE_RULES.slice(1),
     ],
