@@ -1,4 +1,6 @@
-import { relative } from "node:path";
+import { join, relative } from "node:path";
+import { type AlignmentFinding } from "./alignment-capture.mts";
+import { alignmentLines } from "./alignment-summary.mts";
 import { CLS_DIGITS, type Finding, cumulativeLayoutShift } from "./checks.mts";
 import { isCraftLead } from "./craft-rules.mts";
 import { type LoadReport } from "./measure.mts";
@@ -63,28 +65,55 @@ function describePlaces(places: Place[], screensPerPage: Map<string, number>): s
     .join("; ");
 }
 
+function groupLine(group: Group, screensPerPage: Map<string, number>): string {
+  const low = Math.min(...group.values);
+  const high = Math.max(...group.values);
+
+  const range =
+    low === high
+      ? formatValue(low, group.unit)
+      : `${formatValue(low, group.unit)}–${formatValue(high, group.unit)}`;
+
+  const measured = group.values.length > 0 ? ` [${range}]` : "";
+  return `- **${group.check}**${measured}: ${group.message} — ${describePlaces(group.where, screensPerPage)}`;
+}
+
 function list(title: string, groups: Group[], screensPerPage: Map<string, number>): string[] {
   if (groups.length === 0) {
     return [];
   }
 
-  return [
-    `### ${title}`,
-    "",
-    ...groups.map((group) => {
-      const low = Math.min(...group.values);
-      const high = Math.max(...group.values);
+  return [`### ${title}`, "", ...groups.map((group) => groupLine(group, screensPerPage)), ""];
+}
 
-      const range =
-        low === high
-          ? formatValue(low, group.unit)
-          : `${formatValue(low, group.unit)}–${formatValue(high, group.unit)}`;
+const SCREENSHOTS_SHOWN = 4;
 
-      const measured = group.values.length > 0 ? ` [${range}]` : "";
-      return `- **${group.check}**${measured}: ${group.message} — ${describePlaces(group.where, screensPerPage)}`;
-    }),
-    "",
-  ];
+/** `--failures`: each failure with the screenshots of the loads it showed on. */
+function failureLines(
+  failures: Group[],
+  {
+    loads,
+    out,
+    screensPerPage,
+  }: { loads: LoadReport[]; out: string; screensPerPage: Map<string, number> },
+): string[] {
+  return failures.flatMap((group) => {
+    const shots = loads
+      .filter((load) =>
+        group.where.some((place) => place.page === load.path && place.screen === load.viewport),
+      )
+      .flatMap((load) => load.screenshots.map((screenshot) => relative(out, screenshot)));
+
+    const more =
+      shots.length > SCREENSHOTS_SHOWN ? ` and ${shots.length - SCREENSHOTS_SHOWN} more` : "";
+
+    return [
+      groupLine(group, screensPerPage),
+      ...(shots.length > 0
+        ? [`  Evidence: ${shots.slice(0, SCREENSHOTS_SHOWN).join(", ")}${more}`]
+        : []),
+    ];
+  });
 }
 
 function loadRows(loads: LoadReport[], out: string): string[] {
@@ -226,5 +255,40 @@ export function renderReport({
     "Paints are the screencast's frames after the navigation started, in the first color scheme, saved beside the screenshots in each screen's `-frames` folder and named by their time. More than a couple after the first paint, or a late last one, means the page changed after it appeared: a flash, a swap, a late image or an animation. Open them to see which.",
   ].join("\n");
 
-  return { failures: failures.length, markdown };
+  return {
+    failing: failureLines(failures, { loads, out, screensPerPage }),
+    failures: failures.length,
+    markdown,
+  };
+}
+
+/** What the CLI prints: the whole report, or with `--failures` only what failed and where its evidence is. */
+export function printedReport({
+  alignment,
+  failuresOnly,
+  out,
+  report,
+}: {
+  alignment: AlignmentFinding[];
+  failuresOnly: boolean;
+  out: string;
+  report: ReturnType<typeof renderReport>;
+}): string {
+  const path = `Report: ${join(out, "report.md")}`;
+
+  if (!failuresOnly) {
+    return `\n${report.markdown}\n\n${path}`;
+  }
+
+  return [
+    "",
+    report.failures > 0 ? `## ${report.failures} failing` : "No page check failed.",
+    "",
+    ...report.failing,
+    "",
+    ...alignmentLines(
+      alignment.filter((finding) => finding.level === "fail" || finding.level === "not-measured"),
+    ),
+    path,
+  ].join("\n");
 }

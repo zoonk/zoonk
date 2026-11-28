@@ -25,7 +25,7 @@ import { PAGE_OPTIONS, USAGE } from "./pages-usage.mts";
 import { PRESS_VIEWPORTS, launchPressBrowser, pressSection } from "./press-report.mts";
 import { type RenderReport, measureRender, renderRows } from "./queries.mts";
 import { readableSection } from "./readable.mts";
-import { renderReport } from "./report.mts";
+import { printedReport, renderReport } from "./report.mts";
 import { redactQuery, savedRequest } from "./requests.mts";
 import { type RoleCapture, captureRoles, renderRoleSheets } from "./roles.mts";
 import { findServerPid } from "./server-process.mts";
@@ -179,9 +179,11 @@ try {
 
       const failing = load.findings.filter((finding) => finding.level === "fail").length;
 
-      console.log(
-        `${path} ${viewport}: ${failing} failing, ${load.findings.length - failing} to look at`,
-      );
+      if (!values.failures || failing > 0) {
+        console.log(
+          `${path} ${viewport}: ${failing} failing, ${load.findings.length - failing} to look at`,
+        );
+      }
 
       for (const finding of load.findings.filter((item) => item.level === "fail")) {
         console.log(`  ${finding.check}: ${finding.message}`);
@@ -346,6 +348,9 @@ await writeFile(
   ),
 );
 
-console.log(`\n${report.markdown}\n\nReport: ${join(out, "report.md")}`);
+console.log(
+  printedReport({ alignment: alignment.findings, failuresOnly: values.failures, out, report }),
+);
+
 console.log(summaryLine(alignment.summary));
 process.exitCode = report.failures > 0 || alignment.summary.failed ? 1 : 0;
