@@ -88,6 +88,8 @@ Production and sandbox synchronization require `APPLE_IAP_APP_ID`, `APPLE_IAP_IS
 
 Start the repository with `pnpm dev`. The development launcher writes the printed clone-specific API URL to an ignored Xcode configuration file, so the next Debug build connects to the correct local API automatically. For a physical Apple device, follow the [LAN setup](../../README.md#lan-setup) to trust the local certificate and build with the HTTPS API URL. Open the printed Mailbox URL after requesting an email code to read the local OTP. Debug builds fall back to `http://localhost:4000` when no generated configuration exists, which matches `pnpm dev:direct`; `ZOONK_API_BASE_URL` remains available as a one-off Xcode scheme override.
 
+Real live calls on an iOS simulator can abort the app while its audio starts (`AURemoteIO::Initialize` RPC timeout). Check live calls on a physical iPhone, and screen states with a faked call.
+
 ## Localization
 
 Write user-facing English literals with a localizable SwiftUI or Foundation API, a translator comment, and the feature's String Catalog table. For example:
@@ -102,6 +104,8 @@ LocalizedStringResource(
 Build the Debug app after changing Swift copy so Xcode extracts the source strings. Run `pnpm --filter apple i18n` from the repository root to sync the catalogs and translate missing strings, then run `pnpm --filter apple i18n:lint`. Use `pnpm --filter apple i18n:sync` to sync source entries and comments without running translation.
 
 Keep catalogs together in `Zoonk/Resources/Localization`, named by feature or app surface, and use the generic `pt` locale. Xcode resolves each catalog from its table basename, while Eloqnt automatically discovers every catalog in this directory. Fix translations through the [translation rules](../../.agents/guides/translations.md), and don't add manual extraction state for ordinary source-driven strings.
+
+To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaults write -g AppleLanguages -array <code>` (and `AppleLocale`), then reboot it. Running `defaults write` on the simulator's `.GlobalPreferences.plist` path changes the Mac's own language instead.
 
 ## Crash reports
 
