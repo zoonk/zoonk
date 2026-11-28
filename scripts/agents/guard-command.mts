@@ -14,11 +14,6 @@ const RULES = [
     reason: "Stage this change's paths with `git add <path>…`, then commit without `-a`.",
   },
   {
-    pattern: new RegExp(String.raw`${GIT}stash\b(?!\s+(?:list|show)\b)`, "u"),
-    reason:
-      "The stash is shared by every worktree on this machine. Set work aside in a WIP commit on your branch instead.",
-  },
-  {
     pattern: new RegExp(String.raw`${GIT}commit\b[^;&|\n]*--amend\b`, "u"),
     reason: "Add a new commit instead: amending rewrites history other agents may have pulled.",
   },

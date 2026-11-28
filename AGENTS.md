@@ -54,7 +54,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 ## Finishing a task
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it, hands it back only when it's ready, green and reviewed, and **never merges it** ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)).
-- Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, stash, amend, force-push, skipping hooks, merging) and says why.
+- Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
 - The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance. Capture the before side before you edit ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
@@ -93,5 +93,5 @@ When you're:
 - **When an agent repeats a mistake, first make a tool catch it:** a lint rule, a script check, a hook, a better default or a clearer error message, with the fix in its message. Write prose only when no tool can, and remove something in the same change.
 - **Keep only what the code can't show:** Zoonk-specific rules, product decisions and gotchas, never advice a strong model follows unprompted, history or the example that prompted a rule. This file holds principles, rules every task needs and the index; a procedure or one area's rules go in the file the index points at.
 - **One home per rule, one subject per file;** link instead of restating. A skill's description says when to use it, and its `SKILL.md` holds only what every task that opens it needs.
-- Write for any contributor on any OS and harness: no personal names, paths or memory. Name the outcome and prefer the harness's tool for it when it has one.
+- Write for any contributor on any OS and harness: no personal names, paths or memory. Name the outcome and prefer the harness's tool for it when it has one, such as T3 Code's pull request, CI and device tools.
 - When you move a section, update what points at it (`git grep -n -e AGENTS.md -e .agents/`). `.agents/skills` is the source of truth, symlinked from `.claude/skills`; `pnpm agent-rules:check` holds sizes, links and symlinks.

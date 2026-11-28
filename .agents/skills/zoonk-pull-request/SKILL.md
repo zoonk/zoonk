@@ -5,7 +5,7 @@ description: Use when finishing a Zoonk task with its pull request, after pushin
 
 # Pull requests
 
-Use your harness's pull request, CI and review tools when it has them; the `gh` commands below are the fallback.
+Use your harness's pull request, CI and review tools when it has them (T3 Code has all three); the `gh` commands below are the fallback.
 
 A task is done when its one pull request is marked ready, no check is failing or still running on its head commit, the AI reviewers have reviewed it, and every review comment is answered and resolved. Never merge it; the user reviews and merges.
 
