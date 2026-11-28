@@ -30,7 +30,8 @@ function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
 /**
  * Runs the learner's program on this device, or on our servers for a language that needs them.
  * There, `phase` is what the run is doing, `problem` why it didn't come back, and `limit` a refused
- * run; a run that broke off is sent again under its request, so the server answers it once.
+ * run; a run whose answer never arrived is sent again under its request, so the server answers it
+ * once.
  */
 export function useCodeRun({
   answer,
@@ -70,7 +71,8 @@ export function useCodeRun({
       runCode: adapters.runCode,
     });
 
-    retry.current = outcome.status === "offline" ? { code, requestId } : null;
+    const mayHaveRun = outcome.status === "offline" || outcome.status === "serverError";
+    retry.current = mayHaveRun ? { code, requestId } : null;
     return outcome;
   }
 
@@ -92,8 +94,13 @@ export function useCodeRun({
       return;
     }
 
-    if (outcome.status === "offline" || outcome.status === "unavailable") {
-      setProblem(outcome.status);
+    if (outcome.status === "offline") {
+      setProblem("offline");
+      return;
+    }
+
+    if (outcome.status === "serverError" || outcome.status === "unavailable") {
+      setProblem("unavailable");
       return;
     }
 

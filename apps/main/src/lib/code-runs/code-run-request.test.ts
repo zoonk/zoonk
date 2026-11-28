@@ -280,9 +280,16 @@ describe("a program run on our servers", () => {
   it.each([
     { code: "VALIDATION_ERROR", status: 400 },
     { code: "UNAUTHORIZED", status: 401 },
-    { code: "INTERNAL_ERROR", status: 500 },
   ])("can't run when the server refuses with $code", async ({ code, status }) => {
     refuse(status, { code, message: "No" });
     await expect(run()).resolves.toMatchObject({ outcome: { status: "unavailable" } });
   });
+
+  it.each([500, 502, 503])(
+    "counts a %i as a server error, since the request may still have run",
+    async (status) => {
+      respond("Bad Gateway", { status });
+      await expect(run()).resolves.toMatchObject({ outcome: { status: "serverError" } });
+    },
+  );
 });

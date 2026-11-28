@@ -107,13 +107,15 @@ export type SpokenAnswerOutcome =
   | { retryAfterSeconds: number; status: "slowDown" };
 
 /**
- * `offline`: the request or its stream broke off, so the same `requestId` may still be running and
- * is sent again to retry. `unavailable`: the server answered but couldn't run it.
+ * `offline`: the request or its stream broke off; `serverError`: the server failed before it
+ * answered. Either way the same `requestId` may still have run, so it is sent again to retry, and
+ * the server answers it once. `unavailable`: the server answered that it couldn't run it.
  */
 export type CodeRunOutcome =
   | { result: CodeRunResult; status: "finished" }
   | { status: "alreadyRunning" }
   | { status: "offline" }
+  | { status: "serverError" }
   | { status: "unavailable" }
   | HelpLimit;
 

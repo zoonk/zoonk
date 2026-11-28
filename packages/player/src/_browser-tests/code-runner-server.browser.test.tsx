@@ -151,6 +151,26 @@ describe("a code runner in a language our servers run", () => {
     expect(requests[2]).not.toBe(requests[0]);
   });
 
+  it("asks again under the same request after the server failed, and under a new one once it answered", async () => {
+    const requests: string[] = [];
+    const outcomes: CodeRunOutcome[] = [{ status: "serverError" }, { status: "unavailable" }];
+
+    openJava(async ({ requestId }) => {
+      requests.push(requestId);
+      return outcomes.shift() ?? printed("Hello\n");
+    });
+
+    await runButton().click();
+    await expect.element(page.getByText("Your code didn't run. Try again.")).toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.poll(() => requests).toHaveLength(2);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
+    expect(requests[1]).toBe(requests[0]);
+    expect(requests[2]).not.toBe(requests[1]);
+  });
+
   it("stays busy while another run of the learner's is going, then shows its own", async () => {
     const outcomes: CodeRunOutcome[] = [{ status: "alreadyRunning" }];
     const requests: string[] = [];

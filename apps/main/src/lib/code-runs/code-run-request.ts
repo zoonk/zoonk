@@ -14,6 +14,7 @@ import { createParser } from "eventsource-parser";
 import { z } from "zod";
 
 const HTTP_CONFLICT = 409;
+const HTTP_SERVER_ERROR = 500;
 const OFFLINE: CodeRunOutcome = { status: "offline" };
 const UNAVAILABLE: CodeRunOutcome = { status: "unavailable" };
 
@@ -103,6 +104,10 @@ async function toCodeRunOutcome({
 
   if (response.status === HTTP_CONFLICT) {
     return { status: "alreadyRunning" };
+  }
+
+  if (response.status >= HTTP_SERVER_ERROR) {
+    return { status: "serverError" };
   }
 
   const body: unknown = await response.json().catch(() => null);
