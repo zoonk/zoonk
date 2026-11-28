@@ -58,8 +58,7 @@ async function sortSteps(page: Page) {
   await expect(rows).toHaveCount(STEPS.length);
   await expect(rows.first()).toBeEnabled();
 
-  // Each move starts from the order left by the last one.
-  /* oxlint-disable no-await-in-loop */
+  /* oxlint-disable no-await-in-loop -- Each drag starts from the order the last one left. */
   for (const [target, step] of STEPS.entries()) {
     const destination = rows.nth(target);
 
