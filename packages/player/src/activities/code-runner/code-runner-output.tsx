@@ -13,6 +13,7 @@ import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { NotQuiteLead } from "../../components/not-quite-lead";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
+import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 
 function OutputCell({
@@ -59,9 +60,12 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
 
   const message = (() => {
     if (run.stop === "error" && run.error) {
-      return run.error.line === null
-        ? run.error.message
-        : t("Line {line}: {error}", { error: run.error.message, line: String(run.error.line) });
+      const { line, message: error } = run.error;
+      const code = () => <RunText>{error}</RunText>;
+
+      return line === null
+        ? code()
+        : t.rich("Line {line}: <error></error>", { error: code, line: String(line) });
     }
 
     if (run.stop === "timeout") {
@@ -80,10 +84,9 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
   }
 
   return (
-    <p className="text-destructive-text flex gap-2 font-mono text-sm leading-snug" role="status">
-      <CircleX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <span className="min-w-0 wrap-break-word">{message}</span>
-    </p>
+    <RunFailure role="status" tone="error">
+      {message}
+    </RunFailure>
   );
 }
 

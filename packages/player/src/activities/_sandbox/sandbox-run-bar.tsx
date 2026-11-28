@@ -5,6 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
 import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { RunFailure } from "./run-failure";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 
 /** A warm run answers sooner, so its phases never flash. */
@@ -121,7 +122,7 @@ export function SandboxRunBar({
   if (problemText && problem !== "tooLong") {
     return (
       <div className="flex flex-col gap-2" role="alert">
-        <p className="text-destructive-text text-sm">{problemText}</p>
+        <RunFailure tone="neutral">{problemText}</RunFailure>
         <Button className="self-start" onClick={onRetry} variant="outline">
           <RotateCcw aria-hidden="true" />
           {t("Try again")}
@@ -133,9 +134,9 @@ export function SandboxRunBar({
   return (
     <div className="flex flex-col gap-1.5">
       {problemText && (
-        <p className="text-destructive-text text-sm" role="alert">
+        <RunFailure role="alert" tone="error">
           {problemText}
-        </p>
+        </RunFailure>
       )}
 
       <div className="flex items-center gap-2">

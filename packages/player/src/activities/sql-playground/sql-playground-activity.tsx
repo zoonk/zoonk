@@ -8,7 +8,8 @@ import { useId, useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
-import { type QueryResult, type QueryRun, runQuery } from "../_sandbox/run-query";
+import { RunFailure, RunText } from "../_sandbox/run-failure";
+import { type QueryRun, runQuery } from "../_sandbox/run-query";
 import { SandboxRunBar } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
@@ -21,10 +22,7 @@ import { SqlTableViewer } from "./sql-table";
 
 type SqlPlaygroundProps = ActivityRendererProps<"sqlPlayground">;
 
-type QueryState =
-  | { message: string; status: "error" }
-  | { result: QueryResult; status: "done" }
-  | null;
+type QueryState = QueryRun | null;
 
 const RUNTIME_NAME = "SQLite";
 
@@ -32,6 +30,31 @@ function stateFromAnswer(answer: SqlPlaygroundProps["answer"]): QueryState {
   return answer?.kind === "rows"
     ? { result: { columns: answer.columns, rows: answer.rows }, status: "done" }
     : null;
+}
+
+/** The engine's own error in the code's font; SQLite not loading is ours, not the query's. */
+function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
+  const t = useExtracted();
+
+  if (run.status === "unavailable") {
+    return (
+      <RunFailure role="status" tone="neutral">
+        {t("SQLite didn't load. Check your connection and try again.")}
+      </RunFailure>
+    );
+  }
+
+  return (
+    <RunFailure role="status" tone="error">
+      {run.status === "error" && <RunText>{run.message}</RunText>}
+      {run.status === "tooManyRows" &&
+        t("The query returned too many rows. Is a join missing its condition?")}
+      {run.status === "timeout" &&
+        t("The query took more than {seconds} seconds and was stopped.", {
+          seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
+        })}
+    </RunFailure>
+  );
 }
 
 export function SqlPlaygroundActivity({
@@ -63,22 +86,6 @@ export function SqlPlaygroundActivity({
 
   const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
 
-  function runErrorMessage(run: Exclude<QueryRun, { status: "done" }>): string {
-    if (run.status === "error") {
-      return run.message;
-    }
-
-    if (run.status === "tooManyRows") {
-      return t("The query returned too many rows. Is a join missing its condition?");
-    }
-
-    return run.status === "timeout"
-      ? t("The query took more than {seconds} seconds and was stopped.", {
-          seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
-        })
-      : t("SQLite didn't load. Check your connection and try again.");
-  }
-
   async function handleRun() {
     if (isChecked || isRunning || !query.trim()) {
       return;
@@ -102,7 +109,7 @@ export function SqlPlaygroundActivity({
       return;
     }
 
-    setState({ message: runErrorMessage(run), status: "error" });
+    setState(run);
     editorRun.show(query, null);
   }
 
@@ -156,11 +163,7 @@ export function SqlPlaygroundActivity({
         </div>
       )}
 
-      {state?.status === "error" && !isStale && (
-        <p className="text-destructive-text font-mono text-sm" role="status">
-          {state.message}
-        </p>
-      )}
+      {state && state.status !== "done" && !isStale && <QueryFailure run={state} />}
 
       {result && (
         <SqlResult expected={isChecked ? expectedRows : null} isStale={isStale} result={result} />
