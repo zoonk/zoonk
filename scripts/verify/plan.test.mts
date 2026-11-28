@@ -153,6 +153,14 @@ describe("planning the checks a diff needs", () => {
     assert.ok(result.questions.some((question) => question.id === "migration"));
   });
 
+  it("checks both native apps when the API contract changes", () => {
+    const result = plan([file("apps/api/src/app/v1/goals/route.ts")]);
+
+    assert.equal(commands(result).openapi, "pnpm openapi:generate && pnpm openapi:check");
+    assert.equal(commands(result)["android:check"], "pnpm android:check");
+    assert.equal(commands(result)["apple:check"], "pnpm apple:check");
+  });
+
   it("checks dependencies, the lockfile and a Next.js upgrade", () => {
     const result = plan([
       file("pnpm-workspace.yaml", ["  next: 16.5.0"]),
