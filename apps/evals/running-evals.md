@@ -1,12 +1,6 @@
-# Zoonk Evals
+# Running evals
 
-The internal app and command-line tools that decide which model, reasoning level or prompt each Zoonk AI task runs.
-
-## What decides a model
-
-- **Code checks** decide tasks whose output code can check fully (classifiers, extractors, schemas, answer keys). They report accuracy, per-label results for classifiers, cost and latency.
-- **Comparisons** decide tasks with subjective quality (lessons, plans, explanations, images). A comparison puts a challenger against the incumbent on the same frozen cases. Readers from different model families read each pair blind and say which serves the learner better and what they saw. The problems that would decide are verified against both outputs. The decision weighs quality against cost and wait by the task's written `priorities`. See [Comparing two variants](#comparing-two-variants).
-- **Scores** from the judge model still exist for judged text tasks and for images, but a score decides nothing by itself. See [What scores are still for](#what-scores-are-still-for).
+The commands and options for the evals app and its command-line tools. What decides a model is in [AGENTS.md](AGENTS.md#choosing-a-model).
 
 Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too.
 
