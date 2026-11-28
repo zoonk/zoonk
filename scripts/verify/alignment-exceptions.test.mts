@@ -88,6 +88,37 @@ describe("alignment exceptions", () => {
     );
   });
 
+  it("covers only the words it names when one screen has two failures of one kind", () => {
+    const loneWord = undeclaredLoneWord("PlanFinishScreenshots.phoneAtTwiceTheFontSize");
+
+    const findings = applyExceptions(
+      [
+        loneWord,
+        {
+          ...loneWord,
+          detail: '"The atom and the Schrödinger equ": "equation" alone on its last line',
+        },
+      ],
+      [
+        {
+          configuration: "phone touch en-US text ×2",
+          issue: 3133,
+          maxMeasured: null,
+          piece: "page",
+          reason: "on main too",
+          relation: "lone-word",
+          scenario: "PlanFinishScreenshots.phoneAtTwiceTheFontSize",
+          words: "Greetings and introductions",
+        },
+      ],
+    );
+
+    assert.deepEqual(
+      findings.map((item) => item.exception),
+      ["on main too", undefined],
+    );
+  });
+
   it("fails a known relationship that got worse in either direction", () => {
     const [original] = failures(real("plan roadmap before 5ae2e06daa, phone"));
     assert.ok(original);

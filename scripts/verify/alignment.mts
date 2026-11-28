@@ -319,6 +319,7 @@ function excepted(item: AlignmentFinding, exceptions: AlignmentException[]) {
       exception.piece === item.piece &&
       exception.scenario === scenario &&
       exception.configuration === item.configuration &&
+      (exception.words === undefined || item.detail.includes(exception.words)) &&
       (item.measured === undefined
         ? exception.maxMeasured === null
         : exception.maxMeasured !== null && Math.abs(item.measured) <= exception.maxMeasured),

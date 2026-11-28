@@ -17,6 +17,8 @@ export type AlignmentException = {
   relation: Relation | "column" | "one-filled" | (typeof PAGE_RULES)[number];
   /** The capture's scenario, or its screen when it declares none (an Android test, a web URL). */
   scenario: string;
+  /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
+  words?: string;
 } & ({ grantedBy: "user" } | { issue: number });
 
 export const EXCEPTIONS: AlignmentException[] = [
@@ -148,6 +150,7 @@ export const EXCEPTIONS: AlignmentException[] = [
     reason: "A Plan path row's balanced title leaves one long word alone at 2× text, on main too",
     relation: "lone-word",
     scenario: "PlanFinishScreenshots.phoneAtTwiceTheFontSize",
+    words: "Greetings and introductions",
   },
   {
     configuration: "phone touch en-US text ×2",
@@ -157,5 +160,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     reason: "The level row's balanced helper leaves one long word alone at 2× text, on main too",
     relation: "lone-word",
     scenario: "OnboardingScreenshots.finishPhoneAtTwiceTheFontSize",
+    words: "Everyday conversations",
   },
 ];
