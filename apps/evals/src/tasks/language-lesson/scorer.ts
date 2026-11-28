@@ -55,9 +55,12 @@ function checkNumbers(lesson: LanguageLessonContent): CodeCheckResult {
   };
 }
 
+/** Comparisons count a failed check against every criterion it lists, so list only failed ones. */
 function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeCheckResult {
   return {
-    criteria: [...(first.criteria ?? []), ...(second.criteria ?? [])],
+    criteria: [first, second].flatMap((check) =>
+      check.problems.length > 0 ? (check.criteria ?? []) : [],
+    ),
     judgedOutput: first.judgedOutput,
     passed: first.passed + second.passed,
     problems: [...first.problems, ...second.problems],
