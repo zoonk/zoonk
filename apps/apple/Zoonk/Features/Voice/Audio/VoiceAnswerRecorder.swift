@@ -10,6 +10,8 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @State private var isSlow = false
   @State private var grading: Task<Void, Never>?
   @State private var issue: Issue?
+  // Ask for a retake once per screen; grade later takes as heard.
+  @State private var sendsStartup = true
 
   let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
   let onGraded: @MainActor (Grade) -> Void
@@ -17,6 +19,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
   private enum Issue: Equatable {
     case noSpeech
+    case missedStart
     case failed
     case limit(HelpLimit)
   }
@@ -51,8 +54,8 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
         ))
     }
 
-    if let active = RecordNote(active: recorder.status) {
-      return active
+    if recorder.status == .acquiring || recorder.isRecording {
+      return nil
     }
 
     if recorder.isUnavailable {
@@ -65,9 +68,9 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
     switch issue {
     case .noSpeech: return .noSpeech
+    case .missedStart: return .missedStart
     case .failed: return .failed
-    case .limit: return nil
-    case nil: return .ready
+    case .limit, nil: return nil
     }
   }
 
@@ -82,8 +85,15 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
   private func record() async {
     issue = nil
+    voice.player.stopAny()
 
     await recorder.start { recording in
+      var recording = recording
+
+      if !sendsStartup {
+        recording.micStartupMs = nil
+      }
+
       grading = Task { await check(recording) }
     }
   }
@@ -97,6 +107,9 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
       onGraded(value)
     case .noSpeech:
       issue = .noSpeech
+    case .missedStart:
+      issue = .missedStart
+      sendsStartup = false
     case .limit(let limit):
       issue = .limit(limit)
     case .failed:

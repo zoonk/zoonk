@@ -70,6 +70,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
 import com.zoonk.android.feature.audio.VoiceAnswerModel
@@ -705,7 +706,14 @@ internal fun SpokenAnswerView(
     }
 
     QuestionScene {
-        if (part.showsScreen) TargetText(spoken)
+        if (part.showsScreen) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                TargetText(spoken)
+                if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
+                    SpeakCue(voice.recorder, checking = voice.checking || state.phase == LessonPhase.Checking)
+                }
+            }
+        }
 
         if (part.showsTurn) {
             when (mode) {
@@ -782,7 +790,10 @@ fun lessonBarNote(
 ): (@Composable () -> Unit)? {
     val answering = state.phase == LessonPhase.Playing || state.phase == LessonPhase.Checking
     if (step == null || !answering) return null
-    if (recordsInBar(step, state, actions)) return recordNote(spokenVoice(step, actions))
+    if (step.content is StepContent.SpokenAnswer) {
+        val note = recordNote(spokenVoice(step, actions))
+        if (recordsInBar(step, state, actions)) return note
+    }
     // A check that names its own problem (no words heard, a limit) says it where the learner answers.
     return checkNote(checking = state.phase == LessonPhase.Checking, failed = state.checkFailed && state.checkIssue == null)
 }

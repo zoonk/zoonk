@@ -521,6 +521,7 @@ extension LessonStep {
 
 private struct SpokenAnswerStepView: View {
   @Environment(\.spokenAnswerRecording) private var recording
+  @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
   @FocusState private var isFocused: Bool
 
   let step: LessonStep
@@ -571,6 +572,9 @@ private struct SpokenAnswerStepView: View {
         if let translation = content.translation {
           Text(translation).foregroundStyle(.mutedForeground)
         }
+      }
+      if mode == .speak, !context.isLocked {
+        RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
       modeSwitch
     }
