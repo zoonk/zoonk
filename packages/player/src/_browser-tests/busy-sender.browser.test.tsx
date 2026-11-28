@@ -46,7 +46,6 @@ describe("only the control that sent a request spins", () => {
       .mockReturnValueOnce(opens[0]!.promise)
       .mockReturnValueOnce(opens[1]!.promise);
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the up-next list and its action read only these.
     const today = {
       actions: { addExtraTime, continueHref: null, continueSession: vi.fn() },
       today: {

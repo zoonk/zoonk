@@ -9,22 +9,15 @@ import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { MilestoneCeremony } from "@zoonk/learn/ceremonies/milestone-ceremony";
 import { CertificateMoment } from "@zoonk/learn/certificates/certificate-moment";
 import { type EarnedMoments } from "@zoonk/learn/session/moment-ceremony";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { markCertificateShownAction, saveCertificateNameAction } from "./certificate-actions";
 import { markMilestoneShownAction } from "./milestone-actions";
 
-/** The page's origin doesn't change while it's open: nothing to listen to. */
-function subscribeToOrigin(): () => void {
-  return function unsubscribe() {
-    // Nothing was listened to, so there's nothing to stop.
-  };
-}
-
 /** Links come from the browser's own origin, so a preview's point at the preview; the server has none. */
 function useBrowserOrigin(): string | null {
-  return useSyncExternalStore(
-    subscribeToOrigin,
+  return useBrowserValue(
     () => globalThis.location.origin,
     () => null,
   );

@@ -6,8 +6,8 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useState } from "react";
 import {
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
@@ -50,8 +50,7 @@ function PictureOptionContent({
   step: PlayableLibraryStep;
 }) {
   const { image, pending } = useOptionPicture(step, option.id);
-  // oxlint-disable-next-line react/hook-use-state -- The initial drawing state sizes this option until the screen closes.
-  const [startedPending] = useState(pending);
+  const startedPending = useFirstValue(pending);
   const pictureText = option.picture?.alt ?? <LessonRichText text={option.text} />;
 
   return (

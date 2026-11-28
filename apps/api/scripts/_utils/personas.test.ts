@@ -175,20 +175,17 @@ function describePlan(
 async function readPersonaSummary(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
 
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Summary reads identity and session times, not Better Auth's entire session.
-    {
-      session: {
-        createdAt: new Date(),
-        expiresAt: new Date("2099-01-01"),
-        id: randomUUID(),
-        token: randomUUID(),
-        updatedAt: new Date(),
-        userId,
-      },
-      user,
-    } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({
+    session: {
+      createdAt: new Date(),
+      expiresAt: new Date("2099-01-01"),
+      id: randomUUID(),
+      token: randomUUID(),
+      updatedAt: new Date(),
+      userId,
+    },
+    user,
+  } as Awaited<ReturnType<typeof getSession>>);
 
   return getLearnerSummary();
 }

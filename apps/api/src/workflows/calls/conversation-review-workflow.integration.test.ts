@@ -193,10 +193,9 @@ describe(conversationReviewWorkflow, () => {
   it("[3] gives two completions at once one review and one settlement", async () => {
     const call = await liveCall();
 
-    vi.mocked(getSession).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Completion reads only the learner's id.
-      { user: { id: call.userId } } as Awaited<ReturnType<typeof getSession>>,
-    );
+    vi.mocked(getSession).mockResolvedValue({ user: { id: call.userId } } as Awaited<
+      ReturnType<typeof getSession>
+    >);
 
     const completion = () =>
       completeLanguageConversation({

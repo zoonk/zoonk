@@ -17,7 +17,6 @@ type Gate = Awaited<ReturnType<typeof gateMemoryFact>>;
 function mockGate() {
   vi.mocked(gateMemoryFact).mockImplementation(
     async ({ candidate }) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability reads only the gate's decision.
       ({ decision: "keep", sensitive: candidate.statement === SENSITIVE }) as Gate,
   );
 }

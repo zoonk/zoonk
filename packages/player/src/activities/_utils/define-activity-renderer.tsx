@@ -56,7 +56,6 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
       return null;
     }
 
-    // oxlint-disable-next-line react/static-components -- Its chunk's one renderer, the same on every render; nothing is created here.
     return <Renderer {...props} content={content} />;
   }
 

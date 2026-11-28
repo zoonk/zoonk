@@ -20,7 +20,6 @@ function getChannel(): BroadcastChannel | null {
 }
 
 function announceWrite() {
-  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- A BroadcastChannel has no target origin.
   getChannel()?.postMessage(null);
 }
 

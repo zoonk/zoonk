@@ -74,7 +74,6 @@ const lessonSchema = z.object({
 
 const schema = z.object({ lessons: z.array(lessonSchema) });
 
-/* oxlint-disable-next-line eslint/sort-keys -- Structured output follows property order: the plan picks its wrong answer before it plans around it. */
 const secondTakeSchema = z.object({
   lessons: z.array(z.object({ opensOn: z.number().int(), ...lessonSchema.shape })),
 });

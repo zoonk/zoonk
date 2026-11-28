@@ -2,6 +2,7 @@
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { Button } from "@zoonk/ui/components/button";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -142,8 +143,7 @@ export function PlacementQuestionScreen({
 }) {
   const t = useExtracted();
   const [value, setValue] = useState<PlacementAnswer | null>(() => initialOrderAnswer(question));
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the question opens, never updated.
-  const [shownAt] = useState(() => Date.now());
+  const shownAt = useFirstValue(() => Date.now());
   // A saved answer opens the next question as a new screen (keyed by its item), so a send kept
   // here never saved.
   const [unsaved, setUnsaved] = useState<{ answer: PlacementAnswer; durationMs: number } | null>(

@@ -40,8 +40,9 @@ import {
   type LessonRunAnswers,
   type PlayableLibraryLesson,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
 import { startLibraryLesson } from "./start-library-lesson";
 
@@ -158,8 +159,7 @@ function LessonPlayerVisit({
   const router = useRouter();
   const locale = useAppLocale();
 
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the page opens, never updated.
-  const [reopenedBlockId] = useState(finishedBlockId);
+  const reopenedBlockId = useFirstValue(finishedBlockId);
 
   const adapters = useMemo(
     () =>

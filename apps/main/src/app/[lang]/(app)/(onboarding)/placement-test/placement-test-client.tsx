@@ -6,7 +6,8 @@ import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { PlacementTestFlow } from "@zoonk/learn/placement-test/placement-test-flow";
-import { useEffect, useState } from "react";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useEffect } from "react";
 
 export function PlacementTestClient({
   arrivesAtLevelTest,
@@ -24,8 +25,7 @@ export function PlacementTestClient({
   wholeCourseMinutes: number;
 }) {
   const router = useRouter();
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the page opens, never updated.
-  const [toLevelTest] = useState(arrivesAtLevelTest);
+  const toLevelTest = useFirstValue(arrivesAtLevelTest);
 
   useEffect(() => {
     if (toLevelTest) {

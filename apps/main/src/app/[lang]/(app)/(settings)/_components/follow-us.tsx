@@ -29,7 +29,6 @@ export async function FollowUs() {
         <ul className="-mx-1.5 -my-1 grid w-fit grid-cols-5 gap-x-2 gap-y-1 py-1 @md:grid-cols-10 @md:gap-x-3">
           {socials.map((social) => (
             <li className="shrink-0" key={social.name}>
-              {/* oxlint-disable-next-line next/no-html-link-for-pages -- external links */}
               <a
                 className={cn(
                   buttonVariants({ size: "icon-sm", variant: "ghost" }),

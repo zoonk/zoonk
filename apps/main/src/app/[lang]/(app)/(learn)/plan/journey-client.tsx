@@ -34,8 +34,9 @@ import {
   type StudyNext,
 } from "@zoonk/learn/journey/journey-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
 function useGoalStatus({
   goalId,
@@ -166,16 +167,8 @@ const STUDY_EVERYTHING = "everything";
 const ADJUST_PLAN = "adjust";
 const ADJUST_TIME = "time";
 
-/** The address the Plan opened at doesn't change while it's open: nothing to listen to. */
-function subscribeToArrival(): () => void {
-  return function unsubscribe() {
-    // Nothing was listened to, so there's nothing to stop.
-  };
-}
-
 function useArrivalChoice(): string | null {
-  return useSyncExternalStore(
-    subscribeToArrival,
+  return useBrowserValue(
     () => new URLSearchParams(globalThis.location.search).get(FOCUS_PARAM),
     () => null,
   );

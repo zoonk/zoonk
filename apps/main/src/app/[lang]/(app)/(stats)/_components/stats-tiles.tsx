@@ -37,7 +37,6 @@ export function StatTilesSkeleton({
       )}
     >
       {Array.from({ length: count }, (_, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Static placeholders.
         <StatSkeleton detailLines={index < detailed ? 1 : 0} key={index} labeled={labeled} />
       ))}
     </div>

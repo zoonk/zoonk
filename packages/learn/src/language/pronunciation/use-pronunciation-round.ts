@@ -5,6 +5,7 @@ import {
   type PronunciationReviewsView,
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 import { type RecordProblem } from "../../speech/record-note";
@@ -41,8 +42,7 @@ export function usePronunciationRound({
   actions: PronunciationRoundActions;
   words: PronunciationReviewsView["words"];
 }) {
-  // oxlint-disable-next-line react/hook-use-state -- The round's cohort is immutable after it starts.
-  const [words] = useState(initialWords);
+  const words = useFirstValue(initialWords);
   const roundId = useMemo(() => crypto.randomUUID(), []);
   const [step, setStep] = useState<RoundStep>({ index: 0, kind: "word", word: READY });
   const [answered, setAnswered] = useState(0);

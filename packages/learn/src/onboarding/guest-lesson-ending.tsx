@@ -53,11 +53,7 @@ export function GuestLessonFit({ fit }: { fit: LessonFit }) {
         </span>
         <MeterParts>
           {Array.from({ length: lessons }, (_, index) => (
-            <MeterPart
-              className={cn(index < chapter.lessonNumber && "bg-success")}
-              // oxlint-disable-next-line react/no-array-index-key -- A chapter's lessons never reorder.
-              key={index}
-            />
+            <MeterPart className={cn(index < chapter.lessonNumber && "bg-success")} key={index} />
           ))}
         </MeterParts>
       </div>

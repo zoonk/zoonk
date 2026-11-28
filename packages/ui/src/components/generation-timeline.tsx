@@ -73,7 +73,6 @@ function GenerationTimelineProgress({
           <span
             className="bg-surface-3 rounded-meter flex min-w-0 overflow-hidden"
             data-slot="generation-timeline-segment"
-            // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
             key={index}
             style={{ flexGrow: Math.max(1, weights[index] ?? 1) }}
           >

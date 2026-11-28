@@ -14,6 +14,7 @@ import {
   useMindMapSaves,
 } from "@zoonk/learn/mind-maps/use-mind-map-saves";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -248,8 +249,7 @@ type MindMapReaderProps = {
 };
 
 export function MindMapReader(props: MindMapReaderProps) {
-  // oxlint-disable-next-line react/hook-use-state -- Read once when the deck opens, so there is no setter.
-  const [{ deck, start }] = useState({ deck: props.deck, start: props.start });
+  const { deck, start } = useFirstValue({ deck: props.deck, start: props.start });
   const slide = deck[start] ?? deck[0];
 
   return slide ? (

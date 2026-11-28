@@ -15,7 +15,6 @@ function getChannel(): BroadcastChannel | null {
 }
 
 export function announceAuthChange(): void {
-  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- A BroadcastChannel has no target origin.
   getChannel()?.postMessage(null);
 }
 

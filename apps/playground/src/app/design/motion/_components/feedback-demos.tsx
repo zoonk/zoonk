@@ -40,7 +40,6 @@ export function StateDemo() {
         {Array.from({ length: SEGMENTS }, (_, index) => (
           <span
             className={cn("flex-1 rounded-xs transition-colors", segmentClass(index, answered))}
-            // oxlint-disable-next-line react/no-array-index-key -- Segments are the task's questions.
             key={index}
           />
         ))}

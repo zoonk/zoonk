@@ -19,10 +19,9 @@ import { mergeSkillForAdmin } from "./merge-skill";
 async function signInAdmin() {
   const admin = await userFixture({ role: "admin" });
 
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Merges only read the identity and role.
-    { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+    ReturnType<typeof getSession>
+  >);
 }
 
 describe(mergeSkillForAdmin, () => {

@@ -72,7 +72,7 @@ async function startLessonContent(writing: LessonContentInput | null): Promise<v
 }
 
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
-// oxlint-disable-next-line complexity -- Each follow-up kind starts its own workflow.
+// oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
   const { userId } = followUp;
 

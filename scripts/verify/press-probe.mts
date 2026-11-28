@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, max-statements, unicorn/consistent-function-scoping -- Each function is sent to the page on its own, so its helpers live inside it (`probe.mts`). */
+/* oxlint-disable max-statements, unicorn/consistent-function-scoping -- Each function is sent to the page on its own, so its helpers live inside it (`probe.mts`). */
 
 /**
  * One line of visible text, in viewport pixels, cut to its line height (so tight leading doesn't
@@ -36,7 +36,6 @@ export type Region = {
 export type Regions = { appeared: Region[]; gone: Region[] };
 
 declare global {
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkTextElements: Element[] | undefined;
 }
 

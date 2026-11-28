@@ -10,7 +10,6 @@ export function BigQuantity({ children, className }: { children: string; classNa
         ) : (
           <span
             className="text-muted-foreground text-[max(0.45em,0.8125rem)] font-medium tracking-[-0.01em]"
-            // oxlint-disable-next-line react/no-array-index-key -- the parts are fixed for this text
             key={index}
           >
             {part.text}

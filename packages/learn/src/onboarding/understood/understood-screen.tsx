@@ -5,6 +5,7 @@ import {
   type UnderstoodGoalView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { CreateAccountLink } from "../../_components/create-account-link";
@@ -57,8 +58,7 @@ function GoalCard({
   timeZone: string;
 }) {
   const rowsFor = useUnderstoodRows(timeZone);
-  // oxlint-disable-next-line react/hook-use-state -- What the card opened with never changes, so there is no setter.
-  const [countryAsked] = useState(Boolean(goal.draft.targetRegion));
+  const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
   const rows = [
     ...rowsFor({
