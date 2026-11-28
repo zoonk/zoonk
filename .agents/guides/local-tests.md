@@ -5,6 +5,7 @@ How Vitest and E2E runs reach their databases, and what breaks them. [Which chec
 ## Vitest and its database
 
 - Suites that use the database run on their own copy of the test database (`zoonk_test`, or the worktree's), made when the run starts and dropped when it ends; the next run drops copies a crashed run left.
+- In Core and the API, name a test whose code never reaches the database `*.unit.test.ts`. It runs with no database copy (and in Core no Library seed), so one file takes under a second instead of about two. A run makes the copy only when it selects a database test. Prisma throws in a unit test, naming the file to rename to `*.test.ts`.
 - The test database itself is only the template: tests never write to it, `pnpm --filter @zoonk/db db:setup:test` migrates it (turbo's `test` task runs it first), and a migration edited in place needs its change and new checksum applied to it too. A run refuses a template whose migrations don't match the repository's.
 - A timed-out test keeps running after Vitest moves on. In a shared worker it moves the clock, session mock and rows of whatever runs next, so core's and the API's setups skip every later test in that worker (`skipAfterTimeout`). Those skips are untested, not passed: fix the timed-out test, or rerun once the machine is less loaded, before trusting the run.
 
