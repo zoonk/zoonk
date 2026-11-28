@@ -82,6 +82,8 @@ private struct CodeRunnerCanvas: View {
   /// A quick run ends before its steps would flash under Run.
   @State private var showsPhase = false
   @State private var issue: CodeRunIssue?
+  /// A short break has ended or a monthly cap's day has come, so Run is back.
+  @State private var isRefusalLifted = false
   /// A run that broke off is sent again under its request, so the server answers it once.
   @State private var requests = CodeRunRequests()
   @ActivityState("isStale") private var isStale = false
@@ -189,21 +191,22 @@ private struct CodeRunnerCanvas: View {
         run: run, expectedOutput: isExploring ? nil : fields.expectedOutput,
         language: fields.language, isStale: isStale, matches: matches, mistake: mistake)
 
-      if !isChecked, let refusal {
-        LimitNotice(limit: refusal, kind: .runs)
-      }
-
       if !isChecked {
-        CodeRunBar(
-          runtimeName: fields.language.runtimeName, status: runFailure == nil ? runtime : .failed,
-          hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
-          run: { startRun() },
-          retry: retry,
-          reset: edits.isEmpty ? nil : { reset() }, failure: runFailure, problem: codeProblem,
-          progress: phaseLine)
+        runControls(refusal: isRefusalLifted ? nil : refusal)
       }
     }
     .announcesStatus(refusal?.words(.runs).said)
+    .task(id: refusal) {
+      isRefusalLifted = false
+
+      guard let lift = refusal?.breakEnd ?? refusal?.availableAt else {
+        return
+      }
+
+      if (try? await Task.sleep(for: .seconds(max(0, lift.timeIntervalSinceNow)))) != nil {
+        isRefusalLifted = true
+      }
+    }
     .task(id: runtimeAttempt) {
       guard fields.language == .python else {
         return
@@ -229,6 +232,31 @@ private struct CodeRunnerCanvas: View {
       activeRun = nil
       runner?.close()
     }
+  }
+
+  /// A refusal's own way on takes Run's place, as Try again does; with none, Run stays, disabled,
+  /// until the refusal lifts.
+  private func runControls(refusal limit: HelpLimit?) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if let limit {
+        LimitNotice(limit: limit, kind: .runs)
+      }
+
+      if limit?.hasWayOn != true {
+        CodeRunBar(
+          runtimeName: fields.language.runtimeName, status: runFailure == nil ? runtime : .failed,
+          hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
+          canRun: limit == nil,
+          run: { startRun() },
+          retry: retry,
+          reset: edits.isEmpty ? nil : { reset() }, failure: runFailure, problem: codeProblem,
+          progress: phaseLine)
+      }
+    }
+    // The notice leaves as a short break ends, so the bar, which stays, says that Run is back.
+    .announcesStatus(
+      refusal?.isShortBreak == true && isRefusalLifted
+        ? String(localized: HelpLimit.tryAgainNow) : nil)
   }
 
   private var header: some View {
@@ -343,7 +371,7 @@ private struct CodeRunnerCanvas: View {
   }
 
   private func startRun() {
-    guard !isChecked, activeRun == nil else {
+    guard !isChecked, activeRun == nil, refusal == nil || isRefusalLifted else {
       return
     }
 

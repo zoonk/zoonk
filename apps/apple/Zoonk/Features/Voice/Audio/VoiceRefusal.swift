@@ -83,6 +83,11 @@ enum HelpLimit: Hashable, Sendable {
     return nil
   }
 
+  /// Main's `hasWayOn`: the notice offers an account, or a subscription where that lifts the cap.
+  var hasWayOn: Bool {
+    needsAccount || offersSubscription
+  }
+
   /// The way to try is on the screen: a short break passes, and a cap's day has come. The server
   /// decides again.
   func letsTry(at now: Date) -> Bool {
