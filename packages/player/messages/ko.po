@@ -176,14 +176,14 @@ msgid "Don't play this string"
 msgstr "이 줄은 연주하지 않음"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "-Redg6"
-msgid "Running {runtime} code needs a connection. Check yours and try again."
-msgstr "{runtime} 코드를 실행하려면 인터넷 연결이 필요해요. 연결 상태를 확인하고 다시 시도해 보세요."
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime} 코드를 실행하려면 연결이 필요해요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "WH1ru4"
-msgid "Your code didn't run. Try again."
-msgstr "코드가 실행되지 않았어요. 다시 시도해 보세요."
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "코드를 실행하지 못했어요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "bLesV5"
@@ -754,9 +754,9 @@ msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}초 후에 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "{line}번째 줄: {error}"
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "{line}행: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -2481,6 +2481,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "비교할 두 자료: {first}, {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?"
@@ -2489,11 +2494,6 @@ msgstr "쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "쿼리 실행 시간이 {seconds}초를 넘어 중단됐어요."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

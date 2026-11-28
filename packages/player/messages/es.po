@@ -176,14 +176,14 @@ msgid "Don't play this string"
 msgstr "No toques esta cuerda"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "-Redg6"
-msgid "Running {runtime} code needs a connection. Check yours and try again."
-msgstr "Para ejecutar código de {runtime}, necesitas conexión. Revisa la tuya e inténtalo de nuevo."
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "Ejecutar código de {runtime} requiere conexión."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "WH1ru4"
-msgid "Your code didn't run. Try again."
-msgstr "No se ejecutó tu código. Inténtalo de nuevo."
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "No pudimos ejecutar tu código."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "bLesV5"
@@ -754,9 +754,9 @@ msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "Se detuvo después de {seconds} segundos. ¿Hay un ciclo que nunca termina?"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "Línea {line}: {error}"
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "Línea {line}: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -2481,6 +2481,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Dos fuentes para comparar: {first} y {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite no se cargó. Revisa tu conexión e inténtalo de nuevo."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "La consulta devolvió demasiadas filas. ¿Hay algún join sin condición?"
@@ -2489,11 +2494,6 @@ msgstr "La consulta devolvió demasiadas filas. ¿Hay algún join sin condición
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "La consulta tardó más de {seconds} segundos y se detuvo."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite no se cargó. Revisa tu conexión e inténtalo de nuevo."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

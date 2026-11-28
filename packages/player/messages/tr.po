@@ -176,14 +176,14 @@ msgid "Don't play this string"
 msgstr "Bu teli çalma"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "-Redg6"
-msgid "Running {runtime} code needs a connection. Check yours and try again."
-msgstr "{runtime} kodunu çalıştırmak için bağlantı gerekiyor. Bağlantını kontrol edip tekrar dene."
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime} kodunu çalıştırmak için internet bağlantısı gerekiyor."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "WH1ru4"
-msgid "Your code didn't run. Try again."
-msgstr "Kodun çalışmadı. Tekrar dene."
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "Kodunu çalıştıramadık."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "bLesV5"
@@ -754,9 +754,9 @@ msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds} saniye sonra durduruldu. Hiç bitmeyen bir döngü mü var?"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "Satır {line}: {error}"
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "Satır {line}: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -2481,6 +2481,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Karşılaştırılacak iki kaynak: {first} ve {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir mi?"
@@ -2489,11 +2494,6 @@ msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Sorgu {seconds} saniyeden uzun sürdüğü için durduruldu."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

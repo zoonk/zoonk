@@ -176,14 +176,14 @@ msgid "Don't play this string"
 msgstr "この弦は弾かない"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "-Redg6"
-msgid "Running {runtime} code needs a connection. Check yours and try again."
-msgstr "{runtime}のコードを実行するには接続が必要です。接続を確認して、もう一度お試しください。"
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime}のコードを実行するには、インターネット接続が必要です。"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "WH1ru4"
-msgid "Your code didn't run. Try again."
-msgstr "コードを実行できませんでした。もう一度お試しください。"
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "コードを実行できませんでした。"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "bLesV5"
@@ -754,9 +754,9 @@ msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}秒で停止しました。終わらないループはありませんか？"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "{line}行目：{error}"
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "{line}行目：<error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -2481,6 +2481,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "{first}と{second}の2つの資料を比べます。"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLiteを読み込めませんでした。接続を確認して、もう一度試してください。"
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "クエリの結果の行数が多すぎます。結合条件が抜けていませんか？"
@@ -2489,11 +2494,6 @@ msgstr "クエリの結果の行数が多すぎます。結合条件が抜けて
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "クエリの実行時間が{seconds}秒を超えたため停止しました。"
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLiteを読み込めませんでした。接続を確認して、もう一度試してください。"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"
