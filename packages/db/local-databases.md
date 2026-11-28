@@ -1,8 +1,8 @@
-# Zoonk DB
+# Local databases
 
-This package contains all schemas the DB client for interacting with our database. We're using [Prisma](https://www.prisma.io/) as our ORM.
+Setting up PostgreSQL, the local and worktree databases, and the local curriculum. Conventions for the schema and migrations are in [AGENTS.md](AGENTS.md).
 
-### PostgreSQL Setup
+## PostgreSQL setup
 
 Zoonk needs PostgreSQL 18 (migrations call `uuidv7()`) running on this machine. On macOS:
 
@@ -24,18 +24,13 @@ Then run `pnpm db:setup` from the repository root. It connects as `postgres:post
 
 Existing ones only get new migrations, so rerun it whenever you like. It never replaces a database it didn't create; the only one it rebuilds is a database its own interrupted run left unfinished.
 
-#### Environment Variables
+### Environment variables
 
 None is required. To use another local server or database, set `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`, which migrations prefer) in this package's `.env` and in each app's `.env`. Tests and E2E use the checkout's test and E2E databases on the default server unless ignored `.env.test.local` or `.env.e2e.local` files here name others.
 
 Prisma generates the client we use to talk to the database; `pnpm db:setup`, `pnpm dev` and builds generate it.
 
-#### Prisma Setup
-
-- `pnpm db:generate` to generate Prisma client
-- `pnpm db:migrate` to create a migration from a schema change and apply it
-
-#### Local Curriculum Content
+## Local curriculum content
 
 The regular Prisma seed creates local users, accounts, subscriptions, organizations and progress, plus a few Library courses and one learner persona per goal kind (`v2-*@zoonk.test`). This package writes each persona's history and what's due this week; core's planner lays out the rest of their plans (`pnpm --filter @zoonk/core seed`, which the Prisma seed runs after the regular one), so a seeded plan is the one the app makes.
 
@@ -49,13 +44,7 @@ The content sync accepts only local development databases: `zoonk` or `zoonk_wt_
 
 Seeded content stays as the seed wrote it. The seed gives its courses and Library rows UUID version 8 ids (`seedId`), which generated content never has, so the sync never reads those rows from the source and never removes or overwrites them locally. Everything under them stays too (a seeded lesson's steps, including ones generated locally, and the pictures they show), so the `v2-*` personas keep their goals, plans and history. A source row that shares a natural key with a row that stays (a seeded course's slug, a Library chapter, lesson or skill identity, an image's reuse key) is left out along with the rows that need it, and the sync logs how many.
 
-#### Useful Commands
-
-- `pnpm db:reset` to reset the database (this will erase all data)
-- `pnpm db:studio` to open Prisma Studio
-- `pnpm prisma migrate dev --create-only` to create a new migration without applying it
-
-### Worktree Databases
+## Worktree databases
 
 Run `pnpm worktree:setup` from a linked worktree's root. Codex, T3 Code, and Claude Code run this automatically when they create a worktree. Setup copies missing local environment files from the primary checkout, installs dependencies, and generates Prisma. When the primary checkout's database URL points to a loopback PostgreSQL server (the default does), it also creates:
 
@@ -74,11 +63,3 @@ Setup writes development URLs into `packages/db/.env`, into the `.env` of every 
 The local `zoonk` can be behind the worktree's branch, so setup applies the branch's migrations to the development copy, and `pnpm dev` and `pnpm start` apply new ones before they start; they never migrate `zoonk` itself. Rerunning setup preserves ready databases and existing secrets. It repairs unfinished database initialization without replacing ready worktree data. If an expired database has been removed, rerun setup to recreate it. Setup prevents simultaneous attempts for the same worktree; if one is already running, let it finish before retrying. Different worktrees can initialize independently.
 
 Each setup also checks databases managed by this mechanism for the same source. A database can be deleted only after its activity counters remain unchanged for at least seven days. New sessions, transactions, writes, statistics resets, and server restarts extend retention. Because PostgreSQL does not expose a database-wide last-write timestamp, cleanup conservatively starts a new seven-day interval when it observes changed counters. It never forces disconnections, deletes the current worktree's databases, or deletes legacy/manual databases without its ownership metadata. Cleanup runs when setup runs, so expiration is opportunistic.
-
-## Structure
-
-- `src/prisma/schema.prisma`: The main Prisma schema file with the `datasource` and `generator` definitions
-- `src/prisma/models`: Contains all Prisma model files
-- `src/prisma/migrations`: Contains all migrations
-- `src/index.ts`: Our Prisma client instance to use in our apps
-- `src/generated`: Contains the generated Prisma client, never edit this folder manually. Run `pnpm db:generate` to regenerate.

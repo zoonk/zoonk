@@ -11,7 +11,7 @@ Nothing needs an environment variable. Read the section for what you're starting
 
 ## Sign-in
 
-Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk.test`, or a new `@zoonk.test` address. Request an OTP and read the newest message for that address in the local mailbox. A learner at a chosen point of a plan comes from `pnpm dev:persona` ([persona passes](../skills/zoonk-persona-walkthrough/references/passes.md)).
+Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk.test`, or a new `@zoonk.test` address. Request an OTP and read the newest message for that address in the local mailbox, which keeps messages in memory until its process stops and is unused when a mail provider key is set. A learner at a chosen point of a plan comes from `pnpm dev:persona` ([persona passes](../skills/zoonk-persona-walkthrough/references/passes.md)).
 
 ## Databases
 

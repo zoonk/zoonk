@@ -68,7 +68,7 @@ To open the LAN URLs in a browser on the laptop, trust the same certificate with
 
 Codex, T3 Code, and Claude Code run `pnpm worktree:setup` when they create a worktree and wait for it before the agent starts: Codex through `.codex/environments/zoonk.toml`, T3 Code through the Setup action in `t3.json` (import it once from the project's Actions menu, under From t3.json), and Claude Code through the `WorktreeCreate` hook in `.claude/settings.json`, which creates its worktrees in `.claude/worktrees/` from the session's current commit. For other tools, run it once in the new worktree after `git worktree add`. It installs dependencies, generates Prisma, and prepares the worktree's own development, test, and E2E databases on the local PostgreSQL server; the development copy starts as a snapshot of the primary checkout's `zoonk` when there is one. Keep using `pnpm dev`, `pnpm test`, and `pnpm e2e` normally.
 
-See [worktree database setup](./packages/db/README.md#worktree-databases) for prerequisites, cleanup, and recovery.
+See [worktree database setup](./packages/db/local-databases.md#worktree-databases) for prerequisites, cleanup, and recovery.
 
 ## Contributing
 
