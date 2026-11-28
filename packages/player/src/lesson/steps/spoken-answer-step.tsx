@@ -4,8 +4,13 @@ import { toListeningStep } from "@zoonk/core/lesson-player/grade";
 import { MainActionInBar } from "@zoonk/learn/main-action-slot";
 import { useSpokenText } from "@zoonk/learn/rich-text/speech";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
+import { RecordCue } from "@zoonk/learn/speech/record-cue";
 import { useRecordNote } from "@zoonk/learn/speech/record-note";
-import { type MicrophoneProblem, useVoiceRecorder } from "@zoonk/ui/hooks/voice-recorder";
+import {
+  type MicrophoneProblem,
+  type Recording,
+  useVoiceRecorder,
+} from "@zoonk/ui/hooks/voice-recorder";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
@@ -15,6 +20,7 @@ import { PlayerAudioProvider } from "../../player-audio-context";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { useLessonPlayer } from "../lesson-player-context";
+import { type LessonPlayerState } from "../lesson-player-state";
 import { getSpokenAnswerMode, useCanSpeak } from "../use-can-speak";
 import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, useTodayChoice } from "../use-today-choice";
 import { ExerciseStepView } from "./exercise-step";
@@ -39,6 +45,14 @@ function TargetText({ step }: { step: StepOf<"spokenAnswer"> }) {
   );
 }
 
+function splitIssue(issue: LessonPlayerState["checkIssue"]) {
+  if (issue?.status === "missedStart" || issue?.status === "noSpeech") {
+    return { limit: null, problem: issue.status };
+  }
+
+  return { limit: issue, problem: null };
+}
+
 /** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
 function RecordAnswer({ stepId }: { stepId: string }) {
   const t = useExtracted();
@@ -46,8 +60,8 @@ function RecordAnswer({ stepId }: { stepId: string }) {
   const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
 
   const onRecorded = useCallback(
-    ({ audio, durationMs }: { audio: Blob; durationMs: number }) =>
-      actions.submitSpokenAnswer({ attemptId: crypto.randomUUID(), audio, durationMs, stepId }),
+    (recording: Recording) =>
+      actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId }),
     [actions, stepId],
   );
 
@@ -65,8 +79,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
-  const issue = isRecording ? null : state.checkIssue;
-  const limit = issue?.status === "noSpeech" ? null : issue;
+  const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
     micProblem === "blocked"
@@ -83,14 +96,15 @@ function RecordAnswer({ stepId }: { stepId: string }) {
         });
 
   const note = useRecordNote({
-    acquiring: recorder.status === "acquiring",
-    problem: issue?.status === "noSpeech" ? "noSpeech" : null,
-    recording: isRecording,
+    problem,
+    recording: recorder.status === "acquiring" || isRecording,
     unavailable: micLine,
   });
 
   return (
     <>
+      <RecordCue recorder={recorder} />
+
       <div aria-live="polite" className="empty:hidden">
         {limit && <LessonHelpLimitNotice limit={limit} />}
       </div>
@@ -101,7 +115,6 @@ function RecordAnswer({ stepId }: { stepId: string }) {
           elapsedMs={recorder.elapsedMs}
           onStart={() => void startRecording()}
           onStop={recorder.stop}
-          preparation={recorder}
           recording={isRecording}
         />
       </MainActionInBar>
