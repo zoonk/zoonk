@@ -144,6 +144,16 @@ fun gateSentence(
 fun limitLifted(limit: Limit?): Boolean =
     limit is Limit.Reached && limit.rolling && rememberOpeningDay(limit.availableAt) == OpeningDay.Open
 
+/**
+ * Main's `useLiveLimit`: the refusal while it still holds, null once a short break's wait or a 30-day cap's day is over, so
+ * what it held back comes back by itself.
+ */
+@Composable
+fun liveLimit(limit: Limit?): Limit? {
+    val over = if (limit is Limit.SlowDown) rememberSecondsLeft(limit.until) <= 0 else limitLifted(limit)
+    return limit.takeUnless { over }
+}
+
 /** Whether a free learner's next lesson has opened since the refusal: the server then gets asked again (main's `useFreeLessonReady`). */
 @Composable
 fun freeLessonReady(limit: Limit): Boolean = limit is Limit.Reached && limit.freeLessons && limitLifted(limit)

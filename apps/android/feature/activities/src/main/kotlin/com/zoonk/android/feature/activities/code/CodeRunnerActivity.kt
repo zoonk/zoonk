@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
@@ -65,9 +66,12 @@ import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberSpokenCode
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.fadingHorizontalScroll
+import com.zoonk.android.ui.components.hasWayOn
+import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.richtext.RichTextLine
@@ -114,9 +118,13 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val currentProgram by rememberUpdatedState(program)
     val matches = run?.let { sameOutput(it.output, fields.expectedOutput) } == true
     val mistake = run?.takeUnless { matches || props.isExploring }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
+    val refusal = (server?.issue?.value as? ServerRunIssue.Limited)?.limit
+    val limit = liveLimit(refusal)
+    // Enter in a line runs too, so a refusal that holds stops it as it stops Run.
+    val refused by rememberUpdatedState(limit != null)
 
     fun runProgram() {
-        if (isLocked) return
+        if (isLocked || refused) return
         if (server != null) {
             server.run(currentProgram, language)
             return
@@ -175,6 +183,8 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                         server,
                         language,
                         props.navigator,
+                        refusal = refusal,
+                        limit = limit,
                         hasRun = run != null,
                         isExploring = props.isExploring,
                         onRun = ::runProgram,
@@ -199,15 +209,18 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 }
 
 /**
- * The run bar for a language our servers run: no runtime to load, how far a run got once it takes a moment, why the last one
- * didn't run with Try again in Run's place, and over Run a program too long to run, which no Try again fixes, or a limit the
- * learner reached, which Run asks the server about again.
+ * The run bar for a language our servers run: no runtime to load, how far a run got once it takes a moment, and why the last
+ * one didn't run with Try again in Run's place. Over Run, a program too long to run, which no Try again fixes, or a [limit]
+ * the learner reached: its own way on (an account, Plus) takes Run's place, one without turns Run off, and a short break
+ * turns it off until its wait ends, when Run comes back by itself. [refusal] is the limit as it arrived, [limit] while it holds.
  */
 @Composable
 private fun ServerRunBar(
     model: CodeRunModel,
     language: CodeLanguage,
     navigator: AppNavigator?,
+    refusal: Limit?,
+    limit: Limit?,
     hasRun: Boolean,
     isExploring: Boolean,
     onRun: () -> Unit,
@@ -233,23 +246,28 @@ private fun ServerRunBar(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                if (issue is ServerRunIssue.Limited) {
+                if (limit != null) {
                     LimitNotice(
-                        issue.limit,
+                        limit,
                         LimitSubject.Runs,
                         onCreateAccount = { navigator?.open(AppRoute.Login) },
                         onSubscribe = { navigator?.open(AppRoute.Subscription) },
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                RunControls(
-                    hasRun = hasRun,
-                    isExploring = isExploring,
-                    isRunning = model.isRunning,
-                    onRun = onRun,
-                    onReset = onReset,
-                    status = phaseLine(model.isRunning, model.phase, language),
-                )
+                // The notice leaves as a short break ends, so TalkBack hears here that Run is back.
+                if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
+                if (limit?.hasWayOn != true) {
+                    RunControls(
+                        hasRun = hasRun,
+                        isExploring = isExploring,
+                        isRunning = model.isRunning,
+                        onRun = onRun,
+                        onReset = onReset,
+                        canRun = limit == null,
+                        status = phaseLine(model.isRunning, model.phase, language),
+                    )
+                }
             }
         }
     }
