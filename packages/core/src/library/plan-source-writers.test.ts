@@ -203,7 +203,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "marks",
       why: "chapter order: lessons are read in it",
-      writes: ["courseChapter.update", "courseChapter.updateMany"],
+      writes: ["courseChapter.updateMany", "raw:course_chapters"],
     },
   ],
   "library/curriculum/reusable-curriculum.ts": [
@@ -217,7 +217,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "marks",
       why: "chapter order and lesson minutes",
-      writes: ["chapterLesson.updateMany", "chapterLesson.upsert", "lesson.updateMany"],
+      writes: ["chapterLesson.updateMany", "lesson.updateMany", "raw:chapter_lessons"],
     },
   ],
   "library/curriculum/save-outline-chapter.ts": [
@@ -527,7 +527,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "marks",
       why: "whole-set replacement changes bank picks under the content-fix plan lock",
-      writes: ["itemSet.create", "item.create", "item.updateMany"],
+      writes: ["itemSet.create", "item.createMany", "item.updateMany"],
     },
   ],
   "staff/content-fixes/handlers/lesson-plan.ts": [

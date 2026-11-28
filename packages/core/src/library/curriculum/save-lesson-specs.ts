@@ -112,14 +112,12 @@ async function placeAfter({
     where: { chapterId },
   });
 
-  for (const [position, id] of order.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-    await tx.chapterLesson.upsert({
-      create: { chapterId, lessonId: id, position },
-      update: { position },
-      where: { chapterId_lessonId: { chapterId, lessonId: id } },
-    });
-  }
+  await tx.$executeRaw`
+    INSERT INTO chapter_lessons (chapter_id, lesson_id, position)
+    SELECT ${chapterId}::uuid, ordered.lesson_id, (ordered.position - 1)::int
+    FROM unnest(${order}::uuid[]) WITH ORDINALITY AS ordered(lesson_id, position)
+    ON CONFLICT (chapter_id, lesson_id) DO UPDATE SET position = EXCLUDED.position
+  `;
 }
 
 /** A lesson split from another reads the laws it was planned from; a reused lesson keeps its own. */
