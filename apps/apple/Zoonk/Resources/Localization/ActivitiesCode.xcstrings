@@ -3908,7 +3908,8 @@
           }
         }
       }
-    }
+    },
+    "This program is too long to run. Shorten it and try again." : {}
   },
   "version" : "1.1"
 }
