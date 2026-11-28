@@ -284,6 +284,8 @@ export function printedReport({
     "",
     report.failures > 0 ? `## ${report.failures} failing` : "No page check failed.",
     "",
+    `Evidence paths are inside ${out}.`,
+    "",
     ...report.failing,
     "",
     ...alignmentLines(
