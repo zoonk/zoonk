@@ -37,7 +37,7 @@ sealed interface ServerRunIssue {
 /**
  * A code runner's runs on our servers ([CodeLanguage.runsOnServer]) for one step: whether one is going and how far it got,
  * held for the step's visit, so a run still lands after a rotation and a run that lands after the learner left shows
- * nothing. Running the same program again after a lost connection asks with the same request, which the server answers
+ * nothing. Running the same program again after a lost connection or a server error asks with the same request, which the server answers
  * without running or charging it twice.
  */
 class CodeRunModel(
@@ -96,8 +96,10 @@ class CodeRunModel(
         result: MutationResult<ProgramRun>,
     ) {
         val limit = (result as? MutationResult.Failed)?.let(Limit::of)
-        // Only a run whose end never reached us is asked again by its request; the server keeps the others' answers.
-        if (result !is MutationResult.Failed || result.error != ApiError.Network) unanswered = null
+        // A dropped connection or a server error may have run it, so the same code asks again by its request and gets
+        // that run's answer; a result or a refusal is the request's answer.
+        val mayHaveRun = result is MutationResult.Failed && (result.error == ApiError.Network || (result.status ?: 0) >= SERVER_ERROR)
+        if (!mayHaveRun) unanswered = null
 
         when {
             result is MutationResult.Done && result.value.stop != ProgramStop.Unavailable -> {
@@ -133,3 +135,5 @@ internal fun codeRunModel(key: String): CodeRunModel {
     VisitOf(model.visit)
     return model
 }
+
+private const val SERVER_ERROR = 500

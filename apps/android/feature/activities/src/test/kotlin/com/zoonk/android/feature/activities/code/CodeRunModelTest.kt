@@ -94,6 +94,21 @@ class CodeRunModelTest {
         }
 
     @Test
+    fun aServerErrorMayHaveRunSoTheSameCodeAsksAgainWithTheSameRequest() =
+        runTest(dispatcher) {
+            model.run("a", CodeLanguage.Go)
+            runCurrent()
+            end(MutationResult.Failed(ApiError.Unavailable, status = 503))
+            runCurrent()
+            assertEquals(ServerRunIssue.Unavailable, model.issue.value)
+
+            model.run("a", CodeLanguage.Go)
+            runCurrent()
+
+            assertEquals(asked[0].first, asked[1].first)
+        }
+
+    @Test
     fun editedCodeAfterALostRunIsANewRequest() =
         runTest(dispatcher) {
             model.run("a", CodeLanguage.Go)
