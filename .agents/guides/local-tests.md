@@ -7,6 +7,8 @@ How Vitest and E2E runs reach their databases, and what breaks them. [Which chec
 - Suites that use the database run on their own copy of the test database (`zoonk_test`, or the worktree's), made when the run starts and dropped when it ends; the next run drops copies a crashed run left.
 - The test database itself is only the template: tests never write to it, `pnpm --filter @zoonk/db db:setup:test` migrates it (turbo's `test` task runs it first), and a migration edited in place needs its change and new checksum applied to it too. A run refuses a template whose migrations don't match the repository's.
 - A timed-out test keeps running after Vitest moves on. In a shared worker it moves the clock, session mock and rows of whatever runs next, so core's and the API's setups skip every later test in that worker (`skipAfterTimeout`). Those skips are untested, not passed: fix the timed-out test, or rerun once the machine is less loaded, before trusting the run.
+- Run by an agent or in CI, Vitest prints console output only from failing tests, and `--silent=false` doesn't change that: a diagnostic writes its lines to a file, or fails on purpose.
+- The player's browser tests run in installed Chrome when `CI` is set and in Playwright's Chromium otherwise, so reproduce a CI-only failure with `CI=1`. A screenshot they take must be written inside the package (its ignored `.vitest/` folder), since Vite refuses paths outside it.
 
 ## E2E
 
