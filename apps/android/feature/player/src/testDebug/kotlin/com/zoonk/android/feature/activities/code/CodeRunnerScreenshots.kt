@@ -51,6 +51,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToJsonElement
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -62,12 +63,16 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** A code runner step after Run: [updates] is how the run went, null for a step nobody ran; [holds] keeps it going. */
+/**
+ * A code runner step after Run: [updates] is how the run went, null for a step nobody ran; [holds] keeps it going.
+ * [fixture] names a step the device runs instead of the Java one, and [query] what a SQL step runs.
+ */
 private class Scene(
     val name: String,
     val updates: List<CodeRunUpdate>?,
     val holds: Boolean = false,
-    val python: Boolean = false,
+    val fixture: String? = null,
+    val query: String? = null,
     /** What the learner's line reads after the run ends, to show the run as stale. */
     val editedTo: String? = null,
 )
@@ -107,8 +112,9 @@ private val scenes =
             listOf(ended(printed("4950\n"))),
             editedTo = "        for (int n = 1; n <= 100; n++) total += n;",
         ),
-        Scene("python-idle", updates = null, python = true),
-        Scene("python-done", emptyList(), python = true),
+        Scene("python-idle", updates = null, fixture = "codeRunner"),
+        Scene("python-done", emptyList(), fixture = "codeRunner"),
+        Scene("sql-error", emptyList(), fixture = "sqlPlayground", query = "SELECT name, population FROM countries;"),
     )
 
 /**
@@ -158,7 +164,14 @@ class CodeRunnerScreenshots {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, scope)
         val drafts = DraftStore(temporary.newFolder(), scope)
-        val sandbox = ScriptedSandbox(scope) { ScriptedSandbox.printed("5050\n") }.sandbox
+        val sandbox =
+            ScriptedSandbox(scope) { request ->
+                if ("query" in request) {
+                    sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Error("no such column: population"))
+                } else {
+                    ScriptedSandbox.printed("5050\n")
+                }
+            }.sandbox
         val runs = ScriptedCodeRuns()
         val exits =
             object : LessonPlayerExits {
@@ -179,15 +192,7 @@ class CodeRunnerScreenshots {
                 ) {
                     key(index) {
                         val scene = scenes[index]
-                        val step =
-                            if (scene.python) {
-                                ActivityFixtures.step(
-                                    "codeRunner",
-                                    id = scene.name,
-                                )
-                            } else {
-                                JavaCodeRunner.step(scene.name)
-                            }
+                        val step = scene.fixture?.let { ActivityFixtures.step(it, id = scene.name) } ?: JavaCodeRunner.step(scene.name)
                         val lesson = remember { playable(listOf(step)) }
                         val viewModel =
                             remember {
@@ -217,6 +222,10 @@ class CodeRunnerScreenshots {
             runs.gate = if (scene.holds) CompletableDeferred() else null
             index = at
             compose.waitForIdle()
+            scene.query?.let {
+                compose.onNode(hasSetTextAction()).performTextReplacement(it)
+                compose.waitForIdle()
+            }
             if (scene.updates != null) {
                 compose.onNodeWithText("Run").performClick()
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
