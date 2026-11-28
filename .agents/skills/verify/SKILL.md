@@ -28,7 +28,7 @@ Passing checks don't show the change working. Run the app on `pnpm start` and do
 
 ## 4. Measure the pages
 
-`pnpm verify:pages <path...>`, on `pnpm start`, loads each path on a phone, tablets, a laptop, a desktop and a wide screen, in light and dark. It fails on errors, layout shift, blank frames, slow paints, blocking, sideways scrolling, accessibility, misaligned shared pieces and a learner's data reaching someone else, and lists leads to look at. [Measuring pages](references/pages.md) has the flags, each check's line and what usually fixes it.
+`pnpm verify:pages <path...>`, on `pnpm start`, loads each path on a phone, tablets, a laptop, a desktop and a wide screen, in light and dark. It fails on errors, layout shift, blank frames, slow paints, blocking, sideways scrolling, accessibility, misaligned shared pieces and a learner's data reaching someone else, and lists leads to look at. `pnpm verify:pages --help` has the flags; [measuring pages](references/pages.md) says how to read a result and what usually fixes each failure.
 
 - Before you change a page, save a run of it; afterwards pass that folder as `--baseline`. Answer each line its report lists that a learner could read on one side and not the other: removed on purpose, or fixed.
 - A still picture can't show a press, so before a PR every touched page runs with `--press`, which fails on what a press moves or draws over text ([presses](references/presses.md)).
