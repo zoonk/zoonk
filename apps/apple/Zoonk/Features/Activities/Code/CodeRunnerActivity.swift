@@ -494,7 +494,8 @@ private struct CodeRunnerOutput: View {
         } else {
           stopNotice(run)
 
-          if !run.errorOutput.isEmpty {
+          // The marked line and its message already say what a compiler error with a line says.
+          if !run.errorOutput.isEmpty, run.errorLine == nil {
             ScrollView(.horizontal) {
               Text(verbatim: run.errorOutput.trimmingCharacters(in: .newlines))
                 .typeStyle(.data)
