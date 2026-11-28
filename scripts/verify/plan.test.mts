@@ -65,7 +65,11 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("runs a folder's tests through the queue when no test sits beside the file", () => {
-    const result = plan([file("packages/core/src/plans/place.ts")]);
+    const result = plan([
+      file("packages/core/src/plans/place.ts"),
+      file("packages/core/src/plans/_utils/order.ts"),
+      file("packages/core/src/plans/plan.test.ts"),
+    ]);
 
     assert.equal(
       commands(result)["test:@zoonk/core"],

@@ -40,7 +40,12 @@ function testCheck(workspace: Workspace, paths: string[], input: PlanInput): Pla
   const tests = [...new Set(paths.flatMap((path) => testsFor(path, tracked, all)))];
   const untested = paths.filter((path) => testsFor(path, tracked, all).length === 0);
   const folders = [...new Set(untested.map((path) => relative(dirname(path), workspace)))];
-  const targets = [...tests.map((path) => relative(path, workspace)), ...folders];
+  const covered = (target: string) => folders.some((folder) => target.startsWith(`${folder}/`));
+
+  const targets = [...tests.map((path) => relative(path, workspace)), ...folders].filter(
+    (target) => !covered(target),
+  );
+
   const queued = folders.length > 0 ? "pnpm dev:queue " : "";
   const browser = tests.some((path) => path.includes(".browser.test."));
 
