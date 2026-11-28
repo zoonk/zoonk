@@ -27,6 +27,14 @@ const RULES = [
       "Push new commits instead: a force-push rewrites a branch other agents and reviewers have pulled.",
   },
   {
+    pattern: new RegExp(
+      String.raw`^(?![^]*\bpipefail\b)[^]*(?<!\|)\|(?!\|)\s*(?:tail|head|grep|rg|sed|awk|cut|sort|uniq|wc|tee|less)\b[^;\n]*&&\s*${ARGS}${GIT}(?:commit|push)\b`,
+      "u",
+    ),
+    reason:
+      "A pipeline exits with its last command's code, so `<check> | tail && git commit` commits even when the check fails. Send the check's output to a file and read that (`<check> > check.log 2>&1 && git commit …`), or start the command with `set -o pipefail;`.",
+  },
+  {
     pattern: /\bgh\s+pr\s+merge\b/u,
     reason: "The user reviews and merges every pull request. Mark it ready and hand it back.",
   },

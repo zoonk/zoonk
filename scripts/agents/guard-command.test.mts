@@ -17,6 +17,9 @@ test.each([
   "git push --force origin main",
   "git push -f",
   "git push --force-with-lease origin cw/x",
+  "pnpm lint 2>&1 | tail -5 && git commit -m 'fix'",
+  "pnpm exec vitest run a.test.mts | grep Tests && git add a.mts && git commit -m 'fix'",
+  "pnpm build | tee build.log && git push",
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });
@@ -36,6 +39,12 @@ test.each([
   "git stash show -p stash@{0}",
   "git push -u origin cw/agent-first-codebase-audit",
   "pnpm lint",
+  "pnpm lint > lint.log 2>&1 && git commit -m 'fix'",
+  "set -o pipefail; pnpm lint | tail -5 && git commit -m 'fix'",
+  "git log --oneline | head -5",
+  "pnpm test || git status | head && echo done",
+  "git commit -m 'fix' && git log --oneline | head -1",
+  "pnpm lint | tail -5; git status",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();
 });
