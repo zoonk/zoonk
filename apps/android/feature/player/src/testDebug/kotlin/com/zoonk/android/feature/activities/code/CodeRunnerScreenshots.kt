@@ -65,14 +65,14 @@ import java.io.File
 
 /**
  * A code runner step after Run: [updates] is how the run went, null for a step nobody ran; [holds] keeps it going.
- * [fixture] names a step the device runs instead of the Java one, and [query] what a SQL step runs.
+ * [fixture] names a step the device runs instead of the Java one, and [typed] what the learner types before Run.
  */
 private class Scene(
     val name: String,
     val updates: List<CodeRunUpdate>?,
     val holds: Boolean = false,
     val fixture: String? = null,
-    val query: String? = null,
+    val typed: String? = null,
     /** What the learner's line reads after the run ends, to show the run as stale. */
     val editedTo: String? = null,
 )
@@ -92,7 +92,7 @@ private val scenes =
         Scene("java-starting", emptyList(), holds = true),
         Scene("java-compiling", listOf(CodeRunUpdate.Phase(CodeRunPhase.Compiling)), holds = true),
         Scene("java-running", listOf(CodeRunUpdate.Phase(CodeRunPhase.Running)), holds = true),
-        Scene("java-done", listOf(ended(printed("5050\n")))),
+        Scene("java-done", listOf(ended(printed("5050\n"))), typed = "        for (int n = 1; n <= 100; n++) total += n;"),
         Scene("java-wrong-output", listOf(ended(printed("4950\n")))),
         Scene("java-compile-error", listOf(ended(printed("", ProgramStop.Error, ProgramError(4, "';' expected"), COMPILER_ERROR)))),
         Scene("java-timeout", listOf(ended(printed("", ProgramStop.Timeout)))),
@@ -114,7 +114,7 @@ private val scenes =
         ),
         Scene("python-idle", updates = null, fixture = "codeRunner"),
         Scene("python-done", emptyList(), fixture = "codeRunner"),
-        Scene("sql-error", emptyList(), fixture = "sqlPlayground", query = "SELECT name, population FROM countries;"),
+        Scene("sql-error", emptyList(), fixture = "sqlPlayground", typed = "SELECT name, population FROM countries;"),
     )
 
 /**
@@ -222,7 +222,7 @@ class CodeRunnerScreenshots {
             runs.gate = if (scene.holds) CompletableDeferred() else null
             index = at
             compose.waitForIdle()
-            scene.query?.let {
+            scene.typed?.let {
                 compose.onNode(hasSetTextAction()).performTextReplacement(it)
                 compose.waitForIdle()
             }
