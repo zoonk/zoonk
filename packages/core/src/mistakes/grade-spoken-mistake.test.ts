@@ -161,10 +161,8 @@ describe("Original notebook questions", () => {
       language: "en",
     });
 
-    vi.mocked(transcribeSpeech).mockResolvedValueOnce({
-      ...targetTranscript(),
-      data: { text: transcript },
-    });
+    const heard = { ...targetTranscript(), data: { text: transcript } };
+    vi.mocked(transcribeSpeech).mockResolvedValueOnce(heard).mockResolvedValueOnce(heard);
 
     vi.mocked(assessPronunciation).mockResolvedValueOnce({
       data: { transcript, words: words.map((word) => ({ ...word, issue: null })) },
@@ -196,7 +194,7 @@ describe("Original notebook questions", () => {
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "missedStart" });
 
-    expect(transcribeSpeech).toHaveBeenCalledOnce();
+    expect(gradingTranscriptions()).toHaveLength(1);
     expect(explainSpokenAnswer).not.toHaveBeenCalled();
 
     await Promise.all([

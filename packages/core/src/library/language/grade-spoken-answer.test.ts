@@ -909,7 +909,7 @@ describe(gradeSpokenAnswer, () => {
       gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id }),
     ).resolves.toStrictEqual({ status: "missedStart" });
 
-    expect(transcribeSpeech).toHaveBeenCalledOnce();
+    expect(gradingTranscriptions()).toHaveLength(1);
     expect(explainSpokenAnswer).not.toHaveBeenCalled();
 
     await Promise.all([
