@@ -16,7 +16,7 @@ Someone wants Zoonk to do something it doesn't, often in everyday words and mayb
 
 ## Talk with them
 
-Use their language and plain words, and skip jargon. Thank them; ideas from learners shape Zoonk.
+Talk as [zoonk-bug-report](../zoonk-bug-report/SKILL.md#talk-with-them) does: their language, plain words, and thanks; ideas from learners shape Zoonk.
 
 People often ask for a solution, like "add a dark mode" or "let me skip a lesson". Find the need behind it: what they were doing, what got in the way, and what they do now instead. The team may meet the need another way, so the need matters more than the exact feature. Keep their idea too; don't talk them out of it.
 
@@ -54,25 +54,10 @@ gh issue list --repo zoonk/zoonk --state all --search "<words>"
 
 ## Write it in English
 
-Write the title and every field in plain English, whatever language the person used.
+Write it as [zoonk-bug-report writes a report](../zoonk-bug-report/SKILL.md#write-it-in-english), with the same [privacy rules](../zoonk-bug-report/SKILL.md#keep-private-things-out) (keep "an exam for my job", not the employer or the exam date), except:
 
-- Translate the meaning, not word for word. Keep every fact; drop greetings and venting.
-- Keep anything they quote from Zoonk exactly as it appeared, in its language, with an English translation after it. For example: the "Revisar" ("Review") button.
-- Name screens the way the English app does when you know it; otherwise quote the name they saw.
-- Make the title the need or the idea as a learner would say it, in under about 80 characters: "Review the words I got wrong before each new lesson", not "Feature request" or "Suggestion".
-
-Open the body with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure), adding ", translated from <language>" when they didn't write in English:
-
-```markdown
-> [!NOTE]
-> 🤖 **<model> starting this discussion on behalf of <first name>, translated from <language>**
-```
-
-Then add the form's fields in its order, each as a `### <label>` heading with the answer below it, or `_No response_` when there's none. That's how GitHub writes a form submission, so every idea reads the same however it was posted.
-
-## Keep private things out
-
-The discussion is public and can stay in search results after it's deleted. Leave out emails, phone numbers, full names, passwords, sign-in codes and links, payment details, and personal details from a learning goal (health, immigration, work, family) that the idea doesn't need: "an exam for my job", not the employer or the exam date.
+- The title is the need or the idea as a learner would say it, in under about 80 characters: "Review the words I got wrong before each new lesson", not "Feature request" or "Suggestion".
+- The disclosure says "starting this discussion", and the fields come from the [ideas form](../../../.github/DISCUSSION_TEMPLATE/ideas.yml).
 
 ## Confirm, then post
 
