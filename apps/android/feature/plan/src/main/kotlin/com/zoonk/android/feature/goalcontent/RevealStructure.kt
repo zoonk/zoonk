@@ -21,6 +21,7 @@ import com.zoonk.android.feature.plan.ChapterRow
 import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.LeftOutTopicsRow
 import com.zoonk.android.feature.plan.PhaseRow
+import com.zoonk.android.feature.plan.hasPhaseTopics
 import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -63,6 +64,7 @@ private fun RevealPath(
     if (phases.isEmpty()) return
     val only = phases.singleOrNull()
     val chapters = only?.chapters.orEmpty().filterNot { it.isWritingAhead }
+    val alignChevron = phases.any { it.hasPhaseTopics() }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_path))
@@ -73,7 +75,7 @@ private fun RevealPath(
             } else {
                 phases.forEachIndexed { index, phase ->
                     if (index > 0) ListDivider()
-                    RevealPhase(plan, phase)
+                    RevealPhase(plan, phase, alignChevron)
                 }
             }
         }
@@ -85,10 +87,10 @@ private fun RevealPath(
 private fun RevealPhase(
     plan: Plan,
     phase: PlanPhase,
+    alignChevron: Boolean,
 ) {
-    val chapters = phase.chapters.filterNot { it.isWritingAhead }
-    if (chapters.isEmpty() && phase.leftOut.isEmpty()) {
-        PhaseRow(plan, phase, line = null)
+    if (!phase.hasPhaseTopics()) {
+        PhaseRow(plan, phase, line = null, alignChevron = alignChevron)
         return
     }
 
@@ -97,7 +99,7 @@ private fun RevealPhase(
     Column {
         PhaseRow(plan, phase, line = null, onClick = { expanded = !expanded }, expanded = expanded, leftOutTopics = phase.leftOut.size)
         if (expanded) {
-            chapters.forEach { ChapterRow(it, links = null, indent = nested) }
+            phase.chapters.filterNot { it.isWritingAhead }.forEach { ChapterRow(it, links = null, indent = nested) }
             LeftOutTopicsRow(phase.leftOut, indent = nested)
         }
     }

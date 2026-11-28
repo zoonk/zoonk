@@ -151,7 +151,15 @@ function CompactPhaseNode({ links, phase }: { links: JourneyPathLinks; phase: Pl
   );
 }
 
-function FinishNode({ continues, examHref }: { continues: boolean; examHref: string | null }) {
+function FinishNode({
+  alignChevron,
+  continues,
+  examHref,
+}: {
+  alignChevron: boolean;
+  continues: boolean;
+  examHref: string | null;
+}) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
   const finish = useRoadmapFinish();
@@ -193,7 +201,7 @@ function FinishNode({ continues, examHref }: { continues: boolean; examHref: str
         <div className={PATH_ROW_CLASS} data-slot="path-row">
           <PathMarker state="finish" />
           {content}
-          <ListRowChevronSpace />
+          {alignChevron && <ListRowChevronSpace />}
         </div>
       )}
     </li>
@@ -216,7 +224,11 @@ export function JourneyPath({ links }: { links: JourneyPathLinks }) {
       data-slot="journey-path-list"
     >
       {plan.phases.filter((phase) => phase.kind !== "afterExam").map((phase) => toNode(phase))}
-      <FinishNode continues={afterExam.length > 0} examHref={links.exam} />
+      <FinishNode
+        alignChevron={plan.phases.length > 0}
+        continues={afterExam.length > 0}
+        examHref={links.exam}
+      />
       {afterExam.map((phase) => toNode(phase))}
     </ol>
   );

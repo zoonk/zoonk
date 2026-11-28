@@ -28,6 +28,7 @@ import {
   JourneyChapters,
   LeftOutTopicsRow,
   hasListedChapters,
+  hasPhaseTopics,
 } from "../../journey/journey-chapters";
 import {
   PATH_ROW_CLASS,
@@ -60,7 +61,7 @@ function PhaseRow({ alignChevron, phase }: { alignChevron: boolean; phase: PlanP
     </>
   );
 
-  if (!hasListedChapters(phase.chapters) && phase.leftOut.length === 0) {
+  if (!hasPhaseTopics(phase)) {
     return (
       <div className={PATH_ROW_CLASS} data-slot="path-row">
         {row}
@@ -95,6 +96,7 @@ function RevealPath() {
   const titleId = useId();
   const { plan } = usePlanScreen();
   const [only, ...rest] = plan.phases;
+  const alignChevron = plan.phases.some(hasPhaseTopics);
 
   if (!only) {
     return null;
@@ -117,7 +119,7 @@ function RevealPath() {
         <ol className="flex flex-col [&>li+li]:border-t" data-slot="journey-path-list">
           {plan.phases.map((phase) => (
             <li key={phase.index}>
-              <PhaseRow alignChevron={rest.length > 0} phase={phase} />
+              <PhaseRow alignChevron={alignChevron} phase={phase} />
             </li>
           ))}
         </ol>

@@ -17,7 +17,7 @@ import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { PlanDateText } from "../plan/plan-date-text";
 import { usePhaseName } from "../plan/use-phase-name";
-import { JourneyChapters, LeftOutTopicsRow } from "./journey-chapters";
+import { JourneyChapters, LeftOutTopicsRow, hasPhaseTopics } from "./journey-chapters";
 import { type JourneyPathLinks } from "./journey-links";
 import {
   CheckpointRow,
@@ -106,28 +106,31 @@ function ChapterPhase({
   );
 }
 
+function canOpenPhase(phase: PlanPhaseView): boolean {
+  return hasPhaseTopics(phase) || phase.checkpoint !== null;
+}
+
 function ChaptersPhase({
+  alignChevron,
   byPlace,
   links,
   open,
   phase,
 }: {
+  alignChevron: boolean;
   byPlace: boolean;
   links: JourneyPathLinks;
   open: boolean;
   phase: PlanPhaseView;
 }) {
-  const hasContent =
-    phase.chapters.length > 0 || phase.leftOut.length > 0 || phase.checkpoint !== null;
-
   const header = <PhaseColumns byPlace={byPlace} open={open} phase={phase} />;
 
-  if (!hasContent) {
+  if (!canOpenPhase(phase)) {
     return (
       <li aria-current={phase.state === "current" ? "step" : undefined} data-state={phase.state}>
         <div className={PATH_ROW_CLASS} data-slot="path-row">
           {header}
-          <ListRowChevronSpace />
+          {alignChevron && <ListRowChevronSpace />}
         </div>
       </li>
     );
@@ -162,10 +165,12 @@ function ChaptersPhase({
 }
 
 function PhaseItem({
+  alignChevron,
   links,
   open,
   phase,
 }: {
+  alignChevron: boolean;
   links: JourneyPathLinks;
   open: boolean;
   phase: PlanPhaseView;
@@ -180,6 +185,7 @@ function PhaseItem({
 
   return (
     <ChaptersPhase
+      alignChevron={alignChevron}
       byPlace={isNamedLikeAChapter({ name, phase })}
 
       links={links}
@@ -189,7 +195,7 @@ function PhaseItem({
   );
 }
 
-function FinishItem() {
+function FinishItem({ alignChevron }: { alignChevron: boolean }) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
   const finish = useRoadmapFinish();
@@ -212,7 +218,7 @@ function FinishItem() {
         >
           <span className="font-medium">{goal.displayName}</span>
         </PathRowBody>
-        <ListRowChevronSpace />
+        {alignChevron && <ListRowChevronSpace />}
       </div>
     </li>
   );
@@ -222,11 +228,18 @@ export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
   const t = useExtracted();
   const { plan } = usePlanScreen();
   const openIndex = findOpenPhase(plan.phases);
+  const alignChevron = plan.phases.some(canOpenPhase);
   const beforeFinish = plan.phases.filter((phase) => phase.kind !== "afterExam");
   const afterExam = plan.phases.filter((phase) => phase.kind === "afterExam");
 
   const toItem = (phase: PlanPhaseView) => (
-    <PhaseItem key={phase.index} links={links} open={phase.index === openIndex} phase={phase} />
+    <PhaseItem
+      alignChevron={alignChevron}
+      key={phase.index}
+      links={links}
+      open={phase.index === openIndex}
+      phase={phase}
+    />
   );
 
   return (
@@ -236,7 +249,7 @@ export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
       data-slot="journey-path-list"
     >
       {beforeFinish.map((phase) => toItem(phase))}
-      <FinishItem />
+      <FinishItem alignChevron={alignChevron} />
       {afterExam.map((phase) => toItem(phase))}
     </ol>
   );

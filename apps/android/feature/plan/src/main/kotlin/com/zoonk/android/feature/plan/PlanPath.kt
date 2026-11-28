@@ -74,6 +74,10 @@ import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.roundToInt
 
+internal fun PlanPhase.hasPhaseTopics(): Boolean = chapters.any { !it.isWritingAhead } || leftOut.isNotEmpty()
+
+private fun PlanPhase.canOpen(): Boolean = hasPhaseTopics() || checkpoint != null || mocks.nextDate != null
+
 @Composable
 internal fun PathSection(
     page: PlanPageState,
@@ -89,6 +93,7 @@ internal fun PathSection(
     val openIndex = findOpenPhase(phases)
     val beforeFinish = phases.filter { it.kind != PlanPhase.Kind.AFTER_EXAM }
     val afterExam = phases.filter { it.kind == PlanPhase.Kind.AFTER_EXAM }
+    val alignChevron = links.hasExam || phases.any { it.canOpen() }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_path))
@@ -99,13 +104,13 @@ internal fun PathSection(
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             beforeFinish.forEachIndexed { position, phase ->
                 if (position > 0) ListDivider()
-                PhaseItem(page, phase, phase.index == openIndex, links, brief)
+                PhaseItem(page, phase, phase.index == openIndex, links, brief, alignChevron)
             }
             if (beforeFinish.isNotEmpty()) ListDivider()
-            FinishItem(page, links, brief)
+            FinishItem(page, links, brief, alignChevron)
             afterExam.forEach { phase ->
                 ListDivider()
-                PhaseItem(page, phase, open = phase.index == openIndex, links = links, brief = brief)
+                PhaseItem(page, phase, phase.index == openIndex, links, brief, alignChevron)
             }
             course?.let {
                 ListDivider()
@@ -126,6 +131,7 @@ private fun PhaseItem(
     open: Boolean,
     links: PlanLinks,
     brief: Boolean,
+    alignChevron: Boolean,
 ) {
     val name = phaseName(phase, page.mocksRequirePlus)
     val own = phase.ownChapter(name)
@@ -154,10 +160,8 @@ private fun PhaseItem(
         return
     }
 
-    val hasContent =
-        phase.chapters.isNotEmpty() || phase.leftOut.isNotEmpty() || phase.checkpoint != null || phase.mocks.nextDate != null
-    if (!hasContent) {
-        PhaseRow(page.plan, phase, phaseMeta(page, phase, open), paused = page.isPaused)
+    if (!phase.canOpen()) {
+        PhaseRow(page.plan, phase, phaseMeta(page, phase, open), paused = page.isPaused, alignChevron = alignChevron)
         return
     }
 
@@ -197,6 +201,7 @@ internal fun PhaseRow(
     nextChapter: PlanPhaseChaptersInner? = null,
     paused: Boolean = false,
     leftOutTopics: Int = 0,
+    alignChevron: Boolean = false,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
     val date = if (paused) null else phaseEnd(plan, phase, plan.today)
@@ -210,7 +215,7 @@ internal fun PhaseRow(
     val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     ListRow(
-        chevronSpace = true,
+        chevronSpace = alignChevron,
         headline = {
             Text(
                 text = name,
@@ -760,6 +765,7 @@ private fun FinishItem(
     page: PlanPageState,
     links: PlanLinks,
     inSheet: Boolean,
+    alignChevron: Boolean,
 ) {
     val finish =
         page.finish?.let { planDate(it.date, page.today, it.estimate, it.month, it.year) }
@@ -770,7 +776,7 @@ private fun FinishItem(
             }
 
     ListRow(
-        chevronSpace = true,
+        chevronSpace = alignChevron,
         headline = { Text(page.goal.displayName) },
         onClick = if (links.hasExam) links::exam else null,
         leading = { FlagMark() },

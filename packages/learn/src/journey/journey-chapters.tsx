@@ -72,6 +72,10 @@ export function hasListedChapters(chapters: readonly PlanChapterView[]): boolean
   return chapters.some((chapter) => !isWritingAhead(chapter));
 }
 
+export function hasPhaseTopics(phase: Pick<PlanPhaseView, "chapters" | "leftOut">): boolean {
+  return hasListedChapters(phase.chapters) || phase.leftOut.length > 0;
+}
+
 function ChapterRow({
   chapter,
   isNext,

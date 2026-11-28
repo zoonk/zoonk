@@ -62,14 +62,13 @@ private struct RevealPhaseRow: View {
   @Binding var showsLeftOut: Bool
 
   var body: some View {
-    let chapters = phase.chapters.filter { !$0.isWritingAhead }
     let label = PlanPhaseLabel(context: context, phase: phase, description: line)
 
-    if chapters.isEmpty && phase.leftOutTopics.isEmpty {
+    if !phase.hasPhaseTopics {
       label
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(chapters) { chapter in
+        ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
           PlanChapterRow(context: context, chapter: chapter, opens: false)
         }
 

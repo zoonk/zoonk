@@ -84,6 +84,10 @@ struct PlanPathRows: View {
 }
 
 extension PlanPhase {
+  var hasPhaseTopics: Bool {
+    chapters.contains { !$0.isWritingAhead } || !leftOutTopics.isEmpty
+  }
+
   var mark: StatusMark.Status {
     switch state {
     case .done: .done
@@ -132,7 +136,7 @@ private struct PlanPhaseRow: View {
       if isOpen {
         events
       }
-    } else if phase.chapters.isEmpty && phase.leftOutTopics.isEmpty && phase.checkpoint == nil
+    } else if !phase.hasPhaseTopics && phase.checkpoint == nil
       && phase.mocks.nextDate == nil
     {
       header(next: false)
