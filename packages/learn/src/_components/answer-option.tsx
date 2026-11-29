@@ -96,9 +96,9 @@ export function AnswerOptionGroup({
 }
 
 /**
- * The word an option shows. The right option says "Correct" when the learner missed it. A pick
- * needs no word of its own: its mark, its color and the verdict say it. Only a guess, which counts
- * as neither right nor wrong, says so once it's checked; before, its mark shows the pick.
+ * The word an option shows. Right and wrong need none: their color, their mark and the verdict say
+ * it. Only a guess, which counts as neither, says so once it's checked; before, its mark shows the
+ * pick.
  */
 export function useAnswerTag({
   guessed,
@@ -122,11 +122,24 @@ export function useAnswerTag({
     );
   }
 
-  if (result === "right" && !picked) {
-    return <AnswerTag className={ANSWER_TAG_TONE.right}>{t("Correct")}</AnswerTag>;
+  return null;
+}
+
+/** A missed right answer is told apart by its color alone, so a screen reader hears it said. */
+export function SpokenRightAnswer({
+  picked,
+  result,
+}: {
+  picked: boolean;
+  result: AnswerOptionResult | null;
+}) {
+  const t = useExtracted();
+
+  if (result !== "right" || picked) {
+    return null;
   }
 
-  return null;
+  return <span className="sr-only">{t("Correct")}</span>;
 }
 
 function AnswerTag({ className, ...props }: React.ComponentProps<"span">) {
@@ -278,6 +291,7 @@ export function AnswerOption({
 
       <TagBesideOrUnder layout={layout} tag={shownTag}>
         <SpokenMath>{children}</SpokenMath>
+        <SpokenRightAnswer picked={picked} result={result} />
       </TagBesideOrUnder>
 
       {mark && <PickMark kind={mark} layout={layout} picked={picked} />}

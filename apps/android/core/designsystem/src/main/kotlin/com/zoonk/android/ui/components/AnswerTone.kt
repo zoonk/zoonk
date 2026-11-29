@@ -58,8 +58,8 @@ fun pickedBorder(): BorderStroke = BorderStroke(1.dp, pickedBorderColor())
 fun pickedBorderColor(): Color = if (LocalMoreContrast.current) MaterialTheme.colorScheme.outline else Color.Transparent
 
 /**
- * The right option says "Correct" when the learner missed it. A pick needs no word of its own: its mark, its color and
- * the verdict say it, and only a guess ([guessed]), which counts as neither, says so once it's checked.
+ * Right and wrong need no word: their color, their mark and the verdict say it. Only a guess ([guessed]), which counts
+ * as neither, says so once it's checked.
  */
 @Composable
 fun AnswerTag(
@@ -71,7 +71,6 @@ fun AnswerTag(
     val text =
         when {
             result == AnswerResult.Guess || (picked && guessed) -> stringResource(R.string.answer_tag_your_guess)
-            result == AnswerResult.Right && !picked -> stringResource(R.string.answer_tag_correct)
             else -> return
         }
 

@@ -44,6 +44,7 @@ struct AnswerOption: View {
       }
       .answerOptionFrame(AnswerOptionStyle.tone(isPicked: isPicked, result: result))
       .accessibilityElement(children: .combine)
+      .accessibilityValue(spokenResult)
     }
   }
 
@@ -78,6 +79,7 @@ struct AnswerOption: View {
     .disabled(isLocked)
     .modifier(PickKey(index: isLocked ? nil : (shortcut ?? marker).map { $0 - 1 }))
     .choiceTraits(picks, isPicked: isPicked)
+    .accessibilityValue(spokenResult)
   }
 
   /// Once locked the key answers nothing, so it hides in its room, which shows the verdict's mark
@@ -113,23 +115,28 @@ struct AnswerOption: View {
     tag != nil || result.flatMap(resultLabel) != nil
   }
 
-  /// The right option says "Correct" when the learner missed it. A pick needs no word of its own:
-  /// its mark, its color and the verdict say it. Only a guess, which counts as neither right nor
-  /// wrong, says so once it's checked; before, its mark shows the pick.
+  /// Right and wrong need no word: their color, their mark and the verdict say it. Only a guess,
+  /// which counts as neither, says so once it's checked; before, its mark shows the pick.
   private func resultLabel(_ result: AnswerOptionResult) -> LocalizedStringResource? {
-    if result == .guess || (isPicked && isGuessed) {
-      return LocalizedStringResource(
-        "Your guess", table: "Practice",
-        comment: "Mark beside the learner's pick when it counts as neither right nor wrong.")
-    }
-
-    guard result == .right, !isPicked else {
+    guard result == .guess || (isPicked && isGuessed) else {
       return nil
     }
 
     return LocalizedStringResource(
-      "Correct", table: "Practice",
-      comment: "Mark beside the right option once a question is graded.")
+      "Your guess", table: "Practice",
+      comment: "Mark beside the learner's pick when it counts as neither right nor wrong.")
+  }
+
+  /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.
+  private var spokenResult: Text {
+    guard result == .right, !isPicked else {
+      return Text(verbatim: "")
+    }
+
+    return Text(
+      LocalizedStringResource(
+        "Correct", table: "Practice",
+        comment: "VoiceOver: the right option the learner missed, once a question is graded."))
   }
 
   private func tagColor(_ result: AnswerOptionResult) -> Color {
