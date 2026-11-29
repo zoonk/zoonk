@@ -95,10 +95,12 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
     case "challenge":
       content = .challenge(try container.decode(ChallengeContent.self, forKey: .content))
-    default:
+    case let kind where LessonStepKind(rawValue: kind)?.isLanguage == true:
       content = .language(
         try container.decode(LanguageExercise.self, forKey: .exercise),
         wordHints: try container.decodeIfPresent(WordHints.self, forKey: .wordHints))
+    default:
+      content = .unsupported
     }
   }
 
@@ -118,6 +120,10 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     if case .language(let exercise, let wordHints) = content {
       try container.encode(exercise, forKey: .exercise)
       try container.encode(wordHints, forKey: .wordHints)
+      return
+    }
+
+    if case .unsupported = content {
       return
     }
 
@@ -147,7 +153,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.baseMap, forKey: .baseMap)
     case .summary(let value): try container.encode(value, forKey: .content)
     case .challenge(let value): try container.encode(value, forKey: .content)
-    case .language: break
+    case .language, .unsupported: break
     }
   }
 }
@@ -194,6 +200,11 @@ extension LessonStep {
       pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: content)
   }
 
+  /// The same screen as one this build can't play, keeping only its place in the lesson.
+  public var unsupported: LessonStep {
+    LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
+  }
+
   public var withoutPendingPictures: LessonStep {
     LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
@@ -215,7 +226,18 @@ extension LessonStep {
 public enum LessonStepKind: String, Hashable, Sendable {
   case activity, alphabet, challenge, check, explanation, fillBlank, hook, listening
   case matchColumns, multipleChoice, reading, spokenAnswer, summary, translation, typedAnswer
-  case vocabulary, workedExample
+  case unsupported, vocabulary, workedExample
+
+  /// Read from the step's `exercise` rather than its `content`.
+  var isLanguage: Bool {
+    switch self {
+    case .alphabet, .fillBlank, .listening, .matchColumns, .multipleChoice, .reading, .translation,
+      .vocabulary:
+      true
+    default:
+      false
+    }
+  }
 }
 
 public enum LessonStepContent: Hashable, Sendable {
@@ -230,6 +252,9 @@ public enum LessonStepContent: Hashable, Sendable {
   case summary(SummaryContent)
   case challenge(ChallengeContent)
   case language(LanguageExercise, wordHints: WordHints?)
+  /// A kind this build doesn't know yet, or a screen it can't play: the learner passes it, and the
+  /// lesson finishes without it.
+  case unsupported
 
   public var kind: LessonStepKind {
     switch self {
@@ -243,6 +268,7 @@ public enum LessonStepContent: Hashable, Sendable {
     case .summary: .summary
     case .challenge: .challenge
     case .language(let exercise, _): exercise.kind
+    case .unsupported: .unsupported
     }
   }
 }

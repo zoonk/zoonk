@@ -10450,65 +10450,6 @@
         }
       }
     },
-    "This activity isn't available in the app yet" : {
-      "comment" : "An interactive activity the iOS app can't show yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Aktivität ist in der App noch nicht verfügbar"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta actividad aún no está disponible en la aplicación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette activité n’est pas encore disponible dans l’app"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa attività non è ancora disponibile nell’app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このアクティビティはまだアプリでは利用できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 활동은 아직 앱에서 할 수 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To ćwiczenie nie jest jeszcze dostępne w aplikacji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta atividade ainda não está disponível no app"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu etkinlik henüz uygulamada kullanılamıyor"
-          }
-        }
-      }
-    },
     "This challenge isn't ready yet" : {
       "localizations" : {
         "de" : {
@@ -13216,65 +13157,6 @@
         }
       }
     },
-    "You can skip it and keep going." : {
-      "comment" : "Under an activity the app can't show yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst sie überspringen und weitermachen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes saltarla y seguir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu peux passer cette activité et continuer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puoi saltarla e continuare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップして先に進めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰고 계속할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Możesz to pominąć i przejść dalej."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pode pular e continuar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu atlayıp devam edebilirsin."
-          }
-        }
-      }
-    },
     "You can still review and practice your mistakes." : {
       "localizations" : {
         "de" : {
@@ -14215,6 +14097,15 @@
           }
         }
       }
+    },
+    "This screen needs the latest Zoonk" : {
+      "comment" : "A lesson screen this version of the app can't show, because it was added after the installed version came out."
+    },
+    "Update" : {
+      "comment" : "Button that opens the app's store page to install the latest version."
+    },
+    "Update the app to do it, or continue without it. It won't count against you." : {
+      "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."
     }
   },
   "version" : "1.0"

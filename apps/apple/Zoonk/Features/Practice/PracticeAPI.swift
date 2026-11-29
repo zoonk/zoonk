@@ -70,6 +70,16 @@ struct MistakePracticeEntry: Equatable, Identifiable {
 struct MistakePracticeSet: Equatable {
   var entries: [MistakePracticeEntry]
   var trueFalseLabels: PracticeTrueFalseLabels
+  /// Entries left out because this build can't play their lesson screen. Their mistakes stay open
+  /// for the web or an updated app.
+  var unplayable = 0
+
+  func leavingOut(_ isUnplayable: (LessonStep) -> Bool) -> MistakePracticeSet {
+    var set = self
+    set.entries = entries.filter { entry in entry.lesson.map { !isUnplayable($0.step) } ?? true }
+    set.unplayable += entries.count - set.entries.count
+    return set
+  }
 }
 
 struct MistakePracticeGrade: Equatable {

@@ -254,6 +254,60 @@ final class StudyAPITests: XCTestCase {
     XCTAssertEqual(sent.last?["stepId"] as? String, "s1")
   }
 
+  /// A lesson screen this build can't play, a step kind it doesn't know included, leaves only its
+  /// own entry out of the practice, and says how many it left out.
+  @MainActor
+  func testMistakePracticeLeavesOutOnlyWhatThisBuildCantPlay() async throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent(
+        "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
+      )
+    let fixture = try XCTUnwrap(
+      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+
+    func entry(_ mistakeId: String, kind: String? = nil, content: [String: Any]? = nil)
+      -> [String: Any]
+    {
+      var entry = fixture
+      var lesson = entry["lesson"] as? [String: Any] ?? [:]
+      var step = lesson["step"] as? [String: Any] ?? [:]
+      step["kind"] = kind ?? step["kind"]
+      step["content"] = content ?? step["content"]
+      lesson["step"] = step
+      entry["lesson"] = lesson
+      entry["mistakeId"] = mistakeId
+      return entry
+    }
+
+    let goCode: [String: Any] = [
+      "template": "codeRunner", "prompt": "Run it",
+      "check": ["kind": "interaction", "explanation": "Output"],
+      "fields": [
+        "language": "go", "editableLines": [1], "expectedOutput": "1", "mistakes": [],
+        "starterCode": "fmt.Println(0)", "solution": "fmt.Println(1)",
+      ],
+    ]
+    let practice: [String: Any] = [
+      "practice": [
+        entry("6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+        entry("8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "futureKind", content: [:]),
+        entry("9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "activity", content: goCode),
+      ],
+      "trueFalseLabels": "trueFalse",
+    ]
+    var transport = StudyRecordingTransport()
+    transport.responses = [
+      (.ok, String(decoding: try JSONSerialization.data(withJSONObject: practice), as: UTF8.self))
+    ]
+    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+
+    let set = try await api.mistakePractice(token: "token", goalId: nil, scope: .notebook)
+      .leavingOut(ActivityRendererRegistry.app.isUnplayable)
+
+    XCTAssertEqual(set.entries.map(\.mistakeId), ["6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"])
+    XCTAssertEqual(set.unplayable, 2)
+  }
+
   /// Core reads the shown block's missing values as `null` and refuses a body that leaves them out.
   func testOpeningADaySendsTheShownBlocksNullsWithTheBodysOwnLength() async throws {
     let transport = StudyRecordingTransport()

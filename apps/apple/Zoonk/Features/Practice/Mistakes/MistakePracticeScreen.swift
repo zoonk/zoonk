@@ -10,6 +10,7 @@ struct MistakePracticeScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.activityRenderers) private var activityRenderers
   @State private var load: PracticeLoad<MistakePracticeSet> = .loading
   @State private var state = MistakePracticeState(entries: [])
   @State private var draft: PracticeAnswer?
@@ -44,6 +45,8 @@ struct MistakePracticeScreen: View {
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
+        case .loaded(let set) where set.entries.isEmpty && set.unplayable > 0:
+          unplayable(set.unplayable)
         case .loaded(let set) where set.entries.isEmpty && state.phase != .ending:
           if scope.blockId == nil { nothingToPractice } else { alreadyFixed }
         case .loaded:
@@ -371,6 +374,72 @@ struct MistakePracticeScreen: View {
     }
   }
 
+  /// Every mistake read is on a screen this app can't show. They stay open; a day's block was marked
+  /// done as it opened, so the day goes on.
+  private func unplayable(_ count: Int) -> some View {
+    PracticeTaskLayout(isResult: true) {
+      UnsupportedStepMessage {
+        if count == 1 {
+          Text(
+            "This mistake needs the latest Zoonk", tableName: "Practice",
+            comment:
+              "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
+          )
+        } else {
+          Text(
+            "These mistakes need the latest Zoonk", tableName: "Practice",
+            comment:
+              "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
+          )
+        }
+      } line: {
+        if count == 1 {
+          Text(
+            "Update the app to practice it.", tableName: "Practice",
+            comment: "Under \"This mistake needs the latest Zoonk\", above Update and Done.")
+        } else {
+          Text(
+            "Update the app to practice them.", tableName: "Practice",
+            comment: "Under \"These mistakes need the latest Zoonk\", above Update and Done.")
+        }
+      }
+
+      if finishFailures > 0, !isFinishing {
+        SaveFailureNotice(
+          failures: finishFailures,
+          firstMessage: LocalizedStringResource(
+            "We couldn't mark it done. Check your connection.", table: "Practice",
+            comment:
+              "Under \"Already fixed\" when marking the day's practice done didn't reach the server."
+          )
+        ) { showsSaveReport = true }
+      }
+    } actions: {
+      if finishFailures > 0, !isFinishing {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Try again", table: "Practice", comment: "Sends an answer that didn't save again.")
+        ) {
+          Task { await finish() }
+        }
+      } else {
+        PracticeActionRow {
+          UpdateAppButton { title, isBusy, open in
+            PracticeSecondaryButton(title: title, icon: nil, isBusy: isBusy, action: open)
+          }
+
+          PracticeMainButton(
+            title: LocalizedStringResource(
+              "Done", table: "Practice", comment: "Leaves a finished screen."),
+            isBusy: isFinishing
+          ) {
+            dismiss()
+          }
+        }
+      }
+    }
+  }
+
   private var nothingToPractice: some View {
     StateMessage {
       Label {
@@ -420,6 +489,7 @@ struct MistakePracticeScreen: View {
   }
 
   private func start(_ set: MistakePracticeSet) {
+    let set = set.leavingOut(activityRenderers.isUnplayable)
     draft = nil
     attempt = nil
     labels = set.trueFalseLabels
@@ -438,7 +508,7 @@ struct MistakePracticeScreen: View {
       start(set)
       // A block whose mistakes can no longer be asked is done once its completion gets through:
       // the day never waits on it.
-      if set.entries.isEmpty, scope.blockId != nil {
+      if case .loaded(let started) = load, started.entries.isEmpty, scope.blockId != nil {
         state.end()
         await finish()
       }

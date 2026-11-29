@@ -15468,6 +15468,18 @@
           }
         }
       }
+    },
+    "These mistakes need the latest Zoonk" : {
+      "comment" : "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
+    },
+    "This mistake needs the latest Zoonk" : {
+      "comment" : "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
+    },
+    "Update the app to practice it." : {
+      "comment" : "Under \"This mistake needs the latest Zoonk\", above Update and Done."
+    },
+    "Update the app to practice them." : {
+      "comment" : "Under \"These mistakes need the latest Zoonk\", above Update and Done."
     }
   },
   "version" : "1.0"

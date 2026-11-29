@@ -126,6 +126,7 @@ struct LessonStageView: View {
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let opensWithMap = step.opensLesson && map != nil
+        let isUnsupported = step.kind == .unsupported
         let place = step.checkAddedPlace(isOneColumn: spread == nil, spokenMode: spokenMode)
         let isWithBank = place != .underScreen
         let bankAtBottom = place == .aboveBank
@@ -137,7 +138,7 @@ struct LessonStageView: View {
         HStack(spacing: 0) {
           if let pages = spread {
             ScrollViewReader { scroll in
-              LessonPage(store: store, fillsHeight: opensWithMap) {
+              LessonPage(store: store, fillsHeight: opensWithMap || isUnsupported) {
                 LessonNotice(state: state, store: store)
 
                 VStack(alignment: .leading, spacing: 20) {
@@ -172,7 +173,8 @@ struct LessonStageView: View {
 
           ScrollViewReader { scroll in
             LessonPage(
-              store: store, fillsHeight: bankAtBottom || (spread == nil && opensWithMap)
+              store: store,
+              fillsHeight: bankAtBottom || (spread == nil && opensWithMap) || isUnsupported
             ) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
@@ -281,7 +283,7 @@ struct LessonStageView: View {
           }
         }
         .background {
-          if step.isRead, teachesKnowledge {
+          if step.isRead, teachesKnowledge, !isUnsupported {
             LessonPaper()
           }
         }
@@ -478,6 +480,15 @@ struct LessonActionBar: View {
         LessonAudioButton(url: promptAudio, style: .bar)
       }
 
+      if step?.kind == .unsupported {
+        UpdateAppButton { title, isBusy, open in
+          BusyButton(isBusy: isBusy, action: open) {
+            Text(title)
+          }
+          .buttonStyle(sizeClass == .compact ? .outline.tight : .outline)
+        }
+      }
+
       if showsDontKnow {
         Button {
           store.dontKnow()
@@ -588,6 +599,11 @@ struct LessonActionBar: View {
         action: .check, title: checkTitle(step), isBusy: true)
     case .playing, .map, .completed:
       break
+    }
+
+    // Passed like a finished screen, so it reads Continue wherever it is in the lesson.
+    if step.kind == .unsupported {
+      return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
     if step.isRead {

@@ -87,7 +87,14 @@ struct ActivityRendererRegistry: Sendable {
     renderers[template]
   }
 
+  /// The one place that decides what this build can play: a kind it doesn't know already decodes as
+  /// `unsupported`, and an activity it can't answer becomes one here.
+  func playable(_ step: LessonStep) -> LessonStep {
+    isUnplayable(step) ? step.unsupported : step
+  }
+
   func isUnplayable(_ step: LessonStep) -> Bool {
+    if step.kind == .unsupported { return true }
     guard case .activity(let content) = step.content else { return false }
     let renderer = renderer(for: content.template)
     switch content.check {
@@ -114,26 +121,4 @@ struct ActivityRendererRegistry: Sendable {
 
 extension EnvironmentValues {
   @Entry var activityRenderers: ActivityRendererRegistry = .empty
-}
-
-struct ActivityFallbackCanvas: View {
-  let context: ActivityCanvasContext
-
-  var body: some View {
-    if case .interaction = context.check {
-      StateMessage {
-        Label {
-          Text(
-            "This activity isn't available in the app yet", tableName: "Player",
-            comment: "An interactive activity the iOS app can't show yet")
-        } icon: {
-          Image(systemName: "hand.tap")
-        }
-      } description: {
-        Text(
-          "You can skip it and keep going.", tableName: "Player",
-          comment: "Under an activity the app can't show yet")
-      }
-    }
-  }
 }
