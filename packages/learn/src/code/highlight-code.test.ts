@@ -39,7 +39,7 @@ describe(highlightCode, () => {
     ]);
   });
 
-  it("ignores optional features and renders an unsupported scanner requirement as plain text", () => {
+  it("renders an unsupported scanner requirement as plain text", () => {
     const language = registry.findLanguage("js");
 
     if (!language) {
@@ -49,16 +49,6 @@ describe(highlightCode, () => {
     const lookup = vi.spyOn(registry, "findLanguage");
 
     try {
-      lookup.mockReturnValueOnce({
-        ...language,
-        syntax: { ...language.syntax, flags: ["futureColor"] },
-      });
-
-      expect(coloredLine("const n = 42", "js")).toStrictEqual([
-        ["keyword", "const"],
-        ["number", "42"],
-      ]);
-
       lookup.mockReturnValueOnce({
         ...language,
         syntax: { ...language.syntax, requires: ["futureBoundary"] },

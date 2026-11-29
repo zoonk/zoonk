@@ -43090,13 +43090,6 @@
                         "type": "string"
                       }
                     },
-                    "flags": {
-                      "description": "Optional coloring rules",
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
                     "ignoreCase": {
                       "type": "boolean"
                     },

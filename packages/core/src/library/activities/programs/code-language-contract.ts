@@ -17,7 +17,6 @@ const stringFormSchema = delimitersSchema.extend({
 const syntaxProfileSchema = z.object({
   blockComments: z.array(delimitersSchema),
   builtins: z.array(z.string()),
-  flags: z.array(z.string()).optional().describe("Optional coloring rules"),
   ignoreCase: z.boolean(),
   keywords: z.array(z.string()),
   lineComments: z.array(z.string().min(1)),

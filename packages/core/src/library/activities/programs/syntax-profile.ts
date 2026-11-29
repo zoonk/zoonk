@@ -9,7 +9,6 @@ export type SyntaxString = {
 export type SyntaxProfile = {
   blockComments: readonly { close: string; open: string }[];
   builtins: readonly string[];
-  flags?: readonly string[];
   ignoreCase: boolean;
   keywords: readonly string[];
   lineComments: readonly string[];
