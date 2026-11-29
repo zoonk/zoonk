@@ -234,10 +234,10 @@ const IN_SOURCE = /^(?:apps|packages)\/[^/]+\/src\//u;
 
 /** Files Next.js loads by their names alone, which no other file imports. */
 const NAMED_BY_NEXT =
-  /^apps\/[^/]+\/src\/(?:instrumentation-client|instrumentation|proxy|middleware)\.[jt]s$/u;
+  /^apps\/[^/]+\/src\/(?:(?:instrumentation-client|instrumentation|proxy|middleware)\.[jt]s|mdx-components\.[jt]sx?)$/u;
 
 const ROUTE_FILE =
-  /^apps\/[^/]+\/src\/app\/(?:.+\/)?(?:page|layout|template|loading|error|not-found|default|forbidden|unauthorized|global-error|global-not-found)\.[jt]sx?$/u;
+  /^apps\/[^/]+\/src\/app\/(?:.+\/)?(?:page|layout|template|loading|error|not-found|default|forbidden|unauthorized|global-error|global-not-found|route|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots|manifest)\.(?:[jt]sx?|mdx)$/u;
 
 function withoutScripts(text: string | undefined): string | undefined {
   try {
@@ -289,12 +289,16 @@ async function changeShows({
     return true;
   }
 
+  if (NAMED_BY_NEXT.test(file) || (status === "A" && ROUTE_FILE.test(file))) {
+    return true;
+  }
+
   if (DOCUMENT.test(file)) {
     return false;
   }
 
   if (MODULE.test(file) && IN_SOURCE.test(file)) {
-    return NAMED_BY_NEXT.test(file) || (status === "A" && ROUTE_FILE.test(file));
+    return false;
   }
 
   return true;
