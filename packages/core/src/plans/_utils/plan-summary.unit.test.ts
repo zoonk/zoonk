@@ -109,6 +109,7 @@ describe(readSavedCourseForecast, () => {
           weekdayMinutes: [0, 45, 45, 45, 45, 45, 0],
         }),
       },
+      timeZone: "UTC",
       today: fromIsoDate("2026-10-21"),
     };
 

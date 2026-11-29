@@ -49,6 +49,7 @@ function course(items: PlanReadItem[], later: boolean, endDate: string) {
         weekdayMinutes: [0, 45, 45, 45, 45, 45, 0],
       }),
     },
+    timeZone: "America/Sao_Paulo",
     today: fromIsoDate("2027-01-06"),
   };
 }
@@ -115,6 +116,43 @@ describe(readSavedCourseForecast, () => {
 
   it("moves the finish for an overdue legacy challenge without saved facts", () => {
     expect(forecast([item("boss")]).finish?.date).toBe("2027-01-06");
+  });
+
+  it("moves the finish and final phase with an overdue challenge after today's study", () => {
+    const lesson = {
+      ...item("lesson", 1),
+      completedAt: new Date("2027-01-01T01:00:00Z"),
+      facts: {
+        minutes: 45,
+        parts: { checkpoint: 0, practice: 22.5, unwritten: 0, written: 22.5 },
+        schemaVersion: 1,
+        skillIds: ["skill"],
+      } satisfies SavedItemFacts,
+      minutes: 45,
+      status: "done" as const,
+    };
+
+    const boss = { ...item("boss", 1), position: 1 };
+
+    const context = {
+      ...course([lesson, boss], false, "2026-11-30"),
+      today: fromIsoDate("2026-12-31"),
+    };
+
+    const saved = readSavedCourseForecast({ context, summary });
+
+    const timings = getChallengeTimings({
+      ...context,
+      ...saved,
+      settings: context.state.settings,
+      todayBlocks: [],
+    });
+
+    expect({
+      challenge: timings.get(boss.id ?? "")?.date,
+      end: saved.phases.at(-1)?.endDate,
+      finish: saved.finish?.date,
+    }).toStrictEqual({ challenge: "2027-01-01", end: "2027-01-01", finish: "2027-01-01" });
   });
 
   it("moves a following phase's overdue start with the work before it", () => {

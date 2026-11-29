@@ -3,10 +3,11 @@ import { findFinishByCapacity } from "../planner/daily-need";
 import { addDays, fromIsoDate, getWeeklyEventWeekday, toIsoDate } from "../planner/plan-calendar";
 import { createLearnDays } from "../planner/plan-days";
 import { PHASE_WORK_KINDS } from "../planner/plan-item-rules";
-import { getCalendar, getPlanStart } from "../planner/plan-run-days";
+import { getCalendar, getFinishedLessonMinutes, getPlanStart } from "../planner/plan-run-days";
 import { type PlanPhase } from "../planner/plan-state";
 import { getLessonCapacity } from "../planner/schedule-units";
 import { getDatedFinish, getSavedCourseFinish } from "./course-finish";
+import { listFinishedDays } from "./finished-days";
 import { type PlanReadContext, type PlanReadItem } from "./plan-read-projection";
 import { type PlanSummary } from "./plan-summary";
 import { getSavedPhaseWorkMinutes, readSelectedItemFacts } from "./selected-item-contract";
@@ -80,7 +81,7 @@ export function readSavedCourseForecast({
   context,
   summary,
 }: {
-  context: Pick<PlanReadContext, "items" | "phases" | "today"> & {
+  context: Pick<PlanReadContext, "items" | "phases" | "timeZone" | "today"> & {
     goal: Pick<PlanReadContext["goal"], "dailyMinutes" | "kind" | "targetDate">;
     state: Pick<PlanReadContext["state"], "settings">;
   };
@@ -125,10 +126,30 @@ export function readSavedCourseForecast({
     targetDate: null,
   });
 
+  const studiedToday = getFinishedLessonMinutes({
+    input: {
+      finishedOn: listFinishedDays({ items, timeZone: context.timeZone }),
+      items,
+      paceFactor: input.settings.pace?.factor ?? 1,
+      today,
+    },
+    minutesFor: (item) => {
+      const facts = readSelectedItemFacts(item.facts);
+      return facts ? getSavedPhaseWorkMinutes(facts) : undefined;
+    },
+  });
+
   const move = (date: string, remaining: number) =>
     remaining > 0
       ? findFinishByCapacity({
-          capacityAt: (when) => getLessonCapacity({ date: when, shape: describeDay(when) }),
+          capacityAt: (when) =>
+            getLessonCapacity({
+              date: when,
+              shape: {
+                ...describeDay(when),
+                reserved: when.getTime() === today.getTime() ? studiedToday : 0,
+              },
+            }),
           remaining,
           start: date < day ? today : addDays(fromIsoDate(date), 1),
           today,
