@@ -188,6 +188,7 @@ private fun MindMapReader(
     val handle =
         remember(host.session, placeKey) { app.drafts.open(host.session, placeKey, MapPlace.serializer()) }
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
+    var unavailable by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val opening = remember(saved) { saved?.let { ApiJson.decodeFromString(StudyOpening.serializer(), it) } }
     val maps = list.value
     val scope = rememberCoroutineScope()
@@ -227,7 +228,8 @@ private fun MindMapReader(
         return
     }
 
-    if (opening.deck.isEmpty()) {
+    val deck = remember(opening, unavailable) { opening.deck.filterNot { it.key in unavailable } }
+    if (deck.isEmpty()) {
         if (showsProgress) {
             EmptyMapReview(close, finish ?: close, finishing, finishFailed)
         } else {
@@ -240,7 +242,7 @@ private fun MindMapReader(
 
     CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
         MindMapStudy(
-            deck = opening.deck,
+            deck = deck,
             start = opening.start,
             slide = { slot -> slideOf(slot, maps, goalId, app) },
             saves = saves,
@@ -255,6 +257,7 @@ private fun MindMapReader(
                     navigate = navigator::open,
                     zoom = { chapterId -> navigator.open(AppRoute.MindMap(goalId.toString(), chapterId.toString())) },
                     settled = { slot -> if (resumesPlace) scope.launch { handle.save(slot.place) } },
+                    remove = if (showsProgress) { slot -> unavailable = ArrayList(unavailable + slot.key) } else null,
                 ),
         )
     }
@@ -360,6 +363,7 @@ private fun slideOf(
     return when {
         lesson != null -> Slide.Lesson(chapterId, lesson)
         lessons != null -> Slide.Gone(chapterTitle)
+        read == LoadState.Failed(ApiError.NotFound) -> Slide.Gone(chapterTitle)
         read is LoadState.Failed -> Slide.Failed(chapterTitle) { scope.launch { resource.refresh() } }
         read == LoadState.Empty -> Slide.Gone(chapterTitle)
         else -> Slide.Loading(chapterTitle)
@@ -390,6 +394,7 @@ internal data class StudyActions(
     val zoom: (chapterId: UUID) -> Unit,
     val settled: (DeckSlot) -> Unit = {},
     val finish: (() -> Unit)? = null,
+    val remove: ((DeckSlot) -> Unit)? = null,
 )
 
 /**
@@ -411,8 +416,13 @@ internal fun MindMapStudy(
 ) {
     val pager = rememberPagerState(initialPage = start.coerceIn(0, deck.lastIndex)) { deck.size }
     val scope = rememberCoroutineScope()
-    val page = pager.currentPage
-    val current = slide(deck[page])
+    val page = pager.currentPage.coerceAtMost(deck.lastIndex)
+    val slot = deck[page]
+    val current = key(slot.key) { slide(slot) }
+    val remove = actions.remove
+    LaunchedEffect(slot, current is Slide.Gone) {
+        if (current is Slide.Gone) remove?.invoke(slot)
+    }
     val target = current.target
     val saved = target?.let { saves[it] } ?: current.serverSaved
     val last = page == deck.lastIndex
@@ -431,7 +441,7 @@ internal fun MindMapStudy(
     var asText by rememberSaveable { mutableStateOf(false) }
 
     val onSettled by rememberUpdatedState(actions.settled)
-    LaunchedEffect(pager, deck) { snapshotFlow { pager.settledPage }.collect { onSettled(deck[it]) } }
+    LaunchedEffect(pager, deck) { snapshotFlow { pager.settledPage }.collect { deck.getOrNull(it)?.let(onSettled) } }
 
     SpreadScreen {
         TaskScaffold(
@@ -757,4 +767,4 @@ private fun LessonSlide(content: StepContent.Map) {
     }
 }
 
-internal val Slide.canAdvance: Boolean get() = this is Slide.Chapter || this is Slide.Lesson
+internal val Slide.canAdvance: Boolean get() = this is Slide.Chapter || this is Slide.Lesson || this is Slide.Gone
