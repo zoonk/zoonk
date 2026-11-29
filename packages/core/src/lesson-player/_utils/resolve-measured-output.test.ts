@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { type LessonStepAnswer } from "../contract";
+import { gradeStepAnswer } from "../grade-step-answer";
 import { type PlayableActivityStep } from "../playable-lesson";
 import { resolveMeasuredOutput } from "./resolve-measured-output";
 
@@ -68,6 +70,63 @@ describe(resolveMeasuredOutput, () => {
       kind: "activity",
     });
   });
+
+  it.each([false, true])(
+    "grades a linked guest's run with a request ID collision: %s",
+    async (collision) => {
+      const [account, guest] = await Promise.all([userFixture(), userFixture()]);
+      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      const id = randomUUID();
+      const requestId = randomUUID();
+
+      const run = {
+        finishedAt: new Date(),
+        language: "java",
+        requestId,
+        startedAt: new Date(),
+        stop: "done",
+      } as const;
+
+      await prisma.codeRun.create({
+        data: { ...run, id, output: "hello", sandboxName: `run-${id}`, userId: guest.id },
+      });
+
+      const accountRunId = randomUUID();
+
+      if (collision) {
+        await prisma.codeRun.create({
+          data: {
+            ...run,
+            id: accountRunId,
+            output: "different output",
+            sandboxName: `run-${accountRunId}`,
+            userId: account.id,
+          },
+        });
+      }
+
+      await linkGuestAccount({ account, guestUserId: guest.id });
+
+      const step = codeStep("java");
+
+      const measured = await resolveMeasuredOutput({
+        answer: output(id),
+        step,
+        userId: account.id,
+      });
+
+      expect(measured).toMatchObject({ answer: { output: "hello", runId: id } });
+
+      const grade = measured && gradeStepAnswer({ answer: measured, language: "en", step });
+      expect(grade).toMatchObject({ isCorrect: true });
+
+      await expect(
+        prisma.codeRun.findUnique({
+          where: { userId_requestId: { requestId, userId: account.id } },
+        }),
+      ).resolves.toMatchObject({ id: collision ? accountRunId : id });
+    },
+  );
 
   it.each([
     { case: "another owner", finished: true, language: "java", owned: false, stop: "done" },

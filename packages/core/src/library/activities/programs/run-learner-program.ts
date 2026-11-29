@@ -242,8 +242,8 @@ async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
   const result = "result" in attempt ? attempt.result : unavailable(row.id);
   const charged = "result" in attempt || attempt.started;
 
-  await prisma.$transaction(async (transaction) => {
-    await transaction.codeRun.update({
+  const userId = await prisma.$transaction(async (transaction) => {
+    const updated = await transaction.codeRun.update({
       data: {
         errorOutput: result.errorOutput,
         finishedAt: new Date(),
@@ -251,6 +251,7 @@ async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
         sandboxName: "result" in attempt ? attempt.sandboxName : row.sandboxName,
         stop: result.stop,
       },
+      select: { userId: true },
       where: { id: row.id },
     });
 
@@ -259,13 +260,15 @@ async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
         kind: "codeRun",
         targetId: row.id,
         transaction,
-        userId: row.userId,
+        userId: updated.userId,
       });
     }
+
+    return updated.userId;
   });
 
   if (!charged) {
-    revalidateCacheTags([getAllowanceCacheTag(row.userId)]);
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
   }
 
   return result;

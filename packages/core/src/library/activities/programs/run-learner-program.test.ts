@@ -4,6 +4,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../../../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../../../_test-utils/mock-session";
 import { readGuestSpentMicros } from "../../../entitlements/_utils/guest-spend-budget";
@@ -221,6 +222,62 @@ describe("learner code run admission", () => {
       });
 
       expect(records.map(({ targetId }) => targetId)).toStrictEqual([completed.runId]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("settles a failed sandbox fork and refunds the guest charge after account linking", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      await useIsolatedBudgetDay();
+      const claimedAt = new Date();
+      const [account, guest] = await Promise.all([userFixture(), userFixture()]);
+      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      mockGuestSession(guest.id);
+
+      const input = program("java");
+      const admission = await runLearnerProgram(input);
+      expect(admission.status).toBe("start");
+
+      const cost = sandboxCostMicros(input.language);
+      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(cost);
+
+      const forking = Promise.withResolvers<null>();
+      const linked = Promise.withResolvers<null>();
+
+      vi.mocked(sandboxDriver.fork).mockImplementationOnce(async () => {
+        forking.resolve(null);
+        await linked.promise;
+        throw new Error("Sandbox API is down");
+      });
+
+      const settling = finish(admission);
+      await forking.promise;
+
+      try {
+        await linkGuestAccount({ account, guestUserId: guest.id });
+      } finally {
+        linked.resolve(null);
+      }
+
+      const result = await settling;
+      expect(result.stop).toBe("unavailable");
+
+      const run = await prisma.codeRun.findUnique({ where: { id: result.runId } });
+
+      expect(run).toMatchObject({
+        finishedAt: expect.any(Date),
+        stop: "unavailable",
+        userId: account.id,
+      });
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "codeRun", targetId: result.runId } }),
+      ).resolves.toBe(0);
+
+      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(0);
     } finally {
       vi.useRealTimers();
     }

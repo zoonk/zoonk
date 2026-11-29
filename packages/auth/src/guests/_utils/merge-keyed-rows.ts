@@ -52,6 +52,18 @@ async function moveCertificates({ guestUserId, transaction, userId }: GuestLinkC
   `;
 }
 
+async function moveCodeRuns({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    UPDATE code_runs AS guest
+    SET user_id = ${userId}::uuid,
+        request_id = CASE WHEN EXISTS (
+          SELECT 1 FROM code_runs AS account
+          WHERE account.user_id = ${userId}::uuid AND account.request_id = guest.request_id
+        ) THEN gen_random_uuid() ELSE guest.request_id END
+    WHERE guest.user_id = ${guestUserId}::uuid
+  `;
+}
+
 async function moveUsageRecords({ guestUserId, transaction, userId }: GuestLinkContext) {
   await transaction.$executeRaw`
     WITH guest_rows AS (
@@ -213,6 +225,7 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerSkills(context);
   await moveMilestones(context);
   await moveCertificates(context);
+  await moveCodeRuns(context);
   await moveUsageRecords(context);
   await moveLearnerSources(context);
   await moveLearnerWords(context);
