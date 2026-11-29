@@ -27,6 +27,7 @@ import {
 import { type DecideTutorPlanChange } from "../conversation/tutor-plan-change";
 import { type TutorToolActions } from "../conversation/tutor-tool-offer";
 import { type MissionLinks } from "../missions/mission-links";
+import { focusOnPointer } from "../questions/answer-field";
 import { PageWithAside } from "../shell/learn-shell";
 import {
   type BuddyConversationList,
@@ -100,11 +101,8 @@ function useBuddyChanges({
   return { current, save };
 }
 
-/** Only with a fine pointer: on a phone, focus would raise the keyboard over the conversation. */
 function focusComposerOnPointer(column: HTMLElement | null) {
-  if (globalThis.matchMedia("(pointer: fine)").matches) {
-    column?.querySelector("textarea")?.focus({ preventScroll: true });
-  }
+  focusOnPointer(column?.querySelector("textarea") ?? null);
 }
 
 function useFocusComposerOnPointer() {

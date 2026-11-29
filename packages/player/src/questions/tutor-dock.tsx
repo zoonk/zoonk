@@ -1,5 +1,6 @@
 "use client";
 
+import { focusOnPointer } from "@zoonk/learn/answer-field";
 import { useTaskFootHeight } from "@zoonk/learn/task-foot-height";
 import {
   TASK_ASIDE_HEADER_CLASS,
@@ -54,7 +55,7 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
 
   useEffect(() => {
     if (docked) {
-      inputRef.current?.focus({ preventScroll: true });
+      focusOnPointer(inputRef.current);
     }
   }, [docked]);
 
