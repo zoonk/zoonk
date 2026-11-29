@@ -145,7 +145,7 @@ function codeLines(block: Element): string[] {
 
 /** An on-screen keyboard as the browser reports it: the visible part of the page shrinks to `visibleHeight`. */
 function showKeyboard(visibleHeight: number) {
-  const original = window.visualViewport;
+  const original = globalThis.visualViewport;
 
   const keyboard = Object.assign(new EventTarget(), {
     height: visibleHeight,
@@ -154,13 +154,13 @@ function showKeyboard(visibleHeight: number) {
     pageLeft: 0,
     pageTop: 0,
     scale: 1,
-    width: window.innerWidth,
+    width: globalThis.innerWidth,
   });
 
-  Object.defineProperty(window, "visualViewport", { configurable: true, value: keyboard });
+  Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: keyboard });
 
   onTestFinished(() => {
-    Object.defineProperty(window, "visualViewport", { configurable: true, value: original });
+    Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: original });
   });
 }
 
