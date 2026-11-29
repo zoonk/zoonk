@@ -1,7 +1,7 @@
 "use client";
 
-import { type PlotVisual } from "@zoonk/core/library/steps/contract";
 import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
+import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { isLarge } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";

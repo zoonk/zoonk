@@ -1,7 +1,7 @@
 "use client";
 
-import { type ExamDayChecklistKey } from "@zoonk/core/exams/final-stretch/rules";
-import { type ExamDay } from "@zoonk/core/exams/view/contract";
+import { type ExamDayChecklistKey } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
+import { type ExamDay } from "@zoonk/core/exams/view/exam-view-contract";
 import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatTimeOfDay } from "../_utils/time-format";

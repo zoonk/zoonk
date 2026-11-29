@@ -2,7 +2,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { useScrolled } from "@zoonk/ui/hooks/scrolled";
+import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeftIcon } from "lucide-react";
 import { BusyIcon, buttonVariants } from "./button";

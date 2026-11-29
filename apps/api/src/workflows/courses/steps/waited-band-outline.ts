@@ -3,7 +3,7 @@ import {
   generateCourseOutline,
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { collectCourseContentTags } from "@zoonk/core/cache/course-content";
+import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import {
   type EarlyOutlineChapter,
   findEarlyOutlineChapter,

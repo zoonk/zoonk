@@ -1,4 +1,4 @@
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";

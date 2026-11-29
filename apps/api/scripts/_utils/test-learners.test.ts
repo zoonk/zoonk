@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { listSeedEmails } from "@zoonk/db/seed/emails";
+import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   catalogCourseFixture,

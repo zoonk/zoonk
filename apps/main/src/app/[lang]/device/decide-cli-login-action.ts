@@ -1,6 +1,6 @@
 "use server";
 
-import { decideCliLogin } from "@zoonk/core/staff/cli-login";
+import { decideCliLogin } from "@zoonk/core/staff/decide-cli-login";
 import { z } from "zod";
 
 const decisionSchema = z.object({ decision: z.enum(["approve", "deny"]), userCode: z.string() });

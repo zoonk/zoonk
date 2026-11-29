@@ -2,7 +2,7 @@ import { loadOptionalData } from "@/data/_utils/load-optional-data";
 import { getAppLocale } from "@/i18n/locale";
 import { getMenu } from "@/lib/menu";
 import { getScoreHistory } from "@zoonk/core/progress/get-score-history";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { ScoreChart, ScoreChartSkeleton } from "./score-chart";

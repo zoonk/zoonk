@@ -3,7 +3,7 @@ import { examError } from "@/lib/exam-errors";
 import { startGoalWork } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { moveLanguageGoalToExam } from "@zoonk/core/exams/language-goal";
+import { moveLanguageGoalToExam } from "@zoonk/core/exams/move-language-goal";
 import { NextResponse } from "next/server";
 
 const CREATED = 201;

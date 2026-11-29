@@ -1,6 +1,6 @@
 "use client";
 
-import { useAnimatedProgress } from "@zoonk/ui/hooks/animated-progress";
+import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { CheckIcon, CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

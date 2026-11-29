@@ -1,6 +1,6 @@
 "use server";
 
-import { generateLanguageAudio } from "@zoonk/core/audio/generate";
+import { generateLanguageAudio } from "@zoonk/core/audio/generate-language-audio";
 import { parseFormField } from "@zoonk/utils/form";
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { logError } from "@zoonk/utils/logger";

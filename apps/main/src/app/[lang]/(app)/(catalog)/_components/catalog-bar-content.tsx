@@ -2,7 +2,7 @@
 
 import { LevelLink, PendingBarEnd } from "@/app/[lang]/(app)/(learn)/_components/learn-bar-end";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { LearnSectionBar } from "@zoonk/learn/bar";
+import { LearnSectionBar } from "@zoonk/learn/shell/learn-bar";
 import { UserAvatarMenu } from "./user-avatar-menu";
 
 export function CatalogBarContent({ visitor }: { visitor: React.ReactNode }) {

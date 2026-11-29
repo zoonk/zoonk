@@ -1,6 +1,6 @@
-import { numericEntrySchema, optionSelectSchema } from "@zoonk/ai/tasks/items/schemas";
-import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/schema";
-import { itemImageSchema } from "@zoonk/core/library/items/image";
+import { numericEntrySchema, optionSelectSchema } from "@zoonk/ai/tasks/items/item-schemas";
+import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
+import { itemImageSchema } from "@zoonk/core/library/items/item-image";
 import { z } from "zod";
 
 export const errorSchema = z

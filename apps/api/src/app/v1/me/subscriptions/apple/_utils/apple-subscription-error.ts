@@ -1,5 +1,5 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
-import { AppleSubscriptionError } from "@zoonk/core/subscriptions/apple-sync";
+import { AppleSubscriptionError } from "@zoonk/core/subscriptions/sync-apple-subscription";
 
 export function getAppleSubscriptionErrorResponse(error: unknown) {
   if (!(error instanceof AppleSubscriptionError)) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SnailIcon, Volume2Icon } from "lucide-react";

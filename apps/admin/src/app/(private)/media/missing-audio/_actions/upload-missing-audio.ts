@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { uploadAudio } from "@zoonk/core/audio/upload";
+import { uploadAudio } from "@zoonk/core/audio/upload-audio";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";

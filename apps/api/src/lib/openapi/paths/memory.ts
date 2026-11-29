@@ -4,7 +4,7 @@ import {
   memoryInsightQuerySchema,
   memorySettingsUpdateSchema,
   memoryUndoInputSchema,
-} from "@zoonk/core/memory/contract";
+} from "@zoonk/core/memory/memory-contract";
 import { memoryErrorCodes } from "../../memory-error-codes";
 import {
   currentMemoryInsightResponseSchema,

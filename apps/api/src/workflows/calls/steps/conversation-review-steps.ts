@@ -1,6 +1,4 @@
-import { claimConversationReview } from "@zoonk/core/language/conversations/claim-review";
-import { endLiveCall } from "@zoonk/core/language/conversations/end-live-call";
-import { findNextCallWriting } from "@zoonk/core/language/conversations/prepare";
+import { claimConversationReview } from "@zoonk/core/language/conversations/claim-conversation-review";
 import {
   type ConversationReview,
   type ConversationReviewInput,
@@ -8,7 +6,9 @@ import {
   scoreConversationCall,
   settleConversationReview,
   writeConversationCallReview,
-} from "@zoonk/core/language/conversations/review";
+} from "@zoonk/core/language/conversations/conversation-review";
+import { endLiveCall } from "@zoonk/core/language/conversations/end-live-call";
+import { findNextCallWriting } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { safeAsync } from "@zoonk/utils/error";
 

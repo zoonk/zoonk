@@ -6,8 +6,8 @@ import {
   type LessonSpec,
   getLessonSpecIssues,
   isPlannedActivity,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
-import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { isJsonObject } from "@zoonk/utils/json";
 import { LESSON_SPEC_SCORE_CATEGORIES } from "./score-categories";
 import { type LessonSpecExpected } from "./visual-test-cases";

@@ -1,9 +1,12 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/need";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
-import { type MarksScreen, type ScreenMarks } from "@zoonk/ai/tasks/lesson-marks/schema";
+import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
+import {
+  type MarksScreen,
+  type ScreenMarks,
+} from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
 import { DbNull, type Lesson, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../cache/tags";

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { DbNull, type StepKind, type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";

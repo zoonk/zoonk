@@ -1,19 +1,19 @@
 "use client";
 
-import { useCheckNote } from "@zoonk/learn/check-note";
+import { useCheckNote } from "@zoonk/learn/_components/check-note";
 import {
   MainActionSlot,
   usePlacedMainActionNote,
   usePlacedSound,
-} from "@zoonk/learn/main-action-slot";
+} from "@zoonk/learn/_components/main-action-slot";
 import {
   BackWithSecondAction,
   QuestionActions,
   QuestionBack,
   QuestionDontKnow,
   QuestionMainAction,
-} from "@zoonk/learn/question-actions";
-import { TaskActionBar } from "@zoonk/learn/task-layout";
+} from "@zoonk/learn/_components/question-actions";
+import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";

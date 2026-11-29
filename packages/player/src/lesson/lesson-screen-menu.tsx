@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/task-header";
+import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import {
   DropdownMenuGroup,
   DropdownMenuItem,

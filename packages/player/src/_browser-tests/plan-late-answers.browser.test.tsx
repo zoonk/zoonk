@@ -1,5 +1,5 @@
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
-import { type PlanBasesView, type PlanView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { type PlanBasesView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { PlanBasesSheet, useBasesSheet } from "../../../learn/src/plan/plan-bases-sheet";

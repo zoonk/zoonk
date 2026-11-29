@@ -1,5 +1,5 @@
 import { request } from "@playwright/test";
-import { warmUpDeckSchema } from "@zoonk/core/library/warm-ups/contract";
+import { warmUpDeckSchema } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { createGuest } from "./helpers/bearer";

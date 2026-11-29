@@ -1,8 +1,8 @@
 "use client";
 
-import { type GoalView } from "@zoonk/core/goals/contract";
 import { getDaySplit } from "@zoonk/core/goals/daily-budget";
-import { type LanguageAim } from "@zoonk/core/language/aims";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type LanguageAim } from "@zoonk/core/language/aims/language-aims";
 import { type PlanTimeAdvice, type PlanTimeToCover } from "@zoonk/core/plans/time-advice-contract";
 import { useState } from "react";
 import { getMissingDays } from "../../_components/weekend-time";

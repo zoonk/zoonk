@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageProgressView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

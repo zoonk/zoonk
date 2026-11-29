@@ -3,10 +3,10 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalWork } from "@/lib/goal-content";
 import { dayTooShort, goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody } from "@/lib/request-input";
-import { goalCreateInputSchema } from "@zoonk/core/goals/contract";
-import { type GoalRefusal } from "@zoonk/core/goals/create";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { createOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-goals";
+import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { createOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-onboarding-goals";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;

@@ -1,7 +1,7 @@
 "use client";
 
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLearnRoutes } from "../learn-context";

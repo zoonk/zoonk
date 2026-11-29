@@ -2,7 +2,7 @@
 
 import { MainDocumentLink } from "@/components/main-document-link";
 import { getPathname } from "@/i18n/navigation";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 
 /** The sign-in hint picks the action before the first paint; Enter presses only the one drawn. */
 export function CatalogNotFoundAction({ courses, today }: { courses: string; today: string }) {

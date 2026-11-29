@@ -1,5 +1,5 @@
 import { act } from "@testing-library/react";
-import { collectMathMarkup } from "@zoonk/learn/rich-text/math";
+import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";

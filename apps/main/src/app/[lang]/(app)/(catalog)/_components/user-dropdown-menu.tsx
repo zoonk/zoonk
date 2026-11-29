@@ -4,8 +4,8 @@ import { Link } from "@/i18n/navigation";
 import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { getMenu } from "@/lib/menu";
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
-import { SendFeedbackItem } from "@zoonk/learn/feedback/menu-items";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
 import {
   DropdownMenuContent,
   DropdownMenuItem,

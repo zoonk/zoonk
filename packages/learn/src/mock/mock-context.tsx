@@ -1,8 +1,11 @@
 "use client";
 
-import { type MockAnswer, type MockAnswerInput } from "@zoonk/core/exams/mocks/answer-contract";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import {
+  type MockAnswer,
+  type MockAnswerInput,
+} from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type ContentWriting } from "../generation/writing-wait";

@@ -1,4 +1,4 @@
-import { type GeneratedMathProblem, type NumericEntry } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedMathProblem, type NumericEntry } from "@zoonk/ai/tasks/items/item-schemas";
 import { findMathSpans } from "@zoonk/utils/math-spans";
 import { evaluateFormula } from "../activities/expression/evaluate-expression";
 import { parseExpression } from "../activities/expression/parse-expression";

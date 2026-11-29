@@ -12,7 +12,7 @@ import { mockAccountSession } from "../../../../../../../../../packages/core/src
 import { GET as readSummary } from "../route";
 import { POST as createVisit } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 describe("study session summary visits", () => {
   it("lets the first POST claim the day after GET and keeps the result on retry", async () => {

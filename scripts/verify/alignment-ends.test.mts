@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- The fixtures are measurements in points and pixels. */
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { type Capture } from "./alignment-capture.mts";

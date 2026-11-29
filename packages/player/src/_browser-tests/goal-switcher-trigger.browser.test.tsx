@@ -1,5 +1,5 @@
-import { GoalSwitcher } from "@zoonk/learn/goal-switcher";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
+import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";

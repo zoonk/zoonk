@@ -1,11 +1,11 @@
 import "server-only";
-import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
+import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import {
   type LessonScreen,
   type LessonSpec,
   estimateLessonMinutes,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { toReviewProblems } from "../../quality/lesson-review-problems";
 import { readLessonMap } from "../lesson-map";
 import { type toWritingContext } from "./lesson-writing-inputs";

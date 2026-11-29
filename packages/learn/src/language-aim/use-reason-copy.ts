@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageReasonView } from "@zoonk/core/language/aims";
+import { type LanguageReasonView } from "@zoonk/core/language/aims/language-aims";
 import { useExtracted } from "next-intl";
 
 export function useReasonCopy() {

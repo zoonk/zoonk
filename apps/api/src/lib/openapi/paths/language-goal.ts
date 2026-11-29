@@ -1,21 +1,21 @@
-import { speakingPaperViewSchema } from "@zoonk/core/language/exam-speaking/contract";
+import { speakingPaperViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import {
   finishLanguageLevelTestInputSchema,
   languageLevelTestViewSchema,
   levelTestAnswerInputSchema,
   startLanguageLevelTestInputSchema,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import {
   mistakePatternPracticeInputSchema,
   mistakePatternPracticeResultSchema,
   mistakePatternViewSchema,
-} from "@zoonk/core/language/patterns/contract";
+} from "@zoonk/core/language/patterns/pattern-contract";
 import {
   languageProgressViewSchema,
   languageTodayViewSchema,
   languageUnitViewSchema,
   languageUnitsViewSchema,
-} from "@zoonk/core/view-models/language/contract";
+} from "@zoonk/core/view-models/language/language-view-contract";
 import {
   goalMistakePatternSchema,
   languageLevelTestGenerationSchema,

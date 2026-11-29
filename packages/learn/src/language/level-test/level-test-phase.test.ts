@@ -2,7 +2,7 @@ import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
   type LevelTestResult,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { describe, expect, it } from "vitest";
 import {
   toHeardLengthMs,

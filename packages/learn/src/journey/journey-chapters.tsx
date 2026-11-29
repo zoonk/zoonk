@@ -3,7 +3,7 @@
 import {
   type PlanChapterView,
   type PlanPhaseCheckpointView,
-} from "@zoonk/core/plans/view-contract";
+} from "@zoonk/core/plans/plan-view-contract";
 import {
   Collapsible,
   CollapsibleContent,

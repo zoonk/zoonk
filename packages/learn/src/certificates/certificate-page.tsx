@@ -1,6 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { BackLink, PageTitle, PageTop } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -1,8 +1,8 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { Link } from "@/i18n/navigation";
-import { getStudyReminder } from "@zoonk/core/reminders/get";
-import { Page } from "@zoonk/learn/page";
-import { PageAsideNote } from "@zoonk/learn/side-detail";
+import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
+import { Page } from "@zoonk/learn/_components/page";
+import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

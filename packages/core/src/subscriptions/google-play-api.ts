@@ -3,7 +3,7 @@ import {
   GoogleApiError,
   callGoogleApi,
   getGoogleServiceAccount,
-} from "@zoonk/auth/google-service-account";
+} from "@zoonk/auth/google/service-account";
 import { GooglePlayError } from "./google-play-error";
 import { createVerifiedGooglePlaySubscription } from "./google-play-purchase";
 

@@ -1,19 +1,19 @@
 import { goalContentWorkflow } from "@/workflows/goals/goal-content-workflow";
 import { researchWorkflow } from "@/workflows/research/research-workflow";
-import { type GoalView } from "@zoonk/core/goals/contract";
-import { startCourseGoal } from "@zoonk/core/goals/start-course";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { startCourseGoal } from "@zoonk/core/goals/start-course-goal";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { POST as startFromCourse } from "./route";
 
-vi.mock("@zoonk/core/goals/start-course", () => ({ startCourseGoal: vi.fn() }));
+vi.mock("@zoonk/core/goals/start-course-goal", () => ({ startCourseGoal: vi.fn() }));
 
-vi.mock("@zoonk/core/goals/generation-id", () => ({
+vi.mock("@zoonk/core/goals/get-goal-generation-id", () => ({
   getGoalGenerationId: vi.fn(async () => ({ generationId: null, status: "ready" })),
 }));
 
-vi.mock("@zoonk/core/goals/record-generation", () => ({ recordGoalGeneration: vi.fn() }));
+vi.mock("@zoonk/core/goals/record-goal-generation", () => ({ recordGoalGeneration: vi.fn() }));
 
 const COURSE_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 const GOAL_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190c";

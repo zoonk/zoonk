@@ -1,11 +1,11 @@
 import { needsCoverageCheck } from "@zoonk/core/library/curriculum/add-coverage-skills";
 import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
   type GoalOpeningSkill,
   keepOpeningFirst,
 } from "@zoonk/core/library/curriculum/opening-graph";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
 import { buildGoalSkillGraph } from "./goal-skill-graph";

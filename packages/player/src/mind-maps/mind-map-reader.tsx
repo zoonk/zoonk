@@ -1,16 +1,21 @@
 "use client";
 
-import { type SaveMindMap } from "@zoonk/learn/mind-maps/actions";
-import { keepMindMapPlace } from "@zoonk/learn/mind-maps/resume";
-import { type MindMapSave, MindMapSaveButton } from "@zoonk/learn/mind-maps/save";
-import { type SavedMapTarget, toSavedMapKey, useMindMapSaves } from "@zoonk/learn/mind-maps/saves";
-import { type MindMapTab, buildStudyHref } from "@zoonk/learn/mind-maps/urls";
-import { QuestionBack } from "@zoonk/learn/question-actions";
-import { StatusRegion } from "@zoonk/learn/status-region";
-import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/task-frame";
-import { TaskHeaderTitle } from "@zoonk/learn/task-header";
-import { TaskActions } from "@zoonk/learn/task-layout";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { QuestionBack } from "@zoonk/learn/_components/question-actions";
+import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { TaskHeaderTitle } from "@zoonk/learn/_components/task-header";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { type MindMapTab, buildStudyHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { type SaveMindMap } from "@zoonk/learn/mind-maps/mind-map-actions";
+import { keepMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
+import { type MindMapSave, MindMapSaveButton } from "@zoonk/learn/mind-maps/mind-map-save-button";
+import {
+  type SavedMapTarget,
+  toSavedMapKey,
+  useMindMapSaves,
+} from "@zoonk/learn/mind-maps/use-mind-map-saves";
+import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
@@ -244,8 +249,7 @@ type MindMapReaderProps = {
 };
 
 export function MindMapReader(props: MindMapReaderProps) {
-  // oxlint-disable-next-line react/hook-use-state -- Read once when the deck opens, so there is no setter.
-  const [{ deck, start }] = useState({ deck: props.deck, start: props.start });
+  const { deck, start } = useFirstValue({ deck: props.deck, start: props.start });
   const slide = deck[start] ?? deck[0];
 
   return slide ? (

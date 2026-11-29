@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { NextResponse } from "next/server";
 

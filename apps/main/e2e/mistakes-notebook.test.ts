@@ -243,6 +243,32 @@ test.describe("Mistakes notebook", () => {
     await page.context().close();
   });
 
+  test("a content gap's ideas keep Start the questions on a phone's screen", async ({
+    browser,
+  }) => {
+    const { user, drills } = await createMistakeLearner({ causes: ["gap"] });
+    const drill = drills[0]!;
+    const idea = "A Promise holds the result of an operation until the code that waits on it runs.";
+
+    await prisma.lesson.update({
+      data: { summary: { ideas: Array.from({ length: 6 }, () => ({ text: idea })) } },
+      where: { id: drill.lesson.id },
+    });
+
+    const page = await openAs(browser, user);
+    await page.setViewportSize({ height: 640, width: 360 });
+    await page.goto("/mistakes/practice");
+
+    await expect(page.getByRole("heading", { name: drill.lesson.title })).toBeVisible();
+    const start = page.getByRole("button", { name: "Start the questions" });
+    await expect(start).toBeInViewport();
+
+    await start.click();
+    await expect(page.getByRole("heading", { name: "gap first question?" })).toBeVisible();
+
+    await page.context().close();
+  });
+
   test("a skill is a pick beside its mistakes on a computer and a fold on a phone", async ({
     browser,
   }) => {

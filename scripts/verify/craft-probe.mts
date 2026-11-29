@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines, max-lines-per-function, max-statements, complexity, unicorn/consistent-function-scoping -- `readCraft` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
+/* oxlint-disable max-lines, max-lines-per-function, max-statements, unicorn/consistent-function-scoping -- `readCraft` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
 type InkKind = "box" | "icon" | "picture" | "text";
 
 /**

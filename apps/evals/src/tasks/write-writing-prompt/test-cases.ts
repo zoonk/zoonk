@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type WritingPromptInput } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/scoring-sheet-examples";
+import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { cguWritingGrading } from "../_fixtures/cgu-writing-grading";
 
 /** A written task as the notice reading lists it, which the app sends whole. */

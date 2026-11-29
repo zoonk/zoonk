@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
-import { describeImageScene } from "@zoonk/ai/tasks/images/scene-schema";
-import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/style";
-import { uploadImage } from "@zoonk/core/images/upload";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";

@@ -1,4 +1,4 @@
-import { type ActivityCell } from "@zoonk/core/library/activities/expected-answer";
+import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
 
 type Rows = readonly (readonly ActivityCell[])[];
 

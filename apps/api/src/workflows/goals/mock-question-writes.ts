@@ -1,4 +1,4 @@
-import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prep";
+import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { preparePartSet } from "../listening/steps/listening-sets-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";

@@ -5,8 +5,8 @@ import { getCurrentPlusSubscription } from "@/data/subscriptions/get-current-plu
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
 import { getRequestBillingCurrency } from "@/data/subscriptions/get-request-billing-currency";
 import { getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
-import { getSession } from "@zoonk/core/users/session";
-import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/page";
+import { getSession } from "@zoonk/core/users/get-session";
+import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";
 import { CurrentPlan } from "./current-plan";

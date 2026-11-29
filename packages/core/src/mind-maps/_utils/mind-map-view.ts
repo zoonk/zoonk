@@ -1,4 +1,4 @@
-import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/schema";
+import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type ChapterMindMap } from "@zoonk/db";
 import { superscriptPowers } from "@zoonk/utils/plain-powers";
 import {

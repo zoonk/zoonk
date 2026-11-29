@@ -30,8 +30,8 @@ import {
   findWholeExamSubjects,
   toReadingCorrections,
 } from "@zoonk/core/library/exams/reading-check";
-import { type ReusePolicy } from "@zoonk/core/library/sources/contract";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
+import { type ReusePolicy } from "@zoonk/core/library/sources/source-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { FatalError } from "workflow";

@@ -1,7 +1,7 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
-import { type ExamTaskView } from "@zoonk/core/language/exam-speaking/contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { type ExamTaskView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Eyebrow } from "../../_components/eyebrow";

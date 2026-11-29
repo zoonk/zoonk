@@ -1,7 +1,7 @@
 "use client";
 
-import { type ExamResultInput } from "@zoonk/core/exams/results/contract";
-import { type ExamView } from "@zoonk/core/exams/view/contract";
+import { type ExamResultInput } from "@zoonk/core/exams/results/exam-result-contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { createContext, use } from "react";
 import { type CallStartOutcome } from "../language/conversation/use-call-start";
 

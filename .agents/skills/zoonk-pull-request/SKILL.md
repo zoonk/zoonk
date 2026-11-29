@@ -1,20 +1,18 @@
 ---
 name: zoonk-pull-request
 description: Use when finishing a Zoonk task with its pull request, after pushing to an open PR, or when handling its CI checks and review comments.
-license: MIT
-metadata:
-  author: zoonk
-  version: "2.1.0"
 ---
 
 # Pull requests
+
+Use your harness's pull request, CI and review tools when it has them (T3 Code has all three); the `gh` commands below are the fallback.
 
 A task is done when its one pull request is marked ready, no check is failing or still running on its head commit, the AI reviewers have reviewed it, and every review comment is answered and resolved. Never merge it; the user reviews and merges.
 
 ## 1. Open it
 
-- Push the task's branch and open the PR against `main` as a draft (`gh pr create --draft`) once the branch has its first commit, with the title and body from [the PR description](../zoonk-commit/references/pr-description.md). CI runs on drafts, so it checks the work as you push; AI reviewers skip drafts, so they review only the finished change.
-- Mark it ready (`gh pr ready <pr>`) once the change is complete, its copy [translated](../../guides/translations.md), CI passing on the draft, [verify](../verify/SKILL.md) done with the change's [checks](../../guides/checks.md) passing on the final tree, and the [cross-model review](../../guides/cross-model-review.md) done. You run every verify step the change needs that can run here, the learner walk included, before that; none is left in the handoff for the user to do or to decide on. A verify step that can't run here (no simulator or emulator free, an overloaded machine, a missing service) doesn't keep it a draft: name it under what remains unverified in the PR body and mark it ready anyway. Each push after that can start the AI reviewers again, so batch fixes into as few pushes as you can.
+- Push the task's branch and open the PR against `main` as a draft once the branch has its first commit, with the title and body from [the PR description](../zoonk-commit/references/pr-description.md). CI runs on drafts, so it checks the work as you push; AI reviewers skip drafts, so they review only the finished change.
+- Mark it ready once the change is complete, its copy [translated](../../guides/translations.md), CI passing on the draft, [verify](../verify/SKILL.md) done with the change's [checks](../../guides/checks.md) passing on the final tree, and the [cross-model review](../../guides/cross-model-review.md) done. You run every verify step the change needs that can run here, the learner walk included, before that; none is left in the handoff for the user to do or to decide on. A verify step that can't run here (no simulator or emulator free, an overloaded machine, a missing service) doesn't keep it a draft: name it under what remains unverified in the PR body and mark it ready anyway. Each push after that can start the AI reviewers again, so batch fixes into as few pushes as you can.
 - A body that shows pictures passes `pnpm pr:media check` before it's sent, and its files go up with `--attach`: [a PR body with pictures](references/pictures.md).
 - Another task's PR that needs this one's unmerged change goes in a GitHub stack, never as a loose PR on its branch: [stacked pull requests](references/stacks.md).
 - The root instructions approve opening the task's PR and answering reviews on it from the user's account, so neither needs [post-on-behalf](../zoonk-post-on-behalf/SKILL.md)'s note.
@@ -23,10 +21,11 @@ A task is done when its one pull request is marked ready, no check is failing or
 
 CI runs on every push, AI reviewers review the PR on their own, and people may review it while you watch.
 
-- If your harness can watch a PR and wake you when checks or comments change, use it, and start it again before your turn ends after every push, in follow-up turns too: a watch from an earlier turn may have ended, and a turn that ends without one hands the PR back while CI still runs. Say you're watching only once the watch is on. Otherwise [wait inside your turn](../../guides/waiting.md) on `gh pr checks <pr> --watch`, then read the reviews.
+- If your harness can watch a PR and wake you when checks or comments change, use it, and start it again before your turn ends after every push, in follow-up turns too: a watch from an earlier turn may have ended, and a turn that ends without one hands the PR back while CI still runs. Say you're watching only once the watch is on. Otherwise [wait inside your turn](../../guides/waiting.md) on one blocking command (`gh pr checks <pr> --watch`), then read the reviews.
 - **CI** is done when no workflow run on the head commit is still going (`gh run list --commit <full head sha>`) and no check failed; passed and skipped checks are both fine. Don't stop at a "checks passed" notice alone: re-running failed jobs hides the checks that wait on them until the re-run ends. Runs can take minutes to appear after a push, so an empty list or a lone passed check right after one isn't done.
+- **No runs at all** after a push can mean the PR conflicts with `main`: GitHub skips `pull_request` workflows it can't merge and shows no failed check. Check `gh pr view <pr> --json mergeable,mergeStateStatus` and merge `origin/main` in.
 - **AI reviewers** show they're still working with a pending check or an 👀 reaction on the PR, and post findings as review threads or PR comments. Some review every push, others only when the PR is marked ready. Wait until none is still working on the latest commit.
-- **A failing check** is investigated like a local failure: fix what the change caused, and never rerun until green. When the log shows an outage before any of our code ran, such as a registry error pulling a container image, re-run the failed jobs on the head commit once (`gh run rerun <run id> --failed`). A failure you can't fix within the task, such as a lasting outage or a missing secret, goes in the handoff with its evidence.
+- **A failing check** is investigated like a local failure: fix what the change caused, and never rerun until green. When the log shows an outage before any of our code ran, such as a registry error pulling a container image, re-run the failed jobs on the head commit once. A job that ends exactly five minutes past its `timeout-minutes` with no log lost its runner, and a few unrelated Vitest timeouts inside a multi-second gap where no test file finished mean the runner froze: both are outages. While a run is still going, `gh run view --log` prints nothing; read a job's log so far with `gh api --allow-escape-sequences repos/zoonk/zoonk/actions/jobs/<job id>/logs`. A failure you can't fix within the task, such as a lasting outage or a missing secret, goes in the handoff with its evidence.
 
 ## 3. Judge every comment
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/seed/personas";
+import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";

@@ -2,7 +2,7 @@
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { Link } from "@/i18n/navigation";
-import { BuddyArt } from "@zoonk/learn/buddy-art";
+import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import {
   CommandCollection,
   CommandGroup,

@@ -1,6 +1,6 @@
 "use client";
 
-import { MOCK_ABANDONMENT_DELAY_MS } from "@zoonk/core/exams/mocks/contract";
+import { MOCK_ABANDONMENT_DELAY_MS } from "@zoonk/core/exams/mocks/mock-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";

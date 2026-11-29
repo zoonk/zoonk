@@ -1,5 +1,5 @@
 import "server-only";
-import { getStaffPasskeyStatus } from "@zoonk/core/staff/content-fixes/decide";
+import { getStaffPasskeyStatus } from "@zoonk/core/staff/content-fixes/decide-content-fix";
 
 export type ContentFixViewer = { hasPasskey: boolean; id: string | null };
 

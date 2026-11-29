@@ -16,8 +16,14 @@ const markdownAsText = {
 /** Each node-postgres worker pool may open 10 connections; one worker per core exceeds PostgreSQL's default 100. */
 const MAX_DATABASE_WORKERS = 6;
 
+/** Tests of code that never reaches the database run without one, so they start in a second. */
+const UNIT_TESTS = "src/**/*.unit.test.ts";
+
 /** File-local module mocks persist in shared workers, so those files require isolation. */
-const OWN_MOCKS = globSync("src/**/*.test.ts", { cwd: import.meta.dirname }).filter((file) =>
+const OWN_MOCKS = globSync("src/**/*.test.ts", {
+  cwd: import.meta.dirname,
+  exclude: [UNIT_TESTS],
+}).filter((file) =>
   /\bvi\.(?:mock|doMock|unmock)\(/u.test(readFileSync(resolve(import.meta.dirname, file), "utf8")),
 );
 
@@ -35,6 +41,10 @@ const ORDERED_TESTS = [...ORDERED_CALL_TESTS, ...TABLE_LOCK_TESTS];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
 const MISSION_TEST_GROUP = 1;
+
+/** Vitest runs a project's global setup only when the run selects one of its files. */
+const DATABASE = { globalSetup: ["./global-setup.mts"], setupFiles: ["./setup-tests.ts"] };
+const UNIT_SETUP = "./setup-unit-tests.ts";
 const LIVE_CALL_POLICY_TEST_GROUP = 2;
 
 export default defineConfig({
@@ -46,21 +56,23 @@ export default defineConfig({
   test: {
     env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
-    globalSetup: ["./global-setup.mts"],
     maxWorkers: Math.min(MAX_DATABASE_WORKERS, availableParallelism()),
     projects: [
+      { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: [UNIT_SETUP] } },
       {
         extends: true,
         test: {
-          exclude: [...configDefaults.exclude, ...OWN_MOCKS, ...ORDERED_TESTS],
+          ...DATABASE,
+          exclude: [...configDefaults.exclude, UNIT_TESTS, ...OWN_MOCKS, ...ORDERED_TESTS],
           isolate: false,
           name: "shared",
         },
       },
-      { extends: true, test: { include: ISOLATED_MOCK_TESTS, name: "own-mocks" } },
+      { extends: true, test: { ...DATABASE, include: ISOLATED_MOCK_TESTS, name: "own-mocks" } },
       {
         extends: true,
         test: {
+          ...DATABASE,
           fileParallelism: false,
           include: [MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
           name: "mission-completion",
@@ -70,13 +82,13 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          ...DATABASE,
           include: [LIVE_CALL_POLICY_TEST],
           name: "live-call-policy",
           sequence: { groupOrder: LIVE_CALL_POLICY_TEST_GROUP },
         },
       },
     ],
-    setupFiles: ["./setup-tests.ts"],
     testTimeout: 15_000,
   },
 });

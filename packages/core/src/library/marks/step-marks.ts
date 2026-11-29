@@ -1,5 +1,5 @@
-import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/quotes";
-import { type MarksScreen } from "@zoonk/ai/tasks/lesson-marks/schema";
+import { type MarksScreen } from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
+import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
 import { type StepKind } from "@zoonk/db";
 import { findCodeFences } from "@zoonk/utils/code-fence";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";

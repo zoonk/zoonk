@@ -1,7 +1,7 @@
 "use client";
 
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { TimerIcon } from "lucide-react";

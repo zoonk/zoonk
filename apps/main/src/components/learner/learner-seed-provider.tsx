@@ -6,7 +6,8 @@ import {
 } from "@/lib/learner/learner-snapshot";
 import { mergeLearnerSummarySeed } from "@/lib/learner/learner-store";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { createContext, use, useLayoutEffect, useState } from "react";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { createContext, use, useLayoutEffect } from "react";
 
 type Seed = Promise<LearnerSummarySeedValue>;
 
@@ -16,8 +17,7 @@ const LearnerSeedContext = createContext<SeedChannel | null>(null);
 
 /** The frame is drawn before the page under it, so it waits for the page's answer. */
 export function LearnerSeedChannel({ children }: { children: React.ReactNode }) {
-  // oxlint-disable-next-line react/hook-use-state -- Made once and never replaced, so there is no setter.
-  const [channel] = useState(() => Promise.withResolvers<LearnerSummarySeedValue | null>());
+  const channel = useFirstValue(() => Promise.withResolvers<LearnerSummarySeedValue | null>());
   return <LearnerSeedContext value={channel}>{children}</LearnerSeedContext>;
 }
 

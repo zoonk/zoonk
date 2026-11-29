@@ -1,8 +1,8 @@
 "use client";
 
-import { type LessonIcon } from "@zoonk/core/library/icons/contract";
-import { type StepMarks } from "@zoonk/core/library/marks/contract";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";

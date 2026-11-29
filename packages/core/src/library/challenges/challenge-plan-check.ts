@@ -1,6 +1,9 @@
-import { assembleChallengeCase, draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { type ChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
-import { getPlanFactProblems } from "@zoonk/ai/tasks/challenge/plan-paths";
+import {
+  assembleChallengeCase,
+  draftEmptyScript,
+} from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { type ChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
+import { getPlanFactProblems } from "@zoonk/ai/tasks/challenge/challenge-plan-paths";
 import { checkWrittenChallenge } from "./challenge-case-content";
 import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
 

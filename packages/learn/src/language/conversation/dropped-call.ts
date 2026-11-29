@@ -1,4 +1,4 @@
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/voice-recorder";
+import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { type LiveCallError } from "./live-call-lifecycle";
 import { type LiveCallPhase } from "./use-call-controls";
 

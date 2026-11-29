@@ -1,7 +1,7 @@
 import { getIsoDayFormatter } from "@/lib/public/public-labels";
 import { type CoursePlanExample } from "@zoonk/core/catalog/course-plan-example-contract";
-import { DaysLeft } from "@zoonk/learn/days-left";
-import { FactSegments } from "@zoonk/learn/facts";
+import { DaysLeft } from "@zoonk/learn/_components/days-left";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { getExtracted, getFormatter } from "next-intl/server";
 

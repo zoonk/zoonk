@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { readClientRun } from "@/workflows/_shared/run-activity";
-import { WRITING_PROMPT_KIND } from "@zoonk/core/library/generation/steps";
+import { WRITING_PROMPT_KIND } from "@zoonk/core/library/generation/generation-steps";
 import { NextResponse } from "next/server";
 import { parseWorkflowName } from "workflow/observability";
 

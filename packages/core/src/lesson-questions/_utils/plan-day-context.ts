@@ -2,7 +2,7 @@ import "server-only";
 import {
   type PlanItemReason,
   type PlanScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import {
   type Goal,

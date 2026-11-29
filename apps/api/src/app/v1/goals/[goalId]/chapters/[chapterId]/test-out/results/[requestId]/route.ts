@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterTestOutResultPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getRecordedTestOut } from "@zoonk/core/learner/test-out/recorded";
+import { getRecordedTestOut } from "@zoonk/core/learner/test-out/get-recorded-test-out";
 import { NextResponse } from "next/server";
 
 type TestOutResultContext =

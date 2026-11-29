@@ -2,8 +2,8 @@ import {
   QuestionActions,
   QuestionDontKnow,
   QuestionMainAction,
-} from "@zoonk/learn/question-actions";
-import { TaskActionBar } from "@zoonk/learn/task-layout";
+} from "@zoonk/learn/_components/question-actions";
+import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";

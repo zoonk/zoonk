@@ -1,7 +1,7 @@
 import { saveEvalAudio } from "@/lib/audio-files";
 import { type Task } from "@/lib/types";
-import { isSpeechModelName } from "@zoonk/ai/speech-models";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { isSpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
 import { type LanguageAudioOutput, scoreLanguageAudio } from "./scorer";
 import { type LanguageAudioInput, TEST_CASES } from "./test-cases";
 

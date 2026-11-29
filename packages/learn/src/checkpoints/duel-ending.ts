@@ -1,4 +1,4 @@
-import { type DuelDecision } from "@zoonk/core/checkpoints/contract";
+import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
 
 /** One mark once a right answer lands, the second from half the shield on; the last one breaks it. */

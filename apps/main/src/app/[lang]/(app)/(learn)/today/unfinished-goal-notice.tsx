@@ -6,7 +6,7 @@ import {
   NoticeCardContent,
   NoticeCardDescription,
   NoticeCardTitle,
-} from "@zoonk/learn/notice";
+} from "@zoonk/learn/_components/notice-card";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PenLineIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

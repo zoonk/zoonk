@@ -3,7 +3,7 @@ import { type Task } from "@/lib/types";
 import {
   type WriteListeningSetParams,
   writeListeningSet,
-} from "@zoonk/ai/tasks/listening/write-set";
+} from "@zoonk/ai/tasks/listening/write-listening-set";
 import { readCriteria } from "../plain-language-criterion";
 import { WRITE_LISTENING_SET_SCORE_CATEGORIES } from "./score-categories";
 import { checkWriteListeningSetOutput, scoreWriteListeningSet } from "./scorer";

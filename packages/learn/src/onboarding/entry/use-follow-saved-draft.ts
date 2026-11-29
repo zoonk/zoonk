@@ -1,4 +1,4 @@
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useState } from "react";
 
 function isSameDraft(

@@ -4,7 +4,7 @@ import {
   type MemoryChange,
   type MemoryChangeReference,
   type MemoryFactView,
-} from "@zoonk/core/memory/contract";
+} from "@zoonk/core/memory/memory-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";

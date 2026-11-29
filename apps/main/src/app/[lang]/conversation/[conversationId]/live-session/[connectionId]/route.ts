@@ -1,6 +1,6 @@
 import { postAsLearner } from "@/lib/api/learner-api";
 import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
-import { liveCallSdpInputSchema } from "@zoonk/core/language/conversations/contract";
+import { liveCallSdpInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

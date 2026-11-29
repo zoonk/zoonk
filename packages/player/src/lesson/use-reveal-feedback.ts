@@ -1,6 +1,6 @@
 "use client";
 
-import { type Reveal, getReveal } from "@zoonk/learn/reveal-feedback";
+import { type Reveal, getReveal } from "@zoonk/learn/_utils/reveal-feedback";
 import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
 import { type RefObject, useEffect } from "react";
 import { useLessonPlayer } from "./lesson-player-context";

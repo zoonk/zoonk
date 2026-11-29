@@ -2,12 +2,12 @@ import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import {
   goalUnderstandingInputSchema,
   onboardingAnswerInputSchema,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
   onboardingDraftViewSchema,
   onboardingResumeSchema,
-} from "@zoonk/core/view-models/onboarding/view-schemas";
+} from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { z } from "zod";
 import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";

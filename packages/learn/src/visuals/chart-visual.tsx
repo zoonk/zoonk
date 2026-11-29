@@ -1,7 +1,7 @@
 "use client";
 
-import { type ChartVisual } from "@zoonk/core/library/steps/contract";
 import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
+import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { useFormatNumber } from "../_utils/use-format-number";
 import { type TextWidth } from "./_utils/category-labels";
 import {

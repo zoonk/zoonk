@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanOperation } from "@zoonk/core/plans/contract";
+import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
 import { useFormatter } from "next-intl";
 import { useActivityName } from "./plan-activities";
 

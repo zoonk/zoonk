@@ -1,22 +1,49 @@
 /* oxlint-disable no-console -- This CLI prints the checklist it builds. */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { getString, isJsonObject } from "../../packages/utils/src/json.ts";
 import { addsVulnerability, auditDependencies } from "./dependencies.mts";
-import { type ChangedFile, auditDiff, parseDiff, renderAudit } from "./diff-audit.mts";
+import { type ChangedFile, auditDiff, parseDiff, renderAudit, ruleId } from "./diff-audit.mts";
 import { auditDuplication } from "./duplication.mts";
+import { type Workspace } from "./plan-check.mts";
+import { renderPlan } from "./plan-render.mts";
+import { planChecks } from "./plan.mts";
 import { auditStrings } from "./strings.mts";
 import { auditWaterfalls } from "./waterfalls.mts";
 
-/**
- * `pnpm verify:diff` reads uncommitted work against HEAD, or `--base <ref>` for a branch. It exits
- * with 1 on what must be fixed.
- */
+const USAGE = `Usage: pnpm verify:diff [--base <ref>] [--plan] [--json]
+
+Reads uncommitted work against HEAD, or the branch against its merge base with --base.
+
+  (default)     the questions the diff raises, by reviewer; exits 1 on an item marked must fix
+  --plan        the checks the changed paths need, before each commit and before the PR is marked
+                ready, with what each needs running and what to report, then the questions a path
+                can't answer; always exits 0
+  --json        the same as JSON: { base, mergeBase, files, items, dependencies, blocking } with
+                --plan's { checks, questions } as "plan"; each item has a stable id, its file and
+                lines, whether it blocks, and its question
+  --base <ref>  compare with the merge base of HEAD and <ref> (HEAD by default)`;
+
 const repository = resolve(import.meta.dirname, "../..");
 const OUTPUT_LIMIT_MB = 256;
 const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
-const { values } = parseArgs({ options: { base: { default: "HEAD", type: "string" } } });
+
+const { values } = parseArgs({
+  options: {
+    base: { default: "HEAD", type: "string" },
+    help: { default: false, short: "h", type: "boolean" },
+    json: { default: false, type: "boolean" },
+    plan: { default: false, type: "boolean" },
+  },
+});
+
+if (values.help) {
+  console.log(USAGE);
+  // oxlint-disable-next-line unicorn/no-process-exit -- --help prints the usage and stops before reading git.
+  process.exit(0);
+}
 
 function git(args: string[]): string {
   return execFileSync("git", args, { cwd: repository, encoding: "utf8", maxBuffer: OUTPUT_LIMIT });
@@ -45,9 +72,11 @@ function readBase(path: string): string {
   }
 }
 
-const untracked: ChangedFile[] = git(["ls-files", "--others", "--exclude-standard"])
-  .split("\n")
-  .filter(Boolean)
+function lines(output: string): string[] {
+  return output.split("\n").filter(Boolean);
+}
+
+const untracked: ChangedFile[] = lines(git(["ls-files", "--others", "--exclude-standard"]))
   .map((path) => ({ content: read(path), path }))
   .filter(({ content }) => !content.includes("\0"))
   .map(({ content, path }) => ({
@@ -64,39 +93,107 @@ const files = [
   ...untracked,
 ];
 
+const tracked = lines(
+  git(["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"]),
+);
+
 const flags = [
   ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
   ...auditWaterfalls(files, read),
-  ...auditDuplication(
-    files,
-    git(["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"])
-      .split("\n")
-      .filter(Boolean),
-    read,
-  ),
+  ...auditDuplication(files, tracked, read),
   ...auditStrings(files, { read, readBase }),
 ];
+
+function workspaces(): Workspace[] {
+  return ["apps", "packages"]
+    .filter((group) => existsSync(join(repository, group)))
+    .flatMap((group) =>
+      readdirSync(join(repository, group)).flatMap((name) => {
+        const manifest = read(`${group}/${name}/package.json`);
+
+        if (!manifest) {
+          return [];
+        }
+
+        const parsed: unknown = JSON.parse(manifest);
+        const scripts = isJsonObject(parsed) && isJsonObject(parsed.scripts) ? parsed.scripts : {};
+
+        return [
+          {
+            dir: `${group}/${name}`,
+            name: getString(parsed, "name") ?? name,
+            scripts: Object.keys(scripts),
+          },
+        ];
+      }),
+    );
+}
+
+const plan =
+  values.plan &&
+  planChecks({
+    base: values.base,
+    deleted: lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=D", base, "--"])),
+    files,
+    flags,
+    tracked: [...tracked, ...lines(git(["ls-files", "--", "scripts", "apps/apple/scripts"]))],
+    workspaces: workspaces(),
+  });
+
+const heading = `${files.length} changed files against ${values.base} (merge base ${base.slice(0, 12)})`;
+
 // What production installs changes only through the lockfile or the workspace's overrides.
 const installsChanged = files.some((file) =>
   ["pnpm-lock.yaml", "pnpm-workspace.yaml"].includes(file.path),
 );
 
-const dependencies = installsChanged ? auditDependencies(repository, base) : [];
+const dependencies = installsChanged && !values.plan ? auditDependencies(repository, base) : [];
 
 const blocking =
   flags.filter((flag) => flag.rule.blocks).length + Number(addsVulnerability(dependencies));
 
-console.log(
-  [
-    `# Diff audit: ${files.length} changed files against ${values.base} (merge base ${base.slice(0, 12)})`,
-    "",
-    flags.length + dependencies.length === 0
-      ? "Nothing to question."
-      : "Answer each item in your report: fix it, or say why it's right. Items marked **must fix** block.",
-    "",
-    ...renderAudit(flags),
-    ...dependencies,
-  ].join("\n"),
-);
+if (values.json) {
+  const items = flags.map(({ lines: at, path, rule, sample }) => ({
+    blocks: Boolean(rule.blocks),
+    id: ruleId(rule.name),
+    lines: at,
+    name: rule.name,
+    path,
+    question: rule.question,
+    role: rule.role,
+    sample,
+  }));
 
-process.exitCode = blocking > 0 ? 1 : 0;
+  console.log(
+    JSON.stringify(
+      {
+        base: values.base,
+        blocking,
+        dependencies,
+        files: files.map((file) => file.path),
+        items,
+        mergeBase: base,
+        ...(plan ? { plan } : {}),
+      },
+      null,
+      2,
+    ),
+  );
+} else if (plan) {
+  console.log(renderPlan(plan, `# Verify plan: ${heading}`));
+} else {
+  console.log(
+    [
+      `# Diff audit: ${heading}`,
+      "",
+      flags.length + dependencies.length === 0
+        ? "Nothing to question."
+        : "Answer each item in your report: fix it, or say why it's right. Items marked **must fix** block.",
+      "",
+      ...renderAudit(flags),
+      ...dependencies,
+    ].join("\n"),
+  );
+}
+
+process.exitCode = blocking > 0 && !values.plan ? 1 : 0;

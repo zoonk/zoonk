@@ -2,7 +2,7 @@
 
 import { rememberAccountDeleted } from "@/app/[lang]/account-deleted-toast";
 import { forgetDeletedSession } from "@/lib/forget-deleted-session";
-import { SettingRow } from "@zoonk/learn/setting-rows";
+import { SettingRow } from "@zoonk/learn/_components/setting-rows";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -14,10 +14,9 @@ import { getFreshnessCommandAccess } from "./freshness-access";
 import { getResearchAccess } from "./research-access";
 
 function mockSessionWithRole({ role, userId }: { role: "admin" | "user"; userId: string }) {
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the identity and role are read.
-    { user: { id: userId, role } } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role } } as Awaited<
+    ReturnType<typeof getSession>
+  >);
 }
 
 async function privateSourceFixture(ownerId: string) {

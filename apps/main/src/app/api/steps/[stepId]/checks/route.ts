@@ -1,7 +1,7 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { checkLessonStep } from "@zoonk/core/lesson-player/check";
+import { checkLessonStep } from "@zoonk/core/lesson-player/check-lesson-step";
 import { lessonStepCheckInputSchema } from "@zoonk/core/lesson-player/contract";
-import { type LessonCheckOutcome } from "@zoonk/player/lesson/types";
+import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const stepIdSchema = uuidSchema();

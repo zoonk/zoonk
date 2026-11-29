@@ -1,6 +1,6 @@
 "use client";
 
-import { type NoSitting, type NoticeDay } from "@zoonk/core/plans/view-contract";
+import { type NoSitting, type NoticeDay } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { CalendarCheckIcon, CalendarDaysIcon } from "lucide-react";

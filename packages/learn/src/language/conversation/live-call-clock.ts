@@ -1,4 +1,4 @@
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type LiveCallScript } from "./live-call-script";
 

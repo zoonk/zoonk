@@ -1,4 +1,4 @@
-import { type GoalRebuildFollowUp } from "@zoonk/core/goals/rebuild-follow-up";
+import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

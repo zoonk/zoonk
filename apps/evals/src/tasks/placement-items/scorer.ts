@@ -1,11 +1,11 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementItemsParams,
   type PlacementSkillItems,
 } from "@zoonk/ai/tasks/items/placement-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/checks";
+import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import { isTapWorthStoring } from "@zoonk/core/lookahead/placement-item-skills";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "../generate-items/score-categories";

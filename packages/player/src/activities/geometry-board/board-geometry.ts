@@ -1,4 +1,4 @@
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { isMultiple, snapToStep } from "../_utils/snap-value";
 
 type BoardFields = ActivityContentFor<"geometryBoard">["fields"];

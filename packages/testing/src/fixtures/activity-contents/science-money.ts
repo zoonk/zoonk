@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { explained, reasonedChoice } from "./activity-checks";
 
 export const scienceMoneyActivities = {

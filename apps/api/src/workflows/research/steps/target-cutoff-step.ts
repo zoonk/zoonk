@@ -1,5 +1,8 @@
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
-import { findTargetCutoffLookup, recordTargetCutoff } from "@zoonk/core/exams/cutoffs/research";
+import {
+  findTargetCutoffLookup,
+  recordTargetCutoff,
+} from "@zoonk/core/exams/cutoffs/target-cutoff-research";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 export async function lookUpTargetCutoffStep({

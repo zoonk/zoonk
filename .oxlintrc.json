@@ -40,7 +40,7 @@
             "name": "next-intl",
             "importNames": ["useLocale"],
             "allowTypeImports": true,
-            "message": "Use useAppLocale from @zoonk/learn/locale for routing and content. next-intl's locale is for formatting."
+            "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
           },
           {
             "name": "next-intl/server",
@@ -249,7 +249,7 @@
       }
     },
     {
-      "files": ["*.test.ts", "*.test.tsx"],
+      "files": ["*.test.ts", "*.test.tsx", "*.test.mts"],
       "rules": {
         "eslint/max-lines": "off",
         "eslint/max-lines-per-function": "off",
@@ -273,6 +273,10 @@
         "vitest/require-hook": "error",
         "vitest/require-top-level-describe": "error"
       }
+    },
+    {
+      "files": ["*.test.mts"],
+      "rules": { "vitest/require-hook": "off", "vitest/require-top-level-describe": "off" }
     },
     {
       "files": [
@@ -349,6 +353,22 @@
     },
     {
       "files": [
+        "apps/api/src/**",
+        "apps/main/src/**",
+        "packages/ai/src/**",
+        "packages/auth/src/**",
+        "packages/core/src/**",
+        "packages/db/src/**",
+        "packages/utils/src/**"
+      ],
+      "rules": { "zoonk/no-custom-retry": "error" }
+    },
+    {
+      "files": ["*.test.ts", "*.test.tsx", "*.test.mts"],
+      "rules": { "zoonk/no-custom-retry": "off" }
+    },
+    {
+      "files": [
         "apps/main/**",
         "apps/api/**",
         "packages/learn/**",
@@ -413,16 +433,12 @@
     ".next",
     ".next-e2e",
     ".claude/skills",
-    ".cursor/skills",
-    ".opencode/skills",
-    ".github/skills",
     "dist",
     "build",
     "**/generated/**",
     "**/messages/*.po",
     ".turbo",
     "pnpm-lock.yaml",
-    ".agents",
-    "apps/video/**"
+    ".agents"
   ]
 }

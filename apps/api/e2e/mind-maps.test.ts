@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { chapterLessonMapsSchema } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
   chapterMindMapSchema,
   chapterMindMapStatusSchema,
   goalMindMapGenerationsSchema,
   goalMindMapsSchema,
   savedMindMapStateSchema,
-} from "@zoonk/core/mind-maps/contract";
-import { chapterLessonMapsSchema } from "@zoonk/core/mind-maps/lesson-maps-contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";

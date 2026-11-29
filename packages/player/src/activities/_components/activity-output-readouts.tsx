@@ -1,6 +1,6 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel, ActivityReadout } from "./activity-canvas";

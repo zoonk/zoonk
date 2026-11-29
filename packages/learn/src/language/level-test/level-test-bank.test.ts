@@ -1,4 +1,4 @@
-import { LANGUAGE_LEVEL_TEST_OFFER } from "@zoonk/core/language/level-test/contract";
+import { LANGUAGE_LEVEL_TEST_OFFER } from "@zoonk/core/language/level-test/level-test-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   INITIAL_BANK_WAIT,

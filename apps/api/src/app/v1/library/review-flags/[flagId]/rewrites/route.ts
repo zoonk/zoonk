@@ -4,7 +4,7 @@ import { reviewFlagPathParamsSchema } from "@/lib/openapi/schemas/review-flags";
 import { readPathParams } from "@/lib/request-input";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { flaggedContentWorkflow } from "@/workflows/review-flags/flagged-content-workflow";
-import { getOpenReviewFlagForAdmin } from "@zoonk/core/library/review-flags/admin";
+import { getOpenReviewFlagForAdmin } from "@zoonk/core/library/review-flags/review-flags-admin";
 import { NextResponse } from "next/server";
 
 const ACCEPTED = 202;

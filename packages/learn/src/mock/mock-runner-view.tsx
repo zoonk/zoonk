@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockQuestion } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Popover,
@@ -8,7 +8,7 @@ import {
   PopoverContent,
   PopoverDescription,
 } from "@zoonk/ui/components/popover";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookmarkIcon } from "lucide-react";

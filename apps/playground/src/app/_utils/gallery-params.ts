@@ -3,7 +3,7 @@ import {
   type PreviewState,
   getPreviewEntry,
   previewEntries,
-} from "@zoonk/player/preview/catalog";
+} from "@zoonk/player/preview/preview-catalog";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

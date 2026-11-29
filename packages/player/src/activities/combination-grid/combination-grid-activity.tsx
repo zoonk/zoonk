@@ -1,8 +1,8 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { cellMatches, isFillable } from "@zoonk/core/library/activities/combination-grid";
-import { getActivityTemplate } from "@zoonk/core/library/activities/templates";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
+import { cellMatches, isFillable } from "@zoonk/core/library/activities/templates/combination-grid";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";

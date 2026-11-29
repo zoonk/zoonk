@@ -1,6 +1,6 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { GOAL_UNDERSTANDING_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { GOAL_UNDERSTANDING_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import {
   type ExamLookup,
   type FoundExam,
@@ -8,7 +8,7 @@ import {
   type StoredExam,
   type UnderstandingRunDraft,
   type UnderstoodLanguagePair,
-} from "@zoonk/core/view-models/onboarding/understanding-run";
+} from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";

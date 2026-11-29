@@ -1,12 +1,12 @@
-import { meterAsExtra } from "@zoonk/ai/billed-calls";
+import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
-import { type ResearchDocument } from "@zoonk/ai/tasks/research/documents";
 import {
   type BlueprintExtraction,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { type ResearchDocument } from "@zoonk/ai/tasks/research/research-documents";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import {
   type BlueprintContent,
@@ -25,7 +25,7 @@ import {
   findWholeExamSubjects,
   toReadingCorrections,
 } from "@zoonk/core/library/exams/reading-check";
-import { fetchDocument } from "@zoonk/core/library/sources/fetch";
+import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
 
 export type EvalDocument = { title: string; url: string } | { text: string; title: string };

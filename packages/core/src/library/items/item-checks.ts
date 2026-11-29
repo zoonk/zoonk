@@ -4,7 +4,7 @@ import {
   type ItemFormat,
   type NumericEntry,
   type OptionSelect,
-} from "@zoonk/ai/tasks/items/schemas";
+} from "@zoonk/ai/tasks/items/item-schemas";
 import { normalizeString } from "@zoonk/utils/string";
 import { findEmDashes, findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";

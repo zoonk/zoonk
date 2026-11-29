@@ -15,7 +15,7 @@ type QueuePool = {
 
 function createQueuePool(): QueuePool {
   const requireDatabaseDependency = createRequire(import.meta.resolve("@zoonk/db"));
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Use the same installed driver as the DB adapter, not a second dependency or a mock.
+
   const { Pool } = requireDatabaseDependency("pg") as {
     Pool: new (options: { connectionString: string | undefined; max: number }) => QueuePool;
   };

@@ -1,9 +1,9 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { getSession } from "@zoonk/core/users/session";
-import { ListGroup } from "@zoonk/learn/list";
-import { NameHint } from "@zoonk/learn/name-hint";
-import { Page } from "@zoonk/learn/page";
-import { SettingRow } from "@zoonk/learn/setting-rows";
+import { getSession } from "@zoonk/core/users/get-session";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { NameHint } from "@zoonk/learn/_components/name-hint";
+import { Page } from "@zoonk/learn/_components/page";
+import { SettingRow } from "@zoonk/learn/_components/setting-rows";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";

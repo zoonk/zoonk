@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalUploadRequest } from "@zoonk/core/library/sources/upload-request";
+import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

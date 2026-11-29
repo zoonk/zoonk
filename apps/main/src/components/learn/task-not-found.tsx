@@ -1,7 +1,7 @@
 import { MainDocumentLink } from "@/components/main-document-link";
 import { NOT_FOUND_ICON, getNotFoundWords } from "@/components/public/not-found-message";
-import { TaskFrame } from "@zoonk/learn/task-frame";
-import { TaskActions, TaskStopMessage } from "@zoonk/learn/task-layout";
+import { TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { MainLearnProvider } from "./main-learn-provider";
 
 export async function TaskNotFound() {

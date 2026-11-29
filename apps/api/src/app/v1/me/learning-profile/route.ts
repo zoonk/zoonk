@@ -2,13 +2,13 @@ import { accessErrorCodes } from "@/lib/access-error-codes";
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody, readQueryParams } from "@/lib/request-input";
-import { countryLanguageQuerySchema } from "@zoonk/core/goals/countries";
-import { learningProfileUpdateSchema } from "@zoonk/core/profile/contract";
-import { getLearningProfile } from "@zoonk/core/profile/get";
+import { countryLanguageQuerySchema } from "@zoonk/core/goals/country-catalog";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profile-contract";
 import {
   type LearningProfileUpdateResult,
   updateLearningProfile,
-} from "@zoonk/core/profile/update";
+} from "@zoonk/core/profile/update-learning-profile";
 import { type NextRequest } from "next/server";
 import { createLearningProfileResponse } from "./_utils/learning-profile-response";
 

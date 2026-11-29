@@ -1,5 +1,5 @@
 import { type SkillLevelsParams, classifySkillLevels } from "@zoonk/ai/tasks/language/skill-levels";
-import { tagSkillLevels } from "@zoonk/core/library/skills/tag-levels";
+import { tagSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { prisma } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";

@@ -4,10 +4,13 @@ import {
   type SkillGraphParams,
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import {
+  type CurriculumScope,
+  getScopeModel,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { findExamLibrary } from "@zoonk/core/library/curriculum/exam-library-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
-import { type CurriculumScope, getScopeModel } from "@zoonk/core/library/curriculum/scope";
 import {
   isSharedExamGraph,
   toScopedGraphPrompt,

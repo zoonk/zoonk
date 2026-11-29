@@ -2,7 +2,7 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonQuestionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getLessonQuestion } from "@zoonk/core/lesson-questions/get";
+import { getLessonQuestion } from "@zoonk/core/lesson-questions/get-lesson-question";
 import { NextResponse } from "next/server";
 
 async function getQuestion(_request: Request, context: RouteContext<"/v1/questions/[questionId]">) {

@@ -1,5 +1,5 @@
 import { type OptionalCountry } from "@/lib/types";
-import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/fix";
+import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 
 export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
   activityTemplates: [],

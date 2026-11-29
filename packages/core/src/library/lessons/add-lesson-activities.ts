@@ -2,8 +2,8 @@ import "server-only";
 import {
   type PlannedActivityChange,
   planLessonActivities,
-} from "@zoonk/ai/tasks/lesson-spec/activity-plan";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type StepKind, prisma } from "@zoonk/db";
 import { describeActivityTemplates, listPlannerTemplates } from "../activities/writer-templates";
 import { draftLanguageActivities } from "../language/add-language-activities";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { type MemoryView } from "@zoonk/core/memory/contract";
-import { type MemoryActions, MemoryScreen } from "@zoonk/learn/memory";
+import { type MemoryView } from "@zoonk/core/memory/memory-contract";
+import { type MemoryActions, MemoryScreen } from "@zoonk/learn/memory/memory-screen";
 import {
   deleteMemoryFactAction,
   exportMemoryAction,

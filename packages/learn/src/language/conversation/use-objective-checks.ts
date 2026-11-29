@@ -5,7 +5,7 @@ import {
   type LanguageConversationObjectiveCheckInput,
   type LanguageConversationView,
   type LanguageConversationObjectiveCheck as ObjectiveCheck,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type LiveCallCue } from "./live-call-script";
 import {

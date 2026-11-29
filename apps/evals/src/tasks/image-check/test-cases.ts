@@ -1,4 +1,4 @@
-import { type ImageScene } from "@zoonk/ai/tasks/images/scene-schema";
+import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { TEST_CASES as IMAGE_CASES } from "../lesson-image/test-cases";
 
 export type ImageCheckCaseInput = {

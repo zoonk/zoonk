@@ -1,25 +1,15 @@
 ---
 name: zoonk-code-review
 description: Use when asked to review a Zoonk diff, branch or pull request, or to judge review comments someone supplied.
-license: MIT
-metadata:
-  author: zoonk
-  version: "2.4.0"
 ---
 
 # Zoonk code review
 
-Review correctness, product intent, architecture, permissions, performance, and the user experience. Automated checks support these judgments; a green suite is not proof that the design or assumptions are correct.
-
 ## Scope and evidence
 
-Determine the requested comparison: index, unstaged changes, working tree, commit, branch, or PR. Inspect every file in that diff and enough callers and contracts to understand changed behavior. Do not mix unrelated unstaged work into an index review. Use applicable repository instructions already in context; read additional scoped guidance only where the changed paths need it.
+Review every file in the requested diff and enough callers and contracts to understand the changed behavior. Fix confirmed bugs as the root instructions say, unless the review is findings-only; the skill doesn't authorize commits or posting.
 
-Follow the root instructions for fixing confirmed bugs during reviews. An explicitly findings-only or read-only review stays read-only. For authorized fixes, preserve the user's index and complete relevant verification before local review; the skill does not authorize commits or external publication.
-
-Reconstruct the intended behavior independently of the implementation’s explanation. Identify the assumptions required for the design to work, then investigate reachable conditions that could invalidate them. Trace those assumptions across callers, shared state, and component boundaries; individually correct parts do not establish correct composition. A constructed reproduction proves that case occurs under its supplied conditions; verify that those conditions are possible in this product.
-
-A follow-up review covers the fixes and the behavior they affect, including any earlier conclusion whose assumptions a fix changed. Reuse valid evidence, and review fixes with the same scrutiny as the original change.
+Reconstruct the intended behavior from the request, not the implementation's explanation, and trace the assumptions it needs across callers, shared state and component boundaries: correct parts don't make a correct whole. A constructed reproduction proves its case only when its conditions are possible in this product. A follow-up review covers the fixes and every earlier conclusion a fix changed.
 
 Classify concerns before reporting:
 
@@ -42,10 +32,8 @@ Trace the areas the change reaches rather than running a fixed audit of every su
 
 ## Checks and output
 
-Start from `pnpm verify:diff --base <base>`, which lists the lines a principal engineer, a security researcher and a designer would each question; the verify skill's checklists for the [engineer](../verify/references/review-engineer.md), the [designer](../verify/references/review-designer.md) and the [security researcher](../verify/references/security.md) say how to check them. Use current CI results when available. Run local checks to answer a concrete question, reproduce a defect, or close a coverage gap. In read-only reviews use check-only commands. Do not repeat the entire pipeline by default or treat an intermittent failure as a pass.
+Start from `pnpm verify:diff --base <base>`, which lists the lines a principal engineer, a security researcher and a designer would each question; the verify skill's checklists for the [engineer](../verify/references/review-engineer.md), the [designer](../verify/references/review-designer.md) and the [security researcher](../verify/references/security.md) say how to check them. Use current CI results, and run local checks only to answer a concrete question or reproduce a defect (check-only commands in a read-only review).
 
 Lead with actionable findings ordered by impact: P0 for immediate catastrophic impact, P1 for high-impact failures, P2 for functional or architectural defects, and P3 for small real defects. Severity describes impact, not certainty, and does not excuse leaving an authorized confirmed fix unfinished.
 
-Each finding needs a concise title, tight file/line reference, reachable trigger, consequence, its evidence, and the simplest fix direction when it is not obvious. Include a regression-coverage gap only when it adds information. Keep unsupported conditions separate.
-
-End with a brief account of what was traced or exercised, which relevant checks passed or failed, and material limitations. If there are no findings, say so without implying exhaustive proof of correctness.
+Each finding needs a title, a file and line, its reachable trigger, its consequence, its evidence, and the simplest fix direction when it isn't obvious. End with what was traced or exercised, which checks passed or failed, and what you couldn't check.

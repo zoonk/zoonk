@@ -3,7 +3,7 @@
 import {
   type ProfileAnswerInput,
   type ProfileQuestionView,
-} from "@zoonk/core/profile/questions/contract";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -1,8 +1,8 @@
-import { claimLibraryGeneration } from "@zoonk/core/library/claims/generation";
+import { claimLibraryGeneration } from "@zoonk/core/library/claims/generation-claim";
 import {
   getLessonGenerationState,
   releaseStaleLessonClaims,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type PlanGenerationManifest,
   admitPlanLessons,

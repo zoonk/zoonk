@@ -1,13 +1,13 @@
 import "server-only";
-import { combineTaskProvenance } from "@zoonk/ai/combine-task-provenance";
-import { assembleChallengeCase } from "@zoonk/ai/tasks/challenge/assemble";
-import { fixChallengeCase } from "@zoonk/ai/tasks/challenge/fix";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
+import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
+import { assembleChallengeCase } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { fixChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-fix";
+import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
 import {
   type ChallengeCaseParams,
   type WrittenChallengeCase,
-} from "@zoonk/ai/tasks/challenge/schema";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/script";
+} from "@zoonk/ai/tasks/challenge/challenge-schema";
+import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import {
   type ChallengeFinding,
   checkChallengeQuality,

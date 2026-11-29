@@ -2,13 +2,13 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { useGoalSwitchTransition } from "@zoonk/learn/goal-switcher";
 import {
   NoticeCard,
   NoticeCardActions,
   NoticeCardContent,
   NoticeCardTitle,
-} from "@zoonk/learn/notice";
+} from "@zoonk/learn/_components/notice-card";
+import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { ArrowRightLeftIcon, BellIcon } from "lucide-react";

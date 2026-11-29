@@ -9,7 +9,7 @@ import { mockSession } from "../../../../../../../../packages/core/src/_test-uti
 import { mandatoryPhasePlanFixture } from "../../../../../../../../packages/core/src/plans/_test-utils/mandatory-phase-plan";
 import { POST as acknowledgeRoute } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 function acknowledge(input: unknown) {
   return acknowledgeRoute(

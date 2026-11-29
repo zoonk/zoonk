@@ -11,9 +11,9 @@ import {
   type ChallengeDestination,
   type ChallengeView,
 } from "@zoonk/core/checkpoints/challenge-contract";
-import { type ChallengeActions, ChallengeScreen } from "@zoonk/learn/challenge";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { type ChallengeActions, ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   type ComponentProps,

@@ -1,4 +1,4 @@
-import { type ChartVisual } from "@zoonk/core/library/steps/contract";
+import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { assert, integer, property, stringMatching, uniqueArray } from "fast-check";
 import { describe, expect, it } from "vitest";

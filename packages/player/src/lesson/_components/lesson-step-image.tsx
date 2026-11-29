@@ -1,6 +1,10 @@
 "use client";
 
-import { DRAWN_PICTURE_SIZE, PICTURE_BOX_CLASS, pictureBoxStyle } from "@zoonk/learn/picture-box";
+import {
+  DRAWN_PICTURE_SIZE,
+  PICTURE_BOX_CLASS,
+  pictureBoxStyle,
+} from "@zoonk/learn/_components/picture-box";
 import { cn } from "@zoonk/ui/lib/utils";
 import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import Image from "next/image";

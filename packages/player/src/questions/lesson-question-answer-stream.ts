@@ -12,9 +12,9 @@ import {
 import {
   type TutorToolOffer,
   tutorToolOfferSchema,
-} from "@zoonk/core/lesson-questions/tool-offer-contract";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+} from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { type UIMessageChunk } from "ai";
 import {

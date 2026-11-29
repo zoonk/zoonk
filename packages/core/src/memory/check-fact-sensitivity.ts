@@ -1,5 +1,5 @@
 import "server-only";
-import { gateMemoryFact } from "@zoonk/ai/tasks/memory/gate";
+import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";

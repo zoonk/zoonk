@@ -5,7 +5,7 @@ import {
   type CourseDetails,
   PAGE_LIST_ITEMS,
   SUBJECT_CATEGORIES,
-} from "@zoonk/ai/tasks/courses/details";
+} from "@zoonk/ai/tasks/courses/course-details";
 
 export type CourseDetailsExpected = { categories?: string[] };
 

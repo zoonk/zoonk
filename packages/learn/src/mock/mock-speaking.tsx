@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingSectionView } from "@zoonk/core/language/exam-speaking/contract";
+import { type SpeakingSectionView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import {
   AlertDialog,
   AlertDialogAction,

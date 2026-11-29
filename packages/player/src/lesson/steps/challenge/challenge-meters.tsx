@@ -1,7 +1,7 @@
 "use client";
 
-import { type ChallengeMeterState } from "@zoonk/core/library/challenges/run";
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { type ChallengeMeterState } from "@zoonk/core/library/challenges/challenge-run";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsDownIcon, ChevronsUpIcon } from "lucide-react";

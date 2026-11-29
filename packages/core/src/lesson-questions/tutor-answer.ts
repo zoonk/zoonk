@@ -2,14 +2,14 @@ import "server-only";
 import {
   type LessonQuestionAnswerCompletion,
   streamLessonQuestionAnswer,
-} from "@zoonk/ai/tasks/lessons/question";
+} from "@zoonk/ai/tasks/lessons/lesson-question";
 import {
   type ItemScopeContext,
   type LessonQuestionContextSnapshot,
   type PlanScopeContext,
   type SubjectScopeContext,
   type TutorScreenContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { joinStepTexts, streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   type GoalTutorAppToolRequest,

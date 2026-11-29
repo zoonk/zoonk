@@ -1,6 +1,9 @@
 "use client";
 
-import { fillChallengeNames, getChallengeNames } from "@zoonk/core/library/challenges/team";
+import {
+  fillChallengeNames,
+  getChallengeNames,
+} from "@zoonk/core/library/challenges/challenge-team";
 import { useCallback, useMemo } from "react";
 import { useLessonPlayerConfig } from "../../lesson-player-context";
 import { type StepOf } from "../lesson-step-view-props";

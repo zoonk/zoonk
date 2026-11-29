@@ -1,4 +1,4 @@
-import { type ImageScene } from "@zoonk/ai/tasks/images/scene-schema";
+import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import {
   type ImageAssetCheck,
   type PictureRedraw,
@@ -9,7 +9,7 @@ import {
   redrawImageAsset,
   removeImageAsset,
   replaceImageAsset,
-} from "@zoonk/core/library/media/check-image";
+} from "@zoonk/core/library/media/check-image-asset";
 
 export type PictureAnalytics = Parameters<typeof checkImageAsset>[0]["analytics"];
 

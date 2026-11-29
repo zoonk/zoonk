@@ -1,9 +1,9 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
-import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/check";
-import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/image";
-import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/schema";
-import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/structure";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
+import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
+import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredImage } from "../images/read-stored-image";

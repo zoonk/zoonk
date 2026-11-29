@@ -5,7 +5,7 @@ import {
   listAlphabetScreens,
   pickWholeLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { checkAlphabetFix } from "@zoonk/core/library/language/alphabet-lesson-validator";
+import { checkAlphabetFix } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "../alphabet-lesson/answer-keys";
 import { ALPHABET_LESSON_FIX_SCORE_CATEGORIES } from "./score-categories";
 import { type AlphabetLessonFixInput } from "./test-cases";

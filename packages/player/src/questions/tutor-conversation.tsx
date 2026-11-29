@@ -2,7 +2,7 @@
 
 import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/tutor-composer";
+import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

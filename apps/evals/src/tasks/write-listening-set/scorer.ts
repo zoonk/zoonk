@@ -1,12 +1,12 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { findListeningSetProblems } from "@zoonk/ai/tasks/listening/checks";
-import { toListeningItem } from "@zoonk/ai/tasks/listening/schema";
+import { findListeningSetProblems } from "@zoonk/ai/tasks/listening/listening-set-checks";
+import { toListeningItem } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import {
   type WriteListeningSetParams,
   type writeListeningSet,
-} from "@zoonk/ai/tasks/listening/write-set";
-import { toCheckedItem } from "@zoonk/core/library/items/checks";
+} from "@zoonk/ai/tasks/listening/write-listening-set";
+import { toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import { WRITE_LISTENING_SET_SCORE_CATEGORIES } from "./score-categories";
 
 type WriteListeningSetOutput = Awaited<ReturnType<typeof writeListeningSet>>["data"];

@@ -1,11 +1,11 @@
 "use server";
 
-import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/contract";
-import { getLanguageConversation } from "@zoonk/core/language/conversations/get";
+import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import {
   type StartLanguageConversationResult,
   startLanguageConversation,
-} from "@zoonk/core/language/conversations/start";
+} from "@zoonk/core/language/conversations/start-language-conversation";
 
 const CHANGED = new Set<StartLanguageConversationResult["status"]>([
   "blockFinished",

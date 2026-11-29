@@ -3,8 +3,8 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer";
-import { placementAnswerInputSchema } from "@zoonk/core/learner/placement/contract";
+import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
+import { placementAnswerInputSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createPlacementAnswer(

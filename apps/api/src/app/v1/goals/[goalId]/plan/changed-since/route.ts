@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangedSinceQuerySchema } from "@/lib/openapi/schemas/plan-changed-since";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { getPlanChangedSince } from "@zoonk/core/plans/changed-since";
+import { getPlanChangedSince } from "@zoonk/core/plans/get-plan-changed-since";
 import { NextResponse } from "next/server";
 
 async function readPlanChangedSince(

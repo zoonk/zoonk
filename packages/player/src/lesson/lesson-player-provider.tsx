@@ -1,8 +1,8 @@
 "use client";
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/team";
-import { usePreloadMath } from "@zoonk/learn/rich-text/preload-math";
+import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { useEffectEvent, useLayoutEffect, useMemo, useReducer } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";

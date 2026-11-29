@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { type StartChallengeResult } from "@zoonk/core/checkpoints/challenge-start";
+import { type StartChallengeResult } from "@zoonk/core/checkpoints/start-challenge";
 import { type UnfundedMove } from "@zoonk/core/plans/plan-error-contract";
 import { createContext, use } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";

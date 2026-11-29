@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamMomentView } from "@zoonk/core/exams/view/contract";
+import { type ExamMomentView } from "@zoonk/core/exams/view/exam-view-contract";
 import { CalendarHeartIcon, FlagIcon, MessageCircleQuestionIcon, MoonIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PAGE_SECTION_TITLE_CLASS } from "../_components/page";

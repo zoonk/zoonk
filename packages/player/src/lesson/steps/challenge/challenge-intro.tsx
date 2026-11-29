@@ -1,8 +1,8 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
-import { PageSectionLabel } from "@zoonk/learn/page";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { PageSectionLabel } from "@zoonk/learn/_components/page";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { ClockIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

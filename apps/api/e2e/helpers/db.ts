@@ -11,7 +11,7 @@ export async function getOTPForEmail(email: string, maxRetries = 10): Promise<st
   const identifier = `sign-in-otp-${email}`;
 
   for (let i = 0; i < maxRetries; i += 1) {
-    // eslint-disable-next-line no-await-in-loop -- Intentional retry polling
+    // oxlint-disable-next-line no-await-in-loop -- Polls until Better Auth has stored the code it emailed.
     const verification = await prisma.verification.findFirst({
       orderBy: { createdAt: "desc" },
       where: { identifier },
@@ -25,7 +25,7 @@ export async function getOTPForEmail(email: string, maxRetries = 10): Promise<st
       }
     }
 
-    // eslint-disable-next-line no-await-in-loop -- Intentional delay between retries
+    // oxlint-disable-next-line no-await-in-loop -- Waits between polls.
     await setTimeout(RETRY_DELAY_MS);
   }
 

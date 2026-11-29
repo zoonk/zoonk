@@ -1,5 +1,8 @@
 import { writingUnitSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { WRITING_PROMPT_KIND, WRITING_PROMPT_STEPS } from "@zoonk/core/library/generation/steps";
+import {
+  WRITING_PROMPT_KIND,
+  WRITING_PROMPT_STEPS,
+} from "@zoonk/core/library/generation/generation-steps";
 import { z } from "zod";
 
 const startIndexSchema = z.coerce

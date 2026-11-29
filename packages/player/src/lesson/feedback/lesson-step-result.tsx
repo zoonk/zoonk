@@ -1,16 +1,16 @@
 "use client";
 
-import { DiffLines } from "@zoonk/learn/diff-lines";
+import { DiffLines } from "@zoonk/learn/_components/diff-lines";
 import {
   FeedbackAnswerLabel,
   FeedbackAnswerValue,
   FeedbackExplanation,
   FeedbackPanel,
-} from "@zoonk/learn/feedback-panel";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { RightAnswerLine } from "@zoonk/learn/right-answer-line";
-import { type Verdict, VerdictLabel } from "@zoonk/learn/verdict-label";
+} from "@zoonk/learn/_components/feedback-panel";
+import { type Verdict, VerdictLabel } from "@zoonk/learn/_components/verdict-label";
+import { RightAnswerLine } from "@zoonk/learn/questions/right-answer-line";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
 import { isLanguageStep } from "../_utils/lesson-steps";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";

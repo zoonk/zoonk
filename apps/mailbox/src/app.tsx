@@ -1,7 +1,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { PageTitle, PageTop } from "@zoonk/ui/components/page-top";
 import { SwapLabel } from "@zoonk/ui/components/swap-label";
-import { useClipboard } from "@zoonk/ui/hooks/clipboard";
+import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import {

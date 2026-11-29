@@ -1,5 +1,5 @@
-import { savedPlanOfferOperationsSchema } from "@zoonk/core/plans/contract";
-import { planEffectSchema } from "@zoonk/core/plans/effect-contract";
+import { savedPlanOfferOperationsSchema } from "@zoonk/core/plans/plan-contract";
+import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
 import { z } from "zod";
 
 const planOfferSchema = z.object({

@@ -1,8 +1,8 @@
-import { type ConversationTurn } from "@zoonk/core/language/conversations/contract";
+import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   MAX_CONVERSATION_TURNS,
   MAX_CONVERSATION_TURN_LENGTH,
-} from "@zoonk/core/language/conversations/turn-limits";
+} from "@zoonk/core/language/conversations/conversation-turn-limits";
 
 export type TranscriptTurn = ConversationTurn & { endMs: number | null; startMs: number | null };
 

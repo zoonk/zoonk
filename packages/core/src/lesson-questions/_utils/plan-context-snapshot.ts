@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Goal, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { getString } from "@zoonk/utils/json";

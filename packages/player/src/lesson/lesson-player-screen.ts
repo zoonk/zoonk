@@ -1,6 +1,6 @@
-import { checksEachPair } from "@zoonk/learn/match-board-state";
-import { type QuestionAction } from "@zoonk/learn/question-actions";
-import { type TaskSegment } from "@zoonk/learn/task-header";
+import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
+import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
+import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { getChallengeProgress } from "./_utils/challenge-progress";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";

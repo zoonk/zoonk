@@ -2,13 +2,13 @@ import {
   type LessonScreen,
   type LessonSpec,
   isPlannedActivity,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import {
   type LessonMap,
   type WrittenLesson,
   type WrittenScreen,
   getWrittenKinds,
-} from "@zoonk/ai/tasks/lesson-writer/schema";
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CourseLevel } from "@zoonk/db";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";

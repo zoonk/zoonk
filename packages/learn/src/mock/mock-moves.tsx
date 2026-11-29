@@ -1,6 +1,6 @@
 "use client";
 
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { RotateCcwIcon, StepForwardIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

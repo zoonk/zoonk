@@ -1,4 +1,4 @@
-import { type ConversationConnection } from "@zoonk/learn/language/conversation";
+import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 const periods = ["day", "rolling30Days", "total"] as const;

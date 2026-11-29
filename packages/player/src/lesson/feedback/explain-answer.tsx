@@ -1,6 +1,6 @@
 "use client";
 
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { Button } from "@zoonk/ui/components/button";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

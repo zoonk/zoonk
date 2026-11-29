@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useRef, useState } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { useLearnAnalytics } from "../../learn-context";

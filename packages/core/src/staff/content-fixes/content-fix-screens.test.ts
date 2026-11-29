@@ -9,6 +9,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { asStoredJson } from "../../_utils/stored-json";
 import { toStoredItem } from "../../library/items/item-content";
 import { toScreenQuestion } from "../../library/lessons/_utils/screen-question-item";
 import { writtenTemperatureLesson } from "../../library/quality/_test-utils/written-lessons";
@@ -320,16 +321,14 @@ function drawScreen(screen: ReturnType<typeof mathScreen>) {
     throw new Error("The calculation draws a screen");
   }
 
-  // oxlint-disable-next-line unicorn/prefer-structured-clone -- Stored as the column stores it: JSON drops undefined fields.
-  const content: object = JSON.parse(JSON.stringify(converted.content));
+  const content = asStoredJson(converted.content) as object;
   const asked = toScreenQuestion(converted.mathItem);
 
   if (!asked) {
     throw new Error("The calculation has a question");
   }
 
-  // oxlint-disable-next-line unicorn/prefer-structured-clone -- Stored as the column stores it.
-  const item: object = JSON.parse(JSON.stringify(toStoredItem(asked).content));
+  const item = asStoredJson(toStoredItem(asked).content) as object;
 
   return { content, item };
 }

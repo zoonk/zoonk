@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { ShortcutTooltip } from "@zoonk/ui/components/shortcut-tooltip";
-import { useEscapeClick } from "@zoonk/ui/hooks/keyboard";
+import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";

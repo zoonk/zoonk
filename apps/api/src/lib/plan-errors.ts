@@ -1,4 +1,4 @@
-import { type GoalRefusal } from "@zoonk/core/goals/create";
+import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
 import { type UnfundedMove } from "@zoonk/core/plans/plan-error-contract";
 import { formatDuration } from "@zoonk/utils/duration";
 import { type z } from "zod";

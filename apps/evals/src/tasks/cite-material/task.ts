@@ -4,7 +4,7 @@ import {
   type CiteMaterialInput,
   type ScreenMaterialRef,
   citeMaterial,
-} from "@zoonk/ai/tasks/material/cite";
+} from "@zoonk/ai/tasks/material/cite-material";
 import { type CiteMaterialExpected, TEST_CASES } from "./test-cases";
 
 type CiteMaterialOutput = { citations: ScreenMaterialRef[] };

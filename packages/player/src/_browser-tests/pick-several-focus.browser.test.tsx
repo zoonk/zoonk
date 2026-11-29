@@ -1,5 +1,5 @@
-import { LearnProvider } from "@zoonk/learn/provider";
-import { QuestionBlock } from "@zoonk/learn/session/block";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
+import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

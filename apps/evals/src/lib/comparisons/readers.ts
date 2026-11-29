@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { describeStep } from "@zoonk/ai/task-provenance";
+import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { Output, type UserContent, generateText } from "ai";
 import z from "zod";
 import { getCallCost } from "../cost";

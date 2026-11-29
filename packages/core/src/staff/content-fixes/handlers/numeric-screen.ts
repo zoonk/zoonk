@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { ZodError } from "zod";
+import { asStoredJson } from "../../../_utils/stored-json";
 import { parseItemContent } from "../../../library/items/item-content";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { toMathCheckContent } from "../../../library/steps/_utils/math-check-content";
@@ -109,10 +110,12 @@ export async function resolveScreenItemSet(
 
 function shownPart(content: unknown): unknown {
   const screen = isJsonObject(content) ? content : {};
-  // oxlint-disable-next-line unicorn/prefer-structured-clone -- Compares as the column stores it: JSON drops undefined fields, which a clone keeps.
-  return JSON.parse(
-    JSON.stringify({ context: screen.context, options: screen.options, question: screen.question }),
-  );
+
+  return asStoredJson({
+    context: screen.context,
+    options: screen.options,
+    question: screen.question,
+  });
 }
 
 function correctReason(content: unknown): string {

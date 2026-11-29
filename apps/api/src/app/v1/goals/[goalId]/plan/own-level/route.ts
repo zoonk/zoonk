@@ -2,7 +2,7 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { changeOwnLevel } from "@zoonk/core/plans/own-level";
+import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { type NextRequest, NextResponse } from "next/server";
 

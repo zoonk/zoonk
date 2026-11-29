@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studyReminderWorkflow } from "@/workflows/reminders/study-reminder-workflow";
-import { listDueStudyReminders } from "@zoonk/core/reminders/send";
+import { listDueStudyReminders } from "@zoonk/core/reminders/send-study-reminders";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
 

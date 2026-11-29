@@ -2,6 +2,7 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { Login, LoginDivider, LoginFooter } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -33,10 +34,7 @@ export async function LoginScreen({
 
   return (
     <AuthFrame appUrl={appUrl}>
-      <script
-        // oxlint-disable-next-line react/no-danger -- A fixed script that must run before the learner can sign in.
-        dangerouslySetInnerHTML={{ __html: USAGE_DATA_SCRIPT }}
-      />
+      <InlineScript script={USAGE_DATA_SCRIPT} />
 
       <Login>
         <AuthHeader>

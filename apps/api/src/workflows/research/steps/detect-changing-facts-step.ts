@@ -2,7 +2,7 @@ import {
   type ChangingFactsTopic,
   detectChangingFacts,
 } from "@zoonk/ai/tasks/research/changing-facts";
-import { toLearnerWords } from "@zoonk/core/library/exams/learners";
+import { toLearnerWords } from "@zoonk/core/library/exams/exam-learners";
 import { type ResearchGoal } from "./load-research-goal-step";
 
 export async function detectChangingFactsStep({

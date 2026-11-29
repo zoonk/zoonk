@@ -3,8 +3,8 @@ import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
-import { FactSegments } from "@zoonk/learn/facts";
-import { getSubject } from "@zoonk/learn/subject-label";
+import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getExtracted } from "next-intl/server";
 
 export async function LessonChapterAside({

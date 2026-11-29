@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get";
+import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";

@@ -1,11 +1,11 @@
-import { examDocumentSchema } from "@zoonk/core/exams/document";
 import { writingNeedsChoiceSchema } from "@zoonk/core/exams/essays/writing-contract";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import {
   type MockOptionView,
   type MockOptionsView,
   mockOptionSectionsSchema,
   mockShapeSchema,
-} from "@zoonk/core/exams/mocks/contract";
+} from "@zoonk/core/exams/mocks/mock-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examMockSummarySchema } from "./exam-mock-summary";

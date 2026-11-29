@@ -1,6 +1,6 @@
 "use client";
 
-import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/provider";
+import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerProvider } from "../lesson/lesson-player-provider";

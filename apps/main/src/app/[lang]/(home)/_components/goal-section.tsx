@@ -1,6 +1,6 @@
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
-import { Eyebrow } from "@zoonk/learn/eyebrow";
-import { type Subject } from "@zoonk/learn/subject-label";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { type Subject } from "@zoonk/learn/_components/subject-label";
 import { type ReactNode } from "react";
 
 export function GoalSection({

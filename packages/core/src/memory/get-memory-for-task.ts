@@ -1,6 +1,6 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/relevance";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { type MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";

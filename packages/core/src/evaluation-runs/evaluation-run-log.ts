@@ -1,5 +1,5 @@
 import "server-only";
-import { type EvaluationRunRecord } from "@zoonk/ai/evaluation-run-sink";
+import { type EvaluationRunRecord } from "@zoonk/ai/evaluate/evaluation-run-sink";
 import { DbNull, isPrismaForeignKeyError, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 

@@ -3,7 +3,7 @@ import {
   type OptionSelect,
   numericEntrySchema,
   optionSelectSchema,
-} from "@zoonk/ai/tasks/items/schemas";
+} from "@zoonk/ai/tasks/items/item-schemas";
 import { apportion } from "@zoonk/utils/apportion";
 import { isJsonObject } from "@zoonk/utils/json";
 import { sumOf } from "@zoonk/utils/number";

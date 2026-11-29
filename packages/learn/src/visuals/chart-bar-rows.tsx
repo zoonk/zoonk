@@ -1,4 +1,4 @@
-import { type ChartVisual } from "@zoonk/core/library/steps/contract";
+import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { useFormatNumber } from "../_utils/use-format-number";
 import { BAR_THICKNESS, LABEL_LINE_HEIGHT, type RowLayout, VALUE_GAP } from "./_utils/chart-layout";
 import { getSeriesMark } from "./_utils/series-marks";

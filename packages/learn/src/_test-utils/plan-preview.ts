@@ -1,4 +1,4 @@
-import { type PlanView } from "@zoonk/core/plans/view-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 
 export function previewPlan() {
   return {

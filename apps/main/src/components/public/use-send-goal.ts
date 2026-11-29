@@ -2,13 +2,13 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/actions";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   type OnboardingAttempt,
   startOnboardingAttempt,
-} from "@zoonk/learn/onboarding/attempt-clock";
-import { handOffGoal, sendGoal } from "@zoonk/learn/onboarding/understanding-start";
+} from "@zoonk/learn/onboarding/entry/attempt-clock";
+import { handOffGoal, sendGoal } from "@zoonk/learn/onboarding/entry/understanding-start";
+import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 
 /** Loaded on the first tap, so the page doesn't ship the account and actions code to visitors who only read. */

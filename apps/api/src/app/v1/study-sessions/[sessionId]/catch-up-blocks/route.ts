@@ -3,7 +3,7 @@ import { studySessionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudySession } from "@/lib/study-session-serializers";
-import { catchUpToday } from "@zoonk/core/sessions/catch-up";
+import { catchUpToday } from "@zoonk/core/sessions/catch-up-today";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { type NextRequest, NextResponse } from "next/server";
 

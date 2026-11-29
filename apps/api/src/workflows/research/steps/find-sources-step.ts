@@ -3,9 +3,9 @@ import {
   type FoundSourceDocument,
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
-import { type ExamResearchPlan, type ResearchTopic } from "@zoonk/ai/tasks/research/plan";
-import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-plan";
-import { toSourceUrl } from "@zoonk/core/library/sources/fetch";
+import { type ExamResearchPlan, type ResearchTopic } from "@zoonk/ai/tasks/research/research-plan";
+import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
+import { toSourceUrl } from "@zoonk/core/library/sources/fetch-document";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 /** The prompt asks for 3 at most. */

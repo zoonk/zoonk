@@ -7,8 +7,8 @@ import {
   PageTitle,
   TAB_ROW_GAP_CLASS,
   pageMeasureClass,
-} from "@zoonk/learn/page";
-import { PageWithAside } from "@zoonk/learn/shell";
+} from "@zoonk/learn/_components/page";
+import { PageWithAside } from "@zoonk/learn/shell/learn-shell";
 import { PAGE_HEADER_CLASS } from "@zoonk/ui/components/page-header-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SectionBarFrame, type SectionLink, SectionTitleEnd } from "./section-layout";

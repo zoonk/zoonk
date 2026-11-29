@@ -5,12 +5,12 @@ import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { readMockWriting } from "@/lib/mocks/read-mock-writing";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
-import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/contract";
+import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   MockChooserScreen,
   type MockChooserStatus,
   getMockOptionKey,
-} from "@zoonk/learn/mock/chooser";
+} from "@zoonk/learn/mock/mock-chooser";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
 import { startAnytimeMockAction } from "./mock-start-actions";

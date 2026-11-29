@@ -1,7 +1,7 @@
 "use client";
 
-import { type ConversationTurn } from "@zoonk/core/language/conversations/contract";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/voice-recorder";
+import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
+import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 import { type RefObject, useCallback, useRef } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";

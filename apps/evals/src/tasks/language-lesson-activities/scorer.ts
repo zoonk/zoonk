@@ -2,7 +2,7 @@ import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type LanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
-import { listDroppedLanguageActivities } from "@zoonk/core/library/language/activities";
+import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import {
   type LanguageLessonActivitiesExpected,
   type LanguageLessonActivitiesInput,

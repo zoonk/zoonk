@@ -1,7 +1,7 @@
 import {
   type ProfileQuestionsView,
   isBiographyQuestion,
-} from "@zoonk/core/profile/questions/contract";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { type ProfileQuestion } from "./profile-draft";
 
 /** About you's questions, grouped and ordered as its list shows them. */

@@ -1,7 +1,7 @@
 import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
-import { type BilledCall, meterBilledCalls } from "@zoonk/ai/billed-calls";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";

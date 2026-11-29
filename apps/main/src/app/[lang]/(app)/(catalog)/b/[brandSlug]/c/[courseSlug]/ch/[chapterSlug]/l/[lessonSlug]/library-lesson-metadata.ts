@@ -2,7 +2,7 @@ import "server-only";
 import { getCatalogNotFoundMetadata } from "@/components/catalog/catalog-not-found";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getLessonUrls } from "@/lib/public/public-canonical";
-import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/public";
+import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 

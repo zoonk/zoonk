@@ -1,5 +1,5 @@
 import { lessonStepAnswerSchema } from "@zoonk/core/lesson-player/contract";
-import { deviceStorage } from "@zoonk/learn/device-storage";
+import { deviceStorage } from "@zoonk/learn/_utils/device-storage";
 import { z } from "zod";
 
 const unsentAnswerSchema = z.object({

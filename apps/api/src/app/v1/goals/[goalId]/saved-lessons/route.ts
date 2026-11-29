@@ -3,8 +3,8 @@ import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { saveLessonSchema } from "@zoonk/core/saved-lessons/contract";
-import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list";
-import { saveLesson } from "@zoonk/core/saved-lessons/save";
+import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
+import { saveLesson } from "@zoonk/core/saved-lessons/save-lesson";
 import { NextResponse } from "next/server";
 
 type SavedLessonsContext = RouteContext<"/v1/goals/[goalId]/saved-lessons">;

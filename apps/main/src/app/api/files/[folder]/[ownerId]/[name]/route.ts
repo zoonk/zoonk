@@ -1,4 +1,4 @@
-import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own";
+import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own-file";
 
 const STATUS = { notFound: 404, unauthorized: 401 } as const;
 

@@ -4,8 +4,8 @@ import {
   type AlphabetLessonContent,
   type GenerateAlphabetLessonParams,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { buildAlphabetLessonSteps } from "@zoonk/core/library/language/alphabet-lesson-steps";
-import { checkAlphabetLesson } from "@zoonk/core/library/language/alphabet-lesson-validator";
+import { buildAlphabetLessonSteps } from "@zoonk/core/library/language/alphabet/alphabet-lesson-steps";
+import { checkAlphabetLesson } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "./answer-keys";
 import { ALPHABET_LESSON_SCORE_CATEGORIES } from "./score-categories";
 

@@ -1,4 +1,4 @@
-import { refreshPlanSuggestion } from "@zoonk/core/plans/refresh-suggestion";
+import { refreshPlanSuggestion } from "@zoonk/core/plans/refresh-plan-suggestion";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 

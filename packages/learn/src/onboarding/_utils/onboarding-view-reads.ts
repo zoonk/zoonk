@@ -1,4 +1,4 @@
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type ExamTarget } from "../steps/question-steps";
 
 export function getNativeLanguage(view: OnboardingView): string {
