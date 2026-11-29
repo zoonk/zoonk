@@ -177,6 +177,10 @@ export async function addExtraStudyBlockAction(
       return null;
     }
 
+    if (added.block.maps) {
+      return { blockId: added.block.id, kind: "session", sessionId };
+    }
+
     const opened = await openStudyBlock({
       showsMapReview: true,
       target: { blockId: added.block.id, kind: "block" },
