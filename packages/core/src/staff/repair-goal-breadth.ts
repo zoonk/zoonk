@@ -1,6 +1,6 @@
 import "server-only";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { DbNull, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -33,8 +33,7 @@ async function findLearnGoal({ db, goalId }: { db: TransactionClient; goalId: st
 /**
  * Sets how much an active learn goal asks for, for a release repair by a staff login, and owes the
  * rebuild that follows, so a goal read as bounded gets a plan that starts on what it asks. The
- * rebuild keeps finished lessons and skips an opening written for the other breadth. A preview
- * writes nothing; applying needs the repair scope.
+ * rebuild keeps finished lessons. A preview writes nothing; applying needs the repair scope.
  */
 export async function repairGoalBreadth({
   apply,
@@ -88,8 +87,13 @@ export async function repairGoalBreadth({
         return unchanged(current?.breadth ?? null);
       }
 
+      // The opening was written for the other breadth, so the rebuild writes the plan's start anew.
       await tx.goal.update({
-        data: { details: { ...current.details, breadth } },
+        data: {
+          details: { ...current.details, breadth },
+          openingLessonId: null,
+          openingSkill: DbNull,
+        },
         where: { id: goalId },
       });
 

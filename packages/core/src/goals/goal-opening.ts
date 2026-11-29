@@ -1,11 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { hasFinishedLesson } from "../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
-import { readBreadth } from "./goal-breadth";
 
 type OpeningLesson = { id: string; title: string };
 
@@ -69,20 +67,13 @@ export async function readGoalOpening({
 /** The lesson, skill and course an earlier run of the goal picked. */
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
-/**
- * An opening picked for another country, or written for another breadth (a field's opening on a
- * goal now read as bounded), belongs to the goal's old content, so no run reuses it.
- */
+/** An opening picked for another country belongs to the goal's old content, so no run reuses it. */
 async function findSavedOpening(
   goalId: string,
   country: string | null,
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await prisma.goal.findUnique({
-    select: {
-      details: true,
-      openingLesson: { select: { id: true, title: true } },
-      openingSkill: true,
-    },
+    select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
     where: { id: goalId },
   });
 
@@ -100,9 +91,7 @@ async function findSavedOpening(
   });
 
   const countrySpecific = Boolean(course?.country) || skill.course.countrySpecific;
-  const breadth = isJsonObject(goal.details) ? readBreadth(goal.details.breadth) : undefined;
-  const sameBreadth = (skill.breadth ?? "field") === (breadth ?? "field");
-  const fits = course && sameBreadth && course.country === (countrySpecific ? country : null);
+  const fits = course && course.country === (countrySpecific ? country : null);
 
   return {
     lessonId: lesson.id,

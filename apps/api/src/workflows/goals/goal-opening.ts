@@ -106,7 +106,6 @@ async function writeOpening({
 
   return {
     opening: {
-      ...(inputs.graphPrompt.breadth && { breadth: inputs.graphPrompt.breadth }),
       course: {
         countrySpecific: course.countrySpecific,
         id: courseId,

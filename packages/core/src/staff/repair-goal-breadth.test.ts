@@ -5,6 +5,7 @@ import {
 } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -42,7 +43,10 @@ async function learnGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {})
 }
 
 function readGoal(goalId: string) {
-  return prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: goalId } });
+  return prisma.goal.findUniqueOrThrow({
+    select: { details: true, openingLessonId: true, openingSkill: true },
+    where: { id: goalId },
+  });
 }
 
 function owedRebuilds(goalId: string) {
@@ -72,13 +76,19 @@ describe(repairGoalBreadth, () => {
     vi.mocked(headers).mockResolvedValue(new Headers());
     await expect(repair(true)).resolves.toStrictEqual({ status: "unauthorized" });
 
-    await expect(readGoal(goal.id)).resolves.toStrictEqual({ details: goal.details });
+    await expect(readGoal(goal.id)).resolves.toMatchObject({ details: goal.details });
     await expect(owedRebuilds(goal.id)).resolves.toBe(0);
   });
 
   it("saves the breadth and owes one rebuild, keeping finished lessons, and does nothing the second time", async () => {
     await signInCli();
-    const { finished, goal } = await learnGoal();
+    const [{ finished, goal }, opening] = await Promise.all([learnGoal(), libraryLessonFixture()]);
+
+    await prisma.goal.update({
+      data: { openingLessonId: opening.id, openingSkill: { skill: { key: "field-start" } } },
+      where: { id: goal.id },
+    });
+
     const repair = () => repairGoalBreadth({ apply: true, breadth: "bounded", goalId: goal.id });
 
     await expect(repair()).resolves.toStrictEqual({
@@ -95,6 +105,8 @@ describe(repairGoalBreadth, () => {
 
     await expect(readGoal(goal.id)).resolves.toMatchObject({
       details: { breadth: "bounded", level: "none", purpose: "deep" },
+      openingLessonId: null,
+      openingSkill: null,
     });
 
     await expect(owedRebuilds(goal.id)).resolves.toBe(1);
