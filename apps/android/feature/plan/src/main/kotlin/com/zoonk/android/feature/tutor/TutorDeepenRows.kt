@@ -186,7 +186,7 @@ private fun RowFacts(
             buildAnnotatedString {
                 val line = factsLine(lead, value.text)
                 append(line)
-                if (value.date) addStyle(dateFace, line.length - value.text.length, line.length)
+                if (value.date && lead == null) addStyle(dateFace, line.length - value.text.length, line.length)
             },
             Modifier.alignByBaseline(),
             style = MaterialTheme.typography.bodySmall,

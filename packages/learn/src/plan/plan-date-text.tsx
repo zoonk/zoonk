@@ -66,10 +66,12 @@ export function PlanDateText({
 /** A day the plan holds soon: "Today" and "Tomorrow" in words, a row's date after that. */
 export function NearPlanDate({
   className,
+  inWords = false,
   isoDate,
   today,
 }: {
   className?: string;
+  inWords?: boolean;
   isoDate: string;
   today: string;
 }) {
@@ -77,7 +79,7 @@ export function NearPlanDate({
   const offset = daysBetween(today, isoDate);
 
   if (offset > 1) {
-    return <PlanDateText className={className} isoDate={isoDate} />;
+    return <PlanDateText className={className} inWords={inWords} isoDate={isoDate} />;
   }
 
   return (

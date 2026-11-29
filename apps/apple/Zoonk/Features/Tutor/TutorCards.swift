@@ -362,7 +362,8 @@ private struct TutorDeepenRows: View {
       case .new:
         Text("\(count) new lessons", tableName: "Tutor")
       }
-    let date = PlanWhen.near(row.day, today: today)
+    let near = PlanWhen.near(row.day, today: today)
+    let date = row.kind == .new ? PlanWhen.words(near.text) : near
     let marked =
       switch row.kind {
       case .redo: ("arrow.counterclockwise", Text("Redo", tableName: "Tutor"))

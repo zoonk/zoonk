@@ -50,7 +50,7 @@ function IncomingRow({
               {" · "}
             </>
           )}
-          <NearPlanDate isoDate={row.day} today={today} />
+          <NearPlanDate inWords={row.kind === "new"} isoDate={row.day} today={today} />
         </span>
       </div>
     </li>
