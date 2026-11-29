@@ -156,6 +156,31 @@ class QuestionBlockScreenshots {
         )
     }
 
+    private val reteach =
+        JsonObject(
+            mapOf(
+                "kind" to JsonPrimitive("reteach"),
+                "lesson" to
+                    JsonObject(
+                        mapOf(
+                            "id" to JsonPrimitive("cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+                            "ideas" to strings("A planet orbits a star and has cleared its path.", "Moons orbit planets, not stars."),
+                            "title" to JsonPrimitive("What makes a planet"),
+                        ),
+                    ),
+                "timeLimitSeconds" to kotlinx.serialization.json.JsonNull,
+            ),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneIdeas() {
+        show(
+            "block-phone-ideas",
+            questions = arrayOf(planet("drill" to reteach, "mistakeId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"), next),
+        )
+    }
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneLargeFont() {

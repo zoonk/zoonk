@@ -243,6 +243,33 @@ class MistakePracticeScreenshots {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneIdeasDarkLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        show("phone-ideas-dark-font200", drill = drill("reteach", lesson = lesson), dark = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun mediumIdeas() = show("ideas-medium", drill = drill("reteach", lesson = lesson))
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-xhdpi")
+    fun expandedIdeas() = show("ideas-expanded", drill = drill("reteach", lesson = lesson))
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun bookIdeas() = show("ideas-fold", drill = drill("reteach", lesson = lesson), fold = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneIdeasBeforeLessonStep() =
+        show(
+            "phone-ideas-lesson-step",
+            entry = JsonObject(fixture("mistake-practice-lesson-entry") + ("drill" to drill("reteach", lesson = lesson))),
+        )
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneNoGuessing() {
         show("phone-no-guessing", drill = drill("noGuessing"))
