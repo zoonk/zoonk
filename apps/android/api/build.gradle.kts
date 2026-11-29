@@ -63,12 +63,8 @@ openApiGenerate {
             "LessonVisual",
             *inlineVisuals.values.toTypedArray(),
         ).associateWith { "kotlinx.serialization.json.JsonElement" } +
-        // The response's copy of `LessonStepAnswer`, which differs only in refusing extra keys.
-        mapOf(
-            "LessonStepAnswerOutput" to "com.zoonk.api.models.LessonStepAnswer",
-            // A new reason still means outside the plan; the UI gives it the plain label.
-            "NotPlannedReason" to "kotlin.String",
-        )
+        // A new reason still means outside the plan; the UI gives it the plain label.
+        mapOf("NotPlannedReason" to "kotlin.String")
     // The generator maps an inline schema only once it has a name.
     inlineSchemaNameMappings = inlineVisuals
     // The plugin passes its own supporting-file list, which skips any ignore file; the app builds its

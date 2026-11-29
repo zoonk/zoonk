@@ -1337,9 +1337,8 @@ private fun LibraryLessonRun.toStartedAction(
     keepsScreen = keepsScreen,
 )
 
-private fun LibraryLessonRunAnswer.toRunAnswer(): RunAnswer {
-    val saved = answer?.toLessonAnswer()
-    return RunAnswer(stepId.toString(), isCorrect, answeredAt, saved, result.toStepResult(isRecording = saved == null))
-}
+/** A recording saves no answer; one this build can't read keeps its verdict without the pick. */
+private fun LibraryLessonRunAnswer.toRunAnswer() =
+    RunAnswer(stepId.toString(), isCorrect, answeredAt, answer?.toLessonAnswer(), result.toStepResult(isRecording = answer == null))
 
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
