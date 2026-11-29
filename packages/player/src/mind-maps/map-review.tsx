@@ -4,6 +4,7 @@ import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { keepMindMapPlace, useMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
 import { type MomentCeremony } from "@zoonk/learn/session/moment-ceremony";
+import { SessionShell } from "@zoonk/learn/session/session-shell";
 import {
   type StudyBlock,
   type StudyFinishOutcome,
@@ -81,6 +82,12 @@ export function MapReview({
     );
   }
 
+  const startPlace = place ?? (open ? kept : null);
+
+  if (startPlace === undefined) {
+    return <SessionShell exitHref={exitHref} />;
+  }
+
   return (
     <MindMapReader
       actions={actions}
@@ -91,7 +98,7 @@ export function MapReview({
       lessons={lessons}
       saved={saved}
       source={{ blockId: block.id, kind: "review" }}
-      start={findDeckStart({ deck, place: place ?? (open ? kept : null) })}
+      start={findDeckStart({ deck, place: startPlace })}
     />
   );
 }

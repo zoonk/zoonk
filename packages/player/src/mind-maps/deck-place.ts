@@ -6,7 +6,7 @@ import {
 import { keepMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
-import { type DeckSlide, findOpenSlide, listOpenSlides } from "./mind-map-deck";
+import { type DeckSlide } from "./mind-map-deck";
 import { type ChapterLessons, type LoadLessonMaps, useChapterLessons } from "./use-chapter-lessons";
 
 export type MindMapDeckSource =
@@ -61,14 +61,8 @@ export function useDeckTurns({
   start: number;
 }) {
   const [at, setAt] = useState<ReaderPlace>({ index: start, turn: null });
-  const chapters = useChapterLessons({ deck, index: at.index, load, loaded });
-
-  const open = review
-    ? listOpenSlides({ deck, lessons: chapters.lessons })
-    : deck.map((_, index) => index);
-
-  const index = findOpenSlide({ index: at.index, open });
-  const position = index === null ? -1 : open.indexOf(index);
+  const chapters = useChapterLessons({ deck, index: at.index, load, loaded, review });
+  const { index, open, position } = chapters;
 
   const turnTo = (to: number | undefined, turn: ScreenTurn) => {
     if (to === undefined || to === index) {

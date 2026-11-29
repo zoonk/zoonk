@@ -8,6 +8,7 @@ import { type MindMapPlace, type MindMapTab } from "./_utils/mind-map-urls";
 type ResumeKey = { blockId: string } | { goalId: string; view: MindMapTab };
 
 const SEPARATOR = "/";
+const BEFORE_HYDRATION = Symbol("before hydration");
 
 const listeners = new Set<() => void>();
 
@@ -44,13 +45,13 @@ export function keepMindMapPlace(key: ResumeKey, place: MindMapPlace | null) {
   listeners.forEach((notify) => notify());
 }
 
-/** Where the learner stopped in this deck on this device; null on the server and until they study. */
-export function useMindMapPlace(key: ResumeKey): MindMapPlace | null {
-  const stored = useSyncExternalStore(
+/** The place on this device, undefined before hydration and null when no place is saved. */
+export function useMindMapPlace(key: ResumeKey): MindMapPlace | null | undefined {
+  const stored = useSyncExternalStore<string | null | typeof BEFORE_HYDRATION>(
     subscribe,
     () => deviceStorage.get(storageKey(key)),
-    () => null,
+    () => BEFORE_HYDRATION,
   );
 
-  return parsePlace(stored);
+  return stored === BEFORE_HYDRATION ? undefined : parsePlace(stored);
 }

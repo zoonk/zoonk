@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type DeckSlide, type LessonMindMap } from "./mind-map-deck";
+import { type DeckSlide, type LessonMindMap, findOpenSlide, listOpenSlides } from "./mind-map-deck";
 
 /** "gone" is permanent for this deck. Null is a read failure that can be retried. */
 export type LoadLessonMaps = (chapterId: string) => Promise<LessonMindMap[] | "gone" | null>;
@@ -30,17 +30,24 @@ export function useChapterLessons({
   index,
   load,
   loaded,
+  review,
 }: {
   deck: readonly DeckSlide[];
   index: number;
   load: LoadLessonMaps;
   loaded: ChapterLessons;
+  review: boolean;
 }) {
   const [lessons, setLessons] = useState(loaded);
   const asked = useRef(new Set(Object.keys(loaded)));
 
-  const near = [index - 1, index, index + 1]
-    .flatMap((position) => deck[position] ?? [])
+  const open = review ? listOpenSlides({ deck, lessons }) : deck.map((_, position) => position);
+  const shown = findOpenSlide({ index, open });
+  const position = shown === null ? -1 : open.indexOf(shown);
+
+  const near = open
+    .slice(Math.max(0, position - 1), position + 2)
+    .flatMap((neighbor) => deck[neighbor] ?? [])
     .flatMap((slide) => (slide.kind === "lesson" ? [slide.chapterId] : []));
 
   const nearKey = [...new Set(near)].join(",");
@@ -56,7 +63,10 @@ export function useChapterLessons({
   }, [load, nearKey]);
 
   return {
+    index: shown,
     lessons,
+    open,
+    position,
     retry: (chapterId: string) => {
       setLessons(({ [chapterId]: _failed, ...others }) => others);
       void readLessonMaps({ chapterId, load, onRead: setLessons });
