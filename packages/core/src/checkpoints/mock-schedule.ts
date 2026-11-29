@@ -6,6 +6,7 @@ import { commitPlan } from "../plans/_utils/commit-plan";
 import { followPlanToday } from "../plans/_utils/follow-plan-today";
 import { findOwnedPlan } from "../plans/_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../plans/_utils/plan-change-payload";
+import { type PlanContext } from "../plans/_utils/plan-context";
 import { computePlan } from "../plans/_utils/replan";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { unlessPlanConflict } from "../plans/plan-conflict";
@@ -111,9 +112,114 @@ async function loadSchedule(request: Request) {
   return { ...owned, dates };
 }
 
+function isPhaseChallenge(item: { kind: string; status: string }) {
+  return item.status === "todo" && (item.kind === "boss" || item.kind === "checkpoint");
+}
+
+/** The plan with the mock on `to`, or null when it lands elsewhere or a chapter test loses its day. */
+async function planMove({
+  challenge,
+  context,
+  to,
+}: {
+  challenge: OwnedChallenge;
+  context: PlanContext;
+  to: string | null;
+}) {
+  const date = challenge.item.scheduledFor;
+
+  if (!date) {
+    return null;
+  }
+
+  const from = toIsoDate(date);
+
+  const state = {
+    ...context.state,
+    settings: await rescheduleMock({ challenge, date, settings: context.state.settings, to }),
+  };
+
+  const mode = to && fromIsoDate(to) <= getEndOfWeek(context.today) ? "forced" : "automatic";
+
+  const computed = await computePlan({
+    context: { ...context, items: context.items.filter((item) => item.id !== challenge.item.id) },
+    keepPhaseDates: true,
+    mode,
+    pace: "saved",
+    state,
+  });
+
+  const mockOn = (day: string) =>
+    computed.built.items.some(
+      (item) =>
+        item.kind === "mock" &&
+        item.status === "todo" &&
+        item.scheduledFor &&
+        toIsoDate(item.scheduledFor) === day,
+    );
+
+  const kept =
+    computed.built.items.filter(isPhaseChallenge).length >=
+    context.items.filter(isPhaseChallenge).length;
+
+  return mockOn(from) || (to && !mockOn(to)) || !kept ? null : { computed, from };
+}
+
+function isCurrent(context: PlanContext, challenge: OwnedChallenge) {
+  return (
+    context.plan.version === challenge.plan.version &&
+    context.plan.inputVersion === challenge.plan.inputVersion
+  );
+}
+
+/** A day that holds a chapter test is offered only when the planner can move that test to another day. */
+async function listPlaceableDates({
+  challenge,
+  dates,
+  timeZone,
+}: {
+  challenge: OwnedChallenge;
+  dates: string[];
+  timeZone?: string;
+}) {
+  const contested = new Set(
+    challenge.items.flatMap((item) =>
+      isPhaseChallenge(item) && item.scheduledFor ? [toIsoDate(item.scheduledFor)] : [],
+    ),
+  );
+
+  if (!dates.some((date) => contested.has(date))) {
+    return dates;
+  }
+
+  const owned = await findOwnedPlan({ goalId: challenge.goal.id, timeZone });
+  const context = owned.status === "ready" && isCurrent(owned.context, challenge) && owned.context;
+
+  const kept = await Promise.all(
+    dates.map(async (date) =>
+      !contested.has(date) || (context && (await planMove({ challenge, context, to: date })))
+        ? [date]
+        : [],
+    ),
+  );
+
+  return kept.flat();
+}
+
 export async function getMockSchedule(request: Request) {
   const result = await loadSchedule(request);
-  return result.status === "ready" ? { dates: result.dates, status: "ready" as const } : result;
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const dates = await listPlaceableDates({
+    challenge: result.challenge,
+    dates: result.dates,
+    timeZone: request.timeZone,
+  });
+
+  return { dates, status: "ready" as const };
 }
 
 export async function changeMockSchedule({
@@ -144,48 +250,17 @@ export async function changeMockSchedule({
 
   const { context } = owned;
 
-  if (
-    context.plan.version !== challenge.plan.version ||
-    context.plan.inputVersion !== challenge.plan.inputVersion ||
-    !challenge.item.scheduledFor
-  ) {
+  if (!isCurrent(context, challenge)) {
     return conflict;
   }
 
-  const from = toIsoDate(challenge.item.scheduledFor);
+  const move = await planMove({ challenge, context, to });
 
-  const state = {
-    ...context.state,
-    settings: await rescheduleMock({
-      challenge,
-      date: challenge.item.scheduledFor,
-      settings: context.state.settings,
-      to,
-    }),
-  };
-
-  const mode = to && fromIsoDate(to) <= getEndOfWeek(context.today) ? "forced" : "automatic";
-
-  const computed = await computePlan({
-    context: { ...context, items: context.items.filter((item) => item.id !== planItemId) },
-    keepPhaseDates: true,
-    mode,
-    pace: "saved",
-    state,
-  });
-
-  const mockOn = (day: string) =>
-    computed.built.items.some(
-      (item) =>
-        item.kind === "mock" &&
-        item.status === "todo" &&
-        item.scheduledFor &&
-        toIsoDate(item.scheduledFor) === day,
-    );
-
-  if (mockOn(from) || (to && !mockOn(to))) {
+  if (!move) {
     return unavailable;
   }
+
+  const { computed, from } = move;
 
   const changeId = await unlessPlanConflict(() =>
     commitPlan({
