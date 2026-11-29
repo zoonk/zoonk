@@ -64,7 +64,10 @@ export function pagesOf(path: string, tracked: string[]): { app: string; urls: s
 
   if (path.endsWith("/layout.tsx")) {
     const own = posix.relative(root, dirname(path));
-    const below = folders.filter((folder) => folder === own || folder.startsWith(`${own}/`));
+
+    const below = folders.filter(
+      (folder) => own === "" || folder === own || folder.startsWith(`${own}/`),
+    );
 
     if (below.length > 0) {
       return {

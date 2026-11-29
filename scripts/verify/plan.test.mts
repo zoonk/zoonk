@@ -169,6 +169,18 @@ describe("planning the checks a diff needs", () => {
     );
   });
 
+  it("finds every page under an app's root layout", () => {
+    const pages = [
+      "apps/admin/src/app/(private)/users/page.tsx",
+      "apps/admin/src/app/login/page.tsx",
+    ];
+
+    assert.deepEqual(pagesOf("apps/admin/src/app/layout.tsx", pages), {
+      app: "admin",
+      urls: ["/users", "/login"],
+    });
+  });
+
   it("finds the pages under a changed layout", () => {
     assert.deepEqual(pagesOf("apps/main/src/app/[lang]/(app)/layout.tsx", PAGES), {
       app: "main",
