@@ -168,14 +168,12 @@ struct BarNote: View {
     /// A failure the screen is still working through, such as an answer being sent again: drawn as
     /// a failure, read as a status.
     case waiting
-    /// Drawn as a status but not read as it shows, such as the line while the learner records:
-    /// VoiceOver's speech would end up in the recording.
-    case hint
   }
 
   struct Action {
     let label: Text
     var isEnabled = true
+    var isQuiet = false
     let perform: () -> Void
   }
 
@@ -233,13 +231,14 @@ struct BarNote: View {
   }
 
   private var line: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(spacing: 12) {
       switch tone {
       case .failure:
         FailureLine(message: message)
-      case .status, .hint:
+      case .status:
         Text(message)
           .foregroundStyle(.mutedForeground)
+          .frame(maxWidth: action?.isQuiet == true ? .infinity : nil, alignment: .leading)
       case .waiting:
         Text(message)
           .foregroundStyle(.destructiveText)
@@ -249,7 +248,7 @@ struct BarNote: View {
         Button(action: action.perform) {
           action.label
         }
-        .buttonStyle(.outline)
+        .buttonStyle(action.isQuiet ? .ghost.onEdge(.trailing) : .outline)
         .controlSize(.small)
         .disabled(!action.isEnabled)
       }

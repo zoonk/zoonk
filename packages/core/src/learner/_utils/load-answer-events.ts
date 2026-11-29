@@ -32,6 +32,7 @@ export async function loadAnswerEvents({
     where: {
       AND: [
         { answer: { equals: DbNull, path: ["placementPending"] } },
+        { answer: { equals: DbNull, path: ["courseSearch"] } },
         NOT_MISTAKE_PRACTICE,
         { mockExamId: null },
       ],

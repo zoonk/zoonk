@@ -1,15 +1,19 @@
 package com.zoonk.android.feature.player
 
 import android.Manifest
+import android.media.AudioManager
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
@@ -46,15 +50,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Review screenshots of the line over Record on the lesson's spoken screen and the pronunciation review, and of a lesson's
- * check line, written only on demand:
+ * Generate recording review screenshots on demand:
  * `./gradlew :feature:player:testDebugUnitTest --tests '*RecordNoteScreenshots*' --rerun -Pzoonk.shots=<folder>`.
+ * Taps are semantics clicks: Robolectric keeps a pointer tap's ripple in the picture, which a device never shows.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -93,6 +98,67 @@ class RecordNoteScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
+    fun spokenGettingReadyPhone() = spoken("lesson-spoken-getting-ready-phone") { askForMicrophone() }
+
+    @Test
+    @Config(qualifiers = NARROW)
+    fun spokenIdleLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        spoken("lesson-spoken-idle-large-text")
+    }
+
+    @Test
+    @Config(qualifiers = NARROW)
+    fun spokenGettingReadyLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        spoken("lesson-spoken-getting-ready-large-text") { askForMicrophone() }
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun spokenMissedStartPhone() =
+        spoken("lesson-spoken-missed-start-phone", { spokenGrade = { throw ApiException(ApiError.Unavailable, "MISSED_START", 422) } }) {
+            takeChecked()
+        }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun spokenMicrophoneUnavailablePhone() =
+        spoken("lesson-spoken-mic-unavailable-phone") {
+            failToOpenMicrophone()
+            rule.waitUntilExactlyOneExists(hasText("We can't use your microphone", substring = true))
+        }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun spokenRefusedPhone() = spoken("lesson-spoken-refused-phone") { refuseOnce() }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun spokenBlockedPhone() = spoken("lesson-spoken-blocked-phone") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun spokenBlockedDark() = spoken("lesson-spoken-blocked-dark") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingSkippedPhone() = speakingSkipped("lesson-speaking-skipped-phone")
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun speakingSkippedDark() = speakingSkipped("lesson-speaking-skipped-dark")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingSkippedRtl() = speakingSkipped("lesson-speaking-skipped-rtl", direction = LayoutDirection.Rtl)
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun speakingRestoredPhone() = speakingSkipped("lesson-speaking-restored-phone", restore = true)
+
+    @Test
+    @Config(qualifiers = PHONE)
     fun spokenFailedPhone() = spoken("lesson-spoken-failed-phone") { takeChecked() }
 
     @Test
@@ -128,6 +194,26 @@ class RecordNoteScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
+    fun pronunciationGettingReadyPhone() = pronunciation("pronunciation-getting-ready-phone") { askForMicrophone() }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun pronunciationMicrophoneUnavailablePhone() =
+        pronunciation("pronunciation-mic-unavailable-phone") {
+            failToOpenMicrophone()
+            rule.waitUntilExactlyOneExists(hasText("Skip"))
+        }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun pronunciationRefusedPhone() = pronunciation("pronunciation-refused-phone") { refuseOnce() }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun pronunciationBlockedPhone() = pronunciation("pronunciation-blocked-phone") { refuseOnce(lasting = true) }
+
+    @Test
+    @Config(qualifiers = PHONE)
     fun pronunciationNoSpeechPhone() = pronunciation("pronunciation-no-speech-phone", taken = Take.NoSpeech)
 
     @Test
@@ -155,11 +241,22 @@ class RecordNoteScreenshots {
     private fun typed(name: String) {
         harness.play(listOf(typedAnswerStep("why"), summaryStep("end"))) { checkFailures = 1 }
         rule.onNodeWithText("Your answer").performTextInput("Water droplets float")
-        rule.onNodeWithText("Check").performClick()
+        rule.onNodeWithText("Check").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil {
             harness.viewModel.state.value
                 ?.checkFailed == true
         }
+        shoot(name)
+    }
+
+    private fun speakingSkipped(
+        name: String,
+        restore: Boolean = false,
+        direction: LayoutDirection? = null,
+    ) {
+        harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
+        rule.onNodeWithText("I can't talk now").performSemanticsAction(SemanticsActions.OnClick)
+        if (restore) rule.onNodeWithText("Turn back on").performSemanticsAction(SemanticsActions.OnClick)
         shoot(name)
     }
 
@@ -216,8 +313,30 @@ class RecordNoteScreenshots {
 
     private fun record() {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performClick()
-        rule.onNodeWithText("Stop").fetchSemanticsNode()
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntilExactlyOneExists(hasText("Stop"))
+    }
+
+    private fun failToOpenMicrophone() {
+        shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        val audio = rule.activity.application.getSystemService(AudioManager::class.java)
+        shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    private fun askForMicrophone() {
+        shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    private fun refuseOnce(lasting: Boolean = false) {
+        shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.runOnIdle {
+            shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, !lasting)
+            val request = shadowOf(rule.activity).lastRequestedPermission
+            rule.activity.activityResultRegistry.dispatchResult(request.requestCode, false)
+        }
     }
 
     private fun takeChecked() {
@@ -240,11 +359,13 @@ class RecordNoteScreenshots {
 
     private fun shoot(name: String) {
         rule.waitForIdle()
-        writeRender(File(folder, "$name.png"), rule.onRoot().captureRender().asAndroidBitmap())
+        writeRender(File(folder, "$name.png"), rule.onRoot().captureRender(scenario = name).asAndroidBitmap())
     }
 
     private companion object {
+        const val NARROW = "w320dp-h760dp-xxhdpi"
         const val PHONE = "w411dp-h891dp-xxhdpi"
+        const val PHONE_DARK = "w411dp-h891dp-night-xxhdpi"
         const val MEDIUM = "w700dp-h1000dp-xhdpi"
         const val WIDE = "w1280dp-h800dp-land-xhdpi"
     }

@@ -1,9 +1,7 @@
 import "server-only";
 import { loadSessionWeeklyChallenge } from "../../checkpoints/_utils/load-weekly-challenge";
 import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
-import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getMockPaperSkillIds } from "../../exams/mocks/_utils/plan-weekly-mock";
-import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import {
   type AlphabetIntro,
@@ -22,23 +20,20 @@ import {
   getDayUnwrittenTime,
   getPlanTestSkillIds,
 } from "./day-plan-facts";
+import { toDayPracticeQuery, toReviewInput } from "./day-queries";
 import { findPlannedReview, listReviewExtraItems } from "./day-review";
 import { listFittingLessons } from "./day-stretch";
-import { type DayPracticeQuery, type DayWork, loadDayWork, loadHeldDayInput } from "./day-work";
+import { type DayWork, loadDayWork, loadHeldDayInput } from "./day-work";
 import { loadDayWriting } from "./day-writing";
 import { getExamPrepAccess } from "./exam-access";
 import { loadLivingPlanSignals } from "./living-plan-session";
 import { loadDayRemediation } from "./load-day-remediation";
 import { loadDayPlanLessons } from "./load-plan-lessons";
-import { getReviewHorizon, loadReviewCapsules } from "./load-review-capsules";
+import { loadReviewCapsules } from "./load-review-capsules";
 import { getPlanTopics } from "./practice-blocks";
 import { loadPracticeClaims } from "./practice-claims";
-import { getPracticeDifficulty } from "./practice-difficulty";
-import { getPracticeWeights } from "./review-skills";
 import { type SelectedDayPlan } from "./selected-day-plan";
 import { type SessionDayContext } from "./session-placement";
-
-type BuildContext = SessionDayContext;
 
 /** A new script's alphabet is outside the plan and stays first until finished, skipped, or demonstrated known. */
 function toAlphabetLessons(alphabet: AlphabetIntro | null): PlannedLesson[] {
@@ -58,37 +53,6 @@ function toAlphabetLessons(alphabet: AlphabetIntro | null): PlannedLesson[] {
       title: alphabet.title,
     },
   ];
-}
-
-export function toReviewInput({
-  context: { goal, localDate, timeZone, userId },
-  field,
-  netScored,
-  plan,
-}: {
-  context: Pick<BuildContext, "goal" | "localDate" | "timeZone" | "userId">;
-  field: string | null;
-  netScored: boolean;
-  plan: Awaited<ReturnType<typeof loadDayPlan>>;
-}): Parameters<typeof loadReviewCapsules>[0] {
-  return {
-    dailyMinutes: goal.dailyMinutes,
-    examBlueprintId: goal.examBlueprintId,
-    field,
-    horizon: getReviewHorizon({
-      finalStretchStart: plan.finalStretchStart,
-      goal,
-      localDate,
-      timeZone,
-    }),
-    listeningSkillIds: plan.listeningSkillIds,
-    netScoring: netScored,
-    planLessons: plan.items.flatMap((item) =>
-      item.lessonId ? [{ ...item, lessonId: item.lessonId }] : [],
-    ),
-    skillIds: plan.skills.map((skill) => skill.id),
-    userId,
-  };
 }
 
 /** Weakest-topic review fills otherwise empty days, but cannot invent review material for a learner who studied nothing. */
@@ -117,7 +81,8 @@ async function finalizeBuildInput({
   return capsules.length > 0 ? { ...ready, capsules, weakestReview: true } : ready;
 }
 
-type SessionBuildContext = BuildContext & {
+type SessionBuildContext = SessionDayContext & {
+  courseOpeningLessonId?: string | null;
   /** Saved days retain their remedial allocation while other blocks are refilled. */
   savedDay?: boolean;
   /** A day retaining blocks is not empty and must not get a weakest-topic fallback review. */
@@ -130,46 +95,6 @@ type SessionBuildContext = BuildContext & {
   dayPlan?: Awaited<ReturnType<typeof loadDayPlan>> | ReturnType<typeof loadDayPlan>;
 };
 
-function toDayPracticeQuery({
-  claims,
-  context: { goal, localDate, now, userId },
-  field,
-  fullReview,
-  heldSkillIds,
-  isReviewDay,
-  lessonsLeft,
-  plan,
-  skillIds,
-}: Pick<DayPracticeQuery, "claims" | "field" | "skillIds"> & {
-  context: SessionBuildContext;
-  fullReview: boolean;
-  heldSkillIds: DayPracticeQuery["firstSkillIds"];
-  isReviewDay: boolean;
-  lessonsLeft: boolean;
-  plan: Awaited<ReturnType<typeof loadDayPlan>>;
-}): DayPracticeQuery {
-  return {
-    claims,
-    difficultyBias: getPracticeDifficulty({
-      daysToExam: getDaysToExam({ targetDate: goal.targetDate, today: localDate }),
-      hasLessonsLeft: lessonsLeft,
-      settings: plan.settings,
-    }),
-    everySkill: fullReview,
-    examBlueprintId: goal.examBlueprintId,
-    field,
-    firstSkillIds: heldSkillIds,
-    ...getPracticeWeights({ ...plan, isReviewDay }),
-    listeningSkillIds: plan.listeningSkillIds,
-    maxMinutes: plan.dayMinutes,
-    now,
-    repeatOnlyMissed: isReviewDay,
-    skillIds,
-    typed: practicesShortAnswers({ goal, structure: plan.structure }),
-    userId,
-  };
-}
-
 /** Loads day inputs without persisting a session; selected plans and supplied facts must remain the caller's chosen state. */
 export async function loadSessionBuildInput(
   context: SessionBuildContext,
@@ -179,7 +104,6 @@ export async function loadSessionBuildInput(
   const plan = await (context.dayPlan ?? loadDayPlan(context));
   const awaitingOutlines = plan.outlines === "awaiting";
 
-  const { dayMinutes, textSkillIds } = plan;
   const skillIds = plan.skills.map((skill) => skill.id);
   const field = getGoalField(goal.details);
   const netScored = isNetScored(plan.structure);
@@ -199,7 +123,6 @@ export async function loadSessionBuildInput(
   });
 
   const testSkillIds = getPlanTestSkillIds(plan);
-
   const access = getExamPrepAccess({ examPrep: plan.examPrep, goal });
 
   const signals = await loadLivingPlanSignals({
@@ -210,7 +133,7 @@ export async function loadSessionBuildInput(
   });
 
   const dayLessons = loadDayPlanLessons({
-    dayMinutes,
+    dayMinutes: plan.dayMinutes,
     fillItems,
     keptLessonIds,
     learnItems,
@@ -235,7 +158,7 @@ export async function loadSessionBuildInput(
           ahead: listFittingLessons({
             items: plan.items,
             lessons: [...loaded.lessons, ...loaded.fillLessons],
-            minutes: dayMinutes,
+            minutes: plan.dayMinutes,
           }),
           context,
           plan,
@@ -251,7 +174,7 @@ export async function loadSessionBuildInput(
           skillIds: plan.goalPlan.skills.map((skill) => skill.id),
         }),
         now,
-        skillIds: textSkillIds,
+        skillIds: plan.textSkillIds,
         structure: plan.structure,
         today: localDate,
         userId,
@@ -293,7 +216,8 @@ export async function loadSessionBuildInput(
   const base: Omit<SessionBuildInput, keyof DayWork> = {
     allowsReviewLessons,
     checkpoints,
-    dailyMinutes: dayMinutes,
+    courseOpeningLessonId: context.courseOpeningLessonId,
+    dailyMinutes: plan.dayMinutes,
     fillLessons: fillLessons.map((lesson) => writing.reserveDrill(lesson)),
     freshStart: getDayFreshStart({ plan, today: localDate }),
     fullReviewSkillIds: fullReview ? testSkillIds : null,
