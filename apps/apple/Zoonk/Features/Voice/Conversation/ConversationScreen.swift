@@ -67,7 +67,7 @@ struct ConversationScreen: View {
       conversation(started, callsRightAway: callsNow)
     } else if let call = checkpointCall {
       if case .LanguageCheckpointCallReady(let made)? = call.value {
-        conversation(made.conversationId, callsRightAway: false)
+        conversation(made.conversationId, callsRightAway: false, checkpointBlockId: blockId)
       } else {
         CheckpointCallIntro(call: call, blockId: blockId) { conversationId, callsNow in
           self.callsNow = callsNow
@@ -77,10 +77,12 @@ struct ConversationScreen: View {
     }
   }
 
-  private func conversation(_ conversationId: String, callsRightAway: Bool) -> some View {
+  private func conversation(
+    _ conversationId: String, callsRightAway: Bool, checkpointBlockId: String? = nil
+  ) -> some View {
     ConversationLoad(
       conversationId: conversationId, callsRightAway: callsRightAway, isInCall: $isInCall,
-      day: $day, onSaved: onSaved
+      checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved
     ) { again in
       day = nil
       callsNow = false
@@ -96,6 +98,7 @@ private struct ConversationLoad: View {
   let conversationId: String
   let callsRightAway: Bool
   @Binding var isInCall: Bool
+  let checkpointBlockId: String?
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
   let onStartedAgain: (String) -> Void
@@ -127,7 +130,8 @@ private struct ConversationLoad: View {
           .navigationTitle(ConversationTitle(conversation: value).text)
       } else {
         LiveCallRun(
-          conversation: value, isInCall: $isInCall, callsRightAway: callsRightAway
+          conversation: value, isInCall: $isInCall, callsRightAway: callsRightAway,
+          checkpointBlockId: checkpointBlockId
         ) { saved in
           if let onSaved {
             // The mock's result reopens this call for its feedback.
@@ -209,6 +213,7 @@ private struct LiveCallRun: View {
   let conversation: LanguageConversation
   @Binding var isInCall: Bool
   @State var callsRightAway: Bool
+  let checkpointBlockId: String?
   let onSaved: (DayResult?) async -> Void
 
   var body: some View {
@@ -220,6 +225,7 @@ private struct LiveCallRun: View {
         Color.clear
       }
     }
+    .studySkipOptions(skipSource)
     .onAppear { makeCall() }
     .onDisappear {
       restarting?.cancel()
@@ -237,6 +243,14 @@ private struct LiveCallRun: View {
         Task { await call.recheckMicrophone() }
       }
     }
+  }
+
+  private var skipSource: StudySkipSource? {
+    guard let call, call.phase == .idle, !call.continuing, !callsRightAway,
+      call.dropped == nil, saving == nil
+    else { return nil }
+
+    return checkpointBlockId.map { .task(.block($0)) }
   }
 
   private func makeCall(soFar: CallSoFar? = nil) {

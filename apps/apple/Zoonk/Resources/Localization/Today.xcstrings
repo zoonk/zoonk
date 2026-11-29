@@ -14994,7 +14994,12 @@
           }
         }
       }
-    }
+    },
+    "More options" : {},
+    "More options for %@" : {},
+    "Nothing else planned today" : {},
+    "Put back today" : {},
+    "Skip for today" : {}
   },
   "version" : "1.0"
 }

@@ -122,16 +122,17 @@ extension AppRoute {
       SessionScreen(summarySessionID: sessionId)
     case .logbook:
       LogbookScreen()
-    case .lesson(let lessonId, let sessionId, let fromCatalog, let opening, let activated):
+    case .lesson(
+      let lessonId, let sessionId, let fromCatalog, let opening, let activated, let blockId):
       LessonPlayerScreen(
         lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog, opening: opening,
-        activated: activated)
+        activated: activated, blockId: blockId)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
       MistakePracticeScreen(scope: scope)
-    case .pattern(let patternId, let inDay):
-      PatternScreen(patternId: patternId, inDay: inDay)
+    case .pattern(let patternId, let inDay, let sessionId, let blockId):
+      PatternScreen(patternId: patternId, inDay: inDay, sessionId: sessionId, blockId: blockId)
     case .testOut(let chapterId, let resultId):
       TestOutScreen(chapterId: chapterId, resultId: resultId)
     case .focusTest(let goalId, let startsTest):
@@ -140,8 +141,8 @@ extension AppRoute {
       PlacementTestScreen(goalId: goalId)
     case .levelTest(let goalId, let testOutFirst):
       LevelTestScreen(goalId: goalId, testOutFirst: testOutFirst)
-    case .challenge(let planItemId, let sessionId):
-      ChallengeScreen(planItemId: planItemId, sessionId: sessionId)
+    case .challenge(let planItemId, let sessionId, let blockId):
+      ChallengeScreen(planItemId: planItemId, sessionId: sessionId, blockId: blockId)
     case .checkpoint(let blockId, let sessionId):
       CheckpointScreen(blockId: blockId, sessionId: sessionId)
     case .essay(let blockId, let start):

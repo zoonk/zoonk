@@ -62,6 +62,71 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(session.daySegments.first?.mark, .done)
   }
 
+  func testPuttingABlockBackUsesItsRevisionAndShowsTheRereadDay() async throws {
+    let skipped = try skipBlock(status: "skipped", id: "b1", skip: "putBack", revision: "r1")
+    let pending = try skipBlock(status: "pending", id: "b1", skip: "offer", revision: "r2")
+    let gone = try today(session: day(blocks: [skipped], nextPosition: nil, id: "s1"))
+    let returned = try today(session: day(blocks: [pending], nextPosition: 0, id: "s1"))
+    let api = StudyAPIStub(today: .day(gone))
+    let store = TodayStore(api: api, cache: signedInCache())
+
+    await store.today.load()
+    XCTAssertEqual(store.day?.hasOnlySkippedBlocks, true)
+    XCTAssertTrue(gone.session.daySegments.isEmpty)
+    let request = try XCTUnwrap(
+      StudySkipRequest(skipped, on: gone.session, goalID: gone.goal.id, timeZone: "UTC"))
+    await api.answerSkip(.applied, with: .day(returned))
+
+    guard case .done(let response) = await store.setBlockSkipped(request) else {
+      return XCTFail("Expected put back to apply")
+    }
+
+    XCTAssertEqual(response.status, .applied)
+    let sent = await api.skipRequests
+    XCTAssertEqual(sent, [request])
+    XCTAssertEqual(sent.first?.target, .block("b1"))
+    XCTAssertEqual(sent.first?.skipRevision, "r1")
+    XCTAssertEqual(sent.first?.skipped, false)
+    XCTAssertEqual(sent.first?.timeZone, "UTC")
+    XCTAssertEqual(store.day?.hasOnlySkippedBlocks, false)
+    XCTAssertEqual(store.day?.session.nextBlock?.skip, .offer)
+    XCTAssertEqual(store.day?.session.nextBlock?.skipRevision, "r2")
+  }
+
+  func testAChangedUnopenedBlockRereadsAndKeepsTheNewOffer() async throws {
+    let pending = try skipBlock(status: "pending", id: nil, skip: "offer")
+    let replaced = try skipBlock(status: "pending", id: "b2", skip: "offer", revision: "r2")
+    let held = try today(session: day(blocks: [pending], nextPosition: 0))
+    let latest = try today(session: day(blocks: [replaced], nextPosition: 0, id: "s2"))
+    let api = StudyAPIStub(today: .day(held))
+    let store = TodayStore(api: api, cache: signedInCache())
+
+    await store.today.load()
+    let request = try XCTUnwrap(
+      StudySkipRequest(pending, on: held.session, goalID: held.goal.id, timeZone: "UTC"))
+    await api.answerSkip(.changed, with: .day(latest))
+
+    guard case .done(let response) = await store.setBlockSkipped(request) else {
+      return XCTFail("Expected the server's changed result")
+    }
+
+    XCTAssertFalse(response.removedBlock)
+    let sent = await api.skipRequests
+    XCTAssertEqual(sent.first?.target, .ref(DayBlockRef(pending)))
+    XCTAssertEqual(sent.first?.goalID, "g1")
+    XCTAssertEqual(sent.first?.shownDate, "2026-10-28")
+    XCTAssertEqual(sent.first?.skipped, true)
+    XCTAssertNil(sent.first?.skipRevision)
+    let encoded = try JSONEncoder().encode(request)
+    let body = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    let target = try XCTUnwrap(body["target"] as? [String: Any])
+    let ref = try XCTUnwrap(target["ref"] as? [String: Any])
+    XCTAssertEqual(target["kind"] as? String, "ref")
+    XCTAssertTrue(ref["planItemKey"] is NSNull)
+    XCTAssertEqual(store.day?.session.nextBlock?.id, "b2")
+    XCTAssertEqual(store.day?.session.nextBlock?.skip, .offer)
+  }
+
   func testExtraWorkNeverLowersTheDaysCountMeterOrTimeLeft() throws {
     var session = try timedDay(left: 0, coming: false, estimates: [8, 8, 9], extras: [2])
     session.blocks[0].status = .completed
@@ -286,7 +351,7 @@ final class TodayStoreTests: XCTestCase {
 
     let destination = await store.open(lesson, as: .next, in: view).destination
 
-    XCTAssertEqual(destination, .lesson(lessonID: "l1", sessionID: "s1"))
+    XCTAssertEqual(destination, .lesson(lessonID: "l1", sessionID: "s1", blockID: "b1"))
     let openings = await api.openedBlocks
     XCTAssertEqual(openings, ["next:b1@s1"])
   }
@@ -414,7 +479,7 @@ final class TodayStoreTests: XCTestCase {
     let next = await store.open(lesson, as: .next, sessionID: "s1").destination
     let instead = await store.open(review, as: .block, sessionID: "s1").destination
 
-    XCTAssertEqual(next, .lesson(lessonID: "l1", sessionID: "s1"))
+    XCTAssertEqual(next, .lesson(lessonID: "l1", sessionID: "s1", blockID: "b1"))
     XCTAssertEqual(instead, .questionBlock(blockID: "b2"))
     let openings = await api.openedBlocks
     XCTAssertEqual(openings, ["next:b1@s1", "block:b2"])
@@ -565,7 +630,7 @@ final class TodayStoreTests: XCTestCase {
 
     let destination = await store.open(lesson, as: .next, in: view).destination
 
-    XCTAssertEqual(destination, .lesson(lessonID: "l1", sessionID: "s1"))
+    XCTAssertEqual(destination, .lesson(lessonID: "l1", sessionID: "s1", blockID: "b1"))
     let openings = await api.openedBlocks
     XCTAssertEqual(openings, ["next:b1@s1", "block:b1"], "the server starts it once it's written")
   }
@@ -1022,6 +1087,18 @@ private func block(
       lesson: lesson.map { StudyBlock.Lesson(status: $0, setAside: false) }))
 }
 
+private func skipBlock(status: String, id: String?, skip: String, revision: String? = nil)
+  throws -> StudyBlock
+{
+  let base = blockJSON(
+    position: 0, kind: "practice", status: status, id: id, lessonID: nil, planItemID: nil,
+    checkpoint: nil)
+  let withSkip = base.replacingOccurrences(
+    of: #""answered":0"#,
+    with: #""answered":0,"skip":"\#(skip)","skipRevision":\#(json(revision))"#)
+  return try decode(withSkip)
+}
+
 private func dayJSON(
   blocks: [StudyBlock], nextPosition: Int?, id: String?, emptyDay: String?, localDate: String,
   goalID: String, state: String, missions: String = "[]"
@@ -1029,8 +1106,14 @@ private func dayJSON(
   let blockList = blocks.map {
     blockJSON(
       position: $0.position, kind: $0.kind.rawValue,
-      status: $0.status == .completed ? "completed" : "pending", id: $0.id, lessonID: $0.lessonId,
-      planItemID: $0.planItemId, checkpoint: nil, lesson: $0.lesson)
+      status: $0.status.rawValue, id: $0.id, lessonID: $0.lessonId,
+      planItemID: $0.planItemId, checkpoint: nil, lesson: $0.lesson
+    )
+    .replacingOccurrences(
+      of: #""answered":0"#,
+      with:
+        #""answered":0,"skip":\#(json($0.skip?.rawValue)),"skipRevision":\#(json($0.skipRevision))"#
+    )
   }
 
   return """
@@ -1201,6 +1284,8 @@ actor StudyAPIStub: StudyAPIClient {
   private var today: TodayContent
   private let session: StudyDay?
   private var decided: TodayView.PlanChange?
+  private var skipReply: (StudySkipResult.Status, TodayContent)?
+  private(set) var skipRequests: [StudySkipRequest] = []
   private(set) var sentQuotes: [PlanChangeQuote?] = []
   private let holdsOpening: Bool
   private let holdsStop: Bool
@@ -1409,6 +1494,18 @@ actor StudyAPIStub: StudyAPIClient {
     }
 
     return extraBlock
+  }
+
+  func answerSkip(_ status: StudySkipResult.Status, with next: TodayContent) {
+    skipReply = (status, next)
+  }
+
+  func setBlockSkipped(token: String, request: StudySkipRequest) async throws -> StudySkipResult {
+    guard let (status, next) = skipReply else { throw APIError.unavailable }
+
+    skipRequests.append(request)
+    today = next
+    return StudySkipResult(status: status)
   }
 
   func catchUp(token: String, sessionID: String, timeZone: String) async throws {}

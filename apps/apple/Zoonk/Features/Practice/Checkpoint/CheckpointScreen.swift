@@ -63,7 +63,8 @@ struct CheckpointScreen: View {
             case .challenge(let planItemId):
               PracticeRedirect {
                 dismiss()
-                hooks.navigate(.challenge(planItemId: planItemId, sessionId: sessionId))
+                hooks.navigate(
+                  .challenge(planItemId: planItemId, sessionId: sessionId, blockId: blockId))
               }
             case .mock:
               PracticeRedirect {
@@ -82,6 +83,9 @@ struct CheckpointScreen: View {
                   ceremony: state.completion?.ceremony?.value1)
               } else {
                 duel(loaded, state: state)
+                  .studySkipOptions(
+                    state.verdicts.isEmpty && !state.isPending
+                      ? .task(.block(blockId), sessionID: sessionId) : nil)
               }
             }
           }

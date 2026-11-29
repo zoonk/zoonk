@@ -13,6 +13,11 @@ final class SessionPlayback {
   private(set) var moment: BlockMoment?
   private(set) var stoppedSessionID: String?
 
+  func nextBlock(in day: StudyDay) -> StudyBlock? {
+    day.blocks.first { $0.id != nil && $0.id == shownBlockID && !$0.isFinished }
+      ?? day.nextBlock
+  }
+
   func play(blockID: String) {
     playingBlockID = blockID
     shownBlockID = nil

@@ -18,6 +18,7 @@ struct TodaySessionSection: View {
   @Binding var disclosures: TodayDisclosures
   let open: (StudyBlock, Bool) -> Void
   let prepare: () -> Void
+  let setSkipped: (StudyBlock) -> Void
 
   static let moreFold = "TodaySessionSection.moreFold"
 
@@ -91,9 +92,10 @@ struct TodaySessionSection: View {
 
     ForEach(Array(upcoming.prefix(shownUpcoming)), id: \.position) { block in
       if next == nil {
-        BlockRow(
-          block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
-        scheduleLink(block)
+        rowWithOptions(block) {
+          BlockRow(
+            block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+        }
       } else {
         blockButton(block, isNext: false)
       }
@@ -126,26 +128,56 @@ struct TodaySessionSection: View {
       tagsExtra: true, isBusy: busy == .block(block.position),
       failed: failed == .block(block.position))
 
-    if block.screen != .unknown && block.waitReason == nil && !block.preparing {
-      Button {
-        open(block, false)
-      } label: {
+    rowWithOptions(block) {
+      if block.screen != .unknown && block.waitReason == nil && !block.preparing {
+        Button {
+          open(block, false)
+        } label: {
+          row.contentShape(.rect)
+        }
+        .tint(.primary)
+        .disabled(busy != nil && busy != .block(block.position))
+        .accessibilityBusy(busy == .block(block.position))
+      } else {
         row
       }
-      .tint(.primary)
-      .disabled(busy != nil && busy != .block(block.position))
-      .accessibilityBusy(busy == .block(block.position))
-    } else {
-      row
     }
-    scheduleLink(block)
   }
 
-  @ViewBuilder
-  private func scheduleLink(_ block: StudyBlock) -> some View {
-    if block.checkpoint?.mock == true, block.status == .pending, let itemId = block.planItemId {
-      MockScheduleLink(planItemId: itemId, today: view.session.localDate).disabled(busy != nil)
+  private func rowWithOptions<Row: View>(_ block: StudyBlock, @ViewBuilder row: () -> Row)
+    -> some View
+  {
+    HStack(spacing: 6) {
+      row()
+
+      if let skip = block.skip {
+        rowMenu(block) {
+          StudySkipButton(skipped: skip == .offer) { setSkipped(block) }
+        }
+      } else if block.checkpoint?.mock == true, block.status == .pending,
+        let itemId = block.planItemId
+      {
+        rowMenu(block) {
+          MockScheduleLink(planItemId: itemId, today: session.localDate)
+        }
+      } else if !block.isFinished {
+        Color.clear.frame(width: 44).accessibilityHidden(true)
+      }
     }
+    .buttonStyle(.borderless)
+  }
+
+  private func rowMenu<Actions: View>(_ block: StudyBlock, @ViewBuilder actions: () -> Actions)
+    -> some View
+  {
+    Menu(content: actions) {
+      Image(systemName: "ellipsis")
+        .foregroundStyle(.mutedForeground)
+        .frame(width: 44, height: 44)
+        .contentShape(.rect)
+    }
+    .accessibilityLabel(Text("More options for \(block.displayTitle)", tableName: "Today"))
+    .disabled(busy != nil)
   }
 
   @ViewBuilder
@@ -153,16 +185,18 @@ struct TodaySessionSection: View {
     let row = BlockRow(
       block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
 
-    if let lessonId = block.lessonToReopen {
-      Button {
-        router.open(.lesson(lessonId: lessonId))
-      } label: {
+    rowWithOptions(block) {
+      if let lessonId = block.lessonToReopen {
+        Button {
+          router.open(.lesson(lessonId: lessonId))
+        } label: {
+          row.contentShape(.rect)
+        }
+        .tint(.primary)
+        .disabled(busy != nil)
+      } else {
         row
       }
-      .tint(.primary)
-      .disabled(busy != nil)
-    } else {
-      row
     }
   }
 
@@ -639,7 +673,7 @@ struct DayFoldRow: View {
       isOpen.toggle()
     } label: {
       HStack(spacing: 12) {
-        Image(systemName: onlySkipped ? "forward.fill" : isDone ? "checkmark" : "ellipsis")
+        Image(systemName: onlySkipped ? "circle" : isDone ? "checkmark" : "ellipsis")
           .imageScale(onlySkipped ? .small : .medium)
           .foregroundStyle(
             isDone && !onlySkipped ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground)
@@ -706,6 +740,8 @@ struct TodayDayStatus: View {
   private var link: Link?
 
   init?(view: TodayView, writingStalled: Bool) {
+    guard !view.hasOnlySkippedBlocks else { return nil }
+
     self.view = view
     let session = view.session
 

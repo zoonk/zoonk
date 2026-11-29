@@ -71,6 +71,7 @@ struct LessonPlayerScreen: View {
   var fromCatalog = false
   var opening: LessonOpening?
   var activated = false
+  var blockId: String?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
@@ -82,7 +83,7 @@ struct LessonPlayerScreen: View {
           lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog, opening: opening,
           activated: activated,
           onOpened: { opening in
-            guard case .lesson(let id, _, _, _, _)? = router.tasks.last, id == lessonId else {
+            guard case .lesson(let id, _, _, _, _, _)? = router.tasks.last, id == lessonId else {
               return
             }
             router.dismissTask()
@@ -93,7 +94,10 @@ struct LessonPlayerScreen: View {
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
           sessionStarted: player.sessionStarted, runStarting: player.runStarting),
-        ending: ending, savesLesson: host == nil
+        ending: ending, savesLesson: host == nil,
+        skipSource: (opening?.skipTarget ?? blockId.map(StudySkipTarget.block)).map {
+          .task($0, sessionID: sessionId)
+        }
       )
       .id(lessonId)
     }
@@ -112,14 +116,19 @@ private struct LessonPlayerContent: View {
   let ending: LessonEndSlot?
   /// False where a host plays the lesson its own way, as an explanation.
   let savesLesson: Bool
+  let skipSource: StudySkipSource?
   @State private var isLeaving = false
   @State private var isShowingMap = false
   @State private var soundOwner = UUID().uuidString
 
-  init(store: LessonPlayerStore, ending: LessonEndSlot?, savesLesson: Bool) {
+  init(
+    store: LessonPlayerStore, ending: LessonEndSlot?, savesLesson: Bool,
+    skipSource: StudySkipSource?
+  ) {
     _store = State(initialValue: store)
     self.ending = ending
     self.savesLesson = savesLesson
+    self.skipSource = skipSource
   }
 
   var body: some View {
@@ -157,8 +166,9 @@ private struct LessonPlayerContent: View {
           }
         }
         .lessonSaveVisit()
-        .taskOptions(
-          isShown: store.screen == .playing && store.state != nil && !isRefused,
+        .studySkipOptions(
+          store.state?.phase == .completed ? nil : skipSource,
+          showsOptions: store.screen == .playing && store.state != nil && !isRefused,
           label: Text("Screen options", tableName: "Player", comment: "The lesson's menu")
         ) {
           if let state = store.state {

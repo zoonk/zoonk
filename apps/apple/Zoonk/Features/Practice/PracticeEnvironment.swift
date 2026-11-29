@@ -9,7 +9,7 @@ enum PracticeChange: Equatable, Sendable {
 
 enum PracticeDestination: Equatable, Sendable {
   case checkpoint(blockId: String, sessionId: String?)
-  case challenge(planItemId: String, sessionId: String?)
+  case challenge(planItemId: String, sessionId: String?, blockId: String? = nil)
   case lesson(lessonId: String)
   case mistakePractice(MistakePracticeScope)
   case mock(blockId: String, sessionId: String?)

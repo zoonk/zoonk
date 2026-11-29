@@ -18,6 +18,7 @@ struct CheckpointCallIntro: View {
   var body: some View {
     content
       .loads(call)
+      .studySkipOptions(isStarting ? nil : .task(.block(blockId)))
       .navigationTitle(
         Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
       )

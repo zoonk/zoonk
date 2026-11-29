@@ -163,7 +163,9 @@ final class AppNavigationTests: XCTestCase {
     pattern.openStudy(
       try destination(#"{"kind":"pattern","blockId":"b2","patternId":"p1","sessionId":"s1"}"#))
     try await waitForTestCondition("Opened") { pattern.tasks.count == 2 }
-    XCTAssertEqual(pattern.tasks, [.session, .pattern(patternId: "p1", inDay: true)])
+    XCTAssertEqual(
+      pattern.tasks,
+      [.session, .pattern(patternId: "p1", inDay: true, sessionId: "s1", blockId: "b2")])
   }
 
   @MainActor

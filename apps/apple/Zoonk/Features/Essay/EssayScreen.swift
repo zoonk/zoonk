@@ -180,6 +180,11 @@ private struct EssayContent: View {
 
   var body: some View {
     content
+      .studySkipOptions(
+        writer.answers.isEmpty && writer.status != .grading
+          ? .task(.block(essay.blockId), sessionID: essay.sessionId) : nil,
+        beforeSkip: { await writer.flush() }
+      )
       .navigationTitle(WritingLabels.header(essay.writing.unit))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

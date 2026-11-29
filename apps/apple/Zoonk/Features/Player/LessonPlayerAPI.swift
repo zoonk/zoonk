@@ -37,11 +37,13 @@ enum LessonLoad: Hashable, Sendable {
 
 struct LessonOpening: Hashable, Sendable {
   let data: Data
+  var skipTarget: StudySkipTarget?
 
-  init(_ input: some Encodable) throws {
+  init(_ input: some Encodable, skipTarget: StudySkipTarget? = nil) throws {
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     data = try encoder.encode(input)
+    self.skipTarget = skipTarget
   }
 
   init(data: Data) { self.data = data }
@@ -49,7 +51,7 @@ struct LessonOpening: Hashable, Sendable {
   static func block(_ id: String) -> LessonOpening {
     try! LessonOpening(
       Components.Schemas.StudyBlockOpeningInput(
-        target: .block(.init(blockId: id, kind: .block))))
+        target: .block(.init(blockId: id, kind: .block))), skipTarget: .block(id))
   }
 }
 
