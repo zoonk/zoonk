@@ -14994,6 +14994,9 @@
           }
         }
       }
+    },
+    "A live call" : {
+      "comment" : "Under \"Weekly challenge\": this week's challenge is a live voice call in the language being learned, not questions."
     }
   },
   "version" : "1.0"

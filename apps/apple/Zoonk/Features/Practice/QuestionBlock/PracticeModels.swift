@@ -346,6 +346,7 @@ struct PracticeCapsule: Hashable, Sendable, Decodable {
 struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   enum Kind: String, Decodable, Sendable { case boss, finalBoss, weekly }
 
+  let call: Bool
   let kind: Kind
   let mock: Bool
   let passMark: Int
@@ -375,7 +376,7 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 extension PracticeBlock: NamedBlock {
   var challenge: BlockChallenge? {
     checkpoint.map {
-      BlockChallenge(mock: $0.mock, rematch: $0.rematch, weekly: $0.kind == .weekly)
+      BlockChallenge(call: $0.call, mock: $0.mock, rematch: $0.rematch, weekly: $0.kind == .weekly)
     }
   }
 

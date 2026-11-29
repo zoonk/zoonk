@@ -15468,7 +15468,30 @@
           }
         }
       }
-    }
+    },
+    "%lld goals" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld goal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld goals"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld to win" : {}
   },
   "version" : "1.0"
 }

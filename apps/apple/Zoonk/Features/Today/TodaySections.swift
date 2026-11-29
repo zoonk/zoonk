@@ -847,6 +847,10 @@ private struct WeekChallengeRow: View {
   private var facts: [String] {
     var parts = [day]
 
+    if challenge.call {
+      parts.append(weeklyCallLine)
+    }
+
     if let questions = challenge.questions, questions > 0 {
       parts.append(
         String(

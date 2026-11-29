@@ -11397,7 +11397,9 @@
           }
         }
       }
-    }
+    },
+    "Weekly challenge" : {},
+    "Weekly challenge done" : {}
   },
   "version" : "1.0"
 }

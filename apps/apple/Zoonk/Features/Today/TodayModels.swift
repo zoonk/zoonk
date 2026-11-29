@@ -118,6 +118,8 @@ struct TodayView: Decodable, Equatable, Sendable {
 
   struct WeeklyChallenge: Decodable, Equatable, Sendable {
     let access: String
+    /// A live call on the learner's current unit instead of questions, with no pass mark.
+    let call: Bool
     let date: String?
     let kind: String
     let planItemId: String?

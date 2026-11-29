@@ -192,10 +192,17 @@ struct ConversationTitle {
     }
 
     if conversation.kind == .checkpoint {
-      return Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
+      return Self.checkpoint(weekly: conversation.challenge == .weekly)
     }
 
     return Text("Practice call", tableName: "Voice", comment: "A practice call's title")
+  }
+
+  /// A checkpoint's call is the week's challenge or its unit's.
+  static func checkpoint(weekly: Bool) -> Text {
+    weekly
+      ? Text("Weekly challenge", tableName: "Voice")
+      : Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
   }
 }
 
