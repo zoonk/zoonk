@@ -19,6 +19,25 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
+  /// Core compares output byte for byte, so "é" written as one character doesn't match "e" with
+  /// an accent, and a correction that prints the other form replaces the run it follows.
+  @Test @MainActor func outputComparesByteForByteAsCoreDoes() throws {
+    let (composed, decomposed) = ("caf\u{E9}", "cafe\u{301}")
+    let content = try content(
+      #"""
+      {"template":"codeRunner","prompt":"Fix it","check":{"kind":"interaction","explanation":"Why"},"fields":{"editableLines":[1],"expectedOutput":"caf\u00e9","language":"python","mistakes":[],"solution":"print(1)","starterCode":"print(0)"}}
+      """#)
+
+    #expect(ActivityRenderer.codeRunner.grade?(content, .output(composed)) == true)
+    #expect(ActivityRenderer.codeRunner.grade?(content, .output(decomposed)) == false)
+
+    let work = ActivityWork()
+    work.set(CodeProgramRun(stop: .done, output: composed) as CodeProgramRun?, for: "run")
+    work.set(CodeProgramRun(stop: .done, output: decomposed) as CodeProgramRun?, for: "run")
+    let stored: CodeProgramRun?? = work.value("run")
+    #expect(Array((stored??.output ?? "").utf8) == Array(decomposed.utf8))
+  }
+
   @Test func aCodeRunnerInALanguageThisBuildHasNeverSeenPlaysWithTheServersDescriptor() throws {
     let step = try checkCodeStep(
       language: "new-lang",

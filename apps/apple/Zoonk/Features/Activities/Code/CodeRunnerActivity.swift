@@ -31,16 +31,26 @@ struct CodeRunnerFields: Decodable, Sendable {
     return sameOutput(output, fields.expectedOutput)
   }
 
-  /// Output compares the way core grades it: trailing spaces and blank lines don't count.
+  /// Output compares the way core grades it: trailing spaces and blank lines don't count, and the
+  /// rest compares byte for byte, so "é" printed as one character isn't "e" with an accent.
   static func sameOutput(_ first: String, _ second: String) -> Bool {
-    normalize(first) == normalize(second)
+    normalize(first).isSameProgram(as: normalize(second))
   }
 
-  /// Core's `normalizeProgramOutput`.
+  /// Core's `normalizeProgramOutput`, with JavaScript's line ends and `trim`, whose whitespace
+  /// isn't Foundation's.
   static func normalize(_ output: String) -> String {
-    output.replacingOccurrences(of: "(?m)[\\t ]+$", with: "", options: .regularExpression)
-      .trimmingCharacters(in: .whitespacesAndNewlines)
+    output.replacingOccurrences(
+      of: "[\\t ]+(?=[\\n\\r\\u2028\\u2029]|\\z)", with: "", options: .regularExpression
+    )
+    .trimmingCharacters(in: javaScriptSpace)
   }
+
+  private static let javaScriptSpace = CharacterSet(
+    charactersIn:
+      "\t\n\u{0B}\u{0C}\r \u{A0}\u{1680}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}"
+  )
+  .union(CharacterSet(charactersIn: "\u{2000}"..."\u{200A}"))
 }
 
 extension ActivityAnswer {

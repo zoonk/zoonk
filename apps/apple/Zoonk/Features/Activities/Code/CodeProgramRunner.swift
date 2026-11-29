@@ -13,6 +13,14 @@ struct CodeProgramRun: Equatable, Sendable {
   var errorLine: Int?
   /// A run on our servers, whose output the server grades: the answer names it.
   var runID: String?
+
+  /// Byte for byte, as core grades output, so a run that printed "é" another way replaces the last.
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.stop == rhs.stop && lhs.output.isSameProgram(as: rhs.output)
+      && lhs.errorOutput.isSameProgram(as: rhs.errorOutput)
+      && (lhs.error.map(\.utf8).map(Array.init) == rhs.error.map(\.utf8).map(Array.init))
+      && lhs.errorLine == rhs.errorLine && lhs.runID == rhs.runID
+  }
 }
 
 /// Runs a learner's program on the device, never on our servers, in main's sandbox
