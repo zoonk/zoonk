@@ -160,7 +160,7 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
 
   const touched = input.workspaces.filter((workspace) => byWorkspace.has(workspace.name));
 
-  // Deleting a module breaks its importers, so a deletion typechecks; no test opens it.
+  // A deleted module still breaks its importers.
   const typed = [...code, ...input.deleted.filter((path) => CODE.test(path))];
 
   const typechecked = input.workspaces.filter(

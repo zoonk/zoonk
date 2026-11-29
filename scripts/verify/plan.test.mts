@@ -37,7 +37,6 @@ function commands(result: ReturnType<typeof plan>): Record<string, string> {
   return Object.fromEntries(result.checks.map((check) => [check.id, check.command]));
 }
 
-/** The words bash reads from a planned command after its fixed prefix. */
 function words(command: string | undefined, prefix: string): string[] {
   return execFileSync("bash", ["-c", `printf '%s\\n' ${command?.slice(prefix.length)}`], {
     encoding: "utf8",

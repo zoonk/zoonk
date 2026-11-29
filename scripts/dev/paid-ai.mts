@@ -7,10 +7,7 @@ const GUARD = fileURLToPath(
   new URL("../../packages/ai/src/_utils/no-ai-spend.ts", import.meta.url),
 );
 
-/**
- * Loads the app's env files with the `@next/env` its own `next` uses, then asks the runtime guard,
- * in a child process so neither touches this process's environment.
- */
+/** `loadEnvConfig` rewrites `process.env`, so it runs in a child with the app's own `@next/env`. */
 const PROBE = `
 import { createRequire } from "node:module";
 import { join } from "node:path";

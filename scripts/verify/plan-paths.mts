@@ -16,14 +16,13 @@ const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
 const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
 const CONTRACT = /^apps\/api\/src\/(?:lib\/openapi\/|app\/.*\/route\.ts$)/u;
 
-/** `paths` includes deleted ones, so only the E2E specs come from the files that remain. */
-export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
+export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] {
   const added = input.files.flatMap((file) =>
     file.added.map(({ text }) => ({ path: file.path, text })),
   );
 
   const created = input.files.filter((file) => file.created).map((file) => file.path);
-  const appDirs = new Set(paths.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []));
+  const appDirs = new Set(changed.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []));
 
   const apps = input.workspaces
     .filter(
@@ -31,11 +30,11 @@ export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
     )
     .map(({ name }) => name);
 
-  const installs = paths.filter((path) => INSTALLS.test(path));
+  const installs = changed.filter((path) => INSTALLS.test(path));
 
   const moduleChange =
     installs.length > 0 ||
-    paths.some((path) => KNIP.test(path)) ||
+    changed.some((path) => KNIP.test(path)) ||
     [...created, ...input.deleted].some((path) => CODE.test(path)) ||
     added.some(({ path, text }) => CODE.test(path) && /^export\b/u.test(text));
 
@@ -77,14 +76,14 @@ export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
         { needs: ["`.env` files, or prefix `VERCEL_ENV=development` as `pnpm start` does"] },
       ),
     ),
-    ...(paths.some((path) => SCHEMA.test(path) || MIGRATION.test(path))
+    ...(changed.some((path) => SCHEMA.test(path) || MIGRATION.test(path))
       ? [
           check("db-generate", "pnpm db:generate", "the Prisma schema or a migration changed", {
             evidence: "the generated migration committed with the schema",
           }),
         ]
       : []),
-    ...(paths.some((path) => CONTRACT.test(path))
+    ...(changed.some((path) => CONTRACT.test(path))
       ? [
           check(
             "openapi",
@@ -95,8 +94,8 @@ export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
         ]
       : []),
     ...e2eChecks(input.files.map((file) => file.path)),
-    ...nativeChecks(paths),
-    ...translationChecks(input, paths, added),
+    ...nativeChecks(changed),
+    ...translationChecks(input, changed, added),
   ];
 }
 
