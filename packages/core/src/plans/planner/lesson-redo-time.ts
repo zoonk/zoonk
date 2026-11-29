@@ -17,9 +17,16 @@ export function reserveLessonRedoTime({
     return { dates: new Map(), days, unscheduled: [] };
   }
 
+  const writingTests = new Set(
+    settings.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
+  );
+
   const dates = listLessonRedoDates({
-    days: days.map(({ date, shape }) => ({ day: toIsoDate(date), shape })),
-    settings,
+    days: days.map(({ date, shape }) => {
+      const day = toIsoDate(date);
+      return { day, shape: writingTests.has(day) ? { ...shape, open: false } : shape };
+    }),
+    redos: entries.map(({ scheduledFor: _previous, ...redo }) => redo),
   });
 
   const totals = new Map<string, number>();

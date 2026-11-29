@@ -18,6 +18,7 @@ export function withBuiltSettings({
   built: {
     checkpointOverflow: PlanSettings["checkpointOverflow"];
     mockFunding: PlanSettings["mockFunding"];
+    redoDates: BuiltPlan["redoDates"];
     writingSchedule?: PlanSettings["writingSchedule"];
   };
   settings: PlanSettings;
@@ -29,6 +30,12 @@ export function withBuiltSettings({
     ...retained,
     checkpointOverflow: built.checkpointOverflow,
     mockFunding: built.mockFunding,
+    ...(settings.lessonRedos && {
+      lessonRedos: settings.lessonRedos.map(({ scheduledFor: _date, ...redo }) => {
+        const scheduledFor = built.redoDates.get(redo.id);
+        return scheduledFor ? { ...redo, scheduledFor } : redo;
+      }),
+    }),
     ...(built.writingSchedule && { writingSchedule: built.writingSchedule }),
     ...(writtenSkillIds && { writtenSkillIds }),
   };

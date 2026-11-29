@@ -38,19 +38,22 @@ export function removeLessonRedos(
   return kept.length > 0 ? { ...rest, lessonRedos: kept } : rest;
 }
 
-type RedoDay = { day: string; shape: LessonCapacityShape };
+export function isLessonRedoDue(redo: LessonRedo, day: string): boolean {
+  return redo.status === "pending" && (redo.scheduledFor ?? redo.from) <= day;
+}
+
+type RedoDay = { day: string; maxMinutes?: number; shape: LessonCapacityShape };
 
 export function listLessonRedoDates({
   days,
   items = [],
-  settings,
+  redos,
 }: {
   days: Iterable<RedoDay>;
   items?: readonly Pick<ExistingPlanItem, "lessonId" | "status">[];
-  settings: Pick<PlanSettings, "lessonRedos" | "writingSchedule">;
+  redos: readonly LessonRedo[];
 }): Map<string, string> {
   const dates = new Map<string, string>();
-  const redos = readLessonRedos(settings);
 
   if (redos.length === 0) {
     return dates;
@@ -62,28 +65,31 @@ export function listLessonRedoDates({
 
   const pending = redos.filter((redo) => redo.status === "pending" && !upcoming.has(redo.lessonId));
 
+  if (pending.length === 0) {
+    return dates;
+  }
+
   const completed = Map.groupBy(
     redos.filter((redo) => redo.status === "done"),
     (redo) => redo.completedOn,
   );
 
-  const tests = new Set(
-    settings.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
-  );
-
-  for (const { day, shape } of days) {
+  for (const { day, maxMinutes = Infinity, shape } of days) {
     if (dates.size === pending.length) {
       break;
     }
 
     const minutes = getLessonCapacity({ shape });
 
-    if (minutes > 0 && !tests.has(day)) {
+    if (minutes > 0) {
       const done = completed.get(day) ?? [];
       const used = new Set(done.map(({ lessonId }) => lessonId));
 
       const budget = {
-        left: minutes - done.reduce((sum, redo) => sum + toMinutes(redo.minutes), 0),
+        left: Math.min(
+          maxMinutes,
+          minutes - done.reduce((sum, redo) => sum + toMinutes(redo.minutes), 0),
+        ),
       };
 
       for (const redo of pending) {
@@ -92,7 +98,7 @@ export function listLessonRedoDates({
         if (
           cost <= budget.left &&
           !dates.has(redo.id) &&
-          redo.from <= day &&
+          isLessonRedoDue(redo, day) &&
           !used.has(redo.lessonId)
         ) {
           dates.set(redo.id, day);

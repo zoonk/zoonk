@@ -16,6 +16,7 @@ import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { decidePlanChange } from "../plans/decide-plan-change";
+import { getGoalPlan } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
@@ -330,13 +331,19 @@ describe("deepening the topic in a lesson thread", () => {
 
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "proposed" });
 
-    await expect(
-      decidePlanChange({
-        changeId: revised.change.id,
-        goalId: goal.id,
-        input: { quote: revised.change.quote, status: "applied", timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" } });
+    const accepted = await decidePlanChange({
+      changeId: revised.change.id,
+      goalId: goal.id,
+      input: { quote: revised.change.quote, status: "applied", timeZone: "UTC" },
+    });
+
+    if (accepted.status !== "updated") {
+      throw new Error(`Expected to accept the deepening, got ${accepted.status}`);
+    }
+
+    const redoDay = accepted.change?.deepen?.incoming.find(({ kind }) => kind === "redo")?.day;
+    expect(redoDay).toStrictEqual(expect.any(String));
+    expect(accepted.change?.status).toBe("applied");
 
     await expect(readTarget()).resolves.toStrictEqual(expect.arrayContaining(before));
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "replaced" });
@@ -347,8 +354,18 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(stored.settings).lessonRedos).toMatchObject([
-      { id: revised.change.id, lessonId: expect.any(String), status: "pending" },
+      {
+        id: revised.change.id,
+        lessonId: expect.any(String),
+        scheduledFor: redoDay,
+        status: "pending",
+      },
     ]);
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: { pendingRedos: [expect.objectContaining({ date: redoDay, id: revised.change.id })] },
+      status: "ready",
+    });
 
     await expect(
       decidePlanChange({

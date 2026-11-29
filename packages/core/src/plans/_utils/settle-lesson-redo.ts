@@ -52,9 +52,13 @@ export async function settleLessonRedo(
     data: {
       settings: {
         ...settings,
-        lessonRedos: redos.map((redo) =>
-          redo.id === match.id ? { ...redo, completedOn, status: "done" as const } : redo,
-        ),
+        lessonRedos: redos.map((redo) => {
+          const { scheduledFor: _reserved, ...completed } = redo;
+
+          return redo.id === match.id
+            ? { ...completed, completedOn, status: "done" as const }
+            : redo;
+        }),
       },
     },
     where: { id: plan.id },

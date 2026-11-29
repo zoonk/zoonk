@@ -942,7 +942,7 @@ describe("filling ordinary study days", () => {
             },
           ],
           items: [],
-          writingSchedule: undefined,
+          shape: { events: [], minutes: dailyMinutes, open: true, share: 1 },
         },
         dailyMinutes,
         produces: [{ minutes: 20, taskKey: "essay-1", title: "Essay", unit: "answer" }],

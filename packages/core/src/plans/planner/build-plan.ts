@@ -298,7 +298,9 @@ function planGoal({
     mocks,
     order: toLaidOutOrder(restSchedule),
     planDays: funded.days,
-    redoDates: funded.redoDates,
+    redoDates: afterExam
+      ? new Map([...funded.redoDates, ...afterExam.redoDates])
+      : funded.redoDates,
     skillMinutes: getSkillMinutes({
       dropped: [...dropped, ...listKeptStandInCuts({ frozen, units: unitsByKey })],
       kept: queue.filter((unit) => work.finishedKeys.has(unit.key)),

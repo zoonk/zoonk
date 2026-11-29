@@ -1,79 +1,71 @@
 import "server-only";
-import { getGoalDayMinutes } from "../../sessions/_utils/day-minutes";
-import { isMockOnlyDay } from "../../sessions/_utils/day-mock";
-import { addDays, fromIsoDate, toIsoDate } from "../planner/plan-calendar";
-import { MAX_PLAN_DAYS } from "../target-date-range";
+import { readBlockPayload } from "../../sessions/block-payload";
+import { addDays, toIsoDate } from "../planner/plan-calendar";
+import { type LessonRedo } from "../planner/plan-state";
+import { listSavedRedoDays } from "../planner/saved-redo-days";
 import { listLessonRedoDates, readLessonRedos } from "./lesson-redos";
 import { loadLessonRedoLessons } from "./load-lesson-redo-lessons";
-import { type PlanContext } from "./plan-context";
+import { readPlanToday } from "./plan-path-view";
+import { type PlanReadContext } from "./plan-read-projection";
 
-export async function readLessonRedoViews({ goal, items, state, today }: PlanContext) {
-  const { settings } = state;
-  const redos = readLessonRedos(settings);
-  const pending = redos.filter((redo) => redo.status === "pending");
-
-  if (pending.length === 0) {
+function toLessonRedoViews({
+  context: {
+    goal,
+    items,
+    phases,
+    state: { settings },
+    today,
+  },
+  pending,
+  rows,
+  todayWork: { blocks, session },
+}: {
+  context: PlanReadContext;
+  pending: readonly LessonRedo[];
+  rows: Awaited<ReturnType<typeof loadLessonRedoLessons>>;
+  todayWork: Awaited<ReturnType<typeof readPlanToday>>;
+}) {
+  if (rows.length === 0) {
     return [];
   }
 
-  const rows = await loadLessonRedoLessons(pending, goal.userId);
   const lessons = new Map(rows.map((lesson) => [lesson.id, lesson.title]));
+  const sessionDay = session?.localDate ?? today;
 
-  const [first] = pending.map((redo) => redo.from).toSorted();
-  const start = first && first > toIsoDate(today) ? fromIsoDate(first) : today;
-
-  const writingMinutes = new Map(
-    settings.writingSchedule?.map(({ date, minutes }) => [date, minutes]),
-  );
-
-  const mocks = new Set(
-    items.flatMap((item) =>
-      item.kind === "mock" && item.scheduledFor ? [toIsoDate(item.scheduledFor)] : [],
+  const serving = new Set(
+    blocks.flatMap((block) =>
+      block.status === "skipped" ? [] : (readBlockPayload(block).lessonRedoId ?? []),
     ),
   );
 
-  function* availableDays() {
-    for (let index = 0; index < MAX_PLAN_DAYS; index += 1) {
-      const date = addDays(start, index);
-      const day = toIsoDate(date);
-
-      yield {
-        day,
-        shape: {
-          events: [],
-          minutes: getGoalDayMinutes({ date, goal, planSettings: settings }),
-          open: !isMockOnlyDay({
-            goal,
-            hasMock: mocks.has(day),
-            items,
-            planSettings: settings,
-            today: date,
-          }),
-          share: 1,
-          writtenMinutes: writingMinutes.get(day),
-        },
-      };
-
-      if (goal.targetDate && date >= goal.targetDate && !settings.fullCourse) {
-        break;
-      }
-    }
-  }
-
   const dates = listLessonRedoDates({
-    days: availableDays(),
+    days: listSavedRedoDays({
+      goal,
+      items,
+      phases,
+      settings,
+      start: sessionDay < today ? today : addDays(today, 1),
+    }),
     items,
-    settings: {
-      ...settings,
-      lessonRedos: redos.filter((redo) => redo.status === "done" || lessons.has(redo.lessonId)),
-    },
+    redos: pending.filter(({ id, lessonId }) => !serving.has(id) && lessons.has(lessonId)),
   });
 
-  return pending.flatMap((redo) => {
-    const lessonTitle = lessons.get(redo.lessonId);
-
-    return lessonTitle
-      ? [{ date: dates.get(redo.id) ?? null, id: redo.id, lessonId: redo.lessonId, lessonTitle }]
-      : [];
+  return pending.flatMap(({ id, lessonId }) => {
+    const lessonTitle = lessons.get(lessonId);
+    const date = serving.has(id) ? toIsoDate(sessionDay) : (dates.get(id) ?? null);
+    return lessonTitle ? [{ date, id, lessonId, lessonTitle }] : [];
   });
+}
+
+export async function readPlanTodayWithRedos(context: PlanReadContext) {
+  const pending = readLessonRedos(context.state.settings).filter(
+    (redo) => redo.status === "pending",
+  );
+
+  const [today, lessons] = await Promise.all([
+    readPlanToday({ context }),
+    pending.length > 0 ? loadLessonRedoLessons(pending, context.goal.userId) : [],
+  ]);
+
+  return [today, toLessonRedoViews({ context, pending, rows: lessons, todayWork: today })] as const;
 }

@@ -103,7 +103,6 @@ export async function loadSessionBuildInput(
   const { goal, keepsBlocks = false, keptLessonIds, localDate, now, userId } = context;
 
   const plan = await (context.dayPlan ?? loadDayPlan(context));
-  const { items } = plan;
   const settings = parsePlanSettings(plan.settings);
   const awaitingOutlines = plan.outlines === "awaiting";
 
@@ -218,7 +217,7 @@ export async function loadSessionBuildInput(
 
   const base: Omit<SessionBuildInput, keyof DayWork> = {
     allowsReviewLessons,
-    askedRedos: await loadAskedRedos({ date: localDate, items, settings, userId }),
+    askedRedos: await loadAskedRedos({ ...plan, date: localDate, goal, settings, userId }),
     checkpoints,
     courseOpeningLessonId: context.courseOpeningLessonId,
     dailyMinutes: plan.dayMinutes,

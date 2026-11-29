@@ -33,7 +33,7 @@ import { loadPlanCourse } from "./plan-course";
 import { getPlanEnd } from "./plan-end";
 import { MINUTES_PER_HOUR, buildEstimateView, loadPlanWritingWork } from "./plan-estimate-view";
 import { buildSavedPlanNumbersView } from "./plan-numbers-view";
-import { buildPlanPath, readPlanToday } from "./plan-path-view";
+import { buildPlanPath } from "./plan-path-view";
 import { getSkillAreas } from "./plan-phase-views";
 import { readPlanPlacementTest } from "./plan-placement-test";
 import { type PlanReadContext } from "./plan-read-projection";
@@ -41,7 +41,7 @@ import { buildScheduleView } from "./plan-schedule-view";
 import { getPlanSummaryBasis, readFreshPlanSummary } from "./plan-summary";
 import { buildPlanTimingView } from "./plan-timing-view";
 import { loadPlanTools, toPlanToolViews } from "./plan-tools";
-import { readLessonRedoViews } from "./read-lesson-redo-views";
+import { readPlanTodayWithRedos } from "./read-lesson-redo-views";
 import { readPlanOffers, readSavedBases, readSavedFeasibility } from "./saved-plan-advice";
 import { getShortPlanShape, toShortPlanView } from "./short-plan-view";
 import { getWrittenPracticeView } from "./written-practice-view";
@@ -209,7 +209,7 @@ export async function buildPlanView({
       today: toIsoDate(context.today),
     }),
     loadExamChoiceViews({ examBlueprintId: goal.examBlueprintId, picks: state.settings }),
-    Promise.all([readPlanToday({ context }), readLessonRedoViews(context)]),
+    readPlanTodayWithRedos(context),
     loadGraphPartAreas({ examBlueprintId: goal.examBlueprintId, graph: state.graph }),
     readTaughtStandInSkills(goal.userId, goal.id),
     readChallengeResults(

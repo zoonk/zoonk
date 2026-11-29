@@ -89,6 +89,7 @@ const lessonRedoSchema = z.object({
   id: z.string(),
   lessonId: z.string(),
   minutes: z.number().positive(),
+  scheduledFor: isoDateSchema.optional(),
   status: z.enum(["pending", "done"]),
 });
 

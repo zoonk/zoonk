@@ -30,6 +30,7 @@ export type AfterExam = {
   dropped: DroppedUnit[];
   events: ScheduledEvent[];
   funded: FundedMocks;
+  redoDates: ReadonlyMap<string, string>;
   span: AfterExamSpan | null;
   units: ScheduledUnit[];
 };
@@ -148,13 +149,12 @@ export function continueAfterExam({
     resolution,
   });
 
-  const funded = {
-    ...mocks,
-    days: reserveLessonRedoTime({
-      days: mocks.days,
-      settings: { ...settings, writingSchedule: undefined },
-    }).days,
-  };
+  const redos = reserveLessonRedoTime({
+    days: mocks.days,
+    settings: { ...settings, writingSchedule: undefined },
+  });
+
+  const funded = { ...mocks, days: redos.days };
 
   const lessons = dropped.filter((unit) => unit.kind === "lesson").map((unit) => toPlainUnit(unit));
   const shown = holdOpened?.({ days: funded.days, units: lessons });
@@ -192,6 +192,7 @@ export function continueAfterExam({
     dropped: schedule.dropped,
     events,
     funded,
+    redoDates: redos.dates,
     span: first && last ? { end: last, minutes, start: first } : null,
     units,
   };

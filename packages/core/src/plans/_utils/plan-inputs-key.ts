@@ -161,6 +161,7 @@ function hashKeyed(value: unknown): string {
 function readKeyedInput(input: BuildPlanInput) {
   const {
     writingSchedule: _schedule,
+    lessonRedos,
     writtenSkillIds: _writtenSkills,
     ...settings
   } = input.settings ?? {};
@@ -177,7 +178,13 @@ function readKeyedInput(input: BuildPlanInput) {
       : undefined,
     graph: input.graph && withoutPlannedLessons(input.graph),
     lessons: input.lessons && toKeyedLessons(input.lessons),
-    settings: input.settings && { ...settings, checkpointOverflow: [] },
+    settings: input.settings && {
+      ...settings,
+      checkpointOverflow: [],
+      ...(lessonRedos && {
+        lessonRedos: lessonRedos.map(({ scheduledFor: _scheduled, ...redo }) => redo),
+      }),
+    },
   };
 }
 
