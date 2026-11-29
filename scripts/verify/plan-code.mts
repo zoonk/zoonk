@@ -153,7 +153,13 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
   );
 
   const touched = input.workspaces.filter((workspace) => byWorkspace.has(workspace.name));
-  const typechecked = touched.filter((workspace) => workspace.scripts.includes("typecheck"));
+
+  const typechecked = input.workspaces.filter(
+    (workspace) =>
+      workspace.scripts.includes("typecheck") &&
+      code.some((path) => workspaceOf(path, input.workspaces) === workspace),
+  );
+
   const scripts = code.filter((path) => ROOT_TESTS.test(path));
 
   const rootTests = [
@@ -174,7 +180,7 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
           },
         ]
       : []),
-    ...(scripts.length > 0
+    ...(scripts.some((path) => path.startsWith("scripts/"))
       ? [
           {
             command: "pnpm exec tsrs --project scripts/tsconfig.json",

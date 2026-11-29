@@ -177,6 +177,32 @@ describe("planning the checks a diff needs", () => {
     );
   });
 
+  it("typechecks an evals change in its workspace while its tests run from the root", () => {
+    const evals: Workspace = { dir: "apps/evals", name: "evals", scripts: ["typecheck"] };
+
+    const result = plan([file("apps/evals/src/lib/score.ts")], {
+      workspaces: [...WORKSPACES, evals],
+    });
+
+    assert.equal(commands(result).typecheck, "pnpm turbo typecheck --filter=evals");
+    assert.equal(commands(result)["typecheck:scripts"], undefined);
+  });
+
+  it("builds a changed app by its package name, and only apps that have a build", () => {
+    const apps: Workspace[] = [
+      { dir: "apps/admin", name: "admin", scripts: ["build", "typecheck"] },
+      { dir: "apps/cli", name: "@zoonk/cli", scripts: ["typecheck"] },
+    ];
+
+    const result = plan([file("apps/admin/next.config.ts"), file("apps/cli/package.json")], {
+      workspaces: [...WORKSPACES, ...apps],
+    });
+
+    assert.equal(commands(result)["build:admin"], "pnpm build --filter=admin");
+    assert.equal(commands(result)["build:@zoonk/cli"], undefined);
+    assert.equal(commands(result)["build:cli"], undefined);
+  });
+
   it("runs a changed E2E spec with its own suite, not Vitest", () => {
     const result = plan([file("apps/main/e2e/today.test.ts")]);
 

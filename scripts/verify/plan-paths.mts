@@ -22,7 +22,14 @@ export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
   );
 
   const created = input.files.filter((file) => file.created).map((file) => file.path);
-  const apps = [...new Set(paths.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []))];
+  const appDirs = new Set(paths.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []));
+
+  const apps = input.workspaces
+    .filter(
+      ({ dir, scripts }) => appDirs.has(dir.replace(/^apps\//u, "")) && scripts.includes("build"),
+    )
+    .map(({ name }) => name);
+
   const installs = paths.filter((path) => INSTALLS.test(path));
 
   const moduleChange =
