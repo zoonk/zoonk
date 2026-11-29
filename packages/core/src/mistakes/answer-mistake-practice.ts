@@ -118,30 +118,12 @@ export async function answerMistakePractice({
   }
 
   if (replay.kind === "item" && "itemId" in input) {
-    return answerItemMistake({
-      attemptId,
-      input,
-      kind,
-      mistake,
-      replay,
-      saved,
-      timeZone,
-      userId,
-    });
+    return answerItemMistake({ attemptId, input, kind, mistake, replay, saved, timeZone, userId });
   }
 
   if (replay.kind !== "lesson" || !("stepId" in input)) {
     return { status: "invalidItem" };
   }
 
-  return answerLessonMistake({
-    attemptId,
-    input,
-    kind,
-    mistake,
-    replay,
-    saved,
-    timeZone,
-    userId,
-  });
+  return answerLessonMistake({ attemptId, input, kind, mistake, replay, saved, timeZone, userId });
 }

@@ -12,16 +12,9 @@ export type MistakeDrillKind = (typeof MISTAKE_DRILL_KINDS)[number];
 
 export type DrillLesson = { id: string; ideas: string[]; title: string };
 
-export type DrillView = {
-  kind: MistakeDrillKind;
-  lesson: DrillLesson | null;
-};
+export type DrillView = { kind: MistakeDrillKind; lesson: DrillLesson | null };
 
-export type MistakeDrill = {
-  itemIds: string[];
-  kind: MistakeDrillKind;
-  lessonId: string | null;
-};
+export type MistakeDrill = { itemIds: string[]; kind: MistakeDrillKind; lessonId: string | null };
 
 const DRILL_KINDS: Readonly<Record<MistakeCause, MistakeDrillKind>> = {
   gap: "reteach",

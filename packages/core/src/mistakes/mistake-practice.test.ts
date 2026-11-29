@@ -135,10 +135,7 @@ describe(getMistakePractice, () => {
 
     expect(result.status === "ready" && result.practice[0]).toMatchObject({
       cause: "gap",
-      drill: {
-        kind: "reteach",
-        lesson: { id: lesson.id, ideas: [], title: lesson.title },
-      },
+      drill: { kind: "reteach", lesson: { id: lesson.id, ideas: [], title: lesson.title } },
       mistakeId: mistake.id,
     });
 

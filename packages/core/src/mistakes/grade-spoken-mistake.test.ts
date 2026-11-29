@@ -227,10 +227,7 @@ describe("Original notebook questions", () => {
     });
 
     expect(result).toMatchObject({
-      grade: {
-        isCorrect: true,
-        practice: { isCorrect: true },
-      },
+      grade: { isCorrect: true, practice: { isCorrect: true } },
       status: "graded",
     });
 

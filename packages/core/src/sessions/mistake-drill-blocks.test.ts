@@ -106,11 +106,7 @@ describe("mistake drills in today's session", () => {
     const detail = await getStudyBlock({ blockId: block.id, sessionId: session.id });
 
     expect(detail.status === "ready" && detail.detail.questions).toMatchObject([
-      {
-        drill: { kind: "retry", lesson: null },
-        itemId: item.id,
-        mistakeId: mistake.id,
-      },
+      { drill: { kind: "retry", lesson: null }, itemId: item.id, mistakeId: mistake.id },
     ]);
   });
 
