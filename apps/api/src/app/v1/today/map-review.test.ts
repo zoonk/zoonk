@@ -13,6 +13,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../packages/core/src/_test-utils/mock-session";
@@ -247,11 +248,15 @@ describe("exam eve mind map review", () => {
     expect(alreadyAdded.session.extraTime.maps).toBeNull();
   });
 
-  it.each([true, false])(
-    "settles concurrent and replayed finishes with map support set to %s",
-    async (maps) => {
+  it.each([
+    { creditedSeconds: 42, elapsedSeconds: 42, maps: true },
+    { creditedSeconds: 240, elapsedSeconds: 3600, maps: true },
+    { creditedSeconds: 0, elapsedSeconds: 42, maps: false },
+  ])(
+    "credits $creditedSeconds seconds once after $elapsedSeconds seconds with map support $maps",
+    async ({ creditedSeconds, elapsedSeconds, maps }) => {
       const { goal, refs, review, user } = await setupEve();
-      const startedAt = new Date(NOW.getTime() - 42_000);
+      const startedAt = new Date(NOW.getTime() - elapsedSeconds * MS_PER_SECOND);
 
       const session = await studySessionFixture({
         goalId: goal.id,
@@ -264,7 +269,11 @@ describe("exam eve mind map review", () => {
       const block = await studySessionBlockFixture({
         estimatedMinutes: 2,
         kind: "review",
-        payload: { maps: refs, planItemId: review.id },
+        payload: {
+          maps: refs,
+          planItemId: review.id,
+          timing: { activeAt: startedAt.toISOString(), elapsedMs: 0 },
+        },
         sessionId: session.id,
         startedAt,
         status: "active",
@@ -298,7 +307,13 @@ describe("exam eve mind map review", () => {
 
       await expect(
         prisma.learningEvent.findMany({ where: { lessonKind: "mapReview", userId: user.id } }),
-      ).resolves.toMatchObject(maps ? [{ brainPower: 0, seconds: 42 }] : []);
+      ).resolves.toMatchObject(maps ? [{ brainPower: 0, seconds: creditedSeconds }] : []);
+
+      const progress = await prisma.dailyProgress.findUnique({
+        where: { userDate: { date: EVE, userId: user.id } },
+      });
+
+      expect(progress?.timeSpentSeconds ?? 0).toBe(creditedSeconds);
     },
   );
 });
