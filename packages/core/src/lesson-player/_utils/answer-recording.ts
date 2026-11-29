@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { loadProgressSince } from "./lesson-runs";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
@@ -30,6 +31,7 @@ export async function findClosingAnswer({
     select: { id: true, isCorrect: true },
     take: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
     where: {
+      ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
       stepId,
       userId,

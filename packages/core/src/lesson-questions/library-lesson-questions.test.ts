@@ -263,6 +263,37 @@ describe("questions about a Library lesson", () => {
     });
   });
 
+  it("keeps a typed answer's lesson verdict when the notebook answered it since", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson();
+    const typed = stepOfKind(steps, "typedAnswer");
+
+    await attemptFixture({ isCorrect: false, stepId: typed.id, userId: user.id });
+
+    await attemptFixture({
+      answer: { practiceMistakeId: randomUUID() },
+      answeredAt: new Date(Date.now() + 1000),
+      isCorrect: true,
+      stepId: typed.id,
+      userId: user.id,
+    });
+
+    const question = await ask({
+      context: {
+        answer: { kind: "typedAnswer", text: "It spins around" },
+        kind: "answer",
+        stepId: typed.id,
+        stepNumber: 4,
+      },
+      lessonId: lesson.id,
+    });
+
+    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+
+    expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
+      answer: { isCorrect: false, selectedAnswer: "It spins around" },
+    });
+  });
+
   it("gives a screen's question the lesson's teaching screens, without another question's or guess's answer", async () => {
     const { lesson, steps } = await setupPlayableLesson({
       steps: [

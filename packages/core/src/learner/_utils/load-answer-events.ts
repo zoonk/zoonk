@@ -1,6 +1,7 @@
 import "server-only";
 import { DbNull, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type ClaimEvent } from "./skill-claims";
 
 const MAX_ANSWERS = 2000;
@@ -32,7 +33,7 @@ export async function loadAnswerEvents({
       AND: [
         { answer: { equals: DbNull, path: ["placementPending"] } },
         { answer: { equals: DbNull, path: ["courseSearch"] } },
-        { answer: { equals: DbNull, path: ["practiceMistakeId"] } },
+        NOT_MISTAKE_PRACTICE,
         { mockExamId: null },
       ],
       fromLesson: false,
