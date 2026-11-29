@@ -55,6 +55,18 @@ function candidates(area: string, count: number, skills = 3): MockCandidate[] {
   }));
 }
 
+function textOf(id: string, areas: readonly string[]): MockCandidate[] {
+  return areas.map((area, position) => ({
+    answered: false,
+    area,
+    difficulty: 0,
+    itemFormat: "multipleChoice",
+    itemId: `${id}-${position}`,
+    set: { id, position, size: areas.length },
+    skillId: `${area}-skill-0`,
+  }));
+}
+
 const BANK = [
   ...candidates("Math", 40),
   ...candidates("Natural Sciences", 40),
@@ -499,6 +511,100 @@ describe(planMock, () => {
 
     expect(asked).toHaveLength(16);
     expect(new Set(asked).size).toBe(16);
+  });
+
+  it("fills a counted subject's share past a text whose questions would overrun it", () => {
+    const audit = candidates("Auditoria", 4, 1);
+    const ethics = candidates("Ética", 4, 1);
+
+    const text = textOf("text", ["Auditoria", "Auditoria"]);
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: [...audit.slice(0, 3), ...text, ...audit.slice(3), ...ethics],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 8 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 4 },
+        { name: "Ética", questions: 4 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      [...audit, ...ethics].map(({ itemId }) => itemId).toSorted(),
+    );
+  });
+
+  it("counts each question of a text against its own subject's share", () => {
+    const bank = [
+      ...textOf("shared", ["Auditoria", "Ética"]),
+      ...candidates("Auditoria", 1, 1),
+      ...candidates("Ética", 1, 1),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: bank,
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 2 },
+        { name: "Ética", questions: 2 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      bank.map(({ itemId }) => itemId).toSorted(),
+    );
+  });
+
+  it("seats a text that opens with an uncounted subject's question before the counted singles after it", () => {
+    const bank = [
+      ...textOf("text", ["História", "Auditoria"]),
+      ...candidates("Auditoria", 2, 1),
+      ...candidates("Ética", 1, 1),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: bank,
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 2 },
+        { name: "Ética", questions: 1 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      ["text-0", "text-1", "Auditoria-0", "Ética-0"].toSorted(),
+    );
+  });
+
+  it("leaves a text out when its questions from uncounted subjects would take more than their seats", () => {
+    const fits = [
+      ...textOf("second", ["Ética", "Ética"]),
+      ...textOf("third", ["Auditoria", "História"]),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: [...textOf("first", ["Auditoria", "História", "História"]), ...fits],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 1 },
+        { name: "Ética", questions: 2 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      fits.map(({ itemId }) => itemId).toSorted(),
+    );
   });
 
   it.each([
