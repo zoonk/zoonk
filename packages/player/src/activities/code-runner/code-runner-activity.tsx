@@ -115,7 +115,7 @@ export function CodeRunnerActivity({
           )}
         </div>
 
-        <CodeFrame field label={t("Code")} lineCount={lines.length}>
+        <CodeFrame field label={t("Code")} lines={lines}>
           {lines.map((line, index) => {
             const number = index + 1;
 

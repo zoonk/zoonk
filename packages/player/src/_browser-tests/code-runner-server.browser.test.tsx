@@ -47,8 +47,8 @@ const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
 };
 
-function openJava(runCode: RunCode) {
-  const lesson = buildLesson([activityStep({ content: javaRunner })]);
+function openJava(runCode: RunCode, content = javaRunner) {
+  const lesson = buildLesson([activityStep({ content })]);
   const adapters = buildAdapters(lesson, { runCode: vi.fn(runCode) });
 
   render(
@@ -64,6 +64,85 @@ function openJava(runCode: RunCode) {
 const lineThree = () => page.getByRole("textbox", { name: "Line 3, yours to edit" });
 const runButton = () => page.getByRole("button", { exact: true, name: "Run" });
 const STALE = "You changed the code. Run it again to see the new output.";
+
+const LOOP = "        for (int n = 1; n <= 100; n++) total += n;";
+
+const loopRunner = {
+  ...javaRunner,
+  fields: {
+    ...javaRunner.fields,
+    editableLines: [4],
+    solution: `public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n${LOOP}\n        System.out.println(total);\n    }\n}`,
+    starterCode: `public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n${LOOP.replace("<=", "<")}\n        System.out.println(total);\n    }\n}`,
+  },
+};
+
+/** Each row a line wraps to, as the text on it and where its first character starts. */
+function rowsOf(element: Element): { start: number; text: string }[] {
+  const rows = new Map<number, { start: number; text: string }>();
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+
+    for (let index = 0; index < text.length; index += 1) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const { left, top, width } = range.getBoundingClientRect();
+      const row = rows.get(Math.round(top));
+      const visible = text[index] !== " " && width > 0;
+
+      if (row) {
+        row.text += text[index];
+        row.start = visible ? Math.min(row.start, left) : row.start;
+      } else {
+        rows.set(Math.round(top), { start: visible ? left : Infinity, text: text[index] ?? "" });
+      }
+    }
+  }
+
+  return [...rows.values()];
+}
+
+function lineRows(number: number) {
+  const line = document.querySelectorAll('[data-slot="code-line"]')[number - 1];
+  const mirror = line?.querySelector('[data-slot="activity-code-line-input"] > span');
+  const code = mirror ?? line?.children[1];
+
+  if (!code) {
+    throw new Error(`No line ${number}`);
+  }
+
+  return rowsOf(code);
+}
+
+async function expectWrappedLoop() {
+  await expect.poll(() => lineRows(4).length).toBeGreaterThan(1);
+
+  for (const number of [2, 3, 4, 5]) {
+    const rows = lineRows(number);
+    const starts = rows.map((row) => Math.round(row.start));
+    expect(new Set(starts), `line ${number}'s rows start where its code does`).toHaveLength(1);
+  }
+
+  const words = lineRows(4).flatMap((row) => row.text.trim().split(/\s+/u));
+  expect(words).toStrictEqual(LOOP.trim().split(/\s+/u));
+  expect(lineRows(3)[0]?.start).toBeGreaterThan(lineRows(2)[0]?.start ?? Infinity);
+}
+
+const lineFour = () => page.getByRole("textbox", { name: "Line 4, yours to edit" });
+
+/** One character of the code's font, as the lines draw it. */
+function column(): number {
+  const line = document.querySelectorAll('[data-slot="code-line"]')[1];
+  const probe = document.createElement("span");
+  probe.textContent = "0".repeat(10);
+  line?.children[1]?.append(probe);
+  const width = probe.getBoundingClientRect().width / 10;
+  probe.remove();
+  return width;
+}
 
 describe("a code runner in a language our servers run", () => {
   it("names the language's file, shows each phase once a run takes a moment, and checks the run it graded", async () => {
@@ -336,5 +415,29 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(runButton()).toBeEnabled();
     await runButton().click();
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+  });
+
+  describe("on a phone, where lines wrap", () => {
+    it("breaks the line to edit between words and starts its rows under its code", async () => {
+      await page.viewport(390, 844);
+      openJava(async () => printed("5050\n"), loopRunner);
+      await lineFour().fill(LOOP);
+
+      await expectWrappedLoop();
+      expect(lineRows(3)[0]?.start).toBeCloseTo((lineRows(2)[0]?.start ?? 0) + 4 * column(), 0);
+    });
+
+    it("keeps each level's depth and whole words at 200% text", async () => {
+      await page.viewport(390, 844);
+      document.documentElement.style.fontSize = "200%";
+
+      try {
+        openJava(async () => printed("5050\n"), loopRunner);
+        await lineFour().fill(LOOP);
+        await expectWrappedLoop();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    });
   });
 });

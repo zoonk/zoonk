@@ -3,17 +3,23 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { BreakPoint, breaksBetween, withBreakPoints, withWordBreakPoints } from "./code-breaks";
+import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
 import { type CodeTokenKind } from "./code-languages";
 import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
 
-const TAB_SIZE = 4;
+export { codeIndent, wrapIndent } from "./code-indent";
 
-/** Code is set a step under the text around it, as a table is (`text-block`). */
-const CODE_TEXT = "font-mono text-block [tab-size:4]";
+/**
+ * Code is set a step under the text around it, as a table is (`text-block`). Every character is one
+ * column (`1ch`) wide and a field wraps where its mirror does, so neither takes the page's tracking
+ * or `pretty` wrapping.
+ */
+const CODE_TEXT = "font-mono text-block tracking-normal text-wrap [tab-size:4]";
 
 /** Code with a field in it: below 16px, iOS zooms in when the field takes focus. */
-export const CODE_FIELD_TEXT = "font-mono text-base leading-7 sm:text-sm sm:leading-6 [tab-size:4]";
+export const CODE_FIELD_TEXT =
+  "font-mono text-base leading-7 tracking-normal text-wrap sm:text-sm sm:leading-6 [tab-size:4]";
 
 const TOKEN_CLASSES: Record<CodeTokenKind, string> = {
   builtin: "text-viz-secondary-text",
@@ -44,7 +50,11 @@ function SnippetContinuationMarks({ indent }: { indent: number }) {
     <span
       className="text-muted-foreground absolute top-[1lh] bottom-0 w-[0.75em] bg-current"
       data-slot="code-wrap-marks"
-      style={{ ...CONTINUATION_MARKS, insetInlineStart: `${indent}ch`, maskPosition: "left top" }}
+      style={{
+        ...CONTINUATION_MARKS,
+        insetInlineStart: indentWidth(indent),
+        maskPosition: "left top",
+      }}
     />
   );
 }
@@ -97,28 +107,6 @@ export function CodeLineNumber({ number, style }: { number: number; style?: Reac
 }
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
-
-/** How many columns a line's leading spaces and tabs take. */
-export function codeIndent(text: string): number {
-  const leading = /^[ \t]*/u.exec(text)?.[0] ?? "";
-
-  return leading
-    .split("")
-    .reduce(
-      (column, character) =>
-        character === "\t" ? column + TAB_SIZE - (column % TAB_SIZE) : column + 1,
-      0,
-    );
-}
-
-/**
- * The rows a wrapped line takes after its first start `indent` characters in, but never more than a
- * third of the way across, so a deep indent in a narrow column (large text) leaves room for code.
- */
-export function wrapIndent(indent: number): React.CSSProperties | undefined {
-  const hang = `min(${indent}ch, 33%)`;
-  return indent > 0 ? { paddingInlineStart: hang, textIndent: `calc(-1 * ${hang})` } : undefined;
-}
 
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
 const KEEPS_SHAPE = "@lg:whitespace-pre";
@@ -184,27 +172,28 @@ const CODE_SURFACE: Record<CodeFrameVariant, string> = {
 };
 
 /**
- * Lines of code (`lineCount` of them), which wrap in a narrow block and scroll sideways in a wide
- * one, as a table does, their numbers staying put (`label` says what scrolls). `field` sizes it for
- * a field inside it. Code reads left to right in every language.
+ * The code's `lines`, which wrap in a narrow block and scroll sideways in a wide one, as a table
+ * does, their numbers staying put (`label` says what scrolls). `field` sizes it for a field inside
+ * it. Code reads left to right in every language.
  */
 export function CodeFrame({
   children,
   className,
   field = false,
   label,
-  lineCount,
+  lines,
   variant = "inset",
 }: {
   children: React.ReactNode;
   className?: string;
   field?: boolean;
   label: string;
-  lineCount: number;
+  lines: readonly string[];
   variant?: CodeFrameVariant;
 }) {
   const style: React.CSSProperties & Record<`--${string}`, string> = {
-    "--code-gutter": `calc(${String(lineCount).length}ch + 0.375rem)`,
+    "--code-gutter": `calc(${String(lines.length).length}ch + 0.375rem)`,
+    "--code-indent-step": indentStep(deepestIndent(lines)),
     "--code-surface": CODE_SURFACE[variant],
   };
 
@@ -214,8 +203,7 @@ export function CodeFrame({
         "@container [--scroll-fade-x-inset:var(--code-gutter)]",
         field ? CODE_FIELD_TEXT : CODE_TEXT,
         variant === "inset" && "-mx-2 pl-2",
-        variant === "panel" &&
-          "bg-muted text-foreground rounded-xl pl-3 font-normal tracking-normal not-italic",
+        variant === "panel" && "bg-muted text-foreground rounded-xl pl-3 font-normal not-italic",
         className,
       )}
       data-variant={variant}
@@ -260,12 +248,13 @@ export function CodeListing(props: CodeListingProps) {
   }
 
   const lines = highlightCode(code, language);
+  const texts = lines.map((tokens) => codeLineText(tokens));
 
   return (
-    <CodeFrame label={label} lineCount={lines.length} variant={variant}>
+    <CodeFrame label={label} lines={texts} variant={variant}>
       {lines.map((tokens, index) => {
         const tone = toneOf?.(index + 1) ?? "plain";
-        const text = codeLineText(tokens);
+        const text = texts[index] ?? "";
         const key = `${index}:${text}`;
 
         return (
@@ -296,20 +285,26 @@ const SNIPPET_HANG = 2;
  */
 export function CodeSnippet({ code, language }: { code: string; language: string | null }) {
   const { snippet } = useSpokenCode();
+  const lines = highlightCode(code, language);
+
+  const step: Record<`--${string}`, string> = {
+    "--code-indent-step": indentStep(deepestIndent(lines.map((tokens) => codeLineText(tokens)))),
+  };
 
   return (
     <span
       className={cn(
         CODE_TEXT,
-        "inline-block max-w-full text-start align-baseline font-normal tracking-normal not-italic",
+        "inline-block max-w-full text-start align-baseline font-normal not-italic",
       )}
       data-slot="code-snippet"
       dir="ltr"
+      style={step}
       translate="no"
     >
       <span className="sr-only select-none">{snippet(code)}</span>
 
-      {highlightCode(code, language).map((tokens, index) => {
+      {lines.map((tokens, index) => {
         const key = `${index}:${codeLineText(tokens)}`;
         const indent = codeIndent(codeLineText(tokens));
 
@@ -319,7 +314,7 @@ export function CodeSnippet({ code, language }: { code: string; language: string
             className="relative block wrap-anywhere whitespace-pre-wrap"
             data-slot="code-snippet-line"
             key={key}
-            style={wrapIndent(indent + SNIPPET_HANG)}
+            style={wrapIndent(indent, SNIPPET_HANG)}
           >
             <CodeTokens tokens={tokens} />
             <SnippetContinuationMarks indent={indent} />
