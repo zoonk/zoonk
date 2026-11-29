@@ -162,8 +162,9 @@ export function markDatabase({
 }
 
 /**
- * A database this checkout's setup didn't create is never replaced: a worktree refuses one with its
- * copy's name, and the primary checkout keeps its own.
+ * The primary checkout keeps a database its setup didn't create. A worktree's copy is named after the
+ * worktree's own path, so one setup didn't finish, such as one a Prisma command created before setup
+ * ran, is rebuilt.
  */
 async function prepareDatabase({
   database,
@@ -194,17 +195,12 @@ async function prepareDatabase({
     return database;
   }
 
-  if (state && state !== "false") {
-    if (isolated) {
-      throw new Error(`Refusing to replace unmanaged database ${name}.`);
-    }
-
+  if (state === "unmanaged" && !isolated) {
     return database;
   }
 
-  // Only unfinished databases from this checkout's previous setup may be rebuilt. Never force a
-  // disconnect.
-  if (state === "false") {
+  // Never force a disconnect.
+  if (state) {
     await query({ source: database.url, sql: `DROP DATABASE "${name}"` });
   }
 
