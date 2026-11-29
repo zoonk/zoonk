@@ -11,26 +11,26 @@ export type ContentPlace = {
   language: string;
   /** The country the content is set in; null is the language's own country. */
   country: string | null;
-  /** A language course's: its content happens where this language is spoken, written in `language`. */
+  /** The language practiced: without a country of its own, content happens where it's spoken. */
   targetLanguage?: string | null;
 };
 
 /**
- * The one decision of which country content is set in. A language course is general, so it
- * happens where its language is spoken, whatever language its learners read. Other content is set
- * in its own country when it names one, else the one content in its language has always been
- * written for. Null when there's no such country.
+ * The one decision of which country content is set in: its own when it names one (an exam's, such
+ * as DELE's Spain). Otherwise a language course, which is general, happens where its language is
+ * spoken, whatever language its learners read, and other content in the country its language has
+ * always been written for. Null when there's no such country.
  */
 export function resolveContentCountry({
   country,
   language,
   targetLanguage,
 }: ContentPlace): string | null {
-  if (targetLanguage) {
-    return getTaughtCountry(targetLanguage);
+  if (country && isCountryCode(country)) {
+    return country;
   }
 
-  return country && isCountryCode(country) ? country : getLanguageCountry(language);
+  return targetLanguage ? getTaughtCountry(targetLanguage) : getLanguageCountry(language);
 }
 
 /** The language's own country formats as the language always has; any other as the language does there. */
