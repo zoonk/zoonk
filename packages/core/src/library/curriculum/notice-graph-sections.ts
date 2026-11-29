@@ -1,13 +1,20 @@
-import { type ExamOutline, formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import {
+  type ExamOutline,
+  findUncoveredTopics,
+  formatExamOutline,
+} from "@zoonk/ai/tasks/curriculum/exam-outline";
 import {
   type SkillGraphParams,
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
 import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
+import { applyGraphCoverage } from "./add-coverage-skills";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 
 type Frame = SkillsPart["frame"];
+type WrittenSection = Parameters<typeof normalizeNoticeSections>[0]["written"][number];
 
 export function listMissingNoticeSubjects({
   graph,
@@ -25,6 +32,46 @@ export function listMissingNoticeSubjects({
       ? [`S${index + 1}`]
       : [],
   );
+}
+
+export function placeNoticeSkills({
+  coverage,
+  graph,
+  outline,
+}: {
+  coverage: Parameters<typeof applyGraphCoverage>[0]["coverage"];
+  graph: PlannedSkillGraph;
+  outline: ExamOutline;
+}) {
+  const placed = applyGraphCoverage({
+    coverage: { ...coverage, missing: [] },
+    graph,
+    outline: {
+      ...outline,
+      subjects: outline.subjects.map((subject) => ({ ...subject, topics: [] })),
+    },
+  });
+
+  const missingSubjects = listMissingNoticeSubjects({ graph: placed.graph, outline });
+
+  if (missingSubjects.length === 0) {
+    return {
+      ...applyGraphCoverage({ coverage, graph, outline }),
+      missingSubjects,
+      needsCoverage: false,
+    };
+  }
+
+  return {
+    ...placed,
+    missingSubjects,
+    needsCoverage: coverage.missing.some(
+      (skill) =>
+        !missingSubjects.some(
+          (id) => skill.area === outline.subjects[Number(id.slice(1)) - 1]?.name,
+        ),
+    ),
+  };
 }
 
 export function buildNoticeFramePrompt({
@@ -104,6 +151,79 @@ function nextCourseKey(courses: readonly { key: string }[]): string {
       (key) => !courses.some((course) => course.key === key),
     ) ?? ""
   );
+}
+
+export function requireNoticeSection({ output, provenance }: WrittenSection): WrittenSection {
+  if (output.skills.length === 0) {
+    throw new Error("No skills were written for the notice sections.");
+  }
+
+  return { output, provenance };
+}
+
+export function addNoticeSections({
+  frame,
+  graph,
+  needsCoverage,
+  outline,
+  subjects,
+  written,
+}: {
+  frame: Frame;
+  graph: PlannedSkillGraph;
+  needsCoverage: boolean;
+  outline: ExamOutline;
+  subjects: readonly string[];
+  written: WrittenSection[];
+}) {
+  const areas = new Set(
+    frame.sections
+      .filter((section) => subjects.includes(section.subject))
+      .map((section) => section.area),
+  );
+
+  const additions = normalizeNoticeSections({
+    frame,
+    outline,
+    skills: graph.skills,
+    written,
+  }).filter(({ skill }) => areas.has(skill.area));
+
+  const skills = additions.map(({ skill }) => skill);
+
+  if ([...areas].some((area) => !skills.some((skill) => skill.area === area))) {
+    throw new Error("The graph writer must teach every missing notice subject.");
+  }
+
+  const used = new Set(skills.map((skill) => skill.course));
+  const existing = new Set(graph.courses.map((course) => course.key));
+  const existingSkills = new Set(graph.skills.map((skill) => skill.key));
+
+  const provenanceByKey = Object.fromEntries(
+    additions.flatMap(({ provenance, skill }) =>
+      provenance && !existingSkills.has(skill.key) ? [[skill.key, provenance]] : [],
+    ),
+  );
+
+  const extended = {
+    ...graph,
+    courses: [
+      ...graph.courses,
+      ...frame.courses.filter((course) => !existing.has(course.key) && used.has(course.key)),
+    ],
+    phases:
+      graph.phases.length > 0
+        ? graph.phases
+        : frame.phases.map((phase) => ({ ...phase, estimatedHours: 0 })),
+    skills: [...graph.skills, ...skills],
+  };
+
+  return {
+    graph: extended,
+    needsCoverage:
+      needsCoverage || findUncoveredTopics({ outline, skills: extended.skills }).length > 0,
+    provenanceByKey,
+  };
 }
 
 export function toNoticeReferences(outline: ExamOutline) {
