@@ -134,6 +134,31 @@ describe(createOnboardingGoals, () => {
     expect(created).toMatchObject({ goals: [{ targetDate: null }], status: "created" });
   });
 
+  it("keeps the card's reading of how much a learn goal asks for, never one a client sends", async () => {
+    const user = await userFixture();
+    const title = "Learn chess";
+    mockSession(user.id);
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [{ draft: { details: { breadth: "bounded" }, kind: "learn", title } }],
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    const [fromCard] = await confirm([
+      { ...cardGoal(card.id, title), details: { breadth: "field", onboardingId: card.id } },
+    ]);
+
+    const [unread] = await confirm([
+      { ...learnGoal({ breadth: "bounded" }), prompt: "Openings", title: "Openings" },
+    ]);
+
+    await expect(findDetails(fromCard)).resolves.toMatchObject({ breadth: "bounded" });
+    await expect(findDetails(unread)).resolves.not.toHaveProperty("breadth");
+  });
+
   describe("confirming a card again", () => {
     it("returns the goal it made instead of making and charging another", async () => {
       const user = await userFixture();
