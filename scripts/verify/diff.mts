@@ -133,7 +133,7 @@ const plan =
   values.plan &&
   planChecks({
     base: values.base,
-    deleted: lines(git(["diff", "--name-only", "--diff-filter=D", base, "--"])),
+    deleted: lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=D", base, "--"])),
     files,
     flags,
     tracked: [...tracked, ...lines(git(["ls-files", "--", "scripts", "apps/apple/scripts"]))],
