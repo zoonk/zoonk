@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -296,6 +297,111 @@ describe("an open mistake after staff correct its question", () => {
         question: "Which step comes first here?",
         replay: { item: { content: reworded, id: item.id }, kind: "item" },
       },
+      status: "open",
+    });
+  });
+
+  it("keeps a multi-select pick whose words hold a semicolon when the question is reworded", async () => {
+    const base = choiceItemContent("Which steps come first?");
+    const [right, second, third, ...others] = base.options;
+
+    if (!right || !second || !third) {
+      throw new Error("Expected three options");
+    }
+
+    const choice = {
+      ...base,
+      options: [
+        right,
+        { ...second, isCorrect: true, misconception: null },
+        { ...third, text: "Stop; then retry" },
+        ...others,
+      ],
+      select: 2,
+    };
+
+    const skill = await skillFixture();
+
+    const [item, user] = await Promise.all([
+      itemFixture({ content: choice, skillId: skill.id }),
+      userFixture(),
+    ]);
+
+    const parsed = parseChoiceItem(item);
+
+    if (!parsed) {
+      throw new Error("Expected a choice item");
+    }
+
+    const { snapshot } = gradeChoiceAnswer({ answer: { selectedIndexes: [0, 2] }, item: parsed });
+    const serialized = JSON.stringify(snapshot);
+    const recorded: unknown = JSON.parse(serialized);
+
+    const mistake = await mistakeFixture({
+      itemId: item.id,
+      skillId: skill.id,
+      snapshot: z.record(z.string(), z.json()).parse(recorded),
+      userId: user.id,
+    });
+
+    const reworded = { ...choice, question: "Which steps come first here?" };
+    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ).resolves.toMatchObject({
+      snapshot: {
+        answer: "Right answer; Stop; then retry",
+        question: "Which steps come first here?",
+        replay: { item: { content: reworded }, kind: "item" },
+      },
+      status: "open",
+    });
+  });
+
+  it("refreshes a missed activity with its reworded prompt", async () => {
+    const { lesson } = await publishedLesson();
+
+    const activity = await libraryStepFixture({
+      content: playableStepContent.activity,
+      kind: "activity",
+      lessonId: lesson.id,
+      position: 2,
+    });
+
+    const user = await userFixture();
+    mockSession(user.id);
+    const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
+
+    if (start.status !== "started") {
+      throw new Error("run did not start");
+    }
+
+    await checkLessonStep({
+      input: {
+        answer: { answer: { kind: "numeric", value: 4 }, kind: "activity" },
+        durationMs: 3000,
+        runId: start.run.runId,
+        timeZone: "UTC",
+      },
+      stepId: activity.id,
+    });
+
+    const mistake = await prisma.mistake.findFirstOrThrow({ where: { userId: user.id } });
+    const prompt = "At 7 am it's −3 °C. By noon, it's 8 degrees warmer.";
+
+    await apply([
+      {
+        id: activity.id,
+        model: "Step",
+        set: { content: { ...playableStepContent.activity, prompt } },
+      },
+    ]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ).resolves.toMatchObject({
+      snapshot: { replay: { lesson: { step: { content: { prompt }, id: activity.id } } } },
       status: "open",
     });
   });

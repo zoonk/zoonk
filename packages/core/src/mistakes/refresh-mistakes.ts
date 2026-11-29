@@ -12,6 +12,7 @@ import {
 import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
+import { getActivityAnswerRules } from "../library/activities/activity-answers";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { type MistakeReplay, readMistakeReplay } from "./mistake-replay";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
@@ -27,8 +28,14 @@ type LessonReplay = Extract<MistakeReplay, { kind: "lesson" }>;
 type OpenMistake = Pick<Mistake, "attemptId" | "id" | "itemId" | "snapshot" | "stepId" | "userId">;
 type Refreshed = { fixed: boolean; snapshot: RecordedMistakeSnapshot; stepId?: string };
 
-/** Their content is the whole question; other screens draw it from words, sentences or rules. */
-const CONTENT_KINDS = new Set<StepKind>(["challenge", "check", "spokenAnswer", "typedAnswer"]);
+/** Their content is the whole question; other screens draw it from words or sentences. */
+const CONTENT_KINDS = new Set<StepKind>([
+  "activity",
+  "challenge",
+  "check",
+  "spokenAnswer",
+  "typedAnswer",
+]);
 
 function sameJson(left: unknown, right: unknown): boolean {
   const leftJson = JSON.stringify(left);
@@ -68,6 +75,19 @@ async function readRecordedAnswer(tx: TransactionClient, mistake: OpenMistake) {
   return lessonStepAnswerSchema.safeParse(attempt?.answer).data ?? null;
 }
 
+/** An activity's answer rules come from its content, so they're worked out again from the corrected one. */
+function correctedStep<Step extends { kind: StepKind }>(moved: Step, content: unknown) {
+  if (moved.kind !== "activity") {
+    return { ...moved, content };
+  }
+
+  const parsed = safeParseStepContent("activity", content);
+
+  return parsed.success
+    ? { ...moved, content: parsed.data, ...getActivityAnswerRules(parsed.data) }
+    : moved;
+}
+
 function toReplay(saved: LessonReplay, step: unknown): LessonReplay {
   const replay = readMistakeReplay({ replay: { ...saved, lesson: { ...saved.lesson, step } } });
   return replay?.kind === "lesson" ? replay : saved;
@@ -98,7 +118,7 @@ async function refreshLessonMistake({
     return { fixed: false, snapshot: { ...snapshot, replay: toReplay(saved, moved) }, stepId };
   }
 
-  const replay = toReplay(saved, { ...moved, content });
+  const replay = toReplay(saved, correctedStep(moved, content));
   const { step } = replay.lesson;
   const lesson = { ...replay.lesson, id: replay.lesson.lessonId };
   const answer = await readRecordedAnswer(tx, mistake);
@@ -173,10 +193,14 @@ function toChoiceAnswer({
     return single ? { selectedIndex: exact } : { selectedIndexes: [exact] };
   }
 
-  const parts = answer.split("; ");
-  const indexes = texts.flatMap((text, index) => (parts.includes(text) ? [index] : []));
+  // Picks are joined with "; ", which an option's own words can hold too, so match whole options.
+  const indexes = texts.flatMap((text, index) =>
+    `; ${answer}; `.includes(`; ${text}; `) ? [index] : [],
+  );
 
-  return !single && indexes.length === parts.length ? { selectedIndexes: indexes } : null;
+  const joined = indexes.map((index) => texts[index] ?? "").join("; ");
+
+  return !single && joined.length === answer.length ? { selectedIndexes: indexes } : null;
 }
 
 function refreshItemMistake({
