@@ -1,4 +1,11 @@
-import { CODE, type Plan, type PlanInput, type PlannedCheck, check } from "./plan-check.mts";
+import {
+  CODE,
+  type Plan,
+  type PlanInput,
+  type PlannedCheck,
+  check,
+  shellQuote,
+} from "./plan-check.mts";
 import { codeChecks } from "./plan-code.mts";
 import { learnerPathQuestions, pageChecks } from "./plan-pages.mts";
 import { pathChecks } from "./plan-paths.mts";
@@ -12,7 +19,7 @@ const INSTRUCTIONS =
 const LISTED_FILES = 40;
 
 function listed(paths: string[], whole: string): string {
-  return paths.length > LISTED_FILES ? whole : paths.join(" ");
+  return paths.length > LISTED_FILES ? whole : paths.map((path) => shellQuote(path)).join(" ");
 }
 
 /**
@@ -61,7 +68,7 @@ export function planChecks(input: PlanInput): Plan {
       ? [
           check(
             "verify-diff",
-            `pnpm verify:diff --base ${input.base}`,
+            `pnpm verify:diff --base ${shellQuote(input.base)}`,
             "the whole branch's diff, once, before the PR is marked ready",
             { evidence: "each item fixed or answered in the PR", stage: "ready" },
           ),

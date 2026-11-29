@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { describe, it } from "vitest";
 import { type ChangedFile, type Flag } from "./diff-audit.mts";
 import { type PlanInput, type Workspace } from "./plan-check.mts";
@@ -36,6 +37,15 @@ function commands(result: ReturnType<typeof plan>): Record<string, string> {
   return Object.fromEntries(result.checks.map((check) => [check.id, check.command]));
 }
 
+/** The words bash reads from a planned command after its fixed prefix. */
+function words(command: string | undefined, prefix: string): string[] {
+  return execFileSync("bash", ["-c", `printf '%s\\n' ${command?.slice(prefix.length)}`], {
+    encoding: "utf8",
+  })
+    .trim()
+    .split("\n");
+}
+
 describe("planning the checks a diff needs", () => {
   it("asks only for the docs checks on a docs-only change", () => {
     const result = plan([file(".agents/skills/verify/SKILL.md")]);
@@ -47,6 +57,29 @@ describe("planning the checks a diff needs", () => {
     });
 
     assert.deepEqual(result.questions, []);
+  });
+
+  it("quotes paths a shell would read, so each planned command runs as printed", () => {
+    const route = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.tsx";
+    const test = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx";
+    const script = "scripts/verify/it's.mts";
+
+    const result = plan([file(route), file(script)], {
+      tracked: [...PAGES, test, "scripts/verify/it's.test.mts"],
+    });
+
+    assert.deepEqual(words(commands(result).format, "pnpm exec oxfmt "), [route, script]);
+    assert.deepEqual(words(commands(result).lint, "pnpm lint "), [route, script]);
+
+    assert.deepEqual(words(commands(result)["test:main"], "pnpm --filter main test "), [
+      "src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx",
+    ]);
+
+    assert.deepEqual(words(commands(result)["test:scripts"], "pnpm exec vitest run "), [
+      "scripts/verify/it's.test.mts",
+    ]);
+
+    assert.equal(commands(result).lint, `pnpm lint '${route}' 'scripts/verify/it'\\''s.mts'`);
   });
 
   it("runs the test beside a changed core file on the test database, and typechecks its importers", () => {

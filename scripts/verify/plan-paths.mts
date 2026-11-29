@@ -1,4 +1,4 @@
-import { CODE, type PlanInput, type PlannedCheck, check } from "./plan-check.mts";
+import { CODE, type PlanInput, type PlannedCheck, check, shellQuote } from "./plan-check.mts";
 
 const INSTALLS = /(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
 const KNIP = /^knip\.jsonc?$/u;
@@ -109,7 +109,7 @@ function e2eChecks(paths: string[]): PlannedCheck[] {
       ? [
           check(
             `e2e:${app}`,
-            `pnpm e2e:${app} ${specs.map((path) => path.slice(`apps/${app}/`.length)).join(" ")}`,
+            `pnpm e2e:${app} ${specs.map((path) => shellQuote(path.slice(`apps/${app}/`.length))).join(" ")}`,
             "E2E specs changed",
             {
               evidence: "passed and failed counts",

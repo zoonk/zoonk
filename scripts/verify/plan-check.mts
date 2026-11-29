@@ -30,6 +30,11 @@ export type PlanInput = {
 
 export const CODE = /\.[cm]?[jt]sx?$/u;
 
+/** Quotes a path for bash and zsh only when it holds a character either shell would read, such as `[lang]` or `(app)`. */
+export function shellQuote(word: string): string {
+  return /^[\w@%+=:,./-]+$/u.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`;
+}
+
 export function check(
   id: string,
   command: string,

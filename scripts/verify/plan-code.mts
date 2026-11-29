@@ -1,5 +1,5 @@
 import { basename, dirname, posix } from "node:path";
-import { type PlanInput, type PlannedCheck, type Workspace } from "./plan-check.mts";
+import { type PlanInput, type PlannedCheck, type Workspace, shellQuote } from "./plan-check.mts";
 
 const TEST = /\.test\.[cm]?[jt]sx?$/u;
 const ROOT_TESTS = /^(?:scripts|apps\/apple\/scripts|apps\/evals\/src)\//u;
@@ -71,7 +71,7 @@ function testCheck({
   const browser = tests.some((path) => path.includes(".browser.test."));
 
   return {
-    command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.join(" ")}`,
+    command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.map((target) => shellQuote(target)).join(" ")}`,
     evidence: "passed and failed counts; every failure fixed",
     id,
     kind: "command",
@@ -196,7 +196,7 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
     ...(rootTests.length > 0
       ? [
           {
-            command: `pnpm exec vitest run ${rootTests.join(" ")}`,
+            command: `pnpm exec vitest run ${rootTests.map((path) => shellQuote(path)).join(" ")}`,
             evidence: "passed and failed counts",
             id: "test:scripts",
             kind: "command" as const,
