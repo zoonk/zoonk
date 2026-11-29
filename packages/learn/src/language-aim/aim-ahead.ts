@@ -1,4 +1,4 @@
-import { type LanguageAimView } from "@zoonk/core/language/aims";
+import { type LanguageAimView } from "@zoonk/core/language/aims/language-aims";
 
 /**
  * The aim as the plan names it ("B1+"), only while it's among its choices, so a learner past their

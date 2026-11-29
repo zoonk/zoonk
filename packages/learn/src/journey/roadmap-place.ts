@@ -1,4 +1,4 @@
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 
 /**
  * Where the learner is among the phases the roadmap draws. One phase is the whole plan, so it has

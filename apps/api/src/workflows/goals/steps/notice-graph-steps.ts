@@ -1,12 +1,16 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/_utils/skill-graph-sections";
 import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import {
   type SkillGraphParams,
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
-import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/_utils/skill-graph-sections";
 import { applyGraphCoverage } from "@zoonk/core/library/curriculum/add-coverage-skills";
+import {
+  type CurriculumScope,
+  getScopeModel,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
   buildNoticeFramePrompt,
@@ -14,7 +18,6 @@ import {
   listMissingNoticeSubjects,
 } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { type CurriculumScope, getScopeModel } from "@zoonk/core/library/curriculum/scope";
 import { toScopedGraphPrompt } from "@zoonk/core/library/curriculum/shared-graph-prompt";
 import {
   writeSkillGraphFrame,
