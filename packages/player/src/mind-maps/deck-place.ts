@@ -1,5 +1,3 @@
-"use client";
-
 import {
   type MindMapTab,
   buildStudyHref,
@@ -11,16 +9,10 @@ import { type ScreenTurn } from "../components/screen-turn";
 import { type DeckSlide, findOpenSlide, listOpenSlides } from "./mind-map-deck";
 import { type ChapterLessons, type LoadLessonMaps, useChapterLessons } from "./use-chapter-lessons";
 
-/** A library tab's deck, or the deck of a review block on the day's list. */
 export type MindMapDeckSource =
   | { goalId: string; kind: "library"; view: MindMapTab }
   | { blockId: string; kind: "review" };
 
-/**
- * Keeps where the learner is: in the address for a reload, and for the next time they study. On
- * a library deck's last map the deck is finished, so the next time starts from the first; a review
- * is finished by its block.
- */
 export function useKeptPlace({
   chapterId,
   isLast,
@@ -55,11 +47,6 @@ export function useKeptPlace({
 
 type ReaderPlace = { index: number; turn: ScreenTurn | null };
 
-/**
- * Where the learner is in the deck and how they turn. In a review, a map the server confirms gone
- * leaves the deck, so it never sits behind a Try again that can't work; the library shows it as no
- * longer available.
- */
 export function useDeckTurns({
   deck,
   load,

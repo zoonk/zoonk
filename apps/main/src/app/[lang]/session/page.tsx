@@ -40,6 +40,7 @@ import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-step-les
 import { findActiveQuestionBlock, findMapReview, findOpenedBlock } from "./session-blocks";
 import { SessionBlockClient, SessionNextStopClient, SessionSummaryClient } from "./session-client";
 import { SessionEntryFallback } from "./session-entry-fallback";
+import { SESSION_EXIT_HREF } from "./session-exit";
 import { MapReviewView } from "./session-map-review";
 
 type Props = PageProps<"/[lang]/session">;
@@ -98,7 +99,6 @@ async function SessionSummaryView({
   );
 }
 
-/** What the address asks of the screen: a lesson's writing, or the map a review's deck is on. */
 type ScreenRequest = {
   limit: LessonLimit | null;
   place: MindMapPlace | null;
@@ -263,7 +263,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   if (result.status !== "ready" && result.status !== "unstarted") {
-    redirect({ href: "/today", locale: language });
+    redirect({ href: SESSION_EXIT_HREF, locale: language });
     return null;
   }
 
@@ -284,7 +284,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   const step = result.day.blocks.find((block) => block.position === result.day.nextPosition);
 
   if (!step) {
-    redirect({ href: "/today", locale: language });
+    redirect({ href: SESSION_EXIT_HREF, locale: language });
     return null;
   }
 

@@ -14,8 +14,7 @@ import { MapReview } from "@zoonk/player/mind-maps/map-review";
 import { type DeckSlide, type LessonMindMap } from "@zoonk/player/mind-maps/mind-map-deck";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useEffect } from "react";
-
-const EXIT_HREF = "/today";
+import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionMapReviewClient({
   block,
@@ -57,8 +56,8 @@ export function SessionMapReviewClient({
       blocks={session.blocks}
       buddy={buddy}
       deck={deck}
-      exitHref={EXIT_HREF}
-      hrefs={{ chapter: "/content/chapters", exit: EXIT_HREF, lesson: "/learn" }}
+      exitHref={SESSION_EXIT_HREF}
+      hrefs={{ chapter: "/content/chapters", exit: SESSION_EXIT_HREF, lesson: "/learn" }}
       key={block.id}
       lessons={lessons}
       place={place}

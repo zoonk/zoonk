@@ -156,10 +156,6 @@ function LessonMapSkeleton() {
   );
 }
 
-/**
- * `lessons` is the slide's chapter's lesson maps: undefined while they load, `failed` when they
- * couldn't be read, `gone` when the chapter left the goal.
- */
 export function LessonMapSlide({
   lesson,
   lessons,

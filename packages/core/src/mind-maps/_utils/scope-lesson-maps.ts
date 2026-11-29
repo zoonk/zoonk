@@ -24,11 +24,7 @@ export async function loadScopeLessonMaps({
   );
 }
 
-/**
- * A lesson two chapters share stays under the first, in course order, so the Lessons tab, its deck
- * and Saved list it once. `lessonMaps` keeps the chapters' order.
- */
-export function listEachLessonOnce(
+export function listFirstLessonPlacements(
   lessonMaps: ReadonlyMap<string, ScopeLessonMap[]>,
 ): Map<string, ScopeLessonMap[]> {
   const placements = Map.groupBy([...lessonMaps.values()].flat(), (map) => map.lessonId);

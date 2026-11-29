@@ -1,5 +1,3 @@
-"use client";
-
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
@@ -25,11 +23,6 @@ export type MapReviewActions = MindMapReaderActions & {
   stop: () => Promise<boolean>;
 };
 
-/**
- * A review block of mind maps: the reader on the maps the block froze, which ends like the day's
- * other blocks. Closing it keeps the learner's place and leaves the block open; a finished block's
- * maps are read again with nothing left to finish.
- */
 export function MapReview({
   actions,
   block,
@@ -51,7 +44,6 @@ export function MapReview({
   exitHref: string;
   hrefs: MindMapReaderHrefs;
   lessons: ChapterLessons;
-  /** The map the address names, after a reload. */
   place: MindMapPlace | null;
   renderCeremony?: MomentCeremony;
   saved: readonly SavedMapTarget[];

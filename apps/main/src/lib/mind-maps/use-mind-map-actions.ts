@@ -1,6 +1,7 @@
 "use client";
 
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
+import { HTTP_NOT_FOUND } from "@/lib/api/http-status";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
@@ -153,9 +154,6 @@ async function saveMindMap({
   const json: unknown = await response.json().catch(() => null);
   return savedMindMapStateSchema.safeParse(json).data?.saved ?? null;
 }
-
-/** The chapter is no longer in the goal's scope, as after a new plan. */
-const HTTP_NOT_FOUND = 404;
 
 async function readLessonMaps(target: {
   chapterId: string;

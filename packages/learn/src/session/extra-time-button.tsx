@@ -12,7 +12,6 @@ const SIZE_CLASS = {
   small: "self-start",
 } as const;
 
-/** On the eve of an exam, more study after the day's list is a review of mind maps. */
 export function useMoreMapsLabel() {
   const t = useExtracted();
 
@@ -38,7 +37,6 @@ export function ExtraTimeButton({
 }: {
   action: () => Promise<boolean>;
   label?: string;
-  /** The maps a review of mind maps holds, when that's what the offer is. */
   maps?: number | null;
   minutes: number;
   size?: keyof typeof SIZE_CLASS;

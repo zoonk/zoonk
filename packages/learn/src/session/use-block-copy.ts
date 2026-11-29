@@ -63,7 +63,6 @@ function useCheckpointTitle() {
   };
 }
 
-/** How many maps a review of mind maps holds, on its row and its step. */
 export function useMapCount() {
   const t = useExtracted();
 

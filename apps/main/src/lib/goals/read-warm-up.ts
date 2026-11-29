@@ -1,10 +1,10 @@
 "use client";
 
 import { getFromBrowser } from "@/lib/api/browser-api";
+import { HTTP_NOT_FOUND } from "@/lib/api/http-status";
 import { type WarmUpDeck, warmUpDeckSchema } from "@zoonk/core/library/warm-ups/warm-up-contract";
 
 const HTTP_UNAUTHORIZED = 401;
-const HTTP_NOT_FOUND = 404;
 
 export async function readWarmUp(warmUpId: string): Promise<WarmUpDeck | null> {
   const response = await getFromBrowser(`/v1/warm-ups/${encodeURIComponent(warmUpId)}`);

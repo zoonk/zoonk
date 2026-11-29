@@ -9,7 +9,10 @@ import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { loadMindMapChapters } from "../../mind-maps/_utils/load-mind-map-chapters";
 import { getMindMapStatus } from "../../mind-maps/_utils/mind-map-view";
 import { toSavedKey, toSavedKeys } from "../../mind-maps/_utils/saved-mind-map-views";
-import { listEachLessonOnce, loadScopeLessonMaps } from "../../mind-maps/_utils/scope-lesson-maps";
+import {
+  listFirstLessonPlacements,
+  loadScopeLessonMaps,
+} from "../../mind-maps/_utils/scope-lesson-maps";
 import { sortBySyllabus } from "../../mind-maps/_utils/syllabus-order";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
 import { readCourseWeights } from "../../plans/planner/course-weights";
@@ -84,15 +87,10 @@ export async function loadMapReview({
   source?: GoalPlanSource;
   tx?: TransactionClient;
 }): Promise<StudyMapRef[]> {
-  const [facts, numbering, savedRows] = await Promise.all([
+  const [facts, numbering, cachedSaves] = await Promise.all([
     loadMindMapChapters({ goal }),
     loadChapterNumbering(goal),
-    readSaves
-      ? readSaves(goal.userId)
-      : tx.savedMindMap.findMany({
-          select: { kind: true, targetId: true },
-          where: { userId: goal.userId },
-        }),
+    readSaves?.(goal.userId),
   ]);
 
   const chapters = sortBySyllabus({
@@ -100,11 +98,30 @@ export async function loadMapReview({
     numbering,
   }).map(({ chapter }) => chapter);
 
-  const saved = toSavedKeys(savedRows);
+  if (chapters.length === 0) {
+    return [];
+  }
 
-  const lessonMaps = listEachLessonOnce(
-    await loadScopeLessonMaps({ chapters, userId: goal.userId }),
-  );
+  const [scopeLessonMaps, savedRows] = await Promise.all([
+    loadScopeLessonMaps({ chapters, userId: goal.userId }),
+    cachedSaves ??
+      tx.savedMindMap.findMany({
+        select: { kind: true, targetId: true },
+        where: {
+          OR: [
+            { kind: "chapter", targetId: { in: chapters.map((chapter) => chapter.chapterId) } },
+            {
+              kind: "lesson",
+              targetId: { in: [...new Set(chapters.flatMap((chapter) => chapter.lessonIds))] },
+            },
+          ],
+          userId: goal.userId,
+        },
+      }),
+  ]);
+
+  const saved = toSavedKeys(savedRows);
+  const lessonMaps = listFirstLessonPlacements(scopeLessonMaps);
 
   const refs = chapters.flatMap((chapter) => {
     const { chapterId } = chapter;

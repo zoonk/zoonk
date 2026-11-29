@@ -6,7 +6,7 @@ import { type ExtraBlocks } from "./extra-blocks";
 import { type StudyBlockView, toStudyBlockView } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";
 
-/** Call inside withSessionAppendLock; appends in order and returns the first new block. */
+/** Requires the session append lock to keep concurrent appends from reusing positions. */
 export async function appendExtraBlocks({
   planned,
   session,

@@ -98,10 +98,6 @@ export function buildMindMapDeck({
     : mindMaps.chapters.flatMap((chapter) => toChapterSlide(chapter));
 }
 
-/**
- * A review block's maps, in the order the block froze them. A map that no longer opens, such as a
- * chapter that left the plan or a lesson rewritten since, is left out.
- */
 export function buildMapReviewDeck({
   mindMaps,
   refs,
@@ -141,10 +137,6 @@ export function findLessonMap({
   return lessons.find((lesson) => lesson.lessonId === slide.lessonId) ?? null;
 }
 
-/**
- * The deck's slides that still open, by index. A lesson map whose chapter left the goal, or whose
- * chapter no longer has it, is confirmed gone; one still loading, or that failed to load, stays.
- */
 export function listOpenSlides({
   deck,
   lessons,
@@ -163,7 +155,6 @@ export function listOpenSlides({
   });
 }
 
-/** The slide to show for `index`: itself while it opens, else the next one that does, else the one before. */
 export function findOpenSlide({
   index,
   open,

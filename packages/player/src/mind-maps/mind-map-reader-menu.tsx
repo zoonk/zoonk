@@ -8,7 +8,6 @@ import { useExtracted } from "next-intl";
 
 export type MindMapReaderHrefs = { chapter: string; exit: string; lesson: string };
 
-/** A review block still open, which the learner can end on any map. */
 export type MapReviewFinish = { busy: boolean; run: () => void };
 
 export function MindMapReaderMenu({

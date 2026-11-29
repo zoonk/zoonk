@@ -12,7 +12,7 @@ import { toChapterMindMapView } from "./_utils/mind-map-view";
 import { toSavedKey, toSavedKeys, toSavedMindMaps } from "./_utils/saved-mind-map-views";
 import {
   type ScopeLessonMap,
-  listEachLessonOnce,
+  listFirstLessonPlacements,
   loadScopeLessonMaps,
 } from "./_utils/scope-lesson-maps";
 import { sortBySyllabus } from "./_utils/syllabus-order";
@@ -127,7 +127,7 @@ export async function listGoalMindMaps(
     viewer?.isGuest ? readGuestSpentMicros(now) : null,
   ]);
 
-  const lessonMaps = listEachLessonOnce(scopeLessonMaps);
+  const lessonMaps = listFirstLessonPlacements(scopeLessonMaps);
   const lessonGroups = toLessonGroups({ chapters, lessonMaps });
 
   return {

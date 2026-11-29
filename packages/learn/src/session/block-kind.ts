@@ -9,7 +9,6 @@ const KIND_BY_BLOCK: Readonly<Record<StudyBlock["kind"], LearnKind>> = {
   review: "review",
 };
 
-/** Practice that only works on the learner's mistakes is the notebook's kind; a review of maps is the maps'. */
 export function getBlockKind(
   block: Pick<StudyBlock, "checkpoint" | "kind" | "maps" | "mistakesOnly" | "patternId" | "screen">,
 ): LearnKind {

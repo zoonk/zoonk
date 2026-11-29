@@ -4,12 +4,10 @@ import {
   type StudySession,
 } from "@zoonk/learn/session/session-types";
 
-/** A review of mind maps opens its deck instead. */
 function isQuestionBlock(block: DayStep): boolean {
   return block.kind !== "learn" && block.screen === "session" && !block.maps;
 }
 
-/** A finished one is read again, so its row on Today opens the same maps. */
 export function findMapReview({
   blockId,
   session,

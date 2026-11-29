@@ -157,7 +157,8 @@ describe("exam eve mind map review", () => {
 
     expect(day.session.missions.every((mission) => mission.kind !== "review")).toBe(true);
 
-    await saveLesson(fixture, 1);
+    const otherGoal = await goalFixture({ userId: fixture.user.id });
+    await saveLesson({ ...fixture, goal: otherGoal }, 1);
     const blockId = block?.id ?? "";
     const sessionId = day.sessionId;
 

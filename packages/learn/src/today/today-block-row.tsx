@@ -152,14 +152,9 @@ function RowTarget({
   const name = <RowName block={block} isNext={isNext} />;
 
   if (lessonAgainId) {
-    return (
-      <LessonAgainLink block={block} lessonId={lessonAgainId}>
-        {name}
-      </LessonAgainLink>
-    );
+    return <LessonAgainLink lessonId={lessonAgainId}>{name}</LessonAgainLink>;
   }
 
-  // A finished review of mind maps opens its maps again to read.
   const readsAgain = block.status === "completed" && Boolean(block.maps);
 
   if ((isFinished(block) && !readsAgain) || block.waitReason || block.preparing || !opens) {

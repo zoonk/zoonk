@@ -50,7 +50,6 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-/** The map an address names, as `buildStudyHref` and a review block's deck write it. */
 export function readMindMapPlace(
   query: Record<string, string | string[] | undefined>,
 ): MindMapPlace | null {
@@ -64,7 +63,6 @@ export function readMindMapPlace(
   return { chapterId, lessonId: lessonId && isUuid(lessonId) ? lessonId : null };
 }
 
-/** Writes the map the learner is on into an address, keeping its other parameters. */
 export function withMindMapPlace({ address, place }: { address: URL; place: MindMapPlace }): URL {
   const next = new URL(address);
   next.searchParams.set("at", place.chapterId);

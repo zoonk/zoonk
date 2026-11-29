@@ -10,7 +10,6 @@ import { recordSessionStart } from "./session-ledger";
 import { type SessionSnapshot } from "./session-snapshot";
 import { type StudySessionRow } from "./study-session-access";
 
-/** Only the first block start may capture start state, open the ledger, and emit Session Started. */
 async function openSession({
   now,
   session,

@@ -3,10 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type DeckSlide, type LessonMindMap } from "./mind-map-deck";
 
-/**
- * A chapter's lesson maps; `gone` when the server says the chapter is no longer the goal's, such as
- * after a new plan; null when they couldn't be read, which a retry can fix.
- */
+/** "gone" is permanent for this deck. Null is a read failure that can be retried. */
 export type LoadLessonMaps = (chapterId: string) => Promise<LessonMindMap[] | "gone" | null>;
 
 export type ChapterLessons = Readonly<Record<string, LessonMindMap[] | "failed" | "gone">>;

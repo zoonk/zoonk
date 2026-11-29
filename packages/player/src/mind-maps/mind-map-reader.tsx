@@ -43,7 +43,6 @@ function getSlideTitle({ lesson, slide }: { lesson: LessonMindMap | null; slide:
   return lesson?.title ?? slide.chapterTitle;
 }
 
-/** Done on a deck's last map: it finishes a review block still open, and otherwise leaves. */
 function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | null }) {
   const t = useExtracted();
 
@@ -58,7 +57,6 @@ function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | nu
   );
 }
 
-/** A review whose maps all went since it began still ends its block. */
 function EmptyDeck({
   exit,
   finish,
@@ -239,9 +237,7 @@ type MindMapReaderProps = {
   actions: MindMapReaderActions;
   /** Frozen when the deck opens: what the server sends later doesn't reorder it under the learner. */
   deck: readonly DeckSlide[];
-  /** A review block still open: Done on the last map, or the menu, finishes it. */
   finish?: MapReviewFinish | null;
-  /** Why finishing failed, over the bar. */
   footerNote?: React.ReactNode;
   hrefs: MindMapReaderHrefs;
   /** The lesson maps the server already read, by chapter: those of the map the deck opens on. */
