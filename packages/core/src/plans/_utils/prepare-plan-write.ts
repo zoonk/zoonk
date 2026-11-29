@@ -138,13 +138,16 @@ async function prepareProposalPreviews({
               state: result.state,
             });
 
-      const effect = change && !("error" in change) && !change.unchanged ? change.effect : null;
+      const priced = change && !("error" in change) && !change.unchanged ? change : null;
+      const { deepen: _previousCard, ...rest } = payload;
 
       return {
         id: proposal.id,
         payload: toPlanChangePayload({
-          ...payload,
-          effect,
+          ...rest,
+          ...(priced?.deepen && { deepen: priced.deepen }),
+          effect: priced?.effect ?? null,
+          operations: priced?.operation ? [priced.operation] : payload.operations,
           previewBasis: getPlanPreviewBasis(context),
         }),
       };

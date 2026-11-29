@@ -10,6 +10,8 @@ import { normalizeString } from "@zoonk/utils/string";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
+import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { parsePlanSettings } from "../plans/planner/plan-state";
@@ -350,6 +352,40 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(restored.settings).lessonRedos ?? []).toStrictEqual([]);
+  });
+
+  it("clears a waiting card when a plan rebuild finds its anchor unavailable", async () => {
+    const { anchor, goal, thread } = await setup(40);
+    mockDeepening();
+
+    const proposal = await proposeTutorPlanChange(
+      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
+    );
+
+    expect(proposal).toMatchObject({ change: { deepen: { topic: TITLE } }, status: "proposed" });
+
+    if (proposal.status !== "proposed") {
+      return;
+    }
+
+    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
+
+    await expect(
+      changeGoalPlan({
+        goalId: goal.id,
+        input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const waiting = await prisma.planChange.findUniqueOrThrow({
+      where: { id: proposal.change.id },
+    });
+
+    const payload = parsePlanChangePayload(waiting.payload);
+
+    expect(waiting.status).toBe("proposed");
+    expect(payload.effect).toBeNull();
+    expect(payload.deepen).toBeUndefined();
   });
 
   it("queues one lesson on a Library miss only after confirmation", async () => {
