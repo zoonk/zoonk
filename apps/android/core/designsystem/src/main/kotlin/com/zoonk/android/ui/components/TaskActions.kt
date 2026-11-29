@@ -124,7 +124,13 @@ private object BarActionsPolicy : MeasurePolicy {
         val lines = barLines(slots, width, gap, roomy)
         val placed =
             lines.map { line ->
-                line.map { (index, size) -> measurables[index].measure(Constraints(minWidth = size, maxWidth = size)) }
+                val measure = { index: Int, size: Int, minHeight: Int ->
+                    measurables[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = minHeight))
+                }
+                val labeled = line.associate { (index, size) -> index to if (slots[index].glyph) null else measure(index, size, 0) }
+                // Larger text grows the labeled buttons past a glyph's size, so the glyph takes their height.
+                val tallest = labeled.values.maxOfOrNull { it?.height ?: 0 } ?: 0
+                line.map { (index, size) -> labeled[index] ?: measure(index, size, tallest) }
             }
         val heights = placed.map { line -> line.maxOf { it.height } }
 

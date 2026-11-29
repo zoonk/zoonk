@@ -26,8 +26,8 @@ struct TutorPanel: View {
           .sheetClose { dismiss() }
       }
       .zoonkSheet()
-      .presentationDetents([.medium, .large])
-      .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+      .presentationDetents([Self.opening, .large])
+      .presentationBackgroundInteraction(.enabled(upThrough: Self.opening))
       .closesOnNavigation()
     }
   }
@@ -94,6 +94,9 @@ struct TutorPanel: View {
       }
     }
   }
+
+  /// Main's sheet opens at 70% of the screen, so the welcome's suggestions show above the composer.
+  private static let opening = PresentationDetent.fraction(0.7)
 
   private var conversation: TutorConversation {
     tutor.conversation(scope)

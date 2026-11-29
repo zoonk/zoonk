@@ -81,8 +81,10 @@ class QuestionBlockScreenshots {
         dark: Boolean = false,
         check: Boolean = false,
         open: Boolean = false,
+        signedIn: Boolean = false,
         vararg questions: JsonObject,
     ) {
+        val app = if (signedIn) signedInApp(rule.activity) else AppContainer.preview(rule.activity)
         val cache =
             AppCache(
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),
@@ -98,7 +100,7 @@ class QuestionBlockScreenshots {
             ZoonkTheme(darkTheme = dark) {
                 val navigator = rememberAppNavigator()
                 val run by viewModel.state.collectAsStateWithLifecycle()
-                run?.let { Runner(read, it, viewModel, AppContainer.preview(rule.activity), navigator, onClose = {}) }
+                run?.let { Runner(read, it, viewModel, app, navigator, onClose = {}) }
             }
         }
 
@@ -175,6 +177,7 @@ class QuestionBlockScreenshots {
     fun phoneIdeas() {
         show(
             "block-phone-ideas",
+            signedIn = true,
             questions = arrayOf(planet("drill" to reteach, "mistakeId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"), next),
         )
     }

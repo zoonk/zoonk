@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -31,6 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -309,9 +312,11 @@ internal fun TutorSheet(
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     // The sheet already sits above the keyboard, so typing takes all the height that's left.
     val share = if (tall && !WindowInsets.isImeVisible) SHEET_SHARE else 1f
+    // Main's max(70dvh, 27rem): larger text gets a taller sheet, so its suggestions still clear the composer.
+    val minHeight = with(LocalDensity.current) { SHEET_MIN_HEIGHT.toDp() }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.fillMaxHeight(share).semantics { paneTitle = identity.name }) {
+        Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
             Row(
                 Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -395,4 +400,5 @@ fun lessonTutorSuggestions(): List<TutorSuggestion> =
     )
 
 private const val SHEET_SHARE = 0.7f
+private val SHEET_MIN_HEIGHT = 432.sp
 private val HEADER_AVATAR_SIZE = 28.dp

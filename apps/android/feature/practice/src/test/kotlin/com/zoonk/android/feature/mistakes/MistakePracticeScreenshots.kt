@@ -260,14 +260,14 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneIdeas() {
-        show("phone-ideas", drill = drill("reteach", lesson = lesson))
+        show("phone-ideas", drill = drill("reteach", lesson = lesson), signedIn = true)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneIdeasDarkLarge() {
         RuntimeEnvironment.setFontScale(2f)
-        show("phone-ideas-dark-font200", drill = drill("reteach", lesson = lesson), dark = true)
+        show("phone-ideas-dark-font200", drill = drill("reteach", lesson = lesson), dark = true, signedIn = true)
     }
 
     @Test
@@ -311,6 +311,7 @@ class MistakePracticeScreenshots {
         show(
             "phone-ideas-lesson-step",
             entry = JsonObject(fixture("mistake-practice-lesson-entry") + ("drill" to drill("reteach", lesson = lesson))),
+            signedIn = true,
         )
 
     @Test
