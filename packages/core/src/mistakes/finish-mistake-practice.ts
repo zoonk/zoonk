@@ -22,7 +22,7 @@ import { getCompletionEnergyContext } from "../stats/completion-energy";
 import { recordLearningEvent } from "../stats/record-learning-event";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
-import { findPracticeBlock } from "./_utils/practice-block";
+import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
 import {
@@ -280,6 +280,12 @@ export async function finishMistakePractice(
   });
 
   if (block) {
+    await markUncheckedBlockMistakes({
+      blockId: block.block.id,
+      mistakeIds: input.unplayableMistakeIds ?? [],
+      userId,
+    });
+
     await finishStudyBlock({
       blockId: block.block.id,
       input: { timeZone },

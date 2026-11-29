@@ -152,6 +152,14 @@ export const mistakePracticeFinishInputSchema = z
     mockId: mistakePracticeInputSchema.shape.mockId,
     skillId: mistakePracticeInputSchema.shape.skillId,
     timeZone: answerTimeZoneSchema,
+    unplayableMistakeIds: z
+      .array(uuidSchema())
+      .max(MAX_EXAM_QUESTIONS)
+      .optional()
+      .meta({
+        description:
+          "In a practice block, mistakes this app version can't show, left out of the run. The block counts them as served so it can finish; they stay open and aren't answers",
+      }),
   })
   .strict()
   .refine(hasOnePracticeScope, practiceScopeMessage)

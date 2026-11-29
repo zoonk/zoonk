@@ -213,6 +213,75 @@ describe("Scoped mistake practice", () => {
     ).resolves.toBe(2);
   });
 
+  it("finishes a block past the mistakes the app couldn't show, leaving them open", async () => {
+    const user = await userFixture();
+    const [played, unplayable, outside] = await questions(user.id);
+
+    const session = await studySessionFixture({
+      startedAt: new Date(),
+      status: "active",
+      userId: user.id,
+    });
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: { mistakeIds: [played!.mistake.id, unplayable!.mistake.id] },
+      sessionId: session.id,
+      status: "pending",
+    });
+
+    mockSession(user.id);
+
+    const answered = await answerMistakePractice({
+      input: {
+        answer: await pickInMistake({ mistakeId: played!.mistake.id }),
+        attemptId: randomUUID(),
+        durationMs: 4000,
+        itemId: played!.item.id,
+        run: { answerIds: [], blockId: block.id },
+        showing: await mistakeShowing(played!.mistake.id),
+        timeZone: "UTC",
+      },
+      mistakeId: played!.mistake.id,
+    });
+
+    if (answered.status !== "ready") {
+      throw new Error(`Expected an answer, got ${answered.status}`);
+    }
+
+    const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const finish = { answerIds: [answered.feedback.answerId], blockId: block.id, timeZone: "UTC" };
+
+    await finishMistakePractice(finish);
+    await expect(blockRow()).resolves.toMatchObject({ completedAt: null });
+
+    await expect(
+      finishMistakePractice({
+        ...finish,
+        ended: true,
+        unplayableMistakeIds: [outside!.mistake.id, unplayable!.mistake.id],
+      }),
+    ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
+
+    await expect(blockRow()).resolves.toMatchObject({
+      completedAt: expect.any(Date),
+      payload: { uncheckedMistakeIds: [unplayable!.mistake.id] },
+      status: "completed",
+    });
+
+    await expect(
+      prisma.mistake.findMany({
+        orderBy: { id: "asc" },
+        select: { id: true, status: true },
+        where: { id: { in: [unplayable!.mistake.id, outside!.mistake.id] } },
+      }),
+    ).resolves.toStrictEqual(
+      [unplayable!.mistake.id, outside!.mistake.id]
+        .toSorted()
+        .map((id) => ({ id, status: "open" })),
+    );
+  });
+
   it("keeps a block fixed from the notebook untouched until the empty completion POST", async () => {
     const user = await userFixture();
     const all = await questions(user.id);
