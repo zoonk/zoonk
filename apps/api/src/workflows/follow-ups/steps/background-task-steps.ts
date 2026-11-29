@@ -12,6 +12,7 @@ import {
 } from "@zoonk/core/memory/insights/daily";
 import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-cause";
 import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-day";
+import { refreshFixedMistakes } from "@zoonk/core/staff/content-fixes/refresh-fixed-mistakes";
 import { updateLessonsShowing } from "@zoonk/core/staff/content-fixes/update-lessons-showing";
 import {
   askToCancelSecondStorePlus,
@@ -54,6 +55,11 @@ export async function settleSessionDayStep(input: Parameters<typeof settleOwedSe
 export async function voiceWordStep(input: Parameters<typeof voiceWord>[0]) {
   "use step";
   await voiceWord(input);
+}
+
+export async function refreshFixedMistakesStep(fixId: string) {
+  "use step";
+  await refreshFixedMistakes(fixId);
 }
 
 export async function updateLessonsShowingStep(input: Parameters<typeof updateLessonsShowing>[0]) {

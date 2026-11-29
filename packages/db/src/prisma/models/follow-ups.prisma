@@ -30,6 +30,7 @@ enum FollowUpKind {
   makeChapterMindMap         @map("make_chapter_mind_map")
   prepareContentFixMedia     @map("prepare_content_fix_media")
   voiceContentFix            @map("voice_content_fix")
+  refreshFixedMistakes       @map("refresh_fixed_mistakes")
   writeSentenceOrders        @map("write_sentence_orders")
   updateLessonsShowing       @map("update_lessons_showing")
   refreshPlanSuggestion      @map("refresh_plan_suggestion")

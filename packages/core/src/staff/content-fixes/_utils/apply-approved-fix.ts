@@ -1,11 +1,13 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
+import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { writePlanInputs } from "../../../library/_utils/plan-input-write";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { type ContentFixMedia, readContentFixMedia } from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
+import { findFixedQuestions, fixesQuestions } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
 import { readyFixMedia } from "./ready-fix-media";
 import { type FixUnit } from "./resolved-change";
@@ -121,6 +123,15 @@ export function applyApprovedFix({
     }
 
     await applyFixChanges(tx, { changes, context: { fixId, media: produced, now }, unit });
+
+    if (fixesQuestions(findFixedQuestions(changes))) {
+      await oweFollowUps({
+        db: tx,
+        followUps: [{ input: { fixId }, kind: "refreshFixedMistakes" }],
+        userId: deciderId,
+      });
+    }
+
     return { changes, status: "applied", unit };
   });
 }
