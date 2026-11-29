@@ -9,7 +9,7 @@ import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { finishPracticeAnswer, readPracticeFeedback } from "./_utils/practice-feedback";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeAnswerInput } from "./contract";
-import { getDrillKind, getDrillTimeLimitSeconds } from "./mistake-drills";
+import { getDrillKind } from "./mistake-drills";
 import { isMistakeShowing } from "./mistake-item";
 import { type MistakeReplay, loadMistakeReplay } from "./mistake-replay";
 import { type MistakePracticeFeedback } from "./practice-feedback";
@@ -112,7 +112,6 @@ export async function answerMistakePractice({
   }
 
   const kind = getDrillKind(mistake.cause);
-  const timeLimitSeconds = getDrillTimeLimitSeconds(kind);
 
   if (!saved) {
     await saveDayBeforeActivity({ goalId, timeZone, userId });
@@ -126,7 +125,6 @@ export async function answerMistakePractice({
       mistake,
       replay,
       saved,
-      timeLimitSeconds,
       timeZone,
       userId,
     });
@@ -143,7 +141,6 @@ export async function answerMistakePractice({
     mistake,
     replay,
     saved,
-    timeLimitSeconds,
     timeZone,
     userId,
   });

@@ -3,26 +3,13 @@ import { applyDrillRules } from "./drill-answer";
 
 const TRAP = "Adds the discount to the price";
 
-const TRAP_DRILL = { kind: "spotTheTrap", timeLimitSeconds: null } as const;
-const TIMED_DRILL = { kind: "timed", timeLimitSeconds: 45 } as const;
+const TRAP_DRILL = { kind: "spotTheTrap" } as const;
 
 describe(applyDrillRules, () => {
   it("leaves answers outside a drill as graded", () => {
     expect(
-      applyDrillRules({ drill: null, durationMs: 90_000, isCorrect: true, misconception: null }),
-    ).toStrictEqual({ isCorrect: true, timeLimitMs: null, trap: null });
-  });
-
-  it("counts an answer that took a timed drill's whole time box as wrong", () => {
-    const answer = { drill: TIMED_DRILL, isCorrect: true, misconception: null };
-
-    expect(applyDrillRules({ ...answer, durationMs: 44_999 })).toStrictEqual({
-      isCorrect: true,
-      timeLimitMs: 45_000,
-      trap: null,
-    });
-
-    expect(applyDrillRules({ ...answer, durationMs: 45_000 }).isCorrect).toBe(false);
+      applyDrillRules({ drill: null, isCorrect: true, misconception: null }),
+    ).toStrictEqual({ isCorrect: true, trap: null });
   });
 
   it("never assigns a trap to an unknown answer", () => {
@@ -30,7 +17,6 @@ describe(applyDrillRules, () => {
       applyDrillRules({
         dontKnow: true,
         drill: TRAP_DRILL,
-        durationMs: 9000,
         isCorrect: false,
         misconception: TRAP,
       }),
@@ -41,7 +27,6 @@ describe(applyDrillRules, () => {
     expect(
       applyDrillRules({
         drill: TRAP_DRILL,
-        durationMs: 9000,
         isCorrect: false,
         misconception: "Picked the discount",
       }).trap,
@@ -50,7 +35,7 @@ describe(applyDrillRules, () => {
 
   it("does not assign a trap to a correct answer even if grading carries a misconception", () => {
     expect(
-      applyDrillRules({ drill: TRAP_DRILL, durationMs: 9000, isCorrect: true, misconception: TRAP })
+      applyDrillRules({ drill: TRAP_DRILL, isCorrect: true, misconception: TRAP })
         .trap,
     ).toBeNull();
   });
@@ -59,7 +44,6 @@ describe(applyDrillRules, () => {
     expect(
       applyDrillRules({
         drill: TRAP_DRILL,
-        durationMs: 9000,
         isCorrect: false,
         misconception: null,
       }).trap,

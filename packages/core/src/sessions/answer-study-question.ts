@@ -225,7 +225,6 @@ export async function answerStudyQuestion({
   const drilled = applyDrillRules({
     dontKnow: "dontKnow" in input.answer,
     drill: drill ?? null,
-    durationMs: input.durationMs,
     isCorrect: graded.isCorrect,
     misconception: graded.snapshot.misconception ?? null,
   });

@@ -158,17 +158,15 @@ function getFixedIds(state: PracticeState, action: Extract<PracticeAction, { typ
     : fixed;
 }
 
-/** An explicit unknown is neutral; the clock running out remains a miss. */
+/** An explicit unknown is neutral. */
 function getPracticeVerdict({
   answer,
   isCorrect,
-  sender,
 }: {
   answer: PracticeAnswer;
   isCorrect: boolean;
-  sender: AnswerSender;
 }): PracticeVerdict {
-  if (sender !== "timer" && "dontKnow" in answer) {
+  if ("dontKnow" in answer) {
     return "read";
   }
 

@@ -3563,7 +3563,6 @@ msgid "All parts handed in"
 msgstr "すべてのパートを提出済み"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7474,12 +7473,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "今日のミッション"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "時間切れです。この問題は不正解として記録され、後の練習でもう一度出てきます。"
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7489,17 +7482,6 @@ msgstr "いい判断です。当てずっぽうで答えるより、自信がな
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "ひっかけ："
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, other {残り#秒}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "残り時間"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7525,11 +7507,6 @@ msgstr "まずポイントを学んでから、実際に使ってみます。"
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "ひっかけがあります。見つけてから答えましょう。"
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "本番と同じく、1問{seconds, number}秒で答えます。"
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7823,6 +7800,11 @@ msgstr "1科目"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "本番と同じように制限時間があります。結果は最後に表示されます。"
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "残り時間"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"

@@ -22,9 +22,8 @@ import {
 } from "../session/question-block/question-feedback";
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes } from "./drill/drill-answer-notes";
-import { DrillCountdown } from "./drill/drill-countdown";
 import { DrillIntro } from "./drill/drill-intro";
-import { type LessonHref, isIdeaFirst, pressesCheck } from "./drill/drill-types";
+import { type LessonHref, isIdeaFirst } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
   type PracticeAnswer,
@@ -52,7 +51,7 @@ function getMainAction(run: Run, step: Step): React.ComponentProps<typeof Questi
 
   return {
     action: sendsItself(step) ? "continue" : "check",
-    busy: phase.kind === "checking" && pressesCheck(phase.sender),
+    busy: phase.kind === "checking" && phase.sender === "check",
     disabled: !answer,
     onPress: () => {
       if (phase.kind === "answerFailed") {
@@ -223,7 +222,6 @@ function ReplayQuestion({
         <DrillAnswerNotes
           drill={step.entry.drill}
           notSure={"dontKnow" in graded.answer}
-          timedOut={graded.sender === "timer"}
           trap={graded.feedback.trap}
         />
         <NotebookNote feedback={graded.feedback} />
@@ -269,14 +267,6 @@ export function PracticeStepView({
         <DrillIntro answered={graded !== null} drill={drill} lessonHref={lessonHref} />
       )}
 
-      {drill.timeLimitSeconds !== null && phase.kind === "answering" && (
-        <DrillCountdown
-          key={step.lesson?.step.id ?? question?.itemId}
-          onTimeUp={run.timeUp}
-          seconds={drill.timeLimitSeconds}
-        />
-      )}
-
       <ReplayQuestion
         key={step.entry.mistakeId}
         run={run}
@@ -299,12 +289,11 @@ export function PracticeStepView({
           question={question}
           trueFalseLabels={trueFalseLabels}
           feedback={graded.feedback}
-          notSure={graded.sender !== "timer" && "dontKnow" in graded.answer}
+          notSure={"dontKnow" in graded.answer}
           notes={
             <DrillAnswerNotes
               drill={drill}
               notSure={"dontKnow" in graded.answer}
-              timedOut={graded.sender === "timer"}
               trap={graded.feedback.trap}
             />
           }

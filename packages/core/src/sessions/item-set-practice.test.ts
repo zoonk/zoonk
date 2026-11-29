@@ -160,8 +160,7 @@ describe("question sets in practice", () => {
           kind: "retry" as const,
           lessonId: null,
           mistakeId: mistake.id,
-          timeLimitSeconds: null,
-        },
+                  },
       ],
       itemIds: readBlockPayload(block).itemIds.filter((id) => !setItems.includes(id)),
     };

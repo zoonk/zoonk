@@ -56,12 +56,11 @@ export function toDrillView({
   drill,
   lessons,
 }: {
-  drill: Pick<MistakeDrill, "kind" | "lessonId" | "timeLimitSeconds">;
+  drill: Pick<MistakeDrill, "kind" | "lessonId">;
   lessons: ReadonlyMap<string, DrillLesson>;
 }): DrillView {
   return {
     kind: drill.kind,
     lesson: drill.lessonId ? (lessons.get(drill.lessonId) ?? null) : null,
-    timeLimitSeconds: drill.timeLimitSeconds,
   };
 }

@@ -19,13 +19,15 @@ const capsuleSchema = z.object({
   title: z.string(),
 });
 
-/** A missing drill kind means a plain retry. */
+/** A missing drill kind means a plain retry, as does "timed" from blocks saved when drills had a clock. */
 const drillSchema = z.object({
   itemIds: z.array(z.string()),
-  kind: z.enum(MISTAKE_DRILL_KINDS).default("retry"),
+  kind: z
+    .enum([...MISTAKE_DRILL_KINDS, "timed"])
+    .default("retry")
+    .transform((kind) => (kind === "timed" ? "retry" : kind)),
   lessonId: z.string().nullable().default(null),
   mistakeId: z.string(),
-  timeLimitSeconds: z.number().int().positive().nullable().default(null),
 });
 
 const checkpointSchema = z.object({

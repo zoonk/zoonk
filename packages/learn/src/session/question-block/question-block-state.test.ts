@@ -153,7 +153,7 @@ describe(questionBlockReducer, () => {
 
   it.each([
     { durationMs: 30_000, sender: "notSure" },
-    { durationMs: 45_000, sender: "timer" },
+    { durationMs: 45_000, sender: "check" },
   ] as const)(
     "keeps the question open when an answer couldn't be saved, to send again as $sender sent it after $durationMs ms",
     ({ durationMs, sender }) => {
