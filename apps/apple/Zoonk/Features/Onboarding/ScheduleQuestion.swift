@@ -327,7 +327,7 @@ struct ScheduleQuestion: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
 
-          AimName(aim: languageAim.name(of: aim))
+          Text(aimName: languageAim.name(of: aim))
             .typeStyle(.rowTitle)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

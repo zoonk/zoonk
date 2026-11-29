@@ -59,24 +59,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/plan",
   },
   {
-    configuration: "phone touch",
-    issue: 3136,
-    maxMeasured: 162.7,
-    piece: "list-group",
-    reason: "The expanded language phase's child rows count as a gap on iOS, on main too",
-    relation: "gap",
-    scenario: "plan-language-after-test-light",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3136,
-    maxMeasured: 162.7,
-    piece: "list-group",
-    reason: "The expanded language phase's child rows count as a gap on iOS, on main too",
-    relation: "gap",
-    scenario: "plan-language-after-test-dark",
-  },
-  {
     configuration: "laptop keys",
     issue: 2832,
     maxMeasured: 10,
@@ -181,5 +163,25 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "lone-word",
     scenario: "/fr/plan",
     words: "Teste tes connaissances",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3611,
+    maxMeasured: 32,
+    piece: "list-group",
+    reason:
+      "iOS reads Adjust plan's Focus test card and subject cards as one list: the card's icon puts its title after theirs, on main too",
+    relation: "label-start",
+    scenario: "adjust-exam-full-iphone",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3611,
+    maxMeasured: 16,
+    piece: "list-group",
+    reason:
+      "iOS reads Adjust plan's Focus test card and subject cards as one list: each card ends inside its card, on main too",
+    relation: "end-edge",
+    scenario: "adjust-exam-full-iphone",
   },
 ];

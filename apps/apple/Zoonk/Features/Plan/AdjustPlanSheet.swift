@@ -136,17 +136,7 @@ struct AdjustPlanSheet: View {
 
       editor.run { await editor.change([.aim(choice.aim)]) }
     } words: {
-      VStack(alignment: .leading, spacing: 2) {
-        AimName(aim: name)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-
-        if let detail {
-          Text(detail)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
+      ChoiceWords(title: Text(aimName: name), detail: detail.map { Text($0) })
     }
   }
 

@@ -982,15 +982,39 @@
         return id
       }
 
+      func groupKey(_ cell: ListCells.Cell) -> String {
+        nestOfCell[cellKey(cell)].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+      }
+
       func sectionGroup(_ cell: ListCells.Cell, piece: String) -> String {
-        let nest = nestOfCell[cellKey(cell)]
-        let inGroup = cells.cells.filter {
-          $0.section == cell.section && nestOfCell[cellKey($0)] == nest
-        }
+        let key = groupKey(cell)
+        let inGroup = cells.cells.filter { $0.section == cell.section && groupKey($0) == key }
         return group(
-          nest.map { "\(cell.section).\($0.uuidString)" } ?? cell.section, piece: piece,
-          frames: inGroup.map(\.frame),
+          key, piece: piece, frames: inGroup.map(\.frame),
           endEdge: inGroup.map(\.contentEnd).max() ?? cell.frame.maxX, source: nil)
+      }
+
+      let columns = Dictionary(grouping: cells.cells, by: \.section).mapValues {
+        $0.sorted { $0.frame.minY < $1.frame.minY }
+      }
+
+      // A row that opens a fold holds the rows it opens, as main's path row holds its open
+      // chapters, so the row after them is its neighbor: the cells right under it that belong to
+      // neither its group nor one around it. A gap under it ends what it holds, so it still shows.
+      func held(_ cell: ListCells.Cell) -> CGRect {
+        guard let column = columns[cell.section],
+          let index = column.firstIndex(where: { $0.view === cell.view })
+        else { return cell.frame }
+
+        let around = Set(column[...index].map(groupKey))
+        var frame = cell.frame
+
+        for next in column[(index + 1)...] {
+          guard !around.contains(groupKey(next)), next.frame.minY - frame.maxY <= 0.5 else { break }
+          frame = frame.union(next.frame)
+        }
+
+        return frame
       }
 
       func addRow(
@@ -1026,7 +1050,7 @@
         // A cell with one declared row is that row; nested rows in a cell keep their own frames.
         let alone = declaredPerCell[cellKey(cell)] == 1
         addRow(
-          row, piece: piece.rawValue, bounds: alone ? cell.frame : record.frame,
+          row, piece: piece.rawValue, bounds: alone ? held(cell) : record.frame,
           endEdge: cell.contentEnd, flow: cell.section, stacked: record.stacked, cell: cell)
       }
 

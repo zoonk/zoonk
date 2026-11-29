@@ -160,15 +160,13 @@ func aimTitle(language: String?) -> String {
   )
 }
 
-/// "B1 · Everyday conversations", the level in mono.
-struct AimName: View {
-  let aim: String
-
-  var body: some View {
+extension Text {
+  /// "B1 · Everyday conversations", the level in mono.
+  init(aimName aim: String) {
     if let label = aimLabel(aim) {
-      Text("\(Text(verbatim: aim).monospaced())\u{00A0}· \(label)")
+      self = Text("\(Text(verbatim: aim).monospaced())\u{00A0}· \(label)")
     } else {
-      Text(verbatim: aim).monospaced()
+      self = Text(verbatim: aim).monospaced()
     }
   }
 }
@@ -198,19 +196,11 @@ struct AimChoicesSheet: View {
               apply(choice.aim)
             } label: {
               ChoiceRowLabel(isPicked: choice.aim == languageAim.aim) {
-                VStack(alignment: .leading, spacing: 2) {
-                  AimName(aim: languageAim.name(of: choice.aim))
-                    .typeStyle(.rowTitle)
-                    .foregroundStyle(Color(.foreground))
-
-                  if let detail = aimChoiceDetail(
-                    end: choice.aim == languageAim.aim ? currentEnd : ends[choice.aim])
-                  {
-                    Text(detail)
-                      .typeStyle(.meta)
-                      .foregroundStyle(.mutedForeground)
-                  }
-                }
+                ChoiceWords(
+                  title: Text(aimName: languageAim.name(of: choice.aim)),
+                  detail: aimChoiceDetail(
+                    end: choice.aim == languageAim.aim ? currentEnd : ends[choice.aim]
+                  ).map { Text($0) })
               }
             }
             .pickedRow(choice.aim == languageAim.aim)

@@ -741,7 +741,7 @@ private struct RowEditor: View {
             text = aim
             save()
           } label: {
-            AimName(aim: aim)
+            Text(aimName: aim)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(.vertical, 6)
               .contentShape(.rect)

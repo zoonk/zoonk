@@ -229,7 +229,7 @@ private struct PlanPhaseRow: View {
       if let itemId {
         PlanRouteLink(route: .challenge(planItemId: itemId)) { row }
         if funded == nil || funded?.status == "todo" {
-          MockScheduleLink(planItemId: itemId, today: context.plan.today) {
+          MockScheduleLink(planItemId: itemId, today: context.plan.today, isRow: true) {
             context.show(.mockSchedule(itemId))
           }
         }
@@ -1267,6 +1267,7 @@ struct FoldedNames: View {
               .frame(width: bulletWidth, alignment: .leading)
               .accessibilityHidden(true)
             Text(name)
+              .layoutPart(.label, text: Text(name))
           }
         }
       }
@@ -1275,6 +1276,7 @@ struct FoldedNames: View {
       .foregroundStyle(.mutedForeground)
     } value: {
     }
+    .layoutNest()
     .listRowSeparator(.hidden)
   }
 }
