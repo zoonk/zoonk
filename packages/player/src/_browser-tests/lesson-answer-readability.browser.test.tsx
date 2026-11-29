@@ -42,7 +42,7 @@ function wordBoxes(answer: Element) {
 
 const MISS = "Em apenas um dos átomos";
 
-/** Misses, so the right answer is the option that shows a tag. */
+/** Misses, so Check marks the other option as the right answer. */
 async function checkAMiss() {
   await page.getByRole("radio", { name: MISS }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
@@ -91,7 +91,7 @@ describe("checked answer readability", () => {
     { fontFamily: "", fontSize: "400%", width: 320 },
     { fontFamily: "monospace", fontSize: "200%", width: 400 },
   ])(
-    "keeps the answer and tag readable at $fontSize on a $width px phone",
+    "keeps a checked answer readable at $fontSize on a $width px phone",
     async ({ fontFamily: enlargedFontFamily, fontSize: enlargedFontSize, width }) => {
       await atViewport({ height: 844, width }, async () => {
         const fontSize = document.documentElement.style.fontSize;
@@ -102,25 +102,13 @@ describe("checked answer readability", () => {
 
           const selected = page.getByRole("radio", { name: ANSWER });
           await checkAMiss();
-          await expect.element(selected.getByText("Correct")).toBeVisible();
+          await expect.element(selected).toHaveAttribute("data-result", "right");
 
           document.documentElement.style.fontSize = enlargedFontSize;
           document.documentElement.style.fontFamily = enlargedFontFamily;
 
           const answer = selected.getByText(ANSWER, { exact: true }).element();
-          const tag = selected.getByText("Correct").element().getBoundingClientRect();
           const range = document.createRange();
-          range.selectNodeContents(answer);
-
-          for (const line of range.getClientRects()) {
-            const overlaps =
-              line.left < tag.right &&
-              line.right > tag.left &&
-              line.top < tag.bottom &&
-              line.bottom > tag.top;
-
-            expect(overlaps).toBe(false);
-          }
 
           const splitWords: string[] = [];
           const text = document.createTreeWalker(answer, NodeFilter.SHOW_TEXT).nextNode();
@@ -194,7 +182,7 @@ describe("checked answer readability", () => {
           const beforeLines = answer.element().getClientRects().length;
 
           await checkAMiss();
-          await expect.element(selected.getByText("Correct")).toBeVisible();
+          await expect.element(selected).toHaveAttribute("data-result", "right");
 
           expect(answer.element().getClientRects()).toHaveLength(beforeLines);
         } finally {
@@ -239,7 +227,7 @@ describe("checked answer readability", () => {
     { answer: "Their water didn't come from the Broad Street pump", width: 440 },
     { answer: ANSWER, width: 450 },
   ])(
-    "keeps the words of $answer in place when Check adds the tag at $width px",
+    "keeps the words of $answer in place when Check marks it at $width px",
     async ({ answer, width }) => {
       await atViewport({ height: 844, width }, async () => {
         renderLessonPlayer({ lesson: lessonWithAnswer(answer) });
@@ -249,14 +237,14 @@ describe("checked answer readability", () => {
         const before = wordBoxes(words);
 
         await checkAMiss();
-        await expect.element(option.getByText("Correct")).toBeVisible();
+        await expect.element(option).toHaveAttribute("data-result", "right");
 
         expect(wordBoxes(words)).toStrictEqual(before);
       });
     },
   );
 
-  it("keeps a formula wider than the row beside its mark, scrolling sideways, the tag under it", async () => {
+  it("keeps a formula wider than the row beside its mark, scrolling sideways", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       const lesson = lessonWithAnswer(LONG_FORMULA);
       renderLessonPlayer({ lesson, mathMarkup: collectMathMarkup(lesson) });
@@ -271,11 +259,10 @@ describe("checked answer readability", () => {
 
       const selected = page.elementLocator(option);
       await checkAMiss();
-      await expect.element(selected.getByText("Correct")).toBeVisible();
+      await expect.element(selected).toHaveAttribute("data-result", "right");
 
       const mark = option.firstElementChild?.getBoundingClientRect();
       const formula = drawing.closest("[data-slot='inline-math']")?.getBoundingClientRect();
-      const tag = selected.getByText("Correct").element().getBoundingClientRect();
 
       if (!mark || !formula) {
         throw new Error("The answer must draw its mark and its formula.");
@@ -285,7 +272,6 @@ describe("checked answer readability", () => {
       expect(scrollersBetween(drawing, option)).toHaveLength(1);
       expect(formula.left).toBeGreaterThanOrEqual(mark.right);
       expect(formula.top).toBeLessThan(mark.bottom);
-      expect(tag.top).toBeGreaterThanOrEqual(formula.bottom);
     });
   });
 

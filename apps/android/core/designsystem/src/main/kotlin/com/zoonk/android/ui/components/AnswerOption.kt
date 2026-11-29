@@ -53,9 +53,11 @@ import androidx.compose.ui.layout.VerticalAlignmentLine
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
@@ -125,6 +127,8 @@ fun AnswerOption(
     val label = MaterialTheme.typography.labelLarge
     val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = LineBreak.Strategy.Simple))
     val shownTag: (@Composable () -> Unit)? = tag ?: result?.let { checked -> { AnswerTag(picked, checked, guessed = guessed) } }
+    // A missed right answer is told apart by its color alone, so TalkBack hears it said.
+    val spokenResult = if (result == AnswerResult.Right && !picked) stringResource(R.string.answer_tag_correct) else null
 
     TagBesideOrUnder(
         modifier =
@@ -158,7 +162,8 @@ fun AnswerOption(
                             }
                         }
                     },
-                ).padding(if (stacked) PaddingValues(STACKED_PADDING) else PaddingValues(horizontal = 16.dp, vertical = 13.dp)),
+                ).then(if (spokenResult == null) Modifier else Modifier.semantics { stateDescription = spokenResult })
+                .padding(if (stacked) PaddingValues(STACKED_PADDING) else PaddingValues(horizontal = 16.dp, vertical = 13.dp)),
         content = { ProvideTextStyle(optionStyle, content) },
         tag = shownTag ?: {},
         leading =
