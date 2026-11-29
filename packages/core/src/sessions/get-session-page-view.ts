@@ -3,6 +3,7 @@ import { type GoalKind, prisma } from "@zoonk/db";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readLessonStates } from "../learner/facts/lesson-states";
+import { getRequestInstant } from "../learner/facts/request-instant";
 import { getSession } from "../users/get-session";
 import { withLessonScreens } from "./_utils/lesson-screens";
 import { readSavedDayView } from "./_utils/read-saved-day-view";
@@ -35,7 +36,7 @@ function readNextStop(session: StudySessionView | UnstartedDayView): NextStopFac
 
 /** Read-only entry data; never creates session or block ids. */
 export async function getSessionPageView(
-  input: TodayStudySessionInput & { blockId?: string },
+  input: TodayStudySessionInput & { blockId?: string; showsMapReview?: boolean },
 ): Promise<SessionPageViewResult> {
   "use cache: private";
 
@@ -81,8 +82,22 @@ export async function getSessionPageView(
   const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
 
   const day = saved
-    ? { selection: null, session: await readSavedDayView({ session: saved, timeZone, userId }) }
-    : await readStudyDay({ goal, now: new Date(), timeZone, userId });
+    ? {
+        selection: null,
+        session: await readSavedDayView({
+          session: saved,
+          showsMapReview: input.showsMapReview,
+          timeZone,
+          userId,
+        }),
+      }
+    : await readStudyDay({
+        goal,
+        now: await getRequestInstant(),
+        showsMapReview: input.showsMapReview,
+        timeZone,
+        userId,
+      });
 
   const goalView = { id: goal.id, kind: goal.kind };
 

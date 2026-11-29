@@ -108,6 +108,7 @@ export async function recordStudySessionStop({
 export async function stopStudySession(input: {
   input: StudySessionTimeZoneInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<StudySessionSummaryResult> {
   const stopped = await recordStudySessionStop(input);
   return stopped.status === "ready" ? getStudySessionSummary(input) : stopped;

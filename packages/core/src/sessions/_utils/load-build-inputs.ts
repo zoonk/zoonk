@@ -29,6 +29,7 @@ import { getExamPrepAccess } from "./exam-access";
 import { loadLivingPlanSignals } from "./living-plan-session";
 import { loadDayRemediation } from "./load-day-remediation";
 import { loadDayPlanLessons } from "./load-plan-lessons";
+import { loadPlannedMapReview } from "./load-planned-map-review";
 import { loadReviewCapsules } from "./load-review-capsules";
 import { getPlanTopics } from "./practice-blocks";
 import { loadPracticeClaims } from "./practice-claims";
@@ -242,6 +243,8 @@ export async function loadSessionBuildInput(
     unwritten: getDayUnwrittenTime({ reservedItems, today: localDate }),
   };
 
+  const mapReview = await loadPlannedMapReview({ base, context, plan });
+
   if (!base.mockReplacesDay && !context.savedDay) {
     base.remedial = await loadDayRemediation({ context, plan });
   }
@@ -252,7 +255,7 @@ export async function loadSessionBuildInput(
     checkpoints,
     loadInput: async (checkpointItems) =>
       finalizeBuildInput({
-        input: { ...base, ...(await loadDayWork({ ...work, checkpointItems })) },
+        input: { ...base, ...mapReview, ...(await loadDayWork({ ...work, checkpointItems })) },
         keepsBlocks,
         plan,
         review: { ...review, reserved: isReviewDay ? checkpointItems : undefined },

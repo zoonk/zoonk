@@ -10,7 +10,11 @@ import { chapterMapClaims, offerChapterMaps, sortBulkChapters } from "./_utils/b
 import { loadMindMapChapters } from "./_utils/load-mind-map-chapters";
 import { toChapterMindMapView } from "./_utils/mind-map-view";
 import { toSavedKey, toSavedKeys, toSavedMindMaps } from "./_utils/saved-mind-map-views";
-import { type ScopeLessonMap, loadScopeLessonMaps } from "./_utils/scope-lesson-maps";
+import {
+  type ScopeLessonMap,
+  listEachLessonOnce,
+  loadScopeLessonMaps,
+} from "./_utils/scope-lesson-maps";
 import { sortBySyllabus } from "./_utils/syllabus-order";
 import {
   type GoalMindMapView,
@@ -26,23 +30,6 @@ function isListed(
   view: ReturnType<typeof toChapterMindMapView>,
 ): view is Omit<GoalMindMapView, "subject"> {
   return view.status !== "unavailable";
-}
-
-/**
- * A lesson two chapters share stays under the first, in course order, so the Lessons tab, its deck
- * and Saved list it once. `lessonMaps` keeps the chapters' order.
- */
-function listEachLessonOnce(
-  lessonMaps: ReadonlyMap<string, ScopeLessonMap[]>,
-): Map<string, ScopeLessonMap[]> {
-  const placements = Map.groupBy([...lessonMaps.values()].flat(), (map) => map.lessonId);
-
-  return new Map(
-    [...lessonMaps].map(([chapterId, maps]) => [
-      chapterId,
-      maps.filter((map) => placements.get(map.lessonId)?.[0]?.chapterId === chapterId),
-    ]),
-  );
 }
 
 function toLessonGroups({

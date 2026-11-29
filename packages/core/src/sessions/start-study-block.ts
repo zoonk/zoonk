@@ -5,21 +5,14 @@ import { fillCheckpointQuestions } from "../checkpoints/_utils/fill-checkpoint-q
 import { arePhaseChallengesRequired } from "../checkpoints/_utils/phase-challenge-access";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { startScheduledSitting } from "../exams/mocks/_utils/start-scheduled-mock";
-import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getCompletionEnergyContext } from "../stats/completion-energy";
-import {
-  getBlockElapsedMs,
-  lockStudyBlockClocks,
-  pauseOtherStudyBlocks,
-  pausedBlockTiming,
-} from "./_utils/block-timing";
+import { lockStudyBlockClocks, pausedBlockTiming } from "./_utils/block-timing";
 import { captureSessionSnapshot } from "./_utils/capture-snapshot";
 import { oweStartedDaySettlements } from "./_utils/owe-started-day-settlements";
 import { trackSessionStarted } from "./_utils/session-events";
-import { recordSessionStart } from "./_utils/session-ledger";
-import { type SessionSnapshot } from "./_utils/session-snapshot";
+import { startBlockClock } from "./_utils/start-block-clock";
 import {
   STUDY_SESSION_INCLUDE,
   type StudySessionRow,
@@ -62,40 +55,6 @@ class StudyBlockStartUnchangedError extends Error {
 function isRunningBlock(block: StudySessionBlock): boolean {
   const timing = readBlockPayload(block).timing;
   return block.status === "active" && Boolean(timing ? timing.activeAt : block.startedAt);
-}
-
-/** Only the first block start may capture start state, open the ledger, and emit Session Started. */
-async function openSession({
-  now,
-  session,
-  snapshot,
-  timeZone,
-  tx,
-}: {
-  now: Date;
-  session: StudySessionRow;
-  snapshot: SessionSnapshot | null;
-  timeZone: string;
-  tx: TransactionClient;
-}): Promise<boolean> {
-  const opened = session.startedAt === null;
-  const saved = session.startSnapshot;
-
-  const startSnapshot = {
-    ...(saved !== null && typeof saved === "object" && !Array.isArray(saved) ? saved : {}),
-    ...snapshot,
-  };
-
-  await tx.studySession.update({
-    data: { ...(opened && { startSnapshot, startedAt: now }), status: "active" },
-    where: { id: session.id },
-  });
-
-  if (opened) {
-    await recordSessionStart(tx, { now, session, timeZone });
-  }
-
-  return opened;
 }
 
 async function loadStartableBlock({
@@ -184,10 +143,12 @@ export async function startStudyBlock({
   blockId,
   input,
   sessionId,
+  showsMapReview,
 }: {
   blockId: string;
   input: StudyBlockStartInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<StartStudyBlockResult> {
   const owned = await findOwnedStudyBlock({ blockId, sessionId });
 
@@ -302,39 +263,16 @@ export async function startStudyBlock({
         throw new StudyBlockStartUnchangedError({ status: "questionsNeeded" });
       }
 
-      const opened = await openSession({ now, session: locked, snapshot, timeZone, tx });
-
-      await pauseOtherStudyBlocks({ blockId, lockedIds, now, tx });
-      /** Filling a checkpoint may have replaced its payload; preserve the questions it just picked. */
-      const filledBlock = await tx.studySessionBlock.findUniqueOrThrow({
-        where: { id: current.id },
+      return startBlockClock({
+        block: current,
+        lockedIds,
+        now,
+        session: locked,
+        showsMapReview,
+        snapshot,
+        timeZone,
+        tx,
       });
-
-      const started = await tx.studySessionBlock.update({
-        data: {
-          payload: {
-            ...readBlockPayload(filledBlock),
-            timing: {
-              ...readBlockPayload(filledBlock).timing,
-              activeAt: now.toISOString(),
-              clock: null,
-              elapsedMs: getBlockElapsedMs({ block: filledBlock, now }),
-            },
-          },
-          startedAt: filledBlock.startedAt ?? now,
-          status: "active",
-        },
-        select: { id: true, kind: true, lessonId: true, startedAt: true, status: true },
-        where: { id: current.id },
-      });
-
-      await oweFollowUps({
-        db: tx,
-        followUps: [{ input: { sessionId }, kind: "prepareSession" }],
-        userId,
-      });
-
-      return { block: started, opened, session: locked, status: "ready" as const };
     }),
   );
 

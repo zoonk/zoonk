@@ -8,7 +8,7 @@ import {
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getSessionMemoryFollowUps } from "../../memory/memory-follow-ups";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
-import { readBlockPayload } from "../block-payload";
+import { isMapReview, readBlockPayload } from "../block-payload";
 import { isDayBlock } from "../day-blocks";
 import { type Mission } from "../missions";
 import { type BlockMissionResult } from "../missions/block-mission-result";
@@ -45,13 +45,29 @@ async function keepSessionEnd(
   await tx.studySession.update({ data: { endSnapshot: end }, where: { id: sessionId } });
 }
 
+function sessionEndFollowUps({
+  firstEnd,
+  memoryFollowUps,
+  sessionId,
+}: {
+  firstEnd: boolean;
+  memoryFollowUps: Awaited<ReturnType<typeof getSessionMemoryFollowUps>>;
+  sessionId: string;
+}) {
+  return [
+    { input: { sessionId }, kind: "prepareSession" as const },
+    ...(firstEnd ? memoryFollowUps : []),
+  ];
+}
+
 /** Completes only when no work remains; concurrent block finishes may close the session only once. */
 async function completeIfFinished({
   answers,
+  mapReview,
   session,
   timeZone,
   userId,
-}: SessionDay & { answers: readonly SessionAnswer[] }): Promise<boolean> {
+}: SessionDay & { answers: readonly SessionAnswer[]; mapReview: boolean }): Promise<boolean> {
   const required =
     !session.goal || (await arePhaseChallengesRequired({ goalKind: session.goal.kind, userId }));
 
@@ -82,13 +98,15 @@ async function completeIfFinished({
 
   const [end, memoryFollowUps] = await Promise.all([
     measureSessionState({ goalId: session.goalId, now: endedAt, timeZone, userId }),
-    getSessionMemoryFollowUps({
-      endedAt,
-      goalId: session.goalId,
-      sessionId: session.id,
-      timeZone,
-      userId,
-    }),
+    mapReview
+      ? []
+      : getSessionMemoryFollowUps({
+          endedAt,
+          goalId: session.goalId,
+          sessionId: session.id,
+          timeZone,
+          userId,
+        }),
   ]);
 
   const { data: completed, error } = await safeAsync(() =>
@@ -193,10 +211,9 @@ async function completeIfFinished({
       const firstEnd = !current.endedAt && !current.stoppedAt;
 
       await oweSessionPlanSettlement(tx, {
-        followUps: [
-          { input: { sessionId: session.id }, kind: "prepareSession" },
-          ...(firstEnd ? memoryFollowUps : []),
-        ],
+        followUps: mapReview
+          ? []
+          : sessionEndFollowUps({ firstEnd, memoryFollowUps, sessionId: session.id }),
         goal: session.goal,
         session: current,
         timeZone,
@@ -282,7 +299,9 @@ export async function settleSessionDay({
   const { missions, fullMealPaid } = settled;
   const paidReward = settled.fullMealPaid ? settled.fullMealReward : null;
   const day = { session, timeZone, userId };
-  const sessionCompleted = await completeIfFinished({ ...day, answers });
+  const finishedBlock = session.blocks.find((block) => block.id === blockId);
+  const mapReview = finishedBlock ? isMapReview(readBlockPayload(finishedBlock)) : false;
+  const sessionCompleted = await completeIfFinished({ ...day, answers, mapReview });
 
   return {
     fullMealPaid,

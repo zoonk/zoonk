@@ -52,7 +52,9 @@ export async function openStudyBlockAction(
     return null;
   }
 
-  const { data: result, error } = await safeAsync(() => openStudyBlock(parsed.data));
+  const { data: result, error } = await safeAsync(() =>
+    openStudyBlock({ ...parsed.data, showsMapReview: true }),
+  );
 
   if (error) {
     logError("[openStudyBlockAction] Failed to open a block:", error);
@@ -92,7 +94,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   const { blockId, sessionId, timeZone } = parsed.data;
 
   const { data: result, error } = await safeAsync(() =>
-    finishStudyBlock({ blockId, input: { timeZone }, sessionId }),
+    finishStudyBlock({ blockId, input: { timeZone }, sessionId, showsMapReview: true }),
   );
 
   if (error) {
@@ -160,7 +162,12 @@ export async function addExtraStudyBlockAction(
 
   const { data: opening, error } = await safeAsync(async (): Promise<StudyBlockOpening | null> => {
     const { sessionId, timeZone } = parsed.data;
-    const added = await addExtraStudyBlock({ input: { timeZone }, sessionId });
+
+    const added = await addExtraStudyBlock({
+      input: { timeZone },
+      sessionId,
+      showsMapReview: true,
+    });
 
     if (added.status === "unavailable" && added.reason === "dayOver") {
       return { kind: "today" };
@@ -171,6 +178,7 @@ export async function addExtraStudyBlockAction(
     }
 
     const opened = await openStudyBlock({
+      showsMapReview: true,
       target: { blockId: added.block.id, kind: "block" },
       timeZone,
     });

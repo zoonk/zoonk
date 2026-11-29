@@ -7,6 +7,7 @@ import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { CAPSULE_FORMATS } from "./capsules";
 import { mockIdentitySchema, returningLessonSchema } from "./day-block";
+import { studyMapRefSchema } from "./map-review-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
 
 const capsuleSchema = z.object({
@@ -70,6 +71,7 @@ const blockPayloadSchema = z.object({
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })
@@ -131,6 +133,10 @@ const blockPayloadSchema = z.object({
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
+
+export function isMapReview(payload: Pick<BlockPayload, "maps">): boolean {
+  return payload.maps !== null;
+}
 
 export function isRemedialPractice({
   mistakeIds,

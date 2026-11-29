@@ -4,6 +4,7 @@ import { openStudyDayError } from "@/lib/open-study-day-error";
 import { openStudyDayBodySchema } from "@/lib/openapi/schemas/open-study-day";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { showsMapReview } from "@/lib/study-client-features";
 import { serializeStudySession } from "@/lib/study-session-serializers";
 import { openStudyDay } from "@zoonk/core/sessions/open-study-day";
 import { type NextRequest, NextResponse } from "next/server";
@@ -17,7 +18,11 @@ async function openDay(
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const result = await openStudyDay({ ...body, goalId: path.goalId });
+  const result = await openStudyDay({
+    ...body,
+    goalId: path.goalId,
+    showsMapReview: showsMapReview(request),
+  });
 
   if (result.status !== "opened") {
     return openStudyDayError(result);

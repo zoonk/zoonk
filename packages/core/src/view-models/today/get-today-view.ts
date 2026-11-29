@@ -10,6 +10,7 @@ import { loadExamMoment } from "../../exams/view/load-exam-moment";
 import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
 import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
+import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { type TodayFocusTest } from "../../learner/placement/focus-test-contract";
 import { type LessonGenerationState } from "../../library/generation/lesson-generation-state";
@@ -223,15 +224,18 @@ async function hasPronunciationDue(goal: Goal): Promise<boolean> {
 
 async function readAdmittedToday({
   admission: { owned },
+  showsMapReview,
   timeZone,
 }: {
   admission: Extract<TodayAdmission, { status: "admitted" }>;
+  showsMapReview?: boolean;
   timeZone?: string;
 }): Promise<TodayViewResult> {
   const { userId } = owned;
   const { id, kind, targetDate, title } = owned.goal;
 
-  const day = await readStudyDay({ goal: owned.goal, now: new Date(), timeZone, userId });
+  const now = await getRequestInstant();
+  const day = await readStudyDay({ goal: owned.goal, now, showsMapReview, timeZone, userId });
 
   if (!day) {
     return {
@@ -262,7 +266,7 @@ async function readAdmittedToday({
     loadSessionDay({ day, goal: owned.goal, userId }),
     loadAroundSession({ owned, selection: day.selection, session: day.session, timeZone }),
     getCurrentSuggestedGoal(),
-    loadTodayPlanChange({ goal: owned.goal, now: new Date(), timeZone }),
+    loadTodayPlanChange({ goal: owned.goal, now, timeZone }),
     loadGoalDateKind(owned.goal, day.blueprint),
     loadOpenExamChoice(owned.goal),
     loadSourceChange(id),
@@ -336,12 +340,12 @@ async function readAdmittedToday({
 }
 
 /** Read-only preview or saved session; logical references require Open's POST and prefetch never creates or settles a day. */
-export async function getTodayView(input: TodayStudySessionInput): Promise<TodayViewResult> {
+export async function getTodayView(
+  input: TodayStudySessionInput & { showsMapReview?: boolean },
+): Promise<TodayViewResult> {
   "use cache: private";
 
   const admission = await admitToday(input.goalId);
 
-  return admission.status === "admitted"
-    ? readAdmittedToday({ admission, timeZone: input.timeZone })
-    : admission;
+  return admission.status === "admitted" ? readAdmittedToday({ admission, ...input }) : admission;
 }

@@ -142,9 +142,11 @@ async function readGoalSkillIds(goalId: string | null): Promise<string[]> {
 export async function getStudySessionSummary({
   input,
   sessionId,
+  showsMapReview,
 }: {
   input: StudySessionTimeZoneInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<StudySessionSummaryResult> {
   const owned = await findOwnedStudySession(sessionId);
 
@@ -228,6 +230,8 @@ export async function getStudySessionSummary({
         day,
         readSkillIds: () => readGoalSkillIds(session.goalId),
         session,
+        showsMapReview,
+        timeZone,
         userId,
       }),
     ),

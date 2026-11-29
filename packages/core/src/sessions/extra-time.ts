@@ -14,6 +14,7 @@ export type ExtraTime = {
    * day doesn't list them ({@link listsUpNext}).
    */
   lessons: ExtraLesson[];
+  maps: number | null;
   minutes: number;
 } & ({ available: true; reason: null } | { available: false; reason: ExtraTimeReason });
 
@@ -54,14 +55,14 @@ export function getExtraTime({
   const minutes = EXTRA_BLOCK_MINUTES;
 
   if (!current) {
-    return { available: false, lessons: [], minutes, reason: "dayOver" };
+    return { available: false, lessons: [], maps: null, minutes, reason: "dayOver" };
   }
 
   if (!anytime && !blocks.every((block) => allowsExtraStudy(block))) {
-    return { available: false, lessons: [], minutes, reason: "sessionNotFinished" };
+    return { available: false, lessons: [], maps: null, minutes, reason: "sessionNotFinished" };
   }
 
-  return { available: true, lessons: [], minutes, reason: null };
+  return { available: true, lessons: [], maps: null, minutes, reason: null };
 }
 
 export type UpNextDay = {

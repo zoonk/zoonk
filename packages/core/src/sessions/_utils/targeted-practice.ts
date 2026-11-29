@@ -1,16 +1,12 @@
-import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readBlockPayload } from "../block-payload";
 import { ensureStudySession } from "../ensure-study-session";
 import { type ExtraTimeReason, getExtraTime } from "../extra-time";
-import {
-  appendExtraBlocks,
-  buildExtraLessons,
-  buildExtraPractice,
-  withSessionAppendLock,
-} from "./extra-blocks";
+import { appendExtraBlocks } from "./append-extra-blocks";
+import { buildExtraLessons, buildExtraPractice, withSessionAppendLock } from "./extra-blocks";
 import { type StudyBlockView, toStudyBlockView } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";
 

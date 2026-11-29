@@ -23,15 +23,23 @@ function needsMissionSettlement(session: StudySessionRow, view: StudySessionView
 export async function loadOpenedDayView({
   initialDay,
   session,
+  showsMapReview,
   timeZone,
   userId,
 }: {
   initialDay?: PlannedStudyDay;
   session: StudySessionRow;
+  showsMapReview?: boolean;
   timeZone: string;
   userId: string;
 }): Promise<StudySessionView> {
-  const view = await loadStudySessionView({ initialDay, session, timeZone, userId });
+  const view = await loadStudySessionView({
+    initialDay,
+    session,
+    showsMapReview,
+    timeZone,
+    userId,
+  });
 
   if (!needsMissionSettlement(session, view)) {
     return view;
@@ -44,5 +52,5 @@ export async function loadOpenedDayView({
     where: { id: session.id },
   });
 
-  return loadStudySessionView({ session: current, timeZone, userId });
+  return loadStudySessionView({ session: current, showsMapReview, timeZone, userId });
 }

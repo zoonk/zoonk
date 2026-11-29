@@ -4,6 +4,7 @@ import { type PlannedProduce, toProduceBlock } from "../exams/essays/produce-blo
 import { MINUTES_PER_REVIEW, REVIEW_SHARE_OF_DAY } from "../learner/review-load";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
 import { fillRemainingLessonTime, getWritingMinutes } from "./_utils/fill-session-time";
+import { reserveMapReview } from "./_utils/map-review-block";
 import { fundSessionChallenges } from "./_utils/phase-challenge-day";
 import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-block";
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
@@ -27,6 +28,7 @@ import {
 import { takeReviewCapsules } from "./capsules";
 import { getSessionDayMinutes } from "./fresh-start";
 import { countFullReviewQuestions } from "./full-review";
+import { type StudyMapRef } from "./map-review-contract";
 
 /** Fresh starts reduce review backlog rather than carrying missed reviews into the new day. */
 const FRESH_START_REVIEW_FACTOR = 0.5;
@@ -82,6 +84,7 @@ export type SessionBuildInput = {
   freshStart: StudyFreshStart | null;
   lessons: PlannedLesson[];
   fillLessons?: PlannedLesson[];
+  maps?: StudyMapRef[];
   mockReplacesDay?: boolean;
   /** An exam where a wrong answer cancels a right one: mixed practice is scored net. */
   netScored: boolean;
@@ -115,11 +118,14 @@ export type PlannedBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"
 
 export function buildReviewBlock({
   capsules,
-  input: { placementItemIds, placementRecheckItemIds, weakestReview = false },
+  input,
 }: {
   capsules: readonly BlockCapsule[];
-  input: Pick<SessionBuildInput, "placementItemIds" | "placementRecheckItemIds" | "weakestReview">;
+  input: Partial<Pick<SessionBuildInput, "maps" | "reviewPlanItemId" | "reviewPlanItemKey">> &
+    Pick<SessionBuildInput, "placementItemIds" | "placementRecheckItemIds" | "weakestReview">;
 }): PlannedBlock | null {
+  const { placementItemIds, placementRecheckItemIds, weakestReview = false } = input;
+
   const questions =
     placementItemIds.length + capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
 
@@ -136,6 +142,10 @@ export function buildReviewBlock({
       capsules: [...capsules],
       placementItemIds: [...placementItemIds],
       ...(placementRecheckItemIds && { placementRecheckItemIds }),
+      ...(input.maps?.length && {
+        planItemId: input.reviewPlanItemId,
+        planItemKey: input.reviewPlanItemKey,
+      }),
       skillIds: capsules.flatMap((capsule) => capsule.skillIds),
       weakest: weakestReview,
     }),
@@ -182,7 +192,7 @@ export function buildSessionBlocks(day: SessionBuildInput): {
   plannedMinutes: number;
   remedialGeneration?: ReturnType<typeof fundRemedialBlocks>["remedialGeneration"];
 } {
-  const opening = reserveCourseOpeningLesson(day);
+  const opening = reserveMapReview(day) ?? reserveCourseOpeningLesson(day);
 
   if (!opening) {
     return buildDayBlocks(day);

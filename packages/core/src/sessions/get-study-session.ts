@@ -14,9 +14,11 @@ export type StudySessionResult =
 export async function getStudySession({
   input,
   sessionId,
+  showsMapReview,
 }: {
   input: StudySessionTimeZoneInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<StudySessionResult> {
   const owned = await findOwnedStudySession(sessionId);
 
@@ -27,6 +29,7 @@ export async function getStudySession({
   return {
     session: await loadStudySessionView({
       session: owned.session,
+      showsMapReview,
       timeZone: getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone }),
       userId: owned.userId,
     }),

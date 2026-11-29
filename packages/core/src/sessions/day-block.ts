@@ -46,6 +46,10 @@ export const dayBlockRefSchema = z
       .object({
         extra: z.boolean(),
         fullReview: z.boolean(),
+        mapReview: z
+          .boolean()
+          .optional()
+          .describe("True when this reference identifies an exam-eve mind map review."),
         mistakesOnly: z.boolean(),
         mistakesPractice: z.boolean().default(false).optional(),
         mockPreparationReview: z.boolean().optional(),
@@ -129,7 +133,9 @@ export function getBlockScreen(
   return getDayBlockScreen(block, { lessonReady });
 }
 
-export function toDayBlockRef(block: DayWork & { screen?: DayBlockScreen }): DayBlockRef {
+export function toDayBlockRef(
+  block: DayWork & { maps?: readonly unknown[] | null; screen?: DayBlockScreen },
+): DayBlockRef {
   return {
     areaId: block.areaId,
     chapterId: block.chapterId,
@@ -148,6 +154,7 @@ export function toDayBlockRef(block: DayWork & { screen?: DayBlockScreen }): Day
     flags: {
       extra: block.extra,
       fullReview: block.fullReview,
+      ...((block.maps || block.mapReview) && { mapReview: true }),
       mistakesOnly: block.mistakesOnly,
       ...((block.mistakesPractice || block.screen === "mistakesPractice") && {
         mistakesPractice: true,
@@ -191,6 +198,21 @@ export function isOutsidePlanLesson({
   return reinforcement || Boolean(returning);
 }
 
+function hasSameDayFlags(first: DayBlockRef["flags"], second: DayBlockRef["flags"]): boolean {
+  return (
+    first.extra === second.extra &&
+    first.fullReview === second.fullReview &&
+    Boolean(first.mapReview) === Boolean(second.mapReview) &&
+    first.mistakesOnly === second.mistakesOnly &&
+    Boolean(first.mistakesPractice) === Boolean(second.mistakesPractice) &&
+    (first.returning ?? null) === (second.returning ?? null) &&
+    Boolean(first.mockPreparationReview) === Boolean(second.mockPreparationReview) &&
+    first.refresh === second.refresh &&
+    first.reinforcement === second.reinforcement &&
+    first.weakest === second.weakest
+  );
+}
+
 /** Never opens different work just because it occupies the same position after a change. */
 export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean {
   return (
@@ -201,20 +223,12 @@ export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean 
     first.planItemKey === second.planItemKey &&
     (first.patternId ?? null) === (second.patternId ?? null) &&
     hasSameCheckpoint(first.checkpoint, second.checkpoint) &&
-    first.flags.extra === second.flags.extra &&
-    first.flags.fullReview === second.flags.fullReview &&
-    first.flags.mistakesOnly === second.flags.mistakesOnly &&
-    Boolean(first.flags.mistakesPractice) === Boolean(second.flags.mistakesPractice) &&
-    (first.flags.returning ?? null) === (second.flags.returning ?? null) &&
-    Boolean(first.flags.mockPreparationReview) === Boolean(second.flags.mockPreparationReview) &&
-    first.flags.refresh === second.flags.refresh &&
-    first.flags.reinforcement === second.flags.reinforcement &&
-    first.flags.weakest === second.flags.weakest
+    hasSameDayFlags(first.flags, second.flags)
   );
 }
 
 /** Duplicate matching work is ambiguous; the learner must see the fresh list before choosing. */
-export function resolveDayBlock<Block extends DayWork>({
+export function resolveDayBlock<Block extends Parameters<typeof toDayBlockRef>[0]>({
   blocks,
   ref,
 }: {

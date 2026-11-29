@@ -99,7 +99,7 @@ export async function loadTodayPractice(goalId: string) {
 
 /** Only reads: a day not opened yet is shown as it will open, and opening it is the learner's own tap. */
 export async function loadTodayScreen(): Promise<TodayScreenResult> {
-  const result = await getTodayView({});
+  const result = await getTodayView({ showsMapReview: true });
 
   if (result.status !== "ready") {
     return result;

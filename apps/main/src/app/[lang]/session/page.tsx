@@ -80,7 +80,7 @@ async function SessionSummaryView({
   stopped: boolean;
 }) {
   const [result, viewer, buddy] = await Promise.all([
-    getStudySessionSummary({ input: {}, sessionId: session.id }),
+    getStudySessionSummary({ input: {}, sessionId: session.id, showsMapReview: true }),
     getSession(),
     getLearnerBuddy(),
   ]);
@@ -262,6 +262,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   const goalId = blockId ? null : readSessionGoalParam(search[SESSION_GOAL_PARAM]);
 
   const result = await getSessionPageView({
+    showsMapReview: true,
     ...(blockId ? { blockId } : {}),
     ...(goalId ? { goalId } : {}),
   });

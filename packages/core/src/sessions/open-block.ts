@@ -173,15 +173,14 @@ function isChangedMock({
   return Boolean(next?.checkpoint?.mock || shown?.checkpoint?.mock);
 }
 
+type BlockOpenContext = { showsMapReview?: boolean; timeZone: string | undefined; userId: string };
+
 async function openNext({
+  showsMapReview,
   target,
   timeZone,
   userId,
-}: {
-  target: Target<"next">;
-  timeZone: string | undefined;
-  userId: string;
-}): Promise<OpenStudyBlockResult> {
+}: { target: Target<"next"> } & BlockOpenContext): Promise<OpenStudyBlockResult> {
   const owned = await findStudySessionFor({ sessionId: target.sessionId, userId });
 
   if (owned.status !== "ready") {
@@ -211,6 +210,7 @@ async function openNext({
       block: next,
       goalId: owned.session.goalId,
       sessionId: session.id,
+      showsMapReview,
       timeZone,
       userId,
     });
@@ -237,14 +237,11 @@ async function openNext({
 }
 
 async function openTappedBlock({
+  showsMapReview,
   target,
   timeZone,
   userId,
-}: {
-  target: Target<"block">;
-  timeZone: string | undefined;
-  userId: string;
-}): Promise<OpenStudyBlockResult> {
+}: { target: Target<"block"> } & BlockOpenContext): Promise<OpenStudyBlockResult> {
   const saved = await prisma.studySession.findFirst({
     include: STUDY_SESSION_INCLUDE,
     where: { blocks: { some: { id: target.blockId } }, userId },
@@ -280,6 +277,7 @@ async function openTappedBlock({
     block,
     goalId: saved.goalId,
     sessionId: opened.session.id,
+    showsMapReview,
     timeZone,
     userId,
   });
@@ -309,7 +307,8 @@ async function openMission({
             candidate.id === target.blockId &&
             (candidate.status === "pending" || candidate.status === "active") &&
             candidate.waitReason === null &&
-            !candidate.preparing,
+            !candidate.preparing &&
+            candidate.maps === null,
         )
       : undefined;
 
@@ -338,9 +337,10 @@ async function openMission({
  * Starting it, when the screen doesn't start it itself, prepares the session's next lessons.
  */
 export async function openStudyBlock({
+  showsMapReview,
   target,
   timeZone,
-}: OpenStudyBlockInput): Promise<OpenStudyBlockResult> {
+}: OpenStudyBlockInput & { showsMapReview?: boolean }): Promise<OpenStudyBlockResult> {
   if (target.kind === "mission") {
     return openMission({ target, timeZone });
   }
@@ -354,6 +354,6 @@ export async function openStudyBlock({
   const userId = actor.user.id;
 
   return target.kind === "next"
-    ? openNext({ target, timeZone, userId })
-    : openTappedBlock({ target, timeZone, userId });
+    ? openNext({ showsMapReview, target, timeZone, userId })
+    : openTappedBlock({ showsMapReview, target, timeZone, userId });
 }

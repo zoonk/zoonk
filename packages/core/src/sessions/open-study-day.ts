@@ -34,14 +34,14 @@ async function oweDayRemedialGeneration(day: StudySessionRow): Promise<void> {
 
 /** The explicit learner POST owns persistence; renders and prefetches only select in memory. */
 export async function openStudyDay(
-  input: OpenStudyDayInput,
+  input: OpenStudyDayInput & { showsMapReview?: boolean },
   now = new Date(),
 ): Promise<OpenStudyDayResult> {
   return openDay(input, 0, now);
 }
 
 async function openDay(
-  input: OpenStudyDayInput,
+  input: OpenStudyDayInput & { showsMapReview?: boolean },
   attempt: number,
   now: Date,
 ): Promise<OpenStudyDayResult> {
@@ -80,6 +80,7 @@ async function openDay(
           keepEmpty: input.keepEmpty,
           localDate,
           now,
+          showsMapReview: input.showsMapReview,
           timeZone,
           userId,
         });
@@ -97,6 +98,7 @@ async function openDay(
       ? await loadOpenedDayView({
           initialDay: opened.initialDay,
           session: opened.session,
+          showsMapReview: input.showsMapReview,
           timeZone,
           userId,
         })
@@ -121,6 +123,7 @@ async function openDay(
         block: target,
         goalId: session.goalId,
         sessionId: session.id,
+        showsMapReview: input.showsMapReview,
         timeZone: input.timeZone,
         userId,
       })

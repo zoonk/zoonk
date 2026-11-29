@@ -7,6 +7,7 @@ import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
+import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
@@ -21,7 +22,7 @@ import {
 } from "./_utils/settle-question-block";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { findTestOutOffer } from "./_utils/test-out-offer";
-import { readBlockPayload } from "./block-payload";
+import { isMapReview, readBlockPayload } from "./block-payload";
 import { type CheckpointResultView, type StudyBlockCompletion } from "./completion-contract";
 import { type StudySessionTimeZoneInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
@@ -293,10 +294,12 @@ export async function finishStudyBlock({
   blockId,
   input,
   sessionId,
+  showsMapReview,
 }: {
   blockId: string;
   input: StudySessionTimeZoneInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<FinishStudyBlockResult> {
   const owned = await findOwnedStudyBlock({ blockId, sessionId });
 
@@ -318,6 +321,10 @@ export async function finishStudyBlock({
 
   const timeZone = getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone });
   const context = { ...owned, timeZone };
+
+  if (isMapReview(payload)) {
+    return finishMapReview({ ...context, showsMapReview });
+  }
 
   if (owned.block.kind === "learn") {
     return finishLessonBlock(context);

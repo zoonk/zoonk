@@ -31,7 +31,9 @@ export async function openStudyDayAction(input: OpenStudyDayInput): Promise<DayO
     return { status: "failed" };
   }
 
-  const { data: opened, error } = await safeAsync(() => openStudyDay(parsed.data));
+  const { data: opened, error } = await safeAsync(() =>
+    openStudyDay({ ...parsed.data, showsMapReview: true }),
+  );
 
   if (error) {
     logError("[openStudyDayAction] Failed to open the day:", error);

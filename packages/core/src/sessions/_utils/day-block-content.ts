@@ -4,6 +4,7 @@ import { planWritingScope } from "../../plans/planner/plan-writing-scope";
 import {
   getBlockItemIds,
   hasWritingProgress,
+  isMapReview,
   isRemedialPractice,
   readBlockPayload,
 } from "../block-payload";
@@ -24,6 +25,7 @@ function getContent({
     block.estimatedMinutes,
     block.payload.patternId,
     block.payload.returning,
+    JSON.stringify(block.payload.maps),
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
     block.payload.writing?.unit,
@@ -112,6 +114,7 @@ export function getKeptBlocks(
     return (
       block.status !== "pending" ||
       extra ||
+      (keepRemedial && isMapReview(payload)) ||
       (keepRemedial && (isRemedialPractice(payload) || payload.returning !== null)) ||
       hasWritingProgress(payload) ||
       (writingLessonId !== undefined &&
