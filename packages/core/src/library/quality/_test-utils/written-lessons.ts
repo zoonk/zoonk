@@ -1,9 +1,9 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import {
   type LessonMap,
   type WrittenLesson,
   type WrittenScreen,
-} from "@zoonk/ai/tasks/lesson-writer/schema";
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 
 export function temperatureSpec(): LessonSpec {
   return {

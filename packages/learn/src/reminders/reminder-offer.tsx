@@ -1,6 +1,6 @@
 "use client";
 
-import { type StudyReminderView } from "@zoonk/core/reminders/contract";
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";

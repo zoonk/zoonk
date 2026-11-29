@@ -1,5 +1,5 @@
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
 import { describe, expect, it } from "vitest";
 import { previewPlan } from "../_test-utils/plan-preview";
 import { currentPlanPreview, resolvePlanPreview } from "./plan-preview-state";

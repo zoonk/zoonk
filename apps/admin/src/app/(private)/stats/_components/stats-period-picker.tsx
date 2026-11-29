@@ -15,7 +15,7 @@ import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type SyntheticEvent, useState } from "react";

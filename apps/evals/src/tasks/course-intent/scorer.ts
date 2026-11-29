@@ -1,5 +1,5 @@
 import { createDeterministicStringFieldScorer } from "@/lib/deterministic-string-field-scorer";
-import { type CourseIntent } from "@zoonk/ai/tasks/courses/intent";
+import { type CourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 
 export type CourseIntentExpected = { intents: readonly CourseIntent[] };
 

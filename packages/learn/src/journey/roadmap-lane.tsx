@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

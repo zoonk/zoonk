@@ -1,6 +1,6 @@
 "use client";
 
-import { getExamDocument } from "@zoonk/core/exams/document";
+import { getExamDocument } from "@zoonk/core/exams/exam-document";
 import {
   findLearnerSitting,
   findMeantExamDay,
@@ -9,8 +9,8 @@ import {
   hasSeveralSittings,
   listOpenSittings,
 } from "@zoonk/core/exams/kept-month";
-import { type GoalDraft } from "@zoonk/core/goals/contract";
-import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/contract";
+import { type GoalDraft } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useDaysLeftText } from "../../_components/days-left";
 import { daysBetween, useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";

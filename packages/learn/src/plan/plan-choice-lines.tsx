@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

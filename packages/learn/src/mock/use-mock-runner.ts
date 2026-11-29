@@ -1,9 +1,9 @@
 "use client";
 
-import { type MockAnswer } from "@zoonk/core/exams/mocks/answer-contract";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { type MockAnswer } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useState } from "react";
 import { isDraftAnswered } from "./mock-answer-progress";

@@ -1,7 +1,10 @@
 import { type TestCase } from "@/lib/types";
 import { type GenerateExamSpeakingCardParams } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { type SpeakingExam } from "@zoonk/ai/tasks/language/exam-speaking-exams";
-import { getSpeakingFormat, getSpeakingTask } from "@zoonk/core/language/exam-speaking/formats";
+import {
+  getSpeakingFormat,
+  getSpeakingTask,
+} from "@zoonk/core/language/exam-speaking/speaking-formats";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 
 export type ExamSpeakingCardInput = Omit<

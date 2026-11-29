@@ -5,7 +5,7 @@ import {
   type SpeakingCriterionView,
   type SpeakingEstimate,
   type SpeakingTaskView,
-} from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatRange } from "../../_utils/range";
 

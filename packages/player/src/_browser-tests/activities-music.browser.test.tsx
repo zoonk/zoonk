@@ -1,4 +1,4 @@
-import { rhythmTapTimes } from "@zoonk/core/library/activities/music";
+import { rhythmTapTimes } from "@zoonk/core/library/activities/templates/_utils/music";
 import {
   activityContentFixtures,
   engineModeFixtures,

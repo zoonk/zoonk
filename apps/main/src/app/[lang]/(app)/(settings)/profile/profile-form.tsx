@@ -5,12 +5,12 @@ import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@zoonk/auth/username-r
 import {
   type UsernameStatus as UsernameStatusType,
   useUsernameAvailability,
-} from "@zoonk/core/auth/hooks/username-availability";
-import { EnterButton } from "@zoonk/learn/enter-button";
-import { ListGroup } from "@zoonk/learn/list";
-import { NameHint } from "@zoonk/learn/name-hint";
-import { useChangeSaveErrorMessage } from "@zoonk/learn/save-error";
-import { SettingRow } from "@zoonk/learn/setting-rows";
+} from "@zoonk/core/auth/hooks/use-username-availability";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { NameHint } from "@zoonk/learn/_components/name-hint";
+import { useChangeSaveErrorMessage } from "@zoonk/learn/_components/save-error";
+import { SettingRow } from "@zoonk/learn/_components/setting-rows";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Input } from "@zoonk/ui/components/input";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@zoonk/ui/components/input-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";

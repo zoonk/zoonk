@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { requestChapterMindMap } from "@zoonk/core/mind-maps/request";
+import { requestChapterMindMap } from "@zoonk/core/mind-maps/request-chapter-mind-map";
 import { NextResponse } from "next/server";
 
 const ACCEPTED = 202;

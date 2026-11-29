@@ -1,7 +1,7 @@
 "use client";
 
-import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user";
-import { type NoticedPattern } from "@zoonk/core/view-models/language/contract";
+import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
+import { type NoticedPattern } from "@zoonk/core/view-models/language/language-view-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";

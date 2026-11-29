@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { useExtracted } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
 import { useLanguageNameInSentence } from "../_utils/use-language-name";

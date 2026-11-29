@@ -4,24 +4,24 @@ import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
 import { type LearnerBuddy, getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { toStudyDayDate } from "@/lib/learn/tab-missions";
-import { type MockOptionsView } from "@zoonk/core/exams/mocks/contract";
-import { getMockOptions } from "@zoonk/core/exams/mocks/options";
+import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
+import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user";
+import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { getBeltLevel } from "@zoonk/core/progress/get-belt-level";
 import {
   type DayBlockRef,
   type DayBlockScreen,
   toDayBlockRef,
 } from "@zoonk/core/sessions/day-block";
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/contract";
-import { getLanguageTodayView } from "@zoonk/core/view-models/language/today";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get";
+import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
+import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
+import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
 import {
   type TodayView,
   type TodayViewResult,
   getTodayView,
-} from "@zoonk/core/view-models/today/get";
+} from "@zoonk/core/view-models/today/get-today-view";
 
 /** Worked out here with core's rules, so the browser carries them with the step instead of building refs. */
 type TodayStep = { ref: DayBlockRef; screen: DayBlockScreen };

@@ -3,7 +3,7 @@
 import {
   type CertificateFacts,
   type OwnedCertificateFacts,
-} from "@zoonk/core/certificates/contract";
+} from "@zoonk/core/certificates/certificate-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DialogDescription, DialogTitle } from "@zoonk/ui/components/dialog";
 import { type CertificateLinks, getCertificatePath } from "@zoonk/utils/certificate-links";

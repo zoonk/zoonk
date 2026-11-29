@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { instrumentWaitlistEntryPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { leaveInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/leave";
+import { leaveInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/leave-instrument-waitlist";
 import { type NextRequest, NextResponse } from "next/server";
 
 type EntryContext = RouteContext<"/v1/me/instrument-waitlist/[entryId]">;

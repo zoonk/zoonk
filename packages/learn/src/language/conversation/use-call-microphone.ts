@@ -4,7 +4,7 @@ import {
   type MicrophoneProblem,
   getMicrophoneProblem,
   stopTracks,
-} from "@zoonk/ui/hooks/voice-recorder";
+} from "@zoonk/ui/hooks/use-voice-recorder";
 import { takeHeldMicrophone } from "@zoonk/ui/lib/held-microphone";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type SpeechSample, sampleSpeech } from "./speech-activity";

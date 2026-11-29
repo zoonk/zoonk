@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanBasesView } from "@zoonk/core/plans/view-contract";
+import { type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 import { usePlanScreen } from "./plan-context";

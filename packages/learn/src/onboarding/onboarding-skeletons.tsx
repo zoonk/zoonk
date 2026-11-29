@@ -31,7 +31,6 @@ function RowsSkeleton({ rows, twoLines = false }: { rows: number; twoLines?: boo
       {Array.from({ length: rows }, (_, index) => (
         <div
           className={cn("flex flex-col justify-center gap-1.5", twoLines ? "min-h-14" : "min-h-11")}
-          // oxlint-disable-next-line react/no-array-index-key -- Placeholders are positions, not items.
           key={index}
         >
           <Skeleton className={cn("h-3.5", ROW_WIDTHS[index % ROW_WIDTHS.length])} />

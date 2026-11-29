@@ -12,8 +12,8 @@ import {
   GenerationTimelineStepTime,
   GenerationTimelineSteps,
 } from "@zoonk/ui/components/generation-timeline";
-import { useAnimatedProgress } from "@zoonk/ui/hooks/animated-progress";
-import { useTickCount } from "@zoonk/ui/hooks/tick-count";
+import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
+import { useTickCount } from "@zoonk/ui/hooks/use-tick-count";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";

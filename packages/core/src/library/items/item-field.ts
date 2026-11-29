@@ -1,4 +1,4 @@
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 

@@ -3,11 +3,11 @@ import {
   getAllowanceCacheTag,
   getGoalsCacheTag,
   getOnboardingDraftsCacheTag,
-} from "@zoonk/core/cache-tags";
-import { findGoalStartLimit } from "@zoonk/core/entitlements/goal-start-limit";
-import { getSession } from "@zoonk/core/users/session";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
-import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-draft";
+} from "@zoonk/core/cache/tags";
+import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
+import { getSession } from "@zoonk/core/users/get-session";
+import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 

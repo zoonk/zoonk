@@ -1,7 +1,7 @@
 import "server-only";
 import { postAsLearner } from "@/lib/api/learner-api";
-import { type PlanLinkStartInput } from "@zoonk/core/plans/link-contract";
-import { type GoalLimit } from "@zoonk/learn/onboarding/actions";
+import { type PlanLinkStartInput } from "@zoonk/core/plans/plan-link-contract";
+import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 import { toGoalStartFailure } from "./goal-limit-reason";
 

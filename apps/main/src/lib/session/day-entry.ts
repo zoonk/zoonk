@@ -2,7 +2,7 @@ import { type LearnerId, isTapLearner } from "@/lib/learner/learner-snapshot";
 import { type DayBlockRef, type DayBlockScreen } from "@zoonk/core/sessions/day-block";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import { type NextStopTap } from "@zoonk/learn/session/next-stop";
-import { type StudyDay } from "@zoonk/learn/session/types";
+import { type StudyDay } from "@zoonk/learn/session/session-types";
 
 const ENTRY_TTL_MS = 60_000;
 

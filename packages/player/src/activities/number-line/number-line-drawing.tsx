@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ActivityPlaceHandle, usePlacePointer } from "../_components/activity-place-handle";
@@ -129,7 +129,7 @@ function NumberLineJumps({
       baseline={baseline}
       className={index % 2 === 0 ? "text-viz-secondary" : "text-viz-highlight"}
       from={stops[index] ?? fields.start}
-      // oxlint-disable-next-line react/no-array-index-key -- Moves can repeat and have no id
+      // oxlint-disable-next-line react/no-array-index-key -- A step's moves are fixed and can repeat, so their order is their only identity.
       key={index}
       label={move.label ?? format(move.by, { signed: true })}
       to={stops[index + 1] ?? fields.start}

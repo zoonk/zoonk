@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { get } from "@vercel/blob";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/intent";
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
-import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe";
+import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { understandGoalWords } from "@zoonk/core/view-models/onboarding/understanding-run";
+import { understandGoalWords } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -27,7 +27,7 @@ vi.mock("@vercel/blob", async (importOriginal) => ({
   get: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/material/transcribe", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   transcribeMaterial: vi.fn(),
 }));
@@ -37,7 +37,7 @@ vi.mock("@zoonk/ai/tasks/goals/understand-goal", async (importOriginal) => ({
   understandGoal: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/courses/intent", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/courses/course-intent", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   classifyCourseIntent: vi.fn(),
 }));

@@ -259,21 +259,24 @@ describe("staff curriculum collections", () => {
     const otherLanguage = await libraryLessonFixture({ language: "pt" });
     await signInProposer();
 
-    for (const lessons of [
+    const invalidLessons = [
       [],
       [publicLesson.id, publicLesson.id],
       [randomUUID()],
       [privateLesson.id],
       [otherLanguage.id],
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- each proposal uses the same signed-in staff session
-      await expect(
-        proposeContentFix({
-          changes: [{ id: chapter.id, model: "Chapter", setLessons: lessons }],
-          reason: "Invalid curriculum.",
-        }),
-      ).resolves.toMatchObject({ status: "invalid" });
-    }
+    ];
+
+    await expect(
+      Promise.all(
+        invalidLessons.map((lessons) =>
+          proposeContentFix({
+            changes: [{ id: chapter.id, model: "Chapter", setLessons: lessons }],
+            reason: "Invalid curriculum.",
+          }),
+        ),
+      ),
+    ).resolves.toMatchObject(invalidLessons.map(() => ({ status: "invalid" })));
 
     const survivor = await skillFixture();
     const merged = await skillFixture({ mergedIntoId: survivor.id });
@@ -333,7 +336,7 @@ describe("shared plan graphs", () => {
 
     await signInProposer();
 
-    for (const invalid of [
+    const invalidGraphs = [
       { ...graph, skills: [...graph.skills, ...graph.skills] },
       { ...graph, skills: [{ ...graph.skills[0], skillId: randomUUID() }] },
       { ...graph, skills: [{ ...graph.skills[0], phase: 10 }] },
@@ -342,15 +345,18 @@ describe("shared plan graphs", () => {
         ...graph,
         optionSkills: [{ ...graph.skills[0], after: randomUUID(), skillId: randomUUID() }],
       },
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- proposals share a staff session
-      await expect(
-        proposeContentFix({
-          changes: [{ id: row.id, model: "LanguageSkillGraph", setGraph: { graph: invalid } }],
-          reason: "Invalid graph.",
-        }),
-      ).resolves.toMatchObject({ status: "invalid" });
-    }
+    ];
+
+    await expect(
+      Promise.all(
+        invalidGraphs.map((invalid) =>
+          proposeContentFix({
+            changes: [{ id: row.id, model: "LanguageSkillGraph", setGraph: { graph: invalid } }],
+            reason: "Invalid graph.",
+          }),
+        ),
+      ),
+    ).resolves.toMatchObject(invalidGraphs.map(() => ({ status: "invalid" })));
 
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore graph." });
 

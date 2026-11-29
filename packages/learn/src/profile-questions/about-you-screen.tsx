@@ -1,10 +1,10 @@
 "use client";
 
+import { splitProfileFavorites } from "@zoonk/core/profile/questions/profile-favorites";
 import {
   type ProfileQuestionView,
   type ProfileQuestionsView,
-} from "@zoonk/core/profile/questions/contract";
-import { splitProfileFavorites } from "@zoonk/core/profile/questions/favorites";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";

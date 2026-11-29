@@ -1,5 +1,5 @@
 import { formatDateTime } from "@/lib/format";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { DetailField, DetailFields } from "./detail-field";
 
 const RUN_ID_PREFIX_LENGTH = 8;

@@ -4,8 +4,8 @@ import {
   type PageMeasure,
   PageTitle,
   pageMeasureClass,
-} from "@zoonk/learn/page";
-import { PageWithAside } from "@zoonk/learn/shell";
+} from "@zoonk/learn/_components/page";
+import { PageWithAside } from "@zoonk/learn/shell/learn-shell";
 import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText } from "@zoonk/ui/components/detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

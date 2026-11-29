@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
 import { type BoardMeasure, interiorAngles, sideSquares } from "./board-geometry";

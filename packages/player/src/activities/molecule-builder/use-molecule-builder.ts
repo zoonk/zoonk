@@ -1,6 +1,6 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { useState } from "react";
 import {
   LAYOUT_SIZE,

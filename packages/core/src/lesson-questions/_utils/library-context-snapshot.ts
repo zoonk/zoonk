@@ -2,7 +2,7 @@ import "server-only";
 import {
   type LessonQuestionStepContext,
   type LessonScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
@@ -15,6 +15,7 @@ import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getAnsweredShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonScopeContextInput } from "../contract";
 import { type LibraryQuestionLesson } from "./question-access";
 
@@ -83,7 +84,7 @@ async function getRecordedAnswer({
       userId,
       ...(mistakeId
         ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } }
-        : { stepId: step.id }),
+        : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
     },
   });
 

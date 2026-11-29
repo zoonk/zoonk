@@ -1,4 +1,4 @@
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { describe, expect, it } from "vitest";
 import { type SubjectGroup, groupSubjects } from "./group-subjects";
 

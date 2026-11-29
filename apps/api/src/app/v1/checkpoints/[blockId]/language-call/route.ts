@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { checkpointPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start";
+import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
 import { NextResponse } from "next/server";
 
 /** Returns where a language goal's checkpoint call stands, without making it. */

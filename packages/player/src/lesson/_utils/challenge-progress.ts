@@ -1,4 +1,4 @@
-import { type ChallengeWalk, walkChallenge } from "@zoonk/core/library/challenges/graph";
+import { type ChallengeWalk, walkChallenge } from "@zoonk/core/library/challenges/challenge-graph";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "../lesson-player-types";
 
 type ChallengeStep = Extract<PlayableLibraryStep, { kind: "challenge" }>;

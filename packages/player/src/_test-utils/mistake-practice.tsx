@@ -1,10 +1,13 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
-import { type MistakePracticeFeedback, MistakePracticeRun } from "@zoonk/learn/mistakes/practice";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
+import {
+  type MistakePracticeFeedback,
+  MistakePracticeRun,
+} from "@zoonk/learn/mistakes/mistake-practice-run";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { SpeechPlayerProvider } from "@zoonk/learn/speech/provider";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
 import { LessonPracticeStep } from "../lesson/lesson-practice-step";

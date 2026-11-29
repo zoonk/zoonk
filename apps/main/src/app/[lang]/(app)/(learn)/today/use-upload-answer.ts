@@ -1,9 +1,9 @@
 "use client";
 
-import { type GoalUploadRequest } from "@zoonk/core/library/sources/upload-request";
-import { type AttachedSource } from "@zoonk/learn/onboarding/actions";
-import { usePageVisit } from "@zoonk/learn/page-visit";
-import { type UploadRequestView } from "@zoonk/learn/upload-request";
+import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
+import { usePageVisit } from "@zoonk/learn/_utils/use-page-visit";
+import { type AttachedSource } from "@zoonk/learn/onboarding/onboarding-actions";
+import { type UploadRequestView } from "@zoonk/learn/research/upload-request-card";
 import { useState } from "react";
 
 /** `unreadable`: nothing on the answered upload could be read, so the request asks again. */

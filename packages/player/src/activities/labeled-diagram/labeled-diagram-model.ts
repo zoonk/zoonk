@@ -1,5 +1,5 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { spotNumber } from "@zoonk/core/library/activities/labeled-diagram";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { spotNumber } from "@zoonk/core/library/activities/templates/labeled-diagram";
 
 export type Placements = Readonly<Record<string, string>>;
 

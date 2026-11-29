@@ -5,7 +5,7 @@ import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
-import { startStudyBlock } from "@zoonk/core/sessions/start-block";
+import { startStudyBlock } from "@zoonk/core/sessions/start-study-block";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createStart(

@@ -3,7 +3,7 @@ import { Container } from "@zoonk/ui/components/container";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
-import "@zoonk/ui/globals.css";
+import "@zoonk/ui/styles/globals.css";
 
 export const metadata: Metadata = { title: { default: "Evals", template: "%s | Evals" } };
 

@@ -1,4 +1,4 @@
-import { LANGUAGE_AIMS } from "@zoonk/core/language/aims";
+import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
 import { MINUTES_PER_DAY, MIN_DAILY_MINUTES } from "@zoonk/core/plans/daily-minutes";
 import { z } from "zod";
 

@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import {
   onboardingDraftViewSchema,
   onboardingResumeSchema,
-} from "@zoonk/core/view-models/onboarding/view-schemas";
+} from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";

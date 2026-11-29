@@ -1,6 +1,6 @@
 import { PATTERNS } from "@/design-system/patterns";
-import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/answer-option";
-import { KindMark } from "@zoonk/learn/kind-tile";
+import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
+import { KindMark } from "@zoonk/learn/_components/kind-tile";
 import {
   ListGroup,
   ListRow,
@@ -10,17 +10,23 @@ import {
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
+} from "@zoonk/learn/_components/list-group";
 import {
   PageSection,
   PageSectionDetail,
   PageSectionHeader,
   PageSectionTitle,
-} from "@zoonk/learn/page";
-import { Route, RouteMark, RouteStop, RouteTitle, RouteZone } from "@zoonk/learn/route-line";
-import { StatusMark } from "@zoonk/learn/status-mark";
-import { SubjectGlyph, SubjectLabel } from "@zoonk/learn/subject-label";
-import { Surface } from "@zoonk/learn/surface";
+} from "@zoonk/learn/_components/page";
+import {
+  Route,
+  RouteMark,
+  RouteStop,
+  RouteTitle,
+  RouteZone,
+} from "@zoonk/learn/_components/route-line";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { SubjectGlyph, SubjectLabel } from "@zoonk/learn/_components/subject-label";
+import { Surface } from "@zoonk/learn/_components/surface";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";

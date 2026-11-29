@@ -91,7 +91,6 @@ export function StatSkeleton({
       {detailLines > 0 && (
         <StatDetail className="flex flex-col">
           {Array.from({ length: detailLines }, (_, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- Static placeholders.
             <Skeleton className="w-28 max-w-full rounded-sm" key={index}>
               {"\u00A0"}
             </Skeleton>

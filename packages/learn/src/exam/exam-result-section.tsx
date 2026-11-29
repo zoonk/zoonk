@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamResultInput } from "@zoonk/core/exams/results/contract";
+import { type ExamResultInput } from "@zoonk/core/exams/results/exam-result-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";

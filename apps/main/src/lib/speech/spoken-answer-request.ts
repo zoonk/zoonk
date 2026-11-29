@@ -4,7 +4,7 @@ import { postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import { type SpokenAnswerOutcome } from "@zoonk/player/lesson/types";
+import { type SpokenAnswerOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 

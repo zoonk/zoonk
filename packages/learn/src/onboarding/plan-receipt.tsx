@@ -1,11 +1,11 @@
 "use client";
 
-import { type GoalView } from "@zoonk/core/goals/contract";
-import { toLanguageAimView } from "@zoonk/core/language/aims";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { toLanguageAimView } from "@zoonk/core/language/aims/language-aims";
 import {
   type LevelTestRanges,
   levelTestResultSchema,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";

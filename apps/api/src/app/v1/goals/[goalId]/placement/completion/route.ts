@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError, noFromScratchError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { placementCompletionInputSchema } from "@zoonk/core/learner/placement/contract";
-import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish";
+import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
+import { placementCompletionInputSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function completePlacement(

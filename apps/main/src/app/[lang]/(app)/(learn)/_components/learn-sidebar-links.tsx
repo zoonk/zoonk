@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
-import { useContentFeedback } from "@zoonk/learn/feedback";
+import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_COUNT_CLASS, SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";

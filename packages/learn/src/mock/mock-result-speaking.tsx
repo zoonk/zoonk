@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingSectionView } from "@zoonk/core/language/exam-speaking/contract";
+import { type SpeakingSectionView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";

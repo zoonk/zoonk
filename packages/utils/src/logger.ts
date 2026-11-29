@@ -10,14 +10,14 @@ function isTestEnvironment(): boolean {
  */
 export function logError(...args: unknown[]): void {
   if (!isTestEnvironment() && !args.some((arg) => isBlockedTestCall(arg))) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- The shared logger: the one place app code writes to the console.
     console.error(...args);
   }
 }
 
 export function logInfo(...args: unknown[]): void {
   if (!isTestEnvironment()) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- The shared logger: the one place app code writes to the console.
     console.info(...args);
   }
 }

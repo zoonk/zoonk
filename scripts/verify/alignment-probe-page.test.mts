@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* oxlint-disable no-magic-numbers -- Fixtures are browser measurements in pixels. */
 import assert from "node:assert/strict";
 import { test, vi } from "vitest";
 import { read, setUpProbeDom } from "./alignment-probe-dom.mts";

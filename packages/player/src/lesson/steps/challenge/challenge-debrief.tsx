@@ -1,10 +1,10 @@
 "use client";
 
-import { type ChallengeStep } from "@zoonk/core/library/challenges/graph";
-import { getChallengeDebrief } from "@zoonk/core/library/challenges/run";
-import { CHIP_CLASS } from "@zoonk/learn/chip";
-import { PageSectionLabel } from "@zoonk/learn/page";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { type ChallengeStep } from "@zoonk/core/library/challenges/challenge-graph";
+import { getChallengeDebrief } from "@zoonk/core/library/challenges/challenge-run";
+import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
+import { PageSectionLabel } from "@zoonk/learn/_components/page";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

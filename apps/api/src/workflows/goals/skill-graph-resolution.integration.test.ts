@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/empty-skill-graph-error";
+import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/_utils/empty-skill-graph-error";
 import {
   generateSkillGraphFrame,
   generateSkillGraphSection,
   generateWholeSkillGraph,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -26,8 +26,11 @@ vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) =
   generateWholeSkillGraph: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/identity/decision", () => ({ decideLibraryIdentity: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/identity/search-terms", () => ({ generateSearchTerms: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
+  decideLibraryIdentity: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
 
 const SUBJECTS = ["Arithmetic", "Geometry", "Probability", "Statistics"];
 

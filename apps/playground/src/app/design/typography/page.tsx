@@ -1,5 +1,5 @@
 import { TYPE_ROLES, TYPE_RULES } from "@/design-system/type";
-import { PageSectionTitle } from "@zoonk/learn/page";
+import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

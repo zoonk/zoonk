@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { levelTestError } from "@/lib/level-test-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { startLanguageLevelTestInputSchema } from "@zoonk/core/language/level-test/contract";
-import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start";
+import { startLanguageLevelTestInputSchema } from "@zoonk/core/language/level-test/level-test-contract";
+import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start-language-level-test";
 import { NextResponse } from "next/server";
 
 async function startLevelTest(

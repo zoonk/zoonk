@@ -53,53 +53,41 @@ function LessonLink({
   );
 }
 
-function StartButton({ onStart }: { onStart: () => void }) {
+export function DrillStartButton({ onStart }: { onStart: () => void }) {
   const t = useExtracted();
 
   return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
 }
 
-function IdeaScreen({
-  drill,
-  lesson,
-  lessonHref,
-  onStart,
-}: {
-  drill: Drill;
-  lesson: DrillLesson;
-  lessonHref: LessonHref | null;
-  onStart: () => void;
-}) {
+/** A content gap's lesson ideas, on a screen of their own before its questions; its host pins `DrillStartButton`. */
+export function DrillIdeas({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
   const drillLine = useDrillLine();
+  const lesson = drill.kind === "reteach" ? drill.lesson : null;
+
+  if (!lesson) {
+    return null;
+  }
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col">
-        <section className="flex flex-col items-start gap-5">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="text-title">{lesson.title}</h2>
-            <p className="text-muted-foreground">{drillLine(drill)}</p>
-          </div>
-
-          <LessonSummaryIdeas ideas={lesson.ideas} />
-
-          {lessonHref && <LessonLink lesson={lesson} lessonHref={lessonHref} />}
-        </section>
+    <section className="flex flex-col items-start gap-5">
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-title">{lesson.title}</h2>
+        <p className="text-muted-foreground">{drillLine(drill)}</p>
       </div>
 
-      <div className="flex flex-col pt-6">
-        <StartButton onStart={onStart} />
-      </div>
-    </div>
+      <LessonSummaryIdeas ideas={lesson.ideas} />
+
+      {lessonHref && <LessonLink lesson={lesson} lessonHref={lessonHref} />}
+    </section>
   );
 }
 
-function DrillNote({
-  answered,
+export function DrillNote({
+  answered = false,
   drill,
   lessonHref,
 }: {
-  answered: boolean;
+  answered?: boolean;
   drill: Drill;
   lessonHref: LessonHref | null;
 }) {
@@ -121,34 +109,5 @@ function DrillNote({
       <Icon aria-hidden="true" />
       <p className="font-medium">{line}</p>
     </Callout>
-  );
-}
-
-export function DrillIntro({
-  answered = false,
-  drill,
-  lessonHref,
-  onStart,
-}: {
-  answered?: boolean;
-  drill: Drill;
-  lessonHref: LessonHref | null;
-  onStart?: () => void;
-}) {
-  const lesson = drill.kind === "reteach" ? drill.lesson : null;
-
-  if (onStart && lesson && lesson.ideas.length > 0) {
-    return <IdeaScreen drill={drill} lesson={lesson} lessonHref={lessonHref} onStart={onStart} />;
-  }
-
-  if (!onStart) {
-    return <DrillNote answered={answered} drill={drill} lessonHref={lessonHref} />;
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <DrillNote answered={false} drill={drill} lessonHref={lessonHref} />
-      <StartButton onStart={onStart} />
-    </div>
   );
 }

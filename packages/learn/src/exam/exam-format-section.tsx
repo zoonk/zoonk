@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamFormatDay } from "@zoonk/core/exams/view/contract";
+import { type ExamFormatDay } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted, useFormatter } from "next-intl";

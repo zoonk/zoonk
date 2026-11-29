@@ -1,21 +1,21 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { chooseExamOption } from "@zoonk/core/exams/choices/choose";
-import { examChoiceInputSchema } from "@zoonk/core/exams/choices/contract";
-import { changeGoalPlan } from "@zoonk/core/plans/change";
-import { unlessPlanConflict } from "@zoonk/core/plans/conflict";
-import { planChangeInputSchema } from "@zoonk/core/plans/contract";
-import { decidePlanChange } from "@zoonk/core/plans/decide-change";
+import { chooseExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
+import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
+import { decidePlanChange } from "@zoonk/core/plans/decide-plan-change";
+import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
+import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import {
   type PlanChangeAnswer,
   planChangeDecisionInputSchema,
-} from "@zoonk/core/plans/decision-contract";
-import { previewPlanChange } from "@zoonk/core/plans/preview";
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
-import { planToolChoiceInputSchema } from "@zoonk/core/plans/tool-choice-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
-import { type PlanChangeReply } from "@zoonk/learn/journey";
+} from "@zoonk/core/plans/plan-decision-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { previewPlanChange } from "@zoonk/core/plans/preview-plan-change";
+import { type PlanChangeReply } from "@zoonk/learn/journey/journey-screen";
 import { refresh } from "next/cache";
 import { z } from "zod";
 

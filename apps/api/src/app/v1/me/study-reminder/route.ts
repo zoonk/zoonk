@@ -2,9 +2,12 @@ import { accessErrorCodes } from "@/lib/access-error-codes";
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { studyReminderUpdateSchema } from "@zoonk/core/reminders/contract";
-import { getStudyReminder } from "@zoonk/core/reminders/get";
-import { type StudyReminderUpdateResult, updateStudyReminder } from "@zoonk/core/reminders/update";
+import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
+import { studyReminderUpdateSchema } from "@zoonk/core/reminders/study-reminder-contract";
+import {
+  type StudyReminderUpdateResult,
+  updateStudyReminder,
+} from "@zoonk/core/reminders/update-study-reminder";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function getReminder() {

@@ -1,4 +1,4 @@
-import { type PlotVisual } from "@zoonk/core/library/steps/contract";
+import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   DETECTOR_SCAN_PLOT,
   FILL_WEIGHT_PLOT,

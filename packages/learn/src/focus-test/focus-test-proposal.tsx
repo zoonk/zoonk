@@ -5,7 +5,7 @@ import {
   type FocusTestFocus,
   type FocusTestSummary,
 } from "@zoonk/core/learner/placement/focus-test-contract";
-import { type PlanChangeAnswer } from "@zoonk/core/plans/decision-contract";
+import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {

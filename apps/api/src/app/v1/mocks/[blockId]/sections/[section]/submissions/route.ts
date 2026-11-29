@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockSectionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/contract";
-import { submitMockSection } from "@zoonk/core/exams/mocks/submit-section";
+import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
+import { submitMockSection } from "@zoonk/core/exams/mocks/submit-mock-section";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postSubmission(

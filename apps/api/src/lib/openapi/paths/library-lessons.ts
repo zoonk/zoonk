@@ -1,7 +1,3 @@
-import {
-  lessonClockInputSchema,
-  lessonClockResultSchema,
-} from "@zoonk/core/lesson-player/clock-contract";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import {
   answerExplanationInputSchema,
@@ -14,7 +10,11 @@ import {
   libraryLessonRunSchema,
   libraryLessonStartInputSchema,
 } from "@zoonk/core/lesson-player/contract";
-import { challengeTeamSchema } from "@zoonk/core/library/challenges/team";
+import {
+  lessonClockInputSchema,
+  lessonClockResultSchema,
+} from "@zoonk/core/lesson-player/lesson-clock-contract";
+import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
 import {
   lessonFitSchema,
   libraryLessonProgressSchema,

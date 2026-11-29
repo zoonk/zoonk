@@ -1,4 +1,4 @@
-import { type GoalView } from "@zoonk/core/goals/contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 
 /**
  * The goal's subject as a chip over its questions. `details.subject` is written to sit mid-sentence

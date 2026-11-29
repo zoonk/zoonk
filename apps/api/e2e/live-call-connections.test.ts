@@ -3,7 +3,7 @@ import { type APIRequestContext, type APIResponse, request } from "@playwright/t
 import {
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {

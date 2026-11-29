@@ -1,7 +1,10 @@
 "use client";
 
-import { type LanguageReason, type LanguageReasonView } from "@zoonk/core/language/aims";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/contract";
+import {
+  type LanguageReason,
+  type LanguageReasonView,
+} from "@zoonk/core/language/aims/language-aims";
+import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";

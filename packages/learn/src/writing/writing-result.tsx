@@ -148,7 +148,6 @@ function LevelCells({ level }: { level: WritingResult["criteria"][number]["level
             "rounded-meter size-2",
             index < LEVEL_CELLS[level] ? "bg-success" : "bg-surface-3",
           )}
-          // oxlint-disable-next-line react/no-array-index-key -- a fixed row of cells
           key={index}
         />
       ))}

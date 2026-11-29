@@ -1,10 +1,10 @@
 import { NativeAuthResponseError } from "@zoonk/auth/errors";
 import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
-import { updateCurrentUser } from "@zoonk/core/users/current";
+import { updateCurrentUser } from "@zoonk/core/users/current-user";
 import { describe, expect, it, vi } from "vitest";
 import { profileFormAction } from "./actions";
 
-vi.mock("@zoonk/core/users/current", () => ({ updateCurrentUser: vi.fn() }));
+vi.mock("@zoonk/core/users/current-user", () => ({ updateCurrentUser: vi.fn() }));
 
 function createProfileFormData(): FormData {
   const formData = new FormData();

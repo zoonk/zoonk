@@ -1,4 +1,4 @@
-import { passkeyAssertionSchema } from "@zoonk/auth/passkey-approval-contract";
+import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { MAX_BATCH_FIXES } from "@zoonk/core/staff/content-fixes/batches";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

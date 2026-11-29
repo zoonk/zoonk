@@ -4,7 +4,7 @@ import { StateMark } from "@/components/state-mark";
 import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import {
   CalendarXIcon,

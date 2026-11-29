@@ -1,8 +1,8 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { claimStudyReminderOffer } from "@zoonk/core/reminders/claim-offer";
-import { studyReminderOfferClaimSchema } from "@zoonk/core/reminders/contract";
+import { claimStudyReminderOffer } from "@zoonk/core/reminders/claim-study-reminder-offer";
+import { studyReminderOfferClaimSchema } from "@zoonk/core/reminders/study-reminder-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function claimOffer(request: NextRequest) {

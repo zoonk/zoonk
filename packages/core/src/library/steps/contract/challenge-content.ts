@@ -1,4 +1,4 @@
-import { challengeVisualSchema } from "@zoonk/ai/tasks/visuals/schema";
+import { challengeVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { z } from "zod";
 import { getChallengeGraphIssues } from "../../challenges/challenge-graph";
 import {

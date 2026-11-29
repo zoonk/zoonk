@@ -1,6 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
 import { generateStatuteDrills } from "@zoonk/ai/tasks/items/statute-drills";
-import { recordSourceChangeNotice } from "@zoonk/core/library/sources/notices";
+import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture, unnoticedSourceChangeFixture } from "@zoonk/testing/fixtures/sources";
@@ -15,7 +15,7 @@ vi.mock("@zoonk/ai/tasks/items/statute-drills", async (importOriginal) => ({
   generateStatuteDrills: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/items/solve", async (importOriginal) => {
+vi.mock("@zoonk/ai/tasks/items/solve-items", async (importOriginal) => {
   const { solveLikeTheKeys } = await import("../_test-utils/solved-items");
   return { ...(await importOriginal<object>()), solveItems: vi.fn(solveLikeTheKeys) };
 });

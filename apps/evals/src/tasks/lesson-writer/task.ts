@@ -1,6 +1,9 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
-import { type WriteLessonDraftParams, writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
+import {
+  type WriteLessonDraftParams,
+  writeLessonDraft,
+} from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { readCriteria } from "../plain-language-criterion";
 import { LESSON_WRITER_SCORE_CATEGORIES } from "./score-categories";
 import { checkLessonWriterOutput, scoreLessonWriter } from "./scorer";

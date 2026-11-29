@@ -25,20 +25,24 @@ import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/team";
+import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter";
-import { LessonPlayerProvider, type LessonPlayerProviderProps } from "@zoonk/player/lesson";
-import { LessonPlayerShell } from "@zoonk/player/lesson/shell";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter-map";
+import {
+  LessonPlayerProvider,
+  type LessonPlayerProviderProps,
+} from "@zoonk/player/lesson/lesson-player-provider";
+import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
   type PlayableLibraryLesson,
-} from "@zoonk/player/lesson/types";
+} from "@zoonk/player/lesson/lesson-player-types";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
 import { startLibraryLesson } from "./start-library-lesson";
 
@@ -155,8 +159,7 @@ function LessonPlayerVisit({
   const router = useRouter();
   const locale = useAppLocale();
 
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the page opens, never updated.
-  const [reopenedBlockId] = useState(finishedBlockId);
+  const reopenedBlockId = useFirstValue(finishedBlockId);
 
   const adapters = useMemo(
     () =>

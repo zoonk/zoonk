@@ -4,7 +4,7 @@ import {
   publishAlphabetLesson,
   voiceAlphabetClip,
   writeAlphabetLesson,
-} from "@zoonk/core/library/language/write-alphabet-lesson";
+} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 
 export async function writeAlphabetLessonStep(
   input: Parameters<typeof writeAlphabetLesson>[0],

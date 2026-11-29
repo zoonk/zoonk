@@ -1,7 +1,7 @@
 "use client";
 
-import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";

@@ -12,7 +12,7 @@ const stripe = vi.hoisted(() => ({
 }));
 
 // Display reads must still work when the external billing service is unavailable.
-vi.mock("@zoonk/auth/stripe-client", () => ({
+vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: { subscriptions: { retrieve: stripe.retrieve } },
 }));
 

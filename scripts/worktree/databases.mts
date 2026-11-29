@@ -31,12 +31,6 @@ function prisma({
   return run({ args: [cli, ...args], command: process.execPath, cwd: directory, env });
 }
 
-/** Generation connects to no database, so a shell's URL for another checkout mustn't stop it. */
-export function generatePrisma(worktree: string): Promise<string> {
-  const { DATABASE_URL: _url, DATABASE_URL_UNPOOLED: _unpooled, ...env } = process.env;
-  return prisma({ args: ["generate"], env, worktree });
-}
-
 function runDatabaseScript({
   env,
   script,

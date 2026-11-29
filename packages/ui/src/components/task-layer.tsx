@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 

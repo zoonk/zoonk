@@ -4,7 +4,7 @@ import {
   type ReadingPromptWord,
   type SerializedStep,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   Popover,
   PopoverContent,
@@ -73,7 +73,7 @@ function ReadingPromptText({
   return (
     <span>
       {promptWords.map((promptWord, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Prompt words can repeat in generated sentences, no unique ID.
+        // oxlint-disable-next-line react/no-array-index-key -- A sentence's words are fixed and can repeat, so their place is their identity.
         <Fragment key={`${promptWord.word}-${promptWord.translation ?? "none"}-${index}`}>
           {index > 0 && hasWordSpaces ? " " : null}
           <PromptWord promptWord={promptWord} standalone={promptWords.length === 1} />

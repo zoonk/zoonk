@@ -1,9 +1,7 @@
 "use client";
 
-import { LessonSaveButton } from "@zoonk/learn/saved-lessons/save";
-import { type LessonSaves } from "@zoonk/learn/saved-lessons/saves";
-import { StatusRegion } from "@zoonk/learn/status-region";
-import { TaskClose } from "@zoonk/learn/task-close";
+import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { TaskClose } from "@zoonk/learn/_components/task-close";
 import {
   TaskHeader,
   TaskHeaderBar,
@@ -11,7 +9,9 @@ import {
   TaskHeaderSegments,
   TaskHeaderSide,
   TaskHeaderTitle,
-} from "@zoonk/learn/task-header";
+} from "@zoonk/learn/_components/task-header";
+import { LessonSaveButton } from "@zoonk/learn/saved-lessons/lesson-save-button";
+import { type LessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Popover,

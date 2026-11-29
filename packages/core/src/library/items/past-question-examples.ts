@@ -1,5 +1,5 @@
 import "server-only";
-import { OPTION_LETTERS } from "@zoonk/ai/tasks/items/schemas";
+import { OPTION_LETTERS } from "@zoonk/ai/tasks/items/item-schemas";
 import { prisma } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getPublicItemFilter } from "./item-field";

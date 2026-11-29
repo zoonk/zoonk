@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockOptionsView } from "@zoonk/core/exams/mocks/contract";
+import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";

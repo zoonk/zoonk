@@ -14,7 +14,7 @@ import {
 import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { ANSWER_TONE } from "@zoonk/learn/answer-tone";
+import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";

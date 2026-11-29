@@ -7,7 +7,7 @@ import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
-import { DrillIntro } from "../../mistakes/drill/drill-intro";
+import { DrillIdeas, DrillNote, DrillStartButton } from "../../mistakes/drill/drill-intro";
 import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
@@ -57,7 +57,7 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
 
 type BlockDrill = ReturnType<typeof useBlockDrill>;
 
-function showsDrillIntro({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
+function showsDrillNote({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
   return drill !== null && !isIdeaFirst(drill) && first;
 }
 
@@ -207,12 +207,12 @@ export function BlockQuestion({
   const { drill, stage } = blockDrill;
 
   if (drill && stage === "idea") {
-    return <DrillIntro drill={drill} lessonHref={lessonHref} onStart={blockDrill.start} />;
+    return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
   }
 
   return (
     <>
-      {showsDrillIntro(blockDrill) && drill && <DrillIntro drill={drill} lessonHref={lessonHref} />}
+      {showsDrillNote(blockDrill) && drill && <DrillNote drill={drill} lessonHref={lessonHref} />}
 
       <BlockRecording detail={detail} phase={phase} question={question} />
 
@@ -274,6 +274,11 @@ function getMainAction({
 
 export function BlockQuestionActions(props: BlockActionsProps) {
   const t = useExtracted();
+
+  if (props.blockDrill.stage === "idea") {
+    return <DrillStartButton onStart={props.blockDrill.start} />;
+  }
+
   const { drill } = props.blockDrill;
   const { phase } = props.run.state;
   const checking = phase.kind === "checking";

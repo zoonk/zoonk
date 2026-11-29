@@ -1,8 +1,8 @@
-import { interactionCheck } from "@zoonk/testing/fixtures/activity-checks";
 import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { interactionCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {

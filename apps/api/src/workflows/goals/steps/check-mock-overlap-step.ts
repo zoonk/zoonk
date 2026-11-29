@@ -1,8 +1,8 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { toRecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prep";
+import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { type toContentAnalytics } from "../../_shared/content-analytics";
 
 const MAX_OVERLAP_EXAMPLES = 64;

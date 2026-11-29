@@ -1,8 +1,8 @@
 "use server";
 
-import { searchCatalog } from "@zoonk/core/catalog/search";
-import { getExamView } from "@zoonk/core/exams/view/get";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get";
+import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
+import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
+import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 

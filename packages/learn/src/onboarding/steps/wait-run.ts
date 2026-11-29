@@ -1,6 +1,6 @@
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { type PlanReadiness } from "@zoonk/core/plans/time-advice-contract";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
-import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type PollStatus } from "../../_utils/use-poll";
 import {
   type GenerationFailure,

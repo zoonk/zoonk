@@ -3,7 +3,7 @@ import {
   listWrittenGradingInputs,
   readWrittenGrading,
 } from "@zoonk/ai/tasks/research/read-written-grading";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 
 export async function readWrittenGradingStep({
   extraction,

@@ -2,12 +2,12 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { levelTestError } from "@/lib/level-test-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
-import { startLanguageLevelTestOutInputSchema } from "@zoonk/core/language/level-test/contract";
 import {
   getLanguageLevelTestOut,
   startLanguageLevelTestOut,
-} from "@zoonk/core/language/level-test/test-out";
-import { levelTestOutFinishSchema } from "@zoonk/core/language/level-test/test-out-contract";
+} from "@zoonk/core/language/level-test/language-level-test-out";
+import { startLanguageLevelTestOutInputSchema } from "@zoonk/core/language/level-test/level-test-contract";
+import { levelTestOutFinishSchema } from "@zoonk/core/language/level-test/level-test-out-contract";
 import { NextResponse } from "next/server";
 
 type Context = RouteContext<"/v1/goals/[goalId]/language-level-test/test-outs">;

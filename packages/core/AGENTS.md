@@ -7,8 +7,9 @@
 - If an app must coordinate multiple core calls to perform one coherent API-like operation, add a resource- or domain-capability leaf in core instead of duplicating that orchestration across apps. Do not create page-sized aggregate functions or expose one function per Prisma query.
 - Public authenticated core functions call the shared `getSession()` capability themselves and own every permission check. Apps may pass untrusted resource IDs and validated input, but they must never pass a caller-selected acting `userId` to a public core capability.
 - Internal core helpers may receive a user ID only after a public core boundary derives it from the authenticated session. Do not export those helpers as authorization boundaries. On GET paths, load each request-stable fact through its one canonical private leaf in `learner/facts/`, behind the public capability's authorization. Helpers receive already-loaded facts instead of IDs to re-read. Write and workflow preconditions keep fresh reads.
+- Core holds no delivery: HTTP parsing, UI composition, routes, translations, metadata, web-only indexing and SEO reads (sitemaps), or workflow runtime adapters that call Node.js APIs from `"use step"` modules.
 - Import core capabilities through direct package subpath leaf exports. Do not create a monolithic facade or root barrel that imports every feature; client-only, workflow-safe, and server-only leaves must remain separate so unused dependencies stay outside each consumer's module graph.
-- A field's description says what the value means and when it's set. It never tells a client what to say, show or word ("say so", "say it with the change", "show a quiet notice"). A value a client receives is not a sentence it owes the learner: what a screen says is designed for that screen under [zoonk-design's Words](../../.agents/skills/zoonk-design/references/words.md). Web, iOS and Android match by making the same decisions and using the same words where words are shown. The API's `description-wording.test.ts` checks every description its public document publishes.
+- A field's description says what the value means and when it's set. It never tells a client what to say, show or word ("say so", "say it with the change", "show a quiet notice"). A value a client receives is not a sentence it owes the learner: what a screen says is designed for that screen under [zoonk-design's Words](../../.agents/skills/zoonk-design/references/words.md). Web, iOS and Android match by making the same decisions and using the same words where words are shown. The API's `description-wording.unit.test.ts` checks every description its public document publishes.
 
 ## Reads, caching, and invalidation
 
@@ -33,12 +34,15 @@
 ## Retries
 
 - Retries come from what we already run on: a Workflow step retries a thrown error 3 times, and an AI call gets the AI SDK's retries and the AI Gateway's fallback models. Put the work in a step and let it throw: a function that logs and returns when a model call fails ends the step as if the work were done.
+- Record a step's final failure where the workflow awaits it, never inside the step: an attempt killed mid-step is failed on redelivery without running its body, and a step that handles its own last attempt ends as completed, hidden from failure reporting.
 - A failure no retry fixes (output that keeps failing its checks, input the model refuses) is recorded, so later runs and sweeps skip it instead of paying for it again.
 - Don't add retry wrappers or loops, `maxRetries`, or `RetryableError`. A different policy needs a concrete failure those defaults miss, stated beside the code.
 
 ## Learner data
 
 - Progress and stats reads never join content tables. They read learner-owned rows, such as daily totals and activity records, so every number survives content being deleted, merged, or regenerated.
+- Shared content (library lessons, skills, courses, mock questions, pictures) is written from the goal's normalized facts (kind, exam, course, fixed-list choices), never from what the learner typed, their answers, name, memory or uploads; a test feeds a sentinel name that must not reach its prompt. A learner's private course and personal tasks keep full context.
+- A goal's country comes from the learner's words or exam, then their own `homeCountry`, never from time zone, IP, device or app language.
 - Learner rows never cascade from content. Reference content with `onDelete: SetNull`, or keep a plain id with a snapshot of what the learner saw, such as the title.
 
 For Prisma query shapes, use the shared [Prisma guidance](../../.agents/guides/prisma.md). React leaves in this package also follow the shared [web guidance](../../.agents/guides/web.md).

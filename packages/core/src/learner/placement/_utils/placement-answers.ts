@@ -1,5 +1,6 @@
-import { DbNull, sql } from "@zoonk/db";
+import { sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { NOT_MISTAKE_PRACTICE } from "../../../mistakes/practice-answer";
 
 const STANDALONE_ANSWER_FILTER = {
   fromLesson: false,
@@ -8,8 +9,8 @@ const STANDALONE_ANSWER_FILTER = {
 } as const;
 
 export const COVERAGE_ANSWER_FILTER = {
+  ...NOT_MISTAKE_PRACTICE,
   OR: [{ isPlacement: true }, STANDALONE_ANSWER_FILTER],
-  answer: { equals: DbNull, path: ["practiceMistakeId"] },
   mockExamId: null,
 };
 

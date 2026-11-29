@@ -1,4 +1,4 @@
-import { finishGoalRebuild } from "@zoonk/core/goals/rebuild-follow-up";
+import { finishGoalRebuild } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { getWorld } from "workflow/runtime";
 import { readGoalRebuildAsk } from "./goal-rebuild-ask";
 

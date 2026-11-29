@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/contract";
-import { finishMock } from "@zoonk/core/exams/mocks/finish";
+import { finishMock } from "@zoonk/core/exams/mocks/finish-mock";
+import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postFinish(

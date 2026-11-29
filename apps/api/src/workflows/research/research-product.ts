@@ -1,7 +1,10 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ProductHints, type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-plan";
-import { toNameKey } from "@zoonk/core/library/products/keys";
-import { type GoalProductLink } from "@zoonk/core/library/products/link-goal";
+import {
+  type ProductHints,
+  type SourceResearchPlan,
+} from "@zoonk/ai/tasks/research/source-research-plan";
+import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
+import { toNameKey } from "@zoonk/core/library/products/product-keys";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
 import { readProductReleases, readUnreadReleasesPage } from "../products/product-releases";
 import { readReleasePage } from "./release-page";

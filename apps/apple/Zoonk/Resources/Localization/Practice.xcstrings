@@ -3506,7 +3506,7 @@
       }
     },
     "Correct" : {
-      "comment" : "Mark beside the right option once a question is graded.",
+      "comment" : "VoiceOver: the right option the learner missed, once a question is graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

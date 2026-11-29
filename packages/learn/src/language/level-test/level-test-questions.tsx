@@ -3,7 +3,7 @@
 import {
   type LanguageLevelTestView,
   type LevelTestAnswerInput,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SteadyLabel } from "../../_components/steady-label";

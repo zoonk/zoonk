@@ -1,4 +1,4 @@
-/* oxlint-disable no-console, no-await-in-loop -- This CLI reaches one scenario at a time, in order, and prints what it found. */
+/* oxlint-disable no-console -- This CLI reaches one scenario at a time, in order, and prints what it found. */
 import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -227,6 +227,7 @@ async function capture(
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
     const stepped = await (async () => {
       for (const step of scenario.reach ?? []) {
+        // oxlint-disable-next-line no-await-in-loop -- Each step acts on the page the step before it left.
         await take(page, step);
       }
     })().then(
@@ -310,7 +311,8 @@ if (values.help) {
     const shared =
       scenario.reach === null || scenario.writes
         ? undefined
-        : await storageFor(scenario.prerequisites);
+        : // oxlint-disable-next-line no-await-in-loop -- Makes each scenario's persona copy in turn; the seed it runs is synchronous.
+          await storageFor(scenario.prerequisites);
 
     // The web's sizes; a native size (a watch, a fold) isn't the web's to capture.
     const configurations = scenario.sizes.flatMap(({ size, ...rest }) =>
@@ -332,9 +334,11 @@ if (values.help) {
               reached: false,
               scenario: scenario.id,
             }
-          : await capture(
+          : // oxlint-disable-next-line no-await-in-loop -- Each capture launches its own Chromium, so one runs at a time on the shared machine.
+            await capture(
               scenario,
               configuration,
+              // oxlint-disable-next-line no-await-in-loop -- A scenario that writes gets a fresh persona copy for each size.
               shared ?? (await storageFor(scenario.prerequisites)),
               out,
             );

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamRunningMock as ExamRunningMockView } from "@zoonk/core/exams/view/contract";
+import { type ExamRunningMock as ExamRunningMockView } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";

@@ -1,6 +1,10 @@
 "use client";
 
-import { type SpokenAudioState, type SpokenText, useSpokenAudio } from "@zoonk/learn/speech";
+import {
+  type SpokenAudioState,
+  type SpokenText,
+  useSpokenAudio,
+} from "@zoonk/learn/speech/use-spoken-audio";
 import { useState } from "react";
 
 const IDLE: SpokenAudioState = { status: "idle" };

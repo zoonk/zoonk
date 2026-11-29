@@ -1,7 +1,7 @@
 import { courseExamDaysSchema } from "@zoonk/core/catalog/course-exam-days-contract";
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
-import { lessonMapSchema } from "@zoonk/core/library/lessons/map";
+import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { CourseFormat, CourseLevel } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { SEED_PERSONA_NAMES } from "@zoonk/db/seed/personas";
+import { SEED_PERSONA_NAMES } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { after } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

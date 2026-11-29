@@ -4,7 +4,7 @@ import {
   type AnswerFromMaterialInput,
   type MaterialAnswer,
   answerFromMaterial,
-} from "@zoonk/ai/tasks/material/answer";
+} from "@zoonk/ai/tasks/material/answer-from-material";
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
 import { findMathSpans } from "@zoonk/utils/math-spans";
 import { normalizeString } from "@zoonk/utils/string";

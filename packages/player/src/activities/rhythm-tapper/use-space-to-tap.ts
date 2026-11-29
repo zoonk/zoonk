@@ -1,6 +1,6 @@
 "use client";
 
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { usePlayerInteractionState } from "../../player-context";
 
 const SPACE_CONTROLS =

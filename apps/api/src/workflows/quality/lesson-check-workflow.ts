@@ -2,11 +2,11 @@ import {
   type HeldBackDraft,
   MAX_LESSON_DRAFTS,
 } from "@zoonk/core/library/generation/held-back-drafts";
-import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-content";
+import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
 import {
   type PublishedDraftOutcome,
   type PublishedLessonOutcome,
-} from "@zoonk/core/library/quality/published-checks";
+} from "@zoonk/core/library/quality/published-lesson-check";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";

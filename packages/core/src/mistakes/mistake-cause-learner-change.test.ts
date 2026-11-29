@@ -1,4 +1,4 @@
-import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/cause";
+import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { prisma } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";

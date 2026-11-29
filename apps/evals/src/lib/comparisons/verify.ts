@@ -208,8 +208,7 @@ export async function verifyClaims(
           claim.reader.family === reader.family &&
           claims.some((entry) => entry.observation.criterion === claim.observation.criterion),
       );
-      // Each finding can eliminate the need for the next call.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- Each finding can make the next model call unnecessary.
       const receipt = await verifyBatch(comparison, claims, reader, attempt, related);
 
       if (receipt) {

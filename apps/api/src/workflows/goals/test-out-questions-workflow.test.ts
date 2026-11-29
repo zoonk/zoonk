@@ -1,6 +1,6 @@
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
-import { getChapterTestOut } from "@zoonk/core/learner/test-out/get";
-import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit";
+import { getChapterTestOut } from "@zoonk/core/learner/test-out/get-chapter-test-out";
+import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit-chapter-test-out";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -13,7 +13,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const writtenItem = {
   context: null,

@@ -16,7 +16,7 @@ import { type StudyBlock, type StudyBlockDetail } from "../session-types";
 import { StudyMoment } from "../study-moment";
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
-import { BlockBody, showsQuestionActions } from "./block-body";
+import { BlockBody } from "./block-body";
 import { FinishReadyActions, FinishReadyBody } from "./block-finish-ready";
 import {
   BlockDrillNotes,
@@ -214,7 +214,7 @@ export function QuestionBlock({
         )}
       </BlockBody>
 
-      {showsQuestionActions({ phase, stage: blockDrill.stage }) && (
+      {phase.kind !== "finishing" && (
         <TaskActionBar>
           <QuestionBlockStatus
             failures={run.state.failures}

@@ -1,5 +1,5 @@
 import { captureException } from "@sentry/nextjs";
-import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prep";
+import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, getWritable } from "workflow";
 import { mockHookConflict } from "../../../mocks/workflow";

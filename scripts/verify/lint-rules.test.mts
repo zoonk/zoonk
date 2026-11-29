@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Expected locations are fixture source line numbers. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -45,6 +44,21 @@ const FIXTURES: Fixture[] = [
       "export const I = <div onPointerMove={handle} />;",
     ],
     rule: "held-press-control",
+  },
+  {
+    bad: [
+      "export const A = { maxRetries: 5, model };",
+      "step.maxRetries = 30;",
+      'export function B() { throw new RetryableError("Busy", { retryAfter: "1m" }); }',
+      'import pRetry from "p-retry";',
+    ],
+    good: [
+      "export const A = { retries: 5, model };",
+      "export const B = options.maxRetries;",
+      "export const C = error instanceof RetryableError;",
+      'export const D = { "max-retries": 1 };',
+    ],
+    rule: "no-custom-retry",
   },
   {
     bad: [

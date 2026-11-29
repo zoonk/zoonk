@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingTaskView } from "@zoonk/core/language/exam-speaking/contract";
+import { type SpeakingTaskView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";

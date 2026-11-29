@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { getProfileQuestions } from "@zoonk/core/profile/questions/get";
+import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { NextResponse } from "next/server";
 

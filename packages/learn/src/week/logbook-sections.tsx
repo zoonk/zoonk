@@ -58,7 +58,6 @@ export function WeekRingsSkeleton() {
   return (
     <div aria-hidden="true" className={WEEK_ROW_CLASS}>
       {Array.from({ length: DAYS_PER_WEEK }, (_, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Static placeholders.
         <span className={WEEK_DAY_CLASS} key={index}>
           <GoalRing share={0} />
           <WeekDayLetterSkeleton />

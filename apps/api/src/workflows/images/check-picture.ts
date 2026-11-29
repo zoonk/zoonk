@@ -1,4 +1,4 @@
-import { type PictureRedraw } from "@zoonk/core/library/media/check-image";
+import { type PictureRedraw } from "@zoonk/core/library/media/check-image-asset";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type PictureAnalytics,

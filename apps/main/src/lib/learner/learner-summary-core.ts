@@ -1,4 +1,7 @@
-import { type LearnerIdentity, type LearnerSummary } from "@zoonk/core/learner/summary/contract";
+import {
+  type LearnerIdentity,
+  type LearnerSummary,
+} from "@zoonk/core/learner/summary/learner-summary-contract";
 import {
   type LearnerStore,
   type LearnerSummaryState,

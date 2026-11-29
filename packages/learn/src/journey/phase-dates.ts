@@ -1,9 +1,9 @@
-import { type GoalView } from "@zoonk/core/goals/contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import {
   type PlanPhaseView,
   type PlanView,
   type ShortPhaseView,
-} from "@zoonk/core/plans/view-contract";
+} from "@zoonk/core/plans/plan-view-contract";
 import { daysBetween } from "../_utils/iso-date";
 
 const NEAR_ESTIMATE_DAYS = 42;

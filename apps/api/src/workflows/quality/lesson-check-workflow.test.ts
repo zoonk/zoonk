@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
-import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get";
-import { completeLessonContent } from "@zoonk/core/library/generation/state";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
+import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -24,7 +24,7 @@ import { type LessonCheckInput, lessonCheckWorkflow } from "./lesson-check-workf
 import { checkPublishedLessonStep, citePublishedLessonStep } from "./steps/lesson-check-steps";
 import type * as CheckSteps from "./steps/lesson-check-steps";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 // A step fails for good only after the runtime's retries, which needs the runtime, so the test
 // fails the citing step itself.

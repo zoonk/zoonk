@@ -3,7 +3,7 @@ import { countScoredModels } from "@/lib/task-results";
 import { TASK_GROUPS } from "@/tasks";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ContainerBody } from "@zoonk/ui/components/container";
-import "@zoonk/ui/globals.css";
+import "@zoonk/ui/styles/globals.css";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TaskFinder, type TaskFinderGroup } from "./_components/task-finder";

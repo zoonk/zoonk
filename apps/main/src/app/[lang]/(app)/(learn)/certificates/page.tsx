@@ -1,14 +1,14 @@
 import { AuthGatePage } from "@/components/auth-gate";
-import { listCurrentUserCertificates } from "@zoonk/core/certificates/list";
-import { type GoalView } from "@zoonk/core/goals/contract";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
+import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { MEASURED_CLASS, PAGE_COLUMN_CLASS, pageMeasureClass } from "@zoonk/learn/_components/page";
 import {
   type CertificateUpNext,
   CertificatesBar,
   CertificatesHeader,
   CertificatesScreen,
-} from "@zoonk/learn/certificates/list";
-import { MEASURED_CLASS, PAGE_COLUMN_CLASS, pageMeasureClass } from "@zoonk/learn/page";
+} from "@zoonk/learn/certificates/certificates-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";

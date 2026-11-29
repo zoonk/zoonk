@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Browser } from "@playwright/test";
-import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/contract";
+import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";

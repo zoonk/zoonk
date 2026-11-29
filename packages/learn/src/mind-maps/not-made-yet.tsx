@@ -1,9 +1,9 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type MindMapAllowanceStop } from "@zoonk/core/mind-maps/contract";
+import { type MindMapAllowanceStop } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";

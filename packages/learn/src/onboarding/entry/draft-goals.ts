@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";

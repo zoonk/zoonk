@@ -1,6 +1,6 @@
 "use client";
 
-import { type MindMapOutline as Outline } from "@zoonk/core/mind-maps/contract";
+import { type MindMapOutline as Outline } from "@zoonk/core/mind-maps/mind-map-contract";
 import {
   Table,
   TableBody,

@@ -6,7 +6,10 @@ import {
   type CompletedLesson,
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
-import { type CompletedLessonsHrefs, CompletedLessonsScreen } from "@zoonk/learn/completed-lessons";
+import {
+  type CompletedLessonsHrefs,
+  CompletedLessonsScreen,
+} from "@zoonk/learn/completed-lessons/completed-lessons-screen";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 

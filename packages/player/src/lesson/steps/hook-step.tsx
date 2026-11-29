@@ -1,7 +1,7 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
-import { LessonVisual } from "@zoonk/learn/visual";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { DicesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";

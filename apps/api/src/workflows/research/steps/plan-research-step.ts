@@ -1,10 +1,13 @@
-import { type ExamResearchPlan, generateExamResearchPlan } from "@zoonk/ai/tasks/research/plan";
+import {
+  type ExamResearchPlan,
+  generateExamResearchPlan,
+} from "@zoonk/ai/tasks/research/research-plan";
 import {
   type SourceResearchPlan,
   type SourceResearchTopic,
   generateSourceResearchPlan,
-} from "@zoonk/ai/tasks/research/source-plan";
-import { toLearnerWords } from "@zoonk/core/library/exams/learners";
+} from "@zoonk/ai/tasks/research/source-research-plan";
+import { toLearnerWords } from "@zoonk/core/library/exams/exam-learners";
 import { type ResearchAnalytics, toPlanAnalytics } from "../_utils/research-analytics";
 import { type ResearchGoal } from "./load-research-goal-step";
 

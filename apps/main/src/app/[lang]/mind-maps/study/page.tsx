@@ -4,11 +4,15 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
-import { listChapterLessonMaps } from "@zoonk/core/mind-maps/lesson-maps";
-import { listGoalMindMaps } from "@zoonk/core/mind-maps/list";
-import { getSession } from "@zoonk/core/users/session";
-import { type MindMapPlace, buildStudyHref, readMindMapTab } from "@zoonk/learn/mind-maps/urls";
-import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/deck";
+import { listChapterLessonMaps } from "@zoonk/core/mind-maps/list-chapter-lesson-maps";
+import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
+import { getSession } from "@zoonk/core/users/get-session";
+import {
+  type MindMapPlace,
+  buildStudyHref,
+  readMindMapTab,
+} from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

@@ -3,7 +3,7 @@ import {
   pronunciationReviewsViewSchema,
   pronunciationRoundInputSchema,
   pronunciationRoundResultSchema,
-} from "@zoonk/core/language/pronunciation/contract";
+} from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
   pronunciationAnswerRequestSchema,

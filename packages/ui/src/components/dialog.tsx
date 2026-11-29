@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { useHideElement } from "@zoonk/ui/hooks/hide-element";
+import { useHideElement } from "@zoonk/ui/hooks/use-hide-element";
 import { OVERLAY_DIM_CLASS } from "@zoonk/ui/lib/overlay-dim";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { createContext, useContext } from "react";

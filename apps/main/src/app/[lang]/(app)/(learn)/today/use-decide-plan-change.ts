@@ -1,8 +1,8 @@
 "use client";
 
 import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
-import { type PlanChangeAnswer } from "@zoonk/core/plans/decision-contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { useCallback } from "react";
 
 export function useDecidePlanChange(today: TodayView) {

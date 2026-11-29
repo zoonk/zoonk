@@ -10,12 +10,12 @@ import {
   readCalibrationKeys,
 } from "@/tasks/grade-essay/calibration-cases";
 import { gradeEssayTask } from "@/tasks/grade-essay/task";
-import { type BilledCall, meterBilledCalls } from "@zoonk/ai/billed-calls";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
 import { getWritingGrader } from "@zoonk/ai/tasks/grading/grade-essay";
 import { getWritingKeyWriter } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { getScoringRowKinds } from "@zoonk/core/exams/essays/writing-sheet";
+import { getScoringRowKinds } from "@zoonk/core/exams/essays/_utils/writing-sheet";
 
 const [source, output, forecastArg, limitArg, concurrencyArg = "8", keyFile] =
   process.argv.slice(2);

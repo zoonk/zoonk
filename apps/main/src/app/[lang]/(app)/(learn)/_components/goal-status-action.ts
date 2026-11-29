@@ -1,11 +1,11 @@
 "use server";
 
-import { goalUpdateInputSchema } from "@zoonk/core/goals/contract";
-import { updateGoal } from "@zoonk/core/goals/update";
-import { getLearnerSummary } from "@zoonk/core/learner/summary";
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
-import { unlessPlanConflict } from "@zoonk/core/plans/conflict";
-import { type GoalStatusOutcome } from "@zoonk/learn/journey";
+import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
+import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
+import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
 import { retryGenerationAction } from "../../(onboarding)/start/onboarding-actions";
 
 export async function setGoalStatusAction(

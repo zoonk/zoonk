@@ -1,5 +1,5 @@
 import { type Task } from "@/lib/types";
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { scoreMockItems } from "./scorer";
 import { type GenerateMockItemsExpected, TEST_CASES } from "./test-cases";
 

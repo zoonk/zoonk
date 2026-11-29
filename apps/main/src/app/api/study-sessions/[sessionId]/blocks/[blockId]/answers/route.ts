@@ -1,7 +1,7 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { answerStudyQuestion } from "@zoonk/core/sessions/answer";
+import { answerStudyQuestion } from "@zoonk/core/sessions/answer-study-question";
 import { studyAnswerInputSchema } from "@zoonk/core/sessions/contract";
-import { type StudyAnswerOutcome } from "@zoonk/learn/session/types";
+import { type StudyAnswerOutcome } from "@zoonk/learn/session/session-types";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const idSchema = uuidSchema();

@@ -228,10 +228,9 @@ describe("the complete course route cache", () => {
         slug: legacySlug,
       });
 
-      vi.mocked(getSession).mockResolvedValue(
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the admin identity and role are read.
-        { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-      );
+      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+        ReturnType<typeof getSession>
+      >);
 
       const params = { brandSlug: organization.slug, courseSlug: course.slug };
       const tag = getCourseRouteCacheTag(params);

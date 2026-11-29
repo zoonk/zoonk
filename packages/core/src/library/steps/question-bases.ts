@@ -1,4 +1,7 @@
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type StepKind } from "@zoonk/db";
 import { explanationSchema } from "./contract/content-schemas";
 import { normalizeStepContentValue } from "./contract/normalize-step-content";

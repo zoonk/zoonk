@@ -1,7 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { appleSubscriptionNotificationSchema } from "@zoonk/core/subscriptions/apple-contract";
-import { processAppleSubscriptionNotification } from "@zoonk/core/subscriptions/apple-notification";
+import { processAppleSubscriptionNotification } from "@zoonk/core/subscriptions/process-apple-subscription-notification";
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest } from "next/server";
 import { getAppleNotificationErrorResponse } from "./_utils/apple-notification-error";

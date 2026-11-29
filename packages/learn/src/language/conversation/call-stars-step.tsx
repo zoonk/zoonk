@@ -3,9 +3,9 @@
 import {
   type CallFeedback,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { CountUp } from "@zoonk/ui/components/count-up";
-import { useCelebration } from "@zoonk/ui/hooks/celebration";
+import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, StarIcon, TargetIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";

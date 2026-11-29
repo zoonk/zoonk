@@ -4,7 +4,7 @@ import { toCourseResource } from "@/lib/catalog-responses";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { getCourseTryLesson } from "@zoonk/core/catalog/try-lesson";
-import { getCourseDetail } from "@zoonk/core/courses/get-detail";
+import { getCourseDetail } from "@zoonk/core/courses/get-course-detail";
 import { NextResponse } from "next/server";
 
 async function getCourse(_request: Request, context: RouteContext<"/v1/courses/[courseId]">) {

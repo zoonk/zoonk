@@ -20,17 +20,3 @@ export function BlockBody({
 
   return <TaskBody data-slot="question-block">{children}</TaskBody>;
 }
-
-export function showsQuestionActions({
-  phase,
-  stage,
-}: {
-  phase: QuestionBlockPhase;
-  stage: string;
-}): boolean {
-  if (phase.kind === "finishing") {
-    return false;
-  }
-
-  return stage !== "idea" || phase.kind === "finishReady";
-}

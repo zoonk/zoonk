@@ -1,5 +1,5 @@
 /* oxlint-disable unicorn/no-process-exit -- Help and invalid options exit the CLI before browser setup. */
-/* oxlint-disable no-console, no-await-in-loop -- This CLI measures one page load at a time, in order, and prints its report. */
+/* oxlint-disable no-console -- This CLI measures one page load at a time, in order, and prints its report. */
 import { mkdir, writeFile } from "node:fs/promises";
 import { availableParallelism, loadavg } from "node:os";
 import { join, resolve } from "node:path";
@@ -25,7 +25,7 @@ import { PAGE_OPTIONS, USAGE } from "./pages-usage.mts";
 import { PRESS_VIEWPORTS, launchPressBrowser, pressSection } from "./press-report.mts";
 import { type RenderReport, measureRender, renderRows } from "./queries.mts";
 import { readableSection } from "./readable.mts";
-import { renderReport } from "./report.mts";
+import { printedReport, renderReport } from "./report.mts";
 import { redactQuery, savedRequest } from "./requests.mts";
 import { type RoleCapture, captureRoles, renderRoleSheets } from "./roles.mts";
 import { findServerPid } from "./server-process.mts";
@@ -153,14 +153,17 @@ const walkViewports: ViewportName[] = values.press
 
 try {
   for (const path of paths) {
+    // oxlint-disable-next-line no-await-in-loop -- Each path warms the server just before its own loads are timed.
     await warmUp(target, path);
 
     for (const viewport of viewports) {
+      // oxlint-disable-next-line no-await-in-loop -- Loads are timed one at a time, so they don't compete for the CPU and the server they measure.
       const load = await measureLoad(target, { path, schemes, viewport });
 
       // Craft's X3 on the two sizes the craft read uses: what a person's taps and typing move. With
       // --press, also on a tablet, every press judged pass or fail.
       if (walkViewports.includes(viewport)) {
+        // oxlint-disable-next-line no-await-in-loop -- The walk runs between timed loads, so it never competes with one.
         const { findings, pressRecords, ...coverage } = await walkStates(target, {
           capture: values.roles
             ? async (page, state) => {
@@ -179,9 +182,11 @@ try {
 
       const failing = load.findings.filter((finding) => finding.level === "fail").length;
 
-      console.log(
-        `${path} ${viewport}: ${failing} failing, ${load.findings.length - failing} to look at`,
-      );
+      if (!values.failures || failing > 0) {
+        console.log(
+          `${path} ${viewport}: ${failing} failing, ${load.findings.length - failing} to look at`,
+        );
+      }
 
       for (const finding of load.findings.filter((item) => item.level === "fail")) {
         console.log(`  ${finding.check}: ${finding.message}`);
@@ -195,11 +200,13 @@ try {
     for (const viewport of navigationViewports.length > 0
       ? navigationViewports
       : viewports.slice(0, 1)) {
+      // oxlint-disable-next-line no-await-in-loop -- Taps are timed one screen at a time, so they don't compete for the CPU.
       navigations.push(...(await measureNavigations(target, { mode, paths, viewport })));
     }
   }
 
   for (const path of queries ? paths : []) {
+    // oxlint-disable-next-line no-await-in-loop -- Each render's statements are read alone from the server's log, so renders can't overlap.
     const render = await measureRender({
       baseUrl,
       file: queries ?? "",
@@ -346,6 +353,9 @@ await writeFile(
   ),
 );
 
-console.log(`\n${report.markdown}\n\nReport: ${join(out, "report.md")}`);
+console.log(
+  printedReport({ alignment: alignment.findings, failuresOnly: values.failures, out, report }),
+);
+
 console.log(summaryLine(alignment.summary));
 process.exitCode = report.failures > 0 || alignment.summary.failed ? 1 : 0;

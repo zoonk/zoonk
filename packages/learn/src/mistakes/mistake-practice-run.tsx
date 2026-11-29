@@ -217,7 +217,7 @@ function PracticeBody({
         />
       </TaskBody>
 
-      {phase.kind !== "idea" && <PracticeBar askButton={askButton} run={run} step={run.step} />}
+      <PracticeBar askButton={askButton} run={run} step={run.step} />
     </MainActionSlotProvider>
   );
 }

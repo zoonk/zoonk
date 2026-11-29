@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import {
   type ReleaseComparison,
   compareReleaseLessons,

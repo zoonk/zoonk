@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usernameAvailabilityPathSchema } from "@/lib/openapi/schemas/usernames";
 import { readPathParams } from "@/lib/request-input";
 import { getAuthError } from "@zoonk/auth/errors";
-import { getUsernameAvailability } from "@zoonk/core/users/current";
+import { getUsernameAvailability } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { NextResponse } from "next/server";
 

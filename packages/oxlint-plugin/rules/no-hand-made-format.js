@@ -121,7 +121,7 @@ export default defineRule({
   meta: {
     docs: { description: "A screen's dates, times and durations come from the shared formatters." },
     messages: {
-      date: "Format a date or a time with the shared formatters, by the role it has on the screen (`useFormatIsoDate` and `useFormatMomentDate` from `@zoonk/learn/dates`, `formatIsoDate` from `@zoonk/utils/date-format`), so every screen writes it one way.",
+      date: "Format a date or a time with the shared formatters, by the role it has on the screen (`useFormatIsoDate` and `useFormatMomentDate` from `@zoonk/learn/_utils/iso-date`, `formatIsoDate` from `@zoonk/utils/date-format`), so every screen writes it one way.",
       duration:
         "Build a duration with `formatDuration` (`@zoonk/utils/duration`) instead of writing its number and unit by hand.",
     },

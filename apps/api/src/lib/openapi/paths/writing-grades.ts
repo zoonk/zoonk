@@ -1,4 +1,4 @@
-import { writingAttemptSchema } from "@zoonk/core/exams/essays/contract";
+import { writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { writingAttemptPathParamsSchema } from "../schemas/essays";
 import {
   notFoundResponse,

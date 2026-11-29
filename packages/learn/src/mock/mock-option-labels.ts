@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockOptionView } from "@zoonk/core/exams/mocks/contract";
+import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 

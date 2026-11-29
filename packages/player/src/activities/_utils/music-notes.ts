@@ -5,7 +5,7 @@ import {
   chordPitchClasses,
   pitchClass,
   semitones,
-} from "@zoonk/core/library/activities/music";
+} from "@zoonk/core/library/activities/templates/_utils/music";
 
 const OCTAVE = 12;
 const LETTERS = "CDEFGAB";

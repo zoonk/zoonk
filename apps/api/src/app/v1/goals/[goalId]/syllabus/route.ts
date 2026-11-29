@@ -3,7 +3,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get";
+import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { NextResponse } from "next/server";
 
 async function getSyllabus(

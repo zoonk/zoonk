@@ -3,10 +3,10 @@ import {
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
-import { createGoalPlan } from "@zoonk/core/plans/create";
+import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

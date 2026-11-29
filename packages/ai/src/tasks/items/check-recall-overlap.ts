@@ -32,7 +32,6 @@ export type CheckRecallOverlapParams = {
 /** Indexes are positions in `candidates` and `earlier`. */
 export type RecallOverlap = { candidate: number; earlier: number; reason: string };
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the comparison before the verdict. */
 const schema = z.object({
   checks: z.array(
     z.object({
@@ -42,7 +41,6 @@ const schema = z.object({
     }),
   ),
 });
-/* oxlint-enable eslint/sort-keys */
 
 function formatQuestions(questions: readonly RecallQuestion[]): string {
   return questions

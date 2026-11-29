@@ -103,7 +103,6 @@ async function supervise({
     const events = content
       .trim()
       .split("\n")
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The test's own stubs write this exact event shape.
       .map((line) => JSON.parse(line) as Event);
 
     return { events, exit };

@@ -1,6 +1,6 @@
 "use client";
 
-import { valenceOf } from "@zoonk/core/library/activities/chemistry";
+import { valenceOf } from "@zoonk/core/library/activities/templates/_utils/chemistry";
 import { cn } from "@zoonk/ui/lib/utils";
 import { elementStyle } from "./element-style";
 import { ATOM_RADIUS, LAYOUT_SIZE, type Layout, type LayoutPoint } from "./molecule-layout";

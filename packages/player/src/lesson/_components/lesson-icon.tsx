@@ -1,4 +1,4 @@
-import { type LessonIcon } from "@zoonk/core/library/icons/contract";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const SMALL_WIDTH = 96;

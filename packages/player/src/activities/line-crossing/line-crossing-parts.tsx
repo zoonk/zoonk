@@ -1,8 +1,8 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { useSentenceSpace } from "@zoonk/learn/locale";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel, ActivityTextAlternative } from "../_components/activity-canvas";

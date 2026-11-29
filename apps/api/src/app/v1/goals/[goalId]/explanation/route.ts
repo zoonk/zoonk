@@ -4,7 +4,7 @@ import { toAppSteps } from "@/lib/app-steps";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getExplanation } from "@zoonk/core/view-models/explain/get";
+import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
 import { NextResponse } from "next/server";
 
 async function getGoalExplanation(

@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
-import { type GenerateLessonQuestionAnswerParams } from "@zoonk/ai/tasks/lessons/question";
-import { type LessonQuestionStepContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type GenerateLessonQuestionAnswerParams } from "@zoonk/ai/tasks/lessons/lesson-question";
+import { type LessonQuestionStepContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { REVIEWS_LESSON } from "./screen-contexts";
 
 const CALCULATION = {

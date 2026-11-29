@@ -4,7 +4,7 @@ import {
   type GenerateLessonQuestionAnswerParams,
   type LessonQuestionAnswerSchema,
   generateLessonQuestionAnswer,
-} from "@zoonk/ai/tasks/lessons/question";
+} from "@zoonk/ai/tasks/lessons/lesson-question";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LEARNER_NEEDS_CASES } from "./learner-needs-cases";
 import { TEST_CASES } from "./test-cases";

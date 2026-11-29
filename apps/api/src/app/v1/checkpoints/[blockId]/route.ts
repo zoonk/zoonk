@@ -3,7 +3,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { checkpointPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { getCheckpoint } from "@zoonk/core/checkpoints/get";
+import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { NextResponse } from "next/server";
 
 async function getCheckpointRoute(

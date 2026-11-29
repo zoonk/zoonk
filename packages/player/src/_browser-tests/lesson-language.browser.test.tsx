@@ -210,16 +210,19 @@ describe("language lesson screens", () => {
 
     const bank = page.getByRole("group", { name: "Word bank" });
 
-    for (const [word, reading] of [
+    const readings = [
       ["を", "o"],
       ["は", "wa"],
       ["に", "ni"],
-    ] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- Each tile is checked in turn.
-      await expect
-        .element(bank.getByRole("button", { exact: true, name: word }))
-        .toHaveAccessibleDescription(reading);
-    }
+    ] as const;
+
+    await Promise.all(
+      readings.map(([word, reading]) =>
+        expect
+          .element(bank.getByRole("button", { exact: true, name: word }))
+          .toHaveAccessibleDescription(reading),
+      ),
+    );
   });
 
   it("shows each letter with its reading and, when recorded, its sound, then matches them", async () => {
@@ -289,13 +292,14 @@ describe("language lesson screens", () => {
       await page.getByRole("button", { exact: true, name: right }).click();
     }
 
-    for (const { left, right } of pairs) {
-      // oxlint-disable-next-line no-await-in-loop -- Each pair is checked once the board settles.
-      await expectSideBySide(
-        page.getByRole("button", { exact: true, name: `${left}, matched with ${right}` }),
-        page.getByRole("button", { exact: true, name: `${right}, matched with ${left}` }),
-      );
-    }
+    await Promise.all(
+      pairs.map(({ left, right }) =>
+        expectSideBySide(
+          page.getByRole("button", { exact: true, name: `${left}, matched with ${right}` }),
+          page.getByRole("button", { exact: true, name: `${right}, matched with ${left}` }),
+        ),
+      ),
+    );
   });
 
   it("waits on Continue while the board is played, then names a first wrong try under the verdict", async () => {

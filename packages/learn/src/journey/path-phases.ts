@@ -1,4 +1,4 @@
-import { type PlanChapterView, type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanChapterView, type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { normalizeString } from "@zoonk/utils/string";
 
 type PathChapter = Pick<PlanChapterView, "chapterId" | "far" | "state" | "title" | "writing">;

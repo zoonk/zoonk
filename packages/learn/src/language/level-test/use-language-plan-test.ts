@@ -4,7 +4,7 @@ import {
   type LanguageLevelTestView,
   type LevelTestAnswerInput,
   type LevelTestResult,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type PlacementAnswer } from "../../onboarding/onboarding-actions";

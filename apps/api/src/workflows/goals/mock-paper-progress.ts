@@ -1,7 +1,7 @@
 import {
   MOCK_PAPER_READY_STEP,
   type MockPaperStepName,
-} from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { claimRunToken } from "../_shared/run-token";
 import { progressStep } from "../_shared/stream-status";

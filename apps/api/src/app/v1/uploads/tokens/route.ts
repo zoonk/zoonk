@@ -5,7 +5,7 @@ import { uploadTokenRequestSchema } from "@/lib/openapi/schemas/research-sources
 import { readBody } from "@/lib/request-input";
 import { handleUploadPresigned } from "@vercel/blob/client";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { createSourceUploadToken } from "@zoonk/core/library/sources/upload-token";
+import { createSourceUploadToken } from "@zoonk/core/library/sources/create-upload-token";
 import { type NextRequest, NextResponse } from "next/server";
 
 /** `handleUploadPresigned` requires a callback key even when no callback is asked for. */

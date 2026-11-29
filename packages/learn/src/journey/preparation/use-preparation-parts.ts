@@ -1,7 +1,7 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatShare } from "../../_utils/percent";
 import { type StudyCount, type getPlanTopics, getStudyCounts } from "./study-counts";

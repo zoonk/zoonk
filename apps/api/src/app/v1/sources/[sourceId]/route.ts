@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { sourcePathParamsSchema } from "@/lib/openapi/schemas/research-sources";
 import { readPathParams } from "@/lib/request-input";
 import { toSourceResource } from "@/lib/source-resources";
-import { getSource } from "@zoonk/core/library/sources/get";
+import { getSource } from "@zoonk/core/library/sources/get-source";
 import { NextResponse } from "next/server";
 
 async function getSourceResource(

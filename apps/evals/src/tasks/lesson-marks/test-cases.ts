@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type LessonMarksParams } from "@zoonk/ai/tasks/lesson-marks";
+import { type LessonMarksParams } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { type MarksLessonId, getMarksLesson } from "./written-lessons";
 
 type MarksCaseInput = Pick<LessonMarksParams, "ideas" | "language" | "lessonTitle" | "screens">;

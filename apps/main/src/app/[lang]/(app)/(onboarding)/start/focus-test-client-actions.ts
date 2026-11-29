@@ -1,4 +1,4 @@
-import { type FocusTestActions } from "@zoonk/learn/focus-test/actions";
+import { type FocusTestActions } from "@zoonk/learn/focus-test/focus-test-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   answerPlacementAction,

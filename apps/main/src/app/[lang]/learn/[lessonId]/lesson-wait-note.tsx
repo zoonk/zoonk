@@ -1,8 +1,8 @@
 "use client";
 
-import { type LessonKind } from "@zoonk/learn/generation/kinds";
-import { TaskMainButton } from "@zoonk/learn/task-frame";
-import { TaskActionBar, TaskActions } from "@zoonk/learn/task-layout";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
+import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 
 export type WaitState = "notReady" | "gettingReady" | "ready" | "stopped";

@@ -1,7 +1,7 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/locale";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

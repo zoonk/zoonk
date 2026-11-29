@@ -1,4 +1,4 @@
-import { type ActivityCheck } from "@zoonk/core/library/activities/schemas";
+import { type ActivityCheck } from "@zoonk/core/library/activities/activity-schemas";
 import { type ActivityPhase } from "../activity-renderer";
 
 /** A total the question may ask for waits for the check; an interaction check's total is part of the activity. */

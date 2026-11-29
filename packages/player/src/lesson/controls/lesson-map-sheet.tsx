@@ -1,8 +1,8 @@
 "use client";
 
-import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/map";
-import { EnterButton } from "@zoonk/learn/enter-button";
-import { SheetHeader } from "@zoonk/learn/sheet-header";
+import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import {
   Drawer,
   DrawerContent,

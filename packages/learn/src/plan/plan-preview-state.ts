@@ -1,6 +1,6 @@
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { getPlanAdviceRevision, getPlanToday } from "./plan-advice-revision";
 
 type PreviewPlan = Parameters<typeof getPlanAdviceRevision>[0]["plan"] & Pick<PlanView, "week">;

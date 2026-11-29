@@ -1,6 +1,6 @@
 import { getPathname } from "@/i18n/navigation";
-import { getBrowserOrigin, startOneTimeTokenLogin } from "@zoonk/core/auth/ott/login-route";
-import { getSafeAppRelativePath } from "@zoonk/core/auth/ott/redirect";
+import { getBrowserOrigin, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
+import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type NextRequest } from "next/server";
 

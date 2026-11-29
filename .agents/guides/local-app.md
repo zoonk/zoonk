@@ -7,11 +7,12 @@ Nothing needs an environment variable. Read the section for what you're starting
 - **`pnpm start` is what you verify, review and walk personas on.** It builds every app, or only the ones you name (`pnpm start api` for a native app's walk), and serves the production builds, which is what learners get: a dev server compiles on demand and shows loading states they never see. Sign-in and the mailbox work as in `pnpm dev`.
 - **`pnpm dev` is for hot reload while you change UI.** It starts the apps and the mailbox; name apps to start only those (`pnpm dev main api`). Stop it before `pnpm start`, since both register the same routes, then check the result on `pnpm start`.
 - Use the URLs the command prints: both serve through clone- and worktree-scoped Portless routes. `pnpm dev:lan` serves another device over HTTPS after [one-time certificate setup](../../README.md#lan-setup), `pnpm dev:direct` uses direct ports, and `pnpm dev:prune` stops orphaned servers. A stack's services stop within seconds of its `pnpm dev` or `pnpm start` ending, even when that process is force-killed.
+- Both commands print `Ready` with the URLs once every app answers: wait for that line, not for a 200 from a page, since Main's sign-in page answers with a redirect. If a `*.localhost` URL refuses connections, the shared Portless proxy stopped; restarting your stack starts it again. If start says a route is already registered by a running process and `ps -p <pid>` shows an unrelated one, remove only that route from `~/.portless-zoonk/routes.json`.
 - Each app's `start:app` is the bare `next start`, which E2E servers run on their own ports. Outside `pnpm start` and E2E, a production build counts as a deployment, so local sign-in refuses it.
 
 ## Sign-in
 
-Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk.test`, or a new `@zoonk.test` address. Request an OTP and read the newest message for that address in the local mailbox. A learner at a chosen point of a plan comes from `pnpm dev:persona` ([persona passes](../skills/zoonk-persona-walkthrough/references/passes.md)).
+Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk.test`, or a new `@zoonk.test` address. Request an OTP and read the newest message for that address in the local mailbox, which keeps messages in memory until its process stops and is unused when a mail provider key is set. A learner at a chosen point of a plan comes from `pnpm dev:persona` ([persona passes](../skills/zoonk-persona-walkthrough/references/passes.md)).
 
 ## Databases
 

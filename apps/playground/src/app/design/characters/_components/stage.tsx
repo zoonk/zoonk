@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";

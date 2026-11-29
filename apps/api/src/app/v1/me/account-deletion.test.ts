@@ -6,14 +6,14 @@ import {
   copyStoredCourseWeights,
   recordCourseWeights,
 } from "@zoonk/core/goals/course-weights-research";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { loadGoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { loadLessonSpecInputs } from "@zoonk/core/library/curriculum/lesson-spec-inputs";
 import {
   findReusableCurriculum,
   saveExamSkillGraph,
 } from "@zoonk/core/library/curriculum/reusable-curriculum";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
-import { findExplanationGoFurther } from "@zoonk/core/library/explanations/save";
+import { findExplanationGoFurther } from "@zoonk/core/library/explanations/save-explanation";
 import { registerServerSinks } from "@zoonk/core/server-sinks";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";

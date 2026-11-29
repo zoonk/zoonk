@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { useSyncExternalStore } from "react";
 import { readRules, walk } from "./mode-styles";
 
@@ -49,14 +50,6 @@ function buildReducedCss(): string {
 
 let reducedCss: string | null = null;
 
-function stopListening(): void {
-  // Nothing was listened to: the stylesheet stays as it loaded while the page is open.
-}
-
-function subscribeToSheet(): () => void {
-  return stopListening;
-}
-
 function getReducedCss(): string {
   reducedCss ??= buildReducedCss();
   return reducedCss;
@@ -67,5 +60,5 @@ function getServerCss(): string {
 }
 
 export function useReducedMotionCss(): string {
-  return useSyncExternalStore(subscribeToSheet, getReducedCss, getServerCss);
+  return useBrowserValue(getReducedCss, getServerCss);
 }

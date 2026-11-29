@@ -1,7 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { getExplanation } from "@zoonk/core/view-models/explain/get";
+import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export async function retryExplanationAction(goalId: string): Promise<boolean> {

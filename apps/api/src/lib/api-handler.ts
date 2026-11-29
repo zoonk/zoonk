@@ -1,4 +1,4 @@
-import { isPlanConflictError } from "@zoonk/core/plans/conflict";
+import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { isInputRangeError } from "@zoonk/core/plans/target-date-range";
 import { logError } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";

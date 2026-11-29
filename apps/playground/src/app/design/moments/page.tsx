@@ -1,13 +1,12 @@
 import { MOMENTS, MOMENT_RULES } from "@/design-system/moments";
-import { BrainPowerReward } from "@zoonk/learn/brain-power-reward";
-import { MissionsRing } from "@zoonk/learn/missions-ring";
+import { MissionsRing } from "@zoonk/learn/buddies/missions-ring";
+import { BrainPowerReward } from "@zoonk/learn/missions/brain-power-reward";
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { DocHeader, DocRules, DocSection, Specimen, renderCode } from "../_components/doc";
 import { MotionSpecimen } from "../_components/motion-specimen";
 import {
-  CeremonySpecimen,
   ChallengeWonSpecimen,
   MissionDoneSpecimen,
   MissionsCompleteSpecimen,
@@ -15,6 +14,7 @@ import {
   ReachedSpecimen,
   TaskEndSpecimen,
 } from "./celebration-specimens";
+import { CeremonySpecimen } from "./ceremony-specimen";
 
 export const metadata: Metadata = { title: "Special moments" };
 

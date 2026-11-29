@@ -1,4 +1,4 @@
-import { proposeCallMemory } from "@zoonk/core/memory/follow-ups";
+import { proposeCallMemory } from "@zoonk/core/memory/memory-follow-ups";
 import { type ProposedMemory } from "../../_shared/remember-memory";
 
 export async function proposeCallMemoryStep(

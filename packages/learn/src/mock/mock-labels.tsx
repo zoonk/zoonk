@@ -1,7 +1,10 @@
 "use client";
 
-import { type MockShape, type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockQuestion, type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockShape, type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import {
+  type MockQuestion,
+  type MockSectionView,
+} from "@zoonk/core/exams/mocks/mock-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookmarkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

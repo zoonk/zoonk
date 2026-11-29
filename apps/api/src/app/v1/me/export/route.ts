@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withApiImageUrls } from "@/lib/file-urls";
-import { exportCurrentUserData } from "@zoonk/core/users/export";
+import { exportCurrentUserData } from "@zoonk/core/users/export-current-user-data";
 import { NextResponse } from "next/server";
 
 const ISO_DATE_LENGTH = 10;

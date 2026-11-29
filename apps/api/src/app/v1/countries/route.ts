@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readQueryParams } from "@/lib/request-input";
-import { countryLanguageQuerySchema, getCountryCatalog } from "@zoonk/core/goals/countries";
+import { countryLanguageQuerySchema, getCountryCatalog } from "@zoonk/core/goals/country-catalog";
 import { NextResponse } from "next/server";
 
 async function listCountries(request: Request) {

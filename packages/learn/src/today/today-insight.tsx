@@ -1,7 +1,7 @@
 "use client";
 
 import { INSIGHT_EVENT_KINDS } from "@zoonk/core/analytics/events";
-import { type MemoryInsightView } from "@zoonk/core/memory/contract";
+import { type MemoryInsightView } from "@zoonk/core/memory/memory-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { LightbulbIcon, ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

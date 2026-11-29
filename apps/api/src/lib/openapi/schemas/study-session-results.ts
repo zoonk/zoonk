@@ -1,5 +1,5 @@
-import { unshownCertificatesSchema } from "@zoonk/core/certificates/contract";
-import { reminderOfferSchema } from "@zoonk/core/reminders/contract";
+import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
+import { reminderOfferSchema } from "@zoonk/core/reminders/study-reminder-contract";
 import { milestoneSchema, missionSchema } from "@zoonk/core/sessions/completion-contract";
 import { MasteryState, StudySessionStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

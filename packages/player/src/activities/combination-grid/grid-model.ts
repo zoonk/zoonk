@@ -1,5 +1,5 @@
-import { cellMatches, genotype } from "@zoonk/core/library/activities/combination-grid";
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { cellMatches, genotype } from "@zoonk/core/library/activities/templates/combination-grid";
 
 export type GridFields = ActivityContentFor<"combinationGrid">["fields"];
 

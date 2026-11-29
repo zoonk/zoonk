@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studySessionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
+import { addExtraStudyBlock } from "@zoonk/core/sessions/add-extra-study-block";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { addExtraStudyBlock } from "@zoonk/core/sessions/extra-block";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;

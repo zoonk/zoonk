@@ -18,7 +18,7 @@ export function MathMarkupView({ markup, words }: { markup: string; words: strin
   const drawing = (
     <span
       aria-hidden={spoken || undefined}
-      // eslint-disable-next-line react/no-danger -- KaTeX returns escaped MathML with trust disabled, which lets formulas render without allowing AI-provided HTML.
+      // oxlint-disable-next-line react/no-danger -- KaTeX returns escaped MathML with trust disabled, which lets formulas render without allowing AI-provided HTML.
       dangerouslySetInnerHTML={{ __html: markup }}
     />
   );

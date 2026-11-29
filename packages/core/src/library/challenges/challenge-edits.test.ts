@@ -1,5 +1,8 @@
-import { assembleChallengeCase, draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/plan-fixture";
+import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
+import {
+  assembleChallengeCase,
+  draftEmptyScript,
+} from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { describe, expect, it } from "vitest";
 import { applyChallengeEdits } from "./challenge-edits";

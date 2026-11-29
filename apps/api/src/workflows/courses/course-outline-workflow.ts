@@ -2,8 +2,8 @@ import {
   type CourseBandNeed,
   type CourseOutlineNeed,
   joinLevelBands,
-} from "@zoonk/core/library/curriculum/scope";
-import { COURSE_OUTLINE_READY_STEP } from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/curriculum/curriculum-scope";
+import { COURSE_OUTLINE_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { type SkillOutlineAskRef } from "@zoonk/core/lookahead/skill-outline-ask";
 import { type StepStreamMessage, WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";

@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { memoryErrorCodes } from "@/lib/memory-error-codes";
 import { memoryInsightPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { memoryInsightAnswerSchema } from "@zoonk/core/memory/contract";
-import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond";
+import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
+import { memoryInsightAnswerSchema } from "@zoonk/core/memory/memory-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function answerInsight(

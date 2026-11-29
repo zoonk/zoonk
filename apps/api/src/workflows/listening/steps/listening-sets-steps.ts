@@ -4,7 +4,7 @@ import {
   findUnvoicedPartSet,
   listListeningPartsToPrepare,
   writePartSet,
-} from "@zoonk/core/exams/listening/prepare";
+} from "@zoonk/core/exams/listening/prepare-listening-part";
 import { safeAsync } from "@zoonk/utils/error";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";

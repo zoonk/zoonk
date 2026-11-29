@@ -1,11 +1,7 @@
-import { useSyncExternalStore } from "react";
-
-// oxlint-disable-next-line no-empty-function -- useSyncExternalStore requires a subscribe that returns an unsubscribe
-const subscribe = () => () => {};
+import { useBrowserValue } from "./use-browser-value";
 
 export function useIsMounted() {
-  return useSyncExternalStore(
-    subscribe,
+  return useBrowserValue(
     () => true,
     () => false,
   );

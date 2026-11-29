@@ -7,12 +7,12 @@ import {
   readWritingStartHandoff,
 } from "@/lib/essays/writing-start-handoff";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
-import { type TomorrowTask } from "@zoonk/learn/writing";
+import { type TomorrowTask } from "@zoonk/learn/writing/writing-screen";
 import {
   WritingStartScreen,
   type WritingStartState,
   toWritingStartState,
-} from "@zoonk/learn/writing/start";
+} from "@zoonk/learn/writing/writing-start";
 import { useEffect } from "react";
 
 const HREFS = { exit: "/today" };

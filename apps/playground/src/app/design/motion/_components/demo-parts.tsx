@@ -54,7 +54,6 @@ export function BeltTicks({ delayMs = 0 }: { delayMs?: number }) {
               index < DEMO_LEVEL && !fills && beltColorClasses.orange,
               fills && "relative overflow-hidden",
             )}
-            // oxlint-disable-next-line react/no-array-index-key -- Ticks are the belt's levels, not items.
             key={index}
           >
             {fills && (

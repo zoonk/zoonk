@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
-import { completeLessonContent } from "@zoonk/core/library/generation/state";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -14,27 +14,27 @@ import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { lessonCheckWorkflow } from "./lesson-check-workflow";
 
-vi.mock("@zoonk/ai/tasks/lesson-marks", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   tagLesson: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/images/scene", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/images/image-scene", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateImageScene: vi.fn().mockRejectedValue(new Error("Pictures unavailable")),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-writer", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   writeLessonDraft: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-writer/fix", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-fix", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fixLessonDraft: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/quality/lesson-check", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkLessonQuality: vi.fn(),
 }));

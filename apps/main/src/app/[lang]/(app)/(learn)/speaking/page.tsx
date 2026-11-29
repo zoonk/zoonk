@@ -1,7 +1,7 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { redirect } from "@/i18n/navigation";
-import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/paper";
-import { LearnPageBar } from "@zoonk/learn/bar";
+import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/get-speaking-paper";
+import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
