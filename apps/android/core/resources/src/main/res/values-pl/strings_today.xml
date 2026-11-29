@@ -7,7 +7,7 @@
   "mock_schedule_skipped": "6ebeae5772c40171c7ce05476b23b2eb58e22f5e409cbc3655fb0bacc841e4fc",
   "mock_schedule_title": "9f4c7d130781b67ce4843ea959a2c32329d767d6b8e7fbc38d179c69c6c1c365",
   "study_block_put_back": "b0b81dde07bf0b3cc939205ea7f4844b4e9a317674dee79fc4d69c054ce6c1dc",
-  "study_block_skip": "fb97534d7e70820c8a6acf76d302ab953c4057c2a6bcfdb1c89081b83e93f026",
+  "study_block_skip": "fe899bcbd1786cba8fd1761bd93a7868b1aaffdac26a696b1725e2aa90bc65c1",
   "today_add_to_today": "9534c74430271e6a9ebb9344ff3ffddc510c1a61d80e4f3b1a0f691443dfef3f",
   "today_adjust_your_plan": "8e3a5c0dfd3221cac8857c4c5b4bbf695818a2231cc6ad69cdcb48fd248e491d",
   "today_already_know_chapter": "37acd26458816f28210df3f3c804a2d17446a44968896e34e29fbc34b1db0abb",
@@ -116,7 +116,7 @@
   "today_step_done": "66f05d74f98fc6409eedc7745104cdd37408d48ac3c7d9281bfb51d802cfaea7",
   "today_step_every_topic": "882bd1c27d4622e92015e1f04d604a9f6b0b4bf374a2c2e0a8d715b2b4f3cb55",
   "today_step_extra": "70bde37bc589eca75b3ae9d85583cc4835ec55a1c36b90050284e20e200b640c",
-  "today_step_more_options": "34e381f472b653e37790164cd31885530cc4453938112386de854d0bbe1df084",
+  "today_step_more_options": "1f351f000fb0ff75c0a6ce47d56eb402612f151a84e64d078160a51ca2f573ff",
   "today_step_next": "5f6aeb6fbb1fcf504b870f7010bcfcc113cfb8f20fc9a0c3e183eb42b4b93627",
   "today_step_often_tested": "a7318c4ea8c2ea922f52f29dbf511975f989d90bbbb77bad97c8a369ee89c2b7",
   "today_step_open_failed": "7dcb0b251c0ace16f4f822bc8f077b77d27cb1333f51657a9f60ddd12fb955fd",
@@ -412,8 +412,8 @@
     <string name="mock_schedule_skip">Pomiń ten egzamin próbny</string>
     <string name="mock_schedule_skipped">Pominięto egzamin próbny</string>
     <string name="mock_schedule_moved">Przeniesiono: %1$s</string>
-    <string name="study_block_skip">Pomiń na dziś</string>
+    <string name="study_block_skip">Pomiń to na dziś</string>
     <string name="study_block_put_back">Przywróć na dziś</string>
-    <string name="today_step_more_options">Więcej opcji dla: %1$s</string>
+    <string name="today_step_more_options">Więcej opcji: %1$s</string>
     <string name="today_nothing_else_planned">Na dziś nic więcej nie zaplanowano</string>
 </resources>

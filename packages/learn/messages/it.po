@@ -12670,7 +12670,7 @@ msgstr "Rimetti in programma per oggi"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Salta per oggi"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13645,7 +13645,7 @@ msgstr "{exam} tra {days, plural, one {# giorno} other {# giorni}}"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr "Non c’è altro in programma oggi"
+msgstr "Per oggi non c’è altro in programma"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

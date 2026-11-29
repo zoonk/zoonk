@@ -12665,12 +12665,12 @@ msgstr "{completed, plural, =0 {# von {total} erledigt} other {# von {total} abg
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "Für heute wieder einplanen"
+msgstr "Heute wieder einplanen"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Für heute überspringen"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx

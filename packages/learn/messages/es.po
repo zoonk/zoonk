@@ -12665,12 +12665,12 @@ msgstr "{completed, plural, =0 {# completadas de {total}} one {# de {total} comp
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "Volver a añadir hoy"
+msgstr "Volver a incluir hoy"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Saltar por hoy"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx

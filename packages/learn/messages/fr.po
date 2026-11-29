@@ -12665,12 +12665,12 @@ msgstr "{completed, plural, =0 {# sur {total} terminés} one {# terminé sur {to
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "Remettre au programme d’aujourd’hui"
+msgstr "Remettre pour aujourd’hui"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Sauter pour aujourd’hui"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13645,7 +13645,7 @@ msgstr "{exam} dans {days, plural, one {# jour} other {# jours}}"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr "Rien d’autre de prévu aujourd’hui"
+msgstr "Plus rien de prévu aujourd’hui"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

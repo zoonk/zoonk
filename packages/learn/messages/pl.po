@@ -12670,13 +12670,13 @@ msgstr "Przywróć na dziś"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Pomiń to na dziś"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
 msgctxt "YCz8Z2"
 msgid "More options for {title}"
-msgstr "Więcej opcji dla: {title}"
+msgstr "Więcej opcji: {title}"
 
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"

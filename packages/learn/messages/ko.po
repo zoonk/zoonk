@@ -12665,18 +12665,18 @@ msgstr "{completed, plural, =0 {#/{total} 완료} other {#/{total} 완료}}"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "오늘 일정에 다시 추가"
+msgstr "오늘 다시 넣기"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "오늘은 건너뛰기"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
 msgctxt "YCz8Z2"
 msgid "More options for {title}"
-msgstr "{title}의 추가 옵션"
+msgstr "{title} 옵션 더보기"
 
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
@@ -13645,7 +13645,7 @@ msgstr "{exam}까지 {days, plural, other {#일}}"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr "오늘 예정된 다른 활동이 없어요"
+msgstr "오늘은 더 이상 계획된 항목이 없어요"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

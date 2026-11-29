@@ -12665,12 +12665,12 @@ msgstr "{completed, plural, =0 {# / {total} 完了} other {# / {total} 完了}}"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "今日の予定に戻す"
+msgstr "今日の計画に戻す"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "今日はこれをスキップ"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13645,7 +13645,7 @@ msgstr "{exam}まであと{days, plural, other {#日}}"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr "今日の予定はこれで全部です"
+msgstr "今日はこれ以上予定がありません"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

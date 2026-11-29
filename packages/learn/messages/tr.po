@@ -12665,12 +12665,12 @@ msgstr "{completed, plural, =0 {# / {total} tamamlandı} other {# / {total} tama
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "Bugünün planına geri ekle"
+msgstr "Bugün için plana geri ekle"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "kLd4Aa"
 msgid "Skip this for today"
-msgstr ""
+msgstr "Bugünlük atla"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13645,7 +13645,7 @@ msgstr "{exam} için {days, plural, other {# gün}} kaldı"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr "Bugün için başka bir şey planlanmadı"
+msgstr "Bugün için başka plan yok"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

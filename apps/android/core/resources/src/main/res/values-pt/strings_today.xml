@@ -6,8 +6,8 @@
   "mock_schedule_skip": "376e81d4d8d27717e47e701d81e53fd6e283d432f386944591c85d87bcc45548",
   "mock_schedule_skipped": "4113733685745d5005bc06f9f18fac3fde5ab3486bcedd5a4d85fb1f8b983684",
   "mock_schedule_title": "2c97bc1870bf2217d53578ef3096a240765f170937f3fc77cc9f67caebb6c5a7",
-  "study_block_put_back": "834ee3e9639d2e4e9d9626cd4c5aab8cd42824b83fca7b3551252d6f67b6f66d",
-  "study_block_skip": "e2cff2b4440587f4f608feed92878429b09d32c893c5c815be276ae7c2557cb5",
+  "study_block_put_back": "d9ca56a620b12e7b77767e6e5543867a44b8dea5209a37dc61cf823de0aead66",
+  "study_block_skip": "84bf8c56b7b2bcbd0f757341fc8875c88fe5b48c85e40a05fb5315e52e13787f",
   "today_add_to_today": "7a0d50dcee36261bacd868a96cc919dc73aae86c7dc0df4b024b4b8d583ae8a5",
   "today_adjust_your_plan": "d836593efbf54bafba1cf866e56e6ae5d74613d8ef5267416c4aa4b5d3f76553",
   "today_already_know_chapter": "28b6cdcb52ffcf638fad7ac5e70794f833242727ba1fb499821761b38a7dad0e",
@@ -402,7 +402,7 @@
     <string name="mock_schedule_skipped">Simulado pulado</string>
     <string name="mock_schedule_moved">Movido para %1$s</string>
     <string name="study_block_skip">Pular por hoje</string>
-    <string name="study_block_put_back">Colocar de volta hoje</string>
+    <string name="study_block_put_back">Incluir de novo hoje</string>
     <string name="today_step_more_options">Mais opções para %1$s</string>
     <string name="today_nothing_else_planned">Nada mais planejado para hoje</string>
 </resources>

@@ -6,8 +6,8 @@
   "mock_schedule_skip": "97bf69115b2bc3a839beae47acd15f519f0bb7eb38e4fe4c21a9b5442820f80f",
   "mock_schedule_skipped": "82098574207de4f05eb60f4f4c5bc9e8cbb235d33461a6665c2b9eacb58a719e",
   "mock_schedule_title": "08880cd7502e3f599a4e24b576ec4ed1f7b798430dd23093f259e23415c21f58",
-  "study_block_put_back": "cb09eb923ed37fd3df2625a769aceccdfc489df291a1ba695d4b887d7eface7e",
-  "study_block_skip": "dd0565ecda2a5bbb776c23ae1cf0c9e92b09db46541ee4512e58d4ddfb6b7221",
+  "study_block_put_back": "cd44487ba5a011fa3c8de5f3f7d941ad404ecb9fe00f14cc5d59305ff6bdb7fa",
+  "study_block_skip": "29e805186c0b89b867f1443436fda58e27bfe91bc626728c1101b1f919a8f5c1",
   "today_add_to_today": "e21ce5ced929be13ad467642633438ce4a22f6ce73186ddac20a956820c832a6",
   "today_adjust_your_plan": "07dbd3872c290beb0bbf86d4b9d165a16650bf53f77352a1b9e9e5dd604f9d69",
   "today_already_know_chapter": "af955ac1705aa070ffe85fa1be9000f669c9eab81fbefdb4609af848655dce0f",
@@ -58,7 +58,7 @@
   "today_next_suggestion": "fe5612b8233fda5b7c829ecc806188845a3cf00a581cc07e7a37605a7ec0bfa9",
   "today_not_now": "9512b620d3a0c2a61e204e0ff98ac76544a89c42518897f22b9ca6c73b0ba38b",
   "today_noted": "3f841ee338d5fb3ef3c1f1d38f4f30710c4aca42440911d518be5adde9203ca5",
-  "today_nothing_else_planned": "2a796da7a8838885263649713c68f4a9cdcc0226174b805e6c04a2d175f210f4",
+  "today_nothing_else_planned": "dfa2c151d5520e3fffdc25145fdddbf45f80b8d8496a9ccc7a59754079254908",
   "today_nothing_new": "6cbd9f0a663f99aedf51b7bcf294de3878f2449e0f005301777627c29bc976c8",
   "today_notice_exam": "4276446a612d60ded2fb121da245d629a39be05fa203f3b9f3ef3de03ffbec70",
   "today_notice_exam_choice": "287f434fd4ee0a75aa9254af652a43388e958879a04a80a206fe94592aeb7aed",
@@ -379,8 +379,8 @@
     <string name="mock_schedule_skip">この模試をスキップ</string>
     <string name="mock_schedule_skipped">模試をスキップしました</string>
     <string name="mock_schedule_moved">%1$sに移動しました</string>
-    <string name="study_block_skip">今日はスキップ</string>
-    <string name="study_block_put_back">今日の予定に戻す</string>
+    <string name="study_block_skip">今日はこれをスキップ</string>
+    <string name="study_block_put_back">今日の計画に戻す</string>
     <string name="today_step_more_options">%1$sのその他のオプション</string>
-    <string name="today_nothing_else_planned">今日の予定はこれで全部です</string>
+    <string name="today_nothing_else_planned">今日はこれ以上予定がありません</string>
 </resources>
