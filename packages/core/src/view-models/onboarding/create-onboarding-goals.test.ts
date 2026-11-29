@@ -167,7 +167,12 @@ describe(createOnboardingGoals, () => {
     ]);
 
     const [unread] = await confirm([
-      { ...learnGoal({ breadth: "bounded" }), prompt: "Openings", title: "Openings" },
+      {
+        ...learnGoal({ breadth: "bounded" }),
+        prompt: "Openings",
+        targetDate: undefined,
+        title: "Openings",
+      },
     ]);
 
     await expect(findDetails(fromCard)).resolves.toMatchObject({ breadth: "bounded" });
