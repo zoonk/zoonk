@@ -247,6 +247,31 @@ describe(proposeContentFix, () => {
     });
   });
 
+  it("refuses an unwritten lesson's outline fix once its writer reads a plan instead", async () => {
+    const [planned, language] = await Promise.all([
+      libraryLessonFixture({ contentStatus: "failed", specStatus: "completed" }),
+      libraryLessonFixture({
+        contentStatus: "failed",
+        specStatus: "completed",
+        targetLanguage: "pl",
+      }),
+    ]);
+
+    await signInProposer();
+
+    const results = await Promise.all([
+      proposeContentFix({ changes: [rename(planned.id, "Prices")], reason: "Rename." }),
+      proposeContentFix({ changes: [rename(language.id, "Prices in złoty")], reason: "Rename." }),
+    ]);
+
+    expect(results[0]).toMatchObject({
+      message: expect.stringContaining("its writer reads that plan"),
+      status: "invalid",
+    });
+
+    expect(results[1]?.status).toBe("proposed");
+  });
+
   it("refuses to edit an answer explanation in the fix whose screen change deletes it", async () => {
     const { check } = await publishedLesson();
     const explanation = await answerExplanationFixture({ stepId: check.id });

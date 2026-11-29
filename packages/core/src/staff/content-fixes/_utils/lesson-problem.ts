@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { writesFromPlan } from "../../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
 import { PRIVATE_CONTENT } from "./resolved-change";
@@ -21,7 +22,14 @@ export async function lessonProblem(
   { lessonId, outline = false }: { lessonId: string; outline?: boolean },
 ): Promise<string | null> {
   const lesson = await db.lesson.findUnique({
-    select: { contentStatus: true, ownerId: true, visibility: true },
+    select: {
+      contentStatus: true,
+      identityKey: true,
+      ownerId: true,
+      specStatus: true,
+      targetLanguage: true,
+      visibility: true,
+    },
     where: { id: lessonId },
   });
 
@@ -39,6 +47,12 @@ export async function lessonProblem(
 
   if (lesson.contentStatus !== "completed" && !outline) {
     return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo.";
+  }
+
+  const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
+
+  if (lesson.contentStatus !== "completed" && planned && writesFromPlan(lesson)) {
+    return "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published.";
   }
 
   return (await readStagedLessonVersion(lessonId, db))
