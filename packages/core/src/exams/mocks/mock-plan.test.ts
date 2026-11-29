@@ -55,6 +55,19 @@ function candidates(area: string, count: number, skills = 3): MockCandidate[] {
   }));
 }
 
+/** A text's questions, one per area, asked together. */
+function textOf(id: string, areas: readonly string[]): MockCandidate[] {
+  return areas.map((area, position) => ({
+    answered: false,
+    area,
+    difficulty: 0,
+    itemFormat: "multipleChoice",
+    itemId: `${id}-${position}`,
+    set: { id, position, size: areas.length },
+    skillId: `${area}-skill-0`,
+  }));
+}
+
 const BANK = [
   ...candidates("Math", 40),
   ...candidates("Natural Sciences", 40),
@@ -505,15 +518,7 @@ describe(planMock, () => {
     const audit = candidates("Auditoria", 4, 1);
     const ethics = candidates("Ética", 4, 1);
 
-    const text = ["text-1", "text-2"].map((itemId, position): MockCandidate => ({
-      answered: false,
-      area: "Auditoria",
-      difficulty: 0,
-      itemFormat: "multipleChoice",
-      itemId,
-      set: { id: "text", position, size: 2 },
-      skillId: "Auditoria-skill-0",
-    }));
+    const text = textOf("text", ["Auditoria", "Auditoria"]);
 
     const plan = planMock({
       adaptive: false,
@@ -529,6 +534,30 @@ describe(planMock, () => {
 
     expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
       [...audit, ...ethics].map(({ itemId }) => itemId).toSorted(),
+    );
+  });
+
+  it("counts each question of a text against its own subject's share", () => {
+    const bank = [
+      ...textOf("shared", ["Auditoria", "Ética"]),
+      ...candidates("Auditoria", 1, 1),
+      ...candidates("Ética", 1, 1),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: bank,
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 2 },
+        { name: "Ética", questions: 2 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      bank.map(({ itemId }) => itemId).toSorted(),
     );
   });
 

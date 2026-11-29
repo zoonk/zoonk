@@ -50,16 +50,36 @@ function findShare({
   );
 }
 
-/** A set is asked whole or not at all, so a share cut through one would come up short. */
-function fillShare({ quota, units }: { quota: number; units: readonly Unit[] }): MockCandidate[] {
-  let left = quota;
+/**
+ * A set is asked whole or not at all, so a share cut through one would come up short. A set's
+ * questions can belong to different subjects, so each one counts against its own subject's share.
+ */
+function fillShares({
+  quotas,
+  shareOf,
+  units,
+}: {
+  quotas: ReadonlyMap<SubjectShare, number>;
+  shareOf: (candidate: MockCandidate) => SubjectShare | null;
+  units: readonly Unit[];
+}): MockCandidate[] {
+  const left = new Map(quotas);
 
   return units.flatMap((unit) => {
-    if (unit.length > left) {
+    const owners = unit.flatMap((candidate) => shareOf(candidate) ?? []);
+
+    const fits = [...Map.groupBy(owners, (owner) => owner)].every(
+      ([owner, taken]) => (left.get(owner) ?? 0) >= taken.length,
+    );
+
+    if (!fits) {
       return [];
     }
 
-    left -= unit.length;
+    for (const owner of owners) {
+      left.set(owner, (left.get(owner) ?? 0) - 1);
+    }
+
     return [...unit];
   });
 }
@@ -75,10 +95,10 @@ export function orderBySubjectShares({
   subjectShares: readonly SubjectShare[];
   wanted: number;
 }): MockCandidate[] {
-  const bySubject = Map.groupBy(
-    pool,
-    (candidate) => findShare({ candidate, shares: subjectShares }) ?? null,
-  );
+  const shareOf = (candidate: MockCandidate) =>
+    findShare({ candidate, shares: subjectShares }) ?? null;
+
+  const bySubject = Map.groupBy(pool, shareOf);
 
   const shares = subjectShares.filter((share) => bySubject.has(share));
   const counted = shares.length > 0 && shares.every((share) => !share.even);
@@ -108,13 +128,13 @@ export function orderBySubjectShares({
     }),
   );
 
-  const unitsByShare = Map.groupBy(toUnits(pool), ([lead]) =>
-    lead ? (findShare({ candidate: lead, shares: subjectShares }) ?? null) : null,
-  );
+  const unitsByShare = Map.groupBy(toUnits(pool), ([lead]) => (lead ? shareOf(lead) : null));
 
-  const first = shares.flatMap((share) =>
-    fillShare({ quota: quotas.get(share) ?? 0, units: unitsByShare.get(share) ?? [] }),
-  );
+  const first = fillShares({
+    quotas,
+    shareOf,
+    units: shares.flatMap((share) => unitsByShare.get(share) ?? []),
+  });
 
   const picked = new Set(first.map((candidate) => candidate.itemId));
   const others = (unitsByShare.get(null) ?? []).flat();
