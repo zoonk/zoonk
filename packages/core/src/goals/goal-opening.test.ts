@@ -112,6 +112,31 @@ describe(findOpeningLesson, () => {
     ).resolves.toBe(lessons.opening.id);
   });
 
+  it("opens a chapter tagged only with the skill on the lesson linked to it", async () => {
+    const [course, chapter, opening, wider, first, linked, user] = await Promise.all([
+      courseFixture(),
+      libraryChapterFixture({ outlineStatus: "completed" }),
+      skillFixture({ name: "Krebs cycle" }),
+      skillFixture({ name: "Name glycolysis's products" }),
+      libraryLessonFixture({ title: "Split glucose into pyruvate" }),
+      libraryLessonFixture({ title: "Follow acetyl-CoA around the Krebs cycle" }),
+      userFixture(),
+    ]);
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: opening.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: first.id, position: 0 }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: linked.id, position: 1 }),
+      lessonSkillFixture({ lessonId: first.id, skillId: wider.id }),
+      lessonSkillFixture({ lessonId: linked.id, skillId: opening.id }),
+    ]);
+
+    await expect(
+      findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
+    ).resolves.toBe(linked.id);
+  });
+
   it("skips a shared chapter that doesn't say which lesson teaches the skill", async () => {
     const [{ course, opening }, onlyOpening, lesson, user] = await Promise.all([
       sharedChapterCourse(),

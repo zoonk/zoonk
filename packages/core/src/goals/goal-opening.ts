@@ -119,18 +119,19 @@ type TaggedChapter = {
 };
 
 /**
- * A chapter tagged with several skills says nothing about which of its lessons teaches which, so
- * only a lesson linked to the skill itself opens one; a chapter that teaches only the skill opens on
- * its first lesson.
+ * A chapter's tags say which skills it teaches, not which of its lessons teaches each, so a lesson
+ * linked to the skill itself comes first; a chapter tagged with the skill alone opens on its first
+ * lesson.
  */
 function getSkillStart(chapter: TaggedChapter, skillId: string): string | null {
-  const [first] = chapter.lessons;
+  const linked = chapter.lessons.find((entry) => entry.lesson.skills.length > 0);
 
-  if (chapter.goalSkills.every((tag) => tag.skillId === skillId)) {
-    return first?.lesson.id ?? null;
+  if (linked) {
+    return linked.lesson.id;
   }
 
-  return chapter.lessons.find((entry) => entry.lesson.skills.length > 0)?.lesson.id ?? null;
+  const onlySkill = chapter.goalSkills.every((tag) => tag.skillId === skillId);
+  return onlySkill ? (chapter.lessons[0]?.lesson.id ?? null) : null;
 }
 
 /**
