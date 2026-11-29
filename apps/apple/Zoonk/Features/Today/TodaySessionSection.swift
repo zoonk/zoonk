@@ -712,11 +712,13 @@ struct DayFoldRow: View {
       HStack(spacing: 12) {
         if onlySkipped {
           StatusMark(status: .skippedBlock)
-        } else {
-          Image(systemName: isDone ? "checkmark" : "ellipsis")
-            .foregroundStyle(isDone ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground))
+        } else if isDone {
+          Image(systemName: "checkmark")
+            .foregroundStyle(.success)
             .frame(minWidth: 20)
             .accessibilityHidden(true)
+        } else {
+          chevron.frame(minWidth: 20)
         }
 
         HStack(spacing: 6) {
@@ -733,10 +735,9 @@ struct DayFoldRow: View {
           }
           .typeStyle(.rowTitle)
 
-          Image(systemName: "chevron.down")
-            .rotationEffect(.degrees(isOpen ? 180 : 0))
-            .typeStyle(.note)
-            .accessibilityHidden(true)
+          if isDone {
+            chevron
+          }
         }
 
         Spacer()
@@ -744,6 +745,13 @@ struct DayFoldRow: View {
       .foregroundStyle(.mutedForeground)
     }
     .tint(.primary)
+  }
+
+  private var chevron: some View {
+    Image(systemName: "chevron.down")
+      .rotationEffect(.degrees(isOpen ? 180 : 0))
+      .typeStyle(.note)
+      .accessibilityHidden(true)
   }
 
   /// Skipped blocks fold with the done ones, but never count as done.

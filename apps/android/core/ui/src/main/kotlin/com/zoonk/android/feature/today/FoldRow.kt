@@ -37,8 +37,9 @@ fun shownUpcomingRows(count: Int): Int = if (count - UPCOMING_ROWS > 1) UPCOMING
 
 /**
  * Today's fold row: the day's later rows behind one line, also used by the plan's reveal. A fold of
- * finished rows shows what it holds in the mark column: the done mark, or the skipped ring when
- * nothing in it is done.
+ * finished rows shows what it holds in the mark column (the done mark, or the skipped ring when
+ * nothing in it is done) and its chevron after the words; the fold of later rows puts the chevron
+ * in the mark column, as main's does.
  */
 @Composable
 fun FoldRow(
@@ -68,16 +69,22 @@ fun FoldRow(
             when {
                 done -> DoneMark()
                 skipped -> StatusMark(MarkStatus.SkippedBlock)
+                else -> FoldChevron(open)
             }
         }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
-            Icon(
-                painter = painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp).rotate(if (open) 180f else 0f),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (done || skipped) FoldChevron(open)
         }
     }
+}
+
+@Composable
+private fun FoldChevron(open: Boolean) {
+    Icon(
+        painter = painterResource(R.drawable.ic_expand_more),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp).rotate(if (open) 180f else 0f),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
