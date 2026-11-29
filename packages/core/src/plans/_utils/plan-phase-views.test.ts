@@ -381,6 +381,22 @@ describe(buildPhaseViews, () => {
       { checkpoint: { date: "2028-12-01", precision: "year" }, milestone: "Use matrices" },
     ]);
   });
+
+  it("shows no challenge the learner tested out of, in a later phase too", () => {
+    const testedOut = (item: ExistingPlanItem) => ({ ...item, status: "testedOut" as const });
+
+    const views = buildPhaseViews({
+      chapterTitles: new Map(),
+      currentPhase: 1,
+      goalKind: "learn",
+      items: [testedOut(boss(0, 0, "todo")), lesson(1, 1), testedOut(boss(2, 1, "todo"))],
+      phases: [phase(), phase({ later: true })],
+      skillAreas: new Map(),
+      upNextItemId: null,
+    });
+
+    expect(views.map((view) => view.checkpoint)).toStrictEqual([null, null]);
+  });
 });
 
 const done = (item: ExistingPlanItem): ExistingPlanItem => ({ ...item, status: "done" });
