@@ -16,6 +16,7 @@ import { uploadRequestSchema } from "./upload-request";
 import { generationResourceSchema } from "./workflows";
 
 const MAX_TITLE_LENGTH = 200;
+const MAX_FILE_NAME_LENGTH = 1000;
 const MAX_RESEARCH_UPLOADS = 5;
 const MAX_LINK_LENGTH = 2000;
 
@@ -79,7 +80,7 @@ export const uploadTokenRequestSchema = z
         .min(1)
         .meta({
           description:
-            "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file (Zoonk's apps start the name with a random UUID). The name can't contain `/`, `\\`, `%`, `?`, `#`, tabs or line breaks, or end with a space.",
+            "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space.",
         }),
     }),
     type: z.literal("blob.generate-presigned-url"),
@@ -115,6 +116,16 @@ export const createUploadRequestSchema = z
   .discriminatedUnion("kind", [
     z.object({
       ...uploadOptionsSchema,
+      fileName: z
+        .string()
+        .trim()
+        .min(1)
+        .max(MAX_FILE_NAME_LENGTH)
+        .nullish()
+        .meta({
+          description:
+            "The file's name on the learner's device. Titles the source when `title` is empty.",
+        }),
       kind: z.literal("file"),
       pathname: z.string().min(1).meta({ description: "The uploaded blob's pathname" }),
     }),

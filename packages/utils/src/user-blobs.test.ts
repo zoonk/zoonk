@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getPrivateBlobPathname,
+  getSourceUploadPathname,
   isOwnPrivateFile,
   toOwnFileUrl,
   toWebOwnFileUrl,
@@ -9,6 +10,41 @@ import {
 const USER_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 const PRIVATE_STORE = "https://abc123.private.blob.vercel-storage.com";
 const PUBLIC_STORE = "https://abc123.public.blob.vercel-storage.com";
+
+describe(getSourceUploadPathname, () => {
+  it("names each file with a new id in the learner's folder, keeping only its extension, so the path is ASCII whatever the file was called", () => {
+    const names = ["한국사 프린트.pdf", "Résumé final.DOCX", "notes.txt", "  scan.jpeg  "];
+
+    const pathnames = names.map((fileName) =>
+      getSourceUploadPathname({ fileName, userId: USER_ID }),
+    );
+
+    expect(pathnames).toStrictEqual([
+      expect.stringMatching(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}\.pdf$`, "u")),
+      expect.stringMatching(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}\.docx$`, "u")),
+      expect.stringMatching(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}\.txt$`, "u")),
+      expect.stringMatching(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}\.jpeg$`, "u")),
+    ]);
+
+    expect(pathnames.every((pathname) => isOwnPrivateFile({ pathname, userId: USER_ID }))).toBe(
+      true,
+    );
+  });
+
+  it("leaves out an extension that isn't one, and never repeats a path for the same name", () => {
+    const [first, second] = ["사진", "사진"].map((fileName) =>
+      getSourceUploadPathname({ fileName, userId: USER_ID }),
+    );
+
+    expect(first).toMatch(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}$`, "u"));
+
+    expect(getSourceUploadPathname({ fileName: "archive.사진", userId: USER_ID })).toMatch(
+      /[\da-f]$/u,
+    );
+
+    expect(first).not.toBe(second);
+  });
+});
 
 describe(isOwnPrivateFile, () => {
   it("accepts a file directly in any of the learner's folders", () => {

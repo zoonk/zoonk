@@ -28,6 +28,9 @@ export type SourceUploadToken =
   | RefusedUsage
   | { status: "ready"; token: IssuedSignedToken; urlOptions: typeof UPLOAD_URL_OPTIONS };
 
+const PRINTABLE_ASCII = /^[ -~]+$/u;
+
+/** ASCII only: Blob's SDK fails to sign any other path (see `getSourceUploadPathname`). */
 export function isOwnUploadPathname({
   pathname,
   userId,
@@ -35,7 +38,10 @@ export function isOwnUploadPathname({
   pathname: string;
   userId: string;
 }): boolean {
-  return isFileInFolder({ folder: getSourceUploadFolder(userId), pathname });
+  return (
+    PRINTABLE_ASCII.test(pathname) &&
+    isFileInFolder({ folder: getSourceUploadFolder(userId), pathname })
+  );
 }
 
 export function getUploadClaimId(key: string): string {
