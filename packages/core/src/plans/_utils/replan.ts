@@ -181,7 +181,14 @@ export async function computePlan({
     },
     built,
     courseRanks: new Map(builtInput.lessons.map((lesson, rank) => [lesson.lessonId, rank])),
-    effect: getRunEffect({ built, context, graph: saved, kept: input.phaseEnds, standInLessons }),
+    effect: getRunEffect({
+      built,
+      context,
+      graph: saved,
+      kept: input.phaseEnds,
+      savedGraph: context.state.graph,
+      standInLessons,
+    }),
     get feasibility() {
       return feasibility();
     },

@@ -1,11 +1,7 @@
 import { getFullCourseFinishDate } from "../planner/after-exam";
+import { asDeferredTeaching, getSavedDeferredTeaching } from "../planner/deferred-teaching";
 import { toIsoDate } from "../planner/plan-calendar";
-import {
-  type PlanEffect,
-  asDeferredTeaching,
-  getFittedStandInLessons,
-  getSeenChange,
-} from "../planner/plan-effect";
+import { type PlanEffect, getFittedStandInLessons, getSeenChange } from "../planner/plan-effect";
 import { type PlanGraph } from "../planner/plan-state";
 import { getCourseFinish, getDatedFinish } from "./course-finish";
 import { type ContextPlanItem } from "./plan-context";
@@ -77,22 +73,11 @@ export function getSeenEffect({
   shown: readonly ContextPlanItem[];
 }): PlanEffect {
   const baseline = fallback ?? computed;
-  const shownLessons = new Set(shown.flatMap((item) => item.lessonId ?? []));
 
-  const deferredCounts = new Map(
-    savedGraph?.skills.map((skill) => [skill.skillId, skill.deferredLessons ?? 0]),
-  );
-
-  const deferredBefore = asDeferredTeaching(baseline.built.deferredTeaching).flatMap((item) => {
-    const left = deferredCounts.get(item.skillId ?? "") ?? 0;
-    const lessons = Math.min(left, item.lessons);
-
-    if (lessons === 0 || (item.lessonId && shownLessons.has(item.lessonId))) {
-      return [];
-    }
-
-    deferredCounts.set(item.skillId ?? "", left - lessons);
-    return [{ ...item, lessons }];
+  const deferredBefore = getSavedDeferredTeaching({
+    graph: savedGraph,
+    shown,
+    units: baseline.built.deferredTeaching,
   });
 
   return getSeenChange({

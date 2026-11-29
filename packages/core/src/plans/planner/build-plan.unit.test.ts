@@ -162,6 +162,7 @@ describe(buildPlan, () => {
       context: { items: savedItems(first), phases: first.phases },
       graph,
       kept: undefined,
+      savedGraph: graph,
       standInLessons,
     });
 

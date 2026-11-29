@@ -1,9 +1,9 @@
 import { type BuiltPlan } from "./build-plan";
+import { asDeferredTeaching, getSavedDeferredTeaching } from "./deferred-teaching";
 import { listReleasedEnds } from "./phase-dates-move";
 import {
   type EffectItem,
   type PlanEffect,
-  asDeferredTeaching,
   getFittedStandInLessons,
   getSeenChange,
 } from "./plan-effect";
@@ -40,12 +40,14 @@ export function getRunEffect({
   context,
   graph,
   kept,
+  savedGraph,
   standInLessons,
 }: {
   built: Pick<BuiltPlan, "deferredTeaching" | "items" | "phases" | "skillMinutes">;
   context: { items: readonly SavedEffectItem[]; phases: readonly PlanPhase[] };
   graph: PlanGraph;
   kept: ReadonlyMap<number, Date> | undefined;
+  savedGraph: PlanGraph;
   standInLessons: ReadonlyMap<string, number>;
 }): PlanEffect {
   const fitted = getFittedStandInLessons({ skillMinutes: built.skillMinutes, standInLessons });
@@ -55,7 +57,14 @@ export function getRunEffect({
 
   const effect = getSeenChange({
     after: [...built.items, ...asDeferredTeaching(built.deferredTeaching)],
-    before: context.items,
+    before: [
+      ...context.items,
+      ...getSavedDeferredTeaching({
+        graph: savedGraph,
+        shown: context.items,
+        units: built.deferredTeaching,
+      }),
+    ],
     graph,
     lessonsAfter: (item) => item.lessons ?? sizeOf(item),
     lessonsBefore: (item) => (item.lessonId ? 1 : (item.lessons ?? sizeOf(item))),
