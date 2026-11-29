@@ -632,10 +632,11 @@ describe(getReferenceSyllabusNeed, () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "work" } })).toBe("notNeeded");
   });
 
-  it("never checks a bounded goal against a field's syllabus, unless it's a career change", () => {
+  it("never checks a bounded goal against a field's syllabus, unless it turns out a career change", () => {
     expect(bounded({ purpose: "deep" })).toBe("notNeeded");
-    expect(bounded({ onboardingId: crypto.randomUUID() })).toBe("notNeeded");
+    expect(bounded({ answered: ["purpose"], onboardingId: crypto.randomUUID() })).toBe("notNeeded");
     expect(bounded({ purpose: "careerChange" })).toBe("needed");
+    expect(bounded({ onboardingId: crypto.randomUUID() })).toBe("awaitingPurpose");
   });
 
   it("waits while onboarding may still ask the purpose, and never for other goals", () => {

@@ -193,18 +193,16 @@ export function getReferenceSyllabusNeed(
   const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
   const breadth = readBreadth(details.breadth);
 
+  if (!purpose && getUnansweredQuestions(goal, details).includes("purpose")) {
+    return "awaitingPurpose";
+  }
+
   // A field's syllabus is what a bounded goal leaves out, and the coverage check would add it back.
-  if (buildsBoundedPath({ breadth, goalKind: goal.kind, purpose })) {
+  if (!purpose || buildsBoundedPath({ breadth, goalKind: goal.kind, purpose })) {
     return "notNeeded";
   }
 
-  if (purpose) {
-    return SYLLABUS_PURPOSES.has(purpose) ? "needed" : "notNeeded";
-  }
-
-  return getUnansweredQuestions(goal, details).includes("purpose")
-    ? "awaitingPurpose"
-    : "notNeeded";
+  return SYLLABUS_PURPOSES.has(purpose) ? "needed" : "notNeeded";
 }
 
 function toSourceCourse(
