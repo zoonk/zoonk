@@ -4,6 +4,7 @@ import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistake-availability";
 import { findPracticeMock, mockMistakeWhere } from "./mock-practice";
 import { findPracticeBlock } from "./practice-block";
+import { canAnswerBlockMistake } from "./practice-claim";
 
 async function getMockAnswerScope({
   mistakeId,
@@ -58,7 +59,7 @@ export async function getPracticeAnswerScope({
   if (
     blockId &&
     (!block ||
-      !block.mistakeIds.includes(mistakeId) ||
+      !canAnswerBlockMistake({ block: block.block, mistakeId }) ||
       (goalId !== undefined && block.session.goalId !== goalId))
   ) {
     return null;

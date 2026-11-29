@@ -1,9 +1,9 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
-import { isLearnerSkipped, readBlockPayload } from "../../sessions/block-payload";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 
 export function readPracticeMistakeId(answer: unknown): string | null {
@@ -41,6 +41,22 @@ export async function hasPracticeCredit({
   return counted === null;
 }
 
+export function canAnswerBlockMistake({
+  block,
+  mistakeId,
+}: {
+  block: Pick<StudySessionBlock, "id" | "payload" | "status">;
+  mistakeId: string;
+}): boolean {
+  const payload = readBlockPayload(block);
+
+  return (
+    !payload.settledBySkip &&
+    !(block.status === "skipped" && payload.skippedAt) &&
+    payload.mistakeIds.includes(mistakeId)
+  );
+}
+
 /** An intervening fix closes the entry to new submissions, even when grading began earlier. */
 export function refuseClosedMistake({
   mistakeId,
@@ -57,11 +73,7 @@ export function refuseClosedMistake({
         where: { id: run.blockId, session: { userId } },
       });
 
-      if (
-        !block ||
-        isLearnerSkipped(block) ||
-        !readBlockPayload(block).mistakeIds.includes(mistakeId)
-      ) {
+      if (!block || !canAnswerBlockMistake({ block, mistakeId })) {
         return "closed";
       }
     }

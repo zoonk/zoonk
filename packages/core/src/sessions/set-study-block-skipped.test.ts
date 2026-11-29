@@ -396,7 +396,11 @@ describe(setStudyBlockSkipped, () => {
     const completed = await blockRow(day.block.id);
     expect(completed.status).toBe("completed");
     expect(completed.brainPower).toBeGreaterThan(0);
-    await expect(setStudyBlockSkipped(fresh)).resolves.toStrictEqual({ status: "notSkippable" });
+    await expect(setStudyBlockSkipped(fresh)).resolves.toStrictEqual({ status: "unchanged" });
+
+    await expect(setStudyBlockSkipped({ ...fresh, skipped: false })).resolves.toStrictEqual({
+      status: "notSkippable",
+    });
 
     await expect(
       prisma.learningEvent.findMany({ where: { kind: "review", userId: day.user.id } }),
@@ -482,13 +486,13 @@ describe(setStudyBlockSkipped, () => {
       startStudyBlock({ blockId: block.id, input: {}, sessionId: day.session.id }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    const [showing, answer] = await Promise.all([
-      mistakeShowing(mistake.id),
-      pickInMistake({ mistakeId: mistake.id }),
-    ]);
+    async function send(mistakeId: string) {
+      const [showing, answer] = await Promise.all([
+        mistakeShowing(mistakeId),
+        pickInMistake({ mistakeId }),
+      ]);
 
-    await expect(
-      answerMistakePractice({
+      return answerMistakePractice({
         input: {
           answer,
           attemptId: randomUUID(),
@@ -498,9 +502,11 @@ describe(setStudyBlockSkipped, () => {
           showing,
           timeZone: TIME_ZONE,
         },
-        mistakeId: mistake.id,
-      }),
-    ).resolves.toMatchObject({ status: "ready" });
+        mistakeId,
+      });
+    }
+
+    await expect(send(mistake.id)).resolves.toMatchObject({ status: "ready" });
 
     const where = { lessonKind: "mistakePractice", userId: day.user.id };
     const paid = await prisma.learningEvent.findMany({ where });
@@ -512,6 +518,11 @@ describe(setStudyBlockSkipped, () => {
       status: "settled",
     });
 
+    await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toStrictEqual({
+      status: "unchanged",
+    });
+
+    await expect(send(remaining.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(blockRow(block.id)).resolves.toMatchObject({ brainPower: 0, status: "completed" });
     await expect(prisma.learningEvent.findMany({ where })).resolves.toStrictEqual(paid);
 

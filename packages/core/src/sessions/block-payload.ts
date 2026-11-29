@@ -98,6 +98,7 @@ const blockPayloadSchema = z.object({
   reinforcement: z.boolean().default(false),
   replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
+  settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
   skillIds: z.array(z.string()).default([]),

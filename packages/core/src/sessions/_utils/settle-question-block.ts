@@ -123,13 +123,16 @@ async function getBlockBrainPower(
   return { brainPower, capsulesOpened: outcome.capsulesOpened };
 }
 
-type QuestionSettlementInput = SettleInput & { source?: MissionCompletionSource };
+type QuestionSettlementInput = SettleInput & {
+  settledBySkip?: true;
+  source?: MissionCompletionSource;
+};
 
 export async function settleLockedQuestionBlock(
   tx: TransactionClient,
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
-  const { block, session, source, timeZone, userId } = input;
+  const { block, session, settledBySkip, source, timeZone, userId } = input;
 
   if (block.status !== "active" && block.status !== "pending") {
     return { status: "blockFinished" };
@@ -189,6 +192,7 @@ export async function settleLockedQuestionBlock(
           bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
           brainPower: progress.brainPower,
         },
+        settledBySkip,
         timing: pausedBlockTiming({ block, now: lock.completedAt }),
       },
     },

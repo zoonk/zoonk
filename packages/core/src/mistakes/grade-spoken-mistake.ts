@@ -267,6 +267,7 @@ async function recordSpokenPractice({
     answer: {
       answer: {
         kind: "spoken",
+        practiceBlockId: input.run?.blockId ?? null,
         practiceFeedback: feedback,
         practiceMistakeId: mistake.id,
         transcript: grade.transcript,
@@ -298,7 +299,7 @@ async function recordSpokenPractice({
       timeZone,
       userId,
     },
-    refuse: refuseClosedMistake({ mistakeId: mistake.id, userId }),
+    refuse: refuseClosedMistake({ mistakeId: mistake.id, run: input.run, userId }),
     withAnswer: evidence
       ? async (transaction, attempt) => {
           if (attempt.evidence === "replay") {

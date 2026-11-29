@@ -19,14 +19,23 @@ async function hasSpokenAllowance(): Promise<boolean> {
 
 export async function completeMistakeBlock(
   tx: TransactionClient,
-  { block, timeZone, userId }: { block: StudySessionBlock; timeZone: string; userId: string },
+  {
+    block,
+    settledBySkip,
+    timeZone,
+    userId,
+  }: { block: StudySessionBlock; settledBySkip?: true; timeZone: string; userId: string },
 ): Promise<boolean> {
   const now = new Date();
 
   const { count } = await tx.studySessionBlock.updateMany({
     data: {
       completedAt: now,
-      payload: { ...readBlockPayload(block), timing: pausedBlockTiming({ block, now }) },
+      payload: {
+        ...readBlockPayload(block),
+        settledBySkip,
+        timing: pausedBlockTiming({ block, now }),
+      },
       status: "completed",
     },
     where: { id: block.id, status: { in: ["active", "pending"] } },

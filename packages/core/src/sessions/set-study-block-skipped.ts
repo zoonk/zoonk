@@ -105,7 +105,7 @@ async function settleBeforeSkip(
     }
 
     await settleLockedPracticeRun(tx, { answers, goalId: session.goalId, timeZone, userId });
-    await completeMistakeBlock(tx, input);
+    await completeMistakeBlock(tx, { ...input, settledBySkip: true });
     return { status: "settled" as const };
   }
 
@@ -113,7 +113,7 @@ async function settleBeforeSkip(
     return null;
   }
 
-  const result = await settleLockedQuestionBlock(tx, input);
+  const result = await settleLockedQuestionBlock(tx, { ...input, settledBySkip: true });
 
   return result.status === "ready"
     ? { settlement: result.settlement, status: "settled" as const }
@@ -142,6 +142,10 @@ async function checkSkipChange(
 ): Promise<"ready" | "unchanged" | "changed" | "notSkippable"> {
   if (isLearnerSkipped(block) && skipped) {
     return "unchanged";
+  }
+
+  if (skipped && payload.settledBySkip) {
+    return (payload.skipRevision ?? null) === skipRevision ? "unchanged" : "changed";
   }
 
   if (
