@@ -56,12 +56,49 @@ function slip({
   };
 }
 
+const SLOW_DOWN = {
+  explanation: "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+  lines: [
+    { speaker: "them", text: "Hola, ¿qué necesita?", translation: "Hi, what do you need?" },
+    { speaker: "you", text: "Perdón, no entiendo", translation: "Sorry, I don't understand" },
+    { speaker: "them", text: "¿Qué necesita usted?", translation: "What do you need?" },
+  ],
+  prompt: "The pharmacist says it again, just as fast. What do you say?",
+  replies: [
+    {
+      isBest: true,
+      text: "¿Puede hablar más despacio, por favor?",
+      translation: "Can you speak more slowly, please?",
+      why: "This politely asks the pharmacist to slow down.",
+    },
+    {
+      isBest: false,
+      text: "Sí, gracias",
+      translation: "Yes, thank you",
+      why: "This doesn't say what you need or ask for help.",
+    },
+    {
+      isBest: false,
+      text: "Hablo más despacio",
+      translation: "I speak more slowly",
+      why: "This talks about how you speak instead of asking the pharmacist to slow down.",
+    },
+  ],
+  scene: "A pharmacy in Mexico, with the pharmacist",
+} as const satisfies NonNullable<LanguageLessonContent["dialogue"]>;
+
+const spanishSlowlyDialogue = plantSlip(spanishSlowly, (lesson) => ({
+  ...lesson,
+  dialogue: structuredClone(SLOW_DOWN),
+}));
+
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
   clean("pt-it-greetings-clean", italianGreetings),
   clean("en-es-slowly-clean", spanishSlowly),
   clean("pt-en-introductions-clean", englishIntroductions),
   clean("pt-it-past-weather-clean", italianPastWeather),
+  clean("en-es-slowly-dialogue-clean", spanishSlowlyDialogue),
   slip({
     id: "pt-it-greetings-buonanotte-also-right",
     input: plantSlip(italianGreetings, (lesson) => ({
@@ -144,6 +181,22 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     })),
     kind: "fillBlank",
     text: "Comple te",
+  }),
+  slip({
+    id: "en-es-slowly-dialogue-translation-hides-mistake",
+    input: plantSlip(spanishSlowlyDialogue, (lesson) => ({
+      ...lesson,
+      dialogue: lesson.dialogue && {
+        ...lesson.dialogue,
+        replies: patchAt(lesson.dialogue.replies, 2, {
+          text: "¿Puede habla más despacio, por favor?",
+          translation: "Can you speak more slowly, please?",
+          why: "After “puede”, use “hablar”, not “habla”.",
+        }),
+      },
+    })),
+    kind: "activity",
+    text: "Puede habla más",
   }),
   slip({
     id: "pt-it-past-weather-split-non-word",

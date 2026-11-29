@@ -57,9 +57,9 @@ function productionLesson({
 const { englishIntroductions, italianGreetings, italianPastWeather, spanishSlowly } =
   LANGUAGE_LESSONS;
 
-const CONVERSATION = `The dialogue's lines and best reply use this lesson's own words, sentences and tip, at its level, so the learner answers with what they just learned; the other person's last line is what the learner answers, and every wrong reply is wrong there for one reason a learner would fall for, never also a fine thing to say.`;
+const CONVERSATION = `The dialogue's lines and replies use only this lesson's own words, sentences and tip, or what a learner at its level already knows, so the learner answers with what they just learned; the other person's last line is what the learner answers. The choice is about what to say: every wrong reply is well-formed language that misses this moment for one reason a learner would fall for (it answers something else, the wrong register, a phrase from the lesson meant for another moment), never also a fine thing to say, and never a misspelled or misconjugated copy of the best reply; at most one shows the very mistake the tip warns about. Each reply's translation says what that reply says, mistakes included, with no note in parentheses. The closing explanation is about the best reply's choice, not an earlier line or a new phrase.`;
 
-const TABLE = `The table shows the tip's own set of endings on one word and has the learner complete another word from the lesson's situation that follows it in every row; each blank's right ending is the longest choice its answer ends with.`;
+const TABLE = `The table shows the tip's own set of endings on one word and has the learner complete another word from the lesson's situation that follows it in every row; each blank's right ending is the longest choice its answer ends with. Blanks are only on forms the tip teaches, and no filled-in row of the new word already shows a blank's ending.`;
 
 export const TEST_CASES: TestCase<
   LanguageLessonActivitiesExpected,
