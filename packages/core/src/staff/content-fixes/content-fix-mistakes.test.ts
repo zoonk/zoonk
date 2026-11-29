@@ -247,4 +247,56 @@ describe("an open mistake after staff correct its question", () => {
       status: "open",
     });
   });
+
+  it("refreshes an entry saved before replays existed, keeping a pick whose words hold a semicolon", async () => {
+    const base = choiceItemContent("Which step comes first?");
+    const [right, wrong, ...others] = base.options;
+
+    if (!right || !wrong) {
+      throw new Error("Expected two options");
+    }
+
+    const choice = { ...base, options: [right, { ...wrong, text: "Stop; then retry" }, ...others] };
+    const skill = await skillFixture();
+
+    const [item, user] = await Promise.all([
+      itemFixture({ content: choice, skillId: skill.id }),
+      userFixture(),
+    ]);
+
+    const parsed = parseChoiceItem(item);
+
+    if (!parsed) {
+      throw new Error("Expected a choice item");
+    }
+
+    const { replay: _replay, ...legacy } = gradeChoiceAnswer({
+      answer: { selectedIndex: 1 },
+      item: parsed,
+    }).snapshot;
+
+    const serialized = JSON.stringify(legacy);
+    const recorded: unknown = JSON.parse(serialized);
+
+    const mistake = await mistakeFixture({
+      itemId: item.id,
+      skillId: skill.id,
+      snapshot: z.record(z.string(), z.json()).parse(recorded),
+      userId: user.id,
+    });
+
+    const reworded = { ...choice, question: "Which step comes first here?" };
+    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ).resolves.toMatchObject({
+      snapshot: {
+        answer: "Stop; then retry",
+        question: "Which step comes first here?",
+        replay: { item: { content: reworded, id: item.id }, kind: "item" },
+      },
+      status: "open",
+    });
+  });
 });
