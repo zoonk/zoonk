@@ -19241,13 +19241,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~%@に終了"
+            "value" : "%@ごろに終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~%@에 끝나요"
+            "value" : "%@쯤에 끝나요"
           }
         },
         "pl" : {
@@ -19460,7 +19460,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endet am ~%@"
+            "value" : "Endet im ~%@"
           }
         },
         "en" : {
@@ -19472,31 +19472,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina el ~%@"
+            "value" : "Termina en ~%@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fin le ~%@"
+            "value" : "Fin en ~%@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina il ~%@"
+            "value" : "Termina a ~%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~%@に終了"
+            "value" : "%@ごろに終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~%@에 끝나요"
+            "value" : "%@쯤에 끝나요"
           }
         },
         "pl" : {
@@ -19514,7 +19514,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~%@ tarihinde biter"
+            "value" : "~%@ ayında biter"
           }
         }
       }
@@ -19592,7 +19592,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endet ca. %@"
+            "value" : "Endet ~%@"
           }
         },
         "en" : {
@@ -19604,49 +19604,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina ~%@"
+            "value" : "Termina en ~%@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fin vers %@"
+            "value" : "Fin en ~%@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fine ~%@"
+            "value" : "Termina nel ~%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了：約%@"
+            "value" : "%@ごろに終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@쯤 끝남"
+            "value" : "%@쯤에 끝나요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koniec ~%@"
+            "value" : "Koniec: ~%@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina ~%@"
+            "value" : "Termina em ~%@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yaklaşık %@"
+            "value" : "~%@ yılında biter"
           }
         }
       }
