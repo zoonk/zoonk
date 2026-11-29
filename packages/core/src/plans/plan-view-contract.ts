@@ -11,6 +11,7 @@ import {
 } from "../language/level-test/level-test-contract";
 import { type FocusTestSummary } from "../learner/placement/focus-test-contract";
 import {
+  coursePlacementOfferSchema,
   placementAttemptViewSchema,
   placementResultSchema,
 } from "../learner/placement/placement-contract";
@@ -135,6 +136,8 @@ export type PlanPhaseView = {
   hours: number;
   index: number;
   kind: PlanPhaseKind;
+  /** Names of its skills the plan leaves out for time while it holds the rest of the phase. */
+  leftOut: string[];
   lessonsDone: number;
   lessonsTotal: number;
   milestone: string | null;
@@ -194,14 +197,17 @@ export const planPlacementTestSchema = z
       ...placementRowShape,
       attempt: placementAttemptViewSchema.nullable(),
       kind: z.literal("learn"),
+      offer: coursePlacementOfferSchema.nullable(),
       result: placementResultSchema.nullable(),
     }),
     z.object({
       ...placementRowShape,
+      answered: z.int().nonnegative().optional(),
       attempt: placementAttemptViewSchema.nullable(),
       kind: z.literal("language"),
       nextTestOutLevel: levelTestOutLevelSchema.nullable(),
       result: levelTestResultSchema.nullable(),
+      total: z.int().positive().optional(),
     }),
   ])
   .meta({ id: "PlanPlacementTest" });

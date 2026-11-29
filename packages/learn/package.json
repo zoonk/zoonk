@@ -207,6 +207,7 @@
     "./speech": "./src/speech/use-spoken-audio.ts",
     "./speech/parts": "./src/speech/speech-parts.tsx",
     "./speech/record-button": "./src/speech/record-button.tsx",
+    "./speech/record-cue": "./src/speech/record-cue.tsx",
     "./speech/record-note": "./src/speech/record-note.tsx",
     "./stat-tile": "./src/_components/stat-tile.tsx",
     "./step-card": "./src/_components/step-card.tsx",
@@ -274,7 +275,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.122",
+    "@ai-sdk/openai": "4.0.125",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",

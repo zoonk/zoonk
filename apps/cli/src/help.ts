@@ -1,7 +1,7 @@
 export const HELP = `Usage: pnpm zoonk <command> [--api <url>]
 
 Account
-  login [--repair-writing]                 Log in through your browser. Request permission to apply writing repairs with --repair-writing.
+  login [--repair]                         Log in through your browser. Request permission to apply repairs with --repair.
   logout                                   End this machine's login
   whoami                                   Show who is logged in
 
@@ -26,15 +26,26 @@ Written exam preparation repair
                                            Preview one page. --apply starts notice rereads
                                            or reopens unsupported writing claims.
 
+Exam goal repair
+  staff repair-exam-goal <goalId> (--country <code> | --choice "<group>=<option>") [--apply]
+                                           Preview filling the exam country or option a goal is
+                                           missing, from the learner's own words, as their answer
+                                           would. --apply saves it; a learner's answer stays.
+
 Shared clip audit
   staff audit-clips <words|sentences> [--after <cursor>] [--limit <n>] [--voiced-before <ISO date>]
                                            Listen for added speech or sounds in one page of clips.
                                            Default 100, at most 250. Use the same cutoff on each page.
 
-Language lesson activities
-  staff language-activities <lessonId>...  Write the dialogue and pattern table up to 10 published
-                                           language lessons lack, check them, and print each one's
-                                           setScreens fix in "fixes", ready for staff fixes propose.
+Lesson activities
+  staff lesson-activities <lessonId>...    For up to 5 published lessons written before lessons
+                                           practised skills by doing them: pick the practice screens
+                                           that become activities (a language lesson gets the
+                                           dialogue and pattern table it lacks), write and check
+                                           them, and print each lesson's outcome in "lessons" and a
+                                           batch of setPlan and setScreens fixes in "proposal", ready
+                                           for staff fixes propose (save it with jq .proposal). A
+                                           lesson drafted before, unchanged since, replays its draft.
 
 Content fixes (proposed here, approved by a staff person in Admin with a passkey)
   staff fixes propose [--check] <file.json>  Propose the fix or batch in the file, and print its review

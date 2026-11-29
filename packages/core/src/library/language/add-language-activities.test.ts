@@ -14,6 +14,7 @@ import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
 import { claimLibraryGeneration } from "../claims/generation-claim";
+import { draftLessonActivities } from "../lessons/add-lesson-activities";
 import {
   languageDialogue,
   languageLessonDraft,
@@ -123,7 +124,7 @@ function stepsOf(lessonId: string) {
 }
 
 describe(draftLanguageActivities, () => {
-  it("adds both screens where a new lesson has them and keeps every published screen", async () => {
+  it("adds both screens where a new lesson has them, keeps every published screen, and drafts once", async () => {
     const draft = uniqueDraft();
     const lesson = await publishedLesson(draft);
     const published = await stepsOf(lesson.id);
@@ -132,11 +133,17 @@ describe(draftLanguageActivities, () => {
     mockActivities(activities);
     mockCheck([]);
 
-    const result = await draftLanguageActivities({ lessonId: lesson.id });
+    const result = await draftLessonActivities({ lessonId: lesson.id });
 
     if (result.status !== "drafted") {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
+
+    // oxlint-disable-next-line unicorn/prefer-structured-clone -- A replay and `staff fixes propose` both read the draft as JSON.
+    const asJson: typeof result = JSON.parse(JSON.stringify(result));
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(asJson);
+    expect(result.setPlan).toBeUndefined();
 
     const newLesson = buildLanguageLessonSteps({
       content: { ...draft, ...activities },
@@ -151,13 +158,22 @@ describe(draftLanguageActivities, () => {
     );
 
     expect(kinds).toStrictEqual(newLesson.map(({ kind }) => kind));
-    expect(result.added).toStrictEqual(["patternTable", "dialogue"]);
+
+    expect(result.added.map(({ template }) => template)).toStrictEqual([
+      "patternTable",
+      "dialogue",
+    ]);
+
+    expect(result.added.map(({ screen }) => kinds[screen - 1])).toStrictEqual([
+      "activity",
+      "activity",
+    ]);
 
     expect(result.setScreens.screens.filter((screen) => "id" in screen)).toStrictEqual(
       published.map(({ id }) => ({ id })),
     );
 
-    expect(generateLanguageLessonActivities).toHaveBeenCalledWith(
+    expect(generateLanguageLessonActivities).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         lesson: expect.objectContaining({
           tip: expect.objectContaining({ title: draft.tip.title }),
@@ -169,12 +185,12 @@ describe(draftLanguageActivities, () => {
 
     await signInProposer();
 
-    // oxlint-disable-next-line unicorn/prefer-structured-clone -- The fix reaches `staff fixes propose` as the API's JSON.
-    const setScreens: unknown = JSON.parse(JSON.stringify(result.setScreens));
-
     await expect(
       proposeContentFix(
-        { changes: [{ id: lesson.id, model: "Lesson", setScreens }], reason: result.reason },
+        {
+          changes: [{ id: lesson.id, model: "Lesson", setScreens: asJson.setScreens }],
+          reason: result.reason,
+        },
         { check: true },
       ),
     ).resolves.toMatchObject({ status: "checked" });
@@ -193,7 +209,7 @@ describe(draftLanguageActivities, () => {
     ]);
 
     await expect(draftLanguageActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      added: ["dialogue"],
+      added: [{ screen: expect.any(Number), template: "dialogue" }],
       dropped: [
         "The check flagged the patternTable: Bill doesn't follow rent here. Fix: Use another word.",
       ],

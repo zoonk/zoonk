@@ -15,10 +15,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +37,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.goalcontent.examSyllabus
+import com.zoonk.android.feature.goalcontent.modulesWithTopicsLeftOut
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.feature.onboarding.DAILY_TIMES
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -411,6 +418,9 @@ class PlanScreenshots {
                 "09-score-before-levels" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_LEVELS)), links) },
                 "10-score-after" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_AFTER)), links) },
                 "10b-score-below-minimum" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_BELOW)), links) },
+                "10c-score-overlaps-minimum" to { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_OVERLAPS)), links) },
+                "10d-score-unmeasured-estimate" to
+                    { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_UNMEASURED)), links) },
                 "plan-sheet-phase-details" to { links -> PhaseDetails(page, page.plan.phases[1], links) },
                 "plan-change-diff" to
                     { _ ->
@@ -1140,6 +1150,34 @@ class PlanScreenshots {
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
     fun callsOutOfTimePathPhone() = captureCallsPath("calls-time-path-phone", "time")
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun partlyPlannedModulesPhone() {
+        show(structure = modulesWithTopicsLeftOut())
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 topics not in your plan"))
+        write("plan-modules-partly-left-out-phone", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun topicsLeftOutOfPathPhone() {
+        val original = page()
+        val phases =
+            original.plan.phases.map { phase ->
+                if (phase.state == PlanPhase.State.CURRENT) {
+                    phase.copy(leftOut = listOf("Reading and writing CSV files", "Cleaning messy data"))
+                } else {
+                    phase
+                }
+            }
+        show(exam = original.copy(plan = original.plan.copy(phases = phases)))
+        val omittedTopics = hasText("2 topics not in your plan") and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+        // Opened through its expand action, as TalkBack does, so the render shows the row at rest, without a tap's ripple.
+        compose.onNode(omittedTopics).performSemanticsAction(SemanticsActions.Expand)
+        compose.onNodeWithText("Cleaning messy data").assertExists()
+        write("path-left-out-open-phone", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
     private fun captureCallsPath(
         name: String,
         outsideReason: String = "skippedBase",
@@ -1281,15 +1319,19 @@ class PlanScreenshots {
     }
 
     private companion object {
-        const val LEARN_TEST_START = """{"kind":"learn","state":"start","estimatedMinutes":40,"attempt":null,"result":null}"""
+        const val LEARN_TEST_START =
+            """{"kind":"learn","state":"start","estimatedMinutes":85,"attempt":null,"result":null,
+             "offer":{"estimatedMinutes":4,"questions":8}}"""
 
         const val LEARN_TEST_CONTINUE =
-            """{"kind":"learn","state":"continue","estimatedMinutes":25,"result":null,
-             "attempt":{"id":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","length":"wholeCourse","part":2,"partComplete":false,"estimatedMinutes":25}}"""
+            """{"kind":"learn","state":"continue","estimatedMinutes":85,"result":null,"offer":null,
+             "attempt":{"id":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","length":"quick","part":1,"partComplete":false,"estimatedMinutes":4,
+              "answered":3,"chapter":null,"questions":8}}"""
 
         const val LEARN_TEST_RESULT =
-            """{"kind":"learn","state":"result","estimatedMinutes":30,"attempt":null,
-             "result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-18T14:00:00Z","lessonsSkipped":6}}"""
+            """{"kind":"learn","state":"result","estimatedMinutes":30,"attempt":null,"offer":null,
+             "result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-18T14:00:00Z","lessonsSkipped":6,
+              "chapter":null,"course":null,"nextLesson":null}}"""
 
         const val LANGUAGE_TEST_RESULT =
             """{"kind":"language","state":"result","estimatedMinutes":30,"attempt":null,"nextTestOutLevel":"B2",
@@ -1318,6 +1360,18 @@ class PlanScreenshots {
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":41,"high":47},"standing":"below",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":12,"high":14}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":29,"high":33}}]}]}"""
+
+        val WRITTEN_OVERLAPS =
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":109,"high":122},"max":200,
+            "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":47,"high":54},"standing":"overlaps",
+              "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":14,"high":16}},
+               {"key":"long","name":"60-line question","max":70,"range":{"low":33,"high":38}}]}]}"""
+
+        val WRITTEN_UNMEASURED =
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"unmeasured",
+              "scale":"points","tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
+               {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
 
         const val LANGUAGE_CHOICE =
             """{"group":"Língua estrangeira","leftOut":{"examPoints":null,"examQuestions":180,"name":"Língua estrangeira","points":null,"questions":5},
@@ -1349,11 +1403,11 @@ class PlanScreenshots {
 }
 
 private const val NOT_STARTED =
-    """{"state":"notStarted","offer":{"minutes":15},"sessionQuestions":"off","suggestsFocus":true}"""
+    """{"state":"notStarted","offer":{"minutes":6,"questions":6},"sessionQuestions":"off","suggestsFocus":true}"""
 private const val SITTING =
-    """{"state":"sitting","offer":{"minutes":9},"sessionQuestions":"off","suggestsFocus":true}"""
+    """{"state":"sitting","offer":{"minutes":3,"questions":3},"sitting":{"answered":2,"questions":6},"sessionQuestions":"off","suggestsFocus":true}"""
 private const val CHECKED =
-    """{"state":"checked","offer":{"minutes":10},"sessionQuestions":"on","suggestsFocus":true}"""
+    """{"state":"checked","offer":{"minutes":6,"questions":6},"sessionQuestions":"on","suggestsFocus":true}"""
 
 private val PAUSED = CHECKED.replace(""""sessionQuestions":"on"""", """"sessionQuestions":"paused"""")
 

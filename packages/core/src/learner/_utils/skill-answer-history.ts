@@ -1,5 +1,6 @@
 import "server-only";
-import { DbNull, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 const RECENT_SKILL_ANSWERS = 10;
 
@@ -24,14 +25,7 @@ export async function loadSkillHistory({
     orderBy: { answeredAt: "desc" },
     select: { isCorrect: true },
     take: RECENT_SKILL_ANSWERS,
-    where: {
-      OR: [
-        { evidence: { not: null } },
-        { answer: { equals: DbNull, path: ["practiceMistakeId"] } },
-      ],
-      skillId,
-      userId,
-    },
+    where: { OR: [{ evidence: { not: null } }, NOT_MISTAKE_PRACTICE], skillId, userId },
   });
 
   return {

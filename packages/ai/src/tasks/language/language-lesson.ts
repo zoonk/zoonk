@@ -39,22 +39,28 @@ const RESPELLING_RULES: Partial<Record<string, string>> = {
 
 /**
  * A learner who reads the app in the language they're learning gets definitions instead of
- * translations, and nothing compared with another language.
+ * translations, and nothing compared with another language. A fix, or adding activities to a
+ * published lesson, appends its rules to the writer's.
  */
 function getSystemPrompt({
+  addendum,
   learnerLanguage,
   targetLanguage,
-}: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage">): string {
+}: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage"> & {
+  addendum?: string;
+}): string {
   const respelling = RESPELLING_RULES[learnerLanguage] ?? "";
   const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
+
+  const writerPrompt = selectPromptVariants({
+    template: basePrompt,
+    variants: { bilingual: !sameLanguage, sameLanguage },
+  }).replace("{{READER_RESPELLING}}\n", () => respelling);
 
   return fillPromptLanguages({
     learnerLanguage,
     targetLanguage,
-    template: selectPromptVariants({
-      template: basePrompt,
-      variants: { bilingual: !sameLanguage, sameLanguage },
-    }).replace("{{READER_RESPELLING}}\n", () => respelling),
+    template: addendum ? `${writerPrompt}\n${addendum}` : writerPrompt,
   });
 }
 
@@ -303,7 +309,7 @@ ${formatLessonProblems(params.problems)}
 `;
 
   return runLanguageLessonTask({
-    instructions: `${getSystemPrompt(params)}\n${fixPrompt}`,
+    instructions: getSystemPrompt({ ...params, addendum: fixPrompt }),
     output: schema,
     params,
     task: "language-lesson-fix",
@@ -329,7 +335,7 @@ ${JSON.stringify(params.lesson, null, 1)}
 `;
 
   return runLanguageLessonTask({
-    instructions: `${getSystemPrompt(params)}\n${activitiesPrompt}`,
+    instructions: getSystemPrompt({ ...params, addendum: activitiesPrompt }),
     output: activitiesSchema,
     params,
     task: "language-lesson-activities",

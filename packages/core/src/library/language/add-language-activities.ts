@@ -2,6 +2,8 @@ import "server-only";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { type StepKind, prisma } from "@zoonk/db";
+import { type ActivityFinding } from "../lessons/_utils/review-activities";
+import { type LessonActivitiesDraft } from "../lessons/add-lesson-activities";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
@@ -18,26 +20,6 @@ const TEMPLATE_NAMES: Record<Template, string> = {
   dialogue: "a dialogue",
   patternTable: "a pattern table",
 };
-
-/** `stepId` is the published screen a problem names, or null for the whole lesson. */
-type Finding = { problem: string; stepId: string | null };
-
-/** A screen of the fix: `{ id }` keeps a published screen, `{ kind, content }` adds one. */
-type ScreenEntry = { id: string } | { content: object; kind: "activity"; skillId: string };
-
-export type LanguageActivitiesDraft =
-  | { lessonId: string; status: "skipped"; reason: string }
-  | {
-      lessonId: string;
-      status: "drafted";
-      added: Template[];
-      /** Why a screen the writer wrote was left out. */
-      dropped: string[];
-      /** What the check found on the lesson's published screens, which this fix leaves as they are. */
-      findings: Finding[];
-      setScreens: { screens: ScreenEntry[]; version: number };
-      reason: string;
-    };
 
 const AFTER_DIALOGUE = new Set<StepKind>(["spokenAnswer", "typedAnswer", "summary"]);
 
@@ -189,7 +171,7 @@ export async function draftLanguageActivities({
 }: {
   analytics?: Analytics;
   lessonId: string;
-}): Promise<LanguageActivitiesDraft> {
+}): Promise<LessonActivitiesDraft> {
   const lesson = await findLesson(lessonId);
   const skip = findSkipReason(lesson);
   const tip = lesson ? readTip(lesson.steps) : null;
@@ -259,7 +241,7 @@ export async function draftLanguageActivities({
     entry && "template" in entry ? [{ problem, template: entry.template }] : [],
   );
 
-  const findings = located.flatMap(({ entry, problem }) =>
+  const findings: ActivityFinding[] = located.flatMap(({ entry, problem }) =>
     entry && "template" in entry ? [] : [{ problem, stepId: entry?.step.id ?? null }],
   );
 
@@ -269,7 +251,9 @@ export async function draftLanguageActivities({
     (entry) => !("template" in entry) || !flaggedTemplates.has(entry.template),
   );
 
-  const added = kept.flatMap((entry) => ("template" in entry ? [entry.template] : []));
+  const added = kept.flatMap((entry, index) =>
+    "template" in entry ? [{ screen: index + 1, template: entry.template }] : [],
+  );
 
   const checkDropped = flagged.map(
     ({ problem, template }) => `The check flagged the ${template}: ${problem}`,
@@ -284,12 +268,12 @@ export async function draftLanguageActivities({
     dropped: [...dropped, ...checkDropped],
     findings,
     lessonId,
-    reason: describeReason(added),
+    reason: describeReason(added.map(({ template }) => template)),
     setScreens: {
       screens: kept.map((entry) =>
         "step" in entry
           ? { id: entry.step.id }
-          : { content: entry.content, kind: "activity", skillId },
+          : { content: entry.content, idea: null, kind: "activity", skillId },
       ),
       version: lesson.steps[0]?.version ?? 1,
     },

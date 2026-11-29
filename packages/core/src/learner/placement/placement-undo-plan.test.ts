@@ -1,7 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { keepRequestReads } from "../../_test-utils/keep-request-reads";
 import { mockSession } from "../../_test-utils/mock-session";
+import * as planContext from "../../plans/_utils/plan-context";
 import { loadPlanSnapshot } from "../../plans/_utils/restore-plan";
 import { loadTodayPlanChange } from "../../plans/_utils/today-plan-change";
 import { decidePlanChange } from "../../plans/decide-plan-change";
@@ -10,6 +12,7 @@ import { parsePlanGraph, parsePlanPhases } from "../../plans/planner/plan-state"
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
+import * as savedPlan from "../facts/saved-plan";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { startPlacementSitting } from "./start-placement-sitting";
@@ -61,7 +64,7 @@ async function finishPart({
   const { id: attemptId, part } = started.placement.attempt;
 
   const answerNext = async (itemId: string | undefined, remaining: number): Promise<void> => {
-    if (remaining === 0) {
+    if (remaining === 0 || !itemId) {
       return;
     }
 
@@ -83,11 +86,75 @@ async function finishPart({
     await answerNext(result.placement.next?.itemId, remaining - 1);
   };
 
-  await answerNext(started.placement.next?.itemId, 4);
+  await answerNext(started.placement.next?.itemId, 8);
   return finishGoalPlacement({ goalId, input: { attemptId, part } });
 }
 
 describe("placement Undo restores the plan", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keeps Undo on Plan and Today when the follow-up commits during the render", async () => {
+    const user = await userFixture();
+
+    const { goal, skills } = await learnerGoalFixture({
+      itemsPerSkill: 0,
+      phases: [3, 2],
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const finished = await finishPart({
+      goalId: goal.id,
+      length: "quick",
+      skillIds: skills.map(({ id }) => id),
+    });
+
+    if (finished.status !== "ready" || !finished.completion.changeId) {
+      throw new Error("Expected a finish that skips lessons and offers Undo");
+    }
+
+    const { changeId } = finished.completion;
+    const { readSavedPlan } = savedPlan;
+    // Vitest runs private reads uncached. Hold the real plan read as Next does for a render.
+    vi.spyOn(savedPlan, "readSavedPlan").mockImplementation(
+      keepRequestReads(async (userId, goalId) => {
+        const plan = await readSavedPlan(userId, goalId);
+
+        if (!plan) {
+          throw new Error("Expected the plan saved by the test");
+        }
+
+        await refreshTestedOutPlan({ goalId, userId });
+
+        const change = await prisma.planChange.findUniqueOrThrow({ where: { id: changeId } });
+
+        expect(change.payload).toMatchObject({
+          testOutRescheduled: true,
+          versionAfter: plan.version + 1,
+        });
+
+        return plan;
+      }),
+    );
+
+    const [plan, today] = await Promise.all([
+      getGoalPlan(goal.id),
+      loadTodayPlanChange({ goal, now: new Date() }),
+    ]);
+
+    expect
+      .soft(plan)
+      .toMatchObject({
+        plan: { changes: [expect.objectContaining({ canUndo: true, id: changeId })] },
+        status: "ready",
+      });
+
+    expect(today).toMatchObject({ canUndo: true, id: changeId });
+  });
+
   it.each([
     { length: "quick", surface: "result" },
     { length: "wholeCourse", surface: "result" },
@@ -121,9 +188,7 @@ describe("placement Undo restores the plan", () => {
 
     expect(finished.completion.lessonsSkipped).toBeGreaterThan(0);
 
-    expect(finished.completion.attempt?.partComplete ?? null).toBe(
-      scenario.length === "wholeCourse" ? true : null,
-    );
+    expect(finished.completion).toMatchObject({ attempt: null, finish: { end: "found" } });
 
     await refreshTestedOutPlan({ goalId: goal.id, userId: user.id });
 
@@ -148,6 +213,51 @@ describe("placement Undo restores the plan", () => {
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
     await expect(readPlanView(goal.id)).resolves.toStrictEqual(shown);
+    await expect(readSchedule(goal.id)).resolves.toStrictEqual(before);
+  });
+
+  it("undoes when the finish's reschedule lands while Undo reads the plan", async () => {
+    const user = await userFixture();
+
+    const { goal, skills } = await learnerGoalFixture({
+      itemsPerSkill: 0,
+      phases: [3],
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+    const before = await readSchedule(goal.id);
+
+    const finished = await finishPart({
+      goalId: goal.id,
+      length: "quick",
+      skillIds: skills.map(({ id }) => id),
+    });
+
+    if (finished.status !== "ready" || !finished.completion.changeId) {
+      throw new Error("Expected a finish that skips lessons and offers Undo");
+    }
+
+    // A commit between two of Undo's reads can't be timed from outside: once Undo has read the
+    // plan's version, the reschedule the finish owes commits before Undo reads the rest.
+    const readContext = planContext.loadPlanContext;
+    const landed = { done: false };
+
+    vi.spyOn(planContext, "loadPlanContext").mockImplementationOnce(async (input) => {
+      landed.done = true;
+      await refreshTestedOutPlan({ goalId: goal.id, userId: user.id });
+      return readContext(input);
+    });
+
+    await expect(
+      decidePlanChange({
+        changeId: finished.completion.changeId,
+        goalId: goal.id,
+        input: { status: "undone" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    expect(landed.done).toBe(true);
     await expect(readSchedule(goal.id)).resolves.toStrictEqual(before);
   });
 });
