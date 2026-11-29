@@ -355,27 +355,29 @@ private struct TutorDeepenRows: View {
   private func incoming(_ row: TutorDeepen.Incoming, count: Int) -> some View {
     let title =
       switch row.kind {
-      case .redo where sameLesson:
+      case .redo where sameLesson || row.title == deepen.topic:
         Text("Redo this lesson", tableName: "Tutor")
       case .ready, .redo:
         Text(verbatim: row.title ?? "")
       case .new:
         Text("\(count) new lessons", tableName: "Tutor")
       }
-    let date = dateText(row.day)
+    let date = PlanWhen.near(row.day, today: today)
     let marked =
       switch row.kind {
       case .redo: ("arrow.counterclockwise", Text("Redo", tableName: "Tutor"))
       case .ready: ("plus.circle", Text("Lesson added", tableName: "Tutor"))
       case .new: ("circle.dashed", Text("Lesson to be written", tableName: "Tutor"))
       }
-    let value =
-      row.kind == .new
-      ? Text(verbatim: [String(localized: "being prepared", table: "Tutor"), date].joinedFacts())
-      : Text(verbatim: date)
-
     return rowLayout(symbol: marked.0, spoken: marked.1) {
-      facts(title: title, value: value, emphasized: row.kind == .redo)
+      facts(title: title, emphasized: row.kind == .redo) {
+        if row.kind == .new {
+          Text(verbatim: "\(String(localized: "being prepared", table: "Tutor")) ·")
+            .typeStyle(.meta)
+        }
+
+        date
+      }
     }
   }
 
@@ -384,20 +386,27 @@ private struct TutorDeepenRows: View {
 
     return rowLayout(symbol: "minus.circle", spoken: Text("Lessons removed", tableName: "Tutor")) {
       if let correct = donor.evidence.correct, let total = donor.evidence.total, total > 0 {
-        facts(title: title, value: Text("\(correct)/\(total) correct", tableName: "Tutor"))
+        facts(title: title) {
+          PlanWhen.date(Text("\(correct)/\(total) correct", tableName: "Tutor"))
+        }
         Meter(
           value: Double(correct), total: Double(total), fill: Color.mutedForeground.opacity(0.55)
         )
         .accessibilityHidden(true)
       } else {
-        facts(title: title, value: Text("lower priority", tableName: "Tutor"))
+        facts(title: title) {
+          PlanWhen.words(Text("lower priority", tableName: "Tutor"))
+        }
       }
     }
   }
 
-  private func facts(title: Text, value: Text, emphasized: Bool = false) -> some View {
+  private func facts(
+    title: Text, emphasized: Bool = false, @ViewBuilder value: () -> some View
+  ) -> some View {
     let words = title.typeStyle(emphasized ? .body.weight(.medium) : .body)
-    let trailing = value.typeStyle(.data).foregroundStyle(.mutedForeground)
+    let trailing = HStack(alignment: .firstTextBaseline, spacing: 4, content: value)
+      .foregroundStyle(.mutedForeground)
 
     return ViewThatFits(in: .horizontal) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -426,13 +435,5 @@ private struct TutorDeepenRows: View {
     }
     .padding(.vertical, 8)
     .accessibilityElement(children: .combine)
-  }
-
-  private func dateText(_ day: String) -> String {
-    switch PlanDate.days(from: today, to: day) {
-    case 0: String(localized: "Today", table: "Tutor")
-    case 1: String(localized: "Tomorrow", table: "Tutor")
-    default: PlanDate.text(day, today: today)
-    }
   }
 }

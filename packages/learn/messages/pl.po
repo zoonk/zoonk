@@ -2393,12 +2393,12 @@ msgstr "Wynik zobaczysz na końcu."
 
 #: src/challenge/challenge-labels.tsx
 #: src/challenge/challenge-moved-screen.tsx
-#: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 #: src/journey/roadmap-lane.tsx
 #: src/journey/schedule-details.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/open-next-step.tsx
 #: src/session/session-header.tsx
 #: src/session/session-queue.tsx
@@ -2415,7 +2415,7 @@ msgid "Today"
 msgstr "Dziś"
 
 #: src/challenge/challenge-labels.tsx
-#: src/conversation/tutor-deepen-rows.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -4921,6 +4921,11 @@ msgstr ", ukończono"
 msgctxt "oIX23Q"
 msgid "{count, plural, one {# lesson not studied} other {# lessons not studied}}"
 msgstr "{count, plural, one {# nieprzerobiona lekcja} few {# nieprzerobione lekcje} many {# nieprzerobionych lekcji} other {# nieprzerobionej lekcji}}"
+
+#: src/journey/journey-phase-events.tsx
+msgctxt "4z2k94"
+msgid "Lessons to redo"
+msgstr "Lekcje do powtórki"
 
 #. The learner won this phase challenge.
 #: src/journey/journey-phase-events.tsx

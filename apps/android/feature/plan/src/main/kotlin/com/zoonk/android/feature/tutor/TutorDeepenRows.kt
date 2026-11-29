@@ -16,10 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.planDate
+import com.zoonk.android.feature.plan.PlanDateWords
+import com.zoonk.android.feature.plan.nearPlanDate
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
@@ -40,7 +42,7 @@ private data class IncomingRow(
     val icon: Int,
     val spoken: Int,
     val title: String,
-    val value: String,
+    val value: PlanDateWords,
 )
 
 @Composable
@@ -62,8 +64,12 @@ internal fun TutorDeepenRows(
                     IncomingRow(
                         R.drawable.ic_replay,
                         R.string.tutor_deepen_redo,
-                        if (sameLesson) stringResource(R.string.tutor_deepen_redo_here) else incoming.value.title,
-                        dateText(incoming.value.day.toJavaLocalDate(), today),
+                        if (sameLesson || incoming.value.title == deepen.topic) {
+                            stringResource(R.string.tutor_deepen_redo_here)
+                        } else {
+                            incoming.value.title
+                        },
+                        nearPlanDate(incoming.value.day.toJavaLocalDate(), today),
                     )
                 }
 
@@ -72,7 +78,7 @@ internal fun TutorDeepenRows(
                         R.drawable.ic_add_circle,
                         R.string.tutor_deepen_added,
                         incoming.value.title,
-                        dateText(incoming.value.day.toJavaLocalDate(), today),
+                        nearPlanDate(incoming.value.day.toJavaLocalDate(), today),
                     )
                 }
 
@@ -97,7 +103,8 @@ internal fun TutorDeepenRows(
             DeepenRow(R.drawable.ic_circle_dashed, R.string.tutor_deepen_written) {
                 RowFacts(
                     pluralStringResource(R.plurals.tutor_deepen_new_lessons, count, count),
-                    factsLine(stringResource(R.string.tutor_deepen_preparing), dateText(day.toJavaLocalDate(), today)),
+                    nearPlanDate(day.toJavaLocalDate(), today),
+                    lead = stringResource(R.string.tutor_deepen_preparing),
                 )
             }
         }
@@ -121,20 +128,19 @@ private fun DonorRow(donor: PlanChangeDeepenDonorsInner) {
     DeepenRow(R.drawable.ic_do_not_disturb_on, R.string.tutor_deepen_left_out, quiet = true) {
         if (strength != null && strength.total > 0) {
             val locale = currentLocale()
-            RowFacts(
-                title,
+            val correct =
                 stringResource(
                     R.string.tutor_deepen_correct,
                     formatNumber(strength.correct.toDouble(), locale),
                     formatNumber(strength.total.toDouble(), locale),
-                ),
-            )
+                )
+            RowFacts(title, PlanDateWords(correct, correct, date = true))
             Meter(
                 share = strength.correct.toFloat() / strength.total,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
             )
         } else {
-            RowFacts(title, stringResource(R.string.tutor_deepen_priority))
+            RowFacts(title, stringResource(R.string.tutor_deepen_priority).let { PlanDateWords(it, it) })
         }
     }
 }
@@ -160,8 +166,9 @@ private fun DeepenRow(
 @Composable
 private fun RowFacts(
     title: String,
-    value: String,
+    value: PlanDateWords,
     emphasized: Boolean = false,
+    lead: String? = null,
 ) {
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -174,22 +181,16 @@ private fun RowFacts(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (emphasized) FontWeight.Medium else null,
         )
+        val dateFace = MaterialTheme.zoonkType.data.toSpanStyle()
         Text(
-            value,
+            buildAnnotatedString {
+                val line = factsLine(lead, value.text)
+                append(line)
+                if (value.date) addStyle(dateFace, line.length - value.text.length, line.length)
+            },
             Modifier.alignByBaseline(),
-            style = MaterialTheme.zoonkType.data,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
-
-@Composable
-private fun dateText(
-    day: LocalDate,
-    today: LocalDate,
-): String =
-    when (day) {
-        today -> stringResource(R.string.plan_today)
-        today.plusDays(1) -> stringResource(R.string.session_summary_tomorrow)
-        else -> planDate(day, today).text
-    }

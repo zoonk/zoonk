@@ -3,8 +3,8 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleDashedIcon, CircleMinusIcon, CirclePlusIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { daysBetween, useIsoToday } from "../_utils/iso-date";
-import { useFormatPlanDate } from "../plan/plan-date-text";
+import { useIsoToday } from "../_utils/iso-date";
+import { NearPlanDate } from "../plan/plan-date-text";
 
 type Deepen = NonNullable<PlanChangeView["deepen"]>;
 type Incoming = Deepen["incoming"][number];
@@ -14,30 +14,17 @@ const FACT_CLASS = "text-muted-foreground text-xs";
 
 const INCOMING_MARKS = { new: CircleDashedIcon, ready: CirclePlusIcon, redo: RotateCcwIcon };
 
-function useIncomingDate(day: string) {
-  const t = useExtracted();
-  const today = useIsoToday();
-  const formatDate = useFormatPlanDate();
-  const offset = daysBetween(today, day);
-
-  if (offset === 0) {
-    return t("Today");
-  }
-
-  return offset === 1 ? t("Tomorrow") : formatDate(day);
-}
-
 function IncomingRow({
   count,
+  redoHere,
   row,
-  sameLesson,
 }: {
   count: number;
+  redoHere: boolean;
   row: Incoming;
-  sameLesson: boolean;
 }) {
   const t = useExtracted();
-  const date = useIncomingDate(row.day);
+  const today = useIsoToday();
   const Mark = INCOMING_MARKS[row.kind];
 
   const markLabel = { new: t("Lesson to be written"), ready: t("Lesson added"), redo: t("Redo") }[
@@ -47,7 +34,7 @@ function IncomingRow({
   const title =
     row.kind === "new"
       ? t("{count, plural, one {# new lesson} other {# new lessons}}", { count })
-      : (row.kind === "redo" && sameLesson && t("Redo this lesson")) || row.title;
+      : (row.kind === "redo" && redoHere && t("Redo this lesson")) || row.title;
 
   return (
     <li className="flex gap-3 py-2">
@@ -63,7 +50,7 @@ function IncomingRow({
               {" · "}
             </>
           )}
-          <span className="font-mono">{date}</span>
+          <NearPlanDate isoDate={row.day} today={today} />
         </span>
       </div>
     </li>
@@ -131,7 +118,12 @@ export function TutorDeepenRows({ deepen, sameLesson }: { deepen: Deepen; sameLe
     <div className="text-sm">
       <ul className="divide-y">
         {titledRows(deepen.incoming).map(({ key, row }) => (
-          <IncomingRow count={1} key={key} row={row} sameLesson={sameLesson} />
+          <IncomingRow
+            count={1}
+            key={key}
+            redoHere={sameLesson || row.title === deepen.topic}
+            row={row}
+          />
         ))}
         {[...written]
           .toSorted(([first], [second]) => first.localeCompare(second))
@@ -139,8 +131,8 @@ export function TutorDeepenRows({ deepen, sameLesson }: { deepen: Deepen; sameLe
             <IncomingRow
               count={rows.length}
               key={date}
+              redoHere={false}
               row={{ day: date, kind: "new", title: null }}
-              sameLesson={false}
             />
           ))}
       </ul>

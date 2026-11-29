@@ -290,6 +290,7 @@
   "plan_lessons_of": "d3a7109285052eb356e03b83c028debfb5d7c6ef5842eca02cc1750278713499",
   "plan_lessons_on_the_way": "7f9206c06af99dd8e2abade62e1ce8103c1746fe9502390909a35036ffb942aa",
   "plan_lessons_studied": "1d6b27c6998fd4537a1ea41aba8a57934e5f6d22b10425f86facef59a5e80f6b",
+  "plan_lessons_to_redo": "71bfde2e172d1fe8fd2938cbcf6c72b44b5c07481789d0a9a91c4be0b6387951",
   "plan_level": "8956d4cef1507cc7ee0db6f4ff06934f269380293f460ac2a81d7f520f7f9db5",
   "plan_level_complete": "9b37826fbb63af2f405f6d112470d1e55ff291e6cad4576e74a44dba40f1e1a2",
   "plan_measure_mock_exam": "68b39b2f257f84de69ebba136eb3d7e3eb7ce5cd0ae3ff9b0a21d469c99a240d",
@@ -611,6 +612,7 @@
     <string name="plan_short_day">%1$d日目 / %2$d日間</string>
     <string name="plan_short_days">%1$d〜%2$d日目 / %3$d日間</string>
     <string name="plan_your_path">学習の道のり</string>
+    <string name="plan_lessons_to_redo">やり直すレッスン</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="other">%1$d / %2$dレッスン完了</item>
     </plurals>

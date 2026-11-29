@@ -290,6 +290,7 @@
   "plan_lessons_of": "55bef226f0f35df5b255c1bd9c820ebac61158fa391cf401618681c9ab0810d5",
   "plan_lessons_on_the_way": "74cb815d30c1515da4eaf2732843e140dfe4508e383f8098d659df2d773f9bfc",
   "plan_lessons_studied": "cada70ede7601e07a41fc4f27a181862b3c808e97134f3daa43446fa052ac8d5",
+  "plan_lessons_to_redo": "9149435d4595dfa1959deb11ccc74ed8e4d68df4b8a1bce9a09b636da88cf2a6",
   "plan_level": "cf9e33223adf7b19c40dc5f05eed5248d096b37d68502fa9f4009e06beb4eda8",
   "plan_level_complete": "15c353cd7d6acc2055f764b8ac12d6436cdd69c7561e23791698e6e7d639f205",
   "plan_measure_mock_exam": "ecececee449eb88873d61d07090ea5b89e3603e18fe38fa1ccb776531619a0ee",
@@ -615,6 +616,7 @@
     <string name="plan_short_day">%1$d. gün / %2$d</string>
     <string name="plan_short_days">%1$d–%2$d. günler / %3$d</string>
     <string name="plan_your_path">Yolun</string>
+    <string name="plan_lessons_to_redo">Tekrar edilecek dersler</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="one">%1$d / %2$d ders tamamlandı</item>
         <item quantity="other">%1$d / %2$d ders tamamlandı</item>
