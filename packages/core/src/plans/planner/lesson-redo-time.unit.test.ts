@@ -9,6 +9,26 @@ const REDO = { from: "2026-10-01", id: "redo", lessonId: "lesson", minutes: 5 };
 const STUDY: PlanDay["shape"] = { events: [], minutes: 20, open: true, phase: 0, share: 1 };
 
 describe(reserveLessonRedoTime, () => {
+  it("defers a redo to the next study day when the first one's minutes are spoken for", () => {
+    const shortDay = { ...STUDY, minutes: 5 };
+
+    const settings = addLessonRedos(parsePlanSettings({}), [
+      { ...REDO, minutes: 4 },
+      { ...REDO, id: "next", lessonId: "other lesson", minutes: 4 },
+    ]);
+
+    const result = reserveLessonRedoTime({
+      days: [
+        { date: fromIsoDate(REDO.from), shape: shortDay },
+        { date: fromIsoDate("2026-10-02"), shape: shortDay },
+      ],
+      settings,
+    });
+
+    expect(result.days.map(getLessonCapacity)).toStrictEqual([1, 1]);
+    expect(result.unscheduled).toStrictEqual([]);
+  });
+
   it("takes the redo's minutes on the first study day with room for teaching outside a mock", () => {
     const settings = addLessonRedos(parsePlanSettings({}), [REDO]);
 

@@ -1,3 +1,4 @@
+import { toMinutes } from "../../sessions/block-minutes";
 import { listLessonRedoDates, readLessonRedos } from "../_utils/lesson-redos";
 import { toIsoDate } from "./plan-calendar";
 import { type LessonRedo, type PlanSettings } from "./plan-state";
@@ -40,7 +41,7 @@ export function reserveLessonRedoTime({
     const date = redo.status === "done" ? redo.completedOn : schedule.get(redo.id);
 
     if (date) {
-      totals.set(date, (totals.get(date) ?? 0) + redo.minutes);
+      totals.set(date, (totals.get(date) ?? 0) + toMinutes(redo.minutes));
     }
   }
 

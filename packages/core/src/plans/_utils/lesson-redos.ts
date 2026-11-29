@@ -1,3 +1,4 @@
+import { toMinutes } from "../../sessions/block-minutes";
 import { type ExistingPlanItem } from "../planner/plan-items";
 import { type LessonRedo, type PlanSettings } from "../planner/plan-state";
 
@@ -75,12 +76,25 @@ export function listLessonRedoDates({
     }
 
     if (minutes > 0 && !replacesDay && !tests.has(day)) {
-      const used = new Set(completed.get(day)?.map(({ lessonId }) => lessonId));
+      const done = completed.get(day) ?? [];
+      const used = new Set(done.map(({ lessonId }) => lessonId));
+
+      const budget = {
+        left: minutes - done.reduce((sum, redo) => sum + toMinutes(redo.minutes), 0),
+      };
 
       for (const redo of pending) {
-        if (!dates.has(redo.id) && redo.from <= day && !used.has(redo.lessonId)) {
+        const cost = toMinutes(redo.minutes);
+
+        if (
+          cost <= budget.left &&
+          !dates.has(redo.id) &&
+          redo.from <= day &&
+          !used.has(redo.lessonId)
+        ) {
           dates.set(redo.id, day);
           used.add(redo.lessonId);
+          budget.left -= cost;
         }
       }
     }

@@ -218,6 +218,7 @@ export async function loadSessionBuildInput(
 
   const base: Omit<SessionBuildInput, keyof DayWork> = {
     allowsReviewLessons,
+    askedRedos: await loadAskedRedos({ date: localDate, items, settings, userId }),
     checkpoints,
     courseOpeningLessonId: context.courseOpeningLessonId,
     dailyMinutes: plan.dayMinutes,
@@ -244,8 +245,6 @@ export async function loadSessionBuildInput(
     topics: getPlanTopics({ goal, graph: plan.graph }),
     unwritten: getDayUnwrittenTime({ reservedItems, today: localDate }),
   };
-
-  base.askedRedos = await loadAskedRedos({ ...base, date: localDate, items, settings, userId });
 
   if (!base.mockReplacesDay && !context.savedDay) {
     base.remedial = await loadDayRemediation({ context, plan });

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
@@ -12,6 +13,7 @@ import { getGoalPlan } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
 import { loadSessionBuildInput } from "./_utils/load-build-inputs";
+import { followPlanChangeToday } from "./_utils/refresh-day-session";
 import { openStudyDay } from "./open-study-day";
 import { buildSessionBlocks } from "./session-builder";
 
@@ -19,12 +21,12 @@ const STUDY_DAY = "2026-09-30";
 const MISSED_DAY = "2026-09-29";
 const TIME_ZONE = "UTC";
 
-async function setup() {
+async function setup(dailyMinutes = 45) {
   const { lesson, user } = await setupPlayableLesson({ steps: ["summary"] });
 
   const { goal, plan } = await sessionGoalFixture({
     challengesDone: true,
-    goal: { createdAt: daysAgo(7) },
+    goal: { createdAt: daysAgo(7), dailyMinutes },
     userId: user.id,
   });
 
@@ -67,6 +69,25 @@ async function setup() {
   return { change, goal, lesson, open, pending, plan, read, redo, user };
 }
 
+async function setupTwoMissedRedos(dailyMinutes: number) {
+  const fixture = await setup(dailyMinutes);
+  const { lesson } = await playableLessonFixture({ steps: ["summary"] });
+  const { plan, redo } = fixture;
+  const second = { ...redo, id: randomUUID(), lessonId: lesson.id };
+  const settings = addLessonRedos(parsePlanSettings(plan.settings), [redo, second]);
+
+  await prisma.plan.update({ data: { settings }, where: { id: plan.id } });
+
+  return { ...fixture, second };
+}
+
+function redoBlocks(sessionId: string) {
+  return prisma.studySessionBlock.findMany({
+    orderBy: { position: "asc" },
+    where: { payload: { equals: "asked", path: ["returning"] }, sessionId },
+  });
+}
+
 describe("requested lesson redos", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -74,6 +95,81 @@ describe("requested lesson redos", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("serves only the missed redo that fits and shows the next one on tomorrow's plan", async () => {
+    const { goal, open, redo, second } = await setupTwoMissedRedos(5);
+    const sessionId = await open(STUDY_DAY);
+
+    await expect(redoBlocks(sessionId)).resolves.toMatchObject([
+      { estimatedMinutes: 4, payload: { lessonRedoId: redo.id } },
+    ]);
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: {
+        pendingRedos: [
+          { date: STUDY_DAY, id: redo.id },
+          { date: "2026-10-01", id: second.id },
+        ],
+      },
+      status: "ready",
+    });
+  });
+
+  it("keeps a started redo playable when a shorter day defers the unstarted redo", async () => {
+    const { goal, lesson, open, redo, second, user } = await setupTwoMissedRedos(10);
+    const sessionId = await open(STUDY_DAY);
+    const initial = await redoBlocks(sessionId);
+
+    expect(initial).toMatchObject([
+      { payload: { lessonRedoId: redo.id } },
+      { payload: { lessonRedoId: second.id } },
+    ]);
+
+    const [first] = initial;
+
+    if (!first) {
+      throw new Error("Expected a redo block to start");
+    }
+
+    const started = await startLibraryLesson({
+      input: {
+        opening: { target: { blockId: first.id, kind: "block" }, timeZone: TIME_ZONE },
+        timeZone: TIME_ZONE,
+      },
+      lessonId: lesson.id,
+    });
+
+    if (started.status !== "started") {
+      throw new Error(`Expected to start the redo, got ${started.status}`);
+    }
+
+    await prisma.goal.update({ data: { dailyMinutes: 5 }, where: { id: goal.id } });
+
+    await followPlanChangeToday({
+      goalId: goal.id,
+      localDate: new Date(STUDY_DAY),
+      timeZone: TIME_ZONE,
+      userId: user.id,
+    });
+
+    await expect(redoBlocks(sessionId)).resolves.toMatchObject([
+      { id: first.id, status: "active" },
+    ]);
+
+    await expect(
+      completeLibraryLesson({
+        input: { runId: started.run.runId, timeZone: TIME_ZONE },
+        lessonId: lesson.id,
+      }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    vi.setSystemTime(daysAgo(-1));
+    const next = await open("2026-10-01");
+
+    await expect(redoBlocks(next)).resolves.toMatchObject([
+      { payload: { lessonRedoId: second.id } },
+    ]);
+  });
 
   it("serves the plan lesson alone when its earlier redo is still due", async () => {
     const { lesson, open, plan, read, redo } = await setup();

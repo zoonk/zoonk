@@ -2,6 +2,7 @@ import { type StudyFreshStart, type StudySessionBlock } from "@zoonk/db";
 import { type ChallengeReachItem } from "../checkpoints/_utils/challenge-reach";
 import { type PlannedProduce, toProduceBlock } from "../exams/essays/produce-block";
 import { MINUTES_PER_REVIEW, REVIEW_SHARE_OF_DAY } from "../learner/review-load";
+import { type AskedRedos, getAskedRedoBlocks } from "./_utils/asked-redo-blocks";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
 import { fillRemainingLessonTime, getWritingMinutes } from "./_utils/fill-session-time";
 import { fundSessionChallenges } from "./_utils/phase-challenge-day";
@@ -67,7 +68,7 @@ export type PracticeItem = {
 export type SessionBuildInput = {
   /** On a shortened review day the lesson inputs contain only the optional study allocated to that day. */
   allowsReviewLessons?: boolean;
-  askedRedos?: readonly PlannedBlock[];
+  askedRedos?: AskedRedos;
   /** Today's due capsules, most urgent first, with their questions picked. */
   capsules: BlockCapsule[];
   /** Earlier phases first; a day may carry more than one challenge. */
@@ -210,7 +211,13 @@ function buildDayBlocks(day: SessionBuildInput) {
   };
 
   const available = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
-  const redos = !input.mockReplacesDay && available > 0 ? (input.askedRedos ?? []) : [];
+
+  const redos = getAskedRedoBlocks({
+    askedRedos: input.askedRedos,
+    minutes: available,
+    replacesDay: input.mockReplacesDay,
+  });
+
   const redoMinutes = redos.reduce((sum, redo) => sum + redo.estimatedMinutes, 0);
   const dayBudget = Math.max(0, available - redoMinutes);
 

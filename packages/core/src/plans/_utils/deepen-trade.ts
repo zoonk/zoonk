@@ -6,7 +6,6 @@ import { toIsoDate } from "../planner/plan-calendar";
 import { getItemKey } from "../planner/plan-items";
 import { getLessonKey, getSkillKey } from "../planner/plan-units";
 import { type DeepeningDonor, describeDeepeningDonors } from "./deepen-donors";
-import { readLessonRedos } from "./lesson-redos";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { type ComputedPlan } from "./replan";
 
@@ -55,24 +54,12 @@ function getRedoDay({
   operation: DeepenTopicOperation;
   target: Date | null;
 }) {
-  const redos = readLessonRedos(computed.state.settings);
-
   const dates = listPlannerRedoDates({
     days: computed.built.planDays.filter(({ date }) => isBeforeExam({ date, target })),
     settings: computed.state.settings,
   });
 
-  const day = dates.get(operation.requestId);
-
-  const capacity = computed.built.planDays.find(({ date }) => toIsoDate(date) === day)?.shape
-    .minutes;
-
-  const reserved = redos.reduce(
-    (sum, redo) => (dates.get(redo.id) === day ? sum + redo.minutes : sum),
-    0,
-  );
-
-  return capacity !== undefined && reserved <= capacity ? day : undefined;
+  return dates.get(operation.requestId);
 }
 
 function toIncoming({

@@ -51,7 +51,14 @@ export async function readLessonRedoViews({ goal, items, state, today }: PlanCon
     }
   }
 
-  const dates = listLessonRedoDates({ days: availableDays(), items, settings });
+  const dates = listLessonRedoDates({
+    days: availableDays(),
+    items,
+    settings: {
+      ...settings,
+      lessonRedos: redos.filter((redo) => redo.status === "done" || lessons.has(redo.lessonId)),
+    },
+  });
 
   return pending.flatMap((redo) => {
     const lessonTitle = lessons.get(redo.lessonId);
