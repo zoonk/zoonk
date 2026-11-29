@@ -22,6 +22,47 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .answering, "the idea opens only before the drill's first question")
   }
 
+  func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    let gap = PracticeDrill(kind: .reteach, lesson: lesson, timeLimitSeconds: nil)
+    var state = MistakePracticeState(entries: [makeEntry("m", drill: gap, questions: ["a"])])
+
+    XCTAssertEqual(state.askTarget, .lesson(lesson))
+
+    state.start()
+    XCTAssertEqual(
+      state.askTarget,
+      .question(itemId: "a", question: "a", blockId: nil, answered: false, mistakeId: "m"))
+
+    answer(&state, grade: makeGrade(isCorrect: false))
+    XCTAssertEqual(
+      state.askTarget,
+      .question(itemId: "a", question: "a", blockId: nil, answered: true, mistakeId: "m"))
+
+  }
+
+  func testAGapsLessonKeepsItsBuddyWhenTheQuestionHasNone() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    var entry = makeEntry(
+      "m", drill: PracticeDrill(kind: .reteach, lesson: lesson, timeLimitSeconds: nil),
+      questions: ["a"])
+    entry.tutorAvailable = false
+    var state = MistakePracticeState(entries: [entry])
+
+    XCTAssertEqual(state.askTarget, .lesson(lesson))
+    state.start()
+    XCTAssertNil(state.askTarget)
+  }
+
+  func testATimedQuestionOffersTheBuddyOnlyOnceAnswered() {
+    let timed = PracticeDrill(kind: .timed, lesson: nil, timeLimitSeconds: 30)
+    var state = MistakePracticeState(entries: [makeEntry("m", drill: timed, questions: ["a"])])
+
+    XCTAssertNil(state.askTarget, "the clock never waits on the buddy")
+    answer(&state, .dontKnow, by: .timer, grade: makeGrade(isCorrect: false))
+    XCTAssertNotNil(state.askTarget)
+  }
+
   func testMisreadDrillOpensEveryQuestionWithItsAnswers() {
     let misread = PracticeDrill(kind: .readCarefully, lesson: nil, timeLimitSeconds: nil)
     var state = MistakePracticeState(entries: [

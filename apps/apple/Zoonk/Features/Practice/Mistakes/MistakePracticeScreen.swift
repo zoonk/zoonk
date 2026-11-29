@@ -259,11 +259,7 @@ struct MistakePracticeScreen: View {
   private func stepActions(_ step: MistakePracticeStep) -> some View {
     switch state.phase {
     case .idea:
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Start the questions", table: "Practice",
-          comment: "Starts a content-gap drill's questions after its idea.")
-      ) {
+      DrillIdeaActions(ask: state.askTarget) {
         shownAt = .now
         state.start()
       }
@@ -276,7 +272,7 @@ struct MistakePracticeScreen: View {
           next()
         }
         .practiceFocus(.next)
-        ask(step, answered: true)
+        ask
       }
     case .answering, .checking, .answerFailed:
       let answer = step.question?.answerToSubmit(draft)
@@ -324,7 +320,7 @@ struct MistakePracticeScreen: View {
           .practiceFocus(.check)
         }
 
-        ask(step, answered: false)
+        ask
       }
     case .ending, .ended, .lessonChecking, .lessonFeedback:
       EmptyView()
@@ -332,12 +328,9 @@ struct MistakePracticeScreen: View {
   }
 
   @ViewBuilder
-  private func ask(_ step: MistakePracticeStep, answered: Bool) -> some View {
-    if step.entry.tutorAvailable, let question = step.question, let askButton = hooks.askButton {
-      askButton(
-        PracticeAskTarget(
-          itemId: question.itemId, question: question.question, blockId: nil,
-          answered: answered, mistakeId: step.entry.mistakeId))
+  private var ask: some View {
+    if let target = state.askTarget, let askButton = hooks.askButton {
+      askButton(target)
     }
   }
 

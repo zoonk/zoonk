@@ -116,6 +116,33 @@ struct MistakePracticeState: Equatable {
     }
   }
 
+  /// What the buddy's Ask is about, as main's `getPracticeTutorItem`: the drill's lesson on its
+  /// screen of ideas, even when the question has no buddy, then the question, a timed one only once
+  /// answered.
+  var askTarget: PracticeAskTarget? {
+    guard let step else { return nil }
+
+    let answered: Bool
+    switch phase {
+    case .idea:
+      return step.entry.drill.lesson.map(PracticeAskTarget.lesson)
+    case .feedback:
+      answered = true
+    case .answering, .checking, .answerFailed:
+      answered = false
+    case .ending, .ended, .lessonChecking, .lessonFeedback:
+      return nil
+    }
+
+    guard step.entry.tutorAvailable, let question = step.question,
+      answered || step.entry.drill.timeLimitSeconds == nil
+    else { return nil }
+
+    return .question(
+      itemId: question.itemId, question: question.question, blockId: nil, answered: answered,
+      mistakeId: step.entry.mistakeId)
+  }
+
   /// A content gap's first question waits behind its idea.
   private static func opening(_ step: MistakePracticeStep?) -> MistakePracticePhase {
     guard let step else { return .ending }

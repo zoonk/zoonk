@@ -95,6 +95,13 @@ struct MistakeLessonQuestionView: View {
     pressedWithFocus = focuses?.has(control) == true ? control : nil
   }
 
+  /// As main's `getPracticeTutorItem`: a timed screen's clock never waits on the buddy, so it's
+  /// offered there only once the answer is checked.
+  private var offersAsk: Bool {
+    let answered = grade.map { $0.lessonResult?.checked != false } ?? false
+    return entry.tutorAvailable && (answered || entry.drill.timeLimitSeconds == nil)
+  }
+
   private var tutorAnswer: LessonAnswer? {
     guard grade?.lessonResult?.checked == true else { return nil }
     return state.currentAnswer ?? state.currentResult?.answerText.map { .spokenAnswer(text: $0) }
@@ -143,23 +150,19 @@ struct MistakeLessonQuestionView: View {
         }
       }
     } actions: {
-      if !showsIdea, grade == nil, failures > 0 {
-        PracticeSaveError(
-          failures: failures, onReport: { showsSaveReport = true },
-          retry: { Task { await send(retry: true) } })
-      }
+      if showsIdea {
+        DrillIdeaActions(ask: entry.drill.lesson.map(PracticeAskTarget.lesson)) {
+          showsIdea = false
+          shownAt = .now
+        }
+      } else {
+        if grade == nil, failures > 0 {
+          PracticeSaveError(
+            failures: failures, onReport: { showsSaveReport = true },
+            retry: { Task { await send(retry: true) } })
+        }
 
-      PracticeActionRow {
-        if showsIdea {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Start the questions", table: "Practice",
-              comment: "Starts a content-gap drill's questions after its idea.")
-          ) {
-            showsIdea = false
-            shownAt = .now
-          }
-        } else {
+        PracticeActionRow {
           if grade == nil {
             QuestionDontKnowButton(
               title: entry.drill.kind == .noGuessing
@@ -214,16 +217,16 @@ struct MistakeLessonQuestionView: View {
             }
             .practiceFocus(.check)
           }
-        }
-        if !showsIdea && entry.tutorAvailable {
-          TutorAskButton(
-            scope: .step(
-              lessonId: replay.lessonId, stepId: replay.step.id,
-              stepNumber: replay.step.position + 1,
-              answer: tutorAnswer,
-              suggestions: [], mistakeId: entry.mistakeId)
-          )
-          .tutorAskIcon()
+          if offersAsk {
+            TutorAskButton(
+              scope: .step(
+                lessonId: replay.lessonId, stepId: replay.step.id,
+                stepNumber: replay.step.position + 1,
+                answer: tutorAnswer,
+                suggestions: [], mistakeId: entry.mistakeId)
+            )
+            .tutorAskIcon()
+          }
         }
       }
     }

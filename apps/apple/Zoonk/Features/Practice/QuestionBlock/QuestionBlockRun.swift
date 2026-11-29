@@ -89,6 +89,32 @@ final class QuestionBlockRun {
     return previous?.mistakeId != question.mistakeId
   }
 
+  /// What the buddy's Ask is about, as main's `getBlockTutorItem`: a drill's lesson on its screen
+  /// of ideas, then the question, never a placement one, and a timed one only once answered.
+  var askTarget: PracticeAskTarget? {
+    if drillStage == .idea {
+      return drill?.lesson.map(PracticeAskTarget.lesson)
+    }
+
+    let answered: Bool
+    switch state.phase {
+    case .feedback:
+      answered = true
+    case .answering, .checking, .answerFailed:
+      answered = false
+    case .alreadyAnswered, .finishFailed, .finished, .finishReady, .finishing:
+      return nil
+    }
+
+    guard let question, !question.placement, answered || drill?.timeLimitSeconds == nil else {
+      return nil
+    }
+
+    return .question(
+      itemId: question.itemId, question: question.question, blockId: detail.block.id,
+      answered: answered)
+  }
+
   /// `minDurationMs` is a timed drill's whole time box when it ran out, however the clock ticked.
   func submit(_ answer: PracticeAnswer, by sender: AnswerSender = .check, minDurationMs: Int = 0)
     async

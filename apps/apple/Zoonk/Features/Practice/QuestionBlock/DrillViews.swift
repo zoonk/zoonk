@@ -95,6 +95,27 @@ struct DrillIdeaView: View {
   }
 }
 
+/// The screen of ideas' bar: Start, and the buddy's Ask beside it.
+struct DrillIdeaActions: View {
+  let ask: PracticeAskTarget?
+  let start: () -> Void
+  @Environment(\.practiceHooks) private var hooks
+
+  var body: some View {
+    PracticeActionRow {
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Start the questions", table: "Practice",
+          comment: "Starts a content-gap drill's questions after its idea."),
+        action: start)
+
+      if let ask, let askButton = hooks.askButton {
+        askButton(ask)
+      }
+    }
+  }
+}
+
 /// Its task ends the question when the time runs out; key it by the question. It counts from
 /// `start`, so drawing it again never adds time.
 struct DrillCountdownView: View {

@@ -250,6 +250,45 @@ final class QuestionBlockRunTests: XCTestCase {
     XCTAssertEqual(sent, [.dontKnow])
     XCTAssertEqual(durations, [30_000])
   }
+
+  func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    var question = makeQuestion("a")
+    question.drill = PracticeDrill(kind: .reteach, lesson: lesson, timeLimitSeconds: nil)
+    question.mistakeId = "m"
+    let run = QuestionBlockRun(
+      detail: makeDetail(questions: [question]), client: FakeQuestionBlockClient(answers: []))
+
+    XCTAssertEqual(run.askTarget, .lesson(lesson))
+
+    run.startDrill()
+    XCTAssertEqual(
+      run.askTarget,
+      .question(itemId: "a", question: "Question a", blockId: "block", answered: false))
+  }
+
+  func testNoBuddyOnAPlacementQuestionNorOnATimedOneBeforeItsAnswer() async {
+    var placement = makeQuestion("a")
+    placement.placement = true
+    let placed = QuestionBlockRun(
+      detail: makeDetail(questions: [placement]), client: FakeQuestionBlockClient(answers: []))
+    XCTAssertNil(placed.askTarget)
+
+    var timed = makeQuestion("b")
+    timed.drill = PracticeDrill(kind: .timed, lesson: nil, timeLimitSeconds: 30)
+    timed.mistakeId = "m"
+    let run = QuestionBlockRun(
+      detail: makeDetail(questions: [timed]),
+      client: FakeQuestionBlockClient(answers: [
+        .success(.answered(makeFeedback(isCorrect: false)))
+      ]))
+
+    XCTAssertNil(run.askTarget, "the clock never waits on the buddy")
+    await run.timeUp()
+    XCTAssertEqual(
+      run.askTarget,
+      .question(itemId: "b", question: "Question b", blockId: "block", answered: true))
+  }
 }
 
 final class PracticeModelTests: XCTestCase {
