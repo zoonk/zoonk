@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
 import { codeLanguageCatalogSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
 import { prisma } from "@zoonk/db";
+import { expect, test } from "@zoonk/e2e/fixtures";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 

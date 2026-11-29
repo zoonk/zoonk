@@ -1,4 +1,8 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import {
+  activityContentSchema,
+  exploreActivitySchema,
+} from "@zoonk/core/library/activities/activity-templates";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
   numberedCheckContent,
@@ -104,15 +108,19 @@ describe(toAppSteps, () => {
     const runner = activityContentFixtures.codeRunner;
     const tracer = activityContentFixtures.codeTracer;
 
+    const runnerContent = activityContentSchema.parse({
+      ...runner,
+      fields: { ...runner.fields, fileName: "lesson.java", language: "java" },
+    });
+
+    const explore = exploreActivitySchema.parse({
+      fields: tracer.fields,
+      template: tracer.template,
+    });
+
     const steps = await toAppSteps([
-      {
-        ...mapActivity,
-        content: {
-          ...runner,
-          fields: { ...runner.fields, fileName: "lesson.java", language: "java" },
-        },
-      },
-      { ...explanation, content: { ...explanation.content, explore: tracer } },
+      { ...mapActivity, content: runnerContent },
+      { ...explanation, content: { ...explanation.content, explore } },
     ]);
 
     expect(steps[0]).toMatchObject({
