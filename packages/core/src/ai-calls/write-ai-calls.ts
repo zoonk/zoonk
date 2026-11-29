@@ -1,5 +1,5 @@
 import "server-only";
-import { type AiGeneration } from "@zoonk/ai/ai-generation-sink";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type AiCallCreateManyInput, isPrismaForeignKeyError, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 

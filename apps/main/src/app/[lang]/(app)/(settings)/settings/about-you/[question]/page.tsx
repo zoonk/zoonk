@@ -1,12 +1,12 @@
 import { getAppLocale } from "@/i18n/locale";
+import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import {
   PROFILE_QUESTIONS,
   isBiographyQuestion,
   isProfileQuestion,
-} from "@zoonk/core/profile/questions/contract";
-import { getProfileQuestions } from "@zoonk/core/profile/questions/get";
-import { AboutYouQuestionSkeleton } from "@zoonk/learn/about-you/question";
-import { Page } from "@zoonk/learn/page";
+} from "@zoonk/core/profile/questions/profile-question-contract";
+import { Page } from "@zoonk/learn/_components/page";
+import { AboutYouQuestionSkeleton } from "@zoonk/learn/profile-questions/about-you-question-screen";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";

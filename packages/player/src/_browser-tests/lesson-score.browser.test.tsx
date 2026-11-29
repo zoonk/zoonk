@@ -1,4 +1,4 @@
-import { tallyLessonRun } from "@zoonk/core/lesson-player/run";
+import { tallyLessonRun } from "@zoonk/core/lesson-player/lesson-run";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";

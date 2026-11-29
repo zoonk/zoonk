@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
-import { type WritingPromptStepName } from "@zoonk/core/library/generation/steps";
+import { type WritingPromptStepName } from "@zoonk/core/library/generation/generation-steps";
+import { admitWritingPromptWork } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
 import { writeWritingItem } from "@zoonk/core/library/items/write-writing-item";
 import {
   type WritingSupplyInput,
   loadWritingSupply,
 } from "@zoonk/core/library/items/writing-prompt-pool";
-import { admitWritingPromptWork } from "@zoonk/core/library/items/writing-prompt-spend";
 import { getWorkflowMetadata } from "workflow";
 import { getRun } from "workflow/api";
 import { claimRunToken, startOnce, waitForRun, waitForRunToken } from "../_shared/run-token";

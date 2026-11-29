@@ -1,6 +1,6 @@
 import { GatewayInvalidRequestError, createGateway } from "@ai-sdk/gateway";
 // By package name, not path, so the API's E2E build can swap the kill switch (its next.config.ts).
-import { blockTestGatewayFetch } from "@zoonk/ai/block-test-gateway-fetch";
+import { blockTestGatewayFetch } from "@zoonk/ai/_utils/block-test-gateway-fetch";
 import { wrapProvider } from "ai";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { NO_AI_SPEND_MESSAGE, isAiSpendDisabled } from "./_utils/no-ai-spend";

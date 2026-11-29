@@ -1,6 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";

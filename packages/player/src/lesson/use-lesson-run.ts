@@ -1,6 +1,6 @@
 "use client";
 
-import { received } from "@zoonk/learn/help-limit";
+import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useCallback, useRef } from "react";
 import { type LessonPlayerAction } from "./lesson-player-state";
 import { type LessonPlayerAdapters } from "./lesson-player-types";

@@ -6,7 +6,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
-import { ignoreHeldEnter } from "@zoonk/ui/hooks/keyboard";
+import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { CheckIcon, XIcon } from "lucide-react";

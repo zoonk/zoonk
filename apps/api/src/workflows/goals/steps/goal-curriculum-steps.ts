@@ -6,6 +6,7 @@ import { applyGraphCoverage } from "@zoonk/core/library/curriculum/add-coverage-
 import { addMemberSkills } from "@zoonk/core/library/curriculum/add-member-skills";
 import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import { getStartedCourseScope } from "@zoonk/core/library/curriculum/course-start-graph";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import {
   type GoalCurriculumInputs,
   loadGoalCurriculumInputs,
@@ -18,12 +19,11 @@ import {
   linkGoalSkillPrerequisites,
   saveGoalSkills,
 } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import {
   toLanguageGoal,
   toScopedGraphPrompt,
 } from "@zoonk/core/library/curriculum/shared-graph-prompt";
-import { type MemberCheckRequest } from "@zoonk/core/plans/member-check";
+import { type MemberCheckRequest } from "@zoonk/core/plans/plan-member-check";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { readGraphCoverage } from "./check-graph-coverage";
 

@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 
 type ChallengeCaseInput = Omit<
   OptionalCountry<ChallengeCaseParams>,

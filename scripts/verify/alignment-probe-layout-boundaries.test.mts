@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* oxlint-disable no-magic-numbers -- Fixtures reproduce browser measurements. */
 import assert from "node:assert/strict";
 import { describe, it, vi } from "vitest";
 import { read, setHit, setUpProbeDom } from "./alignment-probe-dom.mts";

@@ -5,7 +5,7 @@ import { examError } from "@/lib/exam-errors";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { startMockSpeaking } from "@zoonk/core/exams/mocks/start-speaking";
+import { startMockSpeaking } from "@zoonk/core/exams/mocks/start-mock-speaking";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postMockSpeaking(

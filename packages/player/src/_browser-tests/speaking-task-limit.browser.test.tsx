@@ -1,6 +1,6 @@
-import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/contract";
-import { SpeakingPracticeScreen } from "@zoonk/learn/language/speaking";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
+import { SpeakingPracticeScreen } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";

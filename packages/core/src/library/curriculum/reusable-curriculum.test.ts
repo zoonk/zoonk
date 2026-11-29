@@ -846,10 +846,9 @@ describe(resetExamSkillGraphForAdmin, () => {
 
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.not.toBeNull();
 
-    vi.mocked(getSession).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The reset only reads the identity and role.
-      { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-    );
+    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+      ReturnType<typeof getSession>
+    >);
 
     await expect(
       resetExamSkillGraphForAdmin({ examBlueprintId: blueprint.id }),

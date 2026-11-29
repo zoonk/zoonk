@@ -1,12 +1,12 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { checkSingleMatchPair } from "@zoonk/core/player/contracts/check-answer";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { MatchBoard } from "@zoonk/learn/match-board";
-import { MatchEntry } from "@zoonk/learn/match-entry";
-import { MatchMisses } from "@zoonk/learn/match-misses";
-import { useMatchBoard } from "@zoonk/learn/use-match-board";
+import { MatchBoard } from "@zoonk/learn/_components/match-board";
+import { MatchEntry } from "@zoonk/learn/_components/match-entry";
+import { MatchMisses } from "@zoonk/learn/_components/match-misses";
+import { useMatchBoard } from "@zoonk/learn/_components/use-match-board";
 import { stripWrappingQuotes } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { use, useId, useMemo } from "react";

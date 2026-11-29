@@ -1,5 +1,5 @@
 import { nativeAppleCredentialsSchema } from "@zoonk/auth/native-apple-contract";
-import { RESTORE_KEY_RP_ID } from "@zoonk/auth/restore-key-contract";
+import { RESTORE_KEY_RP_ID } from "@zoonk/auth/restore-keys/restore-key-contract";
 import { z } from "zod";
 import { accessErrorCodes } from "../../access-error-codes";
 import { sessionErrorCodes } from "../../session-error-codes";

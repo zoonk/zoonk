@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type AnswerFromMaterialInput } from "@zoonk/ai/tasks/material/answer";
+import { type AnswerFromMaterialInput } from "@zoonk/ai/tasks/material/answer-from-material";
 import { GLYCOLYSIS_SLIDES, MARKET_NOTES } from "../cite-material/material-fixtures";
 
 /**

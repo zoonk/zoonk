@@ -1,15 +1,16 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import {
   type CourseContentWrite,
   collectCourseContentTags,
-} from "@zoonk/core/cache/course-content";
+} from "@zoonk/core/cache/revalidate-course-content";
 import {
   claimLibraryGeneration,
   finishLibraryGeneration,
-} from "@zoonk/core/library/claims/generation";
+} from "@zoonk/core/library/claims/generation-claim";
+import { getLessonSpecModels } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { lessonNeedsPlan } from "@zoonk/core/library/curriculum/lesson-needs-plan";
 import {
   type JudgedPicture,
@@ -23,8 +24,7 @@ import {
   loadLessonSpecInputs,
 } from "@zoonk/core/library/curriculum/lesson-spec-inputs";
 import { saveLessonSpecs } from "@zoonk/core/library/curriculum/save-lesson-specs";
-import { getLessonSpecModels } from "@zoonk/core/library/curriculum/scope";
-import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/state";
+import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { isRunActive } from "../../_shared/run-activity";

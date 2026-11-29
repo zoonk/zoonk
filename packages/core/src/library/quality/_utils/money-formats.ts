@@ -1,4 +1,4 @@
-import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { hideMath } from "@zoonk/utils/math-spans";
 import { CURRENCY_MARKS, CURRENCY_WORDS, MONEY_MARK, MONEY_WORD } from "@zoonk/utils/money-marks";
 import { getScreenTexts } from "./screen-texts";

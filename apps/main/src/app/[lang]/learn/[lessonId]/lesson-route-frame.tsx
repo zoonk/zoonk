@@ -1,21 +1,21 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { TaskClose } from "@zoonk/learn/task-close";
+import { TaskClose } from "@zoonk/learn/_components/task-close";
 import {
   TaskHeader,
   TaskHeaderBar,
   TaskHeaderSide,
   TaskHeaderTitle,
-} from "@zoonk/learn/task-header";
+} from "@zoonk/learn/_components/task-header";
 import {
   TaskAside,
   TaskAsideContent,
   TaskBody,
   getTaskAsideRootProps,
-} from "@zoonk/learn/task-layout";
-import { useFormatDuration } from "@zoonk/learn/time-format";
-import { WaitTopBarBack } from "@zoonk/learn/wait";
+} from "@zoonk/learn/_components/task-layout";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
+import { WaitTopBarBack } from "@zoonk/learn/wait/wait-screen";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 

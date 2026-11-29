@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalWarmUp, type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type GoalWarmUp, type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type ReactNode, createContext, use, useEffect, useState } from "react";
 import { type GenerationRun, hasStopped } from "../generation/generation-run";
 

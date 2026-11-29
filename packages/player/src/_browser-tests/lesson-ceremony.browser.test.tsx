@@ -1,5 +1,5 @@
-import { MilestoneCeremony } from "@zoonk/learn/ceremony";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { MilestoneCeremony } from "@zoonk/learn/ceremonies/milestone-ceremony";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";

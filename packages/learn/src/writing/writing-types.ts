@@ -1,4 +1,4 @@
-import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/contract";
+import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/essay-contract";
 import {
   type WritingDraft,
   type WritingTaskSummary,

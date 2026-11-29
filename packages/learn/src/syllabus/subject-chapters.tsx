@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Collapsible,

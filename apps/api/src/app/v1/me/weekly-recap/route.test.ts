@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../../../../../../packages/core/src/_test-utils/mock-session";
 import { GET as getRecap } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 describe("GET /v1/me/weekly-recap", () => {
   it("returns unplanned days without study obligations when no goal is selected", async () => {

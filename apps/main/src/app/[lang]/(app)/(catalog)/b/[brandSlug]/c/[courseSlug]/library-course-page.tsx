@@ -27,11 +27,20 @@ import {
   isDatedEstimate,
 } from "@zoonk/core/catalog/course-plan-example-contract";
 import { pickTryLesson } from "@zoonk/core/catalog/try-lesson";
-import { getCoursePromise, parseCourseLandingPageContent } from "@zoonk/core/courses/landing-page";
-import { ContentFeedbackMenu } from "@zoonk/learn/feedback/content-menu";
-import { Page } from "@zoonk/learn/page";
-import { ROUTE_CLASS, Route, RouteMark, RouteStop, RouteTitle } from "@zoonk/learn/route-line";
-import { type Subject, getSubject } from "@zoonk/learn/subject-label";
+import {
+  getCoursePromise,
+  parseCourseLandingPageContent,
+} from "@zoonk/core/courses/course-landing-page";
+import { Page } from "@zoonk/learn/_components/page";
+import {
+  ROUTE_CLASS,
+  Route,
+  RouteMark,
+  RouteStop,
+  RouteTitle,
+} from "@zoonk/learn/_components/route-line";
+import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label";
+import { ContentFeedbackMenu } from "@zoonk/learn/feedback/content-feedback-menu";
 import { PAGE_HEADER_CLASS } from "@zoonk/ui/components/page-header-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";

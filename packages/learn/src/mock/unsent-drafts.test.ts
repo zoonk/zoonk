@@ -1,5 +1,5 @@
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   clearHandedInMockDrafts,

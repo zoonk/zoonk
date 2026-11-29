@@ -1,7 +1,7 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
-import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";

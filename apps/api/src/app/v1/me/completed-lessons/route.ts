@@ -4,7 +4,7 @@ import { learnerAccessError } from "@/lib/learner-errors";
 import { completedLessonListQuerySchema } from "@/lib/openapi/schemas/completed-lessons";
 import { createPaginatedResponse, decodeCursor } from "@/lib/pagination";
 import { readQueryParams } from "@/lib/request-input";
-import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user";
+import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
 import { NextResponse } from "next/server";
 
 async function listCompletedLessons(request: Request) {

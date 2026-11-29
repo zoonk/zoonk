@@ -1,4 +1,8 @@
-import { type SpeechModelName, isSpeechModelName, speechModels } from "@zoonk/ai/speech-models";
+import {
+  type SpeechModelName,
+  isSpeechModelName,
+  speechModels,
+} from "@zoonk/ai/tasks/audio/speech-models";
 
 export const DEFAULT_AUDIO_MODEL_VALUE = "default";
 

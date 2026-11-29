@@ -10,7 +10,7 @@ import {
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,
-} from "@zoonk/learn/topic-outline";
+} from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";
 

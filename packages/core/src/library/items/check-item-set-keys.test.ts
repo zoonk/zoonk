@@ -1,4 +1,4 @@
-import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve";
+import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { prisma } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -13,7 +13,7 @@ import { checkItemSetKeys, toItemSetStimulus } from "./check-item-set-keys";
 import { createItemSet } from "./create-item-set";
 import { prepareWrittenItemSet } from "./prepare-item-set";
 
-vi.mock("@zoonk/ai/tasks/items/solve", () => ({ solveItems: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
 
 function solvedAs(verdicts: (boolean | null)[]) {
   const solutions: ItemSolution[] = verdicts.map((isTrue) => ({

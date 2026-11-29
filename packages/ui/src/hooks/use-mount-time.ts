@@ -1,7 +1,5 @@
-import { useState } from "react";
+import { useFirstValue } from "./use-first-value";
 
 export function useMountTime(): Date {
-  // oxlint-disable-next-line react/hook-use-state -- Read once and never updated, so there is no setter.
-  const [mountedAt] = useState(() => new Date());
-  return mountedAt;
+  return useFirstValue(() => new Date());
 }

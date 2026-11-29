@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProfileQuestionView } from "@zoonk/core/profile/questions/contract";
+import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
 import { useExtracted } from "next-intl";
 import {
   type ProfileDraft,

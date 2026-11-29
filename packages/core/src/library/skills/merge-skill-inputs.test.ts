@@ -55,10 +55,9 @@ describe("a merge's inputs while it waits", () => {
 
       await learnerSkillFixture({ skillId: incoming.id, userId: masteryPlan.user.id });
 
-      vi.mocked(getSession).mockResolvedValue(
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The merge boundary reads trusted identity and role.
-        { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-      );
+      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+        ReturnType<typeof getSession>
+      >);
 
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();

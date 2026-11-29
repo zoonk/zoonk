@@ -1,4 +1,4 @@
-import { recordGoalResearchOutcome } from "@zoonk/core/library/sources/upload-request";
+import { recordGoalResearchOutcome } from "@zoonk/core/library/sources/goal-upload-request";
 import { type ResearchResult } from "../research-result";
 
 export async function recordResearchOutcomeStep({

@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { type ChangedFile, auditDiff, parseDiff, renderAudit } from "./diff-audit.mts";
 
-/** Built at runtime, so this file never holds a credential or a focused test the audit would flag. */
+/** Built at runtime, so this file never holds a credential the audit would flag. */
 const LIVE_KEY = ["sk", "live", "4eC39HqLyjWDarjtT1zdp7dc"].join("_");
-const FOCUSED = ["it", "only"].join(".");
-const FOCUSED_EACH = ["it", "only", "each"].join(".");
 
 function file(path: string, lines: string[], created = false): ChangedFile {
   return { added: lines.map((text, index) => ({ line: index + 1, text })), created, path };
@@ -52,6 +50,30 @@ describe("reading a diff", () => {
   });
 });
 
+describe("files that never belong in a commit", () => {
+  it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
+    const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
+    const own = file(".agents/skills/verify/SKILL.md", ["- our own rule"]);
+
+    assert.deepEqual(names([edit, own]), ["External skill edited 1"]);
+    assert.deepEqual(names([edit, file("skills-lock.json", ['"computedHash": "x"'])]), []);
+  });
+
+  it("blocks task notes and new top-level entries, and leaves product files alone", () => {
+    assert.deepEqual(
+      names([
+        file("STATUS.md", ["done"], true),
+        file("apps/main/HANDOFF-lane-2.md", ["next"], true),
+        file("notes/plan.txt", ["a"], true),
+        file("packages/core/src/library/sources/_test-fixtures/release.md", ["x"], true),
+        file("scripts/dev/stop.mts", ["export {};"], true),
+        file("README.md", ["x"], false),
+      ]),
+      ["Task notes ", "New top-level entry ", "Task notes ", "New top-level entry "],
+    );
+  });
+});
+
 describe("questioning a diff", () => {
   it("asks about effects, and about browser fetches only in client files", () => {
     const lines = ['"use client";', "useEffect(() => {", "  fetch(`/api/goals`).then(setGoals);"];
@@ -67,12 +89,10 @@ describe("questioning a diff", () => {
     );
   });
 
-  it("blocks credentials and focused tests, and asks about new entry points", () => {
+  it("blocks credentials and asks about new entry points", () => {
     const flags = auditDiff(
       [
         file("apps/main/src/config.ts", [`const key = "${LIVE_KEY}";`]),
-        file("apps/main/src/x.test.ts", [`${FOCUSED}("works", () => {});`]),
-        file("apps/main/src/y.test.ts", [`${FOCUSED_EACH}([1, 2])("works with %i", () => {});`]),
         file("apps/main/src/app/api/x/route.ts", ["export async function POST() {}"], true),
       ],
       () => false,
@@ -80,7 +100,7 @@ describe("questioning a diff", () => {
 
     assert.deepEqual(
       flags.map((flag) => `${flag.rule.name}${flag.rule.blocks ? " (blocks)" : ""}`),
-      ["Secret (blocks)", "Focused test (blocks)", "Focused test (blocks)", "Route handler"],
+      ["Secret (blocks)", "Route handler"],
     );
 
     assert.match(
@@ -104,7 +124,7 @@ describe("questioning a diff", () => {
     assert.deepEqual(names([loop, workflow]), ["Work per item 1", "Unpinned action 2"]);
   });
 
-  it("asks what a custom retry covers that the defaults miss", () => {
+  it("asks what a retry loop or wrapper covers that the defaults miss, leaving maxRetries to lint", () => {
     const step = file("apps/api/src/workflows/v2/lessons/steps/write.ts", [
       "writeLessonStep.maxRetries = 1;",
       "const written = await withAiRetry(() => write(input));",
@@ -120,7 +140,7 @@ describe("questioning a diff", () => {
       "for (const attempt of answers) {",
     ]);
 
-    assert.deepEqual(names([step]), ["Custom retry 1,2,3,4,5,6,7", "Workflow step 2"]);
+    assert.deepEqual(names([step]), ["Custom retry 2,5,6,7", "Workflow step 2"]);
   });
 
   it("asks whether work after the response should be a follow-up, but not about analytics", () => {
@@ -147,11 +167,11 @@ describe("questioning a diff", () => {
       '} from "@zoonk/ai/tasks/language/live-call-session";',
       'import { type ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
       'import type { ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
-      'import { lessonVisualSchema, type LessonVisual } from "@zoonk/ai/tasks/visuals/schema";',
+      'import { lessonVisualSchema, type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";',
       'import { SPEAKING_EXAMS } from "@zoonk/ai/tasks/language/exam-speaking-exams";',
-      'export type { LessonVisual } from "@zoonk/ai/tasks/visuals/schema";',
+      'export type { LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";',
       'import { type ExamCard as Card, SPEAKING_EXAMS as EXAMS } from "@zoonk/ai/tasks/x";',
-      'import { lessonVisualSchema as visualSchema } from "@zoonk/ai/tasks/visuals/schema";',
+      'import { lessonVisualSchema as visualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";',
     ];
 
     assert.deepEqual(
@@ -185,7 +205,7 @@ describe("questioning a diff", () => {
   it("reads a long malformed import without backtracking for seconds", () => {
     const repeatedSpecifiers = 40;
     const started = performance.now();
-    const line = `import { ${"TYPE ".repeat(repeatedSpecifiers)}write } from "@zoonk/ai/tasks/lesson-writer";`;
+    const line = `import { ${"TYPE ".repeat(repeatedSpecifiers)}write } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";`;
 
     assert.deepEqual(names([file("packages/core/src/x.ts", [line])]), [
       "Model task in reach of a request 1",
@@ -215,12 +235,27 @@ describe("questioning a diff", () => {
     ];
 
     assert.deepEqual(names([file("apps/main/src/goal.tsx", lines)]), [
-      "Rule or test turned off 5",
+      "Rule or test turned off 4,5",
       "Comment 1,2,3",
     ]);
 
     assert.deepEqual(names([file("apps/apple/Zoonk/Goal.swift", ["// MARK: - Goal"])]), [
       "Comment 1",
+    ]);
+  });
+});
+
+describe("questioning suppressions", () => {
+  it("asks about every added suppression, a reason after `--` included", () => {
+    const lines = [
+      "// oxlint-disable-next-line no-await-in-loop -- Each answer reads the last one's state.",
+      "/* eslint-disable no-await-in-loop */",
+      "/* oxlint-enable no-await-in-loop */",
+      "const answers = await Promise.all(items.map(answer));",
+    ];
+
+    assert.deepEqual(names([file("scripts/dev/answers.mts", lines)]), [
+      "Rule or test turned off 1,2",
     ]);
   });
 });

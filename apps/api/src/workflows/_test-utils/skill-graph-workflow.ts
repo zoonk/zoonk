@@ -1,4 +1,4 @@
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { findGoalCourses } from "../goals/goal-courses";
 import { buildGoalSkillGraph } from "../goals/goal-skill-graph";
 import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";

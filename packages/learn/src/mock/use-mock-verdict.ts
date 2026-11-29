@@ -1,4 +1,4 @@
-import { type MockResult, type MockVerdict } from "@zoonk/core/exams/mocks/contract";
+import { type MockResult, type MockVerdict } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
 import { reachedEveryMinimum } from "./mock-result-test-rows";
 

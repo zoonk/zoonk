@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonVisual } from "@zoonk/learn/visual";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";

@@ -1,5 +1,5 @@
 import { type ReferenceSyllabusNeed } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { getResearchGoal, toResearchPlanInput } from "@zoonk/core/library/exams/learners";
+import { getResearchGoal, toResearchPlanInput } from "@zoonk/core/library/exams/exam-learners";
 import { type GoalKind } from "@zoonk/db";
 
 export type ResearchGoal = {

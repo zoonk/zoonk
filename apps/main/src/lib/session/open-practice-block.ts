@@ -1,7 +1,7 @@
 import "server-only";
 import { openStudyBlock } from "@zoonk/core/sessions/open-block";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
-import { type AreaPracticeOutcome } from "@zoonk/learn/chapter";
+import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 

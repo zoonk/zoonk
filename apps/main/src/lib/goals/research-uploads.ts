@@ -1,6 +1,6 @@
 "use client";
 
-import { type UploadAnswer } from "@zoonk/learn/upload-request";
+import { type UploadAnswer } from "@zoonk/learn/research/upload-request-card";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 

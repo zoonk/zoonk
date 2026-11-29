@@ -4,7 +4,7 @@ import { type SourceChange } from "@zoonk/core/library/exams/check-freshness";
 import {
   recordFailedSourceNotice,
   recordSourceChangeNotice,
-} from "@zoonk/core/library/sources/notices";
+} from "@zoonk/core/library/sources/source-change-notices";
 import { type ResearchAnalytics } from "../../research/_utils/research-analytics";
 
 export async function recordSourceNoticeStep({

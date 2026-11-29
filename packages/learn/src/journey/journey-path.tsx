@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { Drawer, DrawerPopup, DrawerTrigger } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";

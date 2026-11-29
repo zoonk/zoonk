@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { getShareInPhase } from "../plan/phase-weight";
 import { usePlanScreen } from "../plan/plan-context";

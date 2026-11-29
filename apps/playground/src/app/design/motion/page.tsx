@@ -11,7 +11,7 @@ import {
   NEVER_RULES,
   PERFORMANCE_RULES,
 } from "@/design-system/motion";
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { type MotionDuration, type MotionEasing } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

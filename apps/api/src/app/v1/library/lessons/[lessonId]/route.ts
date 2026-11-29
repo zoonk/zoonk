@@ -4,9 +4,9 @@ import { toAppSteps } from "@/lib/app-steps";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get";
-import { getLessonVisit } from "@zoonk/core/lesson-player/progress";
-import { wordTutorSuggestions } from "@zoonk/player/tutor/suggestion-words";
+import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
+import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { NextResponse } from "next/server";
 
 async function getLibraryLessonRoute(

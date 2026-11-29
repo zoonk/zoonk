@@ -1,6 +1,6 @@
 import { COLOR_GROUPS, COLOR_RULES } from "@/design-system/color";
-import { type Subject, SubjectGlyph, SubjectLabel } from "@zoonk/learn/subject-label";
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { type Subject, SubjectGlyph, SubjectLabel } from "@zoonk/learn/_components/subject-label";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { cn } from "@zoonk/ui/lib/utils";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { type Metadata } from "next";

@@ -1,7 +1,7 @@
 "use client";
 
-import { useAppLocale, useSentenceSpace } from "@zoonk/learn/locale";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { useAppLocale, useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { toSentence } from "@zoonk/utils/locale";
 import { useState } from "react";
 import { ActivityCanvas } from "../_components/activity-canvas";

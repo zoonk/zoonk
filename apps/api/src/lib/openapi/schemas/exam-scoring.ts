@@ -1,5 +1,5 @@
-import { MOCK_SCORINGS } from "@zoonk/core/exams/mocks/contract";
-import { EXAM_SCALES } from "@zoonk/core/exams/scales";
+import { MOCK_SCORINGS } from "@zoonk/core/exams/mocks/mock-contract";
+import { EXAM_SCALES } from "@zoonk/core/exams/scoring/exam-scales";
 import { z } from "zod";
 
 export const examScoringSchema = z.object({

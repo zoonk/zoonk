@@ -1,5 +1,5 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { writeGoalCourseSearchTerms } from "@zoonk/core/library/curriculum/find-or-create-course";
+import { writeGoalCourseSearchTerms } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { getGoalCourseFormat } from "@zoonk/core/library/curriculum/goal-primary-course";
 import { findGoalCourse, findGoalProductCourse } from "@zoonk/core/library/products/goal-courses";
 import { type GoalKind } from "@zoonk/db";

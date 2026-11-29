@@ -1,5 +1,5 @@
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { ANSWER_TONE } from "@zoonk/learn/answer-tone";
+import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type MouseEventHandler, type ReactNode, useId } from "react";
 import { RomanizationText } from "./romanization-text";

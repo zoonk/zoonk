@@ -1,4 +1,4 @@
-import { planBasesAdviceSchema } from "@zoonk/core/plans/bases-advice-contract";
+import { planBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
 import {
   planTimeAdviceSchema,
   planTimeToCoverSchema,

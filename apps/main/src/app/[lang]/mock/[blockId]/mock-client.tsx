@@ -3,8 +3,8 @@
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockActions, MockScreen } from "@zoonk/learn/mock";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import {

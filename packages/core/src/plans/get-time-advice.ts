@@ -127,7 +127,7 @@ async function findCoveringDate(context: PlanContext): Promise<string | null> {
   for (const days of Array.from({ length: FITTING_DATE_TRIES }, (_, index) => index)) {
     const targetDate = addDays(end, days);
 
-    // oxlint-disable-next-line no-await-in-loop -- the earliest date that fits wins, so each try waits for the one before it.
+    // oxlint-disable-next-line no-await-in-loop -- The open plan's own end date usually fits, so later dates are planned only when the earlier one fails.
     const planned = await planAtDate(context, targetDate);
 
     if (planned?.feasibility.fits) {

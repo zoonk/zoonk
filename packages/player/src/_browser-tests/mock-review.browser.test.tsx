@@ -1,4 +1,7 @@
-import { type MockReviewEntry, type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import {
+  type MockReviewEntry,
+  type MockSectionView,
+} from "@zoonk/core/exams/mocks/mock-view-contract";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { MockReview } from "../../../learn/src/mock/mock-review";

@@ -25,9 +25,9 @@ command = "pnpm test"
 [[actions]]
 name = "Main E2E"
 icon = "test"
-command = "pnpm --filter @zoonk/db db:setup:e2e && pnpm e2e --filter main"
+command = "pnpm e2e:main"
 
 [[actions]]
 name = "API E2E"
 icon = "test"
-command = "pnpm --filter @zoonk/db db:setup:e2e && pnpm e2e --filter api"
+command = "pnpm e2e:api"

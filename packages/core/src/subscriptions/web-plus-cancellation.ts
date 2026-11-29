@@ -1,4 +1,5 @@
 import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
 import {
   endSubscription,
   isPendingCancel,
@@ -7,8 +8,7 @@ import {
   saveStoppedSubscription,
   saveSubscription,
   toDate,
-} from "@zoonk/auth/stop-web-plus";
-import { stripeClient } from "@zoonk/auth/stripe-client";
+} from "@zoonk/auth/stripe/stop-web-plus";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";

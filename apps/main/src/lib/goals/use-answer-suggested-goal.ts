@@ -3,7 +3,7 @@
 import { useRouter } from "@/i18n/navigation";
 import { getCourseStartHref, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { useCallback } from "react";
 import { answerSuggestedGoalAction } from "./suggested-goal-actions";
 

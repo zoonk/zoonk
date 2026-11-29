@@ -1,6 +1,11 @@
 "use client";
 
-import { ListGroup, ListRow, ListRowContent, ListRowTitle } from "@zoonk/learn/list";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import {
   Drawer,
   DrawerContent,

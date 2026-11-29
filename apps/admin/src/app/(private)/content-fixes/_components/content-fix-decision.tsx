@@ -1,7 +1,7 @@
 "use client";
 
 import { useAdminActionState } from "@/lib/use-admin-action-state";
-import { signWithPasskey } from "@zoonk/auth/passkey-browser";
+import { signWithPasskey } from "@zoonk/auth/passkeys/passkey-browser";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
 import { EnterButton, EnterLink, type EnterLinkHostProps } from "@zoonk/ui/components/enter-button";

@@ -3,8 +3,8 @@
 import { getPlacementTestActions } from "@/app/[lang]/(app)/(onboarding)/start/placement-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
-import { OnboardingFrame } from "@zoonk/learn/onboarding/frame";
-import { PlacementTestFlow } from "@zoonk/learn/placement-test";
+import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
+import { PlacementTestFlow } from "@zoonk/learn/placement-test/placement-test-flow";
 
 export function PlacementTestClient({
   goalId,

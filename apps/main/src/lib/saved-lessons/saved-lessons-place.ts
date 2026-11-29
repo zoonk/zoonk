@@ -2,7 +2,7 @@
 
 import { usePathname } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
-import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/contract";
+import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/learner-summary-contract";
 
 /**
  * The places the frame lists: the summary's, with Saved lessons while it's the page shown, as on

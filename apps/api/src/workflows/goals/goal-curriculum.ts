@@ -1,9 +1,10 @@
-import { type GoalRebuildFollowUp } from "@zoonk/core/goals/rebuild-follow-up";
+import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
 import {
   pinGraphToCourse,
   toStartedCourseIds,
 } from "@zoonk/core/library/curriculum/course-start-graph";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import {
   groupGoalCourseBands,
   keepNearCourseBands,
@@ -12,7 +13,6 @@ import {
 } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { chunk } from "@zoonk/utils/chunk";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";

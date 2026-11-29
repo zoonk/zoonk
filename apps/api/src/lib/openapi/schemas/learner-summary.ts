@@ -1,6 +1,6 @@
-import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
+import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

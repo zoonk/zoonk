@@ -4,7 +4,7 @@ import {
   listExamSupplyGoals,
   listMockPrepWrites,
   loadMockWritingSkills,
-} from "@zoonk/core/exams/mocks/prep";
+} from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { reportWorkflowFailure } from "../../_shared/report-failed-runs";
 
 export async function listMockPrepWritesStep(

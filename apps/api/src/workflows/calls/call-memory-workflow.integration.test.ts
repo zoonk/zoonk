@@ -1,4 +1,4 @@
-import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/extraction";
+import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -7,7 +7,7 @@ import { getRun } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 
-vi.mock("@zoonk/ai/tasks/memory/extraction", () => ({ extractMemoryFacts: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts: vi.fn() }));
 
 const NOTHING_TO_REMEMBER = {
   data: { facts: [] },

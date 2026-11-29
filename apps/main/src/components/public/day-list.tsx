@@ -1,5 +1,4 @@
-import { DayMeter, type DaySegmentState } from "@zoonk/learn/day-segments";
-import { KindMark, type LearnKind } from "@zoonk/learn/kind-tile";
+import { KindMark, type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import {
   ListGroup,
   ListRow,
@@ -9,8 +8,9 @@ import {
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
-import { DoneMark } from "@zoonk/learn/status-mark";
+} from "@zoonk/learn/_components/list-group";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { DayMeter, type DaySegmentState } from "@zoonk/learn/today/day-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 

@@ -10,7 +10,7 @@ import { learnerGoalFixture } from "../../../../../../../../../../packages/core/
 import { POST as generate } from "./generations/route";
 import { GET as getTestOut, POST as submitTestOut } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 describe("chapter test-out read", () => {
   it("names the chapter in the documented shape", async () => {

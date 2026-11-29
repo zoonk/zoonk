@@ -4,7 +4,7 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { KEEP_TYPING_ATTRIBUTE, KEPT_READOUT_ATTRIBUTE } from "@zoonk/ui/lib/kept-typing-script";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type UnderstoodSchedule } from "@zoonk/core/view-models/onboarding/contract";
+import { type UnderstoodSchedule } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useFormatDuration, useFormatTimeOfDay } from "../../_utils/time-format";

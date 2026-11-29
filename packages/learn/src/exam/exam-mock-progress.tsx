@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamView } from "@zoonk/core/exams/view/contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";

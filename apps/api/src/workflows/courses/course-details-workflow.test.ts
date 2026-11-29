@@ -1,6 +1,6 @@
-import { generateCourseDetails } from "@zoonk/ai/tasks/courses/details";
-import { generateCourseIcon } from "@zoonk/ai/tasks/courses/icon";
-import { uploadImage } from "@zoonk/core/images/upload";
+import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
+import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {

@@ -2,7 +2,7 @@
 
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { Burst } from "@zoonk/ui/components/burst";
-import { useCelebration } from "@zoonk/ui/hooks/celebration";
+import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";

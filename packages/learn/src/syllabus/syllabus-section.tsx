@@ -1,7 +1,7 @@
 "use client";
 
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";

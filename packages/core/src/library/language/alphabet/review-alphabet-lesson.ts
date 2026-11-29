@@ -5,7 +5,7 @@ import {
   type PublishedAlphabetLesson,
   fixAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";

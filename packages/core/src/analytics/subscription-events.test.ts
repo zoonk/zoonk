@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { reportSubscriptionChange } from "@zoonk/auth/subscription-events";
+import { reportSubscriptionChange } from "@zoonk/auth/stripe/subscription-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { registerServerSinks } from "../server-sinks";

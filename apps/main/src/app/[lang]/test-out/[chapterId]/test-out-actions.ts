@@ -1,8 +1,8 @@
 "use server";
 
-import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/contract";
-import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit";
-import { type TestOutOutcome } from "@zoonk/learn/test-out";
+import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit-chapter-test-out";
+import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
+import { type TestOutOutcome } from "@zoonk/learn/questions/test-out-run";
 
 /** The same test sent again (`requestId`) gets what it recorded. */
 export async function submitTestOutAction(

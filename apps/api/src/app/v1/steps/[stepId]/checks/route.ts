@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { runEndedError } from "@/lib/lesson-player-errors";
 import { stepPathParamsSchema } from "@/lib/openapi/schemas/steps";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { checkLessonStep } from "@zoonk/core/lesson-player/check";
+import { checkLessonStep } from "@zoonk/core/lesson-player/check-lesson-step";
 import { lessonStepCheckInputSchema } from "@zoonk/core/lesson-player/contract";
 import { type NextRequest, NextResponse } from "next/server";
 

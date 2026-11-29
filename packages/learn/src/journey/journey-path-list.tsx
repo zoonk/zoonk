@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChapterView, type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanChapterView, type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import {
   Collapsible,
   CollapsibleContent,

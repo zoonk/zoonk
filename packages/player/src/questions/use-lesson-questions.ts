@@ -6,9 +6,9 @@ import {
   type LessonTutorSuggestion,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
-import { preloadTutorCards } from "@zoonk/learn/tutor-cards";
+import { preloadTutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { useCallback, useEffect, useRef } from "react";
 import { type LessonQuestionConnection } from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";

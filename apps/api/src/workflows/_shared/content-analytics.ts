@@ -1,5 +1,5 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { type CurriculumAnalytics } from "@zoonk/core/library/curriculum/scope";
+import { type CurriculumAnalytics } from "@zoonk/core/library/curriculum/curriculum-scope";
 
 /** Steps run in the workflow runtime's request, so they can't read the client that started the work. */
 export type ContentAnalytics = {

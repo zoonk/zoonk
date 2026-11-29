@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayNoticeKind } from "@zoonk/core/view-models/today/notice";
+import { type TodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";

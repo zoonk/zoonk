@@ -1,4 +1,4 @@
-import { type ChallengeDraft } from "@zoonk/core/library/challenges/draft";
+import { type ChallengeDraft } from "@zoonk/core/library/challenges/challenge-draft";
 import {
   finishChallengeDraftStep,
   fixChallengeStep,

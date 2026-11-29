@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ArgumentCandidate, type ArgumentPart } from "./argument-parts";

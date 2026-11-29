@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid, planChangedWhileSaving } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { changeGoalPlan } from "@zoonk/core/plans/change";
-import { planChangeInputSchema } from "@zoonk/core/plans/contract";
+import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
+import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createChange(

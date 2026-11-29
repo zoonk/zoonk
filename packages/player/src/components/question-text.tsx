@@ -1,5 +1,5 @@
-import { QuestionTitle } from "@zoonk/learn/question-title";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { stripWrappingQuotes } from "@zoonk/utils/string";
 
 export function ContextText({ children }: { children: React.ReactNode }) {

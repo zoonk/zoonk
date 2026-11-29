@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { safeAsync } from "@zoonk/utils/error";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

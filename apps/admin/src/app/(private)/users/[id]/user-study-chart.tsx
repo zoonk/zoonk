@@ -10,7 +10,6 @@ const DAYS = 30;
 export async function UserStudyChart({ userId }: { userId: string }) {
   "use cache: private";
 
-  // oxlint-disable-next-line react/purity -- A cached Server Component reads the time once per cache entry and never re-renders on the client.
   const start = new Date(toUTCMidnight(new Date()).getTime() - (DAYS - 1) * MS_PER_DAY);
   const rows = await listUserActivity(userId, start);
   const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row]));

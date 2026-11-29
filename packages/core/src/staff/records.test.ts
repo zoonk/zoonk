@@ -30,7 +30,6 @@ function ready<T extends { status: string }>(result: T): Extract<T, { status: "r
     throw new Error(JSON.stringify(result));
   }
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The discriminant was checked above.
   return result as Extract<T, { status: "ready" }>;
 }
 

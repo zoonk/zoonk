@@ -1,8 +1,8 @@
 "use client";
 
-import { type ExamDocument } from "@zoonk/core/exams/document";
-import { type PlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
+import { type ExamDocument } from "@zoonk/core/exams/exam-document";
+import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate, useFormatWeekday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";

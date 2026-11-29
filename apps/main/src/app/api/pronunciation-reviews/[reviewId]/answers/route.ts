@@ -1,7 +1,7 @@
 import { appPostRoute } from "@/lib/http/app-post-route";
-import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer";
-import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/contract";
-import { type PronunciationAnswerOutcome } from "@zoonk/learn/language/pronunciation";
+import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer-pronunciation-review";
+import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { type PronunciationAnswerOutcome } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 
 function readField(form: FormData | null, name: string) {
   const value = form?.get(name);

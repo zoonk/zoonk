@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { getLearnerSummary } from "@zoonk/core/learner/summary";
-import { getSession } from "@zoonk/core/users/session";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
+import { getSession } from "@zoonk/core/users/get-session";
 import { prisma } from "@zoonk/db";
-import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/seed";
-import { listSeedPersonas } from "@zoonk/db/seed/personas";
+import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
+import { listSeedPersonas } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -15,7 +15,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clonePersona, createPersona } from "./personas";
 import { findTestLearners, removeTestLearner } from "./test-learners";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const NOVEMBER = 10;
 const SUNDAY = 0;
@@ -175,20 +175,17 @@ function describePlan(
 async function readPersonaSummary(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
 
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Summary reads identity and session times, not Better Auth's entire session.
-    {
-      session: {
-        createdAt: new Date(),
-        expiresAt: new Date("2099-01-01"),
-        id: randomUUID(),
-        token: randomUUID(),
-        updatedAt: new Date(),
-        userId,
-      },
-      user,
-    } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({
+    session: {
+      createdAt: new Date(),
+      expiresAt: new Date("2099-01-01"),
+      id: randomUUID(),
+      token: randomUUID(),
+      updatedAt: new Date(),
+      userId,
+    },
+    user,
+  } as Awaited<ReturnType<typeof getSession>>);
 
   return getLearnerSummary();
 }

@@ -1,32 +1,35 @@
 import { type ServiceTier, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { findProductPages } from "@zoonk/ai/tasks/research/find-product-pages";
-import { type ProductHints } from "@zoonk/ai/tasks/research/source-plan";
+import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
 import { scheduleFreshnessChecks } from "@zoonk/core/library/exams/freshness-checks";
 import {
   type ProductHints as LookupHints,
   findProduct,
   findProductById,
-} from "@zoonk/core/library/products/find";
+} from "@zoonk/core/library/products/find-product";
 import {
   findCourseProductLink,
   findProductCheckedSourceId,
-} from "@zoonk/core/library/products/goal-link";
+} from "@zoonk/core/library/products/goal-product-link";
 import { linkSavedProduct, toGoalProductLink } from "@zoonk/core/library/products/goal-release";
-import { type GoalProductLink, linkGoalToProduct } from "@zoonk/core/library/products/link-goal";
-import { copyBrandLogo, copyProductImage } from "@zoonk/core/library/products/media";
-import { readProductSources } from "@zoonk/core/library/products/read-sources";
 import {
-  type ProductResearch,
-  saveProductResearch,
-} from "@zoonk/core/library/products/save-research";
+  type GoalProductLink,
+  linkGoalToProduct,
+} from "@zoonk/core/library/products/link-goal-product";
+import { copyBrandLogo, copyProductImage } from "@zoonk/core/library/products/product-media";
 import {
   type ProductSites,
   inspectProductSites,
   isOfficialPage,
   loadProductSites,
-} from "@zoonk/core/library/products/sites";
-import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch";
-import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web";
+} from "@zoonk/core/library/products/product-sites";
+import { readProductSources } from "@zoonk/core/library/products/read-product-sources";
+import {
+  type ProductResearch,
+  saveProductResearch,
+} from "@zoonk/core/library/products/save-product-research";
+import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
+import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 import { type ResearchAnalytics } from "../_utils/research-analytics";

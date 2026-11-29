@@ -4,9 +4,12 @@ import {
   mistakePracticeFinishInputSchema,
   mistakePracticeInputSchema,
 } from "@zoonk/core/mistakes/contract";
-import { getMistakePractice } from "@zoonk/core/mistakes/practice";
-import { finishMistakePractice } from "@zoonk/core/mistakes/practice-finish";
-import { type MistakePracticeSummary, type PracticeEntry } from "@zoonk/learn/mistakes/practice";
+import { finishMistakePractice } from "@zoonk/core/mistakes/finish-mistake-practice";
+import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
+import {
+  type MistakePracticeSummary,
+  type PracticeEntry,
+} from "@zoonk/learn/mistakes/mistake-practice-run";
 
 /** "Practice again": a fresh batch in the run's own scope, with every format as the page asks. */
 export async function loadMistakePracticeAction(input: unknown): Promise<PracticeEntry[] | null> {

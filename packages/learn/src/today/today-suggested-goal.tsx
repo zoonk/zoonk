@@ -1,6 +1,6 @@
 "use client";
 
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";

@@ -39,7 +39,7 @@ export const auth = betterAuth({
     nextCookies(),
   ],
   rateLimit: {
-    // eslint-disable-next-line sort-keys -- Better Auth uses the first matching rule; the catch-all must stay last.
+    // oxlint-disable-next-line eslint/sort-keys -- Better Auth uses the first matching rule; the catch-all must stay last.
     customRules: {
       "/sign-in/anonymous": (request) =>
         request.headers.get("x-e2e-auth-rate-limit") === "true"

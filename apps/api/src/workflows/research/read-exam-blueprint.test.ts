@@ -13,8 +13,8 @@ import {
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { findNoticeReading } from "@zoonk/core/library/exams/notice-reading";
-import { saveExamBlueprint } from "@zoonk/core/library/exams/save";
-import { storeWebSource } from "@zoonk/core/library/sources/web";
+import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { prisma } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";

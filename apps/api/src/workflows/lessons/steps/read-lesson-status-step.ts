@@ -1,7 +1,7 @@
 import {
   type LessonGenerationState,
   getLessonGenerationState,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 
 export async function readLessonStatusStep(
   lessonId: string,

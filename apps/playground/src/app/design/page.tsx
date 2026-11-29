@@ -1,7 +1,7 @@
 import { PRINCIPLES } from "@/design-system/moments";
-import { AnswerOption } from "@zoonk/learn/answer-option";
-import { StatusMark } from "@zoonk/learn/status-mark";
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { AnswerOption } from "@zoonk/learn/_components/answer-option";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

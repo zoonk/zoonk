@@ -13,6 +13,13 @@ export type ChangedFile = {
 
 export type Flag = { lines: number[]; path: string; rule: Rule; sample: string };
 
+export function ruleId(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll(/[^a-z\d]+/gu, "-")
+    .replaceAll(/^-|-$/gu, "");
+}
+
 const HUNK = /^@@ -\d+(?:,\d+)? \+(?<start>\d+)(?:,\d+)? @@/u;
 const SAMPLE_LENGTH = 100;
 
@@ -49,10 +56,12 @@ function applies(rule: Rule, file: ChangedFile, isClient: boolean): boolean {
 }
 
 export function auditDiff(files: ChangedFile[], isClient: (path: string) => boolean): Flag[] {
+  const rules = RULES.filter((rule) => !files.some((file) => rule.unless?.test(file.path)));
+
   return files.flatMap((file) => {
     const client = isClient(file.path);
 
-    return RULES.flatMap((rule): Flag[] => {
+    return rules.flatMap((rule): Flag[] => {
       const createdHit = file.created && rule.created?.test(file.path);
 
       const lines =

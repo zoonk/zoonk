@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageProgressView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { ArrowDownIcon, ArrowUpIcon, TrendingUpIcon } from "lucide-react";

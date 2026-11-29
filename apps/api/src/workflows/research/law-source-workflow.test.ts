@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import {
   type FoundSourceDocument,
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
-import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/laws";
+import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/law-sources";
 import { prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";

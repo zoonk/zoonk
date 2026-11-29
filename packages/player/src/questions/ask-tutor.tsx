@@ -4,8 +4,13 @@ import {
   type LessonQuestionScreenKind,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
-import { ListRowButton, ListRowContent, ListRowLeading, ListRowTitle } from "@zoonk/learn/list";
-import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/tutor-identity";
+import {
+  ListRowButton,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";

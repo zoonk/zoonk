@@ -64,14 +64,16 @@ export const SECURITY_RULES: Rule[] = [
   },
   {
     files: CODE,
-    line: /dangerouslySetInnerHTML|\.innerHTML\s*=/u,
+    // `dangerouslySetInnerHTML` fails lint (`react/no-danger`).
+    line: /\.(?:inner|outer)HTML\s*=|\binsertAdjacentHTML\(/u,
     name: "Raw HTML",
     question: "Is this HTML trusted or sanitized? Never learner or model text as HTML.",
     role: "security",
   },
   {
     files: CODE,
-    line: /\$(?:query|execute)RawUnsafe\(|Prisma\.raw\(|\beval\(|new Function\(/u,
+    // `eval` and `new Function` fail lint (`no-eval`, `no-new-func`).
+    line: /\$(?:query|execute)RawUnsafe\(|Prisma\.raw\(/u,
     name: "Code or SQL built from strings",
     question:
       "Can any part come from a request? Use parameters (`$queryRaw` tagged templates), never concatenation.",

@@ -1,4 +1,4 @@
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { SettingsAccountButton } from "./settings-account-button";
 
 export async function SettingsAccountAction() {

@@ -1,7 +1,7 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { examChoicePickSchema } from "@zoonk/core/exams/choices/contract";
+import { examChoicePickSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { countryCodeSchema } from "@zoonk/core/goals/country-contract";
 import { repairExamGoal } from "@zoonk/core/staff/repair-exam-goal";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

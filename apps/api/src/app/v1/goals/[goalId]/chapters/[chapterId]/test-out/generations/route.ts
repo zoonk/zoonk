@@ -8,7 +8,7 @@ import {
   getTestOutQuestionsToken,
   testOutQuestionsWorkflow,
 } from "@/workflows/goals/test-out-questions-workflow";
-import { requestTestOutQuestions } from "@zoonk/core/learner/test-out/request-questions";
+import { requestTestOutQuestions } from "@zoonk/core/learner/test-out/request-test-out-questions";
 import { NextResponse } from "next/server";
 
 const ACCEPTED = 202;

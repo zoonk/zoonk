@@ -1,4 +1,4 @@
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";

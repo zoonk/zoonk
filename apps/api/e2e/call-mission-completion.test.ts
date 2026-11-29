@@ -1,4 +1,4 @@
-import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/contract";
+import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";

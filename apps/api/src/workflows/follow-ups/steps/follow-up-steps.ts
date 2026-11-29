@@ -1,13 +1,13 @@
-import { type FollowUp, type OwedFollowUp } from "@zoonk/core/follow-ups/contract";
+import { type FollowUp, type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import {
   endFollowUp,
   listFollowUps,
   listLearnersWithOldFollowUps,
-} from "@zoonk/core/follow-ups/rows";
-import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons";
-import { ensureSecondTake } from "@zoonk/core/library/second-takes/ensure";
+} from "@zoonk/core/follow-ups/follow-up-rows";
+import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-lessons";
+import { ensureSecondTake } from "@zoonk/core/library/second-takes/ensure-second-take";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
-import { requestChapterMindMapFor } from "@zoonk/core/mind-maps/request";
+import { requestChapterMindMapFor } from "@zoonk/core/mind-maps/request-chapter-mind-map";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 

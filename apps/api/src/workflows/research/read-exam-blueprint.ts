@@ -1,4 +1,4 @@
-import { type ExamIdentity } from "@zoonk/core/library/exams/identity";
+import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import {
   listNoticeGoalsStep,

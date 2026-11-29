@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
-import { examResultInputSchema } from "@zoonk/core/exams/results/contract";
-import { reportExamResult } from "@zoonk/core/exams/results/report";
+import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
+import { reportExamResult } from "@zoonk/core/exams/results/report-exam-result";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { type NextRequest, NextResponse } from "next/server";
 

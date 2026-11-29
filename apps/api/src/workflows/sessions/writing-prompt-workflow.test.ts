@@ -2,8 +2,8 @@ import { POST as startWriting } from "@/app/v1/essays/[blockId]/starts/route";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "@zoonk/core/entitlements/limits";
+import { admitWritingPromptWork } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
 import { loadWritingSupply } from "@zoonk/core/library/items/writing-prompt-pool";
-import { admitWritingPromptWork } from "@zoonk/core/library/items/writing-prompt-spend";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -24,7 +24,7 @@ import { ensureWritingPrompts, writingPromptWorkflow } from "./writing-prompt-wo
 
 // The writer's provider is external. The prompt bank, guest spend, and step persistence use the local test database.
 vi.mock("@zoonk/ai/tasks/items/write-writing-prompt", () => ({ writeWritingPrompt: vi.fn() }));
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 async function setup() {
   const [blueprint, user] = await Promise.all([

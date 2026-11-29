@@ -1,7 +1,7 @@
 import { type Route } from "@playwright/test";
-import { getPlanChangeQuote } from "@zoonk/core/plans/change-quote";
-import { anyPlanOperationSchema } from "@zoonk/core/plans/contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { getPlanChangeQuote } from "@zoonk/core/plans/_utils/plan-change-quote";
+import { anyPlanOperationSchema } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { z } from "zod";

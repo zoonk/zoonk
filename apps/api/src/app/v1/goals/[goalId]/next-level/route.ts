@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalWork } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { continueGoalAtNextLevel } from "@zoonk/core/goals/continue-next-level";
+import { continueGoalAtNextLevel } from "@zoonk/core/goals/continue-goal-at-next-level";
 import { NextResponse } from "next/server";
 
 const CREATED = 201;

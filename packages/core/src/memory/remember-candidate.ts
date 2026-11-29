@@ -1,7 +1,7 @@
 import "server-only";
-import { type MemoryReconcileAction } from "@zoonk/ai/tasks/memory/decisions";
-import { gateMemoryFact } from "@zoonk/ai/tasks/memory/gate";
-import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/reconcile";
+import { type MemoryReconcileAction } from "@zoonk/ai/tasks/memory/memory-decisions";
+import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
+import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
 import { type MemoryFact } from "@zoonk/db";
 import { type MemoryCandidate, isSameStatement } from "./_utils/memory-candidates";
 import { toMemoryFactView } from "./_utils/memory-fact-view";

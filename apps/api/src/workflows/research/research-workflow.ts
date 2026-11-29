@@ -1,5 +1,5 @@
-import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/plan";
-import { type ExamIdentity } from "@zoonk/core/library/exams/identity";
+import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
+import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";

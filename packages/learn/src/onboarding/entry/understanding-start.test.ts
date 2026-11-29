@@ -1,4 +1,4 @@
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startOnboardingAttempt } from "./attempt-clock";
 import {

@@ -3,11 +3,11 @@
 import {
   type LanguageLevelTestView,
   type LevelTestRanges,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { useAudioKey } from "@zoonk/ui/hooks/keyboard";
+import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { PlayIcon } from "lucide-react";

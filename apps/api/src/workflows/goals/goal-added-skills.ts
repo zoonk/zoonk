@@ -1,4 +1,4 @@
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type BuiltCurriculum, toSlices } from "./goal-curriculum";
 import { type GoalRunContext } from "./goal-run-context";
 import { linkSkillPrerequisitesStep, saveGoalSkillsStep } from "./steps/goal-curriculum-steps";

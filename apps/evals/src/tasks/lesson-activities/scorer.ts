@@ -1,8 +1,8 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { type writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/activities";
-import { checkWrittenActivities } from "@zoonk/core/library/lessons/written-activities";
+import { type writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
+import { checkWrittenActivities } from "@zoonk/core/library/lessons/_utils/written-activities";
 import { publishedLesson } from "../lesson-activity-plan/published-lessons";
 import { type LessonActivitiesInput } from "./test-cases";
 

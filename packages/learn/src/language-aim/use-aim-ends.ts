@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageAim } from "@zoonk/core/language/aims";
+import { type LanguageAim } from "@zoonk/core/language/aims/language-aims";
 import { safeAsync } from "@zoonk/utils/error";
 import { useRef, useState } from "react";
 import { type FinishForecast } from "../_components/finish-readout";

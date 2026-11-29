@@ -6,7 +6,7 @@ import {
   ListRowContent,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
+} from "@zoonk/learn/_components/list-group";
 import { Badge } from "@zoonk/ui/components/badge";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";

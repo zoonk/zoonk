@@ -1,5 +1,5 @@
-import { completeLessonContent } from "@zoonk/core/library/generation/state";
-import { readLessonMarking } from "@zoonk/core/library/marks/tag";
+import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
+import { readLessonMarking } from "@zoonk/core/library/marks/tag-lesson-marks";
 import { isRunActive } from "../../_shared/run-activity";
 
 export type MarksAndPictures = { drawn: boolean; marked: boolean };

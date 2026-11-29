@@ -3,7 +3,7 @@
 import {
   type ActivityStepContent,
   showsActivityData,
-} from "@zoonk/core/library/activities/templates";
+} from "@zoonk/core/library/activities/activity-templates";
 import { useExtracted } from "next-intl";
 
 export function ActivityDataNote({

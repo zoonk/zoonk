@@ -4,7 +4,7 @@ import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
-import { startLibraryLesson } from "@zoonk/core/lesson-player/start";
+import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;

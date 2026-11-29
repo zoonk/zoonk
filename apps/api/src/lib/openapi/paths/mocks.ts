@@ -2,7 +2,7 @@ import {
   anytimeMockInputSchema,
   mockPlanOfferInputSchema,
   mockTimeZoneInputSchema,
-} from "@zoonk/core/exams/mocks/contract";
+} from "@zoonk/core/exams/mocks/mock-contract";
 import { z } from "zod";
 import {
   mockEssayGradesResponseSchema,

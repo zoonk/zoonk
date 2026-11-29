@@ -1,15 +1,15 @@
 "use client";
 
 import { MAX_LESSON_QUESTION_LENGTH } from "@zoonk/core/lesson-questions/contract";
-import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/help-limit";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/tutor-composer";
+import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/_components/help-limit-notice";
+import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupTextarea,
 } from "@zoonk/ui/components/input-group";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

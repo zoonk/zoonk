@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getChallengeTeam } from "@zoonk/core/library/challenges/get-team";
+import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
 import { NextResponse } from "next/server";
 
 async function getLessonChallengeTeam(

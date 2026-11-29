@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanBasesAdvice } from "@zoonk/core/plans/bases-advice-contract";
+import { type PlanBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState } from "react";
 

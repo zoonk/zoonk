@@ -5,7 +5,7 @@ import { sessionErrorCodes } from "@/lib/session-error-codes";
 import { DISPOSABLE_EMAIL_ERROR_MESSAGE } from "@zoonk/auth/email-signup-contract";
 import { getAuthError } from "@zoonk/auth/errors";
 import { AppleAuthorizationError, NativeAppleAccountError } from "@zoonk/auth/native-apple";
-import { RESTORE_KEY_ERROR_CODES } from "@zoonk/auth/restore-key-contract";
+import { RESTORE_KEY_ERROR_CODES } from "@zoonk/auth/restore-keys/restore-key-contract";
 
 function isInvalidSocialAuthorization(error: unknown) {
   return getAuthError(error)?.statusCode === httpStatus.unauthorized;

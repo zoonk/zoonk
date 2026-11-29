@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { detectChangingFacts } from "@zoonk/ai/tasks/research/changing-facts";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
@@ -18,15 +18,18 @@ import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-ques
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
 import { findTopicFrequency } from "@zoonk/ai/tasks/research/find-topic-frequency";
 import { findWrittenTaskSubjects } from "@zoonk/ai/tasks/research/find-written-task-subjects";
-import { type ExamResearchPlan, generateExamResearchPlan } from "@zoonk/ai/tasks/research/plan";
+import {
+  type ExamResearchPlan,
+  generateExamResearchPlan,
+} from "@zoonk/ai/tasks/research/research-plan";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
-import { generateSourceResearchPlan } from "@zoonk/ai/tasks/research/source-plan";
+import { generateSourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
 import { translatePassMarks } from "@zoonk/ai/tasks/research/translate-pass-marks";
 import {
   examEditionSchema,
   examStructureSchema,
 } from "@zoonk/core/library/exams/blueprint-contract";
-import { buildExamIdentityKey } from "@zoonk/core/library/exams/identity";
+import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {

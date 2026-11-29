@@ -16,7 +16,7 @@ const stripe = vi.hoisted(() => ({
 }));
 
 // Stripe and the mailer are external services; the learner's subscription rows are real.
-vi.mock("@zoonk/auth/stripe-client", () => ({
+vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: {
     paymentIntents: { retrieve: stripe.paymentIntent },
     refunds: { create: stripe.refund },

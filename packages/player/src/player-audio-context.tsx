@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpeechPlayer } from "@zoonk/learn/speech/provider";
+import { useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import {
   createContext,
   useCallback,

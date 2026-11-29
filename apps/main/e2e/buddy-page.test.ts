@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tool-offer-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

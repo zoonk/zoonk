@@ -5,7 +5,7 @@ import {
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
-import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/skill-graph-sections";
+import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/_utils/skill-graph-sections";
 import { applyGraphCoverage } from "@zoonk/core/library/curriculum/add-coverage-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {

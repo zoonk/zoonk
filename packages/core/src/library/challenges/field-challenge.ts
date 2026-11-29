@@ -1,5 +1,5 @@
 import "server-only";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";

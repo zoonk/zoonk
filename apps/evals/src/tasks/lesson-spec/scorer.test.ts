@@ -1,4 +1,7 @@
-import { type LessonScreenKind, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import {
+  type LessonScreenKind,
+  type LessonSpec,
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkLessonSpecOutput, scoreLessonSpec } from "./scorer";

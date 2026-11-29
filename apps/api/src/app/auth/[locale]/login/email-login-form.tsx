@@ -2,7 +2,7 @@
 
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { LoginEmailInput, LoginEmailLabel } from "@/components/login";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { parseFormField } from "@zoonk/utils/form";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";

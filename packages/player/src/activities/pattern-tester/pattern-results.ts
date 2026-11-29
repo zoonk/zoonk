@@ -1,9 +1,9 @@
-import { type ActivityFormulaExample } from "@zoonk/core/library/activities/expected-answer";
-import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate";
+import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
+import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
 import {
   compileSafeRegex,
   formulaPassesExamples,
-} from "@zoonk/core/library/activities/pattern-checks";
+} from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { type SampleMatch, runInSandbox } from "../_sandbox/sandbox-host";
 
 type Tolerance = Parameters<typeof formulaPassesExamples>[1]["tolerance"];

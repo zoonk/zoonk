@@ -1,5 +1,5 @@
 import "server-only";
-import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/empty-skill-graph-error";
+import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/_utils/empty-skill-graph-error";
 import {
   type SkillGraphParams,
   type SkillsPart,

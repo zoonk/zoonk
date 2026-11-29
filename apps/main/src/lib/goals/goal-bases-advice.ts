@@ -3,7 +3,7 @@
 import {
   type PlanBasesAdvice,
   planBasesAdviceSchema,
-} from "@zoonk/core/plans/bases-advice-contract";
+} from "@zoonk/core/plans/plan-bases-advice-contract";
 import { postFromBrowser } from "../api/browser-api";
 
 /** Not a Server Action, so it never refreshes the page: it changes nothing. */

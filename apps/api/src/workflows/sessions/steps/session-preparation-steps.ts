@@ -1,4 +1,4 @@
-import { getLessonGenerationStates } from "@zoonk/core/library/generation/state";
+import { getLessonGenerationStates } from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type SessionPreparation,
   listSessionPreparation,

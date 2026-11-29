@@ -1,7 +1,7 @@
 "use client";
 
-import { BUDDY_NAME_CLASS, BuddyIdentityRow } from "@zoonk/learn/buddy-identity-row";
-import { type TutorIdentity } from "@zoonk/learn/tutor-identity";
+import { BUDDY_NAME_CLASS, BuddyIdentityRow } from "@zoonk/learn/buddies/buddy-identity-row";
+import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -12,7 +12,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { QuestionComposer } from "./lesson-question-composer";

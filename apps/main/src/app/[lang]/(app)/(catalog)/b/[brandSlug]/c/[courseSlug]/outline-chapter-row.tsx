@@ -2,7 +2,7 @@ import { CourseChapterFold, CourseHere } from "@/components/catalog/course-progr
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
-import { RouteMark } from "@zoonk/learn/route-line";
+import { RouteMark } from "@zoonk/learn/_components/route-line";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 

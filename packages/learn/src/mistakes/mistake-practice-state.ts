@@ -1,8 +1,8 @@
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import { type MistakePracticeResult } from "@zoonk/core/mistakes/practice";
-import { type MistakePracticeAnswerResult } from "@zoonk/core/mistakes/practice-answer";
-import { type FinishMistakePracticeResult } from "@zoonk/core/mistakes/practice-finish";
+import { type MistakePracticeAnswerResult } from "@zoonk/core/mistakes/answer-mistake-practice";
+import { type FinishMistakePracticeResult } from "@zoonk/core/mistakes/finish-mistake-practice";
+import { type MistakePracticeResult } from "@zoonk/core/mistakes/get-mistake-practice";
 import { type QuestionAnswer } from "@zoonk/core/sessions/contract";
 import { NOTHING_REACHED, type Reached } from "@zoonk/core/sessions/reached";
 import { type TaskSegment } from "../_components/task-header";

@@ -3,7 +3,10 @@
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
-import { type SavedLessonsHrefs, SavedLessonsScreen } from "@zoonk/learn/saved-lessons";
+import {
+  type SavedLessonsHrefs,
+  SavedLessonsScreen,
+} from "@zoonk/learn/saved-lessons/saved-lessons-screen";
 import { useMemo } from "react";
 
 const PAGE = "/saved-lessons";

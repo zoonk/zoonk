@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { serializeCurrentUserProgress } from "@/lib/progress-serializers";
-import { getCurrentUserProgress } from "@zoonk/core/progress/get-current-user";
+import { getCurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
 import { NextResponse } from "next/server";
 
 async function getCurrentUserProgressRoute() {

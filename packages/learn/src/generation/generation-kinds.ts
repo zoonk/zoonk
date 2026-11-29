@@ -10,7 +10,7 @@ import {
   type TestOutQuestionsStepName,
   WRITING_PROMPT_KIND,
   type WritingPromptStepName,
-} from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/generation/generation-steps";
 import { type GenerationStepTimes } from "./generation-run";
 import { challenge, lesson } from "./lesson-kinds";
 

@@ -1,4 +1,4 @@
-import { type LessonContentStepName } from "@zoonk/core/library/generation/steps";
+import { type LessonContentStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type GenerationKindDefinition } from "./generation-kinds";
 
 export const lesson = {

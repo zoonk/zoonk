@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { getStripePrices } from "@zoonk/auth/stripe-prices";
+import { getStripePrices } from "@zoonk/auth/stripe/prices";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";

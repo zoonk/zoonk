@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";

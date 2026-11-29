@@ -1,7 +1,7 @@
 "use client";
 
-import { type ItemSetView } from "@zoonk/core/library/items/set-view";
-import { type ListeningSetView } from "@zoonk/core/library/listening/view";
+import { type ItemSetView } from "@zoonk/core/library/items/item-set-view";
+import { type ListeningSetView } from "@zoonk/core/library/listening/listening-set-view";
 import { Button } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";

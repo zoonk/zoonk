@@ -1,7 +1,7 @@
 "use client";
 
 import { BackLink, PageTopBar, PageTopRow } from "@zoonk/ui/components/page-top";
-import { useEscapeClick } from "@zoonk/ui/hooks/keyboard";
+import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";

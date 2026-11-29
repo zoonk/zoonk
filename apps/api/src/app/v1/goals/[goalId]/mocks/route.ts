@@ -3,9 +3,9 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError, writingExtraLimitErrorFields } from "@/lib/exam-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/contract";
-import { getMockOptions } from "@zoonk/core/exams/mocks/options";
-import { startAnytimeMock } from "@zoonk/core/exams/mocks/start-anytime";
+import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
+import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
+import { startAnytimeMock } from "@zoonk/core/exams/mocks/start-anytime-mock";
 import { type NextRequest, NextResponse } from "next/server";
 
 type MocksContext = RouteContext<"/v1/goals/[goalId]/mocks">;

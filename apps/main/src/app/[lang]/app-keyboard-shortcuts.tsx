@@ -1,7 +1,7 @@
 "use client";
 
 import { listenForKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
-import { useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useEffect, useState } from "react";
 import { canOpenPalette, usePaletteAllowed } from "./app-command-palette";

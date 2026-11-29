@@ -1,6 +1,6 @@
 "use client";
 
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useExtracted } from "next-intl";
 
 /** A duel's one name, the same on its row, its header and its result. */

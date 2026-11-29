@@ -3,7 +3,7 @@ import {
   type CheckLanguageLessonParams,
   checkLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { listLanguageReviewScreens } from "@zoonk/core/library/language/review-screens";
+import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { scoreLessonQualityCheck } from "../lesson-quality-check/scorer";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
 import { type LanguageLessonCheckInput, TEST_CASES } from "./test-cases";

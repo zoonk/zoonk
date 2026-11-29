@@ -1,10 +1,10 @@
-import { examChoiceViewSchema } from "@zoonk/core/exams/choices/contract";
-import { examDocumentSchema } from "@zoonk/core/exams/document";
+import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { todayFocusTestSchema } from "@zoonk/core/learner/placement/focus-test-contract";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
 import { mockFundingSchema } from "@zoonk/core/plans/mock-funding-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { lessonGenerationStatusSchema } from "@zoonk/core/sessions/block-view-contract";
-import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/notice";
+import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/today-notice";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

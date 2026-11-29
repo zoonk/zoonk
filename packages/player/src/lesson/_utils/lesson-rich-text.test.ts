@@ -3,7 +3,7 @@ import {
   markRichInline,
   parseRichBlocks,
   parseRichInline,
-} from "@zoonk/learn/rich-text/parser";
+} from "@zoonk/learn/rich-text/rich-text-parser";
 import { describe, expect, it } from "vitest";
 
 describe(parseRichInline, () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims";
+import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
 import { useExtracted } from "next-intl";
 import { type FinishForecast } from "../_components/finish-readout";
 import { useFormatIsoDate } from "../_utils/iso-date";

@@ -1,18 +1,22 @@
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/need";
+import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
   type IconClaim,
   claimLessonIcons,
   drawLessonIcon,
   failLessonIcon,
-} from "@zoonk/core/library/icons/library";
-import { type PickedIcon, linkLessonIcons, pickLessonIcons } from "@zoonk/core/library/marks/icons";
+} from "@zoonk/core/library/icons/lesson-icon-library";
+import {
+  type PickedIcon,
+  linkLessonIcons,
+  pickLessonIcons,
+} from "@zoonk/core/library/marks/lesson-icons";
 import {
   type LessonIconRequest,
   type TaggedLesson,
   tagLessonMarks,
-} from "@zoonk/core/library/marks/tag";
+} from "@zoonk/core/library/marks/tag-lesson-marks";
 
 export async function tagLessonMarksStep(input: {
   analytics?: AiGenerationContext;

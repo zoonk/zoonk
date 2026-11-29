@@ -1,7 +1,7 @@
 import {
   PROGRAM_TIME_LIMIT_MS,
   type ProgramKind,
-} from "@zoonk/core/library/activities/program-limits";
+} from "@zoonk/core/library/activities/programs/program-limits";
 import {
   JAVASCRIPT_WORKER_SOURCE,
   PYTHON_WORKER_SOURCE,

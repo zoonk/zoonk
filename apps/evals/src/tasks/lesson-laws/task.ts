@@ -3,7 +3,7 @@ import {
   type LessonLaw,
   type LessonLawsParams,
   generateLessonLaws,
-} from "@zoonk/ai/tasks/lesson-laws";
+} from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { type LessonLawsExpected, scoreLessonLaws } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 

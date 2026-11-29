@@ -1,6 +1,6 @@
 "use client";
 
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MomentCeremony } from "../session/moment-ceremony";

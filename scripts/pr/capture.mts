@@ -8,6 +8,7 @@ import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-p
 import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
+import { readBuildInputs } from "./inputs.mts";
 import { SIDES, buildOf } from "./media.mts";
 import { readCheckoutBuild, sha256Text } from "./provenance.mts";
 import { type Steps, captureSide, visitPaths } from "./record.mts";
@@ -91,6 +92,11 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
 
   const checkout = await readCheckoutBuild({ app: values.app, repository });
 
+  const inputs =
+    checkout.current === undefined
+      ? undefined
+      : await readBuildInputs({ app: values.app, build: checkout.current, repository });
+
   const signedIn = values.email
     ? await signIn({
         app: values.app,
@@ -108,6 +114,7 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
     baseUrl,
     browser,
     checkout,
+    inputs,
     out,
     schemes: pick(values.schemes, SCHEMES, "scheme"),
     side,

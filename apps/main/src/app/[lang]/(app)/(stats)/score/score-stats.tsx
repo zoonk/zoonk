@@ -1,5 +1,5 @@
 import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
-import { StatTile, StatTiles } from "@zoonk/learn/stat-tile";
+import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
 import { DEFAULT_PROGRESS_LOOKBACK_DAYS } from "@zoonk/utils/date-ranges";
 import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";

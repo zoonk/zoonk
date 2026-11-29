@@ -3,9 +3,9 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/contract";
-import { getChapterTestOut } from "@zoonk/core/learner/test-out/get";
-import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit";
+import { getChapterTestOut } from "@zoonk/core/learner/test-out/get-chapter-test-out";
+import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit-chapter-test-out";
+import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 type TestOutContext = RouteContext<"/v1/goals/[goalId]/chapters/[chapterId]/test-out">;

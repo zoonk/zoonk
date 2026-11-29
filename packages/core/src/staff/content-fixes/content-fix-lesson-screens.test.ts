@@ -1,6 +1,6 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
-import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/image";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {

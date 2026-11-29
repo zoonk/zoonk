@@ -1,6 +1,6 @@
 "use client";
 
-import { useEscapeCancel, useNumberKeys } from "@zoonk/ui/hooks/keyboard";
+import { useEscapeCancel, useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { fillSlot } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { type Dispatch, type SetStateAction, useEffect, useState } from "react";

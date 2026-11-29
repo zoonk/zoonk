@@ -1,7 +1,7 @@
 import {
   type ActivityStepContent,
   getActivityTemplate,
-} from "@zoonk/core/library/activities/templates";
+} from "@zoonk/core/library/activities/activity-templates";
 
 export function computeActivityValue(
   content: ActivityStepContent,

@@ -1,8 +1,8 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/contract";
-import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities";
-import { type MockScheduleView } from "@zoonk/core/plans/view-contract";
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/language-activities";
+import { type MockScheduleView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";

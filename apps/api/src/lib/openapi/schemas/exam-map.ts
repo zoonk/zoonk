@@ -1,0 +1,46 @@
+import { TOPIC_FREQUENCY_LEVELS } from "@zoonk/core/library/exams/blueprint-past-contract";
+import { z } from "zod";
+
+const examMapLevelSchema = z.object({
+  mastered: z.number().int().min(0),
+  solid: z.number().int().min(0),
+  studied: z.number().int().min(0),
+  total: z.number().int().min(0),
+});
+
+const examMapTopicSchema = z.object({
+  appearances: z.number().int().min(0).nullable(),
+  frequency: z.enum(TOPIC_FREQUENCY_LEVELS).nullable(),
+  name: z.string(),
+});
+
+const examMapSubjectSchema = z.object({
+  frequency: z.enum(TOPIC_FREQUENCY_LEVELS).nullable(),
+  group: z
+    .string()
+    .nullable()
+    .meta({
+      description:
+        "The notice's group for the subject, such as its basic knowledge part (P1); null when the notice has none",
+    }),
+  level: examMapLevelSchema.nullable(),
+  name: z.string(),
+  questions: z.number().int().nullable(),
+  share: z.number().min(0).max(1).nullable(),
+  topics: z.array(examMapTopicSchema),
+});
+
+export const examMapSchema = z
+  .object({
+    hasFrequency: z.boolean(),
+    questionsSource: z
+      .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
+      .nullable()
+      .meta({
+        description:
+          "Where the subjects' question counts come from when the notice gives none: the exam's latest edition, as one source counted it",
+      }),
+    subjects: z.array(examMapSubjectSchema),
+    topicCount: z.number().int().min(0),
+  })
+  .meta({ id: "ExamMap" });

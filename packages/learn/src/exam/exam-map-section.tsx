@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamView } from "@zoonk/core/exams/view/contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";

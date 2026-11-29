@@ -5,7 +5,7 @@ import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { isRunActive } from "@/workflows/_shared/run-activity";
 import { getMockPaperToken } from "@/workflows/goals/mock-paper-progress";
-import { getMockPaperWriting } from "@zoonk/core/exams/mocks/paper-writing";
+import { getMockPaperWriting } from "@zoonk/core/exams/mocks/mock-paper-writing";
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest, NextResponse } from "next/server";
 import { getHookByToken } from "workflow/api";

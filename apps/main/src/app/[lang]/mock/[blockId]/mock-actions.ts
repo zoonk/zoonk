@@ -1,25 +1,25 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan";
-import { saveMockAnswer } from "@zoonk/core/exams/mocks/answer";
-import { mockAnswerInputSchema } from "@zoonk/core/exams/mocks/answer-contract";
+import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan-from-mock";
+import { endMockBreak } from "@zoonk/core/exams/mocks/end-mock-break";
+import { finishMock } from "@zoonk/core/exams/mocks/finish-mock";
+import { getMock } from "@zoonk/core/exams/mocks/get-mock";
+import { gradeMockEssays } from "@zoonk/core/exams/mocks/grade-mock-essays";
+import { mockAnswerInputSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import {
   type MockView,
   mockPlanOfferInputSchema,
   mockTimeZoneInputSchema,
-} from "@zoonk/core/exams/mocks/contract";
-import { endMockBreak } from "@zoonk/core/exams/mocks/end-break";
-import { finishMock } from "@zoonk/core/exams/mocks/finish";
-import { getMock } from "@zoonk/core/exams/mocks/get";
-import { gradeMockEssays } from "@zoonk/core/exams/mocks/grade-essays";
-import { recordMockPlay } from "@zoonk/core/exams/mocks/record-play";
-import { submitMockSection } from "@zoonk/core/exams/mocks/submit-section";
+} from "@zoonk/core/exams/mocks/mock-contract";
+import { recordMockPlay } from "@zoonk/core/exams/mocks/record-mock-play";
+import { saveMockAnswer } from "@zoonk/core/exams/mocks/save-mock-answer";
+import { submitMockSection } from "@zoonk/core/exams/mocks/submit-mock-section";
 import {
   type MockEssayGrading,
   type MockPlanOfferOutcome,
   type MockPlayOutcome,
-} from "@zoonk/learn/mock";
+} from "@zoonk/learn/mock/mock-screen";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

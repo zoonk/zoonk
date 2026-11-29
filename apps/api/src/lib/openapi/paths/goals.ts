@@ -1,5 +1,5 @@
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { goalCreateInputSchema, goalUpdateInputSchema } from "@zoonk/core/goals/contract";
+import { goalCreateInputSchema, goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,

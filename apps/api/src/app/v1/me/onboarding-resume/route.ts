@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { getOnboardingResume } from "@zoonk/core/view-models/onboarding/resume";
+import { getOnboardingResume } from "@zoonk/core/view-models/onboarding/get-onboarding-resume";
 import { NextResponse } from "next/server";
 
 async function getMyOnboardingResume() {

@@ -1,5 +1,5 @@
 import "server-only";
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Goal, type PlanItem, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isInFinalStretch } from "../../exams/final-stretch/final-stretch-rules";

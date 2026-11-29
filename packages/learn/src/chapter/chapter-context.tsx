@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterView } from "@zoonk/core/view-models/chapter/contract";
+import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { createContext, use } from "react";
 import { type TestOutStart } from "../_components/test-out-start-link";
 import { type AreaPracticeOutcome } from "../_utils/use-practice-run";

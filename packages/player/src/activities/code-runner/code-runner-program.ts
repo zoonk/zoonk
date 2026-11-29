@@ -1,4 +1,4 @@
-import { normalizeProgramOutput } from "@zoonk/core/library/activities/text-normalizers";
+import { normalizeProgramOutput } from "@zoonk/core/library/activities/templates/_utils/text-normalizers";
 
 type Mistake = { feedback: string; output: string };
 

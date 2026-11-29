@@ -31,7 +31,6 @@ export async function PublicFooter({ pathname }: { pathname?: string }) {
               <Link className={FOOTER_LINK_CLASS} href="/pricing">
                 {t("Pricing")}
               </Link>
-              {/* oxlint-disable-next-line next/no-html-link-for-pages -- the blog is its own site */}
               <a className={FOOTER_LINK_CLASS} href={BLOG_URL}>
                 {t("Blog")}
               </a>

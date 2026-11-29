@@ -5,9 +5,9 @@ import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { describeImageScene } from "@zoonk/ai/tasks/images/scene-schema";
-import { getImagePalette } from "@zoonk/ai/tasks/images/style";
+import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { type ReadCriterion } from "../plain-language-criterion";
 import { type LessonImageInput, TEST_CASES } from "./test-cases";
 

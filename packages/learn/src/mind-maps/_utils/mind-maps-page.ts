@@ -3,7 +3,7 @@ import {
   type GoalMindMapsView,
   type MindMapAllowanceStop,
   type MindMapCreateOffer,
-} from "@zoonk/core/mind-maps/contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type MindMapLimit } from "../../_components/help-limit-notice";
 import { type MindMapTab } from "./mind-map-urls";

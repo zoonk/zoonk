@@ -1,4 +1,4 @@
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { describe, expect, it } from "vitest";
 import { countsTowardMockProgress } from "./mock-answer-progress";
 

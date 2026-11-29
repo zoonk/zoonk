@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { writingAttemptSchema } from "@zoonk/core/exams/essays/contract";
+import { writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { GET as getAttempt } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 function requestAttempt(attemptId: string) {
   return getAttempt(new Request(`http://localhost/v1/essays/attempts/${attemptId}`), {

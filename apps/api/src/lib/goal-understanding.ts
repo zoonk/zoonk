@@ -6,12 +6,12 @@ import {
   goalUnderstandingWorkflow,
 } from "@/workflows/onboarding/goal-understanding-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { recordUnderstandingRun } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import {
   type GoalUnderstandingRunResult,
   prepareGoalUnderstandingRun,
-} from "@zoonk/core/view-models/onboarding/prepare-understanding-run";
-import { recordUnderstandingRun } from "@zoonk/core/view-models/onboarding/understanding-run";
+} from "@zoonk/core/view-models/onboarding/prepare-goal-understanding-run";
 
 type DraftRun =
   | Exclude<GoalUnderstandingRunResult, { draft: OnboardingDraftView }>

@@ -1,4 +1,4 @@
-import { TASK_COLUMN_CLASS } from "@zoonk/learn/task-layout";
+import { TASK_COLUMN_CLASS } from "@zoonk/learn/_components/task-layout";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export function PlayerContentFrame({ className, ...props }: React.ComponentProps<"div">) {

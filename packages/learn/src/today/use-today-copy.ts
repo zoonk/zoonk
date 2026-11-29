@@ -1,8 +1,8 @@
 "use client";
 
 import { type DayState } from "@zoonk/core/sessions/day-state";
-import { type TodayView } from "@zoonk/core/view-models/today/get";
-import { showsWelcomeBack } from "@zoonk/core/view-models/today/notice";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { showsWelcomeBack } from "@zoonk/core/view-models/today/today-notice";
 import { type DayStep } from "../session/session-types";
 import { useTodayScreen } from "./today-context";
 

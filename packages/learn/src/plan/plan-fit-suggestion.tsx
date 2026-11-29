@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangePreview } from "@zoonk/core/plans/preview-contract";
+import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
 import { useExtracted } from "next-intl";
 import {
   SuggestionAction,

@@ -1,6 +1,6 @@
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/page";
-import { PageWithAside } from "@zoonk/learn/shell";
-import { TITLE_ROW_CLASS } from "@zoonk/learn/title-row";
+import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import { TITLE_ROW_CLASS } from "@zoonk/learn/_components/title-row";
+import { PageWithAside } from "@zoonk/learn/shell/learn-shell";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";

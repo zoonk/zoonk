@@ -1,7 +1,10 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
-import { type SyllabusSubject, type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
+import {
+  type SyllabusSubject,
+  type SyllabusView,
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import {
   Collapsible,
   CollapsibleContent,

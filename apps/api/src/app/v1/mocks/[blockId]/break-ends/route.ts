@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { endMockBreak } from "@zoonk/core/exams/mocks/end-break";
+import { endMockBreak } from "@zoonk/core/exams/mocks/end-mock-break";
 import { type NextRequest } from "next/server";
 
 async function postBreakEnd(

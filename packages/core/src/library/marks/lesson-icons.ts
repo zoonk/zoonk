@@ -1,8 +1,8 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { matchLessonIcons } from "@zoonk/ai/tasks/icons/match";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/need";
+import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
+import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../cache/tags";

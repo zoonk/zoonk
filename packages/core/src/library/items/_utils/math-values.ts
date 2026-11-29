@@ -1,4 +1,4 @@
-import { type GeneratedMathProblem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedMathProblem } from "@zoonk/ai/tasks/items/item-schemas";
 import { getNumberFormatter } from "@zoonk/utils/localized-number";
 import { evaluateFormula } from "../../activities/expression/evaluate-expression";
 

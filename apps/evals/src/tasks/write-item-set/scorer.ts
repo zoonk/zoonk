@@ -4,13 +4,13 @@ import {
   type WriteItemSetParams,
   type WrittenItemSet,
   toSetItem,
-} from "@zoonk/ai/tasks/items/write-set";
-import { toCheckedItem } from "@zoonk/core/library/items/checks";
+} from "@zoonk/ai/tasks/items/write-item-set";
+import { toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import {
   MIN_SET_QUESTIONS,
   checkWrittenItemSet,
   repairWrittenItemSet,
-} from "@zoonk/core/library/items/set-checks";
+} from "@zoonk/core/library/items/item-set-checks";
 import { WRITE_ITEM_SET_SCORE_CATEGORIES } from "./score-categories";
 
 type WriteItemSetCase = Pick<

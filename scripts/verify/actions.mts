@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 
-type Manifest = Record<string, Record<string, { exportedName?: string; filename?: string }>>;
+const actionsSchema = z
+  .record(
+    z.string(),
+    z.object({ exportedName: z.string().optional(), filename: z.string().optional() }),
+  )
+  .optional();
+
+const manifestSchema = z.object({ edge: actionsSchema, node: actionsSchema });
 
 const MANIFESTS = [".next/server", ".next/dev/server"].map((directory) =>
   join("apps/main", directory, "server-reference-manifest.json"),
@@ -12,8 +20,9 @@ export function readActionNames(repository: string): Map<string, string> {
 
   for (const path of MANIFESTS) {
     try {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Next.js's own manifest shape.
-      const manifest = JSON.parse(readFileSync(join(repository, path), "utf8")) as Manifest;
+      const manifest = manifestSchema.parse(
+        JSON.parse(readFileSync(join(repository, path), "utf8")),
+      );
 
       for (const [id, action] of Object.entries({ ...manifest.edge, ...manifest.node })) {
         names.set(id, `${action.exportedName ?? "action"} in ${action.filename ?? "?"}`);

@@ -71,13 +71,11 @@ export async function placeChaptersAfter({
       where: { courseId, level },
     });
 
-    for (const [position, chapterId] of order.entries()) {
-      // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-      await tx.courseChapter.update({
-        data: { position },
-        where: { courseId_chapterId: { chapterId, courseId } },
-      });
-    }
+    await tx.$executeRaw`
+      UPDATE course_chapters AS placement SET position = (ordered.position - 1)::int
+      FROM unnest(${order}::uuid[]) WITH ORDINALITY AS ordered(chapter_id, position)
+      WHERE placement.course_id = ${courseId}::uuid AND placement.chapter_id = ordered.chapter_id
+    `;
 
     return true;
   });

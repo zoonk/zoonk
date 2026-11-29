@@ -1,9 +1,9 @@
 "use client";
 
-import { CodeFrame, CodeLine, CodeTokens } from "@zoonk/learn/code";
-import { highlightCode } from "@zoonk/learn/code/highlight";
-import { useSpokenCode } from "@zoonk/learn/code/spoken";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { CodeFrame, CodeLine, CodeTokens } from "@zoonk/learn/code/code-listing";
+import { highlightCode } from "@zoonk/learn/code/highlight-code";
+import { useSpokenCode } from "@zoonk/learn/code/spoken-code";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

@@ -1,13 +1,13 @@
 import { waitForSleep } from "@workflow/vitest";
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
-import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/cause";
-import { getGoal } from "@zoonk/core/goals/get";
-import { updateGoal } from "@zoonk/core/goals/update";
-import { requestGoalPlacement } from "@zoonk/core/learner/placement/request";
+import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
+import { getGoal } from "@zoonk/core/goals/get-goal";
+import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { getGoalPlan } from "@zoonk/core/plans/get";
-import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
@@ -33,7 +33,7 @@ import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
 /* oxlint-disable no-await-in-loop -- Tests wake each durable sleep before waiting for the next. */
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 vi.mock("@zoonk/core/analytics/request-platform", () => ({ getRequestPlatform: async () => null }));
 vi.mock("@zoonk/ai/tasks/identity/goal-specificity", () => ({ classifyGoalSpecificity: vi.fn() }));
 
@@ -42,10 +42,10 @@ vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) =
   generateWholeSkillGraph: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/mistakes/cause", () => ({ classifyMistakeCause: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
 
 // Fault injection after the graph commits: ordinary fixtures cannot make this write fail reliably.
-vi.mock("@zoonk/core/learner/placement/request", async (importOriginal) => {
+vi.mock("@zoonk/core/learner/placement/request-goal-placement", async (importOriginal) => {
   const actual = await importOriginal<{ requestGoalPlacement: typeof requestGoalPlacement }>();
   return { ...actual, requestGoalPlacement: vi.fn(actual.requestGoalPlacement) };
 });

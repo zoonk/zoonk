@@ -1,5 +1,7 @@
 "use server";
 
+import { deleteMemoryFact } from "@zoonk/core/memory/delete-memory-fact";
+import { exportCurrentUserMemory } from "@zoonk/core/memory/export-current-user-memory";
 import {
   type MemoryChange,
   type MemoryChangeReference,
@@ -7,13 +9,11 @@ import {
   memoryFactUpdateSchema,
   memorySettingsUpdateSchema,
   memoryUndoInputSchema,
-} from "@zoonk/core/memory/contract";
-import { deleteMemoryFact } from "@zoonk/core/memory/delete-fact";
-import { exportCurrentUserMemory } from "@zoonk/core/memory/export";
-import { updateMemorySettings } from "@zoonk/core/memory/settings";
-import { undoMemoryChanges } from "@zoonk/core/memory/undo";
-import { updateMemoryFact } from "@zoonk/core/memory/update-fact";
-import { type MemoryUndoOutcome } from "@zoonk/learn/memory-updated";
+} from "@zoonk/core/memory/memory-contract";
+import { undoMemoryChanges } from "@zoonk/core/memory/undo-memory-changes";
+import { updateMemoryFact } from "@zoonk/core/memory/update-memory-fact";
+import { updateMemorySettings } from "@zoonk/core/memory/update-memory-settings";
+import { type MemoryUndoOutcome } from "@zoonk/learn/memory/memory-updated";
 
 export async function setMemoryEnabledAction(enabled: boolean): Promise<boolean> {
   const parsed = memorySettingsUpdateSchema.safeParse({ enabled });

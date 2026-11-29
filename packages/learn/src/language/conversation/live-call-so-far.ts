@@ -1,7 +1,7 @@
 import {
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type TranscriptTurn, getSpokenMs, toConversationTurns } from "./live-call-transcript";
 

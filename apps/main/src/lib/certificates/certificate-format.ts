@@ -1,5 +1,5 @@
 import { getTotalDuration } from "@/lib/public/total-duration";
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { parseCefrScore } from "@zoonk/utils/cefr";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { formatDuration } from "@zoonk/utils/duration";

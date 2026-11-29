@@ -2,7 +2,7 @@
 
 import { OTP_LINK_CLASS } from "@/components/otp";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
-import { useEscapeClick } from "@zoonk/ui/hooks/keyboard";
+import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import Link from "next/link";
 import { type getLoginHref } from "../../_utils/auth-redirect";

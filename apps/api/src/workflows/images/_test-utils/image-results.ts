@@ -1,4 +1,4 @@
-import { type ImageScene } from "@zoonk/ai/tasks/images/scene-schema";
+import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 
 /** Has shapes, so the blank-frame check runs for real. */
 export const TEST_IMAGE = new Uint8Array(

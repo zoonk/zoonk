@@ -1,10 +1,13 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
-import { type ChallengeEdit, fixChallengeCase } from "@zoonk/ai/tasks/challenge/fix";
-import { type WrittenChallengeCase, challengeCaseSchema } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeEdit, fixChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-fix";
+import {
+  type WrittenChallengeCase,
+  challengeCaseSchema,
+} from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { type ChallengeFinding } from "@zoonk/ai/tasks/quality/challenge-quality-check";
-import { checkWrittenChallenge } from "@zoonk/core/library/challenges/case-content";
-import { applyChallengeEdits } from "@zoonk/core/library/challenges/edits";
+import { checkWrittenChallenge } from "@zoonk/core/library/challenges/challenge-case-content";
+import { applyChallengeEdits } from "@zoonk/core/library/challenges/challenge-edits";
 import { challengeAnswerKeys } from "../challenge-case/answer-keys";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import cases from "./cases.json";

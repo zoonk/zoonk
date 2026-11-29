@@ -1,5 +1,5 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type GoalProductLink } from "@zoonk/core/library/products/link-goal";
+import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import {
   type KnownProduct,

@@ -1,4 +1,4 @@
-import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/scoring-sheet-examples";
+import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { ENEM_ANSWERS, ENEM_RESEARCH_ANSWERS, ENEM_RESEARCH_DATASET } from "./enem-answers";
 import { type WritingCase, basis, publishedCase } from "./shared";
 

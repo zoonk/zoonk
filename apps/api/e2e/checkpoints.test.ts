@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { languageConversationViewSchema } from "@zoonk/core/language/conversations/contract";
+import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";

@@ -1,16 +1,16 @@
 "use client";
 
-import { type TargetCutoff } from "@zoonk/core/exams/cutoffs/contract";
-import { type GoalDraft } from "@zoonk/core/goals/contract";
+import { type TargetCutoff } from "@zoonk/core/exams/cutoffs/target-cutoff-contract";
+import { type GoalDraft } from "@zoonk/core/goals/goal-contract";
 import {
   type LanguageAimChoice,
   type LanguageAimView,
   isLanguageReason,
-} from "@zoonk/core/language/aims";
+} from "@zoonk/core/language/aims/language-aims";
 import {
   type OnboardingExamDate,
   type UnderstoodGoalView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";

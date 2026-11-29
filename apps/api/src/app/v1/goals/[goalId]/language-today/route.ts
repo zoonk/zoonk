@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getLanguageTodayView } from "@zoonk/core/view-models/language/today";
+import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { NextResponse } from "next/server";
 
 async function getLanguageView(

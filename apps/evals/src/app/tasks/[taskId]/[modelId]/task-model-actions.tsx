@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { SubmitButton } from "@zoonk/ui/patterns/buttons/submit";
+import { SubmitButton } from "@zoonk/ui/patterns/buttons/submit-button";
 import { DownloadIcon, EllipsisIcon, FileTextIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { generateOutputsAction, runEvalAction } from "./actions";

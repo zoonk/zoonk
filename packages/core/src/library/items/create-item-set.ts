@@ -1,4 +1,4 @@
-import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, type ItemSet, type ItemSetKind, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";

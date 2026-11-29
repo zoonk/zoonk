@@ -23,7 +23,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
-import { SubmitButton } from "@zoonk/ui/patterns/buttons/submit";
+import { SubmitButton } from "@zoonk/ui/patterns/buttons/submit-button";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 

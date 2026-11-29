@@ -3,10 +3,10 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError, noFocusTestError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
-import { placementQuerySchema } from "@zoonk/core/learner/placement/contract";
-import { updateFocusTest } from "@zoonk/core/learner/placement/controls";
 import { focusTestControlsInputSchema } from "@zoonk/core/learner/placement/focus-test-contract";
-import { getGoalPlacement } from "@zoonk/core/learner/placement/get";
+import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
+import { placementQuerySchema } from "@zoonk/core/learner/placement/placement-contract";
+import { updateFocusTest } from "@zoonk/core/learner/placement/update-focus-test";
 import { type NextRequest, NextResponse } from "next/server";
 
 type PlacementContext = RouteContext<"/v1/goals/[goalId]/placement">;

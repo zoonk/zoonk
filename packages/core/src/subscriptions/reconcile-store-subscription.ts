@@ -1,6 +1,6 @@
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { readStorePurchaseLocale } from "@zoonk/auth/duplicate-plus-emails";
+import { readStorePurchaseLocale } from "@zoonk/auth/stripe/duplicate-plus-emails";
 import {
   type Subscription,
   type TransactionClient,

@@ -2,7 +2,7 @@ import "server-only";
 import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
-} from "@zoonk/ai/tasks/identity/subject";
+} from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { type Sql, prisma, sql } from "@zoonk/db";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getContentCountryScope } from "../../content-country";

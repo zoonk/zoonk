@@ -1,4 +1,4 @@
-import { type getPlanTabView } from "@zoonk/core/view-models/plan/get";
+import { type getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
 
 export function isCurrentUnit({
   chapterId,

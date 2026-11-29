@@ -1,7 +1,7 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { type SpokenAudioState } from "@zoonk/learn/speech";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { type SpokenAudioState } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { LearnerBubble } from "@zoonk/ui/components/message";

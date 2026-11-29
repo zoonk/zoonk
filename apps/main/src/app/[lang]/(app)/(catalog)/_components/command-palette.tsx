@@ -5,9 +5,9 @@ import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { logout } from "@/lib/logout";
 import { openStudyBlockAction } from "@/lib/session/study-session-actions";
 import { useOpenDestination } from "@/lib/session/use-study-navigation";
-import { useContentFeedback } from "@zoonk/learn/feedback";
-import { useGoalSwitchTransition } from "@zoonk/learn/goal-switcher";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
+import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
 import {
   Command,
   CommandDialog,
@@ -18,7 +18,7 @@ import {
   CommandList,
 } from "@zoonk/ui/components/command";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/command-palette-search";
+import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

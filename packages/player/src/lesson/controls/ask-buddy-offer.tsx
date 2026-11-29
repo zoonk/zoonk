@@ -1,6 +1,6 @@
 "use client";
 
-import { useTaskAsideShown } from "@zoonk/learn/task-header";
+import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";

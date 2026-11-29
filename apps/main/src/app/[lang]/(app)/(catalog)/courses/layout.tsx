@@ -4,7 +4,7 @@ import { GoalForm } from "@/components/public/goal-form";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { getCategories, getCategoryTitles } from "@/lib/categories/category";
-import { countCatalogCourses } from "@zoonk/core/courses/count-catalog";
+import { countCatalogCourses } from "@zoonk/core/courses/count-catalog-courses";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
