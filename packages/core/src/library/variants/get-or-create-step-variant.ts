@@ -42,6 +42,7 @@ function loadStep(stepId: string) {
           homeChapter: { select: { homeCourse: { select: { country: true } } } },
           language: true,
           level: true,
+          targetLanguage: true,
           title: true,
         },
       },
@@ -81,6 +82,7 @@ async function generateVariantContent({
     level: lesson.level,
     problems,
     screen: { content: step.content, kind: step.kind },
+    targetLanguage: lesson.targetLanguage,
   });
 
   const converted = toVariantContent({

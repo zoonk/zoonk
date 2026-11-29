@@ -1,8 +1,7 @@
 "use client";
 
-import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { SessionCeremony } from "@/components/learn/session-ceremony";
-import { useQuestionTutor } from "@/components/learn/use-question-tutor";
+import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { postToApp } from "@/lib/http/post-to-app";
@@ -42,7 +41,7 @@ export function MistakePracticeClient({
   practice: RunProps["practice"];
   scope: PracticeScope;
   trueFalseLabels: RunProps["trueFalseLabels"];
-  tutor: TutorViewer;
+  tutor: QuestionTutorViewer;
 }) {
   const lessonHref = useLessonPlayerHref();
   const questionTutor = useQuestionTutor(tutor);

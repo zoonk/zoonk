@@ -208,10 +208,6 @@ struct ChallengeScreen: View {
         }
       }
     } actions: {
-      if canSchedule(challenge) {
-        MockScheduleLink(planItemId: challenge.planItemId, today: challenge.today)
-          .disabled(isStarting || isMoving)
-      }
       actions(challenge)
     }
     .practiceActionsHidden(!hasActions(challenge))
@@ -292,14 +288,7 @@ struct ChallengeScreen: View {
       }
     } else if isPreparing(challenge) {
       PracticeActionRow {
-        if !challenge.mock, challenge.canMove, moved == nil {
-          PracticeSecondaryButton(
-            title: LocalizedStringResource(
-              "Move to Monday", table: "Practice",
-              comment: "Moves the weekly challenge to next Monday."),
-            icon: .setDate, isBusy: isMoving
-          ) { run { await move() } }
-        }
+        scheduleButton(challenge)
 
         PracticeMainButton(title: MockPreparing.keepStudying) {
           dismiss()
@@ -315,14 +304,7 @@ struct ChallengeScreen: View {
 
         if writeLimit?.letsTry(at: now) ?? true {
           PracticeActionRow {
-            if !challenge.mock, challenge.canMove, moved == nil {
-              PracticeSecondaryButton(
-                title: LocalizedStringResource(
-                  "Move to Monday", table: "Practice",
-                  comment: "Moves the weekly challenge to next Monday."),
-                icon: .setDate, isBusy: isMoving, isDisabled: isStarting
-              ) { run { await move() } }
-            }
+            scheduleButton(challenge)
 
             PracticeMainButton(
               title: challenge.status == .started
@@ -342,14 +324,24 @@ struct ChallengeScreen: View {
         Text(status).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
 
-      if !challenge.mock, challenge.canMove, moved == nil {
-        PracticeSecondaryButton(
-          title: LocalizedStringResource(
-            "Move to Monday", table: "Practice",
-            comment: "Moves the weekly challenge to next Monday."),
-          icon: .setDate, isBusy: isMoving
-        ) { run { await move() } }
-      }
+      scheduleButton(challenge)
+    }
+  }
+
+  /// Main's `ScheduleButton`: a mock opens its date sheet, a weekly challenge moves to Monday.
+  @ViewBuilder
+  private func scheduleButton(_ challenge: Components.Schemas.Challenge) -> some View {
+    if canSchedule(challenge) {
+      MockScheduleButton(
+        planItemId: challenge.planItemId, today: challenge.today,
+        isDisabled: isStarting || isMoving)
+    } else if !challenge.mock, challenge.canMove, moved == nil {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Move to Monday", table: "Practice",
+          comment: "Moves the weekly challenge to next Monday."),
+        icon: .setDate, isBusy: isMoving, isDisabled: isStarting
+      ) { run { await move() } }
     }
   }
 

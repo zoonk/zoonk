@@ -90,6 +90,26 @@ struct DrillIdeaView: View {
   }
 }
 
+struct DrillIdeaActions: View {
+  let ask: PracticeAskTarget?
+  let start: () -> Void
+  @Environment(\.practiceHooks) private var hooks
+
+  var body: some View {
+    PracticeActionRow {
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Start the questions", table: "Practice",
+          comment: "Starts a content-gap drill's questions after its idea."),
+        action: start)
+
+      if let ask, let askButton = hooks.askButton {
+        askButton(ask)
+      }
+    }
+  }
+}
+
 /// Fixed entries leave the notebook, and an answer can fix more than the mistake it replays when
 /// others were the same mistake; a right answer on the day of the miss fixes nothing yet. Drawn as
 /// the lesson's own note under a verdict ("Saved to your mistakes"), as on the web and Android.

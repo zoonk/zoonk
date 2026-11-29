@@ -62,6 +62,7 @@ import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
+import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
@@ -80,8 +81,12 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isLongText
+import com.zoonk.android.feature.tutor.ScreenHelp
+import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
+import com.zoonk.android.feature.tutor.lessonTutorSuggestions
+import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -110,6 +115,7 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
+import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FeedbackSubmissionContext
@@ -351,6 +357,7 @@ internal fun RunQuestion(
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
+    app: AppContainer,
     navigator: AppNavigator,
     part: StepPart,
     inlineSet: Boolean,
@@ -365,7 +372,7 @@ internal fun RunQuestion(
     val previous = questions.getOrNull(run.index - 1)
 
     if (drill != null && run.stage == DrillStage.Ideas) {
-        if (part.showsScreen) DrillIdeas(drill, openLesson)
+        IdeasPage(drill, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
         return
     }
 
@@ -450,7 +457,10 @@ internal fun AnswerActions(
     val done = phase is RunPhase.Checked || answeredElsewhere
 
     if (!done && run.stage == DrillStage.Ideas) {
-        TaskActions { width -> DrillStartButton(onStart = controls::startDrill, modifier = width) }
+        TaskActions { width ->
+            DrillStartButton(onStart = controls::startDrill, modifier = width)
+            ask()
+        }
         return
     }
 
@@ -516,7 +526,6 @@ private fun AlreadyAnsweredText() {
     )
 }
 
-/** The tutor on a question; not on a placement question, as main. */
 @Composable
 internal fun RunAskButton(
     question: Question,
@@ -525,14 +534,60 @@ internal fun RunAskButton(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    if (!question.tutorAvailable || question.placement) return
-
-    TutorAskButton(
-        TutorScope.Item(question.itemId, blockId, answered = run.phase is RunPhase.Checked, mistakeId = question.mistakeId),
-        app,
-        navigator,
-    )
+    when (val scope = runTutorScope(question, run, blockId)) {
+        null -> Unit
+        is TutorScope.Lesson -> question.drill?.lesson?.let { IdeasAskButton(it, app, navigator) }
+        else -> TutorAskButton(scope, app, navigator, quote = question.question)
+    }
 }
+
+internal fun runTutorScope(
+    question: Question,
+    run: QuestionRun,
+    blockId: String?,
+): TutorScope? {
+    val checked = run.phase as? RunPhase.Checked
+    return when {
+        question.placement -> null
+        run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
+        !question.tutorAvailable -> null
+        else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
+    }
+}
+
+internal val Drill.ideasTutorScope: TutorScope.Lesson?
+    get() = lesson?.tutorScope
+
+private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
+
+@Composable
+internal fun IdeasPage(
+    drill: Drill,
+    asks: Boolean,
+    part: StepPart,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val lesson = drill.lesson
+    if (part.showsScreen) DrillIdeas(drill, onOpenLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) })
+    if (part == StepPart.Turn && asks && lesson != null && canAskBeside(app)) {
+        ScreenHelp(lesson.tutorScope, app, navigator, lessonTutorSuggestions(), quote = lesson.title)
+    }
+}
+
+@Composable
+internal fun IdeasAskButton(
+    lesson: Drill.Lesson,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    if (spreadShows() && canAskBeside(app)) return
+    TutorAskButton(lesson.tutorScope, app, navigator, lessonSuggestions = lessonTutorSuggestions(), quote = lesson.title)
+}
+
+/** As beside a lesson's explanation, help beside the screen offers only what the learner can send: a guest keeps the Ask. */
+@Composable
+private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
 
 internal fun runReportTarget(
     screen: String,

@@ -159,7 +159,7 @@ describe(proposeContentFix, () => {
     ).resolves.toMatchObject({ message: expect.stringContaining("quotes"), status: "invalid" });
   });
 
-  it("refuses private lessons, unpublished lessons and changes spanning two lessons", async () => {
+  it("refuses private lessons, lessons being written and changes spanning two lessons", async () => {
     const owner = await userFixture();
 
     const [privateLesson, draft, first, second] = await Promise.all([
@@ -168,7 +168,7 @@ describe(proposeContentFix, () => {
         ownerId: owner.id,
         visibility: "private",
       }),
-      libraryLessonFixture({ contentStatus: "pending" }),
+      libraryLessonFixture({ contentStatus: "running" }),
       libraryLessonFixture({ contentStatus: "completed" }),
       libraryLessonFixture({ contentStatus: "completed" }),
     ]);
@@ -185,6 +185,91 @@ describe(proposeContentFix, () => {
     ]);
 
     expect(results.map((result) => result.status)).toStrictEqual(["invalid", "invalid", "invalid"]);
+  });
+
+  it("fixes an unwritten lesson's outline row before its writer reads it, and nothing else of it", async () => {
+    const lesson = await libraryLessonFixture({
+      canDo: "Ask how much something costs",
+      contentStatus: "pending",
+      description: "Dollar prices help you discuss a purchase in a US store.",
+      summary: { ideas: [{ text: "Prices" }] },
+      title: "Prices in dollars",
+    });
+
+    await signInProposer();
+
+    const refused = await proposeContentFix({
+      changes: [
+        {
+          id: lesson.id,
+          model: "Lesson",
+          set: { summary: { ideas: [{ text: "Prices in złoty" }] }, title: "Prices in złoty" },
+        },
+      ],
+      reason: "Set it where Polish is spoken.",
+    });
+
+    expect(refused).toMatchObject({
+      message: expect.stringContaining("only its title, description and canDo"),
+      status: "invalid",
+    });
+
+    const fix = await proposeFix({
+      changes: [
+        {
+          id: lesson.id,
+          model: "Lesson",
+          set: {
+            description: "Prices in złoty help you discuss a purchase in a Polish shop.",
+            title: "Prices in złoty",
+          },
+        },
+      ],
+      reason: "Set it where Polish is spoken.",
+    });
+
+    const approver = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+      status: "decided",
+    });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({
+        select: { contentStatus: true, description: true, title: true },
+        where: { id: lesson.id },
+      }),
+    ).resolves.toStrictEqual({
+      contentStatus: "pending",
+      description: "Prices in złoty help you discuss a purchase in a Polish shop.",
+      title: "Prices in złoty",
+    });
+  });
+
+  it("refuses an unwritten lesson's outline fix once its writer reads a plan instead", async () => {
+    const [planned, language] = await Promise.all([
+      libraryLessonFixture({ contentStatus: "failed", specStatus: "completed" }),
+      libraryLessonFixture({
+        contentStatus: "failed",
+        specStatus: "completed",
+        targetLanguage: "pl",
+      }),
+    ]);
+
+    await signInProposer();
+
+    const results = await Promise.all([
+      proposeContentFix({ changes: [rename(planned.id, "Prices")], reason: "Rename." }),
+      proposeContentFix({ changes: [rename(language.id, "Prices in złoty")], reason: "Rename." }),
+    ]);
+
+    expect(results[0]).toMatchObject({
+      message: expect.stringContaining("its writer reads that plan"),
+      status: "invalid",
+    });
+
+    expect(results[1]?.status).toBe("proposed");
   });
 
   it("refuses to edit an answer explanation in the fix whose screen change deletes it", async () => {

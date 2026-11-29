@@ -62,6 +62,7 @@ async function loadSecondTakeSpecInputs({
       level: source.level,
       secondTake: { firstLessonMap: source.map, wrongAnswers },
       skills: [skill.name],
+      targetLanguage,
     },
     scope: { country, generalGoal: null, language, ownerId, targetLanguage },
   };
@@ -170,6 +171,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       shortAnswers,
       skills,
       sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
+      targetLanguage: lesson.targetLanguage,
     },
     scope: {
       country,

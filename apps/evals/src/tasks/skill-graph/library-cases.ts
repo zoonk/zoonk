@@ -12,12 +12,20 @@ export type SkillGraphCase = Omit<SkillGraphParams, "findLibrarySkills"> & {
 };
 
 /**
- * Library skills the graph must reuse and those it must not (another jurisdiction's law), and the
- * courses it must have, each as the catalog titles accepted for one discipline.
+ * Library skills the graph must reuse and those it must not (another jurisdiction's law), the
+ * courses it must have, each as the catalog titles accepted for one discipline, and for a narrow
+ * goal, where its ask first appears and the path's honest size.
  */
 export type SkillGraphExpected = {
+  /**
+   * A skill whose name or description holds one term of every group, reached within
+   * `withinLessons` lessons of study (20 when unset).
+   */
+  ask?: { terms: string[][]; withinLessons?: number };
   coursesByArea?: Record<string, string[]>;
   courses?: string[][];
+  maxHours?: number;
+  minHours?: number;
   noCourses?: string[];
   noReuse?: string[];
   reuse?: string[];

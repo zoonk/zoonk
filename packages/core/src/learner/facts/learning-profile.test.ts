@@ -200,12 +200,7 @@ describe("learning profile request facts", () => {
 
     const [fact, insight] = await Promise.all([
       memoryFactFixture({ expiresAt: new Date("2026-07-13T12:00:00Z"), userId: user.id }),
-      memoryInsightFixture({
-        createdAt: new Date("2026-07-11T12:00:00Z"),
-        kind: "scheduleIdea",
-        message: "Study at 8 pm?",
-        userId: user.id,
-      }),
+      memoryInsightFixture({ createdAt: new Date("2026-07-11T12:00:00Z"), userId: user.id }),
     ]);
 
     mockSession(user.id);

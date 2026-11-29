@@ -276,7 +276,12 @@ export function BlockQuestionActions(props: BlockActionsProps) {
   const t = useExtracted();
 
   if (props.blockDrill.stage === "idea") {
-    return <DrillStartButton onStart={props.blockDrill.start} />;
+    return (
+      <>
+        <DrillStartButton onStart={props.blockDrill.start} />
+        {props.ask}
+      </>
+    );
   }
 
   const { drill } = props.blockDrill;

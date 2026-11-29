@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
 import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/country-contract";
+import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
@@ -40,6 +41,13 @@ const examDateSchema = z
 
 const understoodGoalSchema = z
   .object({
+    breadth: z
+      .enum(GOAL_BREADTHS)
+      .optional()
+      .meta({
+        description:
+          "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+      }),
     contentCountry: goalContentCountrySchema.nullable().optional(),
     countryDependent: z.boolean().optional(),
     cutoff: targetCutoffSchema

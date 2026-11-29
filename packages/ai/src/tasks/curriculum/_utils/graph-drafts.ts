@@ -22,6 +22,7 @@ const REPAIRED_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
   "emDash",
   "markdown",
   "nearDuplicate",
+  "orphanSupport",
 ]);
 
 /** The graph is never failed for what code repaired (`repaired`), but evals report it. */

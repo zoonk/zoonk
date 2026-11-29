@@ -125,7 +125,6 @@ export {
   MediaKind,
   MemoryCategory,
   MemoryFactStatus,
-  MemoryInsightKind,
   MemoryInsightStatus,
   MemoryOrigin,
   MilestoneKind,
