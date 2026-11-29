@@ -9,7 +9,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 /** JavaScript's `\s`, for a character class. */
-const val SPACE_CHARS = """\t\n\u000B\f\r    -     　﻿"""
+const val SPACE_CHARS = """\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"""
 
 enum class CodeTokenKind { Builtin, Comment, Keyword, Number, Plain, String }
 
@@ -213,12 +213,13 @@ class CodeSyntax private constructor(
  * expressions: `\d` and `\w` are ASCII, `\p{L}` and `\p{N}` read whole code points, and `.` stops at a line terminator.
  */
 internal object Scan {
-    fun isLineTerminator(char: Char) = char == '\n' || char == '\r' || char == ' ' || char == ' '
+    fun isLineTerminator(char: Char) = char == '\n' || char == '\r' || char == '\u2028' || char == '\u2029'
 
     /** JavaScript's `\s`. */
     fun isSpace(char: Char) =
         when (char) {
-            in '\t'..'\r', ' ', ' ', ' ', in ' '..' ', ' ', ' ', ' ', ' ', '　', '﻿' -> true
+            in '\t'..'\r', ' ', '\u00A0', '\u1680', in '\u2000'..'\u200A' -> true
+            '\u2028', '\u2029', '\u202F', '\u205F', '\u3000', '\uFEFF' -> true
             else -> false
         }
 
@@ -231,7 +232,7 @@ internal object Scan {
     private fun isAsciiWord(char: Char) = isAsciiLetter(char) || isDigit(char) || char == '_'
 
     /** `[a-z]` under the `iu` flags, which also matches the long s and the Kelvin sign. */
-    private fun isCaseFoldedAsciiLetter(char: Char) = isAsciiLetter(char) || char == 'ſ' || char == 'K'
+    private fun isCaseFoldedAsciiLetter(char: Char) = isAsciiLetter(char) || char == '\u017F' || char == '\u212A'
 
     private fun isLetter(point: Int) = Character.isLetter(point)
 
