@@ -117,9 +117,12 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             rememberTextFieldState(lines[number - 1])
         }
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf(props.answer.output?.let(ProgramRun::printed)) }
-    val program = programWithEdits(original, editors.mapValues { it.value.text.toString() })
-    // References to runProgram compare equal whatever they capture, so Run and Enter can keep an older one: it reads this instead.
-    val currentProgram by rememberUpdatedState(program)
+
+    fun currentProgram() = programWithEdits(original, editors.mapValues { it.value.text.toString() })
+
+    val program = currentProgram()
+    // Run and Enter can retain a callback from an older composition.
+    val readProgram by rememberUpdatedState(newValue = { currentProgram() })
     val matches = run?.let { sameOutput(it.output, fields.expectedOutput) } == true
     val mistake = run?.takeUnless { matches || props.isExploring }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
     val refusal = (server?.issue?.value as? ServerRunIssue.Limited)?.limit
@@ -127,37 +130,44 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     // Enter in a line runs too, so a refusal that holds stops it as it stops Run.
     val refused by rememberUpdatedState(limit != null)
 
+    fun settle(current: Boolean) {
+        onAnswerChange(run?.takeIf { current && it.stop != ProgramStop.Unavailable }?.let { outputAnswer(it.output, it.runId) })
+    }
+
+    fun show(
+        result: ProgramRun,
+        code: String,
+    ) {
+        run = result
+        settle(editorRun.showResult(code, readProgram()))
+    }
+
     fun runProgram() {
         if (isLocked || refused) return
         if (server != null) {
-            server.run(currentProgram, language)
+            server.run(readProgram(), language)
             return
         }
-        val revision = editorRun.start() ?: return
-        val code = currentProgram
+        if (!editorRun.start()) return
+        val code = readProgram()
         scope.launch {
             val result = sandbox.runProgram(code, language)
-            val current = editorRun.finish(revision)
+            editorRun.finish()
             if (isLocked) return@launch
-            run = result
-            onAnswerChange(if (!current || result.stop == ProgramStop.Unavailable) null else outputAnswer(result.output))
+            show(result, code)
         }
     }
 
     if (server != null) {
         ActOn(server.result) { ran ->
-            val current = ran.code == currentProgram
-            editorRun.showResult(current)
             if (isLocked) return@ActOn
-            run = ran.run
-            onAnswerChange(if (current) outputAnswer(ran.run.output, ran.run.runId) else null)
+            show(ran.run, ran.code)
         }
     }
 
     LaunchedEffect(original, editors) {
-        snapshotFlow { editors.values.map { it.text.toString() } }.drop(1).collect {
-            editorRun.edit()
-            onAnswerChange(null)
+        snapshotFlow { currentProgram() }.drop(1).collect { code ->
+            if (!isLocked) settle(editorRun.edit(code))
         }
     }
 

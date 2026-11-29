@@ -66,7 +66,7 @@ private enum CodeRunIssue: Equatable {
   case refused(HelpLimit)
 }
 
-/// The output of the last run is the answer, so editing after a run waits for the next run.
+/// The output of the last run is the answer while the editor holds the same program.
 private struct CodeRunnerCanvas: View {
   let context: ActivityCanvasContext
   let fields: CodeRunnerFields
@@ -74,7 +74,7 @@ private struct CodeRunnerCanvas: View {
   @Environment(\.codeRuns) private var codeRuns
   /// Nil for a language that runs on our servers.
   @State private var runner: CodeProgramRunner?
-  @ActivityState("edits") private var edits: [Int: String] = [:]
+  @ActivityState("edits") private var edits: [Int: EditorSource] = [:]
   @ActivityState private var run: CodeProgramRun?
   /// The run in progress; a result for any other run is dropped.
   @State private var activeRun: UUID?
@@ -86,7 +86,7 @@ private struct CodeRunnerCanvas: View {
   @State private var isRefusalLifted = false
   /// A run that broke off is sent again under its request, so the server answers it once.
   @State private var requests = CodeRunRequests()
-  @ActivityState("isStale") private var isStale = false
+  @ActivityState("editorRun") private var editorRun = EditorRun()
   @State private var runtime: CodeRuntimeStatus
   @State private var runtimeAttempt = 0
   /// The line the keyboard is typing in.
@@ -120,12 +120,14 @@ private struct CodeRunnerCanvas: View {
 
     return (isExploring || reopenedRight ? fields.solution : fields.starterCode)
       .components(separatedBy: "\n").enumerated()
-      .map { edits[$0.offset + 1] ?? $0.element }
+      .map { edits[$0.offset + 1]?.text ?? $0.element }
   }
 
   private var code: String {
     lines.joined(separator: "\n")
   }
+
+  private var isStale: Bool { editorRun.isStale }
 
   private var matches: Bool {
     run.map { CodeRunnerFields.sameOutput($0.output, fields.expectedOutput) } ?? false
@@ -357,7 +359,7 @@ private struct CodeRunnerCanvas: View {
       return
     }
 
-    edits[number] = line
+    edits[number] = EditorSource(line)
     changed()
   }
 
@@ -366,10 +368,18 @@ private struct CodeRunnerCanvas: View {
     changed()
   }
 
-  /// A run from before an edit still shows, dimmed, but isn't this code's answer.
   private func changed() {
-    isStale = true
-    context.setAnswer(nil)
+    editorRun.edit(code)
+    settle()
+  }
+
+  private func settle() {
+    guard let run, !isStale, run.stop != .unavailable else {
+      context.setAnswer(nil)
+      return
+    }
+
+    context.setAnswer(.output(run.output, runID: run.runID))
   }
 
   private func startRun() {
@@ -439,17 +449,14 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  /// A result counts only for the exact program it ran, so an edit undone during the run keeps it.
   private func show(_ result: CodeProgramRun, ran program: String) {
     run = result
-    isStale = !program.isSameProgram(as: code)
+    editorRun.show(ran: program, current: code)
     // A worker a timeout ended reloads Pyodide on the next run, which can fail offline.
     if result.stop == .unavailable, fields.language == .python {
       runtime = .failed
     }
-    context.setAnswer(
-      isStale || result.stop == .unavailable
-        ? nil : .output(result.output, runID: result.runID))
+    settle()
   }
 }
 

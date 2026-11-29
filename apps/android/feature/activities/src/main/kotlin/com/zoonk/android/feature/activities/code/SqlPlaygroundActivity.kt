@@ -113,6 +113,10 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value
     val result = (run as? QueryRun.Done)?.result
 
+    fun settle(current: Boolean) {
+        onAnswerChange((run as? QueryRun.Done)?.takeIf { current }?.let { rowsAnswer(it.result) })
+    }
+
     fun runQuery() {
         if (isLocked ||
             query.text
@@ -122,21 +126,20 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
         ) {
             return
         }
-        val revision = editorRun.start() ?: return
+        if (!editorRun.start()) return
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
-            val current = editorRun.finish(revision)
+            editorRun.finish()
             if (isLocked) return@launch
             run = next
-            onAnswerChange(if (next is QueryRun.Done && current) rowsAnswer(next.result) else null)
+            settle(editorRun.showResult(text, query.text.toString()))
         }
     }
 
     LaunchedEffect(query) {
-        snapshotFlow { query.text.toString() }.drop(1).collect {
-            editorRun.edit()
-            onAnswerChange(null)
+        snapshotFlow { query.text.toString() }.drop(1).collect { text ->
+            if (!isLocked) settle(editorRun.edit(text))
         }
     }
 
