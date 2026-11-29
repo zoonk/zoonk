@@ -15,8 +15,12 @@ import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
-import { type TutorCardActions, type TutorCards, getTutorCards } from "@zoonk/learn/tutor-cards";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import {
+  type TutorCardActions,
+  type TutorCards,
+  getTutorCards,
+} from "@zoonk/learn/conversation/tutor-cards";
 import { useMemo } from "react";
 import { useTutorAppLinks } from "./use-tutor-app-links";
 

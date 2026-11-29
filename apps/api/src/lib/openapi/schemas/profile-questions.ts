@@ -2,7 +2,7 @@ import {
   type ProfileQuestionView,
   type ProfileQuestionsView,
   profileQuestionSchema,
-} from "@zoonk/core/profile/questions/contract";
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { z } from "zod";
 
 const profileQuestionViewSchema = z

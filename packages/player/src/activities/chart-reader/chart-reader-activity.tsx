@@ -1,7 +1,7 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

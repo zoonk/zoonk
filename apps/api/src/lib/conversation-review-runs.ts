@@ -1,5 +1,5 @@
 import { conversationReviewWorkflow } from "@/workflows/calls/conversation-review-workflow";
-import { type ConversationReviewRuns } from "@zoonk/core/language/conversations/complete";
+import { type ConversationReviewRuns } from "@zoonk/core/language/conversations/complete-language-conversation";
 import { getRun, start } from "workflow/api";
 
 const FAILED = new Set(["failed", "cancelled"]);

@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
 import { z } from "zod";
+import { asStoredJson } from "../../../_utils/stored-json";
 import { checkItem } from "../../../library/items/item-checks";
 import {
   type ParsedItemContent,
@@ -161,11 +162,8 @@ export function checkScreenItemContent({
   const { entry, ...question } = after.content;
 
   const stored = toJson(
-    // oxlint-disable-next-line unicorn/prefer-structured-clone -- Compares as the column stores it: JSON drops undefined fields, which a clone keeps.
-    JSON.parse(
-      JSON.stringify(
-        toStoredItem({ ...question, difficulty: "medium", format: "numeric" }, { entry }).content,
-      ),
+    asStoredJson(
+      toStoredItem({ ...question, difficulty: "medium", format: "numeric" }, { entry }).content,
     ),
   );
 

@@ -1,5 +1,5 @@
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { isAwaitingGraphAnswers } from "@zoonk/core/library/curriculum/shared-graph-prompt";
 import { type GoalKind } from "@zoonk/db";
 import { sleep } from "workflow";

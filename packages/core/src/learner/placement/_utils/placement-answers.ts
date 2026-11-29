@@ -1,5 +1,6 @@
-import { DbNull, sql } from "@zoonk/db";
+import { sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { NOT_MISTAKE_PRACTICE } from "../../../mistakes/practice-answer";
 
 const STANDALONE_ANSWER_FILTER = {
   fromLesson: false,
@@ -8,8 +9,8 @@ const STANDALONE_ANSWER_FILTER = {
 } as const;
 
 export const COVERAGE_ANSWER_FILTER = {
+  ...NOT_MISTAKE_PRACTICE,
   OR: [{ isPlacement: true }, STANDALONE_ANSWER_FILTER],
-  answer: { equals: DbNull, path: ["practiceMistakeId"] },
   mockExamId: null,
 };
 
@@ -30,7 +31,6 @@ type PlacementAnswerRow = {
   fromLesson: boolean;
   isPlacement: boolean;
   itemId: string | null;
-  localDate: Date;
   mockExamId: string | null;
   studySessionId: string | null;
 };
@@ -42,16 +42,6 @@ export function isPlacementAnswer(attempt: PlacementAnswerRow): boolean {
     (attempt.isPlacement ||
       (attempt.itemId !== null && !attempt.fromLesson && attempt.studySessionId === null))
   );
-}
-
-export function isPlacementAnswerOn({
-  attempt,
-  day,
-}: {
-  attempt: PlacementAnswerRow;
-  day: Date;
-}): boolean {
-  return isPlacementAnswer(attempt) && attempt.localDate.getTime() === day.getTime();
 }
 
 /** Counts only answers since this goal began; older answers still contribute placement evidence. */

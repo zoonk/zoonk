@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { readCaptures } from "../verify/alignment-validate.mts";
 import { evaluateFile } from "../verify/alignment.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
+import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
 import { isRemote } from "./locate.mts";
 import {
   type AlignmentReport,
@@ -16,14 +17,14 @@ import {
   readManifest,
   readOf,
 } from "./media.mts";
-import { commitIncludes, latestCommitSince, screenSources, sha256File } from "./provenance.mts";
+import { commitIncludes, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
 
-type Entry = { folder: string; item: ManifestItem };
+type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
 
 type Judged = AlignmentReport & { refused?: string };
 
-type Manifest = { alignment: Judged; folder: string; items: ManifestItem[] };
+type Manifest = { alignment: Judged; folder: string; inputs?: BuildInputs; items: ManifestItem[] };
 
 /**
  * The captures a folder holds are judged here, by the one evaluator, whatever wrote them: a native
@@ -47,22 +48,25 @@ async function loadManifests(folders: string[]): Promise<Manifest[]> {
   const unique = [...new Set(folders.map((folder) => resolve(folder)))];
 
   return Promise.all(
-    unique.map(async (folder) => ({
-      alignment: judge(await readAlignment(folder)),
-      folder,
-      items: (await readManifest(folder)) ?? [],
-    })),
+    unique.map(async (folder) => {
+      const [alignment, inputs, items] = await Promise.all([
+        readAlignment(folder),
+        readInputs(folder),
+        readManifest(folder),
+      ]);
+
+      return { alignment: judge(alignment), folder, inputs, items: items ?? [] };
+    }),
   );
 }
 
 type Git = {
   includes: (commit: string, ancestor: string) => Promise<boolean>;
-  latestSince: (commit: string, app: string) => Promise<string | undefined>;
+  outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined>;
 };
 
 function cachedGit(repository: string): Git {
   const included = new Map<string, Promise<boolean>>();
-  const latest = new Map<string, Promise<string | undefined>>();
 
   return {
     includes: async (commit, ancestor) => {
@@ -74,28 +78,22 @@ function cachedGit(repository: string): Git {
 
       return included.get(key) ?? false;
     },
-    latestSince: async (commit, app) => {
-      const key = `${commit} ${app}`;
-
-      if (!latest.has(key)) {
-        latest.set(key, latestCommitSince({ commit, paths: screenSources(app), repository }));
-      }
-
-      return latest.get(key);
-    },
+    outdatedBy: outdatedSince(repository),
   };
 }
 
 async function buildProblems({
   git,
+  inputs,
   item,
   picture,
 }: {
   git: Git;
+  inputs?: BuildInputs;
   item: CaptureItem;
   picture: string;
 }): Promise<Problem[]> {
-  const { app, changes, commit, id } = buildOf(item);
+  const { changes, commit, id } = buildOf(item);
 
   // An emulator's app names no commit: its line under the device heading says so.
   if (item.device && commit === "unknown") {
@@ -110,7 +108,7 @@ async function buildProblems({
     return [{ kind: "uncommitted", picture }];
   }
 
-  const head = await git.latestSince(commit, app);
+  const head = await git.outdatedBy(item, inputs);
 
   return head === undefined ? [] : [{ detail: head, kind: "stale", picture }];
 }
@@ -148,10 +146,12 @@ async function findingProblems({
 
 async function itemProblems({
   git,
+  inputs,
   item,
   picture,
 }: {
   git: Git;
+  inputs?: BuildInputs;
   item: ManifestItem;
   picture: string;
 }): Promise<Problem[]> {
@@ -169,7 +169,7 @@ async function itemProblems({
     ? await findingProblems({ findings: read.findings, git, item, picture })
     : [{ kind: "unread", picture }];
 
-  return [...(await buildProblems({ git, item, picture })), ...findings];
+  return [...(await buildProblems({ git, inputs, item, picture })), ...findings];
 }
 
 /**
@@ -211,7 +211,7 @@ async function pictureProblems({
   const afters = entries.filter(({ item }) => item.side === "after");
 
   const problems = await Promise.all(
-    afters.map(async ({ item }) => itemProblems({ git, item, picture })),
+    afters.map(async ({ inputs, item }) => itemProblems({ git, inputs, item, picture })),
   );
 
   const unique = new Map(problems.flat().map((problem) => [JSON.stringify(problem), problem]));
@@ -277,7 +277,7 @@ function deviceItem(entries: Entry[]): CaptureItem | undefined {
 
 /**
  * Before pictures need only their capture record: an old before is expected. After pictures also
- * need a known, committed build no later commit to their app or the shared packages outdates, and
+ * need a known, committed build that no later change to what draws them outdates (`cachedGit`), and
  * a read with no unresolved finding. A native picture without its platform's record is pending.
  * A device picture, which nothing measures, is held to the section the tool writes (`body`).
  */
@@ -297,7 +297,10 @@ export async function checkPictures({
   const loaded = await loadManifests(manifests);
   const git = cachedGit(repository);
 
-  const entries = loaded.flatMap(({ folder, items }) => items.map((item) => ({ folder, item })));
+  const entries = loaded.flatMap(({ folder, inputs, items }) =>
+    items.map((item) => ({ folder, inputs, item })),
+  );
+
   const byHash = Map.groupBy(entries, (entry) => entry.item.sha256);
   const byPath = new Map(entries.map((entry) => [resolve(entry.folder, entry.item.file), entry]));
 

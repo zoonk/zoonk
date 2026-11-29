@@ -1,4 +1,4 @@
-import { MAX_PROGRAM_OUTPUT_LENGTH } from "@zoonk/core/library/activities/program-limits";
+import { MAX_PROGRAM_OUTPUT_LENGTH } from "@zoonk/core/library/activities/programs/program-limits";
 import { describe, expect, it } from "vitest";
 import { runProgram } from "../activities/_sandbox/run-program";
 

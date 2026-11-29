@@ -2,9 +2,9 @@ import {
   findGoalResearch,
   finishGoalRebuild,
   isGoalRebuildOwed,
-} from "@zoonk/core/goals/rebuild-follow-up";
-import { recordGoalBuildFailure } from "@zoonk/core/goals/record-generation";
-import { requestGoalPlacement } from "@zoonk/core/learner/placement/request";
+} from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { recordGoalBuildFailure } from "@zoonk/core/goals/record-goal-generation";
+import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { readGoalGraphState } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
   readPlacementPlanRunId,
@@ -64,13 +64,11 @@ export async function readPlacementPlanRunIdStep(goalId: string): Promise<string
 export async function recordPlacementPreparedStep({
   failed,
   goalId,
-  placementPart,
   planRunId,
   written,
 }: {
   failed: number;
   goalId: string;
-  placementPart?: { attemptId: string; part: number };
   planRunId: string | null;
   written: number;
 }): Promise<void> {
@@ -84,7 +82,7 @@ export async function recordPlacementPreparedStep({
     });
   }
 
-  await recordPlacementPrepared({ goalId, placementPart, planRunId });
+  await recordPlacementPrepared({ goalId, planRunId });
 }
 
 export async function isPlanPreparedStep(goalId: string): Promise<boolean> {

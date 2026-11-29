@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

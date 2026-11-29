@@ -1,4 +1,4 @@
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 
 export type MatchFields = Pick<ActivityContentFor<"matchPairs">["fields"], "pairs">;

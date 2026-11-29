@@ -1,6 +1,6 @@
 "use client";
 
-import { type MapSkill } from "@zoonk/core/view-models/map/contract";
+import { type MapSkill } from "@zoonk/core/view-models/map/map-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useStateLabel } from "../_utils/use-state-label";

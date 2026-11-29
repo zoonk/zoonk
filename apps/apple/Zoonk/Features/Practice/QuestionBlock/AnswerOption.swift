@@ -28,6 +28,8 @@ struct AnswerOption: View {
   /// mark, led by its marker (such as a step's place) in ink once picked, or else by its verdict's.
   let action: (() -> Void)?
 
+  @Environment(\.hasHardwareKeyboard) private var hasKeyboard
+
   var body: some View {
     if let action {
       button(action)
@@ -42,13 +44,14 @@ struct AnswerOption: View {
       }
       .answerOptionFrame(AnswerOptionStyle.tone(isPicked: isPicked, result: result))
       .accessibilityElement(children: .combine)
+      .modifier(SpokenResult(text: spokenResult))
     }
   }
 
   /// The mark holds its room from the first draw, so a pick or a check moves no word. Words too
   /// wide to share their line go under the key and the mark.
   private func button(_ action: @escaping () -> Void) -> some View {
-    let key = HardwareKeyboard.shared.isConnected ? marker : nil
+    let key = hasKeyboard ? marker : nil
 
     return Button(action: action) {
       ViewThatFits(in: .horizontal) {
@@ -76,6 +79,7 @@ struct AnswerOption: View {
     .disabled(isLocked)
     .modifier(PickKey(index: isLocked ? nil : (shortcut ?? marker).map { $0 - 1 }))
     .choiceTraits(picks, isPicked: isPicked)
+    .modifier(SpokenResult(text: spokenResult))
   }
 
   /// Once locked the key answers nothing, so it hides in its room, which shows the verdict's mark
@@ -111,23 +115,28 @@ struct AnswerOption: View {
     tag != nil || result.flatMap(resultLabel) != nil
   }
 
-  /// The right option says "Correct" when the learner missed it. A pick needs no word of its own:
-  /// its mark, its color and the verdict say it. Only a guess, which counts as neither right nor
-  /// wrong, says so once it's checked; before, its mark shows the pick.
+  /// Right and wrong need no word: their color, their mark and the verdict say it. Only a guess,
+  /// which counts as neither, says so once it's checked; before, its mark shows the pick.
   private func resultLabel(_ result: AnswerOptionResult) -> LocalizedStringResource? {
-    if result == .guess || (isPicked && isGuessed) {
-      return LocalizedStringResource(
-        "Your guess", table: "Practice",
-        comment: "Mark beside the learner's pick when it counts as neither right nor wrong.")
-    }
-
-    guard result == .right, !isPicked else {
+    guard result == .guess || (isPicked && isGuessed) else {
       return nil
     }
 
     return LocalizedStringResource(
-      "Correct", table: "Practice",
-      comment: "Mark beside the right option once a question is graded.")
+      "Your guess", table: "Practice",
+      comment: "Mark beside the learner's pick when it counts as neither right nor wrong.")
+  }
+
+  /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.
+  private var spokenResult: Text? {
+    guard result == .right, !isPicked else {
+      return nil
+    }
+
+    return Text(
+      LocalizedStringResource(
+        "Correct", table: "Practice",
+        comment: "VoiceOver: the right option the learner missed, once a question is graded."))
   }
 
   private func tagColor(_ result: AnswerOptionResult) -> Color {
@@ -427,5 +436,18 @@ extension View {
       .padding(.vertical, 13)
       .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
       .answerSurface(tone, isPressed: isPressed)
+  }
+}
+
+/// Leaves a toggle's own on/off value alone unless there's a result to say.
+private struct SpokenResult: ViewModifier {
+  let text: Text?
+
+  func body(content: Content) -> some View {
+    if let text {
+      content.accessibilityValue(text)
+    } else {
+      content
+    }
   }
 }

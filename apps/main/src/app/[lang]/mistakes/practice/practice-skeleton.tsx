@@ -1,4 +1,4 @@
-import { TaskSkeleton } from "@zoonk/learn/task-layout";
+import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 export function PracticeSkeleton() {

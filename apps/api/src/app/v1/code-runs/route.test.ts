@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
-import { runLearnerProgram } from "@zoonk/core/library/activities/run-learner-program";
+import { runLearnerProgram } from "@zoonk/core/library/activities/programs/run-learner-program";
 import { after } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { POST as postCodeRun } from "./route";
 import type * as NextServer from "next/server";
 
-vi.mock("@zoonk/core/library/activities/run-learner-program", () => ({
+vi.mock("@zoonk/core/library/activities/programs/run-learner-program", () => ({
   runLearnerProgram: vi.fn(),
 }));
 

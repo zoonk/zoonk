@@ -1,9 +1,9 @@
-import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing";
+import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
 import {
   type ConversationReview,
   type ConversationReviewInput,
   type ConversationReviewOutcome,
-} from "@zoonk/core/language/conversations/review";
+} from "@zoonk/core/language/conversations/conversation-review";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { callContentWorkflow } from "./call-content-workflow";

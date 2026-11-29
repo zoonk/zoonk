@@ -1,6 +1,6 @@
 "use client";
 
-import { type TargetCutoff } from "@zoonk/core/exams/cutoffs/contract";
+import { type TargetCutoff } from "@zoonk/core/exams/cutoffs/target-cutoff-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { TargetIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";

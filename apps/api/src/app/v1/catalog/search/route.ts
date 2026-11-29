@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toCatalogSearchResponse } from "@/lib/catalog-responses";
 import { catalogSearchQuerySchema } from "@/lib/openapi/schemas/catalog-resources";
 import { readQueryParams } from "@/lib/request-input";
-import { searchCatalog } from "@zoonk/core/catalog/search";
+import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { NextResponse } from "next/server";
 
 async function getCatalogSearch(request: Request) {

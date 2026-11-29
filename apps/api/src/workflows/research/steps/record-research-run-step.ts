@@ -1,4 +1,4 @@
-import { recordGoalResearchRun } from "@zoonk/core/library/sources/upload-request";
+import { recordGoalResearchRun } from "@zoonk/core/library/sources/goal-upload-request";
 
 export async function recordResearchRunStep({
   goalId,

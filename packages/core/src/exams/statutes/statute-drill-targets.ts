@@ -1,5 +1,5 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
 import { prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";

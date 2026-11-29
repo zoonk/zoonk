@@ -1,6 +1,6 @@
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { mergeGraphSkillTwins } from "@zoonk/core/library/curriculum/merge-skill-twins";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 
 export async function mergeSkillTwinsStep({

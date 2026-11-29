@@ -37,7 +37,7 @@ import { sessionPreparationWorkflow } from "../workflows/sessions/session-prepar
 import { startGoalPreparation, startSessionPreparation } from "./session-preparation";
 import type * as NextServer from "next/server";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof NextServer>()),

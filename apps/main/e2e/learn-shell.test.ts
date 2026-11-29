@@ -134,7 +134,6 @@ test.describe("The way back on a computer", () => {
 });
 
 for (const textScale of [1, 2]) {
-  // oxlint-disable-next-line vitest/prefer-each -- Playwright does not provide test.each.
   for (const buddyName of ["Professor Bartholomew Jr", "abcdefghijklmnopqrstuvwx"]) {
     test(`a 24-character buddy name keeps the action above the tabs at text x${textScale}: ${buddyName}`, async ({
       browser,

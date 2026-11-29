@@ -1,8 +1,11 @@
 import "server-only";
 import { getCourseHref } from "@/data/courses/course-href";
-import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-by-slug";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get";
-import { findOutlineChapter, findOutlineLesson } from "@zoonk/core/library/routes/outline";
+import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
+import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
+import {
+  findOutlineChapter,
+  findOutlineLesson,
+} from "@zoonk/core/library/routes/find-outline-route";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { isListedCourse } from "@zoonk/db";
 

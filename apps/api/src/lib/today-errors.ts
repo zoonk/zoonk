@@ -1,5 +1,5 @@
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
-import { type TodayViewResult } from "@zoonk/core/view-models/today/get";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
+import { type TodayViewResult } from "@zoonk/core/view-models/today/get-today-view";
 import { createErrorResponse, httpStatus } from "./api-errors";
 import { studySessionError } from "./study-session-errors";
 

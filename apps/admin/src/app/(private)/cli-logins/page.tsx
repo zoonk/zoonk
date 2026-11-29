@@ -1,5 +1,5 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
-import { getSafeAppRelativePath } from "@zoonk/core/auth/ott/redirect";
+import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { ADMIN_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { Suspense } from "react";

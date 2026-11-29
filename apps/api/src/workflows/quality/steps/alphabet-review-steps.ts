@@ -4,7 +4,7 @@ import {
   publishAlphabetFix,
   reviewAlphabetLesson,
   writeAlphabetFix,
-} from "@zoonk/core/library/language/review-alphabet-lesson";
+} from "@zoonk/core/library/language/alphabet/review-alphabet-lesson";
 
 export async function reviewAlphabetLessonStep(
   input: Parameters<typeof reviewAlphabetLesson>[0],

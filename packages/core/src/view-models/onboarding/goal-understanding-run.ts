@@ -1,6 +1,6 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/intent";
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";

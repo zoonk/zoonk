@@ -9,7 +9,6 @@ import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus
 import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
-import { STARTED_FOCUS_TEST_HREF } from "@/lib/focus-test/focus-test-href";
 import { useAnswerSuggestedGoal } from "@/lib/goals/use-answer-suggested-goal";
 import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { toStudyDayDate } from "@/lib/learn/tab-missions";
@@ -26,15 +25,15 @@ import { useDayTaps } from "@/lib/session/use-day-taps";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { type DayBlockRef, findNextCall } from "@zoonk/core/sessions/day-block";
-import { SpeakingPracticeRow } from "@zoonk/learn/language/speaking";
-import { PronunciationNotice } from "@zoonk/learn/language/today";
-import { MockEntryRow } from "@zoonk/learn/mock/entry";
-import { type DayStep } from "@zoonk/learn/session/types";
-import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today";
-import { TodayChangeNotice } from "@zoonk/learn/today/change-notice";
-import { SuggestedGoalOffer } from "@zoonk/learn/today/suggested-goal";
+import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
+import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
+import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
+import { type DayStep } from "@zoonk/learn/session/session-types";
+import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
+import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
+import { SuggestedGoalOffer } from "@zoonk/learn/today/today-suggested-goal";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useMemo } from "react";
 import { type TodayScreenData } from "./today-view";
@@ -149,7 +148,7 @@ function useFocusTestSuggestionActions(goalId: string) {
         return false;
       }
 
-      router.push(STARTED_FOCUS_TEST_HREF);
+      router.push("/focus-test");
       return true;
     },
   };

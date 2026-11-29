@@ -1,8 +1,8 @@
-import { type GoalCreateInput } from "@zoonk/core/goals/contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
 import {
   type UnderstoodGoalView,
   type UnderstoodSchedule,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type UnderstandingDraft = {
   goals: UnderstoodGoalView[];

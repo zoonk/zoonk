@@ -1,5 +1,5 @@
-import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/subject";
-import { type ImageCanvas } from "@zoonk/ai/tasks/images/style";
+import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
+import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { type CourseLevel } from "@zoonk/db";
 import { type TextSearch } from "./text-search-sql";
 

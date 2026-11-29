@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { essayPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { essaySubmissionInputSchema } from "@zoonk/core/exams/essays/contract";
-import { submitEssay } from "@zoonk/core/exams/essays/submit";
+import { essaySubmissionInputSchema } from "@zoonk/core/exams/essays/essay-contract";
+import { submitEssay } from "@zoonk/core/exams/essays/submit-essay";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postEssaySubmission(

@@ -8,14 +8,14 @@ import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
 import {
   type CurrentUserProgress,
   getCurrentUserProgress,
-} from "@zoonk/core/progress/get-current-user";
+} from "@zoonk/core/progress/get-current-user-progress";
 import { getEnergyData } from "@zoonk/core/progress/get-energy-data";
 import { getLearningActivity } from "@zoonk/core/progress/get-learning-activity";
 import { getScoreHistory } from "@zoonk/core/progress/get-score-history";
 import { getCurrentUserScorePatterns } from "@zoonk/core/progress/get-score-patterns";
-import { getSession } from "@zoonk/core/users/session";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
-import { StatTile, StatTiles } from "@zoonk/learn/stat-tile";
+import { getSession } from "@zoonk/core/users/get-session";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
 import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";

@@ -1,6 +1,6 @@
 "use client";
 
-import { LearnPageBar } from "@zoonk/learn/bar";
+import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { useExtracted } from "next-intl";
 
 /** `listed`: a learner's sidebar lists the page, so from `lg` it has no way back. */

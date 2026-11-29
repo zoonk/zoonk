@@ -4,7 +4,7 @@ import {
   PageSectionFooter,
   PageSectionHeader,
   PageSectionTitle,
-} from "@zoonk/learn/page";
+} from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { PasskeyList } from "./passkey-list";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { MODES, type ModeId, modeClass } from "./modes";
 
 type Scope = "root" | "subject";
@@ -131,14 +131,6 @@ function buildModeCss(): string {
 
 let modeCss: string | null = null;
 
-function stopListening(): void {
-  // Nothing was listened to: the stylesheet stays as it loaded while the page is open.
-}
-
-function subscribe(): () => void {
-  return stopListening;
-}
-
 function getSnapshot(): string {
   modeCss ??= buildModeCss();
   return modeCss;
@@ -149,7 +141,7 @@ function getServerSnapshot(): string {
 }
 
 export function useModeCss(): string {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useBrowserValue(getSnapshot, getServerSnapshot);
 }
 
 export function ModeStyles() {

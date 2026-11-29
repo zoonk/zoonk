@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
-import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/plan-fixture";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/script";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
+import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
+import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
-import { getLessonGenerationState } from "@zoonk/core/library/generation/state";
-import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons";
+import { getLessonGenerationState } from "@zoonk/core/library/generation/lesson-generation-state";
+import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-lessons";
 import {
   admitPlanLessons,
   createPlanGenerationManifest,

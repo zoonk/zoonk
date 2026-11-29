@@ -56,7 +56,6 @@ async function throwAfterAppleRevocation({
       tokenType: "refresh_token",
     });
   } catch (revocationError) {
-    // oxlint-disable-next-line eslint/preserve-caught-error -- AggregateError preserves the caught revocation failure both in its errors list and as its explicit cause.
     throw new AggregateError(
       [error, revocationError],
       "Apple authorization cleanup failed after native sign-in",

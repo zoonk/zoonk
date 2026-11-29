@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { LearnerBubble } from "@zoonk/ui/components/message";

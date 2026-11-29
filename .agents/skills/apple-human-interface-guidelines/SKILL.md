@@ -1,10 +1,6 @@
 ---
 name: apple-human-interface-guidelines
 description: Use when designing, reviewing or building UI or features for an Apple platform (iOS, iPadOS, macOS, visionOS, tvOS, watchOS; SwiftUI, UIKit, AppKit), or porting a web feature to one.
-license: MIT
-metadata:
-  author: zoonk
-  version: "3.2.0"
 ---
 
 # Apple Human Interface Guidelines
@@ -99,6 +95,7 @@ Screens must feel instant. The rules that matter most:
 - Xcode 27's simulator can't record Instruments' Network Connections, Hitches or SwiftUI templates; Time Profiler, Leaks, Allocations and the `leaks`/`footprint` command-line tools work. See the verify reference.
 - UI automation that snapshots the accessibility tree makes the app compute it, which shows up as CPU in a profile. Measure idle CPU and profiles with no automation running.
 - When `xcodebuild test` fails before any test runs with "Invalid device state" while installing on a simulator clone, rerun with `-parallel-testing-enabled NO` so it uses the simulator itself.
+- A `@State` read only inside a `Canvas` renderer isn't a dependency of `body`, so changing it alone doesn't redraw. Copy every value the drawing uses into a local in `body` and use that in the renderer; Reduce Motion paths that change one value often expose this.
 - Developer documentation JSON states each API's availability; check it before using an API newer than the deployment target (iOS 26).
 
 ## Official Starting Points

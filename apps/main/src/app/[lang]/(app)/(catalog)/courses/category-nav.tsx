@@ -1,8 +1,8 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { SubjectGlyph } from "@zoonk/learn/subject-label";
+import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { HorizontalScroll, HorizontalScrollContent } from "@zoonk/ui/components/horizontal-scroll";
 import {
   TAB_CLASS,

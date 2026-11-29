@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { matchLessonIcons } from "@zoonk/ai/tasks/icons/match";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
+import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {

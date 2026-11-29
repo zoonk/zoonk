@@ -1,4 +1,4 @@
-import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/contract";
+import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   profileAnswerResponseSchema,
   profileQuestionsResponseSchema,

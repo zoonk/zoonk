@@ -1,6 +1,9 @@
-import { mockAnswerEditSchema, mockAnswerSchema } from "@zoonk/core/exams/mocks/answer-contract";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import {
+  mockAnswerEditSchema,
+  mockAnswerSchema,
+} from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { z } from "zod";
 import { deviceStorage } from "../_utils/device-storage";
 

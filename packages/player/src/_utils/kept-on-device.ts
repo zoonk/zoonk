@@ -1,4 +1,4 @@
-import { deviceStorage } from "@zoonk/learn/device-storage";
+import { deviceStorage } from "@zoonk/learn/_utils/device-storage";
 
 const unkept = new Map<string, string | null>();
 const listeners = new Set<() => void>();

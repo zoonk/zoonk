@@ -7,8 +7,8 @@ import {
   type CodeRunResult,
   codeRunPhaseSchema,
   codeRunResultSchema,
-} from "@zoonk/core/library/activities/sandbox-contract";
-import { type CodeRunOutcome, type RunCode } from "@zoonk/player/lesson/types";
+} from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { type CodeRunOutcome, type RunCode } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { createParser } from "eventsource-parser";
 import { z } from "zod";

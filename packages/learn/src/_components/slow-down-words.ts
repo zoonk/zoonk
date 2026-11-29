@@ -1,6 +1,6 @@
 "use client";
 
-import { useMountTime } from "@zoonk/ui/hooks/mount-time";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTimeLeft } from "../_utils/use-time-left";

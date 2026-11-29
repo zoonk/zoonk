@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { useClipboard } from "@zoonk/ui/hooks/clipboard";
+import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { getCertificateDisplayUrl } from "@zoonk/utils/certificate-links";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

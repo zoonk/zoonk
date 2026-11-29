@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type LessonLawsParams } from "@zoonk/ai/tasks/lesson-laws";
+import { type LessonLawsParams } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { type LessonLawsExpected } from "./scorer";
 

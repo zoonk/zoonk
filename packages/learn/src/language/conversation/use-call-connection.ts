@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type CallLimit, received } from "../../_components/help-limit-notice";
 

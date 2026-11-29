@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
 import { Switch } from "@zoonk/ui/components/switch";
 import { useExtracted } from "next-intl";
 import { useId } from "react";

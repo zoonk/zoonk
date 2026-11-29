@@ -1,5 +1,6 @@
 import { type HeldBackDraft } from "@zoonk/core/library/generation/held-back-drafts";
-import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-content";
+import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
+import { citePublishedLesson } from "@zoonk/core/library/quality/cite-published-lesson";
 import {
   type PublishedDraftOutcome,
   checkPublishedDraft,
@@ -9,9 +10,8 @@ import {
   recheckPublishedDraft,
   redraftPublishedLesson,
   stagePublishedDraft,
-} from "@zoonk/core/library/quality/published-checks";
-import { citePublishedLesson } from "@zoonk/core/library/quality/published-citations";
-import { setAsidePublishedLesson } from "@zoonk/core/library/quality/set-aside";
+} from "@zoonk/core/library/quality/published-lesson-check";
+import { setAsidePublishedLesson } from "@zoonk/core/library/quality/set-aside-published-lesson";
 import { prisma } from "@zoonk/db";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { type ImageScope, getImageScope } from "../../lessons/steps/write-lesson-content-step";

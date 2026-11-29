@@ -1,4 +1,4 @@
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
 import { type LearnerSummaryResponse } from "../learner-summary-response";

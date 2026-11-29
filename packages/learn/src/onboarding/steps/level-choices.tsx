@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../../_utils/time-format";
 import { readOwnLevel } from "../_utils/setup-level";
@@ -10,8 +10,11 @@ const QUICK_TEST = "test";
 
 export type LevelChoice = OnboardingOwnLevel | typeof QUICK_TEST;
 
-export function toLevelAnswer(choice: LevelChoice): OnboardingOwnLevel | null {
-  return choice === QUICK_TEST ? null : choice;
+/** A learner who isn't sure asks for the test, so it opens without being offered again. */
+export function toLevelAnswer(
+  choice: LevelChoice,
+): { level: OnboardingOwnLevel } | { level: null; requestPlacement: true } {
+  return choice === QUICK_TEST ? { level: null, requestPlacement: true } : { level: choice };
 }
 
 export function readLevelChoice(details: Record<string, unknown>): LevelChoice | null {

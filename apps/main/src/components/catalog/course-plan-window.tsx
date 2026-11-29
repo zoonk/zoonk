@@ -2,7 +2,7 @@ import { DayList, type DayListStep } from "@/components/public/day-list";
 import { NUMERIC_CLASS } from "@/components/public/landing-styles";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { type UndatedEstimate } from "@zoonk/core/catalog/course-plan-example-contract";
-import { ROUTE_ROWS_CLASS, RouteMark, RouteTitle } from "@zoonk/learn/route-line";
+import { ROUTE_ROWS_CLASS, RouteMark, RouteTitle } from "@zoonk/learn/_components/route-line";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { roundToTotal } from "@zoonk/utils/apportion";

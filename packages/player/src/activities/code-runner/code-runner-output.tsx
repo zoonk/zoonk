@@ -3,9 +3,9 @@
 import {
   type ProgramLanguage,
   isSandboxLanguage,
-} from "@zoonk/core/library/activities/program-languages";
-import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/program-limits";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+} from "@zoonk/core/library/activities/programs/program-languages";
+import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";

@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -42,7 +43,7 @@ class VoiceAnswerRecorderTest {
         }
 
         rule.onNodeWithText("Record").performClick()
-        rule.onNodeWithText("Tap Record and say it out loud").assertDoesNotExist()
+        rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertDoesNotExist()
         rule.onNodeWithText("Stop").assertDoesNotExist()
 
         rule.runOnIdle {
@@ -50,7 +51,7 @@ class VoiceAnswerRecorderTest {
             val request = shadowOf(rule.activity).lastRequestedPermission
             rule.activity.activityResultRegistry.dispatchResult(request.requestCode, true)
         }
-        rule.onNodeWithText("Stop").assertIsDisplayed()
+        rule.waitUntilExactlyOneExists(hasText("Stop"))
     }
 
     @Test
@@ -64,6 +65,7 @@ class VoiceAnswerRecorderTest {
         }
         val record = rule.onNodeWithText("Record").fetchSemanticsNode().id
         rule.onNodeWithText("Record").performClick()
+        rule.waitUntilExactlyOneExists(hasText("Stop"))
         // One button through both states, so TalkBack keeps its focus on it.
         assertEquals(record, rule.onNodeWithText("Stop").fetchSemanticsNode().id)
 
@@ -72,7 +74,7 @@ class VoiceAnswerRecorderTest {
         shown = true
 
         rule.onNodeWithText("Record").assertIsDisplayed()
-        rule.onNodeWithText("Tap Record and say it out loud").assertIsDisplayed()
+        rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
     /** A first refusal, which Android asks about again on Record, keeps Record and says to allow the microphone. */
@@ -130,10 +132,47 @@ class VoiceAnswerRecorderTest {
         fun refused(code: String) = MutationResult.Failed(ApiError.Unavailable, code, status = 429)
         assertEquals(GradeOutcome.Graded(1), MutationResult.Done(1).toGradeOutcome())
         assertEquals(GradeOutcome.NoSpeech, refused("NO_SPEECH").toGradeOutcome())
+        assertEquals(GradeOutcome.MissedStart, refused("MISSED_START").toGradeOutcome())
         val slowed = refused("SLOW_DOWN").toGradeOutcome() as GradeOutcome.Limited
         assertEquals(60, (slowed.limit as Limit.SlowDown).retryAfterSeconds)
         assertEquals(GradeOutcome.Failed, MutationResult.Failed(ApiError.Network).toGradeOutcome())
         assertEquals(GradeOutcome.Obsolete, MutationResult.Obsolete.toGradeOutcome())
+    }
+
+    @Test
+    fun takesOnTheSameVisitOmitStartupAfterAMissedStart() {
+        val sent = mutableListOf<VoiceRecording>()
+        var shown by mutableStateOf(true)
+        lateinit var model: VoiceAnswerModel
+        rule.setContent {
+            ZoonkTheme {
+                if (shown) {
+                    model =
+                        voiceAnswerModel(KEY) { recording ->
+                            sent += recording
+                            GradeOutcome.MissedStart
+                        }
+                    Recorder(model, rememberAppNavigator())
+                }
+            }
+        }
+        val first = VoiceRecording(ByteArray(8), 1_200, micStartupMs = 900)
+        val retry = VoiceRecording(ByteArray(8), 1_200, micStartupMs = 900)
+        rule.runOnIdle { model.check(first) }
+        rule.onNodeWithText("We may have missed the start. Say it again.").assertIsDisplayed()
+        rule.runOnIdle { model.check(retry) }
+        rule.waitForIdle()
+
+        shown = false
+        rule.waitForIdle()
+        shown = true
+        rule.waitForIdle()
+        val returned = VoiceRecording(ByteArray(8), 1_200, micStartupMs = 900)
+        rule.runOnIdle { model.check(returned) }
+        rule.waitForIdle()
+
+        assertEquals(listOf(900L, null, 900L), sent.map { it.micStartupMs })
+        assertEquals(listOf(first.attemptId, retry.attemptId, returned.attemptId), sent.map { it.attemptId })
     }
 
     /** The recorder leaves (another screen over it, the step left) while its take is graded, its view model kept. */
@@ -179,11 +218,12 @@ class VoiceAnswerRecorderTest {
         rule.runOnIdle { navigator.back() }
 
         rule.onNodeWithText("Create a free account").assertDoesNotExist()
-        rule.onNodeWithText("Tap Record and say it out loud").assertIsDisplayed()
+        rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
     private companion object {
         const val KEY = "microphone"
+        const val IDLE_CUE = "Say it when “Speak now” appears"
     }
 }
 
@@ -198,6 +238,7 @@ internal fun Recorder(
         return
     }
     Column {
+        SpeakCue(model.recorder, model.checking)
         VoiceAnswerButton(model)
         VoiceAnswerLimit(model, navigator)
         recordNote(model)?.invoke()

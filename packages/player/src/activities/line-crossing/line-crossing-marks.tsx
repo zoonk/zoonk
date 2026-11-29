@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import { ActivityPlotGridY, usePlotScales } from "../_components/activity-plot";

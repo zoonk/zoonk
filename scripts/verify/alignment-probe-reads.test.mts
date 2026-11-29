@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* oxlint-disable no-magic-numbers -- The fixtures are measurements in pixels. */
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, test, vi } from "vitest";
 import { read, setHit, setHitStack, setUpProbeDom } from "./alignment-probe-dom.mts";

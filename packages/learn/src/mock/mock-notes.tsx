@@ -1,11 +1,11 @@
 "use client";
 
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type MockLeftOut,
   type MockScoreNotes,
   type MockSizeSource,
-} from "@zoonk/core/exams/mocks/view-contract";
+} from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { QuestionsSourceText } from "../_components/questions-source-text";
 import { useFormatDuration } from "../_utils/time-format";

@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { type IconMatchParams, matchLessonIcons } from "@zoonk/ai/tasks/icons/match";
+import { type IconMatchParams, matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconMatchExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;

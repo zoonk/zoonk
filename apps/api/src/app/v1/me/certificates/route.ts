@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withOwnedCertificateLinks } from "@/lib/certificate-links";
-import { listCurrentUserCertificates } from "@zoonk/core/certificates/list";
+import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
 import { NextResponse } from "next/server";
 
 async function listCertificates() {

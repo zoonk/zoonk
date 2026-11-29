@@ -1,6 +1,9 @@
 "use client";
 
-import { rhythmHitSteps, rhythmStepMs } from "@zoonk/core/library/activities/music";
+import {
+  rhythmHitSteps,
+  rhythmStepMs,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { useEffect, useRef, useState } from "react";
 import { scheduleClick, silenceClicks, startActivityAudio } from "../_utils/activity-audio";
 import { heardAtMs } from "./rhythm-clock";

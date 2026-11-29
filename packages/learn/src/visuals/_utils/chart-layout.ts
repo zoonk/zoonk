@@ -1,4 +1,4 @@
-import { type ChartVisual } from "@zoonk/core/library/steps/contract";
+import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   type LinearScale,
   type NumericDomain,

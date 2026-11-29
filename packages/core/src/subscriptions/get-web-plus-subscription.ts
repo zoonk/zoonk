@@ -1,5 +1,5 @@
 import "server-only";
-import { isUnpaid } from "@zoonk/auth/stop-web-plus";
+import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
 import { readWebSubscription } from "../learner/facts/web-subscription";

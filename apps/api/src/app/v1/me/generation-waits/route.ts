@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { generationWaitInputSchema } from "@zoonk/core/lookahead/contract";
+import { generationWaitInputSchema } from "@zoonk/core/lookahead/generation-wait-contract";
 import { recordGenerationWait } from "@zoonk/core/lookahead/record-generation-wait";
 import { type NextRequest } from "next/server";
 

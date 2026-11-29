@@ -1,10 +1,10 @@
 "use client";
 
-import { checkActivityAnswer } from "@zoonk/core/library/activities/answers";
-import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/expected-answer";
-import { type ActivityContentFor } from "@zoonk/core/library/activities/templates";
-import { CodeListing } from "@zoonk/learn/code";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { CodeListing } from "@zoonk/learn/code/code-listing";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { ACTIVITY_CARD_CLASS, ActivityCanvasLabel } from "../_components/activity-canvas";

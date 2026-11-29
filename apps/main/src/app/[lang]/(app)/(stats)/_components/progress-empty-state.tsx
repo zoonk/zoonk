@@ -1,6 +1,6 @@
 import { AuthGate } from "@/components/auth-gate";
 import { getMenu } from "@/lib/menu";
-import { EnterLink } from "@zoonk/learn/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import {
   Empty,

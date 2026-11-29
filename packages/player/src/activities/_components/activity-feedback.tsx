@@ -1,13 +1,13 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { type getActivityRoundedAnswer } from "@zoonk/core/library/activities/answers";
-import { type ActivityStepContent } from "@zoonk/core/library/activities/templates";
-import { FeedbackExplanation, FeedbackPanel } from "@zoonk/learn/feedback-panel";
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { RightAnswerLine } from "@zoonk/learn/right-answer-line";
-import { VerdictLabel } from "@zoonk/learn/verdict-label";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { type getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
+import { FeedbackExplanation, FeedbackPanel } from "@zoonk/learn/_components/feedback-panel";
+import { VerdictLabel } from "@zoonk/learn/_components/verdict-label";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { RightAnswerLine } from "@zoonk/learn/questions/right-answer-line";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces } from "@zoonk/utils/rounded-answer";
 import { useExtracted } from "next-intl";

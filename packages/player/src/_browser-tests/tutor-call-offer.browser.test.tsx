@@ -1,6 +1,6 @@
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tool-offer-contract";
-import { LearnProvider } from "@zoonk/learn/provider";
-import { type TutorCardActions, getTutorCards } from "@zoonk/learn/tutor-cards";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
+import { type TutorCardActions, getTutorCards } from "@zoonk/learn/conversation/tutor-cards";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";

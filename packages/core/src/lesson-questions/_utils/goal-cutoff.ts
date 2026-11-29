@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Goal } from "@zoonk/db";
 import { loadTargetCutoff } from "../../exams/cutoffs/load-target-cutoff";
 

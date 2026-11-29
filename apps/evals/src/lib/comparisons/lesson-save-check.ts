@@ -1,7 +1,7 @@
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/schema";
-import { runLessonQualityGate } from "@zoonk/core/library/quality/gate";
-import { repairWrittenLesson } from "@zoonk/core/library/quality/repairs";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { runLessonQualityGate } from "@zoonk/core/library/quality/lesson-quality-gate";
+import { repairWrittenLesson } from "@zoonk/core/library/quality/lesson-repairs";
 
 export async function lessonBlockingProblems({
   context,

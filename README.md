@@ -46,7 +46,7 @@ No environment variable is required: the apps use local defaults, sign-in codes 
 - `pnpm dev:direct` to bypass Portless and use the original fixed localhost ports
 - `pnpm dev:prune` to let Portless remove orphaned servers left by crashed sessions. A stack's services stop by themselves within seconds of its `pnpm dev` or `pnpm start` ending, even when that process is force-killed
 - `pnpm build` to create a production build
-- `pnpm start` to build every app and serve the production builds at the same Portless URLs as `pnpm dev`, with local sign-in and the mailbox working the same way. Stop the checkout's `pnpm dev` first, since both use the same routes
+- `pnpm start` to build every app and serve the production builds at the same Portless URLs as `pnpm dev`, with local sign-in and the mailbox working the same way. Stop the checkout's `pnpm dev` first (`pnpm dev:stop`), since both use the same routes
 - `pnpm lint` to run linting
 - `pnpm typecheck` to run TypeScript type checking
 - `pnpm knip --production` to check for unused code
@@ -68,7 +68,7 @@ To open the LAN URLs in a browser on the laptop, trust the same certificate with
 
 Codex, T3 Code, and Claude Code run `pnpm worktree:setup` when they create a worktree and wait for it before the agent starts: Codex through `.codex/environments/zoonk.toml`, T3 Code through the Setup action in `t3.json` (import it once from the project's Actions menu, under From t3.json), and Claude Code through the `WorktreeCreate` hook in `.claude/settings.json`, which creates its worktrees in `.claude/worktrees/` from the session's current commit. For other tools, run it once in the new worktree after `git worktree add`. It installs dependencies, generates Prisma, and prepares the worktree's own development, test, and E2E databases on the local PostgreSQL server; the development copy starts as a snapshot of the primary checkout's `zoonk` when there is one. Keep using `pnpm dev`, `pnpm test`, and `pnpm e2e` normally.
 
-See [worktree database setup](./packages/db/README.md#worktree-databases) for prerequisites, cleanup, and recovery.
+See [worktree database setup](./packages/db/local-databases.md#worktree-databases) for prerequisites, cleanup, and recovery.
 
 ## Contributing
 

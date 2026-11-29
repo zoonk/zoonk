@@ -1,23 +1,23 @@
-import { type LessonClockOutcome } from "@zoonk/core/lesson-player/clock";
-import { type LessonClockInput } from "@zoonk/core/lesson-player/clock-contract";
 import {
   type LessonStepAnswer,
   type LessonStepCheckResult,
   type LibraryLessonCompletion,
   type LibraryLessonRun,
 } from "@zoonk/core/lesson-player/contract";
+import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import {
   type LessonPicture,
   type PlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { type SandboxLanguage } from "@zoonk/core/library/activities/program-languages";
+import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
+import { type SandboxLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 import {
   type CodeRunPhase,
   type CodeRunResult,
-} from "@zoonk/core/library/activities/sandbox-contract";
+} from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
-import { type SaveLesson } from "@zoonk/learn/saved-lessons/saves";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 
 export type {
   PlayableLanguageStep,
@@ -103,6 +103,7 @@ export type SpokenAnswerOutcome =
   | { grade: SpokenAnswerGrade; status: "graded" }
   | { status: "failed" }
   | HelpLimitOutcome
+  | { status: "missedStart" }
   | { status: "noSpeech" }
   | { retryAfterSeconds: number; status: "slowDown" };
 
@@ -154,11 +155,12 @@ export type LessonPlayerAdapters = {
   /** Omit `stepIds` to read every screen's pictures. */
   getLessonPictures?: (stepIds?: string[]) => Promise<LessonPicture[]>;
   explainAnswer?: (input: { answer: string; stepId: string }) => Promise<AnswerExplanationOutcome>;
-  /** Grades a recording of a spoken answer. Without it, spoken screens take a typed answer. */
+  /** Without this adapter, spoken screens accept typed answers. */
   gradeSpokenAnswer?: (input: {
     attemptId: string;
     audio: Blob;
     durationMs: number;
+    micStartupMs?: number;
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
   /** Runs a program in a language the server runs; without it, Run can't start for those languages. */

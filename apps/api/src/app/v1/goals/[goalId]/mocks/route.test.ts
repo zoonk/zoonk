@@ -13,7 +13,7 @@ import {
 } from "../../../../../../../../packages/core/src/sessions/_test-utils/session-goal";
 import { GET as listMocks, POST as startMock } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 const WRITTEN = { area: null, day: null, kind: "written" };
 
 function context(goalId: string) {

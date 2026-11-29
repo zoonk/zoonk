@@ -20,6 +20,7 @@ import {
   getProjectName,
   getServiceUrl,
 } from "./config.mts";
+import { describePaidAi } from "./paid-ai.mts";
 import {
   type CommandResult,
   applyCommandExit,
@@ -202,6 +203,14 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
 }
 
 const startedApps = getStartedApps();
+
+process.stdout.write(
+  `${describePaidAi({
+    apps: startedApps.map((name) => ({ directory: join(currentDirectory, "apps", name), name })),
+    environment: process.env,
+    mode: productionMode ? "production" : "development",
+  })}\n`,
+);
 
 if (startedApps.some((name) => readsDatabase(join(currentDirectory, "apps", name)))) {
   await updateDevelopmentDatabase(realpathSync(currentDirectory));

@@ -1,5 +1,5 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { type MatchTry } from "@zoonk/learn/use-match-board";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { type MatchTry } from "@zoonk/learn/_components/use-match-board";
 import { type MatchCard } from "./match-pairs-columns";
 
 type Columns = { left: readonly MatchCard[]; right: readonly MatchCard[] };

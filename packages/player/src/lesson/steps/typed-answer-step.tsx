@@ -1,8 +1,8 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
-import { LessonVisual } from "@zoonk/learn/visual";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { InteractiveStepLayout } from "../../components/step-layouts";

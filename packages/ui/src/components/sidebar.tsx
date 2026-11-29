@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { InlineScript } from "./inline-script";
 import { TooltipProvider } from "./tooltip";
 
 export type SidebarSide = "end" | "start";
@@ -21,12 +22,7 @@ const RESTORED = Object.values(SIDEBAR_STATE)
 
 /** In `<head>`, so a static page paints each sidebar the way the person left it. */
 export function SidebarStateScript() {
-  return (
-    <script
-      // oxlint-disable-next-line react/no-danger -- A fixed script that must run before the first paint.
-      dangerouslySetInnerHTML={{ __html: `try{${RESTORED}}catch{}` }}
-    />
-  );
+  return <InlineScript script={`try{${RESTORED}}catch{}`} />;
 }
 
 /** Shown from `lg`; smaller screens reach the same links from their own bar. */

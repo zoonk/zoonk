@@ -1,7 +1,7 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";

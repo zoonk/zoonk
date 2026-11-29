@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { getBreakEven } from "@zoonk/core/exams/net-score";
+import { getBreakEven } from "@zoonk/core/exams/scoring/net-score";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { EyeOffIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

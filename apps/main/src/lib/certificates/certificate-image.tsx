@@ -1,6 +1,6 @@
 import "server-only";
 import { getOpenGraphLogo } from "@/lib/metadata/open-graph-brand";
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type CertificateImageVariant } from "@zoonk/utils/certificate-links";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";

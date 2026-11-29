@@ -1,8 +1,8 @@
 import { getPathname } from "@/i18n/navigation";
 import { SIGNED_IN_COOKIE } from "@/lib/auth/auth-change";
 import { SESSION_HINT, SESSION_HINT_COOKIE } from "@zoonk/auth/session-hint";
-import { verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott/callback";
-import { getSafeAppRelativePath } from "@zoonk/core/auth/ott/redirect";
+import { verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott-callback";
+import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";

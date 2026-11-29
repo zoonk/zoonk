@@ -1,11 +1,11 @@
-import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws";
+import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import {
   type FoundLessonLaw,
   type LessonLawsPrompt,
   linkLessonLaws,
   loadLessonLawsInput,
   replanUnsourcedLesson,
-} from "@zoonk/core/library/lessons/laws";
+} from "@zoonk/core/library/lessons/lesson-laws";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 
 export type NamedLessonLaws = { laws: LessonLaw[]; prompt: LessonLawsPrompt };

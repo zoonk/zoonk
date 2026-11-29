@@ -1,6 +1,6 @@
 import "server-only";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
-import { getCourse } from "@zoonk/core/courses/get-by-slug";
+import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { createCatalogOpenGraphImage } from "./catalog-opengraph-image";
 

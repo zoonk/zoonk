@@ -1,5 +1,5 @@
 import { DISPOSABLE_EMAIL_ERROR_CODE } from "@zoonk/auth/email-signup-contract";
-import { RESTORE_KEY_ERROR_CODES } from "@zoonk/auth/restore-key-contract";
+import { RESTORE_KEY_ERROR_CODES } from "@zoonk/auth/restore-keys/restore-key-contract";
 
 export const sessionErrorCodes = {
   accountDisabled: "ACCOUNT_DISABLED",

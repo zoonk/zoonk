@@ -1,6 +1,6 @@
 "use client";
 
-import { type CheckpointQuestion } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { BrainIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";

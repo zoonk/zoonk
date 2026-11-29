@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useShortFocusName } from "./use-short-plan";
 

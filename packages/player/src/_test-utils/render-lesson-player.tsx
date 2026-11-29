@@ -2,8 +2,8 @@ import {
   type PlayableLibraryLesson,
   type PlayableTeachingStepOf,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { MathMarkupProvider } from "@zoonk/learn/rich-text/math-provider";
-import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/provider";
+import { MathMarkupProvider } from "@zoonk/learn/rich-text/math-markup-context";
+import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type ComponentProps, type ReactNode } from "react";
 import { vi } from "vitest";

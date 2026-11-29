@@ -2,7 +2,7 @@ package com.zoonk.android.ui.richtext
 
 /**
  * Lesson text is Markdown limited to emphasis, short lists, GFM tables of data, fenced code blocks,
- * inline code and `$...$` math (main's `@zoonk/learn/rich-text/parser`). This parser covers exactly
+ * inline code and `$...$` math (main's `@zoonk/learn/rich-text/rich-text-parser`). This parser covers exactly
  * that subset, so generated headings or links can never change a screen's layout.
  */
 enum class SegmentKind { Bold, Code, DisplayMath, Italic, Math, Text }

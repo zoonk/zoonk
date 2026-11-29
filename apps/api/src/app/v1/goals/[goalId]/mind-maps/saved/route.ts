@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { saveMindMapSchema } from "@zoonk/core/mind-maps/contract";
-import { saveMindMap } from "@zoonk/core/mind-maps/save";
+import { saveMindMapSchema } from "@zoonk/core/mind-maps/mind-map-contract";
+import { saveMindMap } from "@zoonk/core/mind-maps/save-mind-map";
 import { NextResponse } from "next/server";
 
 async function setSavedMindMap(

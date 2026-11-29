@@ -1,5 +1,5 @@
 import "server-only";
-import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Attempt, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";

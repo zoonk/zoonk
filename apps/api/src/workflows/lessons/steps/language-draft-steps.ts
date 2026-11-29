@@ -3,7 +3,7 @@ import {
   canRedraftLesson,
   getLessonGenerationState,
   isLessonSavedByRun,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type LanguageLessonFix,
   type LessonProblem,
@@ -11,11 +11,11 @@ import {
   holdBackLanguageLessonDraft,
   reviewLanguageLessonDraft,
   reviewLanguageLessonFix,
-} from "@zoonk/core/library/language/review-lesson";
+} from "@zoonk/core/library/language/review-language-lesson";
 import {
   type LanguageLessonDraft,
   publishLanguageLessonDraft,
-} from "@zoonk/core/library/language/write-lesson-content";
+} from "@zoonk/core/library/language/write-language-lesson-content";
 import { type LessonStreamStep } from "./lesson-progress-step";
 import {
   type LanguageDraftStage,

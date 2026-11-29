@@ -1,6 +1,6 @@
-import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/program-languages";
-import { type CodeRunResult } from "@zoonk/core/library/activities/sandbox-contract";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/programs/program-languages";
+import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

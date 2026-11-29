@@ -1,7 +1,7 @@
 "use client";
 
-import { type ChordQuality } from "@zoonk/core/library/activities/music";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { type ChordQuality } from "@zoonk/core/library/activities/templates/_utils/music";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { displayNoteName } from "./music-notes";
 

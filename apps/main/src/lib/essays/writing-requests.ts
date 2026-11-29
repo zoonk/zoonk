@@ -3,7 +3,10 @@
 import { sendFromBrowser } from "@/lib/api/browser-api";
 import { writingDraftSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { type WritingDraftAnswer, type WritingStartAnswer } from "@zoonk/learn/writing";
+import {
+  type WritingDraftAnswer,
+  type WritingStartAnswer,
+} from "@zoonk/learn/writing/writing-screen";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 const HTTP_CONFLICT = 409;

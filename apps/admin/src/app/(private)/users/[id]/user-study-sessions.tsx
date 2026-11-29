@@ -7,7 +7,7 @@ import {
   listUserStudySessions,
 } from "@/data/users/list-user-study-sessions";
 import { formatDay, toWords } from "@/lib/format";
-import { type DayMeterPart, DaySegment } from "@zoonk/learn/day-segments";
+import { type DayMeterPart, DaySegment } from "@zoonk/learn/today/day-segments";
 import { MeterParts } from "@zoonk/ui/components/meter";
 import { TableCell } from "@zoonk/ui/components/table";
 

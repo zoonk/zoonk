@@ -1,11 +1,11 @@
 "use client";
 
-import { isProfileQuestion } from "@zoonk/core/profile/questions/contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingStep,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
@@ -297,9 +297,6 @@ export function StepsFlow({
             onAnswer={answer}
             onPlacementDone={(attemptId) =>
               answer({ attemptId, question: "placement" }, { quiet: true })
-            }
-            onPlacementFinishFailed={(finishFailed) =>
-              setFailed(finishFailed ? { dayTooShort: null, step: "placement" } : null)
             }
             onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
             pending={

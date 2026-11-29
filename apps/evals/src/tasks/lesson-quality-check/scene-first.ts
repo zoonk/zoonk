@@ -1,5 +1,8 @@
-import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 
 type Recorded = { lesson: WrittenLesson; spec: LessonSpec };
 

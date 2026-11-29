@@ -3,11 +3,17 @@ import { MainDocumentLink } from "@/components/main-document-link";
 import { getAppLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getSession } from "@zoonk/core/users/session";
-import { AccountAskMark } from "@zoonk/learn/account-ask";
-import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "@zoonk/learn/page";
-import { TaskFrame } from "@zoonk/learn/task-frame";
-import { TaskStopMessage } from "@zoonk/learn/task-layout";
+import { getSession } from "@zoonk/core/users/get-session";
+import { AccountAskMark } from "@zoonk/learn/_components/account-ask";
+import {
+  Page,
+  PageHeader,
+  PageHeaderContent,
+  PageSubtitle,
+  PageTitle,
+} from "@zoonk/learn/_components/page";
+import { TaskStopMessage } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -19,7 +25,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { LockIcon, LogInIcon, UserPlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";

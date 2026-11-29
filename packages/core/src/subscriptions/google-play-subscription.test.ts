@@ -584,12 +584,13 @@ describe("Google Play subscriptions", () => {
         `Bearer ${await makePushToken({ audience: "https://example.com/push" })}`,
       ];
 
-      for (const authorization of authorizations) {
-        // oxlint-disable-next-line no-await-in-loop -- Each forged push is refused on its own.
-        await expect(push(notification, { authorization })).rejects.toMatchObject({
-          reason: "unauthorized",
-        });
-      }
+      const pushes = await Promise.allSettled(
+        authorizations.map((authorization) => push(notification, { authorization })),
+      );
+
+      expect(pushes).toMatchObject(
+        authorizations.map(() => ({ reason: { reason: "unauthorized" }, status: "rejected" })),
+      );
 
       expect(google.reads).toStrictEqual([]);
       await expect(findGoogleSubscription(purchaseToken)).resolves.toBeNull();

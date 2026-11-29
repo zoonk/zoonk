@@ -1,8 +1,8 @@
 "use client";
 
 import { getPathname, usePathname } from "@/i18n/navigation";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useSearchParams } from "next/navigation";
 import { type ComponentProps, type ComponentType, Suspense } from "react";
 

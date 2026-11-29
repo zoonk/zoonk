@@ -24,10 +24,9 @@ describe("concurrent merges joined by a prerequisite", () => {
 
       await skillPrerequisiteFixture({ prerequisiteId: second.id, skillId: first.id });
 
-      vi.mocked(getSession).mockResolvedValue(
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Merges read the trusted admin identity and role.
-        { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-      );
+      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+        ReturnType<typeof getSession>
+      >);
 
       const key = crypto.randomUUID();
       const trigger = `merge_gate_${key.replaceAll("-", "")}`;

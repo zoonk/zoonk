@@ -3,7 +3,7 @@
 import {
   type OnboardingAnswerInput,
   type OnboardingPurpose,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Choice, ChoiceList } from "../choice-list";
@@ -85,7 +85,7 @@ export function LevelStep({
     <StepForm
       canContinue={level !== null}
       subject={subject}
-      onContinue={() => level && onAnswer({ level: toLevelAnswer(level), question: "level" })}
+      onContinue={() => level && onAnswer({ ...toLevelAnswer(level), question: "level" })}
       pending={pending}
       title={t("How much do you already know?")}
     >

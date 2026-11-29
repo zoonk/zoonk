@@ -18,6 +18,15 @@ How to put a learner at a chosen point of a plan without calling a model, and ho
 - `--state <state>` writes a state no day reaches by itself: `placement` brings back onboarding's level check (`/start`, then the plan's reveal), `reveal` only the reveal, and `lessons-used-up` or `maps-used-up` a free learner's spent allowance. The seed's questions cover everything placement asks Pedro (the level check and `/placement-test`), Ana (`/focus-test`) and Marcos (`/level-test`), match and order questions included, so these tests open and run with no AI.
 - Copies are `persona-<name>-<key>@zoonk.test`. `pnpm dev:remove-test-learners --yes` removes them along with every other test learner except `onboarded-` ones, other agents' included, so run it when no one else's pass is using the database.
 
+## Walking on from a copy
+
+- For "come back the next day", reopen the same account after midnight in its time zone. A new copy with `--day` is another learner with none of the walk's actions.
+- A copy's day is the date it was made: the next calendar day it shows an ordinary unstarted day, so check its state, or make a fresh copy, before retaking a picture tied to its date.
+- A state written by hand (in the seed, a fixture or SQL) can be one core never builds. Before chasing a bug in a picture of one, check it against the data that made it.
+- A headless walk can make a real practice call: make `navigator.mediaDevices.getUserMedia` reject in the page, then pick "Type instead". A free learner's call minutes run out fast, so use a `--plus` copy.
+- A `tsx` script that imports core code reaching `@zoonk/ai` tasks fails on their `.md` prompts. Load it with `--import ./scripts/register-markdown.mts` from `apps/evals` (core's `revalidateTag` also needs `next/cache` stubbed outside Next), or make the write with SQL on the checkout's development database.
+- To act as a phone in Playwright, use a phone device from Playwright's `devices` (touch, a mobile user agent): a resized desktop window isn't a phone. A `fullPage` screenshot ends touch emulation until the next navigation, so take viewport shots, or load the page again after a full-page one.
+
 ### Copies of an onboarded learner
 
 Walk the onboarding once, then clone with `--from`. Sign up as `onboarded-<name>@zoonk.test` (such as `onboarded-sofia@zoonk.test`), walk the onboarding as that persona until Today shows the first session, and then leave that learner alone: walk copies instead. `pnpm dev:persona --from onboarded-sofia@zoonk.test [--day <n> | --away <days>] [--plus|--free] [--tz <zone>]` copies their goal, plan, Library links, sessions, history and private content into a new `persona-sofia-<key>@zoonk.test`, with no AI cost, so one paid onboarding serves every later pass.

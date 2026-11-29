@@ -1,6 +1,6 @@
 import { VisitorBarLinks } from "@/components/login-bar-link";
 import { NoAccountNote } from "@/components/public/no-account-note";
-import { LearnPageBar } from "@zoonk/learn/bar";
+import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export function CatalogPageBar({

@@ -1,8 +1,12 @@
 import { trackOnboardingProgress } from "@zoonk/core/analytics/track-onboarding-progress";
-import { checkWarmUp } from "@zoonk/core/library/warm-ups/check";
-import { claimWarmUp, failWarmUp, readWarmUpStatus } from "@zoonk/core/library/warm-ups/claim";
-import { saveWarmUp } from "@zoonk/core/library/warm-ups/save";
-import { writeWarmUp } from "@zoonk/core/library/warm-ups/write";
+import { checkWarmUp } from "@zoonk/core/library/warm-ups/check-warm-up";
+import {
+  claimWarmUp,
+  failWarmUp,
+  readWarmUpStatus,
+} from "@zoonk/core/library/warm-ups/claim-warm-up";
+import { saveWarmUp } from "@zoonk/core/library/warm-ups/save-warm-up";
+import { writeWarmUp } from "@zoonk/core/library/warm-ups/write-warm-up";
 
 export async function claimWarmUpStep(input: Parameters<typeof claimWarmUp>[0]) {
   "use step";

@@ -1,4 +1,4 @@
-import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/state";
+import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/lesson-generation-state";
 
 export async function failLessonContentStep(input: {
   lessonId: string;

@@ -4,6 +4,7 @@ import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 /** Runs older than the counted lesson-time limit must restart rather than resume. */
 const RUN_RESUME_WINDOW_MS = 1_800_000;
@@ -65,6 +66,7 @@ export async function hasAnswerSince(
   const later = await transaction.attempt.findFirst({
     select: { id: true },
     where: {
+      ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gt: since },
       stepId,
       userId,
@@ -254,6 +256,7 @@ export async function loadProgressAnswers({
     orderBy: { answeredAt: "asc" },
     select: { answer: true, answeredAt: true, isCorrect: true, score: true, stepId: true },
     where: {
+      ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
       step: { lessonId, ...(version === null ? CURRENT_STEPS : { version }) },
       userId,

@@ -1,7 +1,7 @@
 "use client";
 
-import { CodeListing } from "@zoonk/learn/code";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { CodeListing } from "@zoonk/learn/code/code-listing";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, StepBack, StepForward, X } from "lucide-react";

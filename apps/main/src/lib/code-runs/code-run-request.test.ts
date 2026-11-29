@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type CodeRunPhase } from "@zoonk/core/library/activities/sandbox-contract";
+import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestCodeRun } from "./code-run-request";
 

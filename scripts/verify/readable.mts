@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, unicorn/consistent-function-scoping, unicorn/prefer-dom-node-text-content -- The probe is sent to the page as one function, so its helpers live inside it (`probe.mts`), and it reads what shows (`innerText`), not hidden text. */
+/* oxlint-disable unicorn/consistent-function-scoping, unicorn/prefer-dom-node-text-content -- The probe is sent to the page as one function, so its helpers live inside it (`probe.mts`), and it reads what shows (`innerText`), not hidden text. */
 
 /**
  * What a learner can read on a screen: each visible text (its outermost element with text of its

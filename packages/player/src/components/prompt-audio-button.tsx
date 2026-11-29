@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
-import { useAudioKey } from "@zoonk/ui/hooks/keyboard";
+import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { PauseIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PromptAudio } from "../player-audio-context";

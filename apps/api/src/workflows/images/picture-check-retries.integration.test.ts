@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
-import { uploadImage } from "@zoonk/core/images/upload";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,22 +16,22 @@ import {
 } from "./_test-utils/image-results";
 import { pictureChecksWorkflow } from "./picture-checks-workflow";
 
-vi.mock("@zoonk/ai/tasks/images/check", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/images/image-check", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkLessonImage: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/images/generate", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/images/lesson-image", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLessonImage: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/images/scene", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/images/image-scene", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateImageScene: vi.fn(),
 }));
 
-vi.mock("@zoonk/core/images/upload", async (importOriginal) => ({
+vi.mock("@zoonk/core/images/upload-image", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   uploadImage: vi.fn(),
 }));

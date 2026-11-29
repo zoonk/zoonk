@@ -1,7 +1,7 @@
 import {
   isCompleteMolecule,
   parseMolecularFormula,
-} from "@zoonk/core/library/activities/chemistry";
+} from "@zoonk/core/library/activities/templates/_utils/chemistry";
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_BUILD,

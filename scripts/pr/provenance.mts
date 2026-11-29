@@ -12,7 +12,7 @@ const run = promisify(execFile);
 /** A whole diff of the app and packages, binary files included, can run to many megabytes. */
 const MAX_GIT_OUTPUT = 268_435_456;
 
-async function git(repository: string, args: string[]): Promise<string> {
+export async function git(repository: string, args: string[]): Promise<string> {
   const { stdout } = await run("git", args, {
     cwd: repository,
     encoding: "utf8",
@@ -56,6 +56,33 @@ export async function commitIncludes({
   );
 }
 
+export async function notInHistory({
+  commit,
+  repository,
+}: {
+  commit: string;
+  repository: string;
+}): Promise<string | undefined> {
+  if (await commitIncludes({ ancestor: commit, commit: "HEAD", repository })) {
+    return undefined;
+  }
+
+  const head = await git(repository, ["log", "-1", "--format=%h %s", "HEAD"]);
+  return `${commit.slice(0, 10)} is not in this branch's history; HEAD is ${head}`;
+}
+
+export async function latestCommit({
+  commit,
+  paths,
+  repository,
+}: {
+  commit: string;
+  paths: string[];
+  repository: string;
+}): Promise<string> {
+  return git(repository, ["log", "-1", "--format=%h %s", `${commit}..HEAD`, "--", ...paths]);
+}
+
 /**
  * The newest commit on HEAD after `commit` that touched `paths`, as "<short sha> <subject>"; a
  * commit HEAD doesn't contain (rebased away, another branch) counts as outdated by HEAD itself.
@@ -69,21 +96,13 @@ export async function latestCommitSince({
   paths: string[];
   repository: string;
 }): Promise<string | undefined> {
-  if (!(await commitIncludes({ ancestor: commit, commit: "HEAD", repository }))) {
-    const head = await git(repository, ["log", "-1", "--format=%h %s", "HEAD"]);
-    return `${commit.slice(0, 10)} is not in this branch's history; HEAD is ${head}`;
+  const missing = await notInHistory({ commit, repository });
+
+  if (missing) {
+    return missing;
   }
 
-  const latest = await git(repository, [
-    "log",
-    "-1",
-    "--format=%h %s",
-    `${commit}..HEAD`,
-    "--",
-    ...paths,
-  ]);
-
-  return latest || undefined;
+  return (await latestCommit({ commit, paths, repository })) || undefined;
 }
 
 async function uncommittedChanges({

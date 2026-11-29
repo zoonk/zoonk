@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/seed/personas";
+import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { seedPersonaCopy } from "./seed";
 import { type E2EUser } from "./users";
 

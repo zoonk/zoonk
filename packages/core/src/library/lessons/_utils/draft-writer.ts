@@ -1,6 +1,6 @@
 import "server-only";
 import { type CallReuse } from "@zoonk/ai/provider-options";
-import { getLessonWriterModel } from "@zoonk/ai/tasks/lesson-writer";
+import { getLessonWriterModel } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type HeldBackDraft } from "../../generation/held-back-drafts";
 
 export function pickDraftWriter({

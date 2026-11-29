@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterMindMapView } from "@zoonk/core/mind-maps/contract";
+import { type ChapterMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { createContext, use } from "react";
 import { useRereadServed, useServedState } from "../_utils/use-served-state";
 import { type MindMapActions } from "../mind-maps/mind-map-actions";

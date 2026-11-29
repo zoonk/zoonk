@@ -1,7 +1,7 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { getSession } from "@zoonk/core/users/session";
-import { FeedbackForm, FeedbackFormSkeleton } from "@zoonk/learn/feedback/form";
-import { Page } from "@zoonk/learn/page";
+import { getSession } from "@zoonk/core/users/get-session";
+import { Page } from "@zoonk/learn/_components/page";
+import { FeedbackForm, FeedbackFormSkeleton } from "@zoonk/learn/feedback/feedback-form";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { FollowUs } from "../_components/follow-us";

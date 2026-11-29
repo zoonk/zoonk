@@ -3,7 +3,7 @@ import { readQueryParams } from "@/lib/request-input";
 import { serializeToday } from "@/lib/study-session-serializers";
 import { todayUnavailableError } from "@/lib/today-errors";
 import { todayStudySessionInputSchema } from "@zoonk/core/sessions/contract";
-import { getTodayView } from "@zoonk/core/view-models/today/get";
+import { getTodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { NextResponse } from "next/server";
 
 async function getToday(request: Request) {

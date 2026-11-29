@@ -1,5 +1,8 @@
-import { type CallWriting } from "@zoonk/core/language/conversations/call-writing";
-import { CALL_READY_STEP, type CallWritingStepName } from "@zoonk/core/library/generation/steps";
+import { type CallWriting } from "@zoonk/core/language/conversations/call-writing-contract";
+import {
+  CALL_READY_STEP,
+  type CallWritingStepName,
+} from "@zoonk/core/library/generation/generation-steps";
 import { type QuestionWritingResult, runQuestionWriting } from "../goals/question-writing-run";
 import {
   type WrittenTaskCard,

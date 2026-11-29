@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { getActiveSubscription } from "@zoonk/core/auth/subscription";
-import { getCurrentUser } from "@zoonk/core/users/current";
-import { getCurrentUserHasAppleAccount } from "@zoonk/core/users/has-apple-account";
+import { getCurrentUser } from "@zoonk/core/users/current-user";
+import { getCurrentUserHasAppleAccount } from "@zoonk/core/users/get-current-user-has-apple-account";
 import { NextResponse } from "next/server";
 import { createMeResponse } from "./me-response";
 

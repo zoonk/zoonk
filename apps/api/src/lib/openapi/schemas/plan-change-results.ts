@@ -1,6 +1,6 @@
-import { ownLevelSchema } from "@zoonk/core/learner/placement/contract";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
+import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { type OwnLevelChange } from "@zoonk/core/plans/own-level-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

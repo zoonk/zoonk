@@ -1,7 +1,7 @@
 "use client";
 
-import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/contract";
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/contract";
+import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
+import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { MicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

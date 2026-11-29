@@ -1,6 +1,6 @@
 import "server-only";
-import { listCourses } from "@zoonk/core/courses/list";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get";
+import { listCourses } from "@zoonk/core/courses/list-courses";
+import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import UNLISTED_ROUTE from "./catalog-placeholder.json";
 
 /** Every other page is written on its first request and kept, so the build stays short as the catalog grows. */

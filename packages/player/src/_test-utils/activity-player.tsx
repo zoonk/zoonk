@@ -1,5 +1,5 @@
 import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
-import { type VoiceText } from "@zoonk/learn/speech/provider";
+import { type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { expect } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";

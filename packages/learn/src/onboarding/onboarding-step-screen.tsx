@@ -1,11 +1,11 @@
 "use client";
 
-import { isProfileQuestion } from "@zoonk/core/profile/questions/contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingStep,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useAppLocale } from "../_utils/locale";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlanActions } from "../plan/plan-context";
@@ -158,7 +158,6 @@ function StepScreen({
   isGuest,
   onAnswer,
   onPlacementDone,
-  onPlacementFinishFailed,
   onViewChange,
   pending,
   plan,
@@ -174,7 +173,6 @@ function StepScreen({
   isGuest: boolean;
   onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
-  onPlacementFinishFailed: (failed: boolean) => void;
   /** A change made on a screen without answering it, such as the aim, read back. */
   onViewChange: (view: OnboardingView) => void;
   pending: boolean;
@@ -268,7 +266,6 @@ function StepScreen({
         <PlacementStepScreen
           actions={actions}
           onDone={onPlacementDone}
-          onFinishFailed={onPlacementFinishFailed}
           run={run}
           subject={subject}
           view={view}

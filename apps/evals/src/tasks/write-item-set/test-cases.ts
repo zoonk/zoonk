@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type WriteItemSetParams } from "@zoonk/ai/tasks/items/write-set";
+import { type WriteItemSetParams } from "@zoonk/ai/tasks/items/write-item-set";
 import { CEBRASPE, ENEM, JEE_ADVANCED } from "../generate-items/test-cases";
 
 type WriteItemSetInput = Omit<

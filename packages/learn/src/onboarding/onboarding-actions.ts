@@ -1,28 +1,28 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type GoalCreateInput } from "@zoonk/core/goals/contract";
-import { type LanguageAim } from "@zoonk/core/language/aims";
-import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
+import { type LanguageAim } from "@zoonk/core/language/aims/language-aims";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
+import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { type SourceReadStatus } from "@zoonk/core/library/sources/contract";
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
-import { type LessonVisual } from "@zoonk/core/library/steps/contract";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
+import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import {
   type PlanTimeAdvice,
   type PlanTimeAdviceInput,
   type PlanTimeToCover,
   type PlanTimeToCoverInput,
 } from "@zoonk/core/plans/time-advice-contract";
-import { type PlanView } from "@zoonk/core/plans/view-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingDraftView,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/plan-reveal";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -143,33 +143,31 @@ export type PlacementAnswer = PlacementAnswerInput["answer"];
 
 type LearnPlacementTest = Extract<NonNullable<PlanView["placementTest"]>, { kind: "learn" }>;
 
-/** A test taken from the plan, open or between its parts. */
 export type PlacementAttemptView = NonNullable<LearnPlacementTest["attempt"]>;
 
 export type PlacementResult = NonNullable<LearnPlacementTest["result"]>;
 
 export type PlacementOutcome =
   | {
-      answered: number;
-      /** The test taken from the plan, when one is open; null for onboarding's and the Focus test. */
+      /** The course test, when one is open; null for the Focus test. */
       attempt: PlacementAttemptView | null;
-      complete: boolean;
-      /** 0 to 1. */
-      dayBudgetSpent: number;
-      dayBudgetUsed: boolean;
       /** An exam goal's placement is its Focus test; null for other goals. */
       focusTest: FocusTestView | null;
       next: PlacementQuestion | null;
-      /** The last finished test taken from the plan; it stays readable while another is open. */
       result: PlacementResult | null;
-      started: boolean;
       status: "ready";
       trueFalseLabels: TrueFalseLabels;
     }
   | { status: "failed" }
   | { attempt?: PlacementAttemptView | null; focusTest: FocusTestView | null; status: "notReady" }
-  | { status: "unavailable" }
-  | { status: "generationFailed" };
+  /** Nothing to ask: no test is open. `result` is the last test's, when one ended. */
+  | {
+      attempt?: PlacementAttemptView | null;
+      result?: PlacementResult | null;
+      status: "unavailable";
+    }
+  /** With an `attempt`, its questions couldn't be written: starting it again retries. */
+  | { attempt?: PlacementAttemptView | null; status: "generationFailed" };
 
 export type RevealedPlan = {
   plan: PlanView;
@@ -188,10 +186,9 @@ export type OnboardingActions = {
   /** The onboarding as it is after the aim moved; null when it couldn't be changed. */
   changeAim: (input: { aim: LanguageAim; goalId: string }) => Promise<OnboardingView | null>;
   createGoals: (input: GoalCreateInput) => Promise<CreateGoalsOutcome>;
+  /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;
-  getPlacement: (goalId: string) => Promise<PlacementOutcome>;
-  getPlacementMinutes: (goalId: string) => Promise<number>;
   getPlan: (goalId: string) => Promise<PlanOutcome>;
   /** `studyDays` count Sunday as 0. Null when it couldn't be read. */
   getTimeAdvice: (
@@ -202,21 +199,7 @@ export type OnboardingActions = {
     input: PlanTimeToCoverInput & { goalId: string; studyDays: number[] },
   ) => Promise<PlanTimeToCover | null>;
   joinWaitlist: (input: { instrument: string; language: string }) => Promise<WaitlistOutcome>;
-  answerPlacement: (input: {
-    answer: PlacementAnswer;
-    durationMs: number;
-    goalId: string;
-    itemId: string;
-  }) => Promise<PlacementOutcome>;
-  languageLevelTest: (goalId: string) => {
-    /** Ends a test that never opened, so a skip moves on; false when there was nothing to end. */
-    finish: () => Promise<boolean>;
-    switchLanguage: (language: string) => void;
-  };
-  languagePlanTest: (input: {
-    goalId: string;
-    walkTopics: () => Promise<boolean>;
-  }) => LanguagePlanTestActions;
+  languagePlanTest: (goalId: string) => LanguagePlanTestActions;
   placementTest: (goalId: string) => PlacementTestActions;
   askMaterial: (input: {
     language: string;
@@ -228,6 +211,8 @@ export type OnboardingActions = {
   /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
   markPlanRevealed: (goalId: string) => Promise<boolean>;
   startOver: (goalIds: string[]) => Promise<void>;
+  /** Shows the goal's setup in another language of the app, where the learner left it. */
+  switchAppLanguage: (input: { goalId: string; language: string }) => void;
   understanding: UnderstandingActions;
 };
 

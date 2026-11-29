@@ -1,10 +1,10 @@
 "use client";
 
-import { type ProfileQuestionView } from "@zoonk/core/profile/questions/contract";
+import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getString } from "@zoonk/utils/json";

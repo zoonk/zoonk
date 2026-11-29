@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { type LessonLaw, toArticleNumber } from "@zoonk/ai/tasks/lesson-laws";
+import { type LessonLaw, toArticleNumber } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { normalizeString } from "@zoonk/utils/string";
 
 type ExpectedLaw = {

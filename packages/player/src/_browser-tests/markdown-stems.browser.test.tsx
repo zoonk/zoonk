@@ -1,4 +1,4 @@
-import { collectMathMarkup } from "@zoonk/learn/rich-text/math";
+import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";

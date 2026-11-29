@@ -2,9 +2,9 @@ import {
   languageLevelTestViewSchema,
   levelTestOutLevelSchema,
   levelTestResultSchema,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { spokenAnswerFieldsSchema } from "@zoonk/core/library/language/spoken-answer-contract";
-import { noticedPatternSchema } from "@zoonk/core/view-models/language/contract";
+import { noticedPatternSchema } from "@zoonk/core/view-models/language/language-view-contract";
 import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

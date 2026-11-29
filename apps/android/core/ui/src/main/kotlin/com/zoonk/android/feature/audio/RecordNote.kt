@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.audio
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -65,27 +63,24 @@ fun MicrophoneOffNote(text: String) {
     }
 }
 
-/**
- * Main's `RecordNote`, the one line over a screen's Record in its bottom bar, read out by the bar's note as it changes: how to start, that it's listening, what went wrong,
- * or that the check is slow. Nothing while a take is checked in good time: Record or Check shows busy for that.
- */
 @Composable
 fun recordNote(
     status: VoiceRecorder.Status,
     checking: Boolean,
     issue: VoiceIssue?,
     navigator: AppNavigator? = null,
+    unavailable: String? = null,
 ): (@Composable () -> Unit)? {
     val check = checkNote(checking, failed = status == VoiceRecorder.Status.Idle && issue == VoiceIssue.Failed)
     return when {
-        status == VoiceRecorder.Status.Acquiring -> ({ RecordingHint(R.string.today_step_being_written) })
-        status is VoiceRecorder.Status.Recording -> ({ RecordingHint(R.string.audio_listening) })
+        status == VoiceRecorder.Status.Unavailable -> ({ NoteLine(unavailable ?: stringResource(R.string.audio_microphone_unavailable)) })
+        status != VoiceRecorder.Status.Idle -> null
         checking || issue == VoiceIssue.Failed -> check
         issue == VoiceIssue.NoSpeech -> ({ NoteLine(stringResource(R.string.audio_no_speech), wrong = true) })
-        issue == VoiceIssue.Unavailable -> ({ NoteLine(stringResource(R.string.audio_microphone_unavailable), wrong = true) })
+        issue == VoiceIssue.MissedStart -> ({ NoteLine(stringResource(R.string.audio_missed_start)) })
         issue == VoiceIssue.Refused -> ({ NoteLine(stringResource(R.string.audio_microphone_ask_again)) })
         issue is VoiceIssue.Limited -> navigator?.let { ({ LimitNote(issue, it) }) }
-        else -> ({ NoteLine(stringResource(R.string.audio_say_it)) })
+        else -> null
     }
 }
 
@@ -110,14 +105,6 @@ fun checkNote(
         checking && slow -> ({ NoteLine(stringResource(R.string.audio_checking_slow)) })
         else -> null
     }
-}
-
-/** TalkBack reading it would speak into the take, so it stays out of what TalkBack reads, as main's `aria-hidden` line does. */
-@Composable
-private fun RecordingHint(
-    @StringRes line: Int,
-) {
-    Text(stringResource(line), Modifier.clearAndSetSemantics {}, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

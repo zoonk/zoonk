@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
-import { planChangedSinceSchema } from "@zoonk/core/plans/changed-since-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import {
   planTimeAdviceSchema,
   planTimeToCoverSchema,

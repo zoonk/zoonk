@@ -72,7 +72,6 @@ const PHONE_WEEKS = 26;
 export async function UserActivity({ userId }: { userId: string }) {
   "use cache: private";
 
-  // oxlint-disable-next-line react/purity -- A cached Server Component reads the time once per cache entry and never re-renders on the client.
   const range = getContributionCalendarDateRange({ now: new Date() });
   const rows = await listUserActivity(userId, range.startDate);
   const byDay = new Map(rows.map((row) => [getContributionCalendarDateKey(row.date), row]));

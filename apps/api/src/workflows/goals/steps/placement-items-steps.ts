@@ -1,11 +1,11 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementSkillItems,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { type KeyCheckedItem } from "@zoonk/core/library/items/check-keys";
-import { createItems } from "@zoonk/core/library/items/create";
+import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
+import { createItems } from "@zoonk/core/library/items/create-items";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
   type PlacementItemFormat,
@@ -151,11 +151,12 @@ export async function pickPlacementBatchesStep({
   skillIds,
 }: PlacementItemsRequest): Promise<{
   batches: PlacementSkillBatch[];
+  prioritySkillIds: string[];
   quickFormat: PlacementQuickFormat;
 }> {
   "use step";
 
-  const { confirmingCount, quickFormat, skills } = await pickPlacementItemSkills({
+  const { confirmingCount, prioritySkillIds, quickFormat, skills } = await pickPlacementItemSkills({
     choice,
     exceptAnswered,
     forPlacement,
@@ -167,6 +168,7 @@ export async function pickPlacementBatchesStep({
 
   return {
     batches: toPlacementItemBatches({ quickCount: quickCount + confirmingCount, skills }),
+    prioritySkillIds,
     quickFormat,
   };
 }

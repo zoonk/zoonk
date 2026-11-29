@@ -1,5 +1,5 @@
-import { isMockAnswerPresent } from "@zoonk/core/exams/mocks/answer-presence";
-import { type MockDraft } from "@zoonk/core/exams/mocks/view-contract";
+import { isMockAnswerPresent } from "@zoonk/core/exams/mocks/mock-answer-presence";
+import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { type MockRunner } from "./mock-context";
 
 export function isDraftAnswered(draft: MockDraft | undefined): boolean {

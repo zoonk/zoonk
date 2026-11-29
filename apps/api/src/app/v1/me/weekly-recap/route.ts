@@ -3,7 +3,7 @@ import { readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeWeeklyRecap } from "@/lib/study-session-serializers";
 import { weeklyRecapInputSchema } from "@zoonk/core/milestones/contract";
-import { getWeeklyRecap } from "@zoonk/core/milestones/weekly-recap";
+import { getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { NextResponse } from "next/server";
 
 async function getRecap(request: Request) {

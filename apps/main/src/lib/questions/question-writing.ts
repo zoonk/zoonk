@@ -1,7 +1,7 @@
 import { postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 export type QuestionWriting =

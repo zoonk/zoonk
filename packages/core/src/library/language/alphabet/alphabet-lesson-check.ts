@@ -2,7 +2,7 @@ import {
   type PublishedAlphabetLesson,
   listAlphabetScreens,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-check";
+import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { getLanguageName } from "@zoonk/utils/languages";
 
 export const ALPHABET_LESSON_MINUTES = 5;

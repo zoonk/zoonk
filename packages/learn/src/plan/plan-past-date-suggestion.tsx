@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

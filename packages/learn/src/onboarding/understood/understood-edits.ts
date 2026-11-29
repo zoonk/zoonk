@@ -1,5 +1,5 @@
-import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/contract";
-import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/draft-edit-contract";
+import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
 
 type GoalDraft = UnderstoodGoalView["draft"];

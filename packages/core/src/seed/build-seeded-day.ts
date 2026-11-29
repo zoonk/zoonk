@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type SeededToday } from "@zoonk/db/seed";
+import { type SeededToday } from "@zoonk/db/prisma/seed";
 import { completeLessonPlanItems } from "../sessions/_utils/plan-items";
 import { planStudyDay } from "../sessions/_utils/plan-study-day";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";

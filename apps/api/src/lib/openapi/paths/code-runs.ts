@@ -1,4 +1,4 @@
-import { codeRunInputSchema } from "@zoonk/core/library/activities/sandbox-contract";
+import { codeRunInputSchema } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { z } from "zod";
 import {
   conflictResponse,

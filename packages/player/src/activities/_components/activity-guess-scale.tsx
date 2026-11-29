@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import {
   Slider,
   SliderControl,
@@ -8,7 +8,7 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@zoonk/ui/components/slider";
-import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { tickCounts } from "@zoonk/utils/plot-scale";
 import { MapPin } from "lucide-react";

@@ -1,11 +1,11 @@
 "use client";
 
-import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/program-languages";
-import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code";
-import { highlightCode } from "@zoonk/learn/code/highlight";
-import { useSpokenCode } from "@zoonk/learn/code/spoken";
-import { WaitOverStatus, hasWayOn } from "@zoonk/learn/help-limit";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/program-languages";
+import { WaitOverStatus, hasWayOn } from "@zoonk/learn/_components/help-limit-notice";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code/code-listing";
+import { highlightCode } from "@zoonk/learn/code/highlight-code";
+import { useSpokenCode } from "@zoonk/learn/code/spoken-code";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

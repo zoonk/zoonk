@@ -1,7 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { feedbackSubmissionSchema } from "@/lib/openapi/schemas/feedback";
 import { readBody } from "@/lib/request-input";
-import { submitFeedback } from "@zoonk/core/feedback/submit";
+import { submitFeedback } from "@zoonk/core/feedback/submit-feedback";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createFeedback(request: NextRequest) {

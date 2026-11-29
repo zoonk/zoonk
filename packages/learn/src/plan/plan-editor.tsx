@@ -13,7 +13,7 @@ import {
   SidePanelHeader,
   SidePanelTitle,
 } from "@zoonk/ui/components/side-panel";
-import { useIsMobile } from "@zoonk/ui/hooks/mobile";
+import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
 import { useExtracted } from "next-intl";
 import { RequestScope } from "./layout-shared";
 import { PlanActivities } from "./plan-activities";

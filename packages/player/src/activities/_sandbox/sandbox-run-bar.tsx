@@ -1,8 +1,8 @@
 "use client";
 
-import { type CodeRunPhase } from "@zoonk/core/library/activities/sandbox-contract";
+import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { RunFailure } from "./run-failure";

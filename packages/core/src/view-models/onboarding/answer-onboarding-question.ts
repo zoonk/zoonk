@@ -25,6 +25,7 @@ import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
 import { type GoalAnswerInput } from "./_utils/onboarding-answer-details";
+import { readOnboardingPlacementEvent } from "./_utils/onboarding-placement-event";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { type OnboardingAnswerInput } from "./onboarding-contract";
 
@@ -79,11 +80,27 @@ function trackAnswer({
   goal,
   input,
   changed,
+  previousGoal,
 }: {
-  goal: { id: string; userId: string };
+  goal: Goal;
+  previousGoal?: Goal;
   input: OnboardingAnswerInput;
   changed: boolean;
 }): void {
+  if (
+    changed &&
+    previousGoal &&
+    (input.question === "placement" || input.question === "schedule")
+  ) {
+    after(async () => {
+      const event = await readOnboardingPlacementEvent({ goal: previousGoal, input });
+
+      if (event) {
+        await trackLearnerEvents({ events: [event], goalId: goal.id, userId: goal.userId });
+      }
+    });
+  }
+
   if (changed) {
     trackOnboardingProgress({
       at: Date.now(),
@@ -209,7 +226,13 @@ export async function answerOnboardingQuestion({
     return { status: saved.status };
   }
 
-  trackAnswer({ changed: saved.goalIds.includes(goalId), goal, input });
+  trackAnswer({
+    changed: saved.goalIds.includes(goalId),
+    goal,
+    input,
+    previousGoal: saved.previousGoal,
+  });
+
   await settleGoalAnswer({ goal, goalIds: saved.goalIds, input });
 
   // "Pass a certificate" inside a language goal moves it to an exam goal for that certificate.

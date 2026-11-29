@@ -3,7 +3,7 @@ import {
   type SuggestProfileToolsInput,
   type SuggestProfileToolsSchema,
   suggestProfileTools,
-} from "@zoonk/ai/tasks/profile/suggest-tools";
+} from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES } from "./score-categories";
 import {
   type SuggestProfileToolsExpected,

@@ -1,7 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { recordGoalNoticeFormats } from "@zoonk/core/library/exams/notice-formats";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";

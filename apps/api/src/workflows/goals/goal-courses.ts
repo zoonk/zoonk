@@ -1,5 +1,8 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type CurriculumScope, getGraphCourseCountry } from "@zoonk/core/library/curriculum/scope";
+import {
+  type CurriculumScope,
+  getGraphCourseCountry,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalProduct } from "@zoonk/core/library/products/goal-product";
 import { type GoalKind } from "@zoonk/db";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";

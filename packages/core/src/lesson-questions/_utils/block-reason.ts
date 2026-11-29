@@ -1,4 +1,4 @@
-import { type PlanItemReason } from "@zoonk/ai/tasks/lessons/question-context";
+import { type PlanItemReason } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type StudySessionBlock } from "@zoonk/db";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { isOutsidePlanLesson } from "../../sessions/day-block";

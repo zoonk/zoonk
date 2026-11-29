@@ -21,7 +21,7 @@ export default defineRule({
     docs: { description: "An answer option is drawn by `AnswerOption`." },
     messages: {
       answerOption:
-        'A second {{name}}: draw an answer option with `AnswerOption` (`@zoonk/learn/answer-option`); pass `type="submit"` for a form.',
+        'A second {{name}}: draw an answer option with `AnswerOption` (`@zoonk/learn/_components/answer-option`); pass `type="submit"` for a form.',
     },
     schema: [],
     type: "problem",

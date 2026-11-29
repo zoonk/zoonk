@@ -1,12 +1,12 @@
 "use server";
 
-import { openStudyDay } from "@zoonk/core/sessions/open";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import {
   type DayTargetStatus,
   type OpenStudyDayInput,
   openStudyDayInputSchema,
 } from "@zoonk/core/sessions/open-day-contract";
+import { openStudyDay } from "@zoonk/core/sessions/open-study-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 

@@ -1,5 +1,8 @@
-import { type getExamBlueprint } from "@zoonk/core/library/exams/get";
-import { type SourceReadStatus, reusePolicySchema } from "@zoonk/core/library/sources/contract";
+import { type getExamBlueprint } from "@zoonk/core/library/exams/get-exam-blueprint";
+import {
+  type SourceReadStatus,
+  reusePolicySchema,
+} from "@zoonk/core/library/sources/source-contract";
 import { type Source, type SourceChangeNotice } from "@zoonk/db";
 
 type SourceRow = Pick<

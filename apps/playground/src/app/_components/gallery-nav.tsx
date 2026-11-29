@@ -1,4 +1,4 @@
-import { previewEntries } from "@zoonk/player/preview/catalog";
+import { previewEntries } from "@zoonk/player/preview/preview-catalog";
 import { cn } from "@zoonk/ui/lib/utils";
 import Link from "next/link";
 import { type GallerySelection, galleryHref } from "../_utils/gallery-params";

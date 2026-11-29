@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, use, useState } from "react";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { createContext, use } from "react";
 import { type BuddyPageRead } from "./buddy-first-page";
 
 function createBuddyPages() {
@@ -37,8 +38,7 @@ const BuddyPagesContext = createContext<ReturnType<typeof createBuddyPages> | nu
  * drawn before the conversation.
  */
 export function BuddyPages({ children }: { children: React.ReactNode }) {
-  // oxlint-disable-next-line react/hook-use-state -- Made once and never replaced, so there is no setter.
-  const [pages] = useState(createBuddyPages);
+  const pages = useFirstValue(createBuddyPages);
   return <BuddyPagesContext value={pages}>{children}</BuddyPagesContext>;
 }
 

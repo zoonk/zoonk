@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type GenerateItemsParams } from "@zoonk/ai/tasks/items/generate";
+import { type GenerateItemsParams } from "@zoonk/ai/tasks/items/generate-items";
 
 type GenerateItemsInput = Omit<
   OptionalCountry<GenerateItemsParams>,

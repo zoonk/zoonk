@@ -1,5 +1,5 @@
-import { evaluateExpression } from "@zoonk/core/library/activities/expression/evaluate";
-import { parseExpression } from "@zoonk/core/library/activities/expression/parse";
+import { evaluateExpression } from "@zoonk/core/library/activities/expression/evaluate-expression";
+import { parseExpression } from "@zoonk/core/library/activities/expression/parse-expression";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 
 export type PlotPoint = { x: number; y: number };

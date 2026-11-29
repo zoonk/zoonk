@@ -1,18 +1,18 @@
 import { execFileSync, spawnSync } from "node:child_process";
 
-const ROOT_ENTRIES = new Set([
+export const ROOT_ENTRIES = new Set([
   ".agents",
   ".claude",
   ".codex",
   ".gitattributes",
   ".github",
   ".gitignore",
+  ".ignore",
   ".mcp.json",
   ".oxfmtrc.json",
   ".oxlintrc.json",
   ".tool-versions",
   ".vercelignore",
-  ".vscode",
   "AGENTS.md",
   "CODE_OF_CONDUCT.md",
   "CONTRIBUTING.md",

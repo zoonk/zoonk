@@ -8,8 +8,11 @@ import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { postToApp } from "@/lib/http/post-to-app";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
-import { type MistakePracticeFeedback, MistakePracticeRun } from "@zoonk/learn/mistakes/practice";
-import { LessonPracticeStep } from "@zoonk/player/lesson/practice";
+import {
+  type MistakePracticeFeedback,
+  MistakePracticeRun,
+} from "@zoonk/learn/mistakes/mistake-practice-run";
+import { LessonPracticeStep } from "@zoonk/player/lesson/lesson-practice-step";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type ComponentProps } from "react";
 import { finishMistakePracticeAction, loadMistakePracticeAction } from "./practice-actions";
@@ -75,6 +78,7 @@ export function MistakePracticeClient({
         record: async ({
           audio,
           durationMs,
+          micStartupMs,
           stepId,
           mistakeId,
           attemptId,
@@ -85,6 +89,7 @@ export function MistakePracticeClient({
             attemptId,
             audio,
             durationMs,
+            micStartupMs,
             practice: { ...run, answerIds: runAnswerIds, mistakeId, practiceDurationMs },
             stepId,
             studySessionId: null,

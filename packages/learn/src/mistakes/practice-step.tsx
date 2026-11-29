@@ -23,7 +23,7 @@ import {
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillCountdown } from "./drill/drill-countdown";
-import { DrillIntro } from "./drill/drill-intro";
+import { DrillIdeas, DrillNote, DrillStartButton } from "./drill/drill-intro";
 import { type LessonHref, isIdeaFirst, pressesCheck } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
@@ -98,6 +98,10 @@ export function PracticeStepActions({
   const sender = phase.kind === "checking" ? phase.sender : null;
   const checking = sender !== null;
   const sound = usePlacedSound();
+
+  if (phase.kind === "idea") {
+    return <DrillStartButton onStart={run.start} />;
+  }
 
   return (
     <>
@@ -258,7 +262,7 @@ export function PracticeStepView({
   const { question } = step;
 
   if (phase.kind === "idea") {
-    return <DrillIntro drill={drill} lessonHref={lessonHref} onStart={run.start} />;
+    return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
   }
 
   const graded = phase.kind === "feedback" ? phase : null;
@@ -266,7 +270,7 @@ export function PracticeStepView({
   return (
     <>
       {step.firstOfEntry && !isIdeaFirst(drill) && (
-        <DrillIntro answered={graded !== null} drill={drill} lessonHref={lessonHref} />
+        <DrillNote answered={graded !== null} drill={drill} lessonHref={lessonHref} />
       )}
 
       {drill.timeLimitSeconds !== null && phase.kind === "answering" && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterMindMapView } from "@zoonk/core/mind-maps/contract";
+import { type ChapterMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { useExtracted } from "next-intl";
 import { type MindMapShown } from "./use-mind-map-request";
 

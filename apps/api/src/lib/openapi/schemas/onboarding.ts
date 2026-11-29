@@ -1,12 +1,16 @@
-import { examChoiceViewSchema } from "@zoonk/core/exams/choices/contract";
+import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { countryChoiceSchema, suggestedCountriesSchema } from "@zoonk/core/goals/country-contract";
-import { languageAimViewSchema, languageReasonViewSchema } from "@zoonk/core/language/aims/schemas";
+import {
+  languageAimViewSchema,
+  languageReasonViewSchema,
+} from "@zoonk/core/language/aims/language-aim-schemas";
 import { daySplitSchema, planReadinessSchema } from "@zoonk/core/plans/time-advice-contract";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   ONBOARDING_QUESTIONS,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+  onboardingPlacementSchema,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalSchema } from "./goals";
@@ -153,6 +157,7 @@ export const onboardingResponseSchema = z
         description:
           "A published Library course that teaches the goal, searched again once every question is answered",
       }),
+    placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
       description:
         "Whether the plan can answer the time question yet, as the time answers (`POST /goals/{goalId}/plan/time-to-cover` and `time-advice`) say it: the `schedule` screen opens on the plan's wait while `ready` is false (the notice reading's while `readingNotice` is true) and on the question once it's true, so it never switches screens before the plan's first answer. Those answers say when it changes",

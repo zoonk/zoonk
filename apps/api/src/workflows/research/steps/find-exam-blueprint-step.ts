@@ -1,6 +1,6 @@
 import { isCurrentEdition } from "@zoonk/core/library/exams/blueprint-reading";
+import { type ExamIdentity, buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { findSameExam } from "@zoonk/core/library/exams/find-same-exam";
-import { type ExamIdentity, buildExamIdentityKey } from "@zoonk/core/library/exams/identity";
 
 type ExamBlueprintLookup = {
   identity: ExamIdentity;

@@ -5,7 +5,7 @@ import { readPathParams } from "@/lib/request-input";
 import {
   dismissGoalUploadRequest,
   getGoalUploadRequest,
-} from "@zoonk/core/library/sources/upload-request";
+} from "@zoonk/core/library/sources/goal-upload-request";
 import { NextResponse } from "next/server";
 
 type Context = RouteContext<"/v1/goals/[goalId]/upload-request">;

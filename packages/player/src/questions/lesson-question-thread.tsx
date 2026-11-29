@@ -1,7 +1,7 @@
 "use client";
 
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
-import { type TutorIdentity } from "@zoonk/learn/tutor-identity";
+import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import {
   Empty,
   EmptyContent,

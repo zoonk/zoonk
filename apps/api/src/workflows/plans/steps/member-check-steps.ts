@@ -1,5 +1,5 @@
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
-import { type AddedSkill } from "@zoonk/core/plans/contract";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import { type AddedSkill } from "@zoonk/core/plans/plan-contract";
 import {
   type ClaimedMemberCheck,
   type PlanMemberCheck,
@@ -8,7 +8,7 @@ import {
   listPlansOwingMemberCheck,
   offerMemberSkills,
   toMemberSkills,
-} from "@zoonk/core/plans/member-check";
+} from "@zoonk/core/plans/plan-member-check";
 import { toContentAnalytics } from "../../_shared/content-analytics";
 import {
   type MemberCheckInputs,

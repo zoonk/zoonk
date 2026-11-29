@@ -1,9 +1,9 @@
 "use client";
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/team";
+import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type MomentCeremony } from "@zoonk/learn/session/moment-ceremony";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
@@ -41,6 +41,7 @@ export type LessonPlayerActions = {
     attemptId: string;
     audio: Blob;
     durationMs: number;
+    micStartupMs?: number;
     stepId: string;
   }) => void;
 };

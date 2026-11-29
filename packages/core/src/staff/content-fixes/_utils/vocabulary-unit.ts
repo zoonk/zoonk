@@ -6,7 +6,7 @@ import { copySpokenSentence } from "../../../library/language/_utils/language-le
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
-import { deleteWrittenFromScreen, writtenFromScreen } from "../handlers/screens";
+import { deleteWrittenFromScreens, writtenFromScreen } from "../handlers/screens";
 import { type FixUnit } from "./resolved-change";
 import { findLessonsWithWordTiles } from "./word-tile-lessons";
 
@@ -226,19 +226,33 @@ export async function vocabularyEffects(
 async function copySpokenScreens(tx: TransactionClient, changes: readonly StoredChange[]) {
   const screens = await findCopyingScreens(tx, changes);
 
+  if (screens.length === 0) {
+    return;
+  }
+
+  const links = await tx.lessonSentence.findMany({
+    select: {
+      lessonId: true,
+      sentence: { select: { romanization: true, sentence: true } },
+      sentenceId: true,
+      translation: true,
+    },
+    where: {
+      OR: screens.flatMap(({ lessonId, sentenceId }) =>
+        sentenceId ? [{ lessonId, sentenceId }] : [],
+      ),
+    },
+  });
+
+  const linkOf = new Map(links.map((link) => [`${link.lessonId}:${link.sentenceId}`, link]));
+
   for (const screen of screens) {
-    // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
-    const link = await tx.lessonSentence.findUnique({
-      select: { sentence: { select: { romanization: true, sentence: true } }, translation: true },
-      where: {
-        lessonId_sentenceId: { lessonId: screen.lessonId, sentenceId: screen.sentenceId ?? "" },
-      },
-    });
+    const link = linkOf.get(`${screen.lessonId}:${screen.sentenceId}`);
 
     if (link && isJsonObject(screen.content)) {
       const { romanization: _romanization, translation: _translation, ...kept } = screen.content;
 
-      // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
+      // oxlint-disable-next-line no-await-in-loop -- Each screen gets its own content, and an interactive transaction runs one statement at a time.
       await tx.step.update({
         data: {
           content: {
@@ -308,9 +322,8 @@ export async function applyVocabularyUnit(
 ): Promise<void> {
   const screens = await findShowingScreens(tx, changes);
 
-  for (const stepId of screens) {
-    // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
-    await deleteWrittenFromScreen(tx, stepId);
+  if (screens.length > 0) {
+    await deleteWrittenFromScreens(tx, screens);
   }
 
   await copySpokenScreens(tx, changes);

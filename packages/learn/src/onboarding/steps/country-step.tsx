@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import {

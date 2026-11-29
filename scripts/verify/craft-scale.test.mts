@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- The fixtures are font sizes in pixels. */
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -5,7 +5,7 @@ import { readBody } from "@/lib/request-input";
 import { startResearch } from "@/lib/research";
 import { readClientRunStatus } from "@/workflows/_shared/run-activity";
 import { startResearchUploadAnswer } from "@/workflows/research/answer-research-upload-workflow";
-import { answerGoalUploadRequest } from "@zoonk/core/library/sources/upload-request";
+import { answerGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { type NextRequest, NextResponse } from "next/server";
 import { getRun } from "workflow/api";
 

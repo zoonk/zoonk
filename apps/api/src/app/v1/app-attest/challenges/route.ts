@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { authRateLimitError } from "@/lib/auth-rate-limit-error";
-import { createAppChallenge } from "@zoonk/auth/app-challenge";
+import { createAppChallenge } from "@zoonk/auth/native-app-challenge";
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest, NextResponse } from "next/server";
 

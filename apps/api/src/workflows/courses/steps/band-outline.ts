@@ -2,14 +2,14 @@ import {
   type CourseOutlineParams,
   type generateCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { type CourseOutline } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
   type CurriculumScope,
   type GoalSkillRef,
   getScopeModel,
-} from "@zoonk/core/library/curriculum/scope";
+} from "@zoonk/core/library/curriculum/curriculum-scope";
+import { type CourseOutline } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
 import { type ExtensionPlan } from "@zoonk/core/library/curriculum/skill-extensions";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";

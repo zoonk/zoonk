@@ -1,6 +1,6 @@
 import { type AppRoute } from "@/i18n/navigation";
 import { type getMenu } from "@/lib/menu";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { normalizeString } from "@zoonk/utils/string";
 import {
   ArrowLeftRightIcon,

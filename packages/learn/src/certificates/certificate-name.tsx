@@ -107,7 +107,6 @@ export function CertificateNameField({
           aria-describedby={`${id}-hint`}
           aria-invalid={isTooLong}
           autoComplete="name"
-          // oxlint-disable-next-line jsx-a11y/no-autofocus -- The field is what the learner asked for, or the one thing between them and sharing.
           autoFocus={Boolean(current)}
           id={`${id}-name`}
           name="name"

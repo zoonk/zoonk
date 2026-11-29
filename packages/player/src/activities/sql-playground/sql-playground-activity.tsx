@@ -1,7 +1,7 @@
 "use client";
 
-import { checkActivityAnswer } from "@zoonk/core/library/activities/answers";
-import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/program-limits";
+import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";

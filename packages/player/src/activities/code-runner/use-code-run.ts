@@ -1,13 +1,17 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import {
   type ProgramLanguage,
   isCodeTooLong,
   isSandboxLanguage,
-} from "@zoonk/core/library/activities/program-languages";
-import { type CodeRunPhase } from "@zoonk/core/library/activities/sandbox-contract";
-import { type HelpLimit, timedSlowDown, useLiveLimit } from "@zoonk/learn/help-limit";
+} from "@zoonk/core/library/activities/programs/program-languages";
+import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
+import {
+  type HelpLimit,
+  timedSlowDown,
+  useLiveLimit,
+} from "@zoonk/learn/_components/help-limit-notice";
 import { useRef, useState } from "react";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type CodeRunOutcome } from "../../lesson/lesson-player-types";

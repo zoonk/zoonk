@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanPhaseCheckpointView } from "@zoonk/core/plans/view-contract";
+import { type PlanPhaseCheckpointView } from "@zoonk/core/plans/plan-view-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";

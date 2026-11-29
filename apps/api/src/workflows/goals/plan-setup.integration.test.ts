@@ -1,6 +1,6 @@
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/relevance";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/routine-fit";
-import { createGoalPlan } from "@zoonk/core/plans/create";
+import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
+import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
+import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -12,12 +12,12 @@ import { start } from "workflow/api";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { goalContentWorkflow } from "./goal-content-workflow";
 
-vi.mock("@zoonk/ai/tasks/memory/relevance", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/memory/memory-relevance", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   selectRelevantMemoryFacts: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/plans/routine-fit", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/plans/plan-routine-fit", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fitPlanToRoutineFacts: vi.fn(),
 }));

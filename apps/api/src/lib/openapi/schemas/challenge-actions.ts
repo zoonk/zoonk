@@ -1,4 +1,4 @@
-import { planEffectSchema } from "@zoonk/core/plans/effect-contract";
+import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { checkpointMoveResponseSchema } from "./checkpoints";

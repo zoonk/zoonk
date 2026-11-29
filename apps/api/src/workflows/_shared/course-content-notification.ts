@@ -1,4 +1,4 @@
-import { type CourseContentWrite } from "@zoonk/core/cache/course-content";
+import { type CourseContentWrite } from "@zoonk/core/cache/revalidate-course-content";
 import { start } from "workflow/api";
 import { courseContentNotificationWorkflow } from "./course-content-notification-workflow";
 

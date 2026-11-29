@@ -1,6 +1,6 @@
-import { fitOptions } from "@zoonk/ai/tasks/fit-options";
+import { fitOptions } from "@zoonk/ai/tasks/_utils/fit-options";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type GeneratedItem, MAX_OPTIONS } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem, MAX_OPTIONS } from "@zoonk/ai/tasks/items/item-schemas";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { normalizeString } from "@zoonk/utils/string";
 import { repairMarkdown } from "@zoonk/utils/text-repairs";

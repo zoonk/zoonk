@@ -1,7 +1,7 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { answerMistakePractice } from "@zoonk/core/mistakes/answer-mistake-practice";
 import { mistakePracticeAnswerInputSchema } from "@zoonk/core/mistakes/contract";
-import { answerMistakePractice } from "@zoonk/core/mistakes/practice-answer";
-import { type MistakePracticeFeedback } from "@zoonk/learn/mistakes/practice";
+import { type MistakePracticeFeedback } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const mistakeIdSchema = uuidSchema();

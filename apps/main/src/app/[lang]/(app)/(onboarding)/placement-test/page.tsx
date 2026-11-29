@@ -1,11 +1,11 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { getGoalPlan } from "@zoonk/core/plans/get";
-import { OnboardingPage } from "@zoonk/learn/onboarding/frame";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
-import { FocusTestSkeleton } from "@zoonk/learn/onboarding/skeletons";
+import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
+import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -39,10 +39,15 @@ async function PlacementTestContent() {
     return null;
   }
 
+  if (goal.kind === "language") {
+    redirect({ href: "/level-test", locale });
+    return null;
+  }
+
   const plan = await getGoalPlan(goal.id);
   const test = plan.status === "ready" ? plan.plan.placementTest : null;
 
-  if (!test) {
+  if (test?.kind !== "learn" || (!test.attempt && !test.offer && !test.result)) {
     redirect({ href: "/plan", locale });
     return null;
   }
@@ -50,10 +55,9 @@ async function PlacementTestContent() {
   return (
     <OnboardingPage backHref="/plan">
       <PlacementTestClient
-        arrivesAtLevelTest={test.kind === "language" && !test.attempt}
         goalId={goal.id}
+        offer={test.offer}
         subject={getGoalSubject(goal, locale)}
-        wholeCourseMinutes={test.estimatedMinutes}
       />
     </OnboardingPage>
   );

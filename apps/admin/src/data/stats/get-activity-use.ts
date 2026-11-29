@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet-identity";
+import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
 import { prisma, sql } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 

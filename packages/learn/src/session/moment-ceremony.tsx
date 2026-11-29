@@ -1,6 +1,6 @@
 "use client";
 
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/contract";
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { useEffect, useRef, useState } from "react";
 import { STEP_TITLE_SLOT } from "../_components/step-card";
 import { focusStepTitle } from "../_components/steps";

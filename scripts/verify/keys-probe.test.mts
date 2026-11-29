@@ -85,7 +85,7 @@ test("really folds and restores the sidebar and presses the pick-one group's dow
   document.body.innerHTML = markup;
   const pressed: string[] = [];
   const scenario = { mode: "normal", presses: 0 };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This adapter supplies only the browser operations exercised by the keyboard walk.
+
   const page = {
     evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
     goto: async () => {

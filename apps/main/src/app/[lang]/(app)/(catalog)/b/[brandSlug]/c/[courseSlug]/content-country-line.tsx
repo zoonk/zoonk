@@ -1,5 +1,5 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getVarietyName } from "@zoonk/utils/language-regions";
 import { getExtracted } from "next-intl/server";
 

@@ -1,7 +1,7 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
-import { type GoalView, regionChoiceSchema } from "@zoonk/core/goals/contract";
 import { goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
+import { type GoalView, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

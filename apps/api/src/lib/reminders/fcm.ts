@@ -1,4 +1,4 @@
-import { hasFirebaseServiceAccount, sendFirebaseMessage } from "@zoonk/auth/google-service-account";
+import { hasFirebaseServiceAccount, sendFirebaseMessage } from "@zoonk/auth/google/service-account";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";

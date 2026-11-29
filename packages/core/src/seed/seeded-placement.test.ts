@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/seed/personas";
+import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
@@ -103,7 +103,7 @@ describe("a reseed of a language course's level test", () => {
     });
 
     mockSession(user.id);
-    const started = await startLanguageLevelTest({ goalId: goal.id, length: "quick" });
+    const started = await startLanguageLevelTest({ goalId: goal.id });
 
     const owed = await prisma.followUp.count({
       where: { kind: "prepareLevelTestBank", userId: user.id },

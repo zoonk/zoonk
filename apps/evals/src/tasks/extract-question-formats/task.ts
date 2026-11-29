@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type QuestionFormat } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { type FormatsEvalInput, type FormatsEvalOutput, generateQuestionFormats } from "./generate";
 import { TEST_CASES } from "./test-cases";

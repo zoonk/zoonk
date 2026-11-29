@@ -1,7 +1,7 @@
 "use server";
 
-import { examResultInputSchema } from "@zoonk/core/exams/results/contract";
-import { reportExamResult } from "@zoonk/core/exams/results/report";
+import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
+import { reportExamResult } from "@zoonk/core/exams/results/report-exam-result";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";

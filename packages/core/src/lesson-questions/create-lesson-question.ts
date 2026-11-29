@@ -1,4 +1,4 @@
-import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/question-context";
+import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { after } from "next/server";

@@ -1,6 +1,9 @@
 "use client";
 
-import { type MockReviewEntry, type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import {
+  type MockReviewEntry,
+  type MockSectionView,
+} from "@zoonk/core/exams/mocks/mock-view-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import {
   Collapsible,

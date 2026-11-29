@@ -1,6 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
-import { type GenerateItemsParams, generateItems } from "@zoonk/ai/tasks/items/generate";
+import { type GenerateItemsParams, generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { readCriteria } from "../plain-language-criterion";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
 import { checkGeneratedItems, scoreGeneratedItems } from "./scorer";

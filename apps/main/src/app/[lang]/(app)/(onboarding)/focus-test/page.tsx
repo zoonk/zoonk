@@ -1,12 +1,12 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { FOCUS_TEST_GOAL_PARAM, FOCUS_TEST_STARTED_PARAM } from "@/lib/focus-test/focus-test-href";
-import { type GoalView } from "@zoonk/core/goals/contract";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { OnboardingPage } from "@zoonk/learn/onboarding/frame";
+import { FOCUS_TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
-import { FocusTestSkeleton } from "@zoonk/learn/onboarding/skeletons";
+import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
+import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -65,7 +65,6 @@ async function FocusTestContent({ searchParams }: Props) {
       <FocusTestClient
         backHref={backHref}
         goalId={goal.id}
-        started={query[FOCUS_TEST_STARTED_PARAM] !== undefined}
         subject={getGoalSubject(goal, locale)}
       />
     </OnboardingPage>

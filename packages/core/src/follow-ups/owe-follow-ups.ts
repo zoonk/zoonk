@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { type FollowUp } from "./follow-up-contract";
 import { startFollowUps } from "./follow-up-starter";
 
-// oxlint-disable-next-line complexity -- Each follow-up kind names its persisted deduplication key.
+// oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind name its deduplication key.
 function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "refreshStudyDay":
@@ -29,9 +29,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "prepareLevelTestOut":
       return followUp.input.attemptId;
     case "preparePlacementItems":
-      return followUp.input.placementPart
-        ? `whole-course:${followUp.input.goalId}`
-        : followUp.input.goalId;
+      return followUp.input.goalId;
     case "writeSecondTake":
       return followUp.input.skillId;
     case "writeLesson":

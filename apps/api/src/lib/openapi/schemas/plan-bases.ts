@@ -1,4 +1,4 @@
-import { type PlanBasesView } from "@zoonk/core/plans/view-contract";
+import { type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

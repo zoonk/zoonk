@@ -2,13 +2,16 @@ import { createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { parseInput, readBody } from "@/lib/request-input";
-import { MAX_CODE_BYTES, isCodeTooLong } from "@zoonk/core/library/activities/program-languages";
-import { runLearnerProgram } from "@zoonk/core/library/activities/run-learner-program";
+import {
+  MAX_CODE_BYTES,
+  isCodeTooLong,
+} from "@zoonk/core/library/activities/programs/program-languages";
+import { runLearnerProgram } from "@zoonk/core/library/activities/programs/run-learner-program";
 import {
   type CodeRunPhase,
   type CodeRunResult,
   codeRunInputSchema,
-} from "@zoonk/core/library/activities/sandbox-contract";
+} from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { after } from "next/server";
 import { z } from "zod";
 

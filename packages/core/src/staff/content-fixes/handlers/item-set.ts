@@ -217,26 +217,33 @@ export const itemSetReplace = defineFixHandler({
       },
     });
 
-    for (const copy of stored.copies) {
-      // oxlint-disable-next-line no-await-in-loop -- copies share the approval transaction
-      const item = await tx.item.findUniqueOrThrow({ where: { id: copy.id } });
-      const question = stored.after.questions.find((row) => row.id === copy.id);
+    const items = await tx.item.findMany({
+      where: { id: { in: stored.copies.map((copy) => copy.id) } },
+    });
 
-      if (!question) {
-        throw new Error("Missing prepared question.");
-      }
-      // oxlint-disable-next-line no-await-in-loop -- copies share the approval transaction
-      await tx.item.create({
-        data: {
+    await tx.item.createMany({
+      data: stored.copies.map((copy) => {
+        const item = items.find((row) => row.id === copy.id);
+        const question = stored.after.questions.find((row) => row.id === copy.id);
+
+        if (!item) {
+          throw new Error(`Missing item ${copy.id}.`);
+        }
+
+        if (!question) {
+          throw new Error("Missing prepared question.");
+        }
+
+        return {
           ...item,
           content: z.record(z.string(), z.json()).parse(question.content),
           createdAt: now,
           id: copy.replacementId,
           setId: stored.replacementId,
           updatedAt: now,
-        },
-      });
-    }
+        };
+      }),
+    });
 
     await tx.item.updateMany({
       data: { retiredAt: now },

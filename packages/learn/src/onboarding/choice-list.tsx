@@ -3,7 +3,7 @@
 import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
-import { useNumberKeys } from "@zoonk/ui/hooks/keyboard";
+import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { MAX_PICK_KEYS, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -22,7 +22,7 @@ import { useOnboardingAnnounce } from "./onboarding-announcer";
 export type Choice<Value extends string> = {
   /** What the choice asks for, such as a field. Shown under the list, so picking moves no row. */
   after?: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode;
   label: React.ReactNode;
   /** A short value at the row's end, such as what the choice comes to. */
   trailing?: React.ReactNode;
@@ -56,7 +56,7 @@ function ChoiceRowText({
   numberKeys,
 }: {
   children: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode;
   index: number;
   numberKeys: boolean;
 }) {

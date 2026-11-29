@@ -8,8 +8,8 @@ import {
   checkStatuteDrillKeys,
   loadStatuteDrillTargets,
   writeStatuteDrills,
-} from "@zoonk/core/exams/statutes/drill-targets";
-import { type KeyCheckedItem } from "@zoonk/core/library/items/check-keys";
+} from "@zoonk/core/exams/statutes/statute-drill-targets";
+import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 
 /** A first set per law: enough for a few days of drills, more as the plan reaches the law. */

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/image";
-import { matchLessonIcons } from "@zoonk/ai/tasks/icons/match";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
-import { uploadImage } from "@zoonk/core/images/upload";
-import { readSavedLessonMap } from "@zoonk/core/library/lessons/map";
+import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
+import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
+import { uploadImage } from "@zoonk/core/images/upload-image";
+import { readSavedLessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -7,10 +7,14 @@ import { type QuestionWriting } from "@/lib/questions/question-writing";
 import { TEST_OUT_RESULT_PARAM, TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-out-params";
 import { requestTestOutWriting } from "@/lib/test-out/test-out-writing";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
-import { type GenerationRun } from "@zoonk/learn/generation/run";
-import { type TestOutRecord, TestOutRun, type TestOutTest } from "@zoonk/learn/test-out";
-import { TestOutPreparing } from "@zoonk/learn/test-out/preparing";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
+import { TestOutPreparing } from "@zoonk/learn/questions/test-out-preparing";
+import {
+  type TestOutRecord,
+  TestOutRun,
+  type TestOutTest,
+} from "@zoonk/learn/questions/test-out-run";
 import { useState, useTransition } from "react";
 import { submitTestOutAction } from "./test-out-actions";
 

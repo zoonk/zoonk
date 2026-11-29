@@ -1,7 +1,7 @@
 "use client";
 
-import { LearnLink } from "@zoonk/learn/link";
-import { TaskHeaderMenu } from "@zoonk/learn/task-header";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon, ListIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

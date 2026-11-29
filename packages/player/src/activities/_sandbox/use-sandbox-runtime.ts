@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProgramKind } from "@zoonk/core/library/activities/program-limits";
+import { type ProgramKind } from "@zoonk/core/library/activities/programs/program-limits";
 import { useEffect, useState } from "react";
 import { warmUpSandbox } from "./sandbox-host";
 

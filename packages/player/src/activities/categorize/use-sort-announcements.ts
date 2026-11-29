@@ -1,4 +1,4 @@
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useExtracted } from "next-intl";
 
 type Card = { text: string };

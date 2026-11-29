@@ -1,6 +1,6 @@
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
-import { storeWebSource } from "@zoonk/core/library/sources/web";
+import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";

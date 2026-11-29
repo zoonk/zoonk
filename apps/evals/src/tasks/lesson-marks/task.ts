@@ -1,6 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
-import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks";
+import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
 import { LESSON_MARKS_SCORE_CATEGORIES } from "./score-categories";
 import { type LessonMarksEvalOutput, checkLessonMarks, scoreLessonMarks } from "./scorer";

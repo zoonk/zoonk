@@ -1,6 +1,6 @@
 import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
-import { startLibraryLesson } from "@zoonk/core/lesson-player/start";
+import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

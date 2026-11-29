@@ -1,8 +1,8 @@
 "use client";
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
-import { type FollowedRunProps } from "@zoonk/learn/generation/follower";
-import { type GenerationRun } from "@zoonk/learn/generation/run";
+import { type FollowedRunProps } from "@zoonk/learn/generation/generation-follower";
+import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useEffect, useEffectEvent, useReducer, useState } from "react";

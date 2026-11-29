@@ -1,10 +1,10 @@
-import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve";
+import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AIR_FRYER_EXAM, AIR_FRYER_ITEM, OVEN_ITEM } from "./_test-utils/air-fryer-batch";
 import { generatedMultipleChoice, generatedTypedItem } from "./_test-utils/generated-items";
 import { checkItemKeys } from "./check-item-keys";
 
-vi.mock("@zoonk/ai/tasks/items/solve", () => ({ solveItems: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
 
 function solvedAs(solutions: (ItemSolution | null)[]) {
   vi.mocked(solveItems).mockResolvedValue({ data: { solutions } } as never);

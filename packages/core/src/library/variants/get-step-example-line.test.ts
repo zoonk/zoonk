@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/relevance";
+import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

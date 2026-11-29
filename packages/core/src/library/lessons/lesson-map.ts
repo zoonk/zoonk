@@ -1,5 +1,5 @@
-import { getLessonMapShape } from "@zoonk/ai/tasks/lesson-writer/map";
-import { LESSON_MAP_SHAPES } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { getLessonMapShape } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
+import { LESSON_MAP_SHAPES } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LessonIcon, lessonIconSchema } from "../icons/lesson-icon-contract";

@@ -1,6 +1,6 @@
 "use client";
 
-import { toLanguageAimBand } from "@zoonk/core/language/aims";
+import { toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
 import { Button } from "@zoonk/ui/components/button";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

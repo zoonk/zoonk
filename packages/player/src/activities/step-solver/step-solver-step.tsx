@@ -1,9 +1,9 @@
 "use client";
 
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";

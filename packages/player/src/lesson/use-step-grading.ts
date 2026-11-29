@@ -2,7 +2,7 @@
 
 import { MAX_ANSWER_DURATION_MS } from "@zoonk/core/learner/contract";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
-import { CHECK_SLOW_MS } from "@zoonk/learn/check-note";
+import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useCallback, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
@@ -118,16 +118,21 @@ export function useStepGrading({
     [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.helped, state.stepStartedAt],
   );
 
+  // After a missed start, grade every later take on this step as heard.
+  const missedStartRef = useRef<string | null>(null);
+
   const submitSpokenAnswer = useCallback(
     async ({
       attemptId,
       audio,
       durationMs: spokenMs,
+      micStartupMs,
       stepId,
     }: {
       attemptId: string;
       audio: Blob;
       durationMs: number;
+      micStartupMs?: number;
       stepId: string;
     }) => {
       const step = state.steps[stepId];
@@ -138,11 +143,20 @@ export function useStepGrading({
 
       dispatch({ stepId, type: "checkStarted" });
       const { gradeSpokenAnswer } = adapters;
+      const measured = micStartupMs !== undefined && missedStartRef.current !== stepId;
 
       const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.spoken, () =>
         keepGrade({
           request: ensureRun().then((run) =>
-            run ? gradeSpokenAnswer({ attemptId, audio, durationMs: spokenMs, stepId }) : null,
+            run
+              ? gradeSpokenAnswer({
+                  attemptId,
+                  audio,
+                  durationMs: spokenMs,
+                  ...(measured && { micStartupMs }),
+                  stepId,
+                })
+              : null,
           ),
           stepId,
         }),
@@ -164,9 +178,14 @@ export function useStepGrading({
         outcome?.status === "limitReached" ||
         outcome?.status === "signUpRequired" ||
         outcome?.status === "slowDown" ||
+        outcome?.status === "missedStart" ||
         outcome?.status === "noSpeech"
           ? outcome
           : undefined;
+
+      if (outcome?.status === "missedStart") {
+        missedStartRef.current = stepId;
+      }
 
       dispatch({ issue, stepId, type: "checkFailed" });
     },

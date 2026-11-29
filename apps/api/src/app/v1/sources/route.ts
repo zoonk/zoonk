@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerSourcesQuerySchema } from "@/lib/openapi/schemas/research-sources";
 import { readQueryParams } from "@/lib/request-input";
 import { toSourceResource } from "@/lib/source-resources";
-import { listLearnerSources } from "@zoonk/core/library/sources/list-learner";
+import { listLearnerSources } from "@zoonk/core/library/sources/list-learner-sources";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function getLearnerSources(request: NextRequest) {

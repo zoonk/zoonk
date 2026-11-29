@@ -1,8 +1,8 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { type PlannedActivityChange } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type PlannedActivityChange } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonActivityPlanExpected } from "./test-cases";
 
 export const LESSON_ACTIVITY_PLAN_SCORE_CATEGORIES = defineScoreCategories([

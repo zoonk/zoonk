@@ -4,9 +4,10 @@ import {
   type CompletedLanguageConversation,
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
-import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { DayMoment } from "../../session/day-moment";
@@ -260,8 +261,7 @@ export function ConversationScreen({
     }),
   );
 
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the screen opens, never updated.
-  const [openedWithResult] = useState(Boolean(conversation.result));
+  const openedWithResult = useFirstValue(Boolean(conversation.result));
   const { result } = view;
   const ceremony = getCeremonyMoment({ moments: view, render: renderCeremony });
 

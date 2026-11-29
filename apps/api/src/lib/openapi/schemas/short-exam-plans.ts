@@ -1,4 +1,4 @@
-import { SHORT_EXAM_FOCUSES } from "@zoonk/core/plans/view-contract";
+import { SHORT_EXAM_FOCUSES } from "@zoonk/core/plans/plan-view-contract";
 import { z } from "zod";
 import { logicalDateSchema } from "./study-sessions";
 

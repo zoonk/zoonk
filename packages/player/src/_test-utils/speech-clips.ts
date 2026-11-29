@@ -1,5 +1,5 @@
 /* oxlint-disable no-magic-numbers -- A WAV header is fixed byte offsets and sizes. */
-import { type VoiceText } from "@zoonk/learn/speech/provider";
+import { type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { onTestFinished, vi } from "vitest";
 
 const SAMPLE_RATE = 8000;

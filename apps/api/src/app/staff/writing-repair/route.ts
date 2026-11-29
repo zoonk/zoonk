@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startNoticeReadingAgain } from "@/lib/freshness";
 import { readBody } from "@/lib/request-input";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { getStaffActor } from "@zoonk/core/staff/actor";
+import { getStaffActor } from "@zoonk/core/staff/get-staff-actor";
 import {
   listWrittenBlueprintRepairs,
   listWrittenGoalRepairs,

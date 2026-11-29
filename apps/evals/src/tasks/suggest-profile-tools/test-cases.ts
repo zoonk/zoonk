@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type SuggestProfileToolsInput } from "@zoonk/ai/tasks/profile/suggest-tools";
+import { type SuggestProfileToolsInput } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { type SuggestProfileToolsExpected } from "./scorer";
 
 type SuggestProfileToolsTestCase = TestCase<SuggestProfileToolsExpected, SuggestProfileToolsInput>;

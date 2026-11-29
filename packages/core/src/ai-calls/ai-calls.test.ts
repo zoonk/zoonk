@@ -1,4 +1,4 @@
-import { type AiGeneration } from "@zoonk/ai/ai-generation-sink";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
