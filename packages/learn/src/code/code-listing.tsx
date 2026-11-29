@@ -1,12 +1,13 @@
+import { findLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { BreakPoint, breaksBetween, withBreakPoints, withWordBreakPoints } from "./code-breaks";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
-import { type CodeTokenKind } from "./code-languages";
 import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
+import { type CodeTokenKind } from "./syntax-scanner";
 
 export { codeIndent, wrapIndent } from "./code-indent";
 
@@ -179,6 +180,7 @@ const CODE_SURFACE: Record<CodeFrameVariant, string> = {
 export function CodeFrame({
   children,
   className,
+  description,
   field = false,
   label,
   lines,
@@ -186,6 +188,7 @@ export function CodeFrame({
 }: {
   children: React.ReactNode;
   className?: string;
+  description?: string;
   field?: boolean;
   label: string;
   lines: readonly string[];
@@ -207,6 +210,7 @@ export function CodeFrame({
         className,
       )}
       data-variant={variant}
+      description={description}
       dir="ltr"
       label={label}
       style={style}
@@ -251,7 +255,12 @@ export function CodeListing(props: CodeListingProps) {
   const texts = lines.map((tokens) => codeLineText(tokens));
 
   return (
-    <CodeFrame label={label} lines={texts} variant={variant}>
+    <CodeFrame
+      description={findLanguage(language)?.name}
+      label={label}
+      lines={texts}
+      variant={variant}
+    >
       {lines.map((tokens, index) => {
         const tone = toneOf?.(index + 1) ?? "plain";
         const text = texts[index] ?? "";

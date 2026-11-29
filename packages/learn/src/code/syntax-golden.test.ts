@@ -7,7 +7,8 @@ describe("syntax highlighting corpus", () => {
     const source = code + (suffix?.text.repeat(suffix.count) ?? "");
     const highlighted = highlightCode(source, language);
 
-    expect(highlighted.map(codeLineText)).toStrictEqual(source.split("\n"));
+    expect(highlighted.map((line) => codeLineText(line))).toStrictEqual(source.split("\n"));
+
     expect(
       highlighted.map((line) =>
         line.map((token, index) => ({

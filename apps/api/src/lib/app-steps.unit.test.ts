@@ -1,4 +1,5 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
   numberedCheckContent,
   pictureCheckContent,
@@ -97,6 +98,31 @@ describe(toAppSteps, () => {
       { ...plain, baseMap: null, picture: null },
       { ...summary, picture: null },
     ]);
+  });
+
+  it("projects code metadata for a server runner and an on-device tracer", async () => {
+    const runner = activityContentFixtures.codeRunner;
+    const tracer = activityContentFixtures.codeTracer;
+
+    const steps = await toAppSteps([
+      {
+        ...mapActivity,
+        content: {
+          ...runner,
+          fields: { ...runner.fields, fileName: "lesson.java", language: "java" },
+        },
+      },
+      { ...explanation, content: { ...explanation.content, explore: tracer } },
+    ]);
+
+    expect(steps[0]).toMatchObject({
+      codeLanguage: { fileName: "Main.java", name: "Java", runsOnDevice: false },
+      content: { fields: { fileName: "lesson.java" } },
+    });
+
+    expect(steps[1]).toMatchObject({
+      codeLanguage: { fileName: "main.js", name: "JavaScript", runsOnDevice: true },
+    });
   });
 
   it("sends each screen's own picture, required only when its question is about numbered parts", async () => {

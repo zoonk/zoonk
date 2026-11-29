@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
 import { prepareNativeEnums } from "./native-enum-tags";
 
@@ -20,27 +21,28 @@ function serializeOpenAPIDocument(platform: keyof typeof OPENAPI_ARTIFACT_PATHS)
   return `${JSON.stringify(document, null, 2)}\n`;
 }
 
-async function checkOpenAPIArtifact(path: string, expected: string) {
+async function checkArtifact(path: string, expected: string) {
   const current = await readFile(path, "utf8").catch(() => null);
 
   if (current !== expected) {
-    throw new Error(`OpenAPI artifact ${path} is stale. Run pnpm openapi:generate.`);
+    throw new Error(`Generated artifact ${path} is stale. Run pnpm openapi:generate.`);
   }
 }
 
 async function main() {
-  await Promise.all(
-    (["apple", "android"] as const).map(async (platform) => {
-      const document = serializeOpenAPIDocument(platform);
-      const path = OPENAPI_ARTIFACT_PATHS[platform];
+  const catalog = `${JSON.stringify(codeLanguageCatalog(), null, 2)}\n`;
 
-      if (process.argv.includes("--check")) {
-        await checkOpenAPIArtifact(path, document);
-      } else {
-        await writeFile(path, document);
-      }
-    }),
-  );
+  const artifacts = (["apple", "android"] as const).flatMap((platform) => {
+    const path = OPENAPI_ARTIFACT_PATHS[platform];
+
+    return [
+      { content: serializeOpenAPIDocument(platform), path },
+      { content: catalog, path: resolve(path, "../code-languages.json") },
+    ];
+  });
+
+  const save = process.argv.includes("--check") ? checkArtifact : writeFile;
+  await Promise.all(artifacts.map(({ content, path }) => save(path, content)));
 }
 
 await main();

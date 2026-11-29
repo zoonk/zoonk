@@ -26,18 +26,16 @@ const COLUMNS_TARGET = 6;
 const ROWS_TARGET = 30;
 const TABLES_TARGET = 3;
 
-const runnerLanguageConventions = Object.values(PROGRAM_LANGUAGES).map(
-  ({ convention, fileName, name }) => `${name} (\`${fileName}\`): ${convention}`,
-);
+const runnerLanguageConventions = PROGRAM_LANGUAGE_IDS.map((id) => {
+  const { name, convention }: { name: string; convention?: string } = PROGRAM_LANGUAGES[id];
+  return convention ? `${name} (${convention.replace(/\.$/u, "")})` : name;
+});
 
-const languageSchema = z.enum(["javascript", "python"]);
-
-function codeLines(code: string): string[] {
-  return code.split("\n");
-}
+export const codeRunnerLanguageSchema = z.enum(PROGRAM_LANGUAGE_IDS);
+export const codeTracerLanguageSchema = z.enum(["javascript", "python"]);
 
 function lineCount(code: string): number {
-  return codeLines(code).length;
+  return code.split("\n").length;
 }
 
 const codeRunnerFields = z
@@ -48,7 +46,7 @@ const codeRunnerFields = z
       .describe(aimForItems(EDITABLE_LINES_TARGET)),
     expectedOutput: aimForCharacters(z.string().min(1), OUTPUT_TARGET),
     fileName: labelSchema.optional(),
-    language: z.enum(PROGRAM_LANGUAGE_IDS),
+    language: codeRunnerLanguageSchema,
     mistakes: z
       .array(
         z
@@ -71,7 +69,8 @@ function sameLine(first: string | undefined, second: string | undefined): boolea
 }
 
 function solutionIssues(fields: CodeRunnerFields) {
-  const [starter, solution] = [codeLines(fields.starterCode), codeLines(fields.solution)];
+  const starter = fields.starterCode.split("\n");
+  const solution = fields.solution.split("\n");
   const editable = new Set(fields.editableLines);
 
   const changesOtherLines =
@@ -101,7 +100,7 @@ function solutionIssues(fields: CodeRunnerFields) {
 
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library, no stdin and no network. Runnable languages: ${runnerLanguageConventions.join(" ")} The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, solution, expected output and feedback keyed by the output of each likely mistake.`,
+  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library, no stdin and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, solution, expected output and feedback keyed by the output of each likely mistake.`,
   expected: (fields) => ({ kind: "output", output: normalizeProgramOutput(fields.expectedOutput) }),
   fields: codeRunnerFields,
   id: "codeRunner",
@@ -132,7 +131,7 @@ const traceValueSchema = z.union([
 const codeTracerFields = z
   .object({
     code: codeSchema,
-    language: languageSchema,
+    language: codeTracerLanguageSchema,
     pauses: z
       .array(
         z

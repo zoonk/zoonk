@@ -289,6 +289,8 @@ async function runClaimedProgram({
 }
 
 export async function runLearnerProgram(input: CodeRunInput): Promise<RunAdmission> {
+  sandboxLanguageSchema.parse(input.language);
+
   const viewer = await getEntitlementViewer();
 
   if (!viewer) {

@@ -1,8 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { MAX_CODE_BYTES, SANDBOX_LANGUAGE_IDS, isCodeTooLong } from "./program-languages";
+import { MAX_CODE_BYTES, isCodeTooLong, isSandboxLanguage } from "./program-languages";
 
-export const sandboxLanguageSchema = z.enum(SANDBOX_LANGUAGE_IDS);
+export const sandboxLanguageSchema = z
+  .string()
+  .refine(isSandboxLanguage, "This language does not run on the server");
 
 export const codeRunInputSchema = z
   .object({

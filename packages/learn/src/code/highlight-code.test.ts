@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { type CodeToken, highlightCode } from "./highlight-code";
+import * as registry from "@zoonk/core/library/activities/programs/program-languages";
+import { assert, property, string } from "fast-check";
+import { describe, expect, it, vi } from "vitest";
+import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
 
 function colored(line: readonly CodeToken[] | undefined): [string, string][] {
   return (line ?? [])
@@ -12,6 +14,64 @@ function coloredLine(code: string, language: string | null): [string, string][] 
 }
 
 describe(highlightCode, () => {
+  it("keeps every source character through incomplete edits", () => {
+    assert(
+      property(string(), (code) => {
+        const lines = highlightCode(code, "js");
+        expect(lines.map((line) => codeLineText(line))).toStrictEqual(code.split("\n"));
+      }),
+    );
+  });
+
+  it("uses the catalog for languages with no runner", () => {
+    expect(coloredLine("display 'hello' *> greeting", "cobol")).toStrictEqual([
+      ["keyword", "display"],
+      ["string", "'hello'"],
+      ["comment", "*> greeting"],
+    ]);
+
+    expect(coloredLine("END-IF", "cobol")).toStrictEqual([["keyword", "END-IF"]]);
+
+    expect(coloredLine("echo 'hello' # greeting", "sh")).toStrictEqual([
+      ["builtin", "echo"],
+      ["string", "'hello'"],
+      ["comment", "# greeting"],
+    ]);
+  });
+
+  it("ignores optional features and renders an unsupported scanner requirement as plain text", () => {
+    const language = registry.findLanguage("js");
+
+    if (!language) {
+      throw new Error("Missing JavaScript profile");
+    }
+
+    const lookup = vi.spyOn(registry, "findLanguage");
+
+    try {
+      lookup.mockReturnValueOnce({
+        ...language,
+        syntax: { ...language.syntax, flags: ["futureColor"] },
+      });
+
+      expect(coloredLine("const n = 42", "js")).toStrictEqual([
+        ["keyword", "const"],
+        ["number", "42"],
+      ]);
+
+      lookup.mockReturnValueOnce({
+        ...language,
+        syntax: { ...language.syntax, requires: ["futureBoundary"] },
+      });
+
+      expect(highlightCode("const n = 42", "js")).toStrictEqual([
+        [{ kind: "plain", text: "const n = 42" }],
+      ]);
+    } finally {
+      lookup.mockRestore();
+    }
+  });
+
   it("colors Python keywords, built-ins, numbers and comments", () => {
     expect(coloredLine("for n in range(1, 100):  # count", "python")).toStrictEqual([
       ["keyword", "for"],

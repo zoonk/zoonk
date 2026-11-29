@@ -2802,6 +2802,38 @@
         }
       }
     },
+    "/code-languages": {
+      "get": {
+        "operationId": "listCodeLanguages",
+        "security": [],
+        "summary": "List code languages",
+        "tags": [
+          "Code"
+        ],
+        "responses": {
+          "200": {
+            "description": "Programming languages and their syntax profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeLanguageCatalog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/code-runs": {
       "post": {
         "description": "Runs one source file in a sandbox for the authenticated learner or guest. Source is limited to 64 KiB in UTF-8. One run can be active per learner across all languages. Repeating a request ID returns its completed result without another charge.",
@@ -2830,19 +2862,7 @@
                     "maxLength": 65536
                   },
                   "language": {
-                    "type": "string",
-                    "enum": [
-                      "cpp",
-                      "csharp",
-                      "go",
-                      "java",
-                      "kotlin",
-                      "php",
-                      "ruby",
-                      "rust",
-                      "swift",
-                      "typescript"
-                    ]
+                    "type": "string"
                   },
                   "requestId": {
                     "type": "string",
@@ -42863,6 +42883,149 @@
         ],
         "additionalProperties": false
       },
+      "CodeLanguageCatalog": {
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "syntax": {
+                  "type": "object",
+                  "properties": {
+                    "blockComments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "close": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "open": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "close",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "builtins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "flags": {
+                      "description": "Optional coloring rules",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "ignoreCase": {
+                      "type": "boolean"
+                    },
+                    "keywords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "lineComments": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "requires": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Scanner behaviors needed for token boundaries"
+                    },
+                    "strings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "close": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "open": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "escape": {
+                            "description": "How a closing delimiter is escaped: backslash or double",
+                            "type": "string"
+                          },
+                          "multiline": {
+                            "type": "boolean"
+                          },
+                          "prefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        },
+                        "required": [
+                          "close",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "blockComments",
+                    "builtins",
+                    "ignoreCase",
+                    "keywords",
+                    "lineComments",
+                    "requires",
+                    "strings"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "aliases",
+                "id",
+                "name",
+                "syntax"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "languages"
+        ],
+        "additionalProperties": false
+      },
       "CompletedLessonList": {
         "type": "object",
         "properties": {
@@ -61000,22 +61163,7 @@
                             "description": "Aim for 40 characters or fewer."
                           },
                           "language": {
-                            "type": "string",
-                            "enum": [
-                              "cpp",
-                              "csharp",
-                              "go",
-                              "java",
-                              "javascript",
-                              "kotlin",
-                              "php",
-                              "python",
-                              "ruby",
-                              "rust",
-                              "swift",
-                              "typescript",
-                              "__unknown_api_value__"
-                            ]
+                            "type": "string"
                           },
                           "mistakes": {
                             "type": "array",
@@ -61390,12 +61538,7 @@
                             "description": "Aim for 2000 characters or fewer."
                           },
                           "language": {
-                            "type": "string",
-                            "enum": [
-                              "javascript",
-                              "python",
-                              "__unknown_api_value__"
-                            ]
+                            "type": "string"
                           },
                           "pauses": {
                             "minItems": 1,
@@ -68422,6 +68565,31 @@
               "baseMap": {
                 "$ref": "#/components/schemas/ActivityBaseMap"
               },
+              "codeLanguage": {
+                "description": "The code runner or tracer's language and default file name, if present",
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "description": "The language's default program file name"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The language's display name"
+                  },
+                  "runsOnDevice": {
+                    "type": "boolean",
+                    "description": "Whether the program runs on the learner's device"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "name",
+                  "runsOnDevice"
+                ],
+                "additionalProperties": false
+              },
               "minTolerance": {
                 "nullable": true,
                 "description": "How far a `numeric` answer may always be from the right one on this template, when the check's own tolerance is tighter (a guess on a slider can't land closer than its steps): right within either. Null when the template has none",
@@ -73099,22 +73267,7 @@
                                 "description": "Aim for 40 characters or fewer."
                               },
                               "language": {
-                                "type": "string",
-                                "enum": [
-                                  "cpp",
-                                  "csharp",
-                                  "go",
-                                  "java",
-                                  "javascript",
-                                  "kotlin",
-                                  "php",
-                                  "python",
-                                  "ruby",
-                                  "rust",
-                                  "swift",
-                                  "typescript",
-                                  "__unknown_api_value__"
-                                ]
+                                "type": "string"
                               },
                               "mistakes": {
                                 "type": "array",
@@ -73241,12 +73394,7 @@
                                 "description": "Aim for 2000 characters or fewer."
                               },
                               "language": {
-                                "type": "string",
-                                "enum": [
-                                  "javascript",
-                                  "python",
-                                  "__unknown_api_value__"
-                                ]
+                                "type": "string"
                               },
                               "pauses": {
                                 "minItems": 1,
@@ -75361,6 +75509,31 @@
               },
               "baseMap": {
                 "$ref": "#/components/schemas/ActivityBaseMap"
+              },
+              "codeLanguage": {
+                "description": "The code runner or tracer's language and default file name, if present",
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "description": "The language's default program file name"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The language's display name"
+                  },
+                  "runsOnDevice": {
+                    "type": "boolean",
+                    "description": "Whether the program runs on the learner's device"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "name",
+                  "runsOnDevice"
+                ],
+                "additionalProperties": false
               },
               "exploreExpected": {
                 "oneOf": [

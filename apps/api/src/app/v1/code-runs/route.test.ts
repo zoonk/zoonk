@@ -111,8 +111,8 @@ describe("POST /v1/code-runs", () => {
     });
   });
 
-  it("refuses an invalid request before admission", async () => {
-    const response = await postCodeRun(request({ language: "javascript" }));
+  it.each(["javascript", "not-a-language"])("refuses %s before admission", async (language) => {
+    const response = await postCodeRun(request({ language }));
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ error: { code: "VALIDATION_ERROR" } });
     expect(runLearnerProgram).not.toHaveBeenCalled();
