@@ -18,7 +18,6 @@ import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { type RecordedMistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
 import { matchesMistakeSource } from "./mistake-source-snapshot";
 
-/** A screen's content and its variants' content, by variant key. */
 type ScreenContent = { content: unknown; id: string; variants: ReadonlyMap<string, unknown> };
 
 export type FixedScreen = { after: ScreenContent; before: ScreenContent; kind: StepKind };

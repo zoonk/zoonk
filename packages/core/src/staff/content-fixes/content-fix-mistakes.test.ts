@@ -36,7 +36,6 @@ async function apply(changes: object[]) {
   return fix;
 }
 
-/** A learner picks the wrong option on the lesson's check, which their notebook keeps. */
 async function missedCheck() {
   const { check, lesson, reading } = await publishedLesson();
 
