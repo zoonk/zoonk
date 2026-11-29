@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -312,8 +311,9 @@ internal fun TutorSheet(
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     // The sheet already sits above the keyboard, so typing takes all the height that's left.
     val share = if (tall && !WindowInsets.isImeVisible) SHEET_SHARE else 1f
-    // Main's max(70dvh, 27rem): larger text gets a taller sheet, so its suggestions still clear the composer.
-    val minHeight = with(LocalDensity.current) { SHEET_MIN_HEIGHT.toDp() }
+    // Main's max(70dvh, 27rem): larger text gets a taller sheet, so its suggestions still clear the composer. A rem grows
+    // linearly with the text size, which `sp` stops doing past large sizes.
+    val minHeight = SHEET_MIN_HEIGHT * LocalDensity.current.fontScale
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
@@ -400,5 +400,5 @@ fun lessonTutorSuggestions(): List<TutorSuggestion> =
     )
 
 private const val SHEET_SHARE = 0.7f
-private val SHEET_MIN_HEIGHT = 432.sp
+private val SHEET_MIN_HEIGHT = 432.dp
 private val HEADER_AVATAR_SIZE = 28.dp
