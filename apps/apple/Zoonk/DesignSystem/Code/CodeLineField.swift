@@ -159,7 +159,7 @@ struct CodeLineField: UIViewRepresentable {
       paragraph.lineSpacing = style.rowGap
       paragraph.defaultTabInterval = CGFloat(CodeLineText.tabSize) * column
       paragraph.tabStops = []
-      paragraph.headIndent = CGFloat(indent) * step
+      paragraph.headIndent = CodeIndent.rows(indent: indent, step: step, column: column)
 
       var runs: [(NSRange, UIColor, Bool)] = []
       var location = 0

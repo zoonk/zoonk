@@ -227,12 +227,14 @@ struct CodeText: View {
   var body: some View {
     let line = CodeLineText(tokens)
     let column = codeColumn(dynamicTypeSize, legibility: legibilityWeight)
-    let hang = wraps ? CGFloat(hang) * column : 0
     let step =
       wraps
       ? CodeIndent.step(deepest: max(deepest, line.indent), column: column, across: width)
       : column
     let inset = CGFloat(line.indent) * step
+    let hang =
+      CodeIndent.rows(indent: line.indent, hang: wraps ? hang : 0, step: step, column: column)
+      - inset
 
     Text(line.drawn(breaks: wraps))
       .textRenderer(HangingIndent(width: hang))
@@ -275,6 +277,12 @@ enum CodeIndent {
 
     let room = max(width - codeRoom * column, width / 3)
     return min(column, room / CGFloat(deepest))
+  }
+
+  /// Where a line `indent` columns in starts its wrapped rows: at its own indentation, drawn at
+  /// `step`, then `hang` columns further.
+  static func rows(indent: Int, hang: Int = 0, step: CGFloat, column: CGFloat) -> CGFloat {
+    CGFloat(indent) * step + CGFloat(hang) * column
   }
 }
 

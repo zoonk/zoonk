@@ -36,6 +36,11 @@ final class CodeHighlightTests: XCTestCase {
     XCTAssertEqual(CodeIndent.step(deepest: 0, column: 10, across: 96), 10)
   }
 
+  func testStartsWrappedRowsAtTheLinesIndentationPlusItsHang() {
+    XCTAssertEqual(CodeIndent.rows(indent: 8, step: 5, column: 10), 40)
+    XCTAssertEqual(CodeIndent.rows(indent: 8, hang: 2, step: 5, column: 10), 60)
+  }
+
   /// Main's `coloredLine`: the line's colored runs, without the plain ones.
   private func colored(_ line: String, _ language: String) -> [String] {
     CodeHighlight.lines(of: line, language: language)[0]
