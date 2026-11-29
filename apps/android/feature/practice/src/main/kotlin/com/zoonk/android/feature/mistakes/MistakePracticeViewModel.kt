@@ -79,15 +79,18 @@ sealed interface MistakePracticeTask {
     ) : MistakePracticeTask
 }
 
-/** [leftOut]: mistakes on screens this app can't show, which stay open for an updated app or the web. */
+/**
+ * [leftOut]: the ids of mistakes on screens this app can't show, which stay open for an updated app or the web. A day block's
+ * finish names them so the block can end without them.
+ */
 data class PracticeQuestions(
     val questions: List<Question>,
     val words: TrueFalseWords,
     val tasks: List<MistakePracticeTask> = questions.map(MistakePracticeTask::Bank),
-    val leftOut: Int = 0,
+    val leftOut: List<String> = emptyList(),
 ) {
     /** Every mistake read is on a screen this app can't show: an update lets the learner practice them. */
-    val needsUpdate: Boolean get() = tasks.isEmpty() && leftOut > 0
+    val needsUpdate: Boolean get() = tasks.isEmpty() && leftOut.isNotEmpty()
 }
 
 /** How the run ended; [summary] is null when its count didn't get through. */
@@ -357,11 +360,18 @@ class MistakePracticeViewModel(
     }
 
     private fun finish() {
-        val answerIds = mutableState.value?.answerIds.orEmpty()
+        val current = mutableState.value
+        val answerIds = current?.answerIds.orEmpty()
+        val leftOut =
+            current
+                ?.read
+                ?.leftOut
+                .orEmpty()
+                .map(UUID::fromString)
         mutableState.update { it?.copy(finishing = true) }
         viewModelScope.launch {
             val counts = answerIds.isNotEmpty() || key.blockId != null
-            val summary = if (counts) (store.finish(key, answerIds) as? MutationResult.Done)?.value else null
+            val summary = if (counts) (store.finish(key, answerIds, leftOut) as? MutationResult.Done)?.value else null
             // Each answer was counted as it came, so a count that didn't get through still ends the run, except a
             // day block's: its completion is what marks its row done on Today.
             if (summary == null && key.blockId != null) {
@@ -615,7 +625,7 @@ private fun Set<String>.updatedBy(
 }
 
 internal fun MistakePractice.toQuestions(): PracticeQuestions {
-    var leftOut = 0
+    val leftOut = mutableListOf<String>()
     val tasks =
         practice.flatMap { entry ->
             val drill = entry.drill.recode<MistakeDrill, Drill>()
@@ -623,7 +633,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
             if (lesson != null) {
                 val step = lesson.step.toLessonStep().forThisApp()
                 if (step.isUnsupported) {
-                    leftOut++
+                    leftOut += entry.mistakeId.toString()
                     return@flatMap emptyList()
                 }
                 listOf(
@@ -656,7 +666,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
         questions = tasks.mapNotNull { (it as? MistakePracticeTask.Bank)?.question },
         words = trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>(),
         tasks = tasks,
-        leftOut = leftOut,
+        leftOut = leftOut.distinct(),
     )
 }
 

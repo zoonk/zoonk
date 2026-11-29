@@ -342,7 +342,7 @@ private fun NeedsUpdate(
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
     val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
 
-    val one = state.read.leftOut == 1
+    val one = state.read.leftOut.size == 1
     val title = if (one) R.string.mistakes_practice_unsupported_title_one else R.string.mistakes_practice_unsupported_title
     val description =
         if (one) R.string.mistakes_practice_unsupported_description_one else R.string.mistakes_practice_unsupported_description

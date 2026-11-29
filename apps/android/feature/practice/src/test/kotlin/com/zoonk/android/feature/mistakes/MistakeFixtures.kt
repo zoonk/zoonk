@@ -56,8 +56,8 @@ internal fun practiceEntry(
 internal fun showing(mistakeId: String) = "mistake:$mistakeId:1"
 
 /** A mistake from a lesson screen this app can't show: a code runner in a language the build doesn't list. */
-internal fun unplayableLessonEntry(): JsonObject {
-    val entry = fixture("mistake-practice-lesson-entry")
+internal fun unplayableLessonEntry(mistakeId: String = UNPLAYABLE_MISTAKE): JsonObject {
+    val entry = fixture("mistake-practice-lesson-entry", "mistakeId" to mistakeId, "showing" to showing(mistakeId))
     val lesson = entry.getValue("lesson").jsonObject
     val runner =
         ApiJson.parseToJsonElement(
@@ -71,6 +71,8 @@ internal fun unplayableLessonEntry(): JsonObject {
         )
     return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to runner))))
 }
+
+internal const val UNPLAYABLE_MISTAKE = "8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun practice(vararg entries: JsonObject): MistakePractice =
     ApiJson.decodeFromJsonElement(
