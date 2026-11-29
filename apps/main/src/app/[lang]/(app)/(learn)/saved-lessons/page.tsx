@@ -1,8 +1,8 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
-import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list";
-import { LearnPageBar } from "@zoonk/learn/bar";
+import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
+import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

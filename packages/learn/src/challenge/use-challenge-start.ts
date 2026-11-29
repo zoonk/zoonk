@@ -1,6 +1,6 @@
 "use client";
 
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useState } from "react";
 import { type ChallengeActions } from "./challenge-context";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { PageSectionFooter } from "../_components/page";
 

@@ -2,7 +2,7 @@ import { type ChildProcessWithoutNullStreams, execFile, spawn } from "node:child
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
-import { type SeedPersonaName } from "@zoonk/db/seed/personas";
+import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { isJsonObject } from "@zoonk/utils/json";
 
 const execFileAsync = promisify(execFile);

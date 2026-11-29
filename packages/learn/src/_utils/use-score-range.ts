@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamView } from "@zoonk/core/exams/view/contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatRange } from "./range";
 

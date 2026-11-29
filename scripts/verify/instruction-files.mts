@@ -15,9 +15,8 @@ const OVER_BUDGET_UNTIL_SPLIT: Record<string, number> = {
   ".agents/skills/apple-human-interface-guidelines/SKILL.md": 20_000,
   ".agents/skills/apple-human-interface-guidelines/references/design-system.md": 58_000,
   ".agents/skills/apple-human-interface-guidelines/references/official-links.md": 22_000,
-  ".agents/skills/verify/references/pages.md": 48_000,
-  ".agents/skills/zoonk-address-issue/SKILL.md": 14_000,
-  ".agents/skills/zoonk-design/SKILL.md": 30_000,
+  ".agents/skills/verify/references/pages.md": 22_000,
+  ".agents/skills/zoonk-design/SKILL.md": 29_000,
   ".agents/skills/zoonk-design/references/app-patterns.md": 82_000,
   ".agents/skills/zoonk-design/references/color.md": 14_000,
   ".agents/skills/zoonk-design/references/craft.md": 58_000,
@@ -57,7 +56,7 @@ function listMarkdown(path: string): string[] {
     .filter((file) => file.endsWith(".md") && !file.includes("node_modules") && isFile(file));
 }
 
-function installedSkills(root: string): Set<string> {
+export function installedSkills(root: string): Set<string> {
   const lock = join(root, "skills-lock.json");
 
   return new Set(

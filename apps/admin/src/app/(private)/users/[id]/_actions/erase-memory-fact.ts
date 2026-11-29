@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { eraseMemoryFactForSupport } from "@zoonk/core/memory/erase-fact";
+import { eraseMemoryFactForSupport } from "@zoonk/core/memory/erase-memory-fact";
 import { parseFormField } from "@zoonk/utils/form";
 import { revalidatePath } from "next/cache";
 

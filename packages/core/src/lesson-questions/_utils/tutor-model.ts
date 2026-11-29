@@ -1,9 +1,9 @@
 import "server-only";
-import { LESSON_QUESTION_MODEL } from "@zoonk/ai/tasks/lessons/question";
+import { LESSON_QUESTION_MODEL } from "@zoonk/ai/tasks/lessons/lesson-question";
 import {
   type LessonQuestionContextSnapshot,
   type PlanScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { GOAL_TUTOR_MODEL } from "@zoonk/ai/tasks/tutor/goal-tutor";
 
 type TutorAnswerKind = { contextSnapshot: LessonQuestionContextSnapshot; shareAnswer: boolean };

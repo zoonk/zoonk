@@ -1,6 +1,6 @@
 import { type LearnerSummarySeedValue } from "@/lib/learner/learner-snapshot";
 import { LEARNER_SEED_META } from "@/lib/learner/learner-store";
-import { getLearnerSummary } from "@zoonk/core/learner/summary";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { logError } from "@zoonk/utils/logger";
 import { navigation } from "next/cache";
 import { unstable_rethrow } from "next/navigation";

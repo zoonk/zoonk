@@ -3,7 +3,7 @@
 import {
   type ExamSpeakingFeedbackView,
   type SpeakingCriterionView,
-} from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { useCriterionGloss, useEstimateText, useStandingText } from "./exam-speaking-labels";

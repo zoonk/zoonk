@@ -1,11 +1,11 @@
+import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
   type GoalMindMapView,
   type GoalMindMapsView,
   type MindMapImage,
   type MindMapOutline,
-} from "@zoonk/core/mind-maps/contract";
-import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
-import { type MindMapPlace, type MindMapTab } from "@zoonk/learn/mind-maps/urls";
+} from "@zoonk/core/mind-maps/mind-map-contract";
+import { type MindMapPlace, type MindMapTab } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 
 export type LessonMindMap = ChapterLessonMapsView["lessons"][number];
 

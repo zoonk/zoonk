@@ -8,6 +8,7 @@ For each new or changed entry point (action, route, API endpoint), send:
 - a field the client shouldn't control: another learner's id, an edited `details`, a reported length or count
 - an oversized body or file
 - the request again after the work failed halfway, or after what it made was merged, shared or updated
+- the API down mid-flow: stop its `pnpm start` and start it again. Pausing the server (`kill -STOP`) isn't an outage: it buffers the timed-out writes and runs them all, out of order, on resume
 
 Then count what was charged, recorded, started and published: each happens once, and a refusal comes before anything is spent.
 

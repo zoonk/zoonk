@@ -1,6 +1,6 @@
 "use client";
 
-import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 
 /**
  * A native radio drawn by its label. A controlled one (`checked`) picked before the page hydrates

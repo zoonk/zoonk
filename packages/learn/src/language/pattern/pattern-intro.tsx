@@ -1,6 +1,6 @@
 "use client";
 
-import { type MistakePatternView } from "@zoonk/core/language/patterns/contract";
+import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
 import { MicIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";

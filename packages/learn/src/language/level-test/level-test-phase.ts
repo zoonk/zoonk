@@ -1,9 +1,9 @@
+import { type LanguageLevelTestOutResult } from "@zoonk/core/language/level-test/language-level-test-out";
 import {
   LEVEL_TEST_BLOCK_SIZE,
   type LanguageLevelTestView,
   type LevelTestResult,
-} from "@zoonk/core/language/level-test/contract";
-import { type LanguageLevelTestOutResult } from "@zoonk/core/language/level-test/test-out";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type PlacementQuestion } from "../../onboarding/onboarding-actions";
 

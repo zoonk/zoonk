@@ -1,7 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
-import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/activities";
+import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
+import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { checkLessonPrograms } from "../../quality/lesson-program-checks";
 import { type ConvertedScreen, toStepContent } from "../../steps/written-screens";
 import { type toWritingContext } from "./lesson-writing-inputs";

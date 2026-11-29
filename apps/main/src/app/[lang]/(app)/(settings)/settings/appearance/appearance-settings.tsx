@@ -6,7 +6,7 @@ import {
   type AppearanceActions,
   AppearanceScreen,
   type AppearanceView,
-} from "@zoonk/learn/appearance";
+} from "@zoonk/learn/appearance/appearance-screen";
 import { saveBuddyAction, setHomeCountryAction, setSoundsEnabledAction } from "./actions";
 
 const APPEARANCE_ACTIONS: AppearanceActions = {

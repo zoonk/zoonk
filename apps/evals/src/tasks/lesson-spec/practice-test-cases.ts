@@ -1,5 +1,5 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec";
+import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { type LessonSpecExpected } from "./visual-test-cases";
 

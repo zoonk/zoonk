@@ -32,7 +32,6 @@ function keyboardPage(perform?: (key: string) => void) {
     waitForTimeout: () => Promise.resolve(),
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This adapter implements the browser operations the keyboard-only walk uses.
   const page = adapter as unknown as Page;
 
   return { page, pressed };

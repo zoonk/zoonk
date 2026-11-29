@@ -1,3 +1,4 @@
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { setGoalPrimaryCourse } from "@zoonk/core/library/curriculum/goal-primary-course";
@@ -10,7 +11,6 @@ import {
   claimLanguageSkillGraph,
   findReusableCurriculum,
 } from "@zoonk/core/library/curriculum/reusable-curriculum";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { getRun } from "workflow/api";
 import { type BuiltCurriculum } from "../goal-curriculum";
 import { goalProgressStep } from "./goal-progress-step";

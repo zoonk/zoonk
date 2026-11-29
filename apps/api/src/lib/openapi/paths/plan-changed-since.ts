@@ -1,4 +1,4 @@
-import { planChangedSinceSchema } from "@zoonk/core/plans/changed-since-contract";
+import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import { planChangedSinceQuerySchema } from "../schemas/plan-changed-since";
 import {

@@ -1,6 +1,6 @@
-import { RichInlineSegments } from "@zoonk/learn/rich-text/inline";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { parseRichInline } from "@zoonk/learn/rich-text/parser";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
+import { parseRichInline } from "@zoonk/learn/rich-text/rich-text-parser";
 import { toOneLine } from "@zoonk/utils/math-spans";
 import { keyedByPosition } from "../_utils/position-keys";
 

@@ -2,7 +2,7 @@
 
 import { getPathname, usePathname } from "@/i18n/navigation";
 import { rememberLocale } from "@/i18n/remember-locale";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { GlobeIcon } from "lucide-react";

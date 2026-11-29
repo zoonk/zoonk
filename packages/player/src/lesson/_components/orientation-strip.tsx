@@ -1,6 +1,6 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../../components/step-layouts";
 import { isLanguageStep } from "../_utils/lesson-steps";

@@ -1,4 +1,3 @@
-/* oxlint-disable no-await-in-loop -- Each crop and sheet is captured in one browser, in order. */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -107,6 +106,7 @@ export async function captureRoles(
 
   for (const sample of samples.filter((entry) => state === "page" || entry.role === "overlay")) {
     const file = join(directory, `${slug(state)}-${sample.role}-${sample.index}.png`);
+    // oxlint-disable-next-line no-await-in-loop -- Each crop is a clip of the walk's one page, shot in turn.
     await screenshot(page, { clip: sample.box, path: file, scale: "css" });
     captures.push({ ...sample, file, path: redactQuery(path), state, viewport });
   }
@@ -126,33 +126,33 @@ export async function renderRoleSheets(
   const directory = join(out, "roles");
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, "measurements.json"), JSON.stringify(captures, null, 2));
+
+  const sheets = viewports.flatMap((viewport) =>
+    ROLES.map((role) => ({
+      file: join(directory, `${role}-${viewport}.png`),
+      html: roleSheetHtml({
+        captures,
+        paths: paths.map((path) => redactQuery(path)),
+        role,
+        viewport,
+      }),
+      source: join(directory, `${role}-${viewport}.html`),
+    })),
+  );
+
+  await Promise.all(sheets.map(({ html, source }) => writeFile(source, html)));
   const page = await browser.newPage({ viewport: { height: 900, width: 1600 } });
-  const files: string[] = [];
 
   try {
-    for (const viewport of viewports) {
-      for (const role of ROLES) {
-        const source = join(directory, `${role}-${viewport}.html`);
-        const file = join(directory, `${role}-${viewport}.png`);
-
-        await writeFile(
-          source,
-          roleSheetHtml({
-            captures,
-            paths: paths.map((path) => redactQuery(path)),
-            role,
-            viewport,
-          }),
-        );
-
-        await page.goto(pathToFileURL(source).href);
-        await page.screenshot({ fullPage: true, path: file });
-        files.push(file);
-      }
+    for (const { file, source } of sheets) {
+      // oxlint-disable-next-line no-await-in-loop -- One page renders each sheet in turn and shoots it before the next loads.
+      await page.goto(pathToFileURL(source).href);
+      // oxlint-disable-next-line no-await-in-loop -- Shoots the sheet just loaded.
+      await page.screenshot({ fullPage: true, path: file });
     }
   } finally {
     await page.close();
   }
 
-  return files;
+  return sheets.map(({ file }) => file);
 }

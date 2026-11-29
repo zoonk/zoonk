@@ -1,7 +1,7 @@
 import { FIRST_ANSWER_PARAM } from "@/lib/public/public-hrefs";
-import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/answer-option";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
-import { useSpokenText } from "@zoonk/learn/rich-text/speech";
+import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { FirstAnswerForm } from "./first-answer-form";
 

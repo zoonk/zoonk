@@ -1,8 +1,8 @@
 "use client";
 
-import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/answers";
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {

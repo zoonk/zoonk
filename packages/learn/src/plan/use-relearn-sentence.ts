@@ -1,4 +1,4 @@
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { toTopicWords } from "../syllabus/topic-number";
 

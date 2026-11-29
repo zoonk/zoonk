@@ -1,9 +1,9 @@
 "use server";
 
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
-import { goalCreateInputSchema } from "@zoonk/core/goals/contract";
-import { getGoalGenerationId } from "@zoonk/core/goals/generation-id";
-import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/actions";
+import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
+import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export async function createGoalsFromPlanLinkAction(

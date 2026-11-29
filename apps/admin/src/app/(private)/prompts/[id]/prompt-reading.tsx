@@ -4,7 +4,7 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { type PromptOutcome } from "@/data/prompts/_utils/prompt-outcomes";
 import { type AdminPrompt } from "@/data/prompts/get-prompt";
 import { formatMinutes } from "@/lib/format-duration";
-import { type GoalUnderstandingView } from "@zoonk/core/view-models/onboarding/contract";
+import { type GoalUnderstandingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { parsePromptReading } from "../_utils/prompt-labels";
 

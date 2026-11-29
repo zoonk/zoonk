@@ -1,7 +1,7 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/contract";
-import { type MockAdaptView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { CircleCheckIcon } from "lucide-react";

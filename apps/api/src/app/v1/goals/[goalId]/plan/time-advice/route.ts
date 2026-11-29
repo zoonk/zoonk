@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planTimeAdviceInputSchema } from "@/lib/openapi/schemas/time-advice";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { getPlanTimeAdvice } from "@zoonk/core/plans/time-advice";
+import { getPlanTimeAdvice } from "@zoonk/core/plans/get-time-advice";
 import { NextResponse } from "next/server";
 
 async function readTimeAdvice(

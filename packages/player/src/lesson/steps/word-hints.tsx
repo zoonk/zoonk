@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { LightbulbIcon, MessageCircleMoreIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

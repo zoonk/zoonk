@@ -4,7 +4,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
 import { ShortcutTooltip } from "@zoonk/ui/components/shortcut-tooltip";
 import { TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
-import { isApplePlatform } from "@zoonk/ui/hooks/shortcut-label";
+import { isApplePlatform } from "@zoonk/ui/hooks/use-shortcut-label";
 import { SHORTCUTS, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PanelLeftIcon, PanelRightIcon, SearchIcon } from "lucide-react";

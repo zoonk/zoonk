@@ -1,4 +1,4 @@
-import { describeStep } from "@zoonk/ai/task-provenance";
+import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { registerTelemetry } from "ai";
 import { type ModelConfig } from "./models";
 import { type ModelCall, toModelCall } from "./types";

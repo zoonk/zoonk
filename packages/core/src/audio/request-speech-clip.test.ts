@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { format } from "node:util";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";

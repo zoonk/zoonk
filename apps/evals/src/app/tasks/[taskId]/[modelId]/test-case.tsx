@@ -15,7 +15,7 @@ import {
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@zoonk/ui/components/accordion";
 import { Button } from "@zoonk/ui/components/button";
 import { SwapLabel } from "@zoonk/ui/components/swap-label";
-import { useClipboard } from "@zoonk/ui/hooks/clipboard";
+import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, Copy } from "lucide-react";
 
@@ -251,7 +251,7 @@ export function FailedTestCase({
       </h3>
       <ul className="mt-2 space-y-2 text-sm">
         {runs.map((run, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- Repeated failures have no distinct saved ID.
+          // oxlint-disable-next-line react/no-array-index-key -- Saved failures have no ID and the saved list never changes on the page.
           <li key={index}>
             {run.reason ?? "unknown"}: {run.message ?? "Message not recorded"}
           </li>

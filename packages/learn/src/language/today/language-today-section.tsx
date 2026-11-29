@@ -3,7 +3,7 @@
 import {
   type LanguageTodayView,
   type NoticedPattern,
-} from "@zoonk/core/view-models/language/contract";
+} from "@zoonk/core/view-models/language/language-view-contract";
 import { KeyboardIcon, MicIcon, SparkleIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import {

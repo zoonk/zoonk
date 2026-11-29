@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete";
+import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import { type NextRequest, NextResponse } from "next/server";
 

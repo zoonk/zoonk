@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { saveMockAnswer } from "@zoonk/core/exams/mocks/answer";
-import { mockAnswerInputSchema } from "@zoonk/core/exams/mocks/answer-contract";
+import { mockAnswerInputSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { saveMockAnswer } from "@zoonk/core/exams/mocks/save-mock-answer";
 import { type NextRequest } from "next/server";
 
 const NO_CONTENT = 204;

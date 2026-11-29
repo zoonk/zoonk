@@ -1,9 +1,9 @@
+import { type ResearchUploadAnswerKey } from "@zoonk/core/library/sources/goal-upload-request";
 import {
   getOwedResearchUploadAnswer,
   getReadableResearchUploadIds,
   reopenResearchUploadAnswer,
 } from "@zoonk/core/library/sources/research-upload-answer";
-import { type ResearchUploadAnswerKey } from "@zoonk/core/library/sources/upload-request";
 import { startOnce } from "../_shared/run-token";
 import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
 import { type ResearchResult } from "./research-result";

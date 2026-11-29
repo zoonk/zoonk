@@ -1,4 +1,4 @@
-import { LearnProvider } from "@zoonk/learn/provider";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DroppedCallScreen } from "../../../learn/src/language/conversation/dropped-call-screen";

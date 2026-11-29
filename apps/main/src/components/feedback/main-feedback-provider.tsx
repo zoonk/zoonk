@@ -1,7 +1,10 @@
 "use client";
 
 import { readBrowserSession } from "@/lib/workflow/auth-headers";
-import { type ContentFeedbackAdapters, ContentFeedbackProvider } from "@zoonk/learn/feedback";
+import {
+  type ContentFeedbackAdapters,
+  ContentFeedbackProvider,
+} from "@zoonk/learn/feedback/content-feedback-provider";
 import { safeAsync } from "@zoonk/utils/error";
 import { sendFeedbackRequest } from "./feedback-request";
 

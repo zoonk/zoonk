@@ -1,7 +1,7 @@
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type GeneratedItem, type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
-import { checkItemKeys } from "@zoonk/core/library/items/check-keys";
+import { type GeneratedItem, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
+import { checkItemKeys } from "@zoonk/core/library/items/check-item-keys";
 
 export async function checkItemKeysStep<Item extends GeneratedItem>({
   wait,

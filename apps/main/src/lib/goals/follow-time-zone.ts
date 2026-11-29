@@ -1,6 +1,6 @@
 "use server";
 
-import { followGoalTimeZone } from "@zoonk/core/learner/follow-time-zone";
+import { followGoalTimeZone } from "@zoonk/core/learner/follow-goal-time-zone";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";

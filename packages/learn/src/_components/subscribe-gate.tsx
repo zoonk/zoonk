@@ -2,7 +2,7 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { useLearnRoutes } from "../learn-context";

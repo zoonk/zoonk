@@ -4,7 +4,7 @@ import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onb
 import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { TodayPreparing } from "@zoonk/learn/today/preparing";
+import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
 
 /**
  * "Try again" starts the run only on the learner's tap. Its own module, so the wait's code loads only

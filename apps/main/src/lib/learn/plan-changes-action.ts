@@ -1,7 +1,7 @@
 "use server";
 
-import { getPlanChangedSince } from "@zoonk/core/plans/changed-since";
-import { type PlanWatch, planWatchSchema } from "@zoonk/core/plans/changed-since-contract";
+import { getPlanChangedSince } from "@zoonk/core/plans/get-plan-changed-since";
+import { type PlanWatch, planWatchSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

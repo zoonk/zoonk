@@ -6,7 +6,7 @@ import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import {
   FinishedChapterMap,
   FinishedChapterMapProvider,
-} from "@zoonk/learn/mind-maps/finished-chapter";
+} from "@zoonk/learn/mind-maps/finished-chapter-map";
 
 function MainFinishedChapterMap({ chapter }: { chapter: FinishedChapter }) {
   const actions = useMindMapActions(chapter.goalId);

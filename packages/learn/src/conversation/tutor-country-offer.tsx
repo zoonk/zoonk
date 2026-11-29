@@ -1,6 +1,6 @@
 "use client";
 
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tool-offer-contract";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLessonLanguageLine } from "../country/use-country-lines";

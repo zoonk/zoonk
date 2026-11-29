@@ -1,5 +1,8 @@
 import { postToApp } from "@/lib/http/post-to-app";
-import { type StudyAnswerOutcome, type StudyQuestionAnswer } from "@zoonk/learn/session/types";
+import {
+  type StudyAnswerOutcome,
+  type StudyQuestionAnswer,
+} from "@zoonk/learn/session/session-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 export async function sendStudyAnswer({

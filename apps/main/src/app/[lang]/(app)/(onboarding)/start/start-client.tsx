@@ -3,11 +3,11 @@
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
-import { GenerationFollowerProvider } from "@zoonk/learn/generation/follower";
-import { StartFlow } from "@zoonk/learn/onboarding";
-import { type GoalLimit } from "@zoonk/learn/onboarding/actions";
-import { OnboardingEmbedded } from "@zoonk/learn/onboarding/frame";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
+import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
+import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
 import { useMenuStartsGoal } from "../../(learn)/_components/switcher-goals";
 import {
   WEB_ONBOARDING_ACTIONS,

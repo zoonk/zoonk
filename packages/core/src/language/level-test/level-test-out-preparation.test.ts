@@ -1,4 +1,4 @@
-import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-set";
+import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";

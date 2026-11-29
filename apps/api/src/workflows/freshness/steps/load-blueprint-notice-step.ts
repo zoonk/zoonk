@@ -1,4 +1,4 @@
-import { type ExamIdentity, getSharedExamNotice } from "@zoonk/core/library/exams/identity";
+import { type ExamIdentity, getSharedExamNotice } from "@zoonk/core/library/exams/exam-identity";
 
 export async function loadBlueprintNoticeStep(
   examBlueprintId: string,

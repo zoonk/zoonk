@@ -2,7 +2,7 @@
 
 import { BusyContent, Button, buttonVariants } from "@zoonk/ui/components/button";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
-import { ignoreHeldEnter, useEnterClick } from "@zoonk/ui/hooks/keyboard";
+import { ignoreHeldEnter, useEnterClick } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 

@@ -1,4 +1,4 @@
-import { numericEntrySchema, optionSelectSchema } from "@zoonk/ai/tasks/items/schemas";
+import { numericEntrySchema, optionSelectSchema } from "@zoonk/ai/tasks/items/item-schemas";
 import { partialCreditSchema } from "@zoonk/ai/tasks/research/partial-credit";
 import { z } from "zod";
 import {

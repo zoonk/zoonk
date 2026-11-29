@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
-import { citeMaterial } from "@zoonk/ai/tasks/material/cite";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";

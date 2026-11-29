@@ -1,5 +1,5 @@
 import { type EnergyData } from "@zoonk/core/progress/energy";
-import { StatTile, StatTiles } from "@zoonk/learn/stat-tile";
+import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
 import { BatteryFullIcon, ZapIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { STAT_PAGE_TILES_CLASS } from "../_components/stats-tiles";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getRemindersSignUpHref } from "./reminders-sign-up-href";
 import {
   claimStudyReminderOfferAction,

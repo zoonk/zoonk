@@ -5,10 +5,14 @@ import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useGoToStudyDestination } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { type ChapterMindMapView } from "@zoonk/core/mind-maps/contract";
-import { type ChapterView } from "@zoonk/core/view-models/chapter/contract";
-import { type AreaPracticeOutcome, type ChapterHrefs, ChapterScreen } from "@zoonk/learn/chapter";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { type ChapterMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
+import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contract";
+import {
+  type AreaPracticeOutcome,
+  type ChapterHrefs,
+  ChapterScreen,
+} from "@zoonk/learn/chapter/chapter-screen";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { practiceAreaAction } from "./chapter-actions";

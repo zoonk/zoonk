@@ -1,7 +1,7 @@
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
-import { type ImageScene } from "@zoonk/ai/tasks/images/scene-schema";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import sharp from "sharp";
 import { vi } from "vitest";
 

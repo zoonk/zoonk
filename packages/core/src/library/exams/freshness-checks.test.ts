@@ -17,10 +17,9 @@ import {
 const SWEEP_AT = new Date("1990-06-01T06:00:00.000Z");
 
 function mockSessionWithRole({ role, userId }: { role: "admin" | "user"; userId: string }) {
-  vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the identity and role are read.
-    { user: { id: userId, role } } as Awaited<ReturnType<typeof getSession>>,
-  );
+  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role } } as Awaited<
+    ReturnType<typeof getSession>
+  >);
 }
 
 function hoursFromSweep(hours: number): Date {

@@ -3,8 +3,8 @@
 import { getLanguagePlanTestActions } from "@/app/[lang]/(app)/(onboarding)/start/language-plan-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
-import { LanguagePlanTestFlow } from "@zoonk/learn/language/level-test-flow";
-import { OnboardingFrame } from "@zoonk/learn/onboarding/frame";
+import { LanguagePlanTestFlow } from "@zoonk/learn/language/level-test/level-test-flow";
+import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 
 export function LevelTestClient({
   goalId,

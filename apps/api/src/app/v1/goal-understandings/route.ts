@@ -11,8 +11,8 @@ import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,
   goalUnderstandingInputSchema,
-} from "@zoonk/core/view-models/onboarding/contract";
-import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-understanding";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;

@@ -14,7 +14,6 @@ async function HomeAttention() {
 async function HomeWeek() {
   "use cache: private";
 
-  // oxlint-disable-next-line react/purity -- A cached Server Component reads the time once per cache entry and never re-renders on the client.
   return <WeekTiles week={await loadWeek(new Date())} />;
 }
 

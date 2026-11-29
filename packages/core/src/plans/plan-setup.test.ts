@@ -1,5 +1,5 @@
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/relevance";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/routine-fit";
+import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
+import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";

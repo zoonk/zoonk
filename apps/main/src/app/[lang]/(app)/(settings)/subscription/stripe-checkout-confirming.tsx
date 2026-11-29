@@ -2,8 +2,8 @@
 
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { useRouter } from "@/i18n/navigation";
-import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/page";
-import { usePoll } from "@zoonk/learn/poll";
+import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";

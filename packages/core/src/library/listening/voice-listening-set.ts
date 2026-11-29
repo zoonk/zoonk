@@ -1,10 +1,10 @@
 import "server-only";
-import { combineStoredProvenance } from "@zoonk/ai/combine-task-provenance";
+import { combineStoredProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
 import {
   type ListeningPart,
   joinListeningParts,
   splitListeningParts,
-} from "@zoonk/ai/tasks/audio/listening";
+} from "@zoonk/ai/tasks/audio/voice-listening-script";
 import { type ItemSet, prisma } from "@zoonk/db";
 import { uploadAudio } from "../../audio/upload-audio";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";

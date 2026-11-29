@@ -1,11 +1,11 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   type SerializedStep,
   type WordBankOption,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { QuestionTitle } from "@zoonk/learn/question-title";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
@@ -125,7 +125,7 @@ function TemplateText({
       heading={false}
     >
       {segments.map((segment, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Template segments from split() can repeat, no unique ID
+        // oxlint-disable-next-line react/no-array-index-key -- The template's segments are fixed and can repeat, so their place is their identity.
         <span key={`seg-${segment}-${index}`}>
           {segment}
 

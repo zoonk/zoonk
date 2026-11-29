@@ -4,8 +4,8 @@ import { CourseStartFailureNote } from "@/components/public/course-start-failure
 import { useCourseStart } from "@/components/public/use-course-start";
 import { Link } from "@/i18n/navigation";
 import { getGoalStartHref } from "@/lib/public/public-hrefs";
-import { EnterButton, EnterLink } from "@zoonk/learn/enter-button";
-import { TaskActionBar, TaskActions } from "@zoonk/learn/task-layout";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";

@@ -94,9 +94,5 @@ jobs:
       - name: Run knip
         run: pnpm knip && pnpm knip --production
 
-      # `pr:capture`'s test records a video, which Playwright encodes with its own ffmpeg.
-      - name: Install Playwright's ffmpeg
-        run: pnpm exec playwright install ffmpeg
-
       - name: Test deployment orchestration
         run: pnpm test:deploy

@@ -1,7 +1,7 @@
 import "server-only";
 import { getCourseHref } from "@/data/courses/course-href";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
-import { getChapterHomeRoute, getLessonHomeRoute } from "@zoonk/core/library/routes/home";
+import { getChapterHomeRoute, getLessonHomeRoute } from "@zoonk/core/library/routes/get-home-route";
 import { getChapterHref, getLessonHref } from "./public-hrefs";
 
 type CourseParams = { brandSlug: string; courseSlug: string; language: string };

@@ -1,8 +1,9 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
+import { asStoredJson } from "../../../_utils/stored-json";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
@@ -88,8 +89,7 @@ function matchQuestionContent(
     return updatedChoice ? { item, updatedChoice } : null;
   }
 
-  // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON drops undefined fields, as the column does.
-  const content: unknown = JSON.parse(JSON.stringify(normalized.content));
+  const content = asStoredJson(normalized.content);
   return isDeepStrictEqual(item.content, content) ? { item, updatedChoice: null } : null;
 }
 

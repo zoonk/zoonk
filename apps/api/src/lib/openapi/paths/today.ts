@@ -1,4 +1,4 @@
-import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/contract";
+import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import {
   acknowledgeTodayPlanChangeInputSchema,
   acknowledgedTodayPlanChangeSchema,

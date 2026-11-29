@@ -1,7 +1,7 @@
 import {
   type LessonGenerationState,
   getLessonGenerationStates,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type MindMapAnalytics,
   type MindMapImageCheck,
@@ -15,7 +15,7 @@ import {
   removeChapterMindMapImage,
   showChapterMindMap,
   writeChapterMindMapStructure,
-} from "@zoonk/core/mind-maps/generation";
+} from "@zoonk/core/mind-maps/chapter-mind-map-generation";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 import { isRunActive } from "../../_shared/run-activity";

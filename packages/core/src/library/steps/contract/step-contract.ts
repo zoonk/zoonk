@@ -25,7 +25,7 @@ export type {
   LessonVisual,
   PlotVisual,
   TimelineVisual,
-} from "@zoonk/ai/tasks/visuals/schema";
+} from "@zoonk/ai/tasks/visuals/visual-schema";
 
 export const STEP_CONTRACT_VERSION = 1;
 

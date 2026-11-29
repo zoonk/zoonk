@@ -6,9 +6,9 @@ import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { FocusTestFlow } from "@zoonk/learn/focus-test";
-import { GenerationFollowerProvider } from "@zoonk/learn/generation/follower";
-import { OnboardingFrame } from "@zoonk/learn/onboarding/frame";
+import { FocusTestFlow } from "@zoonk/learn/focus-test/focus-test-flow";
+import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
+import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 export function FocusTestClient({

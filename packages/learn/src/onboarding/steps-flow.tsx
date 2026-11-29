@@ -1,11 +1,11 @@
 "use client";
 
-import { isProfileQuestion } from "@zoonk/core/profile/questions/contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingStep,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";

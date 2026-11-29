@@ -1,4 +1,4 @@
-import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/state";
+import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/lesson-generation-state";
 import { type LessonGenerationRequest } from "@zoonk/core/lookahead/request-lesson-generation";
 import { settleRunActivity } from "../_shared/run-activity";
 

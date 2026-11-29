@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { useExtracted } from "next-intl";
 import { CoverageBar } from "../_components/coverage-bar";
 import { useFormatProgressShare } from "../_utils/percent";

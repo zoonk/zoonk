@@ -1,6 +1,6 @@
 "use client";
 
-import { type SavedMindMapView } from "@zoonk/core/mind-maps/contract";
+import { type SavedMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { NetworkIcon } from "lucide-react";

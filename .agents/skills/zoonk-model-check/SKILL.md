@@ -1,15 +1,11 @@
 ---
 name: zoonk-model-check
 description: Use when a new AI model comes out, a price or a prompt changes, or someone asks whether a Zoonk AI task should switch models.
-license: MIT
-metadata:
-  author: zoonk
-  version: "1.1.0"
 ---
 
 # Model check
 
-A model check answers one question per task: should the challenger (a new model, reasoning level or prompt) replace the incumbent (what production runs today)? It compares the two on the same cases and decides by the task's written priorities. The rules for choosing a model are in [`apps/evals/AGENTS.md`](../../../apps/evals/AGENTS.md) ("Choosing a model"); the commands and their options are in [`apps/evals/README.md`](../../../apps/evals/README.md). This skill is the order to do it in.
+A model check answers one question per task: should the challenger (a new model, reasoning level or prompt) replace the incumbent (what production runs today)? It compares the two on the same cases and decides by the task's written priorities. The rules for choosing a model are in [`apps/evals/AGENTS.md`](../../../apps/evals/AGENTS.md) ("Choosing a model"); the commands and their options are in [running evals](../../../apps/evals/running-evals.md). This skill is the order to do it in.
 
 ## 1. Triage: skip most tasks
 
@@ -28,7 +24,7 @@ Before generating anything, forecast the cost: the challenger's generation from 
 
 ## 3. Run the comparison
 
-Run `eval:compare` for the task (see the README). It freezes the cases and their expectations, generates the challenger (two runs a case), reuses the incumbent's outputs whose prompts and inputs match, runs the code checks on both, and seals the outputs before anyone reads them.
+Run `eval:compare` for the task ([comparing two variants](../../../apps/evals/running-evals.md#comparing-two-variants)). It freezes the cases and their expectations, generates the challenger (two runs a case), reuses the incumbent's outputs whose prompts and inputs match, runs the code checks on both, and seals the outputs before anyone reads them.
 
 - A writer change across model families also changes the lesson's reviewer (`packages/ai/src/tasks/quality/lesson-check-models.ts`), so compare the delivered pipeline (writer, reviewer and fixer), not the writer alone.
 - A prompt change is a new variant: compare the changed cases against the frozen outputs from before the change.
@@ -38,7 +34,7 @@ Run `eval:compare` for the task (see the README). It freezes the cases and their
 
 Pick readers before you seal: Claude and GPT always, and a third family when the rivals are a Claude model and a GPT model. For each, look up how that reader did on the controls in the task family's saved comparisons and control banks; use the cheapest tier that passed on packets as long as yours, and treat one that never ran there as unproven. Readers get only the packet: no tools, no repository, no model names.
 
-Use subscription seats first (the README says how to pick the Claude login). When a seat runs out, the run waits if it resets within 4 hours and otherwise reads through the gateway without asking.
+Use subscription seats first ([running evals](../../../apps/evals/running-evals.md) says how to pick the Claude login). When a seat runs out, the run waits if it resets within 4 hours and otherwise reads through the gateway without asking.
 
 For other rivals, the third family is a tie-breaker: it reads only unresolved cases that could change the outcome. It is the priciest reader, so give it a reserve cap sized from the forecast, and raise the cap only when the cases it would settle are the ones that decide.
 

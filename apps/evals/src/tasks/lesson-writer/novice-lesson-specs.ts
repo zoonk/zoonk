@@ -1,4 +1,4 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
 /** Beginner plans as a planner wrote them; the older ones open with a guess, as stored plans do. */
 export const NOVICE_LESSON_SPECS = {

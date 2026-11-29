@@ -1,4 +1,7 @@
-import { countryCatalogSchema, countryLanguageQuerySchema } from "@zoonk/core/goals/countries";
+import {
+  countryCatalogSchema,
+  countryLanguageQuerySchema,
+} from "@zoonk/core/goals/country-catalog";
 import { validationErrorResponse } from "../schemas/responses";
 
 export const countryPaths = {

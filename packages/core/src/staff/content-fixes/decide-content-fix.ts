@@ -1,9 +1,12 @@
 import "server-only";
-import { createPasskeyApprovalOptions, verifyPasskeyApproval } from "@zoonk/auth/passkey-approval";
+import {
+  createPasskeyApprovalOptions,
+  verifyPasskeyApproval,
+} from "@zoonk/auth/passkeys/passkey-approval";
 import {
   type PasskeyApprovalOptions,
   type PasskeyAssertion,
-} from "@zoonk/auth/passkey-approval-contract";
+} from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";

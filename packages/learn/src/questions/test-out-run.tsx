@@ -4,7 +4,7 @@ import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-label
 import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
-import { CelebrationScope } from "@zoonk/ui/hooks/celebration";
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { type UnsentAnswers } from "../_components/save-error";

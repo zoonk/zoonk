@@ -3,7 +3,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getChapterMindMap } from "@zoonk/core/mind-maps/get-chapter";
+import { getChapterMindMap } from "@zoonk/core/mind-maps/get-chapter-mind-map";
 import { NextResponse } from "next/server";
 
 async function getMindMap(

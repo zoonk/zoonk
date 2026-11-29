@@ -71,13 +71,12 @@ export async function compareShots(
 
 type PairChange = { change: ShotChange; row: string };
 
-/** One pair at a time: a full-page shot decodes to tens of megabytes. */
 export async function compareSides(out: string, sides: Sides): Promise<PairChange[]> {
   const changes: PairChange[] = [];
 
   for (const { after, before, row } of pairItems(sides, "shot")) {
     if (after && before) {
-      // oxlint-disable-next-line no-await-in-loop -- See above.
+      // oxlint-disable-next-line no-await-in-loop -- A full-page shot decodes to tens of megabytes, so pairs compare one at a time.
       const change = await compareShots(
         join(out, "before", before.file),
         join(out, "after", after.file),

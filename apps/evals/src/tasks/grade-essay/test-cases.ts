@@ -1,4 +1,4 @@
-import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/scoring-sheet-examples";
+import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { cguWritingGrading } from "../_fixtures/cgu-writing-grading";
 import { CEBRASPE_PUBLISHED_CASES } from "./cases/cebraspe-published";
 import { ENEM_PUBLISHED_CASES } from "./cases/enem-published";

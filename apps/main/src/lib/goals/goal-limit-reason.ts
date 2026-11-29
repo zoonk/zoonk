@@ -1,7 +1,7 @@
 import { refusedLimitSchema } from "@/lib/api/refused-limit";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { type GoalLimit } from "@zoonk/learn/onboarding/actions";
+import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 
 type GoalStartLimit = Pick<AllowanceLimit, "period" | "tier"> & {

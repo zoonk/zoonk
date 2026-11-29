@@ -1,4 +1,7 @@
-import { type GoalMindMapView, type GoalMindMapsView } from "@zoonk/core/mind-maps/contract";
+import {
+  type GoalMindMapView,
+  type GoalMindMapsView,
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { describe, expect, it } from "vitest";
 import {
   type LessonMindMap,

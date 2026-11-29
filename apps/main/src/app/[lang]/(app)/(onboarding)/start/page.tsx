@@ -1,8 +1,8 @@
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
-import { OnboardingPage } from "@zoonk/learn/onboarding/frame";
-import { StartEntrySkeleton } from "@zoonk/learn/onboarding/skeletons";
+import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
+import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

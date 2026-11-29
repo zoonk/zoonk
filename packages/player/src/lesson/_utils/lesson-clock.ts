@@ -1,4 +1,4 @@
-import { type LessonClockInput } from "@zoonk/core/lesson-player/clock-contract";
+import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-contract";
 
 export type LessonClock = { delivery: "failed" | "sending" | "sent"; transition: LessonClockInput };
 

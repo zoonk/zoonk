@@ -169,7 +169,7 @@ export async function createHomeChapterLessons({
   const created: CreatedLesson[] = [];
 
   for (const { lesson, slug } of assignSlugs({ lessons: inputs, taken })) {
-    // oxlint-disable-next-line no-await-in-loop -- Keep one lesson transaction in flight per chapter.
+    // oxlint-disable-next-line no-await-in-loop -- Sibling lessons lock the same dependent plans' rows, so parallel transactions would wait on each other.
     const inserted = await safeAsync(() => insertLesson({ input: lesson, slug }));
 
     if (inserted.error) {

@@ -1,7 +1,7 @@
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { chapterViewSchema } from "@zoonk/core/view-models/chapter/contract";
-import { fieldMapViewSchema } from "@zoonk/core/view-models/map/contract";
-import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/contract";
+import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
+import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
+import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { replacementGoalResponseSchema } from "../schemas/goals";
 import { areaPracticeResponseSchema } from "../schemas/learn-views";

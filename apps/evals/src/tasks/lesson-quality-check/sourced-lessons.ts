@@ -1,4 +1,7 @@
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { SOURCED_LESSONS } from "../lesson-writer/sourced-lesson-specs";
 import { openOnScene } from "./scene-first";
 

@@ -1,6 +1,6 @@
 import "server-only";
-import { sendPlusTwiceEmail } from "@zoonk/auth/duplicate-plus-emails";
-import { endWebPlusBesideStorePlus } from "@zoonk/auth/settle-web-plus";
+import { sendPlusTwiceEmail } from "@zoonk/auth/stripe/duplicate-plus-emails";
+import { endWebPlusBesideStorePlus } from "@zoonk/auth/stripe/settle-web-plus";
 import { prisma } from "@zoonk/db";
 
 /**

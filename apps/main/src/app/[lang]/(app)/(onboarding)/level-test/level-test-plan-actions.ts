@@ -1,24 +1,24 @@
 "use server";
 
-import { getOwnedGoal } from "@zoonk/core/goals/owned-goal";
-import {
-  type LanguageLevelTestView,
-  type LevelTestResult,
-  levelTestOutLevelSchema,
-} from "@zoonk/core/language/level-test/contract";
-import { finishLanguageLevelTest } from "@zoonk/core/language/level-test/finish";
-import { getLanguageLevelTest } from "@zoonk/core/language/level-test/get";
-import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start";
-import { readLevelTestAttempts } from "@zoonk/core/language/level-test/summary";
+import { finishLanguageLevelTest } from "@zoonk/core/language/level-test/finish-language-level-test";
+import { finishLanguageLevelTestOut } from "@zoonk/core/language/level-test/finish-language-level-test-out";
+import { getLanguageLevelTest } from "@zoonk/core/language/level-test/get-language-level-test";
 import {
   type LanguageLevelTestOutResult,
   answerLanguageLevelTestOut,
   getLanguageLevelTestOut,
   getNextAvailableLevelTestOut,
   startLanguageLevelTestOut,
-} from "@zoonk/core/language/level-test/test-out";
-import { levelTestOutAnswerSchema } from "@zoonk/core/language/level-test/test-out-contract";
-import { finishLanguageLevelTestOut } from "@zoonk/core/language/level-test/test-out-finish";
+} from "@zoonk/core/language/level-test/language-level-test-out";
+import {
+  type LanguageLevelTestView,
+  type LevelTestResult,
+  levelTestOutLevelSchema,
+} from "@zoonk/core/language/level-test/level-test-contract";
+import { levelTestOutAnswerSchema } from "@zoonk/core/language/level-test/level-test-out-contract";
+import { readLevelTestAttempts } from "@zoonk/core/language/level-test/read-level-test-summary";
+import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start-language-level-test";
+import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { isUuid } from "@zoonk/utils/uuid";
 
 type TestOutView = Extract<LanguageLevelTestOutResult, { status: "ready" }>["test"];

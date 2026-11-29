@@ -1,6 +1,6 @@
 import "server-only";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
-import { getLearningProfile } from "@zoonk/core/profile/get";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getBeltLevel } from "@zoonk/core/progress/get-belt-level";
 import { getEnergyLevel } from "@zoonk/core/progress/get-energy-level";
 import { getStudiedToday } from "@zoonk/core/progress/get-studied-today";

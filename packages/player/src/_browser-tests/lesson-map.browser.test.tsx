@@ -1,4 +1,4 @@
-import { type LessonMap } from "@zoonk/core/library/lessons/map";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";

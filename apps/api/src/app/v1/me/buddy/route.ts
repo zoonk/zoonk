@@ -1,8 +1,8 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { getBuddyStatus } from "@zoonk/core/milestones/buddy";
 import { buddyStatusInputSchema } from "@zoonk/core/milestones/contract";
+import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { NextResponse } from "next/server";
 
 async function getBuddy(request: Request) {

@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { essayPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { getEssay } from "@zoonk/core/exams/essays/get";
+import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { NextResponse } from "next/server";
 

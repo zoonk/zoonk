@@ -1,7 +1,7 @@
 "use client";
 
 import { getPathname } from "@/i18n/navigation";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 
 type AppHref = Parameters<typeof getPathname>[0]["href"];
 

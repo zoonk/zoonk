@@ -3,15 +3,15 @@
 import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import {
   type ConversationActions,
   type ConversationHrefs,
   ConversationScreen,
   type TappedCallAudio,
-} from "@zoonk/learn/language/conversation";
-import { useAppLocale } from "@zoonk/learn/locale";
+} from "@zoonk/learn/language/conversation/conversation-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import {

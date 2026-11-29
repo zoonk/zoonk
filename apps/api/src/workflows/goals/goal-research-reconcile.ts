@@ -1,5 +1,5 @@
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { mergeAddedTwins, saveAddedSkills } from "./goal-added-skills";

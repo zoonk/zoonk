@@ -6,7 +6,7 @@ import { startOnce } from "@/workflows/_shared/run-token";
 import { followUpsWorkflow, getFollowUpsToken } from "@/workflows/follow-ups/follow-ups-workflow";
 import { getChapterMindMapToken } from "@/workflows/mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "@/workflows/mind-maps/chapter-mind-map-workflow";
-import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/contract";
+import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";

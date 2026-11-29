@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementItemsParams,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
-import { solveItems } from "@zoonk/ai/tasks/items/solve";
+import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
-import { listFollowUps } from "@zoonk/core/follow-ups/rows";
-import { uploadImage } from "@zoonk/core/images/upload";
-import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer";
-import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish";
-import { startPlacementSitting } from "@zoonk/core/learner/placement/sitting";
+import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
+import { uploadImage } from "@zoonk/core/images/upload-image";
+import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
+import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
+import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { prisma } from "@zoonk/db";
@@ -42,7 +42,7 @@ import { placementItemsWorkflow } from "./placement-items-workflow";
 import { shortPlanPracticeWorkflow } from "./short-plan-practice-workflow";
 import { pickPlacementBatchesStep, writePlacementBatchStep } from "./steps/placement-items-steps";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const CITATION = { passage: "Conforme o edital.", sourceId: "notice" };
 

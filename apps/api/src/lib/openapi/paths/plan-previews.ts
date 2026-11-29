@@ -1,5 +1,5 @@
-import { planChangeInputSchema } from "@zoonk/core/plans/contract";
-import { planChangePreviewSchema } from "@zoonk/core/plans/preview-contract";
+import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
+import { planChangePreviewSchema } from "@zoonk/core/plans/plan-preview-contract";
 import { z } from "zod";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {

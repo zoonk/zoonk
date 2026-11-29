@@ -10,6 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Evals
 
+The internal app and command-line tools that decide which model, reasoning level or prompt each AI task runs. `pnpm evals` serves it at `http://localhost:3201`. Adding a task, running evals from the command line (`eval:run`), comparisons (`eval:compare`), latency budgets, sampling real inputs and production evidence are in [running evals](running-evals.md).
+
+Saved outputs in `eval-results/` stay committed, so a new model is compared against them without rerunning the old ones. The root `.ignore` keeps them out of default searches; search them with `rg --no-ignore`. The app stays too: the owner reads blind comparisons, rules on them and listens to audio there.
+
 ## Choosing a model
 
 An eval's job is to find the cheapest model that serves the task as well as a pricier one, judged by what the task values. Each task writes that down in its `priorities` (`task.ts`): who reads the output, who waits for it, whether it's shared or private, and whether quality, cost or latency comes first and why. The [model-check skill](../../.agents/skills/zoonk-model-check/SKILL.md) is the procedure.

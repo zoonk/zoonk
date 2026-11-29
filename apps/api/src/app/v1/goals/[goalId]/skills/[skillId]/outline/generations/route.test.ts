@@ -11,7 +11,7 @@ import { start } from "workflow/api";
 import { mockSession } from "../../../../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as writeOutline } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 /** Past the two weeks the plan writes ahead. */
 const FAR_DAYS = 60;

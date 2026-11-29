@@ -1,6 +1,6 @@
 "use client";
 
-import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/tutor-identity";
+import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { useMemo } from "react";
 import { type LessonQuestionContext } from "../../questions/lesson-question-context";
 import { type LessonQuestionNavigation } from "../../questions/lesson-question-navigation";

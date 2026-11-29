@@ -65,7 +65,6 @@ test("keeps craft, role, pinned-action and title findings in a measured load", a
     actions: new Map(),
     app: "main",
     baseUrl: "https://fixture.test",
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- openPage is the mocked browser boundary; it never uses this handle.
     browser: {} as Browser,
     out: "/unused",
     serverPid: null,

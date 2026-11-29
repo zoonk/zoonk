@@ -4,12 +4,12 @@ import {
   type SpeakingMockExam,
 } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { type ScoreSpeakingParams } from "@zoonk/ai/tasks/language/speaking-score";
-import { getSpeakingMockRating } from "@zoonk/core/language/conversations/speaking-mock";
+import { getSpeakingMockRating } from "@zoonk/core/language/conversations/speaking-mock-format";
 import {
   getSpeakingFormat,
   getSpeakingTask,
   listTaskCriteria,
-} from "@zoonk/core/language/exam-speaking/formats";
+} from "@zoonk/core/language/exam-speaking/speaking-formats";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 
 export type SpeakingScoreInput = Omit<

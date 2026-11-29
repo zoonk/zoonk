@@ -1,10 +1,10 @@
 "use server";
 
-import { updateFocusTest } from "@zoonk/core/learner/placement/controls";
 import {
   type FocusTestSummary,
   focusTestControlsInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
+import { updateFocusTest } from "@zoonk/core/learner/placement/update-focus-test";
 import { isUuid } from "@zoonk/utils/uuid";
 
 /**

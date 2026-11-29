@@ -83,7 +83,7 @@ export async function lockFixRows(
       ...new Set(rows.filter((row) => row.table.sql === name).flatMap((row) => row.ids)),
     ];
 
-    // oxlint-disable-next-line no-await-in-loop -- tables lock one after another, in a fixed order
+    // oxlint-disable-next-line no-await-in-loop -- Tables lock in a fixed order so concurrent fixes can't deadlock.
     await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
   }
 }
@@ -150,7 +150,7 @@ export async function applyFixChanges(
   }: { changes: readonly StoredChange[]; context: FixContext; unit: FixUnit },
 ): Promise<void> {
   for (const change of changes) {
-    // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
+    // oxlint-disable-next-line no-await-in-loop -- Every change writes on the approval's interactive transaction, which runs one statement at a time.
     await findStoredHandler(change).apply(tx, change, context);
   }
 

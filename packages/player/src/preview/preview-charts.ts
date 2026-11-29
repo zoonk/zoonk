@@ -1,4 +1,4 @@
-import { type ChartVisual } from "@zoonk/core/library/steps/contract";
+import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { DETECTOR_SCAN_PLOT, FILL_WEIGHT_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { type PreviewEntry, entry } from "./preview-entry";

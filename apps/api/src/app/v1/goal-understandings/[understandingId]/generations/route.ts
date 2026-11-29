@@ -5,7 +5,7 @@ import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalUnderstandingPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-draft";
+import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type NextRequest, NextResponse } from "next/server";
 
 const ACCEPTED = 202;

@@ -1,5 +1,5 @@
 import "server-only";
-import { type SubjectScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type SubjectScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type SyllabusSubject } from "../../view-models/syllabus/syllabus-contract";
 
 export function buildSubjectContextSnapshot({

@@ -1,7 +1,7 @@
 import {
   TEST_OUT_QUESTIONS_READY_STEP,
   type TestOutQuestionsStepName,
-} from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { preparePlacementItems } from "./placement-items";

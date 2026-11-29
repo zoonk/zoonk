@@ -1,4 +1,4 @@
-import { notPlannedReasonSchema } from "@zoonk/core/view-models/syllabus/contract";
+import { notPlannedReasonSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { shortPhaseSchema } from "./short-exam-plans";

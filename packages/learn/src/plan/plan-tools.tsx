@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanToolView } from "@zoonk/core/plans/view-contract";
+import { type PlanToolView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";

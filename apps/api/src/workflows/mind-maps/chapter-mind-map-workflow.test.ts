@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/check";
-import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/image";
-import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/structure";
-import { uploadImage } from "@zoonk/core/images/upload";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
+import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {

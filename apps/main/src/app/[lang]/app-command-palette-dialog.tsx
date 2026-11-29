@@ -12,7 +12,7 @@ import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
-} from "@zoonk/core/learner/summary/contract";
+} from "@zoonk/core/learner/summary/learner-summary-contract";
 
 function toLearnerPalette(summary: LearnerSummary, places: LearnerSummaryPlaces): LearnerPalette {
   const active = summary.goals.find((goal) => goal.isActive);

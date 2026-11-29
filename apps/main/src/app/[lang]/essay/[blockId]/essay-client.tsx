@@ -8,8 +8,8 @@ import {
 import { postToApp } from "@/lib/http/post-to-app";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
-import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/contract";
-import { type WritingActions, WritingScreen } from "@zoonk/learn/writing";
+import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/essay-contract";
+import { type WritingActions, WritingScreen } from "@zoonk/learn/writing/writing-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useRef } from "react";
 

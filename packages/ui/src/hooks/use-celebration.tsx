@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 
 const CelebrationContext = createContext(true);
@@ -31,7 +31,6 @@ export function useCelebration(): boolean {
     }
 
     if (hiddenAt.current !== null && performance.now() - hiddenAt.current > SHOWN_AGAIN_MS) {
-      // oxlint-disable-next-line react/set-state-in-effect -- Only the router's showing it again tells; this re-render lands before the paint.
       setFresh(false);
       return;
     }

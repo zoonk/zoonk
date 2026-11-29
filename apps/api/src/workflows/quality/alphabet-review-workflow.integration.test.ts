@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import {
   type AlphabetLessonContent,
   fixAlphabetLesson,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import {
   publishAlphabetLesson,
   writeAlphabetLesson,
-} from "@zoonk/core/library/language/write-alphabet-lesson";
+} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +19,7 @@ import { taskResult } from "../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 
-vi.mock("@zoonk/ai/tasks/audio", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/audio/generate-language-audio", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLanguageAudio: vi.fn(),
 }));
@@ -30,7 +30,7 @@ vi.mock("@zoonk/ai/tasks/language/alphabet-lesson", async (importOriginal) => ({
   generateAlphabetLesson: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/quality/lesson-check", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkLessonQuality: vi.fn(),
 }));

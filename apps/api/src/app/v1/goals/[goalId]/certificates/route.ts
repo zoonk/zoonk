@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withOwnedCertificateLinks } from "@/lib/certificate-links";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { claimCourseCertificate } from "@zoonk/core/certificates/claim";
+import { claimCourseCertificate } from "@zoonk/core/certificates/claim-course-certificate";
 import { NextResponse } from "next/server";
 
 async function claimCertificate(

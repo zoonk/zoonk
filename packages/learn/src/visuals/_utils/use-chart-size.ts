@@ -1,6 +1,6 @@
 "use client";
 
-import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { type RefObject, useEffect, useState } from "react";
 
 export const LABEL_FONT_SIZE = 12;

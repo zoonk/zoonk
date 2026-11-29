@@ -1,10 +1,10 @@
 "use client";
 
-import { getExploreExpected } from "@zoonk/core/library/activities/expected";
+import { getExploreExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   type ActivityStepContent,
   type ExploreActivityContent,
-} from "@zoonk/core/library/activities/templates";
+} from "@zoonk/core/library/activities/activity-templates";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
 import { ActivityDataNote } from "./_components/activity-data-note";
 import { activityRenderers } from "./activity-registry";

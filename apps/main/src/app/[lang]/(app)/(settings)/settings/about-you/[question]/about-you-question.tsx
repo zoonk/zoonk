@@ -3,8 +3,8 @@
 import { useRouter } from "@/i18n/navigation";
 import { getPageLanguage } from "@/i18n/page-language";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { type ProfileQuestionView } from "@zoonk/core/profile/questions/contract";
-import { AboutYouQuestionScreen } from "@zoonk/learn/about-you/question";
+import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
+import { AboutYouQuestionScreen } from "@zoonk/learn/profile-questions/about-you-question-screen";
 import { useFocusQuestionThatReplaced } from "../about-you-split";
 import { answerProfileQuestionAction } from "../actions";
 

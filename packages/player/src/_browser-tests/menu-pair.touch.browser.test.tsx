@@ -1,4 +1,4 @@
-import { TaskHeaderMenu } from "@zoonk/learn/task-header";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { describe, expect, it } from "vitest";

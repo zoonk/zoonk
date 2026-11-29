@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { languageConversationPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readPathParams } from "@/lib/request-input";
-import { getLanguageConversation } from "@zoonk/core/language/conversations/get";
+import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { NextResponse } from "next/server";
 
 async function getConversation(

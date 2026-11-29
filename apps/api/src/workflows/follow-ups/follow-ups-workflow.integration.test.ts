@@ -2,9 +2,9 @@ import { waitForSleep } from "@workflow/vitest";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { generateLevelTestConfirmations } from "@zoonk/ai/tasks/language/level-test-confirmations";
 import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
-import { gateMemoryFact } from "@zoonk/ai/tasks/memory/gate";
-import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/cause";
-import { mockConditionsSchema } from "@zoonk/core/exams/mocks/contract";
+import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
+import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
+import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -24,8 +24,8 @@ import { getWorld } from "workflow/runtime";
 import { startOnce } from "../_shared/run-token";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
-vi.mock("@zoonk/ai/tasks/mistakes/cause", () => ({ classifyMistakeCause: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/memory/gate", () => ({ gateMemoryFact: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/language/exam-speaking-card", () => ({
   generateExamSpeakingCard: vi.fn(),
@@ -37,7 +37,7 @@ vi.mock("@zoonk/ai/tasks/language/level-test-confirmations", () => ({
   generateLevelTestConfirmations: vi.fn(),
 }));
 
-vi.mock("@zoonk/core/language/level-test/prepare-audio", () => ({
+vi.mock("@zoonk/core/language/level-test/prepare-level-test-audio", () => ({
   voiceLevelTestPassage: vi.fn(),
 }));
 

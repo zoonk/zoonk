@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examBlueprintPathParamsSchema } from "@/lib/openapi/schemas/research-sources";
 import { readPathParams } from "@/lib/request-input";
 import { toExamBlueprintResource } from "@/lib/source-resources";
-import { getExamBlueprint } from "@zoonk/core/library/exams/get";
+import { getExamBlueprint } from "@zoonk/core/library/exams/get-exam-blueprint";
 import { NextResponse } from "next/server";
 
 async function getExamBlueprintResource(

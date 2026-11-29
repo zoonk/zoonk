@@ -4,7 +4,7 @@ import {
   prepareListeningRecording,
   publishListeningRecording,
   storeListeningPart,
-} from "@zoonk/core/library/listening/voice";
+} from "@zoonk/core/library/listening/voice-listening-set";
 import { getStepMetadata } from "workflow";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
 import { acquireRunToken } from "../_shared/run-token";

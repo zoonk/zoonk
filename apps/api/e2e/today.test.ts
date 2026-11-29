@@ -1,6 +1,6 @@
 import { request } from "@playwright/test";
 import { toDayBlockRef } from "@zoonk/core/sessions/day-block";
-import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/contract";
+import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";

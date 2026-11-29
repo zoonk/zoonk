@@ -1,4 +1,4 @@
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 
 export type LiveCallScript = LanguageConversationSetup["script"];
 

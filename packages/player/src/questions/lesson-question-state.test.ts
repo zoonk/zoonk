@@ -1,5 +1,5 @@
 import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { describe, expect, it } from "vitest";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import {

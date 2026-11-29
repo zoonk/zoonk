@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpeechProvenance } from "@zoonk/ai/tasks/audio";
+import { type SpeechProvenance } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { logError } from "@zoonk/utils/logger";

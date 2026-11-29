@@ -1,4 +1,4 @@
-import { type ImageSceneInput } from "@zoonk/ai/tasks/images/scene";
+import { type ImageSceneInput } from "@zoonk/ai/tasks/images/image-scene";
 
 export type ImageSceneExpected = {
   labels: "any" | "none" | "some";

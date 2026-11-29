@@ -1,11 +1,11 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   LEVEL_TEST_OUT_LISTENING_FORMATS,
   toListeningItem,
-} from "@zoonk/ai/tasks/listening/schema";
-import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-set";
+} from "@zoonk/ai/tasks/listening/listening-set-schema";
+import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { type Skill, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";

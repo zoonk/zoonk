@@ -1,6 +1,6 @@
-import { type LessonIcon } from "@zoonk/core/library/icons/contract";
-import { type LessonMap } from "@zoonk/core/library/lessons/map";
-import { type StepMarks } from "@zoonk/core/library/marks/contract";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
+import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";

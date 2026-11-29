@@ -1,5 +1,5 @@
 import { type Task } from "@/lib/types";
-import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
+import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { publishedLesson } from "./published-lessons";
 import {

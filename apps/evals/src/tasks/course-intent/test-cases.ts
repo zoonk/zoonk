@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type CourseIntent, type CourseIntentParams } from "@zoonk/ai/tasks/courses/intent";
+import { type CourseIntent, type CourseIntentParams } from "@zoonk/ai/tasks/courses/course-intent";
 import { type CourseIntentExpected } from "./scorer";
 
 type ExpectedIntent = CourseIntent | readonly CourseIntent[];

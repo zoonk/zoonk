@@ -9,8 +9,8 @@ import {
   GoalFieldLabel,
   GoalFieldSubmit,
   GoalFieldText,
-} from "@zoonk/learn/onboarding/goal-field";
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+} from "@zoonk/learn/onboarding/entry/goal-field";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useId, useRef, useState, useTransition } from "react";

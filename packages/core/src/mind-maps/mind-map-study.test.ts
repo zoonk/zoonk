@@ -1,4 +1,4 @@
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/schema";
+import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { DbNull, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {

@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { BlobNotFoundError, get, head, put } from "@vercel/blob";
-import { joinListeningParts, voiceListeningPart } from "@zoonk/ai/tasks/audio/listening";
+import {
+  joinListeningParts,
+  voiceListeningPart,
+} from "@zoonk/ai/tasks/audio/voice-listening-script";
 import { prisma } from "@zoonk/db";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { LOOK_ALIKE_CLIPS_DIR, TEST_CASES } from "@/tasks/check-word-pronunciation/test-cases";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { logInfo } from "@zoonk/utils/logger";
 
 async function generateClip({ userInput }: (typeof TEST_CASES)[number]) {

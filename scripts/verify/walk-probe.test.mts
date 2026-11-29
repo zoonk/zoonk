@@ -130,7 +130,7 @@ function fixture(html: string) {
     },
     shortcuts: null,
   };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This adapter models only the Playwright boundary used by the write-blocked walk.
+
   const target = boundary as Target;
 
   return { page, requests, state, target };

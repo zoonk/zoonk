@@ -1,6 +1,11 @@
 "use client";
 
-import { PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "@zoonk/learn/page";
+import {
+  PageHeader,
+  PageHeaderContent,
+  PageSubtitle,
+  PageTitle,
+} from "@zoonk/learn/_components/page";
 import { useSelectedLayoutSegment } from "next/navigation";
 
 type CatalogTitles = { allTitle: string; categoryTitles: Record<string, string> };

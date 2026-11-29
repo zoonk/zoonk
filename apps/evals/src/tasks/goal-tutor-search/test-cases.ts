@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type goalTutorSearchClassifier } from "@zoonk/ai/tasks/tutor/goal-tutor-search";
 
 export type GoalTutorSearchInput = Parameters<typeof goalTutorSearchClassifier.toInput>[0];

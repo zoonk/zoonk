@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted } from "next-intl";
 import { type SyllabusSectionSubject } from "./syllabus-section-view";
 import { useNotPlannedReason } from "./topic-note";

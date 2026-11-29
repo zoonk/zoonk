@@ -1,5 +1,5 @@
-import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-set";
-import { type writeListeningSet } from "@zoonk/ai/tasks/listening/write-set";
+import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { type writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WRITE_LISTENING_SET_SCORE_CATEGORIES } from "../write-listening-set/score-categories";

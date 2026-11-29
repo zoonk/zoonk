@@ -77,6 +77,9 @@ catalog:
   vitest: 5.1.2
   zod: 4.6.7
 
+# A --filter that matches no package fails instead of running nothing and passing.
+failIfNoMatch: true
+
 minimumReleaseAge: 0
 
 overrides:

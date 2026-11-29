@@ -3,8 +3,8 @@ import {
   type LessonScreen,
   type LessonSpec,
   isPlannedActivity,
-} from "@zoonk/ai/tasks/lesson-spec/rules";
-import { LESSON_VISUAL_KINDS } from "@zoonk/ai/tasks/lesson-spec/visuals";
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { LESSON_VISUAL_KINDS } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
 import { z } from "zod";
 
 /** Plans saved before screens named their visual's kind show a picture or a template, or nothing. */

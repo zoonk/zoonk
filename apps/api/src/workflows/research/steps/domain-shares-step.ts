@@ -1,7 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { applyDomainShares, listShareSubjects } from "@zoonk/core/library/exams/domain-shares";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { type BlueprintReading } from "./extract-blueprint-step";
 

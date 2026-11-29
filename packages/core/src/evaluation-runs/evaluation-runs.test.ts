@@ -1,4 +1,4 @@
-import { type EvaluationRunRecord } from "@zoonk/ai/evaluation-run-sink";
+import { type EvaluationRunRecord } from "@zoonk/ai/evaluate/evaluation-run-sink";
 import { prisma } from "@zoonk/db";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

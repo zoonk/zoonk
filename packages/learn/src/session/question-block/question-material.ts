@@ -1,4 +1,4 @@
-import { type ItemSetView } from "@zoonk/core/library/items/set-view";
+import { type ItemSetView } from "@zoonk/core/library/items/item-set-view";
 import { isLongText } from "../../questions/long-text";
 
 export type QuestionMaterialKind = ItemSetView["kind"];

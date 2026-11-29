@@ -1,7 +1,7 @@
 "use client";
 
 import { getFromBrowser } from "@/lib/api/browser-api";
-import { type LessonReadiness, type LessonStatus } from "@zoonk/learn/session/types";
+import { type LessonReadiness, type LessonStatus } from "@zoonk/learn/session/session-types";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 const STATUSES = new Set<string>([

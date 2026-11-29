@@ -1,4 +1,4 @@
-import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/contract";
+import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type PollStatus } from "../../_utils/use-poll";
 import { type GenerationRun } from "../../generation/generation-run";
 

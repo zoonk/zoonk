@@ -9,9 +9,9 @@ import { AuthGate } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
-import { getWarmUp } from "@zoonk/core/library/warm-ups/get";
-import { getSession } from "@zoonk/core/users/session";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
+import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
+import { getSession } from "@zoonk/core/users/get-session";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   OnboardingColumn,
   OnboardingDescription,
@@ -19,8 +19,8 @@ import {
   OnboardingHeading,
   OnboardingPage,
   OnboardingTitle,
-} from "@zoonk/learn/onboarding/frame";
-import { StepsSkeleton } from "@zoonk/learn/onboarding/skeletons";
+} from "@zoonk/learn/onboarding/onboarding-frame";
+import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { safeAsync } from "@zoonk/utils/error";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";

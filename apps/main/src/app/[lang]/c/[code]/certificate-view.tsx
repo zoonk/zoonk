@@ -2,18 +2,18 @@
 
 import { saveCertificateNameAction } from "@/components/learn/certificate-actions";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
-import { type CertificateFacts } from "@zoonk/core/certificates/contract";
-import { CertificateDetails } from "@zoonk/learn/certificates/details";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { CertificateDetails } from "@zoonk/learn/certificates/certificate-details";
 import {
   CertificateCovered,
   CertificateMeaning,
   CertificateStart,
-} from "@zoonk/learn/certificates/meaning";
+} from "@zoonk/learn/certificates/certificate-meaning";
 import {
   CertificateIntro,
   CertificateOwnerActions,
   CertificatePaper,
-} from "@zoonk/learn/certificates/page";
+} from "@zoonk/learn/certificates/certificate-page";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
 import { CertificatePrint } from "./certificate-print";

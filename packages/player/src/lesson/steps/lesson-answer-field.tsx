@@ -1,10 +1,10 @@
 "use client";
 
 import { MAX_TYPED_ANSWER_LENGTH } from "@zoonk/core/lesson-player/contract";
-import { focusOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/answer-field";
+import { focusOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { ignoreHeldEnter } from "@zoonk/ui/hooks/keyboard";
+import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { EnterHint } from "../../components/enter-hint";

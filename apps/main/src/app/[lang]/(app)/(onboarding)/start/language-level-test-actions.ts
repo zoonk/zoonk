@@ -1,11 +1,11 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { answerLanguageLevelTest } from "@zoonk/core/language/level-test/answer";
+import { answerLanguageLevelTest } from "@zoonk/core/language/level-test/answer-language-level-test";
 import {
   type LanguageLevelTestView,
   levelTestAnswerInputSchema,
-} from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/level-test-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 
 /** Only from the learner's tap to begin or try again, never from showing the test. */

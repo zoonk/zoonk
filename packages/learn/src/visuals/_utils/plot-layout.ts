@@ -1,5 +1,5 @@
-import { type PlotVisual } from "@zoonk/core/library/steps/contract";
 import { placeChartUnit } from "@zoonk/core/library/steps/contract/chart-unit";
+import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   type LinearScale,
   type NumericDomain,

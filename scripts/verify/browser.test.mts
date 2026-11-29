@@ -58,7 +58,6 @@ test("names the tap-target rule separately from axe and includes its required an
     screenshot: () => Promise.resolve(),
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The adapter supplies measured targets and axe results at the browser boundary.
   const page = adapter as unknown as Page;
   const { accessibility } = await checkSchemes(page, { name: "page", schemes: ["light"] });
   assert.equal(accessibility.length, 2);

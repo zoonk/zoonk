@@ -1,4 +1,4 @@
-import { profileQuestionSchema } from "@zoonk/core/profile/questions/contract";
+import { profileQuestionSchema } from "@zoonk/core/profile/questions/profile-question-contract";
 import { AddressForm, LearnerConditionKind, LearningNeed } from "@zoonk/db/enums";
 import { z } from "zod";
 import { learningProfileSchema } from "./learning-profile";

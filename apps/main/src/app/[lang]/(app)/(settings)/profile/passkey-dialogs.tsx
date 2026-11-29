@@ -1,7 +1,7 @@
 "use client";
 
 import { type PasskeyView } from "@zoonk/core/users/passkeys";
-import { EditTextDialog } from "@zoonk/learn/edit-text-dialog";
+import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import {
   AlertDialog,
   AlertDialogAction,

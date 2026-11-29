@@ -1,4 +1,4 @@
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade";
+import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { type LessonPlayerAdapters, type LessonStartOutcome } from "../lesson/lesson-player-types";

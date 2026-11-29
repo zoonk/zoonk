@@ -1,6 +1,6 @@
 "use client";
 
-import { rhythmHitSteps } from "@zoonk/core/library/activities/music";
+import { rhythmHitSteps } from "@zoonk/core/library/activities/templates/_utils/music";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type HitResult } from "./rhythm-results";

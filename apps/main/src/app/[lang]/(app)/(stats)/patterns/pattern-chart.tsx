@@ -1,5 +1,5 @@
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import {
   ChartInspector,
   ChartInspectorPoint,
@@ -273,7 +273,6 @@ export function PatternChartSkeleton({
 
       <div className={CHART_CLASS} style={getColumnsStyle(columns)}>
         {Array.from({ length: columns }, (_, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- Static placeholders.
           <PatternColumnSkeleton icons={icons} key={index} />
         ))}
       </div>

@@ -1,9 +1,44 @@
-import { CODE, type Rule, SERVER_SOURCE, SOURCE, TESTS, UI } from "./shared.mts";
+import { fileURLToPath } from "node:url";
+import { ROOT_ENTRIES } from "../committed-source.mts";
+import { installedSkills } from "../instruction-files.mts";
+import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
+
+const KNOWN_ROOT = [...ROOT_ENTRIES].map((entry) => RegExp.escape(entry)).join("|");
+
+const EXTERNAL_SKILLS = [
+  ...installedSkills(fileURLToPath(new URL("../../..", import.meta.url))),
+].map((skill) => RegExp.escape(skill));
 
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
 
 export const ENGINEERING_RULES: Rule[] = [
+  {
+    blocks: true,
+    created: /(?:^|\/)(?:status|decisions?|handoff|brief|notes?)(?:[-_.][\w.-]*)?\.(?:md|txt)$/iu,
+    name: "Task notes",
+    question:
+      "Task notes, status files, briefs and handoffs stay outside the repository: move this file to `~/zoonk-review` or your harness's scratchpad and leave it out of the commit. If it's a product file, give it a name that says what it holds.",
+    role: "engineering",
+  },
+  {
+    blocks: true,
+    files: new RegExp(`^\\.agents/skills/(?:${EXTERNAL_SKILLS.join("|")})/`, "u"),
+    line: /^/u,
+    name: "External skill edited",
+    question:
+      "This skill comes from another repository (`skills-lock.json`), and the next skills update overwrites it. External skills change only through a skills update, which rewrites `skills-lock.json` too: revert the edit and put Zoonk's guidance in our own skill or guide.",
+    role: "engineering",
+    unless: /^skills-lock\.json$/u,
+  },
+  {
+    blocks: true,
+    created: new RegExp(`^(?!(?:${KNOWN_ROOT})(?:/|$))`, "u"),
+    name: "New top-level entry",
+    question:
+      "Put it inside an app, a package or `scripts/`; notes and reports stay outside the repository. If the root really needs it, add it to `ROOT_ENTRIES` in `scripts/verify/committed-source.mts`.",
+    role: "engineering",
+  },
   {
     files: SOURCE,
     line: /^\s*["']use client["']/u,
@@ -118,7 +153,8 @@ export const ENGINEERING_RULES: Rule[] = [
   },
   {
     files: SERVER_SOURCE,
-    line: /\bmaxRetries\b|\bRetryableError\b|\b[A-Z_]*(?:RETRIES|ATTEMPTS)\b|\w*[Rr]etry(?!After|able)\w*\s*[(<]|\bfor\s*\(\s*let\s+\w*[Aa]ttempt|\bwhile\s*\([^)]*\b\w*[Aa]ttempt|["'](?:p-retry|async-retry)["']/u,
+    // `maxRetries`, `RetryableError` and retry packages fail lint (`zoonk/no-custom-retry`); these are the loops and wrappers only a reader can tell apart.
+    line: /\b[A-Z_]*(?:RETRIES|ATTEMPTS)\b|\w*[Rr]etry(?!After|able)\w*\s*[(<]|\bfor\s*\(\s*let\s+\w*[Aa]ttempt|\bwhile\s*\([^)]*\b\w*[Aa]ttempt/u,
     name: "Custom retry",
     question:
       "A Workflow step already retries a thrown error 3 times, and an AI call gets the AI SDK's retries and the Gateway's fallback models. What concrete failure do those defaults miss? If none, let the step throw (root `AGENTS.md`); if one, say it beside the code.",
@@ -183,26 +219,11 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "security",
   },
   {
-    blocks: true,
-    files: TESTS,
-    line: /\.only(?:\.each)?\s*[(`]/u,
-    name: "Focused test",
-    question: "`.only` skips every other test in CI: remove it.",
-    role: "engineering",
-  },
-  {
     files: CODE,
-    // A disable that says why (`-- reason`, the repo's convention) has already answered.
-    line: /oxlint-disable(?!.*\s--\s)|@ts-(?:ignore|expect-error|nocheck)|\bas unknown as\b|:\s*any\b|\.(?:skip|todo|fixme)\(/u,
+    line: /\b(?:oxlint|eslint)-disable|@ts-(?:ignore|expect-error|nocheck)|\bas unknown as\b|:\s*any\b|\.(?:skip|todo|fixme)\(/u,
     name: "Rule or test turned off",
-    question: "Why can't the code satisfy the rule, the type or the test? Say it beside the line.",
-    role: "engineering",
-  },
-  {
-    files: SOURCE,
-    line: /\bconsole\.(?:log|debug|info)\(|\bdebugger\b|\b(?:TODO|FIXME|XXX)\b/u,
-    name: "Leftover",
-    question: "Debug output or a note to finish later: remove it or do it now.",
+    question:
+      "Did the code try to satisfy the rule, the type or the test first? Say what made it impossible. A `-- reason` beside the line counts only when it is specific and true.",
     role: "engineering",
   },
   {

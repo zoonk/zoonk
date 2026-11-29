@@ -1,6 +1,6 @@
 "use client";
 
-import { useEnterKey } from "@zoonk/ui/hooks/keyboard";
+import { useEnterKey } from "@zoonk/ui/hooks/use-keyboard";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
 import { useSteady } from "../_utils/use-steady";

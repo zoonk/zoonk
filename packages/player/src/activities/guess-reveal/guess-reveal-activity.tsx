@@ -1,9 +1,9 @@
 "use client";
 
-import { checkActivityAnswer } from "@zoonk/core/library/activities/answers";
-import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate";
-import { useFormatNumber } from "@zoonk/learn/format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ACTIVITY_CARD_CLASS } from "../_components/activity-canvas";
 import { ActivityGuessReveal } from "../_components/activity-guess-reveal";

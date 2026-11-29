@@ -2,8 +2,7 @@ import { createStepStream, progressStep } from "@/workflows/_shared/stream-statu
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type ExamDescription } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { type GoalUnderstandingStepName } from "@zoonk/core/library/generation/steps";
-import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/contract";
+import { type GoalUnderstandingStepName } from "@zoonk/core/library/generation/generation-steps";
 import {
   type ExamCandidate,
   type ExamLookup,
@@ -27,7 +26,8 @@ import {
   searchExamDates,
   searchStoredExam,
   understandGoalWords,
-} from "@zoonk/core/view-models/onboarding/understanding-run";
+} from "@zoonk/core/view-models/onboarding/goal-understanding-run";
+import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 
 type UnderstandingStreamStep = GoalUnderstandingStepName | typeof WORKFLOW_ERROR_STEP;

@@ -1,10 +1,10 @@
 "use client";
 
-import { type PlanView } from "@zoonk/core/plans/view-contract";
-import { type LanguageProgressView } from "@zoonk/core/view-models/language/contract";
-import { type ProgressView } from "@zoonk/core/view-models/progress/get";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
+import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

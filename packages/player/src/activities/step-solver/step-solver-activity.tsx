@@ -1,6 +1,6 @@
 "use client";
 
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";

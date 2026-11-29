@@ -1,5 +1,5 @@
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { type generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { type generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillsFixture } from "@zoonk/testing/fixtures/skills";

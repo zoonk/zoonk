@@ -1,4 +1,4 @@
-import { generateCourseDetails } from "@zoonk/ai/tasks/courses/details";
+import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { revalidateTag } from "next/cache";
@@ -22,10 +22,9 @@ async function readCourse(courseId: string) {
 
 describe(writeCourseDetails, () => {
   beforeEach(() => {
-    vi.mocked(generateCourseDetails).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the details.
-      { data: details, provenance } as Awaited<ReturnType<typeof generateCourseDetails>>,
-    );
+    vi.mocked(generateCourseDetails).mockResolvedValue({ data: details, provenance } as Awaited<
+      ReturnType<typeof generateCourseDetails>
+    >);
   });
 
   it.each(["older-landing-copy", null])(

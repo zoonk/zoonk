@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
 import { prisma } from "@zoonk/db";
-import { typesetNumbers } from "@zoonk/learn/rich-text/typography";
+import { typesetNumbers } from "@zoonk/learn/rich-text/rich-text-typography";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";

@@ -1,8 +1,8 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/enter-button";
-import { MainActionInBar } from "@zoonk/learn/main-action-slot";
-import { TaskActionLabel } from "@zoonk/learn/task-layout";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
+import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 
 /**
  * A step that needs a run or a start before it can be checked draws that action in the bar, where

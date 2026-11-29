@@ -1,4 +1,4 @@
-import { hasPrivateSources } from "@zoonk/core/library/sources/visibility";
+import { hasPrivateSources } from "@zoonk/core/library/sources/source-visibility";
 
 export async function hasPrivateUploadsStep(sourceIds: string[]): Promise<boolean> {
   "use step";

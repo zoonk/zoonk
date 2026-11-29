@@ -1,6 +1,6 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { ChoiceStepLayout } from "./choice-step-layout";

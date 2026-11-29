@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskActionBar, TaskActions, TaskStopMessage } from "@zoonk/learn/task-layout";
+import { TaskActionBar, TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { HourglassIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

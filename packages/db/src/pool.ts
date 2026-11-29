@@ -39,7 +39,6 @@ function logQueries(pool: Pool, file: string) {
   log.write('{"queryLog":"ready"}\n');
 
   pool.on("connect", (client) => {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pg's overloads, called as they came.
     const run = client.query.bind(client) as Run;
 
     const query: Run = (...args) => {

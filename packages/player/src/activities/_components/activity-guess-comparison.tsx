@@ -1,6 +1,6 @@
 "use client";
 
-import { displayDigits, useFormatNumber } from "@zoonk/learn/format-number";
+import { displayDigits, useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useExtracted } from "next-intl";
 import { compareGuess } from "../_utils/guess-scale";
 import { useGuessFormat } from "./guess-format";

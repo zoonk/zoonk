@@ -1,4 +1,4 @@
-import { type LessonLimit } from "@zoonk/learn/help-limit";
+import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { describe, expect, it } from "vitest";
 import { readLessonLimitParam, toLessonLimitParam } from "./lesson-limit-param";
 

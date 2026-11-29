@@ -36,11 +36,14 @@ function getVisiblePageNumbers(currentPage: number, totalPages: number): number[
   );
 }
 
-function addEllipsesToPages(pageNumbers: number[]): (number | "ellipsis")[] {
+type PageSlot = { key: string; pageNumber: number | null };
+
+function addEllipsesToPages(pageNumbers: number[]): PageSlot[] {
   return pageNumbers.flatMap((pageNumber, index, allPages) => {
     const previousPage = allPages[index - 1];
     const hasGap = previousPage !== undefined && pageNumber - previousPage > 1;
-    return hasGap ? (["ellipsis", pageNumber] as const) : [pageNumber];
+    const slot = { key: String(pageNumber), pageNumber };
+    return hasGap ? [{ key: `ellipsis-${pageNumber}`, pageNumber: null }, slot] : [slot];
   });
 }
 
@@ -120,17 +123,16 @@ export function AdminPagination({
           />
         </PaginationItem>
 
-        {pagesWithEllipses.map((pageOrEllipsis, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- Page numbers/ellipses can repeat, no unique ID
-          <PaginationItem key={`${pageOrEllipsis}-${index}`}>
-            {pageOrEllipsis === "ellipsis" ? (
+        {pagesWithEllipses.map(({ key, pageNumber }) => (
+          <PaginationItem key={key}>
+            {pageNumber === null ? (
               <PaginationEllipsis />
             ) : (
               <AdminPaginationPageLink
                 basePath={basePath}
                 currentPage={page}
                 limit={limit}
-                pageNumber={pageOrEllipsis}
+                pageNumber={pageNumber}
                 queryParams={queryParams}
                 search={search}
               />

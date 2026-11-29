@@ -1,6 +1,10 @@
 "use client";
 
-import { rhythmHitSteps, rhythmStepMs, rhythmTapTimes } from "@zoonk/core/library/activities/music";
+import {
+  rhythmHitSteps,
+  rhythmStepMs,
+  rhythmTapTimes,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ActivityBarAction } from "../_components/activity-bar-action";

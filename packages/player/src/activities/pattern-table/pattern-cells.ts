@@ -1,4 +1,4 @@
-import { patternEnding } from "@zoonk/core/library/activities/language";
+import { patternEnding } from "@zoonk/core/library/activities/templates/_utils/language";
 
 export function commonStem(words: readonly string[]): string {
   const [first = "", ...rest] = words;

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { describeImageScene } from "@zoonk/ai/tasks/images/scene-schema";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";

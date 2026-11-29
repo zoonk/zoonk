@@ -2,7 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
-import { PASS_SHARE } from "@zoonk/core/checkpoints/rules";
+import { PASS_SHARE } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 

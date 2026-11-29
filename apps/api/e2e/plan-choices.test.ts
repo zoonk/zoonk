@@ -1,5 +1,5 @@
-import { planBasesAdviceSchema } from "@zoonk/core/plans/bases-advice-contract";
-import { planChangePreviewSchema } from "@zoonk/core/plans/preview-contract";
+import { planBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
+import { planChangePreviewSchema } from "@zoonk/core/plans/plan-preview-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalWithBasesFixture } from "@zoonk/testing/fixtures/plan-bases";

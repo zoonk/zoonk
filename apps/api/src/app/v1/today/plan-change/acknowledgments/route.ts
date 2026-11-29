@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { todayErrorCodes } from "@/lib/today-errors";
-import { acknowledgeTodayPlanChange } from "@zoonk/core/plans/acknowledge-today-change";
+import { acknowledgeTodayPlanChange } from "@zoonk/core/plans/acknowledge-today-plan-change";
 import { acknowledgeTodayPlanChangeInputSchema } from "@zoonk/core/plans/today-change-contract";
 import { type NextRequest, NextResponse } from "next/server";
 

@@ -1,8 +1,8 @@
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -16,22 +16,22 @@ import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
-vi.mock("@zoonk/ai/tasks/lesson-laws", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLessonLaws: vi.fn().mockResolvedValue({ data: { laws: [] } }),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-marks", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   tagLesson: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/images/scene", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/images/image-scene", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateImageScene: vi.fn().mockRejectedValue(new Error("Pictures unavailable")),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-spec", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLessonSpec: vi.fn(),
 }));
@@ -41,12 +41,12 @@ vi.mock("@zoonk/ai/tasks/lesson-spec/picture-need", async (importOriginal) => ({
   judgePicture: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-writer", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   writeLessonDraft: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/lesson-writer/fix", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-fix", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fixLessonDraft: vi.fn(),
 }));

@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SpokenMath } from "../rich-text/spoken-math";
-import { OptionMarker, TagBesideOrUnder, useAnswerTag } from "./answer-option";
+import { OptionMarker, SpokenRightAnswer, TagBesideOrUnder } from "./answer-option";
 import { ANSWER_OPTION_CLASS, ANSWER_TONE } from "./answer-tone";
 
 /** An answer shown after the fact: drawn as an option with its result, but nothing to pick. */
@@ -20,8 +20,6 @@ function ShownAnswer({
   marker: React.ReactNode;
   result: "right" | "wrong";
 }) {
-  const tag = useAnswerTag({ guessed: false, picked: result === "wrong", result });
-
   return (
     <div
       className={cn(
@@ -34,9 +32,10 @@ function ShownAnswer({
     >
       <OptionMarker layout="row" marker={marker} picked={false} />
 
-      <TagBesideOrUnder tag={tag}>
+      <TagBesideOrUnder tag={null}>
         {label && <span className="sr-only">{label}</span>}
         <SpokenMath>{children}</SpokenMath>
+        <SpokenRightAnswer picked={false} result={result} />
       </TagBesideOrUnder>
     </div>
   );
