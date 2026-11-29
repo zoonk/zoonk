@@ -37,9 +37,8 @@ internal fun practiceQuestion(
 
 internal fun drill(
     kind: String,
-    seconds: Int? = null,
     lesson: JsonObject? = null,
-) = JsonObject(mapOf("kind" to JsonPrimitive(kind), "lesson" to (lesson ?: JsonNull), "timeLimitSeconds" to JsonPrimitive(seconds)))
+) = JsonObject(mapOf("kind" to JsonPrimitive(kind), "lesson" to (lesson ?: JsonNull)))
 
 internal fun practiceEntry(
     mistakeId: String,

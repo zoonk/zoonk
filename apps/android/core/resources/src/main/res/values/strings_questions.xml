@@ -67,21 +67,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Past exam question · %1$s</string>
     <string name="questions_drill_reteach_ideas">The idea first, then put it to use.</string>
     <string name="questions_drill_spot_the_trap">There\'s a trap in here. Find it before you answer.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d second a question, like on the day.</item>
-        <item quantity="other">%d seconds a question, like on the day.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Only answer when you\'re sure. Saying you\'re not sure is fine.</string>
     <string name="questions_drill_start">Start the questions</string>
-    <string name="questions_drill_timed_out">Time\'s up. It counts as a miss, so it comes back.</string>
     <string name="questions_drill_not_sure_praise">Good call. Saying you\'re not sure beats a guess.</string>
     <string name="questions_drill_trap">The trap:</string>
-    <string name="questions_drill_time_up">Time\'s up</string>
-    <string name="questions_drill_time_left">Time left</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">%d second left</item>
-        <item quantity="other">%d seconds left</item>
-    </plurals>
     <string name="questions_drill_not_sure">I\'m not sure</string>
     <string name="questions_drill_open_lesson">Go over the lesson</string>
 </resources>

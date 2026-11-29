@@ -17,9 +17,8 @@ export function getBlockTutorItem({
   question: StudyQuestion | null;
 }): TutorItem | null {
   const answered = phase.kind === "feedback";
-  const timed = blockDrill.drill !== null && blockDrill.drill.timeLimitSeconds !== null;
 
-  if (!question || question.placement || blockDrill.stage === "idea" || (timed && !answered)) {
+  if (!question || question.placement || blockDrill.stage === "idea") {
     return null;
   }
 

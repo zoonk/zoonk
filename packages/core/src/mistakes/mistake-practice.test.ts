@@ -135,11 +135,7 @@ describe(getMistakePractice, () => {
 
     expect(result.status === "ready" && result.practice[0]).toMatchObject({
       cause: "gap",
-      drill: {
-        kind: "reteach",
-        lesson: { id: lesson.id, ideas: [], title: lesson.title },
-        timeLimitSeconds: null,
-      },
+      drill: { kind: "reteach", lesson: { id: lesson.id, ideas: [], title: lesson.title } },
       mistakeId: mistake.id,
     });
 
@@ -379,7 +375,7 @@ describe(getMistakePractice, () => {
     expect(result.status === "ready" && result.practice).toHaveLength(MAX_PRACTICE_ANSWERS);
   });
 
-  it("times each question of a drill for a mistake made by running out of time", async () => {
+  it("asks a mistake made by running out of time again without a clock", async () => {
     const { original, skill, user } = await setup();
 
     await mistakeFixture({
@@ -393,9 +389,8 @@ describe(getMistakePractice, () => {
     const result = await getMistakePractice({ timeZone: "UTC" });
 
     expect(result.status === "ready" && result.practice[0]?.drill).toStrictEqual({
-      kind: "timed",
+      kind: "retry",
       lesson: null,
-      timeLimitSeconds: 45,
     });
   });
 
@@ -997,7 +992,7 @@ describe(answerMistakePractice, () => {
     ).resolves.toMatchObject({ cause: "trap" });
   });
 
-  it("counts an answer that takes a timed drill's whole time box as wrong, run out of time", async () => {
+  it("fixes a mistake made by running out of time with a right answer, however long it took", async () => {
     const { extra, skill, user } = await setup();
 
     const mistake = await mistakeFixture({
@@ -1008,34 +1003,20 @@ describe(answerMistakePractice, () => {
       userId: user.id,
     });
 
-    const late = await answerMistakePractice({
+    const slow = await answerMistakePractice({
       input: {
         answer: await pickInMistake({ mistakeId: mistake.id }),
-        durationMs: 45_000,
+        durationMs: 90_000,
         itemId: extra.id,
         showing: await mistakeShowing(mistake.id),
       },
       mistakeId: mistake.id,
     });
 
-    expect(late.status === "ready" && late.feedback).toMatchObject({
-      isCorrect: false,
-      mistakeStatus: "open",
+    expect(slow.status === "ready" && slow.feedback).toMatchObject({
+      isCorrect: true,
+      mistakeStatus: "fixed",
     });
-
-    await answerMistakePractice({
-      input: {
-        answer: { dontKnow: true },
-        durationMs: 45_000,
-        itemId: extra.id,
-        showing: await mistakeShowing(mistake.id),
-      },
-      mistakeId: mistake.id,
-    });
-
-    await expect(
-      prisma.mistake.findFirstOrThrow({ where: { itemId: extra.id, userId: user.id } }),
-    ).resolves.toMatchObject({ cause: "time" });
   });
 
   it("names only the trap matching a wrong answer in a trap drill", async () => {

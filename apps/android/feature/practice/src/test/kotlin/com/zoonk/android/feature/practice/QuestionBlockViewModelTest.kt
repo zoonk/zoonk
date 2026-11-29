@@ -15,7 +15,6 @@ import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.session.FakeStudyApi
 import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
@@ -70,31 +69,28 @@ class QuestionBlockViewModelTest {
     @After
     fun reset() = Dispatchers.resetMain()
 
-    private fun question(
-        id: String,
-        drill: JsonObject? = null,
-    ) = fixture(
-        "checkpoint-question",
-        "itemId" to id,
-        "answered" to if (id in answered) JsonObject(mapOf("blank" to JsonPrimitive(false), "isCorrect" to JsonPrimitive(true))) else null,
-        "drill" to drill,
-        "placement" to placement,
-    )
+    private fun question(id: String) =
+        fixture(
+            "checkpoint-question",
+            "itemId" to id,
+            "answered" to
+                if (id in answered) JsonObject(mapOf("blank" to JsonPrimitive(false), "isCorrect" to JsonPrimitive(true))) else null,
+            "placement" to placement,
+        )
 
-    private fun detail(drill: JsonObject? = null): StudyBlockDetail =
+    private fun detail(): StudyBlockDetail =
         ApiJson.decodeFromJsonElement(
             JsonObject(
                 mapOf(
                     "block" to fixture("study-block", "id" to BLOCK, "status" to status),
                     "hints" to JsonPrimitive(true),
-                    "questions" to JsonArray(listOf(question(FIRST, drill), question(SECOND))),
+                    "questions" to JsonArray(listOf(question(FIRST), question(SECOND))),
                     "trueFalseLabels" to JsonPrimitive("trueFalse"),
                 ),
             ),
         )
 
     private fun TestScope.viewModel(
-        drill: JsonObject? = null,
         focusTests: (AppCache) -> FocusTestStore = ::unusedFocusTests,
         clock: () -> Long = { 0L },
     ): QuestionBlockViewModel {
@@ -104,7 +100,7 @@ class QuestionBlockViewModelTest {
                 override suspend fun block(
                     session: AuthenticatedSession,
                     key: BlockKey,
-                ) = detail(drill)
+                ) = detail()
 
                 override suspend fun answer(
                     session: AuthenticatedSession,
@@ -292,81 +288,6 @@ class QuestionBlockViewModelTest {
             saved.complete(Unit)
             advanceUntilIdle()
             assertTrue(viewModel.closed.value)
-        }
-
-    @Test
-    fun aTimedDrillThatRunsOutSendsNotSureWithItsWholeTime() =
-        runTest(dispatcher) {
-            val timed =
-                JsonObject(
-                    mapOf(
-                        "kind" to JsonPrimitive("timed"),
-                        "lesson" to kotlinx.serialization.json.JsonNull,
-                        "timeLimitSeconds" to JsonPrimitive(45),
-                    ),
-                )
-            val viewModel = viewModel(drill = timed) { 3_000L }
-            val read = started(viewModel)
-            assertEquals(
-                Drill.Kind.Timed,
-                read.questions
-                    .first()
-                    .drill
-                    ?.kind,
-            )
-
-            viewModel.timeUp(read.questions.first(), 45)
-            advanceUntilIdle()
-
-            assertEquals(45_000L, sent.single().durationMs)
-            assertEquals(
-                """{"dontKnow":true}""",
-                ApiJson.encodeToString(
-                    com.zoonk.api.models.QuestionAnswer
-                        .serializer(),
-                    sent.single().answer,
-                ),
-            )
-            assertTrue(viewModel.state.value?.timedOut == true)
-        }
-
-    @Test
-    fun tryAgainSendsTheSameTimedNotSureAfterItFailed() =
-        runTest(dispatcher) {
-            val timed =
-                JsonObject(
-                    mapOf(
-                        "kind" to JsonPrimitive("timed"),
-                        "lesson" to kotlinx.serialization.json.JsonNull,
-                        "timeLimitSeconds" to JsonPrimitive(45),
-                    ),
-                )
-            var clock = 0L
-            val viewModel = viewModel(drill = timed) { clock }
-            val read = started(viewModel)
-            answer = { throw ApiException(ApiError.Network) }
-
-            clock = 3_000L
-            viewModel.timeUp(read.questions.first(), 45)
-            advanceUntilIdle()
-            assertEquals(RunPhase.AnswerFailed, viewModel.state.value?.phase)
-
-            answer = { feedback(isCorrect = false) }
-            clock = 90_000L
-            viewModel.retry()
-            assertEquals(RunPhase.Checking(AnswerSender.Timer), viewModel.state.value?.phase)
-            advanceUntilIdle()
-
-            assertTrue(viewModel.state.value?.phase is RunPhase.Checked)
-            assertEquals(45_000L, sent.last().durationMs)
-            assertEquals(
-                """{"dontKnow":true}""",
-                ApiJson.encodeToString(
-                    com.zoonk.api.models.QuestionAnswer
-                        .serializer(),
-                    sent.last().answer,
-                ),
-            )
         }
 
     @Test

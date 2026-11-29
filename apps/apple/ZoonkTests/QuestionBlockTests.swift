@@ -15,6 +15,12 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.segments, [.right, .current, .ahead])
   }
 
+  func testAClockSetBackMidQuestionSendsNoNegativeTime() {
+    let sent = SentAnswer(answer: .choice(0), sender: .check, measuredMs: -5000, failed: nil)
+
+    XCTAssertEqual(sent.durationMs, 0)
+  }
+
   func testFullyAnsweredBlockWaitsForFinish() {
     let state = QuestionBlockState(questions: [
       makeQuestion("a", answered: .init(blank: false, isCorrect: false))
@@ -64,9 +70,9 @@ final class QuestionBlockStateTests: XCTestCase {
 
   func testDrillStages() {
     let ideas = PracticeDrill(
-      kind: .reteach, lesson: .init(id: "l", ideas: ["One"], title: "T"), timeLimitSeconds: nil)
-    let misread = PracticeDrill(kind: .readCarefully, lesson: nil, timeLimitSeconds: nil)
-    let gapWithoutIdeas = PracticeDrill(kind: .reteach, lesson: nil, timeLimitSeconds: nil)
+      kind: .reteach, lesson: .init(id: "l", ideas: ["One"], title: "T"))
+    let misread = PracticeDrill(kind: .readCarefully, lesson: nil)
+    let gapWithoutIdeas = PracticeDrill(kind: .reteach, lesson: nil)
 
     XCTAssertEqual(DrillStage.opening(drill: ideas, isFirstOfDrill: true), .idea)
     XCTAssertEqual(DrillStage.opening(drill: ideas, isFirstOfDrill: false), .open)
@@ -150,26 +156,18 @@ final class QuestionBlockRunTests: XCTestCase {
     XCTAssertEqual(durations, [30_000, 30_000, 100_000])
   }
 
-  func testTryAgainAfterAFailedTimeUpKeepsTheWholeTimeBox() async {
-    var seconds: TimeInterval = 0
-    var question = makeQuestion("a")
-    question.drill = PracticeDrill(kind: .timed, lesson: nil, timeLimitSeconds: 45)
-    question.mistakeId = "m"
+  func testTryAgainAfterAFailedNotSureSendsItAsNotSure() async {
     let client = FakeQuestionBlockClient(answers: [
       .failure(APIError.network), .failure(QuestionBlockWriteObsolete()),
     ])
-    let run = QuestionBlockRun(
-      detail: makeDetail(questions: [question]), client: client,
-      now: { Date(timeIntervalSince1970: seconds) })
+    let run = QuestionBlockRun(detail: makeDetail(["a"]), client: client)
 
-    seconds = 45
-    await run.timeUp()
-    seconds = 90
+    await run.submit(.dontKnow, by: .notSure)
     await run.retryAnswer()
 
-    let durations = await client.durations
-    XCTAssertEqual(durations, [45_000, 45_000])
-    XCTAssertEqual(run.state.phase.checking, .timer)
+    let sent = await client.sent
+    XCTAssertEqual(sent, [.dontKnow, .dontKnow])
+    XCTAssertEqual(run.state.phase.checking, .notSure)
   }
 
   func testAnswerIsIgnoredWhileCheckingOrGraded() async {
@@ -229,26 +227,6 @@ final class QuestionBlockRunTests: XCTestCase {
     await run.next()
 
     XCTAssertEqual(run.state.phase, .finishFailed)
-  }
-
-  func testTimedOutDrillSendsDontKnowWithTheWholeTimeBox() async {
-    var question = makeQuestion("a")
-    question.drill = PracticeDrill(kind: .timed, lesson: nil, timeLimitSeconds: 30)
-    question.mistakeId = "m"
-    let client = FakeQuestionBlockClient(answers: [
-      .success(.answered(makeFeedback(isCorrect: false)))
-    ])
-    let run = QuestionBlockRun(
-      detail: makeDetail(questions: [question]), client: client,
-      now: { Date(timeIntervalSince1970: 0) })
-
-    await run.timeUp()
-
-    let sent = await client.sent
-    let durations = await client.durations
-    XCTAssertTrue(run.timedOut)
-    XCTAssertEqual(sent, [.dontKnow])
-    XCTAssertEqual(durations, [30_000])
   }
 }
 

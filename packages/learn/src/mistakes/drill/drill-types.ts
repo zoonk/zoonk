@@ -4,21 +4,14 @@ export type Drill = NonNullable<StudyQuestion["drill"]>;
 
 export type LessonHref = (lessonId: string) => string;
 
-/** A blank answer can come from any of them: Leave blank with Check, the not-sure button, or the clock. */
-export type AnswerSender = "check" | "notSure" | "timer";
-
-export function pressesCheck(sender: AnswerSender): boolean {
-  return sender === "check" || sender === "timer";
-}
+/** A blank answer can come from either: Leave blank with Check, or the not-sure button. */
+export type AnswerSender = "check" | "notSure";
 
 export function isUnchangedAnswer<Answer>(answer: Answer, sent: Answer): boolean {
   return JSON.stringify(answer) === JSON.stringify(sent);
 }
 
-/**
- * An answer sent again unchanged after it failed to save keeps the time it first took: a timed
- * drill grades that time, and the wait on the failure isn't the learner's.
- */
+/** An answer sent again unchanged after it failed to save keeps the time it first took: the wait on the failure isn't the learner's. */
 export function getSentDurationMs<Answer>({
   answer,
   failed,

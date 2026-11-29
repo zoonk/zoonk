@@ -17,12 +17,7 @@ import { resolvePracticeScope } from "./_utils/practice-scope";
 import { MAX_PRACTICE_ANSWERS, type MistakePracticeInput } from "./contract";
 import { findTeachingLessonIds, loadDrillLessons, toDrillView } from "./drill-lessons";
 import { getPracticeTimeZone, listReadyMistakes } from "./mistake-availability";
-import {
-  type DrillView,
-  getDrillKind,
-  getDrillTimeLimitSeconds,
-  selectMistakesToPractice,
-} from "./mistake-drills";
+import { type DrillView, getDrillKind, selectMistakesToPractice } from "./mistake-drills";
 import { getMistakeShowing, toMistakeQuestion } from "./mistake-item";
 import { type MistakeLessonReplay } from "./mistake-replay";
 import { type MistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
@@ -89,7 +84,6 @@ export async function getMistakePractice(
           kind,
           lessonId:
             kind === "reteach" && mistake.skillId ? (lessons.get(mistake.skillId) ?? null) : null,
-          timeLimitSeconds: getDrillTimeLimitSeconds(kind),
         },
         lessons: drillLessons,
       }),

@@ -209,7 +209,7 @@ describe("Original notebook questions", () => {
     ]);
   });
 
-  it("uses the whole question time instead of only the recording for timed practice", async () => {
+  it("counts a right answer to a mistake made against the clock however long it took", async () => {
     const { mistake, step, user } = await setup();
     await prisma.mistake.update({ data: { cause: "time" }, where: { id: mistake.id } });
     hearTarget();
@@ -227,16 +227,13 @@ describe("Original notebook questions", () => {
     });
 
     expect(result).toMatchObject({
-      grade: {
-        isCorrect: true,
-        practice: { fixed: false, isCorrect: false, mistakeStatus: "open" },
-      },
+      grade: { isCorrect: true, practice: { isCorrect: true } },
       status: "graded",
     });
 
     await expect(prisma.attempt.findFirst({ where: { userId: user.id } })).resolves.toMatchObject({
       durationMs: 50_000,
-      isCorrect: false,
+      isCorrect: true,
     });
   });
 

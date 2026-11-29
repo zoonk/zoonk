@@ -106,38 +106,41 @@ describe("mistake drills in today's session", () => {
     const detail = await getStudyBlock({ blockId: block.id, sessionId: session.id });
 
     expect(detail.status === "ready" && detail.detail.questions).toMatchObject([
-      {
-        drill: { kind: "retry", lesson: null, timeLimitSeconds: null },
-        itemId: item.id,
-        mistakeId: mistake.id,
-      },
+      { drill: { kind: "retry", lesson: null }, itemId: item.id, mistakeId: mistake.id },
     ]);
   });
 
-  it("counts a timed drill's answer that took the whole time box as wrong", async () => {
+  it("asks a drill saved with a clock again without one, and counts a slow right answer", async () => {
     const { block, item, mistake, session } = await drillBlockFixture({
       kind: "timed",
       timeLimitSeconds: 45,
+    });
+
+    const detail = await getStudyBlock({ blockId: block.id, sessionId: session.id });
+
+    expect(detail.status === "ready" && detail.detail.questions[0]?.drill).toStrictEqual({
+      kind: "retry",
+      lesson: null,
     });
 
     const result = await answerStudyQuestion({
       blockId: block.id,
       input: {
         answer: pickInBlock({ blockId: block.id, item }),
-        durationMs: 45_000,
+        durationMs: 90_000,
         itemId: item.id,
       },
       sessionId: session.id,
     });
 
     expect(result).toMatchObject({
-      feedback: { isCorrect: false, mistakeFixed: false, trap: null },
+      feedback: { isCorrect: true, mistakeFixed: true, trap: null },
       status: "ready",
     });
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
-    ).resolves.toMatchObject({ status: "open" });
+    ).resolves.toMatchObject({ status: "fixed" });
   });
 
   it("does not claim a trap after a right answer in a trap drill", async () => {

@@ -18,7 +18,7 @@ function entry(
 ): PracticeEntry {
   return {
     cause: null,
-    drill: { kind: "retry", lesson: null, timeLimitSeconds: null, ...drill },
+    drill: { kind: "retry", lesson: null, ...drill },
     lesson: null,
     mistakeId,
     questions: Array.from({ length: questions }, (_, index) => ({
@@ -156,7 +156,7 @@ describe(practiceReducer, () => {
 
     const state = failed.reduce(
       (current, action) => practiceReducer(current, action),
-      createPracticeState([entry("timed", { kind: "timed", timeLimitSeconds: 45 })]),
+      createPracticeState([entry("retry")]),
     );
 
     expect(practiceReducer(state, { answer: { isTrue: true }, type: "select" })).toBe(state);
@@ -263,10 +263,10 @@ describe(practiceReducer, () => {
     expect(state.reached).toStrictEqual({ energy: 60, level: { color: "yellow", level: 1 } });
   });
 
-  it.each(["notSure", "timer"] as const)(
+  it.each(["notSure", "check"] as const)(
     "sends the failed answer again as %s sent it",
     (sender) => {
-      const practice = [entry("time", { kind: "timed", timeLimitSeconds: 45 })];
+      const practice = [entry("retry")];
       const reduce = practiceReducer;
 
       const checking = reduce(createPracticeState(practice), {
@@ -360,7 +360,6 @@ describe(getPracticeSegments, () => {
   it.each([
     { segment: "read", sender: "notSure" },
     { segment: "read", sender: "check" },
-    { segment: "wrong", sender: "timer" },
   ] as const)("marks an unknown answer $segment when $sender sent it", ({ segment, sender }) => {
     const initial = createPracticeState([entry("gap")]);
 

@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "78f8f8d4e3f126bfb114f4ccff54fc5de1990ec50fa138dbf5e82c2d9820b9c1",
   "questions_drill_open_lesson": "6bb6957d5fd122c6a30802eacc461471a9a8ac2eaf0db060a64b157aa772d037",
   "questions_drill_reteach_ideas": "7824b3a340203b617f90df41265643603f274458d55ec9a5698fa97d487d2112",
-  "questions_drill_seconds_left": "c4268a05126d2a9a8d310cff45f424a306bb6c8c25d64b8c1847dab383a2c40e",
   "questions_drill_spot_the_trap": "6e91ebaff6f6938c838d9522d3f5fcd0b876db911099b394f44d9d8bebc88d3d",
   "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
-  "questions_drill_time_left": "80b8a3ddd482cc56e2da5f723fe0809d5bfdcfc3df2e008bb52426fe52474394",
-  "questions_drill_time_up": "3a0ff0eaedd5b261228c4ad185a197fd4bc8be121f1ee68f8b1750ae059c440a",
-  "questions_drill_timed": "5d0367492656c6b431f8711b873dee82726eb2a4b06467548998ddbd328d4b01",
-  "questions_drill_timed_out": "08b988ca858182b54a6d1e2fd60d369654a27ff21296482bc1235442fa84c024",
   "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
   "questions_entry_decimals": "a4aaadf164b9ae8c45dd267bfad9f5a94fda06709511a005c276c2c32108df41",
   "questions_entry_fraction": "9bea14b615c076f678948cf20634b9ef061db3c840a2a0c6d732fd11b188fa99",
@@ -127,21 +122,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
     <string name="questions_drill_reteach_ideas">Erst verstehen, dann anwenden.</string>
     <string name="questions_drill_spot_the_trap">Hier versteckt sich eine Falle. Finde sie, bevor du antwortest.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d Sekunde pro Frage, wie in der Prüfung.</item>
-        <item quantity="other">%d Sekunden pro Frage, wie in der Prüfung.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Antworte nur, wenn du sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
     <string name="questions_drill_start">Fragen starten</string>
-    <string name="questions_drill_timed_out">Die Zeit ist um. Das zählt als Fehler, deshalb kommt die Frage wieder.</string>
     <string name="questions_drill_not_sure_praise">Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu raten.</string>
     <string name="questions_drill_trap">Die Falle:</string>
-    <string name="questions_drill_time_up">Die Zeit ist um</string>
-    <string name="questions_drill_time_left">Verbleibende Zeit</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">Noch %d Sekunde</item>
-        <item quantity="other">Noch %d Sekunden</item>
-    </plurals>
     <string name="questions_drill_not_sure">Ich bin mir nicht sicher</string>
     <string name="questions_drill_open_lesson">Lektion noch einmal ansehen</string>
 </resources>

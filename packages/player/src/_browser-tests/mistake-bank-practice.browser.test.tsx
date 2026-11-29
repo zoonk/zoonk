@@ -121,7 +121,6 @@ describe("exact standalone bank mistake practice", () => {
         ],
         title: "Space complexity",
       },
-      timeLimitSeconds: null,
     });
 
     const ideas = page.getByRole("list");
@@ -148,7 +147,6 @@ describe("exact standalone bank mistake practice", () => {
     openPractice(null, { answer }, question("multipleChoice"), {
       kind: "spotTheTrap",
       lesson: null,
-      timeLimitSeconds: null,
     });
 
     await page.getByRole("radio").nth(1).click();

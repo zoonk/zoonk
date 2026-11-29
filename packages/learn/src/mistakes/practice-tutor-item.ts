@@ -19,10 +19,6 @@ export function getPracticeTutorItem({
 
   const answered = phase.kind === "feedback" && phase.feedback.lessonResult?.checked !== false;
 
-  if (step.entry.drill.timeLimitSeconds !== null && !answered) {
-    return null;
-  }
-
   const answer = getTutorAnswer(phase);
 
   return {

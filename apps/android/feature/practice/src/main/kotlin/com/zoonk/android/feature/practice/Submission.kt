@@ -10,10 +10,7 @@ internal data class Submission(
     val durationMs: Long,
 ) {
     companion object {
-        /**
-         * An answer sent again unchanged after it failed to save keeps the time it first took: a
-         * timed drill grades that time, and the wait on the failure isn't the learner's.
-         */
+        /** An answer sent again unchanged after it failed to save keeps the time it first took: the wait on the failure isn't the learner's. */
         fun of(
             question: Question,
             answer: Answer,
