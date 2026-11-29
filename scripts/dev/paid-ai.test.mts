@@ -11,13 +11,26 @@ const NEXT = dirname(
   ),
 );
 
-function apps(files: Record<string, Record<string, string>>) {
+function apps(files: Record<string, Record<string, string>>, { vite = [] as string[] } = {}) {
   const root = mkdtempSync(join(tmpdir(), "paid-ai-"));
 
   return Object.entries(files).map(([name, envFiles]) => {
     const directory = join(root, name);
     mkdirSync(join(directory, "node_modules"), { recursive: true });
-    symlinkSync(NEXT, join(directory, "node_modules", "next"));
+
+    if (vite.includes(name)) {
+      writeFileSync(
+        join(directory, "package.json"),
+        JSON.stringify({ dependencies: { vite: "8" } }),
+      );
+    } else {
+      writeFileSync(
+        join(directory, "package.json"),
+        JSON.stringify({ dependencies: { next: "16" } }),
+      );
+
+      symlinkSync(NEXT, join(directory, "node_modules", "next"));
+    }
 
     for (const [file, content] of Object.entries(envFiles)) {
       writeFileSync(join(directory, file), content);
@@ -66,4 +79,12 @@ test("a variable the env file expands reads as the app reads it", () => {
   expect(describePaidAi({ apps: started, environment: {}, mode: "development" })).toBe(
     "Paid AI: on in api; blocked by ZOONK_NO_AI_SPEND in main.",
   );
+});
+
+test("an app without Next.js, such as the mailbox, isn't probed and doesn't stop the start", () => {
+  const started = apps({ mailbox: {}, main: {} }, { vite: ["mailbox"] });
+
+  expect(
+    describePaidAi({ apps: started, environment: { ZOONK_NO_AI_SPEND: "1" }, mode: "development" }),
+  ).toBe("Paid AI: blocked by ZOONK_NO_AI_SPEND.");
 });

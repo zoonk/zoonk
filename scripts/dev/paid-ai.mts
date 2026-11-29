@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const VARIABLE = "ZOONK_NO_AI_SPEND";
@@ -18,6 +20,19 @@ loadEnvConfig(directory, mode === "development", { error: () => {}, info: () => 
 const { isAiSpendDisabled } = await import(guard);
 process.stdout.write(String(isAiSpendDisabled()));
 `;
+
+function usesNext(directory: string): boolean {
+  const manifest: unknown = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+
+  return (
+    typeof manifest === "object" &&
+    manifest !== null &&
+    "dependencies" in manifest &&
+    typeof manifest.dependencies === "object" &&
+    manifest.dependencies !== null &&
+    "next" in manifest.dependencies
+  );
+}
 
 function blocksApp({
   directory,
@@ -50,13 +65,17 @@ export function describePaidAi({
   environment: NodeJS.ProcessEnv;
   mode: "development" | "production";
 }): string {
-  const blocked = apps.filter((app) => blocksApp({ directory: app.directory, environment, mode }));
+  const nextApps = apps.filter((app) => usesNext(app.directory));
+
+  const blocked = nextApps.filter((app) =>
+    blocksApp({ directory: app.directory, environment, mode }),
+  );
 
   if (blocked.length === 0) {
     return `Paid AI: on. Start with ${VARIABLE}=1 to block it.`;
   }
 
-  const open = apps.filter((app) => !blocked.includes(app));
+  const open = nextApps.filter((app) => !blocked.includes(app));
 
   if (open.length === 0) {
     return `Paid AI: blocked by ${VARIABLE}.`;
