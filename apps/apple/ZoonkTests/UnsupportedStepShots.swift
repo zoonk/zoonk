@@ -48,8 +48,13 @@ final class UnsupportedStepShots: XCTestCase {
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
+    // A Mac draws them at a phone's width, for review where no iPhone simulator is free.
+    let phoneWidth: CGFloat = 402
+    let onMac = ProcessInfo.processInfo.isMacCatalystApp
     let window = try show(
       screen
+        .frame(width: onMac ? phoneWidth : nil)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(AppRouter())
         .appDependencies(dependencies)
         .zoonkStyles()
@@ -61,7 +66,9 @@ final class UnsupportedStepShots: XCTestCase {
 
     let format = UIGraphicsImageRendererFormat()
     format.scale = 3
-    let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+    var bounds = window.bounds
+    if onMac { bounds.size.width = phoneWidth }
+    let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
     try XCTUnwrap(image.pngData()).write(to: file)
