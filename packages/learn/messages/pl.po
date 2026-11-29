@@ -2945,53 +2945,53 @@ msgstr "Kraj zamieszkania: {country}"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "zZXMDL"
 msgid "Lesson to be written"
-msgstr ""
+msgstr "Lekcja do przygotowania"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "Lekcja dodana"
 
 #: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 msgctxt "3XyF4d"
 msgid "Redo"
-msgstr ""
+msgstr "Powtórz"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# nowa lekcja} few {# nowe lekcje} many {# nowych lekcji} other {# nowej lekcji}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
 msgid "Redo this lesson"
-msgstr ""
+msgstr "Powtórz tę lekcję"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "0h6yGx"
 msgid "being prepared"
-msgstr ""
+msgstr "w przygotowaniu"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tZyZVu"
 msgid "Lessons removed"
-msgstr ""
+msgstr "Usunięte lekcje"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "JrQaEw"
 msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
-msgstr ""
+msgstr "{lessons, plural, one {# lekcja z obszaru {area}} few {# lekcje z obszaru {area}} many {# lekcji z obszaru {area}} other {# lekcji z obszaru {area}}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "MIwM57"
 msgid "lower priority"
-msgstr ""
+msgstr "niższy priorytet"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "ToazT6"
 msgid "{correct, number}/{total, number} correct"
-msgstr ""
+msgstr "{correct, number}/{total, number} poprawnych"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -12801,7 +12801,7 @@ msgstr "Powtarzający się błąd"
 #: src/session/use-block-copy.ts
 msgctxt "Y92hsd"
 msgid "You asked to do this lesson again"
-msgstr ""
+msgstr "Prosisz o ponowne przejście tej lekcji"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

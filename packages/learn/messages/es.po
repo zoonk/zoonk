@@ -2945,53 +2945,53 @@ msgstr "Dónde vives: {country}"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "zZXMDL"
 msgid "Lesson to be written"
-msgstr ""
+msgstr "Lección por preparar"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "Lección agregada"
 
 #: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 msgctxt "3XyF4d"
 msgid "Redo"
-msgstr ""
+msgstr "Rehacer"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# lección nueva} other {# lecciones nuevas}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
 msgid "Redo this lesson"
-msgstr ""
+msgstr "Rehacer esta lección"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "0h6yGx"
 msgid "being prepared"
-msgstr ""
+msgstr "en preparación"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tZyZVu"
 msgid "Lessons removed"
-msgstr ""
+msgstr "Lecciones eliminadas"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "JrQaEw"
 msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
-msgstr ""
+msgstr "{lessons, plural, one {# lección de {area}} other {# lecciones de {area}}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "MIwM57"
 msgid "lower priority"
-msgstr ""
+msgstr "prioridad más baja"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "ToazT6"
 msgid "{correct, number}/{total, number} correct"
-msgstr ""
+msgstr "{correct, number}/{total, number} correctas"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -12801,7 +12801,7 @@ msgstr "Un patrón en tus errores"
 #: src/session/use-block-copy.ts
 msgctxt "Y92hsd"
 msgid "You asked to do this lesson again"
-msgstr ""
+msgstr "Pediste hacer esta lección otra vez"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

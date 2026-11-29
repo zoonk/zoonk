@@ -2945,53 +2945,53 @@ msgstr "Wo du lebst: {country}"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "zZXMDL"
 msgid "Lesson to be written"
-msgstr ""
+msgstr "Zu erstellende Lektion"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "Lektion hinzugefügt"
 
 #: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 msgctxt "3XyF4d"
 msgid "Redo"
-msgstr ""
+msgstr "Noch einmal"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# neue Lektion} other {# neue Lektionen}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
 msgid "Redo this lesson"
-msgstr ""
+msgstr "Diese Lektion noch einmal machen"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "0h6yGx"
 msgid "being prepared"
-msgstr ""
+msgstr "wird vorbereitet"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tZyZVu"
 msgid "Lessons removed"
-msgstr ""
+msgstr "Lektionen entfernt"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "JrQaEw"
 msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
-msgstr ""
+msgstr "{lessons, plural, one {# Lektion aus {area}} other {# Lektionen aus {area}}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "MIwM57"
 msgid "lower priority"
-msgstr ""
+msgstr "niedrigere Priorität"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "ToazT6"
 msgid "{correct, number}/{total, number} correct"
-msgstr ""
+msgstr "{correct, number}/{total, number} richtig"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -12801,7 +12801,7 @@ msgstr "Ein Muster in deinen Fehlern"
 #: src/session/use-block-copy.ts
 msgctxt "Y92hsd"
 msgid "You asked to do this lesson again"
-msgstr ""
+msgstr "Du hast darum gebeten, diese Lektion noch einmal zu machen"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

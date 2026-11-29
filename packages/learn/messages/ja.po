@@ -2945,53 +2945,53 @@ msgstr "住んでいる国：{country}"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "zZXMDL"
 msgid "Lesson to be written"
-msgstr ""
+msgstr "作成予定のレッスン"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "追加済みのレッスン"
 
 #: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 msgctxt "3XyF4d"
 msgid "Redo"
-msgstr ""
+msgstr "やり直す"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr ""
+msgstr "{count, plural, other {新しいレッスン（#レッスン）}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
 msgid "Redo this lesson"
-msgstr ""
+msgstr "このレッスンをやり直す"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "0h6yGx"
 msgid "being prepared"
-msgstr ""
+msgstr "準備中"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tZyZVu"
 msgid "Lessons removed"
-msgstr ""
+msgstr "削除したレッスン"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "JrQaEw"
 msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
-msgstr ""
+msgstr "{lessons, plural, other {#レッスン（{area}から）}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "MIwM57"
 msgid "lower priority"
-msgstr ""
+msgstr "優先度が低い"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "ToazT6"
 msgid "{correct, number}/{total, number} correct"
-msgstr ""
+msgstr "{correct, number}/{total, number}問正解"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -12801,7 +12801,7 @@ msgstr "ミスの傾向"
 #: src/session/use-block-copy.ts
 msgctxt "Y92hsd"
 msgid "You asked to do this lesson again"
-msgstr ""
+msgstr "このレッスンをもう一度受けたいと伝えました"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts
