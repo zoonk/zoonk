@@ -10,16 +10,16 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @State private var isSlow = false
   @State private var grading: Task<Void, Never>?
   @State private var issue: Issue?
+  // Ask for a retake once per screen; grade later takes as heard.
+  @State private var sendsStartup = true
 
   let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
   let onGraded: @MainActor (Grade) -> Void
-  /// A microphone that's off hands over to the screen's other way to answer; without one, the bar
-  /// says how to turn it on and the screen's other way on (Skip) stays.
-  var onBlocked: (() -> Void)?
   var onCheckingChanged: ((Bool) -> Void)?
 
   private enum Issue: Equatable {
     case noSpeech
+    case missedStart
     case failed
     case limit(HelpLimit)
   }
@@ -30,9 +30,8 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
         LimitNotice(limit: limit)
       }
     }
-    .recordsInBar(
-      bar, recorder: recorder, isChecking: checking, note: note, canRecord: !isOff
-    ) {
+    // Record stays when the microphone is off, so it works once the learner turns it on.
+    .recordsInBar(bar, recorder: recorder, isChecking: checking, note: note) {
       Task { await record() }
     }
     .announcesStatus(announcement)
@@ -44,20 +43,23 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     .slowCheck(checking, isSlow: $isSlow)
   }
 
-  private var isOff: Bool {
-    recorder.isDenied && onBlocked == nil
-  }
-
   private var note: RecordNote? {
-    if isOff {
+    if recorder.isDenied {
       return .microphoneOff(
         String(
-          localized: "Turn on the microphone for Zoonk in Settings to answer out loud.",
-          table: "Voice", comment: "How to turn the microphone back on to record a spoken answer"))
+          localized: "Allow the microphone in Settings, then tap Record.",
+          table: "Voice",
+          comment:
+            "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
+        ))
     }
 
-    if let active = RecordNote(active: recorder.status) {
-      return active
+    if recorder.status == .acquiring || recorder.isRecording {
+      return nil
+    }
+
+    if recorder.isUnavailable {
+      return .microphoneUnavailable
     }
 
     if checking {
@@ -66,9 +68,9 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
     switch issue {
     case .noSpeech: return .noSpeech
+    case .missedStart: return .missedStart
     case .failed: return .failed
-    case .limit: return nil
-    case nil: return .ready
+    case .limit, nil: return nil
     }
   }
 
@@ -83,13 +85,16 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
   private func record() async {
     issue = nil
+    voice.player.stopAny()
 
-    let started = await recorder.start { recording in
+    await recorder.start { recording in
+      var recording = recording
+
+      if !sendsStartup {
+        recording.micStartupMs = nil
+      }
+
       grading = Task { await check(recording) }
-    }
-
-    if !started, recorder.isDenied {
-      onBlocked?()
     }
   }
 
@@ -102,6 +107,9 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
       onGraded(value)
     case .noSpeech:
       issue = .noSpeech
+    case .missedStart:
+      issue = .missedStart
+      sendsStartup = false
     case .limit(let limit):
       issue = .limit(limit)
     case .failed:

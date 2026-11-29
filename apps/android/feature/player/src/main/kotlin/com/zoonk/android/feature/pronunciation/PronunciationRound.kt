@@ -108,6 +108,10 @@ class PronunciationRound(
                         VoiceIssue.NoSpeech
                     }
 
+                    GradeOutcome.MissedStart -> {
+                        VoiceIssue.MissedStart
+                    }
+
                     is GradeOutcome.Limited -> {
                         VoiceIssue.Limited(outcome.limit)
                     }
@@ -125,6 +129,9 @@ class PronunciationRound(
             pending = false
         }
     }
+
+    /** The learner said no to the microphone this time; Record asks again. */
+    fun refused() = takeIssue.send(visit.number, VoiceIssue.Refused)
 
     fun tryAgain() {
         val index = (step as? RoundStep.Word)?.index ?: return
@@ -209,8 +216,18 @@ class PronunciationViewModel(
         }
     }
 
+    /** For now ([lasting] false, Android asks again on Record) or until Settings. */
+    fun refused(lasting: Boolean) {
+        if (lasting) microphoneOff = true else round?.refused()
+    }
+
     fun next() {
-        viewModelScope.launch { round?.next() }
+        viewModelScope.launch {
+            val round = round ?: return@launch
+            val previous = round.step
+            round.next()
+            if (round.step != previous) recorder.clearStartFailure()
+        }
     }
 
     fun finish() {

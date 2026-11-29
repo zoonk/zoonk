@@ -375,9 +375,7 @@ private struct MistakeEntryView: View {
           "Open the lesson", tableName: "Practice",
           comment: "Opens the lesson that teaches a mistake's idea.")
       }
-      .buttonStyle(.ghost)
-      .padding(
-        .leading, skillId == nil ? -ZoonkButtonStyle.horizontalPadding(.small) : 0)
+      .buttonStyle(.ghost.onEdge(skillId == nil ? .leading : nil))
     }
     .controlSize(.small)
     if lesson.failed.contains(mistake.id) {

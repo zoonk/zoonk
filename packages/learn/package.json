@@ -238,6 +238,7 @@
     "./shell/tab-root-bar": "./src/shell/tab-root-bar.tsx",
     "./shell/task-frame": "./src/shell/task-frame.tsx",
     "./speech/record-button": "./src/speech/record-button.tsx",
+    "./speech/record-cue": "./src/speech/record-cue.tsx",
     "./speech/record-note": "./src/speech/record-note.tsx",
     "./speech/speech-parts": "./src/speech/speech-parts.tsx",
     "./speech/speech-player-provider": "./src/speech/speech-player-provider.tsx",

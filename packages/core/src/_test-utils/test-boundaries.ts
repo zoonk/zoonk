@@ -105,6 +105,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
   "@zoonk/ai/tasks/language/transcribe-speech": { transcribeSpeech: vi.fn() },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
+  "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan": { planLessonActivities: vi.fn() },
+  "@zoonk/ai/tasks/lesson-writer/lesson-activities": { writeLessonActivities: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },
