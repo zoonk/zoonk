@@ -237,7 +237,10 @@
   "plan_ends": "4a924e83f3621bbdf901b3640177d687f24312e7b616dbcddeda9affd6f28af7",
   "plan_ends_about": "db8f8cff2a02483310c953c94d1051f28ccf0a2ac4bcbc0830a65780812823df",
   "plan_ends_about_month": "5fc98764569efaaf25339e13092dfb9912829d55190b024e922f246add082b24",
+  "plan_ends_about_year": "5819f02e7918001003766d771a0d2bfe591803682d7e15e8e8bf58ffc49984cb",
   "plan_ends_later": "6ca2f604e9699d4c69898913eaf91e25e2ae6251ef6bf60307163c056efa5b2b",
+  "plan_ends_month": "517d70b41f6dadc3e1204d8925644e909ebe7dc61bcd954e094fb389ccc27ad7",
+  "plan_ends_year": "8f48cb8ddbd266a346628eb8241b6302b450937c45afb5227568d801ef520906",
   "plan_estimate_based_on": "535ac646f07b081200dd43aeb38f9105688534f80d2a29d5109e19c4ef242f79",
   "plan_estimate_based_on_last": "3691f6601bb15a1f8352d18193fcb926a64b72c684460090c9ce4362e5234229",
   "plan_estimate_based_on_reviews": "e73415e05169f98ca1c3f5db24c35cf068c77dc5cf53f889362eab3ab504fb1d",
@@ -556,6 +559,12 @@
     <string name="plan_ends_about">Yaklaşık %1$s tarihinde biter</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Yaklaşık %1$s ayında biter</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <string name="plan_ends_month">%1$s ayında biter</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <string name="plan_ends_year">%1$s yılında biter</string>
+    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <string name="plan_ends_about_year">%1$s civarında bitiyor</string>
     <string name="plan_later">Daha sonra</string>
     <string name="plan_ends_later">Daha sonra sona eriyor</string>
     <string name="plan_date_range">%1$s – %2$s</string>

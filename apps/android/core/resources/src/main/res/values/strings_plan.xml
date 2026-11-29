@@ -22,6 +22,12 @@
     <string name="plan_ends_about">Ends around %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Ends around %1$s</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <string name="plan_ends_month">Ends %1$s</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <string name="plan_ends_year">Ends %1$s</string>
+    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <string name="plan_ends_about_year">Ends around %1$s</string>
     <string name="plan_later">Later</string>
     <string name="plan_ends_later">Ends later</string>
     <string name="plan_date_range">%1$s – %2$s</string>

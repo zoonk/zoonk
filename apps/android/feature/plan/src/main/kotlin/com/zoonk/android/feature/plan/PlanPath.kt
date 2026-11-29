@@ -280,39 +280,44 @@ fun phaseEnd(
             endWords(
                 formatPlanDate(end.date, today, currentLocale(), month = end.month, year = end.year),
                 end.estimate,
-                end.month || end.year,
+                month = end.month,
+                year = end.year,
             )
         }
     }
 
 /** An end not in the plan yet: its work is still owed, past the years the plan lays out. */
 @Composable
-internal fun laterWords() = PlanDateWords(stringResource(R.string.plan_later), stringResource(R.string.plan_ends_later))
+internal fun laterWords() =
+    stringResource(R.string.plan_ends_later).let { ends -> PlanDateWords(stringResource(R.string.plan_later), ends, line = ends) }
 
-/** A phase's or the goal's end as it's shown ("Nov 10", "~Nov 10") and as TalkBack says it ("Ends about Nov 10"). */
+/**
+ * A phase's or the goal's end as it's shown ("Nov 10", "~Nov 10"), as TalkBack says it ("Ends about Nov 10") and under
+ * the roadmap's bar, where a day, a month ([month]) and a year ([year]) each take their own words ("Ends ~Jan").
+ */
 @Composable
 fun endWords(
     date: String,
     estimate: Boolean,
     month: Boolean,
-): PlanDateWords =
-    when {
-        !estimate -> {
-            PlanDateWords(date, stringResource(R.string.plan_ends, date), date = true)
+    year: Boolean = false,
+): PlanDateWords {
+    val shown = if (estimate) stringResource(R.string.plan_date_estimate, date) else date
+    val line =
+        when {
+            year -> stringResource(R.string.plan_ends_year, shown)
+            month -> stringResource(R.string.plan_ends_month, shown)
+            else -> stringResource(R.string.plan_ends, shown)
         }
-
-        month -> {
-            PlanDateWords(
-                stringResource(R.string.plan_date_estimate, date),
-                stringResource(R.string.plan_ends_about_month, date),
-                date = true,
-            )
+    val spoken =
+        when {
+            !estimate -> stringResource(R.string.plan_ends, date)
+            year -> stringResource(R.string.plan_ends_about_year, date)
+            month -> stringResource(R.string.plan_ends_about_month, date)
+            else -> stringResource(R.string.plan_ends_about, date)
         }
-
-        else -> {
-            PlanDateWords(stringResource(R.string.plan_date_estimate, date), stringResource(R.string.plan_ends_about, date), date = true)
-        }
-    }
+    return PlanDateWords(shown, spoken, date = true, line = line)
+}
 
 @Composable
 private fun phaseMeta(

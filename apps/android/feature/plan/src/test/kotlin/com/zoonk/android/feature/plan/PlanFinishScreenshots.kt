@@ -290,6 +290,11 @@ class PlanFinishScreenshots {
         write("plan-change-ends-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
+    /** In French, the end under the bar takes the words its month or its year needs, never a day's. */
+    @Test
+    @Config(qualifiers = "fr-w411dp-h900dp-xxhdpi")
+    fun frenchEnds() = capture("phone-fr", pages = listOf("month-end" to yearPage(), "year-end" to yearEndPage()), editor = false)
+
     @Test
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
     fun examAfterTheExam() = capture("phone", pages = listOf("exam-month" to examPage(year = false), "exam-year" to examPage(year = true)))
@@ -457,6 +462,23 @@ class PlanFinishScreenshots {
                     LocalDate(2031, 4, 1),
                     PlanFinishPrecision.YEAR,
                     LocalDate(2029, 5, 2),
+                ),
+            title = "Mathematics",
+        )
+
+    /** The current phase years off, so the line under the bar says its year. */
+    private fun yearEndPage() =
+        page(
+            undated(learnPlan(), LocalDate(2033, 4, 1), PlanFinishPrecision.YEAR)
+                .phase(0, "Solve linear equations and inequalities", LocalDate(2026, 10, 14))
+                .phase(1, "Work with functions and their graphs", LocalDate(2029, 5, 1), PlanFinishPrecision.YEAR)
+                .phase(2, "Find rates of change with derivatives", LocalDate(2031, 5, 1), PlanFinishPrecision.YEAR, LocalDate(2029, 5, 2))
+                .phase(
+                    3,
+                    "Model change with differential equations",
+                    LocalDate(2033, 4, 1),
+                    PlanFinishPrecision.YEAR,
+                    LocalDate(2031, 5, 2),
                 ),
             title = "Mathematics",
         )

@@ -237,7 +237,10 @@
   "plan_ends": "e54e21cd2972e710e82370fd6e7ce7ae437d1d5c7d8a299032ec105582e45651",
   "plan_ends_about": "6c7c5534a37a0c9e06c6357b7113fad5061d4da3cce050d4c5ea999b3f4a5487",
   "plan_ends_about_month": "1dc184facd633d48d7dc895b68bd79f2fa6e488cd141fad3109dc02045db4b37",
+  "plan_ends_about_year": "6e60f023ad3b3d5e905ccfa98d749b42cd48fe1099101b838f40f09811527f76",
   "plan_ends_later": "967ecee4059e4e9106939545a6204ce477ba462524acd70db020a193a53c6474",
+  "plan_ends_month": "5ca80c8ea8f77e6b52d613c9da7665282b308a9b81bd157aa4d7acc976b9990c",
+  "plan_ends_year": "bd7783daced841f860ae7d6de213ad0269c6cd16de8ad99cdec2af398310be26",
   "plan_estimate_based_on": "3c33e0cb6b6115ee2a3451f07ed4be18aa104a8c6f96862e649a76431cb154e1",
   "plan_estimate_based_on_last": "29b89e4d6487d09d50898d656d285382b046762a40d9cd89a04f105dce5b40c7",
   "plan_estimate_based_on_reviews": "4159db1567950eefd3b81b518413578f0abacd1234ea59e0f1818150e11464ca",
@@ -553,6 +556,12 @@
     <string name="plan_ends_about">%1$sごろに終了</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">%1$sごろに終了</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <string name="plan_ends_month">%1$sに終了</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <string name="plan_ends_year">%1$sに終了</string>
+    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <string name="plan_ends_about_year">終了は%1$sごろ</string>
     <string name="plan_later">その後</string>
     <string name="plan_ends_later">それ以降に終了</string>
     <string name="plan_date_range">%1$s〜%2$s</string>

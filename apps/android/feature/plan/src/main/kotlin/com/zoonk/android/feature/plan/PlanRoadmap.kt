@@ -152,7 +152,7 @@ private fun roadmapPosition(
 @Composable
 private fun PhaseEndLine(end: PlanDateWords) {
     Text(
-        text = if (end.date) stringResource(R.string.plan_ends, end.text) else end.text,
+        text = end.line,
         modifier = Modifier.semantics { contentDescription = end.spoken },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

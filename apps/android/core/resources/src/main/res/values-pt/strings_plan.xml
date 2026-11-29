@@ -237,7 +237,10 @@
   "plan_ends": "84793f5146c0697a6236a8ea0dcd77e031415b5003cc27a09795913442c855ca",
   "plan_ends_about": "2c73d8f88cdda2eeaf30bd7ff118fbe016d4595a9042640a725ad23bc80e92fb",
   "plan_ends_about_month": "59d5dbb4ea69fdf2f7ffcbc770d5bc197a29602dc9f994f355009abae6235ed6",
+  "plan_ends_about_year": "eeb07c97f532968d418101aabec7fb313e650ca5bd2fcc3f27a7bc76a442787c",
   "plan_ends_later": "df9c807af74c839f5bf9f9af6b07abcd2359d489ae561b158d40ca57ba9018eb",
+  "plan_ends_month": "cec28de4e4ad1fe211f09c3cf61e682287a7bd6824e94f5388f5eb3d65f360e4",
+  "plan_ends_year": "b0470287fb8e30abb5506c9d56963a194d88037b08e50df3a3072156d37a0fdf",
   "plan_estimate_based_on": "a4f963d229baad20d97ab4268b4af60667089c888ad29224148b6dfce9107592",
   "plan_estimate_based_on_last": "a557f26b5a248fc9ef974607ff9946f1415292fcbbdf7d8367e44d924e65f915",
   "plan_estimate_based_on_reviews": "a7cb6111a180f953a7c64109bdc306846526aafb7e846332427a50a286160591",
@@ -559,6 +562,12 @@
     <string name="plan_ends_about">Termina por volta de %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Termina por volta de %1$s</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <string name="plan_ends_month">Termina em %1$s</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <string name="plan_ends_year">Termina em %1$s</string>
+    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <string name="plan_ends_about_year">Termina por volta de %1$s</string>
     <string name="plan_later">Mais tarde</string>
     <string name="plan_ends_later">Termina mais tarde</string>
     <string name="plan_date_range">%1$s – %2$s</string>

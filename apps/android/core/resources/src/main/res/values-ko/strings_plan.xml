@@ -237,7 +237,10 @@
   "plan_ends": "128311fbce2a11ac8cc0fc579e329ac4cf8322ed8fad61625e4c703b4206c288",
   "plan_ends_about": "25dd67d19a4737a405bb0c5d6c7962aee2ebcb2feb21c47fc90bcd546f4fb4e9",
   "plan_ends_about_month": "9d8ae83587723d9a58dddce4a9ef3d11764a37a26ba1b05154300e2cb650e112",
+  "plan_ends_about_year": "794bf511e84151069108a73da590314c9d6a41a0e1745000590aacf8e0951330",
   "plan_ends_later": "ef0668ff9e1b8173da1adc8dc44b047e2b9d622edda384b74b84e722147fc664",
+  "plan_ends_month": "beab74ec9f82275f099c8333fdc9943e2dc80016c7ec00b6299ad85c7296aa9f",
+  "plan_ends_year": "9dacc926072b8e07a0069f2b1912f106027d147041c53ca4a63a4eb7f29cb324",
   "plan_estimate_based_on": "f39657c5b892bebefbf7fd7fa43cf17b6585cb18160adf8ef66ebe74ec5f5e48",
   "plan_estimate_based_on_last": "9a84f00f05c74328076349e2458e239aff2e9911838f181955099513493110eb",
   "plan_estimate_based_on_reviews": "cd65fa14c4b8e2c8972e9170b591649984f95567250ffe5ef1c7dc9a637ced61",
@@ -553,6 +556,12 @@
     <string name="plan_ends_about">%1$s쯤 끝나요</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">%1$s쯤 끝나요</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <string name="plan_ends_month">%1$s에 끝나요</string>
+    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <string name="plan_ends_year">%1$s에 끝나요</string>
+    <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
+    <string name="plan_ends_about_year">%1$s쯤 끝나요</string>
     <string name="plan_later">나중에</string>
     <string name="plan_ends_later">나중에 종료</string>
     <string name="plan_date_range">%1$s ~ %2$s</string>

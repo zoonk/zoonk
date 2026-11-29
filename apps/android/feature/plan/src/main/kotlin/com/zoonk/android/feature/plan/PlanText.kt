@@ -18,12 +18,14 @@ import java.time.LocalDate
 
 /**
  * A day of the plan as written ("Nov 3") and as read aloud, which says "about" for an estimate. Words
- * in a date's place ("Won", "Day 3") aren't [date], so they keep the text face.
+ * in a date's place ("Won", "Day 3") aren't [date], so they keep the text face. [line] is how a phase's
+ * end reads under the roadmap's bar, where nothing else says it's the end: "Ends ~Jan".
  */
 data class PlanDateWords(
     val text: String,
     val spoken: String,
     val date: Boolean = false,
+    val line: String = text,
 )
 
 @Composable
