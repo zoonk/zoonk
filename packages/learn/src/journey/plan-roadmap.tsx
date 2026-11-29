@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { getPhaseWeight } from "../plan/phase-weight";
 import { type JourneyPathLinks } from "./journey-links";
-import { PhaseWhen, usePhaseEnd } from "./phase-when";
+import { PhaseWhen } from "./phase-when";
 import { RoadmapFull } from "./roadmap-full";
 import { BAND_STATE_CLASS } from "./roadmap-styles";
 import { getLessonShare, useRoadmapPhases, useRoadmapPosition } from "./use-roadmap";
@@ -23,10 +23,6 @@ function RoadmapCompact({
   const t = useExtracted();
   const { phases } = useRoadmapPhases();
   const position = useRoadmapPosition();
-  const phaseEnd = usePhaseEnd();
-  // One phase is the whole plan: it has no place to name, and its end is the plan's finish.
-  const only = phases.length === 1 ? phases[0] : undefined;
-  const whenPhase = position?.phase ?? (only && (onOpen || phaseEnd(only)) ? only : undefined);
 
   const content = (
     <>
@@ -52,23 +48,23 @@ function RoadmapCompact({
         ))}
       </MeterParts>
 
-      {whenPhase && (
+      {position && (
         <span
           className="flex w-full items-center justify-between gap-2 text-xs"
           data-slot="plan-roadmap-line"
         >
-          {position && <span className="min-w-0 font-medium">{position.place}</span>}
+          <span className="min-w-0 font-medium">{position.place}</span>
           <span
-            className="text-muted-foreground ms-auto flex shrink-0 items-center gap-2"
+            className="text-muted-foreground flex shrink-0 items-center gap-2"
             data-slot="plan-roadmap-when"
           >
-            <PhaseWhen labelled phase={whenPhase} />
+            <PhaseWhen labelled phase={position.phase} />
             {onOpen && <RowChevron />}
           </span>
         </span>
       )}
 
-      {!whenPhase && !only && onOpen && (
+      {!position && onOpen && (
         <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
           <span className="min-w-0 truncate">
             {t("{done, number} of {total, plural, one {# phase} other {# phases}} done", {
@@ -125,6 +121,11 @@ export function PlanRoadmap({
 
   if (density === "full" && links) {
     return <RoadmapFull className={className} links={links} />;
+  }
+
+  // A phone's bar for one phase would repeat the Progress bar under it, and the path dates its end.
+  if (phases.length < 2) {
+    return null;
   }
 
   return <RoadmapCompact className={className} onOpen={onOpen} />;
