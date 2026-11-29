@@ -36,7 +36,14 @@ export function isCodeTooLong(code: string) {
 export const PROGRAM_LANGUAGES = {
   ...SUPPLEMENTAL_CODE_LANGUAGES,
   // oxlint-disable-next-line id-length -- C uses its canonical one-letter language ID.
-  c: { aliases: ["h"], name: "C", syntax: CPP_SYNTAX },
+  c: {
+    aliases: ["h"],
+    convention: "Use int main(void).",
+    fileName: "main.c",
+    name: "C",
+    runs: "sandbox",
+    syntax: CPP_SYNTAX,
+  },
   cpp: {
     aliases: ["c++", "cc", "cxx", "hpp"],
     convention: "Use int main().",

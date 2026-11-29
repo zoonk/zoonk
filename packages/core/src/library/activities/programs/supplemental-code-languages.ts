@@ -3,7 +3,10 @@ import { C_LIKE, QUOTED, string, syntax } from "./syntax-profile";
 export const SUPPLEMENTAL_CODE_LANGUAGES = {
   "asm-x86-64-nasm": {
     aliases: ["asm", "nasm", "assembly"],
+    convention: "Use x86-64 NASM syntax on Linux with a global _start label and Linux syscalls.",
+    fileName: "main.asm",
     name: "x86-64 NASM Assembly",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "rax rbx rcx rdx rsi rdi rsp rbp eax edi",
       ignoreCase: true,
@@ -15,7 +18,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   bash: {
     aliases: ["sh", "shell", "shell-script", "zsh"],
+    fileName: "main.sh",
     name: "Bash",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "cd echo printf read set source test unset",
       keywords:
@@ -26,7 +31,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   cobol: {
     aliases: ["cob", "cbl"],
+    convention: "Use GnuCOBOL free-format source and a PROGRAM-ID other than main.",
+    fileName: "main.cob",
     name: "COBOL",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "run",
       ignoreCase: true,
@@ -39,7 +47,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   "common-lisp": {
     aliases: ["lisp", "cl", "sbcl"],
+    convention: "Use SBCL Common Lisp.",
+    fileName: "main.lisp",
     name: "Common Lisp",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [{ close: "|#", open: "#|" }],
       builtins: "car cdr cons format list mapcar print reduce",
@@ -53,7 +64,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   dart: {
     aliases: [],
+    convention: "Use void main().",
+    fileName: "main.dart",
     name: "Dart",
+    runs: "sandbox",
     syntax: syntax({
       ...C_LIKE,
       builtins: "Future Iterable List Map Object Set String bool double int print",
@@ -64,7 +78,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   elixir: {
     aliases: ["ex", "exs"],
+    fileName: "main.exs",
     name: "Elixir",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "Enum IO Kernel List Map String",
       keywords:
@@ -75,7 +91,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   erlang: {
     aliases: ["erl", "hrl"],
+    convention: "Start with #!/usr/bin/env escript and define main(_Args).",
+    fileName: "main.erl",
     name: "Erlang",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "atom_to_list erlang false io length lists self true",
       keywords:
@@ -86,7 +105,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   fortran: {
     aliases: ["f", "f90", "f95", "f03", "f08"],
+    convention: "Use free-form Fortran.",
+    fileName: "main.f90",
     name: "Fortran",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "abs int max min mod real sqrt sum",
       ignoreCase: true,
@@ -98,7 +120,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   fsharp: {
     aliases: ["fs", "fsx", "f#"],
+    convention: "Use top-level statements or an [<EntryPoint>] function.",
+    fileName: "Program.fs",
     name: "F#",
+    runs: "sandbox",
     syntax: syntax({
       ...C_LIKE,
       blockComments: [{ close: "*)", open: "(*" }],
@@ -109,7 +134,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   haskell: {
     aliases: ["hs"],
+    convention: "Define main as an IO action.",
+    fileName: "Main.hs",
     name: "Haskell",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [{ close: "-}", open: "{-" }],
       builtins: "Either IO Int Just Left Maybe Nothing Right String map print putStrLn return",
@@ -121,7 +149,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   julia: {
     aliases: ["jl"],
+    fileName: "main.jl",
     name: "Julia",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [{ close: "=#", open: "#=" }],
       builtins: "Float64 Int String Vector length map print println",
@@ -133,7 +163,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   lua: {
     aliases: [],
+    fileName: "main.lua",
     name: "Lua",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [{ close: "]]", open: "--[[" }],
       builtins: "assert ipairs math pairs print require string table tonumber tostring type",
@@ -145,7 +177,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   ocaml: {
     aliases: ["ml", "mli"],
+    fileName: "main.ml",
     name: "OCaml",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [{ close: "*)", open: "(*" }],
       builtins: "Array List None Option Some String print_endline",
@@ -157,7 +191,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   octave: {
     aliases: ["gnu-octave"],
+    convention: "Use a script and print explicitly with disp or printf.",
+    fileName: "main.m",
     name: "Octave",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [
         { close: "%}", open: "%{" },
@@ -172,7 +209,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   pascal: {
     aliases: ["pas", "delphi", "objectpascal"],
+    convention: "Use Free Pascal syntax.",
+    fileName: "main.pas",
     name: "Pascal",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: [
         { close: "}", open: "{" },
@@ -188,7 +228,9 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   perl: {
     aliases: ["pl", "pm"],
+    fileName: "main.pl",
     name: "Perl",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "chomp defined join length map print say scalar split",
       keywords:
@@ -199,7 +241,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   prolog: {
     aliases: ["swi-prolog"],
+    convention: "Define main/0 in SWI-Prolog.",
+    fileName: "main.pl",
     name: "Prolog",
+    runs: "sandbox",
     syntax: syntax({
       blockComments: C_LIKE.blockComments,
       builtins: "append findall format length member nl write writeln",
@@ -211,7 +256,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   // oxlint-disable-next-line id-length -- R uses its canonical one-letter language ID.
   r: {
     aliases: ["rscript"],
+    convention: "Print explicitly with print or cat.",
+    fileName: "main.R",
     name: "R",
+    runs: "sandbox",
     syntax: syntax({
       builtins: "c length list mean print seq sum vector",
       keywords: "break else FALSE for function if in Inf NA NaN next NULL repeat TRUE while",
@@ -221,7 +269,10 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   scala: {
     aliases: ["sc"],
+    convention: "Use Scala 2 syntax and define main(args: Array[String]) in object Main.",
+    fileName: "Main.scala",
     name: "Scala",
+    runs: "sandbox",
     syntax: syntax({
       ...C_LIKE,
       builtins: "Array Int List Map None Option Some String println",

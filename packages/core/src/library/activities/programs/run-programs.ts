@@ -3,6 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
+import { type ProgramLanguage } from "./program-languages";
 import { PROGRAM_TIME_LIMIT_MS, type ProgramKind } from "./program-limits";
 import { programRunnerSource } from "./program-runner-source";
 import {
@@ -14,12 +15,16 @@ import {
 import { type SandboxJob, runSandboxPrograms } from "./run-sandbox-programs";
 import { type SqlStatement } from "./sql-setup";
 
-type LocalJob =
-  | { kind: "javascript"; code: string }
-  | { kind: "python"; code: string; watch?: readonly string[] }
-  | { kind: "sql"; query: string; setup: readonly SqlStatement[] };
+type CodeJob<TLanguage extends ProgramLanguage> = {
+  code: string;
+  kind: TLanguage;
+  watch?: readonly string[];
+};
 
-export type ProgramJob = LocalJob | SandboxJob;
+type SqlJob = { kind: "sql"; query: string; setup: readonly SqlStatement[] };
+type LocalJob = CodeJob<"javascript" | "python"> | SqlJob;
+
+export type ProgramJob = CodeJob<ProgramLanguage> | SqlJob;
 
 const BOOT_TIMEOUT_MS = 30_000;
 const RESULT_GRACE_MS = 1000;
@@ -183,10 +188,12 @@ export async function runPrograms(jobs: readonly ProgramJob[]): Promise<ProgramR
   const cloud: { id: number; job: SandboxJob }[] = [];
 
   jobs.forEach((job, id) => {
-    if (job.kind === "javascript" || job.kind === "python" || job.kind === "sql") {
+    if (job.kind === "sql") {
       local.push({ id, job });
+    } else if (job.kind === "javascript" || job.kind === "python") {
+      local.push({ id, job: { ...job, kind: job.kind } });
     } else {
-      cloud.push({ id, job });
+      cloud.push({ id, job: { code: job.code, kind: job.kind } });
     }
   });
 

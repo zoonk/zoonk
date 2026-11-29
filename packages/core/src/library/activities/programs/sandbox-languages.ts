@@ -1,18 +1,8 @@
 import "server-only";
 import { MS_PER_HOUR, MS_PER_SECOND } from "@zoonk/utils/date";
 import { type SandboxLanguage } from "./program-languages";
-
-type SandboxToolchain = {
-  compile?: readonly string[];
-  errorLine: RegExp;
-  install: string;
-  run: readonly string[];
-  smoke: { hello: string; invalid: string };
-  files?: Record<string, string>;
-  vcpus: 1 | 2;
-  /** Fills the learner's caches in the base, for work too slow to fit a learner's first compile. */
-  warm?: string;
-};
+import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import { SUPPLEMENTAL_SANDBOX_TOOLCHAINS } from "./supplemental-sandbox-toolchains";
 
 const swiftArchive =
   "https://download.swift.org/swift-6.4.3-release/ubuntu2604/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu26.04.tar.gz";
@@ -20,14 +10,8 @@ const swiftArchive =
 const kotlinArchive =
   "https://github.com/JetBrains/kotlin/releases/download/v2.4.0/kotlin-compiler-2.4.0.zip";
 
-function apt(packages: string): string {
-  return `apt-get -q update && DEBIAN_FRONTEND=noninteractive apt-get -q install -y --no-install-recommends ${packages} && rm -rf /var/lib/apt/lists/*`;
-}
-
-const nativeRun = ["./main"];
-const defaultResources = { vcpus: 1 } as const;
-
 export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
+  ...SUPPLEMENTAL_SANDBOX_TOOLCHAINS,
   cpp: {
     ...defaultResources,
     compile: ["g++", "-std=c++23", "-o", "main", "main.cpp"],
