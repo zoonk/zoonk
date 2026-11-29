@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -18,10 +20,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,13 +55,17 @@ import com.zoonk.android.feature.session.checkpointFacts
 import com.zoonk.android.feature.session.drawsDayProgress
 import com.zoonk.android.feature.session.studyBlockOptionsLabel
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -123,14 +132,29 @@ private fun LazyListScope.sessionQueue(
 
     item(key = "queue-top", contentType = "spacer") { Box(Modifier.padding(top = 12.dp)) }
 
+    val setSkipped =
+        actions.setSkipped?.let { set ->
+            { step: DayStep ->
+                viewModel.skipFocus = SkipFocus(step.position, skipped = step.skip == StudyBlock.Skip.OFFER)
+                set(step)
+            }
+        }
+
     if (foldsDone) {
         item(key = "fold-done", contentType = "fold") {
+            val focus =
+                skipFocusTarget(viewModel) {
+                    it.skipped &&
+                        queue.done.any { step -> step.position == it.position && step.status == StudyBlock.Status.SKIPPED }
+                }
+            val done = queue.done.any { it.status == StudyBlock.Status.COMPLETED }
             FoldRow(
                 label = doneFoldLabel(queue.done),
-                done = queue.done.any { it.status == StudyBlock.Status.COMPLETED },
+                done = done,
+                skipped = !done,
                 open = viewModel.doneOpen,
                 onToggle = { viewModel.doneOpen = !viewModel.doneOpen },
-                modifier = Modifier.pageItem(),
+                modifier = Modifier.pageItem().focusMoveTarget(focus),
             )
         }
     }
@@ -143,6 +167,11 @@ private fun LazyListScope.sessionQueue(
     itemsIndexed(rowsShown, key = { _, step -> "step-${step.position}" }, contentType = { _, _ -> "step" }) { index, step ->
         val isNext = step.position == next?.position
         val replay = step.lessonToReplay
+        val optionsFocus =
+            skipFocusTarget(viewModel) {
+                !it.skipped && it.position == step.position &&
+                    step.status != StudyBlock.Status.SKIPPED
+            }
         StepRow(
             model = model,
             step = step,
@@ -155,8 +184,9 @@ private fun LazyListScope.sessionQueue(
             onNavigate = actions.navigate,
             divider = index != beforeNext && !(stepsEnd && index == rowsShown.lastIndex),
             schedule = actions.schedule,
-            setSkipped = actions.setSkipped,
+            setSkipped = setSkipped,
             skipBusy = skipBusy,
+            optionsFocus = optionsFocus,
         )
     }
 
@@ -187,6 +217,30 @@ private fun LazyListScope.sessionQueue(
             )
         }
     }
+}
+
+/**
+ * Where focus goes once the day shows a skip or a put-back the learner asked for from a row's "⋯",
+ * which moved that row: [landed] says this place now holds it.
+ */
+@Composable
+private fun skipFocusTarget(
+    viewModel: TodayViewModel,
+    landed: (SkipFocus) -> Boolean,
+): FocusRequester {
+    val requester = remember { FocusRequester() }
+    val moveFocus = rememberMoveFocus()
+    val pending = viewModel.skipFocus
+    val here = pending != null && landed(pending)
+
+    LaunchedEffect(here) {
+        if (here) {
+            viewModel.skipFocus = null
+            moveFocus(requester)
+        }
+    }
+
+    return requester
 }
 
 /**
@@ -301,6 +355,7 @@ private fun StepRow(
     schedule: ((UUID) -> Unit)? = null,
     setSkipped: ((DayStep) -> Unit)? = null,
     skipBusy: Boolean = false,
+    optionsFocus: FocusRequester? = null,
 ) {
     val mockItem = step.planItemId?.takeIf { step.checkpointFacts?.mock == true && step.status == StudyBlock.Status.PENDING }
     val changeSchedule = if (mockItem != null && schedule != null) ({ schedule(mockItem) }) else null
@@ -327,6 +382,11 @@ private fun StepRow(
                 {
                     StudyBlockOptions(
                         description = studyBlockOptionsLabel(step),
+                        // The dots end on the row's edge, where its hairline and the header's "min left" do.
+                        modifier =
+                            Modifier.iconButtonEdge(ButtonEdge.End).then(
+                                if (optionsFocus != null) Modifier.focusMoveTarget(optionsFocus) else Modifier,
+                            ),
                         enabled = !skipBusy,
                         quiet = true,
                     ) { close ->
@@ -347,11 +407,17 @@ private fun StepRow(
                         }
                     }
                 }
+            } else if (!step.isFinished) {
+                // Keeps the "⋯" column, so this row's minutes end where its neighbors' do.
+                { Spacer(Modifier.width(ROW_OPTIONS_WIDTH)) }
             } else {
                 null
             },
     )
 }
+
+/** What a row's "⋯" takes at its end: Material's 48dp icon button, less the blank past its glyph. */
+private val ROW_OPTIONS_WIDTH = 36.dp
 
 /** The test that skips the chapter, offered on the next lesson unless it was failed today. */
 @Composable

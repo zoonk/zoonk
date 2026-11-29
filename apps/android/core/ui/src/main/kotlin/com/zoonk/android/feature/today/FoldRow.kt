@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.markSize
 
 /** How many rows follow the next one before "+N more" folds the rest, on Today and the plan's reveal. */
@@ -33,7 +35,11 @@ const val UPCOMING_ROWS = 4
  */
 fun shownUpcomingRows(count: Int): Int = if (count - UPCOMING_ROWS > 1) UPCOMING_ROWS else count
 
-/** Today's fold row: the day's later rows behind one line, also used by the plan's reveal. */
+/**
+ * Today's fold row: the day's later rows behind one line, also used by the plan's reveal. A fold of
+ * finished rows shows what it holds in the mark column: the done mark, or the skipped ring when
+ * nothing in it is done.
+ */
 @Composable
 fun FoldRow(
     label: String,
@@ -41,6 +47,7 @@ fun FoldRow(
     open: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    skipped: Boolean = false,
 ) {
     Row(
         modifier =
@@ -57,7 +64,12 @@ fun FoldRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) { if (done) DoneMark() }
+        Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
+            when {
+                done -> DoneMark()
+                skipped -> StatusMark(MarkStatus.SkippedBlock)
+            }
+        }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
             Icon(

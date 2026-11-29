@@ -30,8 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -147,7 +151,7 @@ fun ListRow(
                         if (expanded) collapse(action = toggle) else expand(action = toggle)
                     }
                 }.padding(horizontal = LIST_ITEM_INSET - HIGHLIGHT_OUTSET, vertical = HIGHLIGHT_INSET)
-                .clip(RoundedCornerShape(ZoonkRadius.lg))
+                .clipDrawing(RoundedCornerShape(ZoonkRadius.lg))
                 .background(if (highlighted) highlightColor else Color.Transparent)
                 .indication(interaction, ripple())
                 .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
@@ -223,7 +227,7 @@ fun ListRow(
             EndGlyph(if (open) R.drawable.ic_row_fold_open else R.drawable.ic_row_fold, quiet)
         }
 
-        trailing?.let { end -> Box(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.End)) { end() } }
+        trailing?.let { end -> Box(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.End).reachIntoRowPadding()) { end() } }
 
         when {
             chevron -> BusyContent(busy) { ListRowChevron() }
@@ -471,6 +475,27 @@ fun Modifier.bleed(amount: Dp): Modifier =
         layout(placeable.width - extra, placeable.height) { placeable.placeRelative(-amount.roundToPx(), 0) }
     }
 
+/**
+ * Main's `-my-2.75` on a row's end control: its touch target reaches into the room above and below the
+ * words instead of setting the row's height, so a row with a menu is as tall as one without.
+ */
+private fun Modifier.reachIntoRowPadding(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minHeight = 0))
+        val height = (placeable.height - 2 * ROW_PADDING.roundToPx()).coerceAtLeast(0)
+        layout(placeable.width, height) { placeable.placeRelative(0, (height - placeable.height) / 2) }
+    }
+
+/**
+ * Clips what the row draws (its highlight, its ripple) to [shape], but not where it takes a touch:
+ * an end control's target reaches past the words' box ([reachIntoRowPadding]).
+ */
+private fun Modifier.clipDrawing(shape: Shape): Modifier =
+    drawWithCache {
+        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        onDrawWithContent { clipPath(path) { this@onDrawWithContent.drawContent() } }
+    }
+
 /** Main's 16dp slot for a row's end glyph, empty on a row that keeps the column ([chevronSpace]). */
 private val END_SLOT = 16.dp
 
@@ -495,6 +520,7 @@ private val HIGHLIGHT_OUTSET = 10.dp
 private val HIGHLIGHT_INSET = 2.dp
 
 /** Main's 11dp above and below a row's words, less the highlight's inset. */
-private val WORDS_PADDING = 11.dp - HIGHLIGHT_INSET
+private val ROW_PADDING = 11.dp
+private val WORDS_PADDING = ROW_PADDING - HIGHLIGHT_INSET
 
 private const val DISABLED_ALPHA = 0.5f

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
@@ -174,13 +175,14 @@ fun studyBlockOptionsLabel(step: DayStep): String = stringResource(R.string.toda
 @Composable
 fun StudyBlockOptions(
     description: String,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     quiet: Boolean = false,
     items: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
-        MoreButton(onClick = { open = true }, contentDescription = description, enabled = enabled, quiet = quiet)
+        MoreButton(onClick = { open = true }, contentDescription = description, modifier = modifier, enabled = enabled, quiet = quiet)
         DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
             items { open = false }
         }
@@ -198,7 +200,7 @@ fun SkipStudyBlockItem(
         onClick = onClick,
         enabled = enabled,
         leadingIcon = {
-            Icon(painterResource(if (putBack) R.drawable.ic_undo else R.drawable.ic_playlist_remove), contentDescription = null)
+            Icon(painterResource(if (putBack) R.drawable.ic_event_available else R.drawable.ic_event_busy), contentDescription = null)
         },
     )
 }
