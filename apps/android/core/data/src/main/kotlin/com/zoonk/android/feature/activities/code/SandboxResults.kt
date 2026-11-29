@@ -5,10 +5,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
-/**
- * The interpreters this build ships in its sandbox page ([CodeSandbox]), by core's id, with the name a learner knows each
- * by and core's `PROGRAM_TIME_LIMIT_MS`, where the page stops a run.
- */
 @Serializable
 enum class SandboxLanguage(
     val displayName: String,
@@ -32,10 +28,6 @@ enum class SandboxLanguage(
     }
 }
 
-/**
- * A code runner's language: core's [id], which a run sends; the [name] the learner knows it by; the file its program is
- * called when the step names none; and the app's own [interpreter] for it, or null when our servers run it ([CodeRuns]).
- */
 data class ProgramLanguage(
     val id: String,
     val name: String,
@@ -60,10 +52,8 @@ data class ProgramLanguage(
     }
 }
 
-/** Core's `MAX_CODE_BYTES`: the largest program, in UTF-8 bytes, that our servers run. */
 const val MAX_CODE_BYTES = 65_536
 
-/** Core's `isCodeTooLong`: our servers refuse a program over [MAX_CODE_BYTES], so it isn't sent. */
 fun isCodeTooLong(code: String): Boolean = code.encodeToByteArray().size > MAX_CODE_BYTES
 
 /** [runId] names a run on our servers, whose output the step's check reads from the server rather than the answer. */

@@ -147,7 +147,6 @@ class CodeRunModelTest {
     @Test
     fun aProgramOverTheSizeLimitInUtf8BytesIsNeverSent() =
         runTest(dispatcher) {
-            // Fewer characters than the limit, but each takes two bytes.
             model.run("é".repeat(MAX_CODE_BYTES / 2 + 1), "java")
             runCurrent()
 

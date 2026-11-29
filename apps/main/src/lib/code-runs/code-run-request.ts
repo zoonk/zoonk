@@ -10,11 +10,10 @@ import {
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type CodeRunOutcome, type RunCode } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { createParser } from "eventsource-parser";
 import { z } from "zod";
 
-const HTTP_CONFLICT = 409;
-const HTTP_SERVER_ERROR = 500;
 const OFFLINE: CodeRunOutcome = { status: "offline" };
 const UNAVAILABLE: CodeRunOutcome = { status: "unavailable" };
 
@@ -104,11 +103,11 @@ async function toCodeRunOutcome({
     return response.body ? readRunStream({ body: response.body, onPhase }) : OFFLINE;
   }
 
-  if (response.status === HTTP_CONFLICT) {
+  if (response.status === httpStatus.conflict) {
     return { status: "alreadyRunning" };
   }
 
-  if (response.status >= HTTP_SERVER_ERROR) {
+  if (response.status >= httpStatus.internalError) {
     return { status: "serverError" };
   }
 

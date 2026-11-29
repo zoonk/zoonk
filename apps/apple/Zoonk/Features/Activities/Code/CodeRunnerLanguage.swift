@@ -2,12 +2,9 @@
 /// this build has never seen still shows its name and runs, or the catalog's name when an older
 /// server sends nothing.
 struct CodeRunnerLanguage: Equatable, Sendable {
-  /// The step's `language` as core names it; our servers run the program under it.
   let id: String
   let name: String
-  /// Nil when the server sent no descriptor; the header then names the language.
   let fileName: String?
-  /// Nil when the program runs on our servers.
   let interpreter: DeviceInterpreter?
 
   @MainActor
@@ -26,7 +23,6 @@ struct CodeRunnerLanguage: Equatable, Sendable {
 enum DeviceInterpreter: String, Sendable {
   case javascript, python
 
-  /// Core's `PROGRAM_TIME_LIMIT_MS`.
   var timeLimitSeconds: Int {
     self == .python ? 5 : 3
   }

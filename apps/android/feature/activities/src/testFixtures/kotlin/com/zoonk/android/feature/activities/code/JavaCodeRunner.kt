@@ -7,7 +7,6 @@ import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** A Java code runner, a language our servers run, whose loop on line 4 stops one short of 100. */
 object JavaCodeRunner {
     private val starter =
         listOf(
@@ -42,7 +41,6 @@ object JavaCodeRunner {
 
     val content: ActivityStepContent get() = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), json)
 
-    /** The same step in [language], an id the app may never have seen. */
     fun content(language: String): ActivityStepContent {
         val fields = json.getValue("fields") as JsonObject
         val renamed = JsonObject(json + ("fields" to JsonObject(fields + ("language" to JsonPrimitive(language)))))

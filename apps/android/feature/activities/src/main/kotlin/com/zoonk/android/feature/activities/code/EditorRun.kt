@@ -26,7 +26,6 @@ class EditorRun(
     var isStale by mutableStateOf(stale)
         private set
 
-    /** True when the shown result counts for the code in the editor. */
     fun edit(code: String): Boolean {
         isStale = shownCode != code
         return !isStale

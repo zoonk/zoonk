@@ -5,6 +5,7 @@ import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 export type LessonWritingAnswer =
@@ -13,8 +14,6 @@ export type LessonWritingAnswer =
   | { status: "failed" }
   | { status: "ready" }
   | { status: "setAside" };
-
-const HTTP_CONFLICT = 409;
 
 function readAnswer({
   body,
@@ -31,7 +30,10 @@ function readAnswer({
     return { limit, status: "refused" };
   }
 
-  if (response.status === HTTP_CONFLICT && code === LESSON_PLAYER_ERROR_CODES.lessonSetAside) {
+  if (
+    response.status === httpStatus.conflict &&
+    code === LESSON_PLAYER_ERROR_CODES.lessonSetAside
+  ) {
     return { status: "setAside" };
   }
 

@@ -209,14 +209,10 @@ private struct ContinuationMarks: View {
   }
 }
 
-/// Main's `CodeTokens`: a line's colored runs. Wrapped, every row starts at its indentation drawn
-/// at the code's step (`CodeIndent`), its extra rows `hang` columns further in, each after an arrow
-/// there.
 struct CodeText: View {
   let tokens: [CodeHighlight.Token]
   /// For a line with no number to carry the arrows that mark its extra rows.
   var hang = 0
-  /// The deepest indentation among the lines around it, which sets the step every line's is drawn at.
   var deepest = 0
 
   @Environment(\.codeWraps) private var wraps
@@ -279,8 +275,6 @@ enum CodeIndent {
     return min(column, room / CGFloat(deepest))
   }
 
-  /// Where a line `indent` columns in starts its wrapped rows: at its own indentation, drawn at
-  /// `step`, then `hang` columns further.
   static func rows(indent: Int, hang: Int = 0, step: CGFloat, column: CGFloat) -> CGFloat {
     CGFloat(indent) * step + CGFloat(hang) * column
   }

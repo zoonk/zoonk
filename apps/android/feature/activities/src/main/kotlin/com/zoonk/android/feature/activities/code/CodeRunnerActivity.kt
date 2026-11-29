@@ -108,7 +108,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val language =
         remember(fields.language, props.codeLanguage, catalog) { ProgramLanguage.of(fields.language, props.codeLanguage, catalog) }
     val interpreter = language.interpreter
-    // A step's language never changes, so these calls stay the same across recompositions.
     val server = if (interpreter == null) codeRunModel(props.stepId) else null
     val sandbox = LocalCodeSandbox.current
     val runtime = if (interpreter != null) rememberSandboxRuntime(sandbox, interpreter) else null
@@ -230,12 +229,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     }
 }
 
-/**
- * The run bar for a language our servers run: no runtime to load, how far a run got once it takes a moment, and why the last
- * one didn't run with Try again in Run's place. Over Run, a program too long to run, which no Try again fixes, or a [limit]
- * the learner reached: its own way on (an account, Plus) takes Run's place, one without turns Run off, and a short break
- * turns it off until its wait ends, when Run comes back by itself. [refusal] is the limit as it arrived, [limit] while it holds.
- */
 @Composable
 private fun ServerRunBar(
     model: CodeRunModel,
@@ -473,7 +466,6 @@ private fun CodeRunnerOutput(
             )
         }
         if (run != null && !isStale) StopNotice(language, run)
-        // An error that names its line is marked there and named above; the raw output is the only detail of one that doesn't.
         if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
             Text(
                 run.errorOutput,
@@ -587,7 +579,6 @@ private fun StopNotice(
     RunFailure(message, mine = true)
 }
 
-/** "Line 4: " in our words, then the compiler's error in its own. */
 @Composable
 private fun lineError(
     line: Int,
@@ -601,7 +592,6 @@ private fun lineError(
     }
 }
 
-/** Where a translation puts the error, found again once the line's words are filled in. */
 private const val ERROR_SLOT = "\u0000"
 
 @Composable

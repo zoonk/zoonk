@@ -116,13 +116,9 @@ struct CodeHighlightTests {
   }
 
   @Test func drawsEachSpaceOfIndentationAColumnWideUntilTheDeepestLineWouldLeaveUnderTenColumns() {
-    // 29 columns of 10 pt: twelve deep leaves seventeen for code, so every space keeps its column.
     #expect(abs(CodeIndent.step(deepest: 12, column: 10, across: 290) - 10) < 0.001)
-    // 16 columns: the deepest line's twelve spaces share the six left after ten for its code.
     #expect(abs(CodeIndent.step(deepest: 12, column: 10, across: 160) - 5) < 0.001)
-    // Under ten columns in all, the indentation still gets a third of the width.
     #expect(abs(CodeIndent.step(deepest: 8, column: 10, across: 96) - 4) < 0.001)
-    // Not measured yet, or nothing indented.
     #expect(CodeIndent.step(deepest: 8, column: 10, across: nil) == 10)
     #expect(CodeIndent.step(deepest: 0, column: 10, across: 96) == 10)
   }
@@ -132,7 +128,6 @@ struct CodeHighlightTests {
     #expect(CodeIndent.rows(indent: 8, hang: 2, step: 5, column: 10) == 60)
   }
 
-  /// Main's `coloredLine`: the line's colored runs, without the plain ones.
   private func colored(_ lines: [[CodeHighlight.Token]]) -> [String] {
     lines[0].filter { $0.kind != .plain }.map { "\($0.kind) \($0.text)" }
   }
@@ -180,7 +175,6 @@ struct CodeHighlightTests {
     .appending(path: "../../../packages/learn/src/code/fixtures/syntax-golden.json")
 }
 
-/// One case of main's `syntax-golden.json`.
 private struct GoldenCase: Decodable {
   struct End: Decodable, Equatable, CustomStringConvertible {
     let kind: String

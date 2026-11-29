@@ -26,7 +26,6 @@ const CPP_SYNTAX = syntax({
   requires: ["cDirective"],
 });
 
-/** The largest program, in UTF-8 bytes, that our servers run. */
 export const MAX_CODE_BYTES = 65_536;
 
 export function isCodeTooLong(code: string) {

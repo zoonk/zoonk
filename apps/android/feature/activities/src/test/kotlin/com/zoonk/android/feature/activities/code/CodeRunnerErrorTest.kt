@@ -11,10 +11,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/**
- * An error that names its line is shown once: the editor marks the line and one row names the error, without the compiler's
- * raw output again. An error with no line (a program out of memory, a runtime error) keeps that output, its only detail.
- */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class CodeRunnerErrorTest {

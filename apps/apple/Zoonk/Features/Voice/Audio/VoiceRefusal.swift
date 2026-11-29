@@ -83,7 +83,6 @@ enum HelpLimit: Hashable, Sendable {
     return nil
   }
 
-  /// Main's `hasWayOn`: the notice offers an account, or a subscription where that lifts the cap.
   var hasWayOn: Bool {
     needsAccount || offersSubscription
   }
@@ -114,7 +113,6 @@ struct VoiceRefusal: Error, Equatable, Sendable {
     code == "PLUS_REQUIRED"
   }
 
-  /// What ran out, as the server names it, such as `codeRun`.
   var resource: String? {
     let object = details?.value as? [String: (any Sendable)?]
     let limit = (object?["limit"] ?? nil) as? [String: (any Sendable)?]

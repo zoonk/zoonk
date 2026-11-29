@@ -36,10 +36,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/**
- * A run on our servers still lands, once, when the window changes width both ways while it runs; one that lands after the
- * learner left the step shows nothing when they come back.
- */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class CodeRunnerWindowTest {
@@ -114,7 +110,6 @@ class CodeRunnerWindowTest {
         rule.waitForIdle()
     }
 
-    /** A Java step whose Run is out, its end held until the returned call completes. */
     private fun startARun(): CompletableDeferred<Unit> {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addOrUpdateActivity(

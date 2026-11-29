@@ -16,17 +16,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** A run on our servers that printed: [code] is the program it ran, to tell whether the learner changed it meanwhile. */
 class ServerRun(
     val code: String,
     val run: ProgramRun,
 )
 
 sealed interface ServerRunIssue {
-    /** No connection reached our servers, or it dropped. */
     data object Offline : ServerRunIssue
 
-    /** Our servers couldn't run it. */
     data object Unavailable : ServerRunIssue
 
     /** Over [MAX_CODE_BYTES], which our servers never run: only a shorter program runs. */
@@ -54,14 +51,11 @@ class CodeRunModel(
     var isRunning by mutableStateOf(false)
         private set
 
-    /** How far the run got; null until the server says. */
     var phase by mutableStateOf<CodeRunPhase?>(null)
         private set
 
-    /** What the run printed, for the screen to show and answer with. */
     val result = visit.outcome<ServerRun>()
 
-    /** Why the last run didn't print, until the next one starts. */
     val issue = visit.outcome<ServerRunIssue>()
 
     private var unanswered: Unanswered? = null
@@ -138,7 +132,6 @@ class CodeRunModel(
     )
 }
 
-/** The step [key]'s runs on our servers, whose visit lasts while this place is composed. */
 @Composable
 internal fun codeRunModel(key: String): CodeRunModel {
     val runs = LocalCodeRuns.current
@@ -149,5 +142,4 @@ internal fun codeRunModel(key: String): CodeRunModel {
 
 private const val SERVER_ERROR = 500
 
-/** The API's error code for a program over [MAX_CODE_BYTES]. */
 private const val CODE_TOO_LONG = "CODE_TOO_LONG"

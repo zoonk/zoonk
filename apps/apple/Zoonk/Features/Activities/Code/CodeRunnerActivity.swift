@@ -60,20 +60,17 @@ extension ActivityAnswer {
   }
 }
 
-/// Why the last Run on our servers brought no output.
 private enum CodeRunIssue: Equatable {
   case offline, unavailable, tooLong
   case refused(HelpLimit)
 }
 
-/// The output of the last run is the answer while the editor holds the same program.
 private struct CodeRunnerCanvas: View {
   let context: ActivityCanvasContext
   let fields: CodeRunnerFields
   let language: CodeRunnerLanguage
 
   @Environment(\.codeRuns) private var codeRuns
-  /// Nil for a language that runs on our servers.
   @State private var runner: CodeProgramRunner?
   @ActivityState("edits") private var edits: [Int: EditorSource] = [:]
   @ActivityState private var run: CodeProgramRun?
@@ -83,14 +80,12 @@ private struct CodeRunnerCanvas: View {
   /// A quick run ends before its steps would flash under Run.
   @State private var showsPhase = false
   @State private var issue: CodeRunIssue?
-  /// A short break has ended or a monthly cap's day has come, so Run is back.
   @State private var isRefusalLifted = false
   /// A run that broke off is sent again under its request, so the server answers it once.
   @State private var requests = CodeRunRequests()
   @ActivityState("editorRun") private var editorRun = EditorRun()
   @State private var runtime: CodeRuntimeStatus
   @State private var runtimeAttempt = 0
-  /// The line the keyboard is typing in.
   @State private var editingLine: Int?
 
   init(context: ActivityCanvasContext, fields: CodeRunnerFields) {
@@ -157,7 +152,6 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  /// A run that can't work until the learner changes the code, so nothing offers to try again.
   private var codeProblem: LocalizedStringResource? {
     issue == .tooLong
       ? LocalizedStringResource(
@@ -447,7 +441,6 @@ private struct CodeRunnerCanvas: View {
     return outcome
   }
 
-  /// Python downloads again; a language that runs on our servers runs again.
   private func retry() {
     if runner == nil {
       startRun()

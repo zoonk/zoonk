@@ -12,7 +12,6 @@ import com.zoonk.android.feature.activities.code.CodeLanguages
 /** The app's code language catalog; the shell provides the container's, and without one listings color by the bundled catalog. */
 val LocalCodeLanguages = staticCompositionLocalOf<CodeLanguageStore?> { null }
 
-/** The catalog code colors by now: the server's once it answers, the bundled one until then or without it. */
 @Composable
 fun currentCodeLanguages(): CodeLanguages =
     LocalCodeLanguages.current
@@ -38,7 +37,6 @@ fun rememberCodeScanner(language: String?): CodeScanner {
     return remember(catalog, language) { CodeSyntax.of(catalog).scanner(language) }
 }
 
-/** [code]'s lines as [highlightCode] colors them in [language]. */
 @Composable
 fun rememberHighlightedCode(
     code: String,

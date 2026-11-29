@@ -122,7 +122,6 @@ private fun ApiClients.openGenerationEvents(
         awaitClose { source.cancel() }
     }
 
-/** Why a stream ([EventSourceListener.onFailure]) failed: the API's refusal, a dropped connection, or anything else. */
 internal fun streamFailure(
     t: Throwable?,
     response: Response?,

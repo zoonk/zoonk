@@ -6,17 +6,13 @@ enum CodeRunPhase: String, Sendable {
   case starting, compiling, running
 }
 
-/// How a run on our servers ended.
 enum CodeRunOutcome: Equatable, Sendable {
   case finished(CodeProgramRun)
   case refused(HelpLimit)
-  /// No connection reached us, and these languages run only on our servers.
   case offline
-  /// The program didn't run this time.
   case unavailable
   /// We took the run but failed before its result, so it may have run.
   case unanswered
-  /// Longer than our servers run (`CodeRunAPI.maxCodeBytes`).
   case tooLong
 
   /// Our servers' answer to the request. Anything else may have run and spent the learner's
@@ -61,12 +57,9 @@ struct CodeRunRequests {
   }
 }
 
-/// Runs a program in a language the device can't run (`CodeRunnerLanguage.interpreter`) on our
-/// servers.
 struct CodeRuns: Sendable {
   struct Request: Sendable {
     let code: String
-    /// Core's id for it, as the step names it.
     let language: String
     /// The same for a run sent again, so the server runs and spends it once.
     let id: String
@@ -78,10 +71,8 @@ struct CodeRuns: Sendable {
   /// Nil once the session it was sent for has ended.
   let run: @MainActor @Sendable (Request) async -> CodeRunOutcome?
 
-  /// Without our servers, as in previews.
   static let unavailable = CodeRuns { _ in .unavailable }
 
-  /// A run spends the learner's allowance, so it's a write.
   static func live(api: CodeRunAPI, cache: AppCache) -> CodeRuns {
     CodeRuns { request in
       let result = await cache.mutate(invalidating: [.allowance], wrote: \.spent) { session in
@@ -110,7 +101,6 @@ extension CodeRunOutcome {
 }
 
 struct CodeRunAPI: Sendable {
-  /// Core's `MAX_CODE_BYTES`: the longest program, in UTF-8 bytes, our servers run.
   static let maxCodeBytes = 65_536
 
   private let clients: APIClientFactory
@@ -147,7 +137,6 @@ struct CodeRunAPI: Sendable {
     }
   }
 
-  /// Nil while the run is still going.
   private func send(
     _ body: Operations.RunCode.Input.Body.JsonPayload, token: String?,
     phase: @MainActor @Sendable (CodeRunPhase) -> Void
@@ -213,7 +202,6 @@ struct CodeRunAPI: Sendable {
   }
 }
 
-/// A `phase` or `result` event's data: core's `CodeRunPhase` or `CodeRunResult`.
 private struct CodeRunEvent: Decodable, Hashable, Sendable {
   struct Failure: Decodable, Hashable, Sendable {
     let line: Int?

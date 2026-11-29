@@ -17,7 +17,6 @@ function runtimeStatus(
   return loaded.isReady ? "ready" : "failed";
 }
 
-/** Null for a language our servers run: nothing loads on the device. */
 export function useSandboxRuntime(kind: ProgramKind | null): {
   retry: () => void;
   status: SandboxRuntimeStatus;

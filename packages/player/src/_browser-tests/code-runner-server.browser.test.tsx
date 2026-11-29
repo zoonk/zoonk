@@ -35,7 +35,6 @@ function printed(output: string, stopped: Partial<CodeRunResult> = {}): CodeRunO
   };
 }
 
-/** A guest's lesson page provides it, for the link that makes an account. */
 const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: vi.fn() },
   linkComponent: ({ children, className, href }) => (
@@ -77,7 +76,6 @@ const loopRunner = {
   },
 };
 
-/** Each row a line wraps to, as the text on it and where its first character starts. */
 function rowsOf(element: Element): { start: number; text: string }[] {
   const rows = new Map<number, { start: number; text: string }>();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -133,7 +131,6 @@ async function expectWrappedLoop() {
 
 const lineFour = () => page.getByRole("textbox", { name: "Line 4, yours to edit" });
 
-/** One character of the code's font, as the lines draw it. */
 function column(): number {
   const line = document.querySelectorAll('[data-slot="code-line"]')[1];
   const probe = document.createElement("span");

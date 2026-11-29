@@ -2,6 +2,7 @@ import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
@@ -39,7 +40,7 @@ export async function POST(
 
   if (error) {
     logError("[libraryLessonStartRoute] Failed to start a lesson:", error);
-    return new Response(null, { status: 500 });
+    return new Response(null, { status: httpStatus.internalError });
   }
 
   return response;

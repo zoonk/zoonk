@@ -60,7 +60,6 @@ internal suspend fun <T> send(call: suspend () -> Response<T>): Response<T> {
     throw apiRefusal(response.code()) { response.errorBody()?.string() }
 }
 
-/** A response with [status] that isn't a success, as an [ApiException] with the API's error in [body] when it sent one. */
 internal fun apiRefusal(
     status: Int,
     body: () -> String?,

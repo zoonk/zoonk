@@ -12,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The line the learner edits wraps on a phone but stays one line of the program: the keyboard's Done runs it, and a pasted line break goes. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class CodeLineFieldTest {

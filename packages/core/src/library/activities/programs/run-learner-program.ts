@@ -238,7 +238,6 @@ async function runInSandboxes({
       });
 }
 
-/** A run no sandbox ever started gives its charge back; any other run keeps it. */
 async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
   const result = "result" in attempt ? attempt.result : unavailable(row.id);
   const charged = "result" in attempt || attempt.started;

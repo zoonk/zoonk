@@ -11,7 +11,6 @@ struct CodeLineField: UIViewRepresentable {
   @Binding var isEditing: Bool
   let language: String?
   let label: String
-  /// The deepest indentation in the program, which sets the step its lines are drawn at.
   var deepest = 0
   let onSubmit: () -> Void
 
@@ -213,8 +212,6 @@ struct CodeLineField: UIViewRepresentable {
   }
 }
 
-/// A field with no room around its text that restyles when its width changes, since its rows hang
-/// by a share of it.
 final class CodeLineTextView: UITextView {
   var widthChanged: (() -> Void)?
   private var laidOutWidth: CGFloat = 0
@@ -245,14 +242,12 @@ final class CodeLineTextView: UITextView {
 }
 
 extension CodeLineText {
-  /// A line's indentation in columns, as drawn.
   init(_ text: String) {
     self.init([CodeHighlight.Token(kind: .plain, text: text)])
   }
 }
 
 extension CodeHighlight.Kind {
-  /// `CodeHighlight.styled`'s colors, for UIKit text; nil keeps the text's own.
   fileprivate var uiColor: UIColor? {
     switch self {
     case .keyword: UIColor(resource: .vizAccentText)

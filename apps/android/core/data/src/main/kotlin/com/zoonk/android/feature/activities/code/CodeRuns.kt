@@ -34,7 +34,6 @@ import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** How far a run on our servers got. */
 @Serializable
 enum class CodeRunPhase {
     @SerialName("starting")
@@ -52,7 +51,6 @@ sealed interface CodeRunUpdate {
         val phase: CodeRunPhase,
     ) : CodeRunUpdate
 
-    /** The run's end: what it printed, with its [ProgramRun.runId], or why it didn't run (a refusal, no connection). */
     data class Ended(
         val result: MutationResult<ProgramRun>,
     ) : CodeRunUpdate
@@ -120,7 +118,6 @@ class LiveCodeRuns(
         }
 }
 
-/** The API's status while another run of the learner's is going. */
 private const val ALREADY_RUNNING = 409
 
 internal sealed interface CodeRunEvent {

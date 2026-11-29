@@ -26,7 +26,6 @@ export function isRollingCap(limit: HelpLimit | LessonLimit): limit is FreeLesso
   return "period" in limit && limit.period === "rolling30Days";
 }
 
-/** A free learner's cap, unless it's a `ceiling` every plan shares. */
 export function subscribingLifts(limit: NoticeLimit): boolean {
   return limit.status === "limitReached" && limit.tier === "free" && !limit.ceiling;
 }

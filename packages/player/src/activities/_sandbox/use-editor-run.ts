@@ -15,9 +15,8 @@ export function useEditorRun<Answer>({
 }) {
   const runs = useRef(0);
   const active = useRef<number | null>(null);
-  /** Null until the learner changes the code the screen opened with. */
   const edited = useRef<string | null>(null);
-  /** The result on screen: the code it ran, or null for one the screen opened with, and its answer. */
+
   const shown = useRef<{ answer: Answer | null; code: string | null }>({
     answer: null,
     code: null,
@@ -68,7 +67,6 @@ export function useEditorRun<Answer>({
     return runs.current;
   }
 
-  /** False when the run ends unseen, since the screen went away or was checked. */
   function finish(run: number): boolean {
     if (active.current !== run) {
       if (active.current === null) {
@@ -83,7 +81,6 @@ export function useEditorRun<Answer>({
     return true;
   }
 
-  /** False once the screen went away or was checked, so a run still waiting stops. */
   function isActive(run: number): boolean {
     return active.current === run;
   }

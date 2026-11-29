@@ -23,16 +23,13 @@ typealias CodeLanguage = CodeLanguageCatalogLanguagesInner
 typealias SyntaxProfile = CodeLanguageCatalogLanguagesInnerSyntax
 typealias SyntaxString = CodeLanguageCatalogLanguagesInnerSyntaxStringsInner
 
-/** A code runner or tracer step's language as the server describes it: its name, its default file name and where it runs. */
 typealias CodeLanguageDescriptor = PlayableLibraryStepAnyOfCodeLanguage
 
-/** Core's code language catalog: each language's name, the names a fence gives it, and how its code colors. */
 class CodeLanguages(
     val languages: List<CodeLanguage>,
 ) {
     private val byName = languages.flatMap { language -> (listOf(language.id) + language.aliases).map { it to language } }.toMap()
 
-    /** Core's `findLanguage`: [name] is a language's id or a fence's name for it, in any case. */
     fun find(name: String?): CodeLanguage? = byName[name?.lowercase()]
 
     companion object {
@@ -68,7 +65,6 @@ class CodeLanguageStore(
     private val remote = cache.resource(Audience.Everyone, maxAge = 1.days) { CodeLanguages(api.catalog().languages) }
     private var askedForUnknown = false
 
-    /** The server's catalog once it answers; until then, or if it can't, listings color by [CodeLanguages.Bundled]. */
     val catalog: StateFlow<LoadState<CodeLanguages>> = remote.state
 
     fun refresh() {

@@ -69,17 +69,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/**
- * A code runner step after Run: [updates] is how the run went, null for a step nobody ran; [holds] keeps it going.
- * [fixture] names a step the device runs instead of the Java one, and [typed] what the learner types before Run.
- */
 private class Scene(
     val name: String,
     val updates: List<CodeRunUpdate>?,
     val holds: Boolean = false,
     val fixture: String? = null,
     val typed: String? = null,
-    /** What the learner's line reads after the run ends, to show the run as stale. */
     val editedTo: String? = null,
 )
 
@@ -92,7 +87,6 @@ private fun refused(
 private const val COMPILER_ERROR =
     "Main.java:4: error: ';' expected\n        for (int n = 1; n < 100; n++) total += n\n                                                ^\n1 error\n"
 
-/** A Python step whose deepest line is longer than a phone's, to show how a wrapped line hangs at its indent. */
 private val wrappingPython =
     ActivityFixtures.step(
         ApiJson.parseToJsonElement(
@@ -117,7 +111,6 @@ private val wrappingPython =
 
 private const val WRAPPING_PYTHON = "wrappingPython"
 
-/** A runner in [language], which this build's old language list never had, as the server describes it with [name] and [fileName]. */
 private fun addedLanguage(
     id: String,
     language: String,

@@ -23,10 +23,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/**
- * A refused run on our servers never leaves Run to bring the same refusal: a way on (an account, Plus) takes Run's place, the
- * day's ceiling turns Run and Enter off, and a short break turns them off until its wait ends, when Run comes back by itself.
- */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")

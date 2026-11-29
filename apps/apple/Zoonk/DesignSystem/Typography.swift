@@ -179,7 +179,6 @@ extension TypeStyle {
     ).size().width
   }
 
-  /// The role's font for UIKit text, such as a field SwiftUI can't lay out.
   func uiFont(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> UIFont {
     let weight = legibility == .bold ? weight.withBoldText : weight
     let descriptor = UIFontDescriptor(fontAttributes: [

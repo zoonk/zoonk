@@ -18,10 +18,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** [JavaCodeRunner]'s step on screen with [runs] answering it, after the learner taps Run. */
 fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) = runCode(runs, JavaCodeRunner.content)
 
-/** A code runner step's [content] on screen, with the server's [codeLanguage] for it and [runs] answering, after the learner taps Run. */
 fun ComposeContentTestRule.runCode(
     runs: ScriptedCodeRuns,
     content: ActivityStepContent,

@@ -1,8 +1,5 @@
 import Foundation
 
-/// Main's `highlightCode`. It only needs to look right for the short programs lessons show, so it
-/// scans tokens without parsing the language, driven by the language's syntax profile from core's
-/// catalog (`CodeLanguages`).
 enum CodeHighlight {
   enum Kind: Equatable {
     case builtin, comment, keyword, number, plain, string
@@ -62,8 +59,6 @@ enum CodeHighlight {
     String(decoding: units[start..<end], as: UTF16.self)
   }
 
-  /// Lessons show the same few programs on every visit, and a screen draws them again whenever it
-  /// changes. A catalog refresh compiles new scanners, so their programs color again.
   nonisolated(unsafe) private static let cache = NSCache<CacheKey, Lines>()
 
   private final class CacheKey: NSObject {
@@ -110,7 +105,6 @@ final class CodeScanner: Sendable {
     var end: Int
   }
 
-  /// What a rule colors; a word is looked up in the language's keywords and built-ins.
   private enum Color: Sendable {
     case kind(CodeHighlight.Kind)
     case word
@@ -130,7 +124,6 @@ final class CodeScanner: Sendable {
     let match: Match
   }
 
-  /// A profile's comment markers as UTF-16, block comments longest first.
   fileprivate struct CommentSyntax: Sendable {
     let blocks: [(open: [UInt16], close: [UInt16])]
     let lines: [[UInt16]]
@@ -151,8 +144,6 @@ final class CodeScanner: Sendable {
 
   static let newline = ascii("\n")
 
-  /// Keys the colored programs `CodeHighlight` keeps, so a catalog refresh's scanners never reuse
-  /// another's.
   let id = UUID()
   private let keywords: Set<String>
   private let builtins: Set<String>
@@ -166,7 +157,6 @@ final class CodeScanner: Sendable {
     self.rules = rules
   }
 
-  /// Nothing colored: program output, or a profile that needs a behavior this build doesn't know.
   static let plain = CodeScanner(keywords: [], builtins: [], ignoresCase: false, rules: [])
 
   /// A language we don't know, or a fence with none: only what reads the same in most languages. A
@@ -181,7 +171,6 @@ final class CodeScanner: Sendable {
       Rule(color: .word, match: .word),
     ])
 
-  /// Main's `compileProfile`.
   static func compile(_ profile: CodeLanguageCatalog.SyntaxProfile) -> CodeScanner {
     let required = Set(profile.requires)
 
@@ -249,7 +238,6 @@ final class CodeScanner: Sendable {
       ignoresCase: profile.ignoreCase, rules: rules)
   }
 
-  /// Main's `tokenize`: runs of one color, with neighbors of the same color joined.
   func tokens(in code: [UInt16]) -> [Run] {
     var runs: [Run] = []
     var index = 0
@@ -338,8 +326,6 @@ private enum Scan {
   private static let blockClose = Array("*/".utf16)
   private static let dashes = Array("--".utf16)
 
-  // MARK: Comments and strings from the profile
-
   static func comment(_ code: [UInt16], at index: Int, syntax: CodeScanner.CommentSyntax) -> Int? {
     if let block = syntax.blocks.first(where: { starts(code, with: $0.open, at: index) }) {
       return find(block.close, in: code, from: index + block.open.count).map {
@@ -386,8 +372,6 @@ private enum Scan {
     return stringEnd(code, from: index + opening.text.count, form: opening.form)
   }
 
-  /// Main's `stringEnd`: a string the learner hasn't closed yet colors to its line's end, or to the
-  /// program's end when it may span lines.
   private static func stringEnd(
     _ code: [UInt16], from start: Int, form: CodeLanguageCatalog.SyntaxProfile.StringForm
   ) -> Int {
@@ -448,8 +432,6 @@ private enum Scan {
     return cursor < code.count && code[cursor] == ascii("'") ? cursor + 1 : nil
   }
 
-  // MARK: Special rules
-
   /// `#[ \t]*[a-z]+`
   static func cDirective(_ code: [UInt16], at index: Int) -> Int? {
     guard code[index] == ascii("#") else {
@@ -496,8 +478,6 @@ private enum Scan {
     let end = whileMatching(code, from: index + 1) { isASCIIWord($0) || $0 == ascii("-") }
     return end > index + 1 ? end : nil
   }
-
-  // MARK: Numbers and words
 
   /// `0x[\da-f]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?`, ignoring case.
   static func number(_ code: [UInt16], at index: Int) -> Int? {
@@ -627,8 +607,6 @@ private enum Scan {
     return scalars(code, from: index + length, while: rest)
   }
 
-  // MARK: The fallback for a name the catalog doesn't know
-
   /// `(?<!:)\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|(?<!\S)(?:#|--)(?=[ \t])[^\n]*`
   static func fallbackComment(_ code: [UInt16], at index: Int) -> Int? {
     let toLineEnd = { (from: Int) in
@@ -700,8 +678,6 @@ private enum Scan {
 
     return nil
   }
-
-  // MARK: Units and code points
 
   static func whileMatching(_ code: [UInt16], from start: Int, _ test: (UInt16) -> Bool) -> Int {
     var index = start
@@ -836,7 +812,6 @@ private enum Scan {
   }
 }
 
-/// The UTF-16 unit of an ASCII character.
 private func ascii(_ character: Unicode.Scalar) -> UInt16 {
   UInt16(character.value)
 }

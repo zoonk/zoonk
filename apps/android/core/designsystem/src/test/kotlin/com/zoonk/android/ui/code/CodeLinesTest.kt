@@ -45,13 +45,9 @@ class CodeLinesTest {
 
     @Test
     fun `draws each space of indentation a column wide until the deepest line would leave under ten columns for its code`() {
-        // 29 columns of 10 px: twelve deep leaves seventeen for code, so every space keeps its column.
         assertEquals(10f, indentStep(width = 290f, deepest = 12, column = 10f), 0.001f)
-        // 16 columns: the deepest line's twelve spaces share the six left after ten for its code.
         assertEquals(5f, indentStep(width = 160f, deepest = 12, column = 10f), 0.001f)
-        // Under ten columns in all, the indentation still gets a third of the width.
         assertEquals(4f, indentStep(width = 96f, deepest = 8, column = 10f), 0.001f)
-        // Not measured yet, or nothing indented.
         assertEquals(10f, indentStep(width = 0f, deepest = 8, column = 10f), 0.001f)
         assertEquals(10f, indentStep(width = 96f, deepest = 0, column = 10f), 0.001f)
     }

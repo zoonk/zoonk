@@ -6,7 +6,6 @@ import { AS_LEARNER, SANDBOX_WRAPPER, SANDBOX_WRAPPER_PATH } from "./sandbox-wra
 
 const HASH_LENGTH = 12;
 
-/** Installs the toolchain, the unprivileged learner and the wrapper every run goes through. */
 export function baseRecipe(language: SandboxLanguage) {
   const { install, warm } = SANDBOX_TOOLCHAINS[language];
 

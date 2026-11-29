@@ -106,10 +106,8 @@ import com.zoonk.android.ui.theme.zoonkType
 /** The app's one sandbox; the lesson screen provides it. */
 val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson screen provides the code sandbox") }
 
-/** Runs on our servers, for the languages the app has no interpreter for; the lesson screen provides it. */
 val LocalCodeRuns = staticCompositionLocalOf<CodeRuns> { error("The lesson screen provides the code runs") }
 
-/** The code's colors, and its first line's leading spaces drawn at [indent]'s depth. */
 private data class Highlighting(
     private val scanner: CodeScanner,
     private val colors: CodeColors,
@@ -361,7 +359,6 @@ internal fun SandboxRunBar(
     )
 }
 
-/** Why the code couldn't run, which is ours (the connection, our servers), and Try again in Run's place. */
 @Composable
 internal fun RunFailed(
     message: String,
@@ -397,10 +394,8 @@ internal fun RunFailure(
     }
 }
 
-/** Text the program or its compiler wrote, in the code's font. */
 internal fun runText(text: String): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(text) } }
 
-/** Start over when the code changed, and Run, with a [status] line under them while it has one. */
 @Composable
 internal fun RunControls(
     hasRun: Boolean,

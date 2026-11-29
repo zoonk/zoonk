@@ -29,7 +29,6 @@ export function RunFailure({
   );
 }
 
-/** Text the program or its compiler wrote, in the code's font. */
 export function RunText({ children }: { children: React.ReactNode }) {
   return (
     <code className="font-mono" translate="no">

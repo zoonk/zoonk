@@ -11,7 +11,6 @@ import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 /** A warm run answers sooner, so its phases never flash. */
 const PHASE_AFTER_MS = 400;
 
-/** Why a run on our servers didn't come back: the connection, the server, or a program too long. */
 export type ServerRunProblem = "offline" | "tooLong" | "unavailable";
 
 function useProblemText({
@@ -86,11 +85,6 @@ function PhaseLine({
   return isSlow ? <StatusLine>{text}</StatusLine> : null;
 }
 
-/**
- * `phase` is set for a language our servers run: what the run is doing, shown once it takes a
- * moment. `problem` says why the last of those runs didn't come back, in place of Run, except for a
- * program too long to run: running it again can't help until the learner shortens it.
- */
 export function SandboxRunBar({
   canRun = true,
   hasRun,

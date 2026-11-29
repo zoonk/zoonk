@@ -59,7 +59,6 @@ struct CodeRunAPITests {
         == [["class Main {}", "java", Self.requestID]])
   }
 
-  /// A language added to core after this build shipped runs on our servers under the step's name.
   @Test func aLanguageThisBuildHasNeverSeenRunsOnOurServersUnderItsName() async throws {
     let requests = try await run([.events(Self.fixture)], language: "new-lang").2
     #expect(requests.map(\.language) == ["new-lang"])
@@ -245,7 +244,6 @@ struct CodeRunAPITests {
         == .object(["kind": .string("output"), "output": .string("hi\n")]))
   }
 
-  /// The device runs only what this build ships an interpreter for, and gives it core's time.
   @Test func theDeviceRunsTheLanguagesCoreRunsOnTheDeviceInCoresTime() throws {
     let registry = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()
@@ -280,7 +278,6 @@ struct CodeRunAPITests {
     #expect(newLanguage.fileName == "main.nl")
     #expect(newLanguage.interpreter == nil)
 
-    // An older server sends no descriptor: the catalog names the language.
     let java = CodeRunnerLanguage(id: "java", descriptor: nil, catalog: catalog)
     #expect(java.name == "Java")
     #expect(java.interpreter == nil)
@@ -289,7 +286,6 @@ struct CodeRunAPITests {
     #expect(
       CodeRunnerLanguage(id: "new-lang", descriptor: nil, catalog: catalog).name == "new-lang")
 
-    // A device language this build has no interpreter for, or one the server moved to its own.
     let device = CodeLanguageDescriptor(name: "Lua", fileName: "main.lua", runsOnDevice: true)
     #expect(CodeRunnerLanguage(id: "lua", descriptor: device, catalog: catalog).interpreter == nil)
     let moved = CodeLanguageDescriptor(name: "Python", fileName: "main.py", runsOnDevice: false)
@@ -306,13 +302,11 @@ struct CodeRunRequest: Decodable, Sendable {
 
 enum CodeRunResponse: Sendable {
   case events(String)
-  /// The stream sends this, then the connection drops.
   case drop(String)
   case status(Int, String, details: String? = nil)
   case offline
 }
 
-/// Answers each run with the next response, repeating the last one.
 private actor CodeRunTransport: ClientTransport {
   private var responses: [CodeRunResponse]
   private(set) var requests: [CodeRunRequest] = []

@@ -28,18 +28,14 @@ final class CodeLanguages {
     byName = Self.index(catalog)
   }
 
-  /// The language under this name (an id or an alias, in any case), if the catalog has it.
   func language(named name: String?) -> CodeLanguageCatalog.Language? {
     entry(named: name)?.language
   }
 
-  /// Main's `syntaxScanner`: the named language's coloring, or the fallback for a name the catalog
-  /// doesn't know or a fence without one.
   func scanner(named name: String?) -> CodeScanner {
     entry(named: name)?.scanner ?? .fallback
   }
 
-  /// Asks our servers for the catalog now and whenever a program names a language it doesn't know.
   func connect(_ fetch: @escaping @Sendable () async -> CodeLanguageCatalog?) {
     self.fetch = fetch
     refresh()
@@ -82,8 +78,6 @@ final class CodeLanguages {
     }
   }
 
-  /// Main's `findLanguage` keys each language by its id and aliases as written and looks names up
-  /// in lowercase.
   private static func index(_ catalog: CodeLanguageCatalog) -> [String: Entry] {
     var byName: [String: Entry] = [:]
 

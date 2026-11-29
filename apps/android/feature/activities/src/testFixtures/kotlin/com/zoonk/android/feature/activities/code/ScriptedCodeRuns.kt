@@ -5,10 +5,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import java.util.UUID
 
-/**
- * Runs on our servers that each answer with [updates]: how far it got, then how it ended, which waits for [gate] when
- * one is set (a run still going). Each run's request and code are in [requests], and its language in [languages].
- */
 class ScriptedCodeRuns(
     var updates: List<CodeRunUpdate> = listOf(ended(printed("5050\n"))),
 ) : CodeRuns {

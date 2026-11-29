@@ -32,7 +32,6 @@ class SyntaxGoldenTest {
     private val corpus =
         Json.decodeFromString<List<Case>>(File(requireNotNull(System.getProperty("zoonk.syntaxGolden"))).readText())
 
-    /** Each run's kind and where it ends on its line, in UTF-16 units, as the corpus writes them. */
     private fun endsOf(line: List<CodeToken>): List<Token> {
         var end = 0
         return line.map { token ->

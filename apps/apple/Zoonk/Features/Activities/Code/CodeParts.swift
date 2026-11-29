@@ -26,7 +26,6 @@ struct RunFailure: View {
     self.init(AttributedString(localized: message), tone: tone)
   }
 
-  /// Text the program or its compiler wrote, for inside a message.
   static func code(_ text: String) -> AttributedString {
     var code = AttributedString(text)
     code.font = TypeStyle.body.monospaced().attributeFont
@@ -58,11 +57,8 @@ struct CodeRunBar: View {
   let retry: () -> Void
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
-  /// Why the last run didn't happen, in place of the runtime's "didn't load".
   var failure: LocalizedStringResource?
-  /// Why the last run can't happen until the code changes, over Run.
   var problem: LocalizedStringResource?
-  /// What the run is doing, under Run.
   var progress: String?
 
   private var loadingLine: String? {

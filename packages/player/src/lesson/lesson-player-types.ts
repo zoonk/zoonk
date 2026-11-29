@@ -163,7 +163,6 @@ export type LessonPlayerAdapters = {
     micStartupMs?: number;
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
-  /** Runs a program in a language the server runs; without it, Run can't start for those languages. */
   runCode?: RunCode;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;

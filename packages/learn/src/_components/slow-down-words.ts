@@ -18,7 +18,6 @@ export function slowDownEnd(from: number, seconds: number): number {
   return Math.min(from + seconds * MS_PER_SECOND, LATEST_INSTANT_MS);
 }
 
-/** A short break as it arrives, given the instant it ends so `useLiveLimit` brings the action back then. */
 export function timedSlowDown<Limit extends HelpLimit>(limit: Limit): Limit {
   return limit.status === "slowDown" && !limit.availableAt
     ? {

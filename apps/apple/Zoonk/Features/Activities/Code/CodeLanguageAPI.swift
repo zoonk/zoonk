@@ -1,6 +1,5 @@
 import Foundation
 
-/// Asks our servers for core's code language catalog and keeps the answer for the next launch.
 struct CodeLanguageAPI: Sendable {
   let clients: APIClientFactory
   var savedAt = CodeLanguageCatalogFile.defaultURL

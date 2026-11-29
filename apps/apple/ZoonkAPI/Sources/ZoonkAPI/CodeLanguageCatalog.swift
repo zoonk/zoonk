@@ -19,7 +19,6 @@ public struct CodeLanguageCatalog: Codable, Hashable, Sendable {
     }
   }
 
-  /// Core's `SyntaxProfile`.
   public struct SyntaxProfile: Codable, Hashable, Sendable {
     public struct BlockComment: Codable, Hashable, Sendable {
       public let open: String

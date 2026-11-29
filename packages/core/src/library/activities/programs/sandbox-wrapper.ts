@@ -3,7 +3,6 @@ import "server-only";
 export const SANDBOX_STAGING_DIR = "/vercel/sandbox/runs";
 export const SANDBOX_WRAPPER_PATH = "/usr/local/bin/zoonk-code-run";
 
-/** Runs what follows as the learner, in the same clean environment every compile and run gets. */
 export const AS_LEARNER =
   "runuser -u learner -- env -i HOME=/home/learner USER=learner LOGNAME=learner PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1";
 

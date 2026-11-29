@@ -216,7 +216,6 @@ fun styledCodeLine(
 
 internal fun indentOf(tokens: List<CodeToken>): Int = codeIndent(codeLineText(tokens))
 
-/** How many columns a line's leading spaces and tabs take. */
 fun codeIndent(text: String): Int =
     text.takeWhile { it == ' ' || it == '\t' }.fold(0) { column, char ->
         if (char == '\t') column + TAB_SIZE - column % TAB_SIZE else column + 1
@@ -264,11 +263,6 @@ fun indentStep(
     return minOf(column, room / deepest)
 }
 
-/**
- * Where a line's indentation is drawn (main's `wrapIndent`): every row of it, its first included, starts [indent] columns
- * in at [indentStep]'s width, its rows after the first [hang] whole columns further. [measure] goes on the line, to read
- * the width it's given.
- */
 @Stable
 class WrapHang internal constructor() {
     private var width by mutableIntStateOf(0)
@@ -280,7 +274,6 @@ class WrapHang internal constructor() {
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
 
-    /** A line [indent] columns into code whose deepest line is [deepest] in, at a [style]'s size of [column] ems a character. */
     fun indent(
         indent: Int,
         deepest: Int,
@@ -301,17 +294,12 @@ class WrapHang internal constructor() {
 @Composable
 fun rememberWrapHang(): WrapHang = remember { WrapHang() }
 
-/**
- * A line's indentation as drawn: its first [spaces] characters each [spaceSpacing] narrower than a column, so its code
- * starts at the indentation's drawn depth, and its wrapped rows [rows] in, under that code.
- */
 @Immutable
 data class DrawnIndent(
     val spaces: Int,
     val spaceSpacing: TextUnit,
     val rows: TextUnit,
 ) {
-    /** What narrows the leading spaces, or null when they keep a column each. */
     val spacing: SpanStyle? get() = if (spaces > 0 && spaceSpacing.value < 0f) SpanStyle(letterSpacing = spaceSpacing) else null
 
     fun on(text: AnnotatedString): AnnotatedString {
@@ -327,7 +315,6 @@ data class DrawnIndent(
     }
 }
 
-/** Wrapped rows that start where [indent] puts them, at a [style]'s size. */
 fun TextStyle.hanging(indent: DrawnIndent): TextStyle =
     if (indent.rows.value > 0f) copy(textIndent = TextIndent(restLine = indent.rows)) else this
 

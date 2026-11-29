@@ -19,8 +19,6 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
-  /// Core's catalog grows without an app release, so a language this build has never seen still
-  /// plays, with what the server says about it.
   @Test func aCodeRunnerInALanguageThisBuildHasNeverSeenPlaysWithTheServersDescriptor() throws {
     let step = try checkCodeStep(
       language: "new-lang",
@@ -40,7 +38,6 @@ struct CodeActivityGradingTests {
       LessonStep.self, from: JSONEncoder().encode(step))
     #expect(reencoded == step)
 
-    // An older server sends no descriptor, and the step still plays.
     #expect(!ActivityRendererRegistry.app.isUnplayable(try checkCodeStep(language: "python")))
   }
 

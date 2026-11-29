@@ -81,7 +81,6 @@ val Limit.needsAccount: Boolean
 val Limit.hasWayOn: Boolean
     get() = needsAccount || (this is Limit.Reached && subscribing)
 
-/** A free learner whose cap Plus raises, so subscribing is a way on. */
 private val Limit.Reached.subscribing: Boolean
     get() = tier == LimitTier.Free && liftedByPlus
 
@@ -146,10 +145,6 @@ fun gateSentence(
 fun limitLifted(limit: Limit?): Boolean =
     limit is Limit.Reached && limit.rolling && rememberOpeningDay(limit.availableAt) == OpeningDay.Open
 
-/**
- * Main's `useLiveLimit`: the refusal while it still holds, null once a short break's wait or a 30-day cap's day is over, so
- * what it held back comes back by itself.
- */
 @Composable
 fun liveLimit(limit: Limit?): Limit? {
     val over = if (limit is Limit.SlowDown) rememberSecondsLeft(limit.until) <= 0 else limitLifted(limit)

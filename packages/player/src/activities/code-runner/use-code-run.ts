@@ -21,7 +21,6 @@ import { type ServerRunProblem } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 
-/** A run on this device, or the outcome of one on our servers, which carries its `runId`. */
 type RunOutcome =
   | { result: ProgramRun & { runId?: string }; status: "finished" }
   | Exclude<CodeRunOutcome, { status: "alreadyRunning" | "finished" }>;

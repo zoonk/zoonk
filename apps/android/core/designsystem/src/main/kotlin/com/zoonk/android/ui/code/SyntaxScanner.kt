@@ -24,7 +24,6 @@ internal class TokenRule(
     val match: (code: String, index: Int) -> String?,
 )
 
-/** How one language's code splits into colored tokens, compiled from its syntax profile. */
 @Immutable
 class CodeScanner internal constructor(
     internal val keywords: Set<String>,
@@ -55,7 +54,6 @@ private const val MAX_SINGLE_CODE_UNIT = 65_535
 
 private fun isLineTerminator(char: Char) = char == '\n' || char == '\r' || char == '\u2028' || char == '\u2029'
 
-/** A markup tag's name comes right after `<` or `</`. */
 private fun markupTag(
     code: String,
     index: Int,
@@ -125,7 +123,6 @@ private class StringOpening(
     val text: String,
     val prefixed: Boolean,
 ) {
-    /** A prefix reads in any case (`F"`, `r'`), as main lowercases what it compares. */
     fun opensAt(
         code: String,
         index: Int,
@@ -226,7 +223,6 @@ private fun compile(profile: SyntaxProfile): CodeScanner {
     )
 }
 
-/** A catalog's scanners, each compiled once when a listing first names its language. */
 class CodeSyntax private constructor(
     private val catalog: CodeLanguages,
 ) {
@@ -243,7 +239,6 @@ class CodeSyntax private constructor(
 
         fun of(catalog: CodeLanguages): CodeSyntax = byCatalog.getOrPut(catalog) { CodeSyntax(catalog) }
 
-        /** The catalog the app shipped with, for previews and tests. */
         val Bundled: CodeSyntax get() = of(CodeLanguages.Bundled)
     }
 }

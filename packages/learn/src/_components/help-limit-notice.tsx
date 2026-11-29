@@ -155,7 +155,6 @@ export function needsAccount(limit: NoticeLimit): boolean {
   );
 }
 
-/** Whether the notice offers a way on: making an account, or subscribing where that lifts the cap. */
 export function hasWayOn(limit: NoticeLimit): boolean {
   return needsAccount(limit) || subscribingLifts(limit);
 }
