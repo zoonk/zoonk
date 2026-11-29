@@ -40,13 +40,5 @@ export async function resolveNewGoalBreadth({
   }
 
   const understood = await readStoredUnderstanding({ draft, tx, userId });
-
-  const details =
-    isJsonObject(understood) &&
-    isJsonObject(understood.draft) &&
-    isJsonObject(understood.draft.details)
-      ? understood.draft.details
-      : {};
-
-  return readBreadth(details.breadth);
+  return isJsonObject(understood) ? readBreadth(understood.breadth) : undefined;
 }

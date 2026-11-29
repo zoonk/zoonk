@@ -129,7 +129,6 @@ async function toGoalView({
 
   const details = compactDetails({
     answered: getGoalAnswered({ answered, goal }),
-    breadth: goal.breadth,
     classTest: goal.classTest,
     examDay: goal.examDay,
     examMonth: goal.examMonth,
@@ -159,6 +158,7 @@ async function toGoalView({
   const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
 
   return {
+    ...(goal.breadth && { breadth: goal.breadth }),
     contentCountry: goal.countryDependent
       ? toContentCountryView({
           code: contentCountry,

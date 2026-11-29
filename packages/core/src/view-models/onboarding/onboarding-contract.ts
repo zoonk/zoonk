@@ -13,6 +13,7 @@ import {
   countryCodeSchema,
 } from "../../goals/country-contract";
 import { type DaySplit } from "../../goals/daily-budget";
+import { type GoalBreadth } from "../../goals/goal-breadth";
 import { type GoalDraft, type GoalView } from "../../goals/goal-contract";
 import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "../../goals/goal-input-limits";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
@@ -108,6 +109,11 @@ export type OnboardingExamDate = {
 
 /** Confirmed drafts can create goals; targets remain learner choices rather than promises. */
 export type UnderstoodGoalView = {
+  /**
+   * Learn goals only: a whole subject, or one bounded thing whose plan starts on what it asks. The
+   * goal keeps the stored card's reading, never one a client sends.
+   */
+  breadth?: GoalBreadth;
   contentCountry?: GoalContentCountry | null;
   suggested?: SuggestedCountry[];
   countryDependent?: boolean;
