@@ -42,6 +42,10 @@ export function ThreadPanel({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * A question just sent moves to the top and its answer comes in under it, never followed down, so
+ * the learner reads it from its start. It opens on the latest question the same way.
+ */
 export function ThreadViewport({
   children,
   className,
@@ -51,7 +55,7 @@ export function ThreadViewport({
   const t = useExtracted();
 
   return (
-    <MessageScrollerProvider autoScroll>
+    <MessageScrollerProvider defaultScrollPosition="last-anchor" scrollPreviousItemPeek={0}>
       <QuestionScrollTarget questionId={revealedQuestionId} />
       <MessageScroller>
         {/* The scroller preserves message positions; native anchoring would apply a second scroll adjustment. */}

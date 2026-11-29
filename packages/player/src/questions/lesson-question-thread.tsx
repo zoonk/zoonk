@@ -165,11 +165,13 @@ function ThreadTurns({ identity }: { identity: TutorIdentity }) {
     >
       <MessageScrollerContent role="presentation">
         <EarlierTurns />
+        {/* The scroller moves to every anchor it hasn't moved to yet, so only the latest turn is one. */}
         {state.questions.map((question, index) => (
           <MessageScrollerItem
             className="[content-visibility:visible]"
             key={question.id}
             messageId={question.id}
+            scrollAnchor={!state.creating && index === state.questions.length - 1}
           >
             <QuestionTurn
               identity={identity}
@@ -184,7 +186,11 @@ function ThreadTurns({ identity }: { identity: TutorIdentity }) {
           </MessageScrollerItem>
         ))}
         {state.creating && (
-          <MessageScrollerItem className="[content-visibility:visible]" messageId={SENDING_TURN_ID}>
+          <MessageScrollerItem
+            className="[content-visibility:visible]"
+            messageId={SENDING_TURN_ID}
+            scrollAnchor
+          >
             <SendingTurn identity={identity} question={state.creating.question} />
           </MessageScrollerItem>
         )}

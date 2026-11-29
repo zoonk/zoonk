@@ -746,6 +746,9 @@ describe("tutor answers", () => {
 
     await Promise.all([import("@streamdown/math"), import("@streamdown/mermaid")]);
     await expectCount(sheet.getByRole("math"), 2);
+
+    // A diagram draws once the learner scrolls down to it.
+    await userEvent.wheel(sheet.getByRole("log"), { delta: { y: 10_000 } });
     await expect.element(sheet.getByRole("document", { name: "How an orbit forms" })).toBeVisible();
   });
 
@@ -967,7 +970,7 @@ describe("tutor answers", () => {
     expect(performance.getEntriesByName(imageUrl)).toHaveLength(0);
   });
 
-  it("keeps a streamed answer in view while the learner follows the bottom", async () => {
+  it("moves a sent question to the top and keeps its answer there to read from its start", async () => {
     const { api, lesson } = lessonWithTutor();
     const stream = tutorAnswerStream();
     api.next("answer", () => Promise.resolve(stream.response));
@@ -998,7 +1001,10 @@ describe("tutor answers", () => {
 
     stream.finish();
     stream.close();
-    await expect.poll(() => distanceFromBottom(log)).toBeLessThanOrEqual(48);
+
+    await expect.element(log.getByText("Stream this answer.")).toBeInViewport({ ratio: 1 });
+    await expect.element(log.getByText("Saved question 7")).not.toBeInViewport();
+    expect(distanceFromBottom(log)).toBeGreaterThan(48);
   });
 
   it("doesn't move a learner who scrolls up while an answer streams", async () => {
