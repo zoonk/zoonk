@@ -35,7 +35,7 @@ export function SessionMapReviewClient({
   saved: SavedMapTarget[];
   session: StudySession;
 }) {
-  const navigation = useStudyNavigation(session.id);
+  const navigation = useStudyNavigation(session.id, { goalId });
   const mindMaps = useMindMapActions(goalId);
   const ids = { blockId: block.id, sessionId: session.id };
 
