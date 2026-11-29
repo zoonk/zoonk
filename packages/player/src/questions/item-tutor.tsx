@@ -111,6 +111,7 @@ function ItemTutor({
         canAskQuestions: tutor.canAsk && item !== null,
         lessonStepIds: lesson?.step ? [lesson.step.id] : [],
         preload: asideShown,
+        suggestions: lesson && !lesson.step ? tutor.suggestions : undefined,
       }}
       target={target}
     >

@@ -137,10 +137,13 @@ describe("the buddy beside a run of questions", () => {
       .element(runAside().getByRole("textbox", { name: "Ask Pip about this screen" }))
       .toBeVisible();
 
-    await askFromAside("Can you give me an example?");
+    await runAside().getByRole("button", { name: "Explain it more simply" }).click();
 
     await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
-    expect(api.inputs).toMatchObject([{ context: { kind: "lesson", stepIds: [] } }]);
+
+    expect(api.inputs).toMatchObject([
+      { context: { kind: "lesson", stepIds: [] }, suggestion: "simpler" },
+    ]);
   });
 
   it("answers a question typed in the aside before the question is checked", async () => {

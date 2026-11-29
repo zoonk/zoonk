@@ -55,10 +55,14 @@ function LessonLink({
   );
 }
 
-function StartButton({ onStart }: { onStart: () => void }) {
+function StartButton({ className, onStart }: { className?: string; onStart: () => void }) {
   const t = useExtracted();
 
-  return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
+  return (
+    <EnterButton className={className} onClick={onStart}>
+      {t("Start the questions")}
+    </EnterButton>
+  );
 }
 
 function IdeaScreen({
@@ -92,7 +96,7 @@ function IdeaScreen({
       </div>
 
       <div className="flex items-center gap-2 pt-6">
-        <StartButton onStart={onStart} />
+        <StartButton className="lg:grow" onStart={onStart} />
         {ask}
       </div>
     </div>
