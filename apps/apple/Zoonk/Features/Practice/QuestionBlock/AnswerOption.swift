@@ -44,7 +44,7 @@ struct AnswerOption: View {
       }
       .answerOptionFrame(AnswerOptionStyle.tone(isPicked: isPicked, result: result))
       .accessibilityElement(children: .combine)
-      .accessibilityValue(spokenResult)
+      .modifier(SpokenResult(text: spokenResult))
     }
   }
 
@@ -79,7 +79,7 @@ struct AnswerOption: View {
     .disabled(isLocked)
     .modifier(PickKey(index: isLocked ? nil : (shortcut ?? marker).map { $0 - 1 }))
     .choiceTraits(picks, isPicked: isPicked)
-    .accessibilityValue(spokenResult)
+    .modifier(SpokenResult(text: spokenResult))
   }
 
   /// Once locked the key answers nothing, so it hides in its room, which shows the verdict's mark
@@ -128,9 +128,9 @@ struct AnswerOption: View {
   }
 
   /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.
-  private var spokenResult: Text {
+  private var spokenResult: Text? {
     guard result == .right, !isPicked else {
-      return Text(verbatim: "")
+      return nil
     }
 
     return Text(
@@ -436,5 +436,18 @@ extension View {
       .padding(.vertical, 13)
       .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
       .answerSurface(tone, isPressed: isPressed)
+  }
+}
+
+/// Leaves a toggle's own on/off value alone unless there's a result to say.
+private struct SpokenResult: ViewModifier {
+  let text: Text?
+
+  func body(content: Content) -> some View {
+    if let text {
+      content.accessibilityValue(text)
+    } else {
+      content
+    }
   }
 }
