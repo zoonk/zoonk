@@ -23,7 +23,7 @@ describe(highlightCode, () => {
     );
   });
 
-  it("uses the catalog for languages with no runner", () => {
+  it("colors additional languages and aliases from the catalog", () => {
     expect(coloredLine("display 'hello' *> greeting", "cobol")).toStrictEqual([
       ["keyword", "display"],
       ["string", "'hello'"],

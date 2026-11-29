@@ -10,10 +10,10 @@ describe("GET /v1/code-languages", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=86400");
 
-    expect(languages.find(({ id }) => id === "bash")).toMatchObject({
-      aliases: expect.arrayContaining(["sh", "shell"]),
-      name: "Bash",
-      syntax: { lineComments: ["#"], requires: [] },
+    expect(languages.find(({ id }) => id === "html")).toMatchObject({
+      aliases: expect.arrayContaining(["htm", "svg"]),
+      name: "HTML",
+      syntax: { lineComments: [], requires: ["markup"] },
     });
   });
 });
