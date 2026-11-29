@@ -165,6 +165,34 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     query.insertSnippet(snippet)
                     focus.requestFocus()
                 }
+                val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
+                if (failure != null) {
+                    // The engine's own error in the code's font; SQLite not loading is ours, not the query's.
+                    when (failure) {
+                        is QueryRun.Error -> {
+                            RunFailure(runText(failure.message), mine = true)
+                        }
+
+                        QueryRun.Timeout -> {
+                            val seconds = checkNotNull(CodeLanguage.Sql.timeLimitSeconds)
+                            RunFailure(
+                                AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)),
+                                mine = true,
+                            )
+                        }
+
+                        QueryRun.TooManyRows -> {
+                            RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
+                        }
+
+                        else -> {
+                            RunFailure(
+                                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, CodeLanguage.Sql.displayName)),
+                                mine = false,
+                            )
+                        }
+                    }
+                }
                 SandboxRunBar(
                     CodeLanguage.Sql.displayName,
                     runtime,
@@ -179,35 +207,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     isRunning = editorRun.isRunning,
                     onRun = ::runQuery,
                 )
-            }
-        }
-
-        val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
-        if (failure != null) {
-            // The engine's own error in the code's font; SQLite not loading is ours, not the query's.
-            when (failure) {
-                is QueryRun.Error -> {
-                    RunFailure(runText(failure.message), mine = true)
-                }
-
-                QueryRun.Timeout -> {
-                    val seconds = checkNotNull(CodeLanguage.Sql.timeLimitSeconds)
-                    RunFailure(
-                        AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)),
-                        mine = true,
-                    )
-                }
-
-                QueryRun.TooManyRows -> {
-                    RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
-                }
-
-                else -> {
-                    RunFailure(
-                        AnnotatedString(stringResource(R.string.activities_code_runtime_failed, CodeLanguage.Sql.displayName)),
-                        mine = false,
-                    )
-                }
             }
         }
 

@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
+import com.zoonk.android.ui.code.DrawnIndent
 import com.zoonk.android.ui.code.codeColors
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
@@ -107,16 +108,22 @@ val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson
 /** Runs on our servers, for the languages [CodeLanguage.runsOnServer]; the lesson screen provides it. */
 val LocalCodeRuns = staticCompositionLocalOf<CodeRuns> { error("The lesson screen provides the code runs") }
 
+/** The code's colors, and its first line's leading spaces drawn at [indent]'s depth. */
 private data class Highlighting(
     private val language: CodeLanguage,
     private val colors: CodeColors,
+    private val indent: DrawnIndent = DrawnIndent.None,
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
         var offset = 0
-        highlightCode(asCharSequence().toString(), language.id).forEach { tokens ->
+        val text = asCharSequence().toString()
+        highlightCode(text, language.id).forEach { tokens ->
             val line = styledCodeLine(tokens, colors, field = true)
             line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
             offset += line.length + 1
+        }
+        indent.spacing?.let { spacing ->
+            addStyle(spacing, 0, text.takeWhile { it == ' ' || it == '\t' }.length)
         }
     }
 }
@@ -163,12 +170,13 @@ internal fun CodeLineField(
     wraps: Boolean,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
+    deepest: Int = 0,
 ) {
     val style = MaterialTheme.zoonkType.codeField
     val hang = rememberWrapHang()
     val column = codeColumnWidth(style)
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
-    val ems = if (wraps) hang.ems(codeIndent(state.text.toString()), column, fontSize) else 0f
+    val drawn = if (wraps) hang.indent(codeIndent(state.text.toString()), deepest, column, fontSize) else DrawnIndent.None
     var rows by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
     val arrow = painterResource(R.drawable.ic_subdirectory_arrow_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
@@ -186,12 +194,12 @@ internal fun CodeLineField(
                 },
         readOnly = readOnly,
         inputTransformation = OneLine,
-        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(ems),
+        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(drawn),
         keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Done),
         lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         onKeyboardAction = { onSubmit() },
         onTextLayout = { result -> rows = result },
-        outputTransformation = Highlighting(language, codeColors()),
+        outputTransformation = Highlighting(language, codeColors(), drawn),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorator = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
@@ -360,9 +368,8 @@ internal fun RunFailed(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RunFailure(AnnotatedString(message), mine = false)
-        OutlinedButton(onClick = onTryAgain) {
-            Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(18.dp))
-            Text(stringResource(R.string.load_failed_try_again), Modifier.padding(start = 8.dp))
+        OutlinedButton(onClick = onTryAgain, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
+            Text(stringResource(R.string.load_failed_try_again))
         }
     }
 }

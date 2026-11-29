@@ -46,12 +46,13 @@ fun LimitNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    actionSize: ButtonSize = ButtonSize.Small,
 ) {
     val words = limitWords(limit, subject)
     val buttons: (@Composable () -> Unit)? =
         when {
             action != null -> action
-            limit.hasWayOn && !words.opened -> ({ LimitActions(limit, onCreateAccount, onSubscribe) })
+            limit.hasWayOn && !words.opened -> ({ LimitActions(limit, onCreateAccount, onSubscribe, actionSize) })
             else -> null
         }
     // Its day coming while it shows changes its words and its one action in place: nothing moves for that.
@@ -59,16 +60,17 @@ fun LimitNotice(
     HeldSlot(gated = gated, modifier) { GateLayout(words.title, words.line, wordsGated = gated, said = words.said, buttons = buttons) }
 }
 
-/** The limit's way on, for a screen that draws its own words. */
+/** The limit's way on, for a screen that draws its own words; [size] is [ButtonSize.Large] where it takes a large action's place, such as Run. */
 @Composable
 fun LimitActions(
     limit: Limit,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
+    size: ButtonSize = ButtonSize.Small,
 ) {
     when {
-        limit.needsAccount -> CreateAccountButton(onCreateAccount)
-        limit.hasWayOn -> SubscribeButton(onSubscribe)
+        limit.needsAccount -> CreateAccountButton(onCreateAccount, size)
+        limit.hasWayOn -> SubscribeButton(onSubscribe, size = size)
     }
 }
 

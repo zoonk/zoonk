@@ -66,8 +66,10 @@ import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.codeColumnWidth
+import com.zoonk.android.ui.code.codeIndent
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberSpokenCode
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -251,6 +253,7 @@ private fun ServerRunBar(
                             onCreateAccount = { navigator?.open(AppRoute.Login) },
                             onSubscribe = { navigator?.open(AppRoute.Subscription) },
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            actionSize = ButtonSize.Large,
                         )
                     }
                     if (limit?.hasWayOn != true) {
@@ -352,6 +355,7 @@ private fun CodePanel(
         }
         val spoken = rememberSpokenCode()
         val column = codeColumnWidth(style)
+        val deepest = lines.maxOfOrNull(::codeIndent) ?: 0
         CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = true) { wraps ->
             lines.forEachIndexed { index, line ->
                 val number = index + 1
@@ -373,6 +377,7 @@ private fun CodePanel(
                             wraps = wraps,
                             onSubmit = onRun,
                             modifier = Modifier.weight(1f),
+                            deepest = deepest,
                         )
                     }
                 } else {
@@ -389,6 +394,7 @@ private fun CodePanel(
                             Modifier.weight(1f, fill = wraps),
                             style = style,
                             column = column,
+                            deepest = deepest,
                         )
                     }
                 }
