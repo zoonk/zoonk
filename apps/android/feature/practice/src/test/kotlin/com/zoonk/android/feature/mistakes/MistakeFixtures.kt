@@ -23,6 +23,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.util.UUID
 
@@ -53,6 +54,23 @@ internal fun practiceEntry(
 )
 
 internal fun showing(mistakeId: String) = "mistake:$mistakeId:1"
+
+/** A mistake from a lesson screen this app can't show: a code runner in a language the build doesn't list. */
+internal fun unplayableLessonEntry(): JsonObject {
+    val entry = fixture("mistake-practice-lesson-entry")
+    val lesson = entry.getValue("lesson").jsonObject
+    val runner =
+        ApiJson.parseToJsonElement(
+            """
+            {"id":"6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":null,"citation":null,
+             "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,
+             "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
+             "fields":{"language":"go","editableLines":[1],"expectedOutput":"1","mistakes":[],
+             "starterCode":"fmt.Println(0)","solution":"fmt.Println(1)"}}}
+            """.trimIndent(),
+        )
+    return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to runner))))
+}
 
 internal fun practice(vararg entries: JsonObject): MistakePractice =
     ApiJson.decodeFromJsonElement(

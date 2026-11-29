@@ -882,12 +882,18 @@ class LessonPlayerFlowTest {
     }
 
     @Test
-    fun aLessonNeedingAScreenTheAppCantShowYetSaysSoInsteadOfOpening() {
+    fun aScreenTheAppCantDrawIsPassedWithContinueAndNamedAtCompletion() {
         play(listOf(explanationStep("idea"), activityStep(BLANK_ID, INTERACTION_ACTIVITY_CHECK), summaryStep("end")))
 
-        rule.onNodeWithText("This lesson isn't in the app yet").assertIsDisplayed()
-        tap("Back")
-        assertEquals(1, closed)
+        tap("Next")
+        rule.onNodeWithText("This screen needs the latest Zoonk").assertIsDisplayed()
+        rule.onNodeWithText("Update").assertIsDisplayed()
+        tap("Continue")
+        rule.onNodeWithText("One idea.").assertIsDisplayed()
+        tap("Continue")
+        rule.waitUntil { api.completions.isNotEmpty() }
+
+        assertEquals(listOf(listOf(BLANK_ID)), api.unplayableSent)
     }
 
     @Test

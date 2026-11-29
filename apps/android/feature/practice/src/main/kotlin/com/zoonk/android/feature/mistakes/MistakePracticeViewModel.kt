@@ -26,6 +26,8 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.feature.player.steps.forThisApp
+import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
@@ -77,11 +79,16 @@ sealed interface MistakePracticeTask {
     ) : MistakePracticeTask
 }
 
+/** [leftOut]: mistakes on screens this app can't show, which stay open for an updated app or the web. */
 data class PracticeQuestions(
     val questions: List<Question>,
     val words: TrueFalseWords,
     val tasks: List<MistakePracticeTask> = questions.map(MistakePracticeTask::Bank),
-)
+    val leftOut: Int = 0,
+) {
+    /** Every mistake read is on a screen this app can't show: an update lets the learner practice them. */
+    val needsUpdate: Boolean get() = tasks.isEmpty() && leftOut > 0
+}
 
 /** How the run ended; [summary] is null when its count didn't get through. */
 data class PracticeEnd(
@@ -237,6 +244,12 @@ class MistakePracticeViewModel(
     }
 
     private fun start(read: PracticeQuestions) {
+        if (read.needsUpdate) {
+            // Nothing here this app can show: the run ends at once, and a day block's still completes so the day goes on.
+            mutableState.value = PracticeState(read, QuestionRun(0, RunPhase.Finishing, DrillStage.Open))
+            if (key.blockId != null) finish()
+            return
+        }
         val lesson = restoreLesson(read, 0)
         val phase = if (lessonSent != null) RunPhase.AnswerFailed else RunPhase.Answering
         mutableState.value = PracticeState(read, QuestionRun(0, phase, read.openingStage(0)), lesson = lesson)
@@ -602,11 +615,17 @@ private fun Set<String>.updatedBy(
 }
 
 internal fun MistakePractice.toQuestions(): PracticeQuestions {
+    var leftOut = 0
     val tasks =
         practice.flatMap { entry ->
             val drill = entry.drill.recode<MistakeDrill, Drill>()
             val lesson = entry.lesson
             if (lesson != null) {
+                val step = lesson.step.toLessonStep().forThisApp()
+                if (step.isUnsupported) {
+                    leftOut++
+                    return@flatMap emptyList()
+                }
                 listOf(
                     MistakePracticeTask.Lesson(
                         entry.mistakeId.toString(),
@@ -614,7 +633,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
                         lesson.lessonId.toString(),
                         lesson.language,
                         lesson.targetLanguage,
-                        lesson.step.toLessonStep(),
+                        step,
                         entry.tutorAvailable,
                     ),
                 )
@@ -637,6 +656,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
         questions = tasks.mapNotNull { (it as? MistakePracticeTask.Bank)?.question },
         words = trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>(),
         tasks = tasks,
+        leftOut = leftOut,
     )
 }
 

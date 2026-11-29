@@ -30,6 +30,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf30Value as KeyboardContent
@@ -94,7 +96,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     language = lesson.language,
                     targetLanguage = lesson.targetLanguage,
                     chapterId = lesson.chapter?.id?.toString(),
-                    steps = lesson.steps.map(PlayableLibraryStep::toLessonStep),
+                    steps = lesson.steps.toLessonSteps(),
                     map = lesson.summary.withIdeas(),
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
@@ -122,7 +124,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         language = language,
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
-        steps = steps.map(PlayableLibraryStep::toLessonStep),
+        steps = steps.toLessonSteps(),
         map = summary.withIdeas(),
         tutorSuggestions = emptyList(),
     )
@@ -132,7 +134,27 @@ private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 private fun PlayableLibraryLessonResponseOneOf1Lesson.toOutline() =
     LessonOutline(id = id.toString(), title = title, description = description, estimatedMinutes = estimatedMinutes)
 
-fun PlayableLibraryStep.toLessonStep(): LessonStep = supportedStep() ?: throw ApiException(ApiError.Unavailable)
+private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
+
+/**
+ * The lesson's screen at [index] as the app plays it. One this build can't show becomes [StepContent.Unsupported] instead of
+ * failing the lesson: the learner can update the app or go on without it.
+ */
+fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep() ?: unsupported(index)
+
+/** Keeps the server's id, so completion can name the screen as unplayable, and its place as written. */
+private fun PlayableLibraryStep.unsupported(index: Int): LessonStep {
+    val written = ApiJson.encodeToJsonElement(PlayableLibraryStep.serializer(), this).jsonObject
+    val id = (written["id"] as? JsonPrimitive)?.contentOrNull
+    return LessonStep(
+        id = id ?: "$UNSUPPORTED_STEP_ID-$index",
+        skillId = null,
+        content = StepContent.Unsupported(id),
+        position = (written["position"] as? JsonPrimitive)?.intOrNull ?: index,
+    )
+}
+
+private const val UNSUPPORTED_STEP_ID = "unsupported"
 
 private fun PlayableLibraryStep.supportedStep(): LessonStep? =
     when (this) {

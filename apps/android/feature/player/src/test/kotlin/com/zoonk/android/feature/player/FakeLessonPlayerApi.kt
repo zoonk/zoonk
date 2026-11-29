@@ -102,6 +102,9 @@ class FakeLessonPlayerApi(
 ) : LessonPlayerApi {
     val checks = mutableListOf<Pair<String, LessonStepCheckInput>>()
     val completions = mutableListOf<String>()
+
+    /** Each completion's screens the app couldn't show. */
+    val unplayableSent = mutableListOf<List<String>>()
     var optionalStepIds = "[]"
     var runAnswers = "[]"
     var clockId: UUID? = null
@@ -219,6 +222,7 @@ class FakeLessonPlayerApi(
         lessonId: String,
         runId: String,
         skippedWritingStepIds: List<String>,
+        unplayableStepIds: List<String>,
     ): LibraryLessonCompletion {
         completeGate?.await()
         if (completeFailures > 0) {
@@ -226,6 +230,7 @@ class FakeLessonPlayerApi(
             throw ApiException(ApiError.Network)
         }
         completions += runId
+        unplayableSent += unplayableStepIds
         return ApiJson.decodeFromString(COMPLETION)
     }
 

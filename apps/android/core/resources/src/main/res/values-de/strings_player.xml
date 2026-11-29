@@ -104,8 +104,6 @@
   "player_next_step_failed": "e78d09a4c5149441b066530580a8a00b12371814267c9d1e56519c69f542d9a2",
   "player_not_found_description": "6d9f5d454b42f880edb0c0cd74bd29db2d849c9b2cc6c13bcd61b609f9b918de",
   "player_not_found_title": "aee3867d9c7b469ac5bf5313d7fa987afcce4ba9315e06fe20d26a2651f55123",
-  "player_not_in_app_description": "dc4e45014d3e2e84dac285ff3c046fa262757319c16886aee2fb4df7d5ab264b",
-  "player_not_in_app_title": "038da0eaf561c2a8a7a86c56fbac437f142b43c8861a063408a5238580cf6595",
   "player_not_written_title": "fdbc0f251890cee4f5e2ba2c0cc13e1dd3f31179ddc15338bd0664e70b5b1585",
   "player_nothing_left_description": "005156c3ec4b6c6d0cd65a51cc91d94f6050c9501d1bc8c462e3babbe338167d",
   "player_nothing_left_title": "4992d01f9922ea8e45eed14ae132895e9e841907ecf5f4fb353d610af957175a",
@@ -392,8 +390,6 @@
     <string name="player_challenge_practice">Probier es selbst</string>
     <string name="player_done">Fertig</string>
     <string name="player_drawing_picture">Wir zeichnen das Bild…</string>
-    <string name="player_not_in_app_title">Diese Lektion ist noch nicht in der App verfügbar</string>
-    <string name="player_not_in_app_description">Sie enthält Seiten, die die App noch nicht anzeigen kann. Du kannst sie auf zoonk.com machen.</string>
     <string name="player_start_failed_title">Wir konnten diese Lektion nicht öffnen</string>
     <string name="player_start_failed_description">Nichts ist verloren gegangen.</string>
     <string name="player_slow_down_title">Mach eine kurze Pause</string>

@@ -208,8 +208,12 @@
     <string name="player_challenge_practice">Try it yourself</string>
     <string name="player_done">Done</string>
     <string name="player_drawing_picture">Drawing the picture…</string>
-    <string name="player_not_in_app_title">This lesson isn\'t in the app yet</string>
-    <string name="player_not_in_app_description">It has screens the app can\'t show yet. You can do it on zoonk.com.</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">This screen needs the latest Zoonk</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Update the app to do it, or continue without it. It won\'t count against you.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Update</string>
     <string name="player_start_failed_title">We couldn\'t open this lesson</string>
     <string name="player_start_failed_description">Nothing you did was lost.</string>
     <string name="player_slow_down_title">Take a short break</string>

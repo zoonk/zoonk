@@ -98,6 +98,7 @@ enum class StepKind {
     Reading,
     Translation,
     Vocabulary,
+    Unsupported,
 }
 
 @Immutable
@@ -194,6 +195,17 @@ sealed interface StepContent {
         val exercise: LanguageExercise,
         val wordHints: WordHints?,
     ) : StepContent
+
+    /**
+     * A screen this version of the app can't show: a kind, template or value newer than the build. The learner can update the
+     * app or go on without it, and the lesson's completion names [stepId] as unplayable so it doesn't count. [stepId] is null
+     * when the server's screen came without one the app can read.
+     */
+    data class Unsupported(
+        val stepId: String?,
+    ) : StepContent {
+        override val kind get() = StepKind.Unsupported
+    }
 }
 
 /**

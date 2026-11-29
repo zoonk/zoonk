@@ -102,11 +102,7 @@ interface StepActions {
     fun exampleLine(stepId: String): Resource<String>?
 }
 
-/**
- * The one place a screen kind gets its view. A kind without one here ([isPlayable]) is left out
- * when the lesson can do without it, and otherwise the lesson doesn't open: the server finishes a
- * run only once every screen it needs has an answer.
- */
+/** The one place a screen kind gets its view; one the app can't show plays as the placeholder ([forThisApp]). */
 @Composable
 fun StepView(
     step: LessonStep,
@@ -137,16 +133,11 @@ fun StepView(
         is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, part)
         is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
         is StepContent.Language -> LanguageStepView(content, answer, result, locked, language, actions, part)
+        is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
     }
 
     if (part.showsScreen) step.citation?.let { LessonCitation(it) }
 }
-
-fun isPlayable(step: LessonStep): Boolean =
-    when (val content = step.content) {
-        is StepContent.Activity -> content.isPlayable
-        else -> true
-    }
 
 /**
  * The number keys a screen's views take while they show ([StepActions.takeKeyPicks], [StepActions.takeNumberKeys]), for a

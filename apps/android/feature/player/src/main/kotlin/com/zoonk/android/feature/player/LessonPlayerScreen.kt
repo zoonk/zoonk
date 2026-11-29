@@ -126,7 +126,9 @@ import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
+import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
@@ -205,7 +207,7 @@ internal fun LessonColumn(
 
 /** For a screen with one decision, such as a gate or a wait. */
 @Composable
-internal fun LessonColumnBeforeFold(content: @Composable ColumnScope.() -> Unit) {
+fun LessonColumnBeforeFold(content: @Composable ColumnScope.() -> Unit) {
     BeforeFold { beforeFold -> LessonColumn(beforeFold.padding(vertical = 24.dp), content) }
 }
 
@@ -447,11 +449,17 @@ fun LessonPlayer(
                                     primaryFocus,
                                     onBack = { viewModel.dispatch(LessonAction.GoBack) },
                                 ) {
-                                    // A screen that already offers help keeps the ask quiet.
+                                    // A screen that already offers help keeps the ask quiet; the buddy can't see one the app can't show.
                                     tutor
                                         ?.takeUnless {
-                                            screen.step?.content is StepContent.Explanation &&
-                                                ((spread && help != null) || (!language.languages.isLanguageLesson && askSimpler != null))
+                                            screen.step?.isUnsupported == true ||
+                                                (
+                                                    screen.step?.content is StepContent.Explanation &&
+                                                        (
+                                                            (spread && help != null) ||
+                                                                (!language.languages.isLanguageLesson && askSimpler != null)
+                                                        )
+                                                )
                                         }?.askButton
                                         ?.invoke(
                                             state.tutorScope(screen),
@@ -687,6 +695,8 @@ private fun Content(
             PrefetchPictures(state)
 
             val layoutDirection = LocalLayoutDirection.current
+            // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading.
+            val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
 
             CompositionLocalProvider(
                 LocalFeedbackReveal provides reveal,
@@ -697,7 +707,7 @@ private fun Content(
                 BoxWithConstraints(
                     Modifier
                         .fillMaxSize()
-                        .then(if (language.languages.isLanguageLesson || !step.isReadStep) Modifier else Modifier.dottedPaper())
+                        .then(if (onPaper) Modifier.dottedPaper() else Modifier)
                         .onPageSpan { span = it }
                         .pointerInput(screen.canGoBack, screen.canGoForward) {
                             var travelled = 0f
@@ -982,6 +992,7 @@ private fun ActionBar(
         CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
             TaskActions(back) { width ->
                 if (dontKnow && !dontKnowAbove) giveUp(Modifier)
+                if (step?.isUnsupported == true) UpdateAppButton()
                 if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
                 if (records && step != null) {
                     SpokenRecordAction(step, actions, width.focusRequester(primaryFocus))

@@ -2,6 +2,8 @@ package com.zoonk.android.feature.mistakes
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +30,11 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.SessionEndActions
 import com.zoonk.android.feature.player.leaveTaskFor
+import com.zoonk.android.feature.player.steps.LessonMessage
+import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.RunAskButton
@@ -54,7 +59,9 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.scaffold.TaskScaffold
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -164,7 +171,9 @@ internal fun PracticeRun(
     BackHandler(onBack = viewModel::leave)
 
     if (ending) {
-        if (state.read.tasks.isEmpty()) {
+        if (state.read.needsUpdate) {
+            NeedsUpdate(state, viewModel)
+        } else if (state.read.tasks.isEmpty()) {
             AlreadyFixed(state, viewModel)
         } else {
             PracticeDone(state, viewModel, app) { navigator.open(AppRoute.Subscription) }
@@ -317,6 +326,50 @@ private fun AlreadyFixed(
             }
         },
     ) {}
+}
+
+/**
+ * Every mistake read is on a screen this app can't show: the lesson's placeholder message, with Update beside Done. The mistakes
+ * stay open; a day block's run still ends so the day goes on.
+ */
+@Composable
+private fun NeedsUpdate(
+    state: PracticeState,
+    viewModel: MistakePracticeViewModel,
+) {
+    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
+
+    TaskScaffold(
+        onClose = viewModel::leave,
+        bottomBar = {
+            TaskActionBar {
+                if (state.unsaved) {
+                    RetryFinish(state, viewModel)
+                } else {
+                    TaskActions { width ->
+                        UpdateAppButton()
+                        Button(busy = state.finishing || move.busy, onClick = onDone, modifier = width) {
+                            Text(stringResource(R.string.mistakes_practice_done))
+                        }
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            LessonColumnBeforeFold {
+                LessonMessage(
+                    R.drawable.ic_mobile_arrow_down,
+                    stringResource(R.string.mistakes_practice_unsupported_title),
+                    stringResource(R.string.mistakes_practice_unsupported_description),
+                )
+                unsavedLine(state, first = R.string.mistakes_practice_not_marked)?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
 }
 
 /** Under the title while a completion that didn't get through waits for "Try again". */

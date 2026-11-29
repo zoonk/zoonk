@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.player.model
 
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExplanationLesson
@@ -10,29 +8,33 @@ import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LessonLoadTest {
     @Test
-    fun aLessonWithAnUnsupportedStepCannotStartWithAnIncompleteQueue() {
-        assertLessonUnavailable("""{"kind":"futureQuestion"}""")
+    fun aLessonWithAnUnknownStepKindOpensWithAPlaceholder() {
+        val placeholder = assertOpensWithPlaceholder("""{"kind":"futureQuestion","id":"$UNSUPPORTED_ID","position":1}""")
+        assertEquals(StepKind.Unsupported, placeholder.kind)
     }
 
     @Test
-    fun aCodeRunnerInAnUnsupportedLanguageCannotStart() {
-        assertLessonUnavailable(
-            """
-            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
-             "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
-             "fields":{"language":"futureLanguage","editableLines":[1],"expectedOutput":"1","mistakes":[],
-             "starterCode":"print(0)","solution":"print(1)"}}}
-            """.trimIndent(),
-        )
+    fun aCodeRunnerInAnUnsupportedLanguageOpensWithAPlaceholderNamingItsScreen() {
+        val placeholder =
+            assertOpensWithPlaceholder(
+                """
+                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+                 "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
+                 "fields":{"language":"futureLanguage","editableLines":[1],"expectedOutput":"1","mistakes":[],
+                 "starterCode":"print(0)","solution":"print(1)"}}}
+                """.trimIndent(),
+            )
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+        assertEquals(UNSUPPORTED_ID, placeholder.id)
+        assertEquals(1, placeholder.position)
     }
 
     @Test
-    fun anInteractionWithAnUnknownChordQualityCannotStart() {
+    fun anInteractionWithAnUnknownChordQualityOpensAsAPlaceholder() {
         val step =
             """
             {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
@@ -44,9 +46,9 @@ class LessonLoadTest {
         assertEquals(StepKind.Activity, known.toLessonStep().kind)
         val instruments = step.replace(""""piano"""", """"futureInstrument","piano"""")
         assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(instruments).toLessonStep().kind)
-        assertLessonUnavailable(step.replace("piano", "futureInstrument"))
+        assertOpensWithPlaceholder(step.replace("piano", "futureInstrument"))
         val unknown = step.replace("major", "futureQuality")
-        assertLessonUnavailable(unknown)
+        assertOpensWithPlaceholder(unknown)
 
         val choice =
             unknown.replace(
@@ -57,7 +59,8 @@ class LessonLoadTest {
         assertFalse(activity.frame.hasSupportedCanvas)
     }
 
-    private fun assertLessonUnavailable(unsupported: String) {
+    /** A lesson and a quick explanation with [unsupported] after a check both open, its screen as the placeholder. */
+    private fun assertOpensWithPlaceholder(unsupported: String): LessonStep {
         val check = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject.getValue("step")
         val lesson =
             """
@@ -70,7 +73,11 @@ class LessonLoadTest {
             )
         val explanation = ApiJson.decodeFromString<ExplanationLesson>(lesson)
 
-        assertEquals(ApiError.Unavailable, assertThrows(ApiException::class.java) { library.toLessonLoad() }.error)
-        assertEquals(ApiError.Unavailable, assertThrows(ApiException::class.java) { explanation.toPlayableLesson() }.error)
+        val opened = (library.toLessonLoad() as LessonLoad.Ready).lesson.steps
+        assertEquals(listOf(StepKind.Check, StepKind.Unsupported), opened.map(LessonStep::kind))
+        assertEquals(opened, explanation.toPlayableLesson().steps)
+        return opened.last()
     }
 }
+
+private const val UNSUPPORTED_ID = "00000000-0000-4000-8000-000000000002"

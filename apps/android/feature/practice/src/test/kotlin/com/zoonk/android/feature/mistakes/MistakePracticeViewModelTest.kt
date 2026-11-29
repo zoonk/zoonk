@@ -37,6 +37,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
@@ -646,6 +647,37 @@ class MistakePracticeViewModelTest {
                     ?.get(task.step.id)
                     ?.checked,
             )
+        }
+
+    @Test
+    fun aMistakeOnAScreenTheAppCantShowIsLeftOutOfTheRun() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(practice(unplayableLessonEntry(), practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST))))
+            val started = started(viewModel(api))
+
+            assertEquals(listOf(FIRST_MISTAKE), started.read.tasks.map { it.mistakeId })
+            assertEquals(1, started.read.leftOut)
+            assertEquals(RunPhase.Answering, started.run.phase)
+        }
+
+    @Test
+    fun aPracticeOfOnlyScreensTheAppCantShowAsksForAnUpdateAndADayBlockStillEnds() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(practice(unplayableLessonEntry()))
+            val alone = started(viewModel(api))
+            advanceUntilIdle()
+
+            assertTrue(alone.read.needsUpdate)
+            assertEquals(RunPhase.Finishing, alone.run.phase)
+            assertTrue(api.finishes.isEmpty())
+
+            val blockId = UUID.randomUUID()
+            val block = viewModel(api, key = PracticeKey(goalId = null, blockId = blockId))
+            assertTrue(started(block).read.needsUpdate)
+            advanceUntilIdle()
+
+            assertEquals(blockId, api.finishes.single().blockId)
+            assertEquals(emptyList<UUID>(), api.finishes.single().answerIds)
         }
 
     private companion object {

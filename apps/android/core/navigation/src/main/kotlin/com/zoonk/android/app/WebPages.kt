@@ -45,3 +45,16 @@ fun openWebPage(
 ) {
     if (mayOpenLink(url) && !launchWebPage(context, url)) Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
 }
+
+private const val STORE_PACKAGE = "com.zoonk"
+private const val PLAY_STORE = "com.android.vending"
+
+/** Zoonk's listing in the Play Store app, to update the app; on the web where the phone has no Play Store. */
+fun openStoreListing(context: Context) {
+    val listing = Intent(Intent.ACTION_VIEW, "market://details?id=$STORE_PACKAGE".toUri()).setPackage(PLAY_STORE)
+    try {
+        context.startActivity(listing)
+    } catch (_: ActivityNotFoundException) {
+        openWebPage(context, "https://play.google.com/store/apps/details?id=$STORE_PACKAGE")
+    }
+}

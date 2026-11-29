@@ -104,8 +104,6 @@
   "player_next_step_failed": "90105c9d7e343aefd8e2b116b65654edbaf1a21ae27e4ffebdee6b1e22cd6c21",
   "player_not_found_description": "f5a78dba3e1d80b5eb6789f033dbd8d66d06fa4bf448cb4fd18670a274c23a5a",
   "player_not_found_title": "fd7c7bf9194bf0e302698a3476549a9faa4da8458b8c2bbeb6f5f6afc21c5ac8",
-  "player_not_in_app_description": "303546ba08cc4e2276516ad1273d0bda3a1919599763c6ad5bb8a57f6d7b4273",
-  "player_not_in_app_title": "eb28b1eb7666364fada33b422fafc1fcd1163a035f9f55d956292cd32e3661d9",
   "player_not_written_title": "c691a27215f20940f02673e30f37fe8144b043fd9cd1b0a59c6b5449626ec821",
   "player_nothing_left_description": "79e2f8ebf61acb37ac79e8c22d86062c3e7450aae7197ebea5a54c55d10c9f72",
   "player_nothing_left_title": "e0ccb0f337e77f5876b007aa508befa2fb7122549ad7b4b2995a801115c84074",
@@ -389,8 +387,6 @@
     <string name="player_challenge_practice">自分でやってみよう</string>
     <string name="player_done">完了</string>
     <string name="player_drawing_picture">絵を描いています…</string>
-    <string name="player_not_in_app_title">このレッスンはまだアプリで利用できません</string>
-    <string name="player_not_in_app_description">アプリではまだ表示できない画面があります。zoonk.comで学習できます。</string>
     <string name="player_start_failed_title">このレッスンを開けませんでした</string>
     <string name="player_start_failed_description">ここまでの学習内容はすべて残っています。</string>
     <string name="player_slow_down_title">ひと休みしましょう</string>

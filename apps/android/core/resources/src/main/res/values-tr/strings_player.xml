@@ -104,8 +104,6 @@
   "player_next_step_failed": "4ddec6a37ae918efcb2f45be3d5e408cebeec412b0bf2b9e8b24a133f752a720",
   "player_not_found_description": "2ef200e6d51d0748325fe27340f8ebea2ddb0e2743a63edd97e9e4a3728b7b6a",
   "player_not_found_title": "cef14f7bb3b69349de0c49c32091ef6c303022a034551c263b1f91a35e17e7ce",
-  "player_not_in_app_description": "f80e3e2550b248b67d55849787e23a78c759949ee6c141ac952c1395e3ede22c",
-  "player_not_in_app_title": "b0b55f8ba9360f1a1ba3f63bb8bf4d0110c1e29b715edcddd95ebede0fe5d194",
   "player_not_written_title": "741242cb9e6148fd1bcc8de41d7f9cdc979049b6006eea02345c50f479ad8a56",
   "player_nothing_left_description": "ca75ac90053d81554758ab7601f0bbc61e0be428b88dbaa57fbb5076e6cb9ba7",
   "player_nothing_left_title": "cd5a43c688ba84f5574408f45474afa79f2f9d190e2f3ae762c81f71420e31c0",
@@ -392,8 +390,6 @@
     <string name="player_challenge_practice">Kendin dene</string>
     <string name="player_done">Tamam</string>
     <string name="player_drawing_picture">Resmi çiziyoruz…</string>
-    <string name="player_not_in_app_title">Bu ders henüz uygulamada yok</string>
-    <string name="player_not_in_app_description">Bu derste uygulamanın henüz gösteremediği ekranlar var. Dersi zoonk.com üzerinden yapabilirsin.</string>
     <string name="player_start_failed_title">Bu dersi açamadık</string>
     <string name="player_start_failed_description">Yaptıkların kaybolmadı.</string>
     <string name="player_slow_down_title">Kısa bir mola ver</string>
