@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -21,8 +22,11 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.practice.IDEAS_LESSON
+import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -69,7 +73,7 @@ class MistakePracticeScreenshots {
     private val lesson =
         JsonObject(
             mapOf(
-                "id" to JsonPrimitive("cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+                "id" to JsonPrimitive(IDEAS_LESSON),
                 "ideas" to
                     JsonArray(
                         listOf(
@@ -100,8 +104,7 @@ class MistakePracticeScreenshots {
             ),
         )
 
-    private fun planet(vararg fields: Pair<String, Any?>) =
-        practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "question" to "Which is a planet?", *fields)
+    private fun planet(vararg fields: Pair<String, Any?>) = practiceQuestion(PLANET, "question" to "Which is a planet?", *fields)
 
     private fun show(
         name: String,
@@ -119,7 +122,20 @@ class MistakePracticeScreenshots {
         finish: suspend (com.zoonk.api.models.MistakePracticeFinishInput) -> com.zoonk.api.models.MistakePracticeCompletion = {
             completion(correct = 1, total = 2, hasMorePractice = hasMorePractice)
         },
+        signedIn: Boolean = false,
+        sheet: Boolean = false,
     ) {
+        val app =
+            if (signedIn) {
+                signedInApp(
+                    rule.activity,
+                    TutorThreadKey.Lesson(IDEAS_LESSON),
+                    TutorThreadKey.Item(PLANET, FIRST_MISTAKE),
+                    TutorThreadKey.Step(REPLAYED_LESSON, REPLAYED_STEP, FIRST_MISTAKE),
+                )
+            } else {
+                AppContainer.preview(rule.activity)
+            }
         val api =
             FakeMistakesApi(
                 practice(entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill)),
@@ -149,13 +165,19 @@ class MistakePracticeScreenshots {
             ZoonkTheme(darkTheme = dark) {
                 val navigator = rememberAppNavigator()
                 val state by viewModel.state.collectAsStateWithLifecycle()
-                state?.let { PracticeRun(it, viewModel, AppContainer.preview(rule.activity), navigator) }
+                state?.let { PracticeRun(it, viewModel, app, navigator) }
             }
         }
         play()
         rule.waitForIdle()
         if (fold) rule.unfoldBook(folds)
-        write(name)
+        write(name, sheet)
+    }
+
+    /** The buddy's sheet, as its Ask opens it. */
+    private fun ask() {
+        rule.onNodeWithContentDescription("Ask Zu", substring = true).performClick()
+        rule.waitForIdle()
     }
 
     /** A day block whose mistakes are all gone: its completion is the only thing that marks the row, so it waits for it. */
@@ -251,15 +273,38 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w700dp-h1000dp-xhdpi")
-    fun mediumIdeas() = show("ideas-medium", drill = drill("reteach", lesson = lesson))
+    fun mediumIdeas() = show("ideas-medium", drill = drill("reteach", lesson = lesson), signedIn = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
-    fun expandedIdeas() = show("ideas-expanded", drill = drill("reteach", lesson = lesson))
+    fun expandedIdeas() = show("ideas-expanded", drill = drill("reteach", lesson = lesson), signedIn = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-night-xhdpi")
+    fun expandedIdeasDark() = show("ideas-expanded-dark", drill = drill("reteach", lesson = lesson), dark = true, signedIn = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-xhdpi")
+    fun expandedIdeasLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        show("ideas-expanded-font200", drill = drill("reteach", lesson = lesson), signedIn = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-xhdpi")
+    fun expandedIdeasHelpAsked() =
+        show("sheet-ideas-help", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = {
+            rule.onNodeWithText("Explain it more simply").performClick()
+            rule.waitForIdle()
+        })
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
-    fun bookIdeas() = show("ideas-fold", drill = drill("reteach", lesson = lesson), fold = true)
+    fun bookIdeas() = show("ideas-fold", drill = drill("reteach", lesson = lesson), fold = true, signedIn = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-xhdpi")
+    fun expandedIdeasGuest() = show("ideas-expanded-guest", drill = drill("reteach", lesson = lesson))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -268,6 +313,37 @@ class MistakePracticeScreenshots {
             "phone-ideas-lesson-step",
             entry = JsonObject(fixture("mistake-practice-lesson-entry") + ("drill" to drill("reteach", lesson = lesson))),
         )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneIdeasAsk() = show("sheet-ideas", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = ::ask)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneQuestionAsk() = show("sheet-question", signedIn = true, sheet = true, play = ::ask)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneAnswerAsk() =
+        show("sheet-answer", signedIn = true, sheet = true, play = {
+            check()
+            ask()
+        })
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneAnswerAskDarkLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        show("sheet-answer-dark-font200", dark = true, signedIn = true, sheet = true, play = {
+            check()
+            ask()
+        })
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneLessonStepAsk() =
+        show("sheet-lesson-step", entry = fixture("mistake-practice-lesson-entry"), signedIn = true, sheet = true, play = ::ask)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -655,9 +731,18 @@ class MistakePracticeScreenshots {
         write("phone-nothing")
     }
 
-    private fun write(name: String) {
-        val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
+    private fun write(
+        name: String,
+        sheet: Boolean = false,
+    ) {
+        val bitmap = (if (sheet) rule.onNode(isDialog()) else rule.onRoot()).captureRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
+    }
+
+    private companion object {
+        const val PLANET = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+        const val REPLAYED_LESSON = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+        const val REPLAYED_STEP = "4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
     }
 }
