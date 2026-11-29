@@ -127,8 +127,8 @@ struct RoadmapPhaseRow: View {
 
 }
 
-/// Main's phase bar, ending on the flag at the plan's finish, then the line under it: "Phase 1 of
-/// 4", then the phase's end. One phase is the whole plan, so it has no place to name.
+/// Main's phase bar, then the line under it: "Phase 1 of 4", then the phase's end. One phase is the
+/// whole plan, so it has no place to name, and its end is the plan's finish.
 private struct RoadmapCompact: View {
   @Environment(\.legibilityWeight) private var legibilityWeight
 
@@ -137,68 +137,37 @@ private struct RoadmapCompact: View {
 
   var body: some View {
     let phases = context.plan.roadPhases
-    let currentIndex = phases.firstIndex { $0.state == .current }
+    let currentIndex = phases.count > 1 ? phases.firstIndex { $0.state == .current } : nil
+    let phase = phases.count == 1 ? phases.first : currentIndex.map { phases[$0] }
+    let end = context.isPaused ? nil : phase.flatMap { context.plan.phaseEnd($0) }
 
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) {
-        MeterParts(
-          parts: phases.map { phase in
-            MeterParts.Part(
-              weight: phase.weight,
-              fill: phase.state == .current
-                ? .currentPhase(phase.lessonShare) : .share(phase.lessonShare))
-          }, minimumWidth: 24)
+      MeterParts(
+        parts: phases.map { phase in
+          MeterParts.Part(
+            weight: phase.weight,
+            fill: phase.state == .current
+              ? .currentPhase(phase.lessonShare) : .share(phase.lessonShare))
+        }, minimumWidth: 24)
 
-        finish
-
-        if phases.count == 1, opens {
-          DisclosureChevron()
-        }
-      }
-
-      if phases.count > 1 {
-        line(phases: phases, currentIndex: currentIndex)
+      if currentIndex != nil || end != nil || opens {
+        line(phases: phases, currentIndex: currentIndex, end: end)
       }
     }
     .accessibilityElement(children: .combine)
   }
 
-  /// Where the bar ends, as main's: the flag and the goal's date, or open past the years a plan
-  /// lays out.
-  @ViewBuilder private var finish: some View {
-    let plan = context.plan
-
-    if let finish = plan.roadmapFinish(isExam: context.goal.kind == .exam) {
-      let day = PlanDate.text(finish.isoDate, today: plan.today, grain: finish.grain)
-      let date =
-        finish.estimate
-        ? PlanDate.estimate(finish.isoDate, today: plan.today, grain: finish.grain)
-        : (text: day, spoken: day)
-
-      HStack(spacing: 4) {
-        Image(systemName: "flag")
-          .imageScale(.small)
-        Text(verbatim: date.text)
-      }
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
-      .fixedSize()
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(verbatim: "\(planFinishLabel(context)), \(date.spoken)"))
-    }
-  }
-
-  private func line(phases: [PlanPhase], currentIndex: Int?) -> some View {
+  private func line(phases: [PlanPhase], currentIndex: Int?, end: PhaseEnd?) -> some View {
     HStack(spacing: 12) {
-      if let currentIndex {
-        let phase = phases[currentIndex]
-
+      if currentIndex != nil || phases.count == 1 {
         // Main's `plan-roadmap`: its value and chevron end on the edge; it has no row's label.
         RowLayout(piece: .planRoadmap) {
         } words: {
-          position(number: currentIndex + 1, count: phases.count)
+          if let currentIndex {
+            position(number: currentIndex + 1, count: phases.count)
+          }
         } value: {
-          if !context.isPaused, let end = context.plan.phaseEnd(phase) {
+          if let end {
             Text(verbatim: end.line)
               .foregroundStyle(.mutedForeground)
               .accessibilityLabel(Text(verbatim: end.spoken))
