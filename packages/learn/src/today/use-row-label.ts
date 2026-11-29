@@ -2,7 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { type DayStep } from "../session/session-types";
-import { practisesTopics, useRemedialLine } from "../session/use-block-copy";
+import { practisesTopics, useMapCount, useRemedialLine } from "../session/use-block-copy";
 import { toTopicWords } from "../syllabus/topic-number";
 import { useExtraLabel } from "../syllabus/use-extra-label";
 import { useWritingLine } from "../writing/writing-header";
@@ -28,6 +28,7 @@ export function useBlockSubject() {
  */
 export function useStepLabel({ includeSubject = true } = {}) {
   const t = useExtracted();
+  const mapCount = useMapCount();
   const remedialLine = useRemedialLine();
   const writingLine = useWritingLine();
 
@@ -60,6 +61,10 @@ export function useStepLabel({ includeSubject = true } = {}) {
             message: "{count, plural, one {# topic} other {# topics}} · {topic}",
             values: { count: block.topics.length, topic },
           });
+    }
+
+    if (block.maps) {
+      return mapCount(block.maps.length);
     }
 
     if (block.checkpoint) {

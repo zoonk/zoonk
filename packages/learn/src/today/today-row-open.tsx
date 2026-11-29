@@ -26,7 +26,9 @@ export function RowOpen({
   isNext: boolean;
 }) {
   const { actions } = useTodayScreen();
+  const t = useExtracted();
   const title = useBlockTitle();
+  const label = `${title(block)}${block.status === "completed" ? t(", done") : ""}`;
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -44,7 +46,7 @@ export function RowOpen({
   if (href) {
     return (
       <LearnLink
-        aria-label={title(block)}
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         href={href}
@@ -61,7 +63,7 @@ export function RowOpen({
       <button
         aria-busy={pending || undefined}
         aria-disabled={pending || undefined}
-        aria-label={title(block)}
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         onClick={pending ? undefined : open}

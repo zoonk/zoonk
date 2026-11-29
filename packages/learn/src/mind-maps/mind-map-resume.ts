@@ -5,14 +5,17 @@ import { useSyncExternalStore } from "react";
 import { deviceStorage } from "../_utils/device-storage";
 import { type MindMapPlace, type MindMapTab } from "./_utils/mind-map-urls";
 
-type ResumeKey = { goalId: string; view: MindMapTab };
+/** A library tab's deck, or the deck of a review block on the day's list. */
+type ResumeKey = { blockId: string } | { goalId: string; view: MindMapTab };
 
 const SEPARATOR = "/";
 
 const listeners = new Set<() => void>();
 
-function storageKey({ goalId, view }: ResumeKey): string {
-  return `zoonk:mind-maps:resume:${goalId}:${view}`;
+function storageKey(key: ResumeKey): string {
+  return "blockId" in key
+    ? `zoonk:mind-maps:review:${key.blockId}`
+    : `zoonk:mind-maps:resume:${key.goalId}:${key.view}`;
 }
 
 function subscribe(onChange: () => void) {

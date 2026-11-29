@@ -154,13 +154,20 @@ async function saveMindMap({
   return savedMindMapStateSchema.safeParse(json).data?.saved ?? null;
 }
 
+/** The chapter is no longer in the goal's scope, as after a new plan. */
+const HTTP_NOT_FOUND = 404;
+
 async function readLessonMaps(target: {
   chapterId: string;
   goalId: string;
-}): Promise<ChapterLessonMapsView["lessons"] | null> {
+}): Promise<ChapterLessonMapsView["lessons"] | "gone" | null> {
   const chapter = encodeURIComponent(target.chapterId);
   const path = `${goalPath(target.goalId)}/chapters/${chapter}/lesson-maps` as const;
   const response = await getFromBrowser(path);
+
+  if (response?.status === HTTP_NOT_FOUND) {
+    return "gone";
+  }
 
   if (!response?.ok) {
     return null;

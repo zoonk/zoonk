@@ -16,6 +16,7 @@ type BlockCopyInput = Pick<
   | "fullReview"
   | "hasWritingDraft"
   | "kind"
+  | "maps"
   | "mistakesOnly"
   | "patternId"
   | "practiceNumber"
@@ -60,6 +61,18 @@ function useCheckpointTitle() {
         })
       : t("The Trickster");
   };
+}
+
+/** How many maps a review of mind maps holds, on its row and its step. */
+export function useMapCount() {
+  const t = useExtracted();
+
+  return (count: number): string =>
+    t({
+      description: 'Under "Mind maps", a study step: how many mind maps the learner reviews.',
+      message: "{count, plural, one {# map} other {# maps}}",
+      values: { count },
+    });
 }
 
 export function hasCapsules(block: Pick<StudyBlock, "capsules" | "kind">): boolean {
@@ -139,6 +152,13 @@ export function useBlockTitle() {
       return checkpointTitle(block);
     }
 
+    if (block.maps) {
+      return t({
+        description: "The name of a study step that reviews mind maps the day before an exam.",
+        message: "Mind maps",
+      });
+    }
+
     // The first week's warm-up is only placement's questions: it checks, it doesn't review.
     if (block.kind === "review" && !hasCapsules(block)) {
       return t("What you already know");
@@ -211,6 +231,7 @@ export function useBlockTitle() {
 
 export function useBlockDetail() {
   const t = useExtracted();
+  const mapCount = useMapCount();
   const remedialLine = useRemedialLine();
   const shortList = useShortList();
   const writingLine = useWritingLine();
@@ -228,6 +249,10 @@ export function useBlockDetail() {
 
     if (remedial) {
       return remedial;
+    }
+
+    if (block.maps) {
+      return mapCount(block.maps.length);
     }
 
     if (hasCapsules(block) && block.weakest) {

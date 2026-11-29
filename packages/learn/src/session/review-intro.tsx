@@ -65,7 +65,8 @@ export function useReviewLine({
   const t = useExtracted();
   const isNew = useIsNewToReviews(goalId);
 
-  if (block.kind !== "review") {
+  // A review of mind maps says how many maps it holds, like a practice counts its questions.
+  if (block.kind !== "review" || block.maps) {
     return detail;
   }
 

@@ -28,20 +28,19 @@ import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudySessionSummary } from "@zoonk/core/sessions/get-study-session-summary";
 import { getSession } from "@zoonk/core/users/get-session";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type MindMapPlace, readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import {
-  type DayStep,
-  type StudyBlock,
-  type StudySession,
-} from "@zoonk/learn/session/session-types";
+import { type DayStep, type StudySession } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-step-lesson";
+import { findActiveQuestionBlock, findMapReview, findOpenedBlock } from "./session-blocks";
 import { SessionBlockClient, SessionNextStopClient, SessionSummaryClient } from "./session-client";
 import { SessionEntryFallback } from "./session-entry-fallback";
+import { MapReviewView } from "./session-map-review";
 
 type Props = PageProps<"/[lang]/session">;
 
@@ -50,10 +49,6 @@ type SessionFacts = Pick<SessionPageView, "goal" | "localDate" | "userId">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Today") };
-}
-
-function isQuestionBlock(block: DayStep): boolean {
-  return block.kind !== "learn" && block.screen === "session";
 }
 
 function SessionMain({ children }: { children: React.ReactNode }) {
@@ -103,35 +98,19 @@ async function SessionSummaryView({
   );
 }
 
-function findOpenedBlock({ blockId, session }: { blockId: string | null; session: StudySession }) {
-  return (
-    session.blocks.find(
-      (block) => block.id === blockId && (block.status === "active" || block.status === "pending"),
-    ) ?? null
-  );
-}
+/** What the address asks of the screen: a lesson's writing, or the map a review's deck is on. */
+type ScreenRequest = {
+  limit: LessonLimit | null;
+  place: MindMapPlace | null;
+  request: LessonRequest;
+};
 
-function findActiveQuestionBlock({
-  opened,
-  session,
-}: {
-  opened: StudyBlock | null;
-  session: StudySession;
-}) {
-  if (opened) {
-    return opened.status === "active" && isQuestionBlock(opened) ? opened : null;
-  }
-
-  return session.blocks.find((block) => block.status === "active" && isQuestionBlock(block));
-}
-
-type ScreenRequest = { limit: LessonLimit | null; request: LessonRequest };
-
-const UNASKED: ScreenRequest = { limit: null, request: { status: "idle" } };
+const UNASKED: ScreenRequest = { limit: null, place: null, request: { status: "idle" } };
 
 function readScreenRequest(search: Awaited<Props["searchParams"]>): ScreenRequest {
   return {
     limit: readLessonLimitParam(search[LESSON_LIMIT_PARAM]),
+    place: readMindMapPlace(search),
     request: readLessonWritingRequest(search),
   };
 }
@@ -206,6 +185,14 @@ async function SavedDayView({
 
   if (requested && session.state === "done") {
     return <SessionSummaryView facts={facts} requested session={session} stopped={false} />;
+  }
+
+  const review = findMapReview({ blockId, session });
+
+  if (review) {
+    return (
+      <MapReviewView block={review} goalId={facts.goal.id} place={screen.place} session={session} />
+    );
   }
 
   const opened = findOpenedBlock({ blockId, session });

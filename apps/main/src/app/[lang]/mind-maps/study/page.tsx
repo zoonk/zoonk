@@ -4,16 +4,15 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
-import { listChapterLessonMaps } from "@zoonk/core/mind-maps/list-chapter-lesson-maps";
+import { readOpeningLessons } from "@/lib/mind-maps/read-opening-lessons";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
 import { getSession } from "@zoonk/core/users/get-session";
 import {
-  type MindMapPlace,
   buildStudyHref,
+  readMindMapPlace,
   readMindMapTab,
 } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -32,22 +31,6 @@ function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function readPlace(query: Awaited<Props["searchParams"]>): MindMapPlace | null {
-  const chapterId = first(query.at);
-  const lessonId = first(query.lesson);
-
-  if (!chapterId || !isUuid(chapterId)) {
-    return null;
-  }
-
-  return { chapterId, lessonId: lessonId && isUuid(lessonId) ? lessonId : null };
-}
-
-async function readLessons({ chapterId, goalId }: { chapterId: string; goalId: string }) {
-  const result = await listChapterLessonMaps({ chapterId, goalId });
-  return result.status === "ready" ? result.lessonMaps.lessons : null;
-}
-
 async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
   const [language, session, goal, query] = await Promise.all([
     lang(),
@@ -57,7 +40,7 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
   ]);
 
   const view = readMindMapTab(first(query.view)) ?? "chapters";
-  const place = readPlace(query);
+  const place = readMindMapPlace(query);
 
   if (!session) {
     return <AuthGateScreen next={buildStudyHref({ place, study: "/mind-maps/study", view })} />;
@@ -80,19 +63,13 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
 
   const deck = buildMindMapDeck({ mindMaps: result.mindMaps, view });
   const start = findDeckStart({ deck, place });
-  const opening = deck[start];
-
-  // The lesson maps of the chapter the deck opens on, so its first map is drawn with the page.
-  const lessons =
-    opening?.kind === "lesson"
-      ? await readLessons({ chapterId: opening.chapterId, goalId: goal.id })
-      : null;
+  const lessons = await readOpeningLessons({ deck, goalId: goal.id, start });
 
   return (
     <MindMapStudyClient
       deck={deck}
       goalId={goal.id}
-      lessons={opening && lessons ? { [opening.chapterId]: lessons } : {}}
+      lessons={lessons}
       saved={result.mindMaps.saved.map(({ kind, targetId }) => ({ kind, targetId }))}
       start={start}
       view={view}
