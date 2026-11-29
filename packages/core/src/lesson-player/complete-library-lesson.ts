@@ -101,6 +101,7 @@ async function prepareCompletion({
     lesson,
     runStartedAt: run.startedAt,
     skippedWritingStepIds,
+    unplayableStepIds: input.unplayableStepIds,
     userId,
   });
 
