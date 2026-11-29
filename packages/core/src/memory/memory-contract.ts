@@ -158,7 +158,7 @@ export type MemoryExport = {
 
 export const memoryInsightKindSchema = z.enum(["tip", "planChange"]);
 
-export type MemoryInsightKindShown = z.infer<typeof memoryInsightKindSchema>;
+type MemoryInsightKindShown = z.infer<typeof memoryInsightKindSchema>;
 
 export type MemoryInsightView = {
   id: string;
