@@ -122,6 +122,8 @@ struct LimitNotice: View {
   /// Read at the gate's clock, so words about a day or a short break's wait follow it while the
   /// notice is open.
   let words: (Date) -> LimitWords
+  /// `.large` where its way on takes a large action's place, such as Run.
+  var actionSize = ControlSize.small
 
   init(limit: HelpLimit, words: @escaping (Date) -> LimitWords) {
     self.limit = limit
@@ -132,8 +134,9 @@ struct LimitNotice: View {
     self.init(limit: limit) { _ in words }
   }
 
-  init(limit: HelpLimit, kind: HelpLimit.Kind? = nil) {
+  init(limit: HelpLimit, kind: HelpLimit.Kind? = nil, actionSize: ControlSize = .small) {
     self.init(limit: limit) { now in limit.words(kind, now: now) }
+    self.actionSize = actionSize
   }
 
   var body: some View {
@@ -152,7 +155,7 @@ struct LimitNotice: View {
         if !isOpen {
           LimitWayOn(limit: limit)
             .buttonStyle(.outline)
-            .controlSize(.small)
+            .controlSize(actionSize)
         }
       }
     }

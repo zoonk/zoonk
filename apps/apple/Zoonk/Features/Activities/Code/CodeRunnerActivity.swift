@@ -238,7 +238,7 @@ private struct CodeRunnerCanvas: View {
   private func runControls(refusal limit: HelpLimit?) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       if let limit {
-        LimitNotice(limit: limit, kind: .runs)
+        LimitNotice(limit: limit, kind: .runs, actionSize: .large)
       }
 
       if limit?.hasWayOn != true {
@@ -303,6 +303,7 @@ private struct CodeRunnerCanvas: View {
     let errorLine = isStale ? nil : run?.errorLine
     let colored = CodeHighlight.lines(
       of: lines.joined(separator: "\n"), language: fields.language.rawValue)
+    let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
 
     return CodeFrame {
       ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
@@ -334,11 +335,13 @@ private struct CodeRunnerCanvas: View {
               label: String(
                 localized: "Line \(number), yours to edit", table: "ActivitiesCode",
                 locale: .appLanguage, comment: "VoiceOver: a line of a program the learner edits"),
+              deepest: deepest,
               onSubmit: startRun
             )
             .disabled(isChecked)
           } else {
-            CodeText(tokens: colored.indices.contains(index) ? colored[index] : [])
+            CodeText(
+              tokens: colored.indices.contains(index) ? colored[index] : [], deepest: deepest)
           }
         }
       }

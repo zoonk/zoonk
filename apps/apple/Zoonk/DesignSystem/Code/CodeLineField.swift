@@ -2,15 +2,17 @@ import SwiftUI
 import UIKit
 
 /// Main's `ActivityCodeLineInput`: one line of a program the learner edits, in the program's colors
-/// as they type. It wraps as a read-only line does: it breaks at any character, so a deep indent
-/// never leaves its first row empty, and its other rows hang at its indent (`CodeIndent`). SwiftUI's
-/// field can do neither, so this is UIKit's. Return runs `onSubmit`, and a paste keeps to the line.
-/// Disabled, it stays a field that can't change, so nothing around it moves.
+/// as they type. It wraps as a read-only line does: between words, every row starting at its
+/// indentation drawn at the code's step (`CodeIndent`), its leading spaces narrowed to that step.
+/// SwiftUI's field can do neither, so this is UIKit's. Return runs `onSubmit`, and a paste keeps to
+/// the line. Disabled, it stays a field that can't change, so nothing around it moves.
 struct CodeLineField: UIViewRepresentable {
   @Binding var text: String
   @Binding var isEditing: Bool
   let language: String?
   let label: String
+  /// The deepest indentation in the program, which sets the step its lines are drawn at.
+  var deepest = 0
   let onSubmit: () -> Void
 
   func makeCoordinator() -> Coordinator {
@@ -126,6 +128,12 @@ struct CodeLineField: UIViewRepresentable {
     private func attributed(_ text: String, style: Style, width: CGFloat) -> NSAttributedString {
       let colored = colors(of: text, style: style, width: width)
       let string = NSMutableAttributedString(string: text, attributes: colored.base)
+      let leading = text.prefix { $0 == " " || $0 == "\t" }.utf16.count
+
+      if leading > 0, colored.spaceKern < 0 {
+        string.addAttribute(
+          .kern, value: colored.spaceKern, range: NSRange(location: 0, length: leading))
+      }
 
       for (range, color, isComment) in colored.runs {
         string.addAttribute(.foregroundColor, value: color, range: range)
@@ -139,19 +147,19 @@ struct CodeLineField: UIViewRepresentable {
     }
 
     private func colors(of text: String, style: Style, width: CGFloat) -> (
-      base: [NSAttributedString.Key: Any], runs: [(NSRange, UIColor, Bool)]
+      base: [NSAttributedString.Key: Any], runs: [(NSRange, UIColor, Bool)], spaceKern: CGFloat
     ) {
       let column = ("0" as NSString).size(withAttributes: [.font: style.font]).width
+      let indent = CodeLineText(text).indent
+      let step = CodeIndent.step(
+        deepest: max(parent.deepest, indent), column: column,
+        across: width == .greatestFiniteMagnitude ? nil : width)
       let paragraph = NSMutableParagraphStyle()
-      paragraph.lineBreakMode = .byCharWrapping
+      paragraph.lineBreakMode = .byWordWrapping
       paragraph.lineSpacing = style.rowGap
       paragraph.defaultTabInterval = CGFloat(CodeLineText.tabSize) * column
       paragraph.tabStops = []
-      paragraph.headIndent =
-        CGFloat(
-          CodeIndent.columns(
-            CodeLineText(text).indent, column: column,
-            across: width == .greatestFiniteMagnitude ? nil : width)) * column
+      paragraph.headIndent = CGFloat(indent) * step
 
       var runs: [(NSRange, UIColor, Bool)] = []
       var location = 0
@@ -168,7 +176,7 @@ struct CodeLineField: UIViewRepresentable {
         [
           .font: style.font, .paragraphStyle: paragraph,
           .foregroundColor: UIColor(resource: .foreground),
-        ], runs
+        ], runs, step - column
       )
     }
 
@@ -217,7 +225,7 @@ final class CodeLineTextView: UITextView {
     isScrollEnabled = false
     textContainerInset = .zero
     textContainer.lineFragmentPadding = 0
-    textContainer.lineBreakMode = .byCharWrapping
+    textContainer.lineBreakMode = .byWordWrapping
     adjustsFontForContentSizeCategory = false
   }
 

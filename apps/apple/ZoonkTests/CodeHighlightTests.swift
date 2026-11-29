@@ -24,6 +24,18 @@ final class CodeHighlightTests: XCTestCase {
     XCTAssertEqual(line.written, "  \t  print(x)")
   }
 
+  func testDrawsEachSpaceOfIndentationAColumnWideUntilTheDeepestLineWouldLeaveUnderTenColumns() {
+    // 29 columns of 10 pt: twelve deep leaves seventeen for code, so every space keeps its column.
+    XCTAssertEqual(CodeIndent.step(deepest: 12, column: 10, across: 290), 10, accuracy: 0.001)
+    // 16 columns: the deepest line's twelve spaces share the six left after ten for its code.
+    XCTAssertEqual(CodeIndent.step(deepest: 12, column: 10, across: 160), 5, accuracy: 0.001)
+    // Under ten columns in all, the indentation still gets a third of the width.
+    XCTAssertEqual(CodeIndent.step(deepest: 8, column: 10, across: 96), 4, accuracy: 0.001)
+    // Not measured yet, or nothing indented.
+    XCTAssertEqual(CodeIndent.step(deepest: 8, column: 10, across: nil), 10)
+    XCTAssertEqual(CodeIndent.step(deepest: 0, column: 10, across: 96), 10)
+  }
+
   /// Main's `coloredLine`: the line's colored runs, without the plain ones.
   private func colored(_ line: String, _ language: String) -> [String] {
     CodeHighlight.lines(of: line, language: language)[0]

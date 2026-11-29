@@ -139,10 +139,6 @@ private struct SQLPlaygroundCanvas: View {
         editor
       }
 
-      if let errorLine {
-        RunFailure(errorLine, tone: .error)
-      }
-
       if let result {
         resultView(result)
       }
@@ -215,6 +211,10 @@ private struct SQLPlaygroundCanvas: View {
         isEnabled: !isChecked
       ) { snippet in
         snippet.insert(into: &query, selection: &selection)
+      }
+
+      if let errorLine {
+        RunFailure(errorLine, tone: .error)
       }
 
       CodeRunBar(

@@ -95,6 +95,7 @@ struct CodeRunBar: View {
           }
         }
         .buttonStyle(.outline)
+        .controlSize(.large)
       } else {
         if let problem {
           RunFailure(problem, tone: .error)
