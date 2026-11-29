@@ -12724,7 +12724,7 @@ msgstr "Ricompense di oggi"
 #: src/session/use-block-copy.ts
 msgctxt "HS4tNy"
 msgid "A live call"
-msgstr ""
+msgstr "Una conversazione dal vivo"
 
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts

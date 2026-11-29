@@ -12724,7 +12724,7 @@ msgstr "今日の獲得報酬"
 #: src/session/use-block-copy.ts
 msgctxt "HS4tNy"
 msgid "A live call"
-msgstr ""
+msgstr "リアルタイムの音声会話"
 
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts

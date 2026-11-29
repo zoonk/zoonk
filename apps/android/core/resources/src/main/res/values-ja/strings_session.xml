@@ -23,6 +23,7 @@
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
   "session_block_review_topics": "282b4c61cccc5e9c7d62c08689006d61d8ce244e857d6deb18cbfa6342153bdb",
   "session_block_weakest": "800791a9f39f6f6a52a48993a28abbba292597add8c32abd803fe45c2d3adfad",
+  "session_block_weekly_call": "2fe4a13673b37b86cb762aae03b4e2ceffd8481c1cbd01c5f9c1dcba556e20b6",
   "session_block_weekly_challenge": "ec1586be9f1bd39b81aed0eeab687c10613e18aebc2dec18fec79576c631dd92",
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_block_writing_draft_saved": "bc9489357d665d0505c59704343f744ba822d3b2e46150f8841a95925d09c242",
@@ -102,6 +103,8 @@
     <string name="session_block_call">会話</string>
     <string name="session_block_mock_exam">模試</string>
     <string name="session_block_weekly_challenge">週間チャレンジ</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">リアルタイムの音声会話</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">すでに知っていること</string>
     <string name="session_block_new_lesson">新しいレッスン</string>
