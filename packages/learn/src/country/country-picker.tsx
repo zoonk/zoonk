@@ -280,7 +280,7 @@ export function CountryPicker({
           {children && <div className="shrink-0 px-6 pb-2">{children}</div>}
 
           {/* One box of a set height on a computer, so the dialog doesn't resize as a search narrows the list. */}
-          <div className="flex min-h-0 flex-1 flex-col sm:h-[min(60vh,28rem)] sm:flex-none">
+          <div className="flex min-h-0 flex-1 flex-col sm:h-[min(60vh,28rem)] sm:flex-initial">
             <CommandList
               after={<ListState catalog={catalog} noCountry={noCountry} />}
               className="px-6 pb-[env(safe-area-inset-bottom)] sm:px-2.5"
