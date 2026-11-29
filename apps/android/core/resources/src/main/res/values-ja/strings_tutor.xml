@@ -100,6 +100,8 @@
   "tutor_plan_change_not_now": "0ef55904fd29d1d87d20ea620d5c7bd9b2adfba3ddaef6e11428eb25ef802aca",
   "tutor_plan_change_replaced": "7b2c5fdaee0ebbd95c45e9aa7a53d9af9e4d48889a9c51173abd283d855e9181",
   "tutor_plan_change_undo": "303059a73c7b04dc7dee457b4e512e936fa699ecfcbf97d43b62c78a66c4f443",
+  "tutor_quote": "ac2c5c093b46ccc924743c741fe99ba495bb8ff33de106e15bad5e2744342144",
+  "tutor_quote_answer": "9632f1aa39e15e364e0f8fcddaf33472d62fdab8b523f99eeeb40562544c7589",
   "tutor_retry_last_question": "5ac1d9c02aa755d3d4b6518472cf219bc23679279996f8228fabd635d814035b",
   "tutor_send": "029efbce94f6801698e1c30b218000d859ff3a3623117559888368a14c810734",
   "tutor_sign_in": "bd58ccb559940daf845d4bc0249ebd7a00b98315e6de4f77d531e0758e955f48",
@@ -149,6 +151,8 @@
     <string name="tutor_description_module">このモジュールについて質問する</string>
     <string name="tutor_description_item">この問題について質問できます</string>
     <string name="tutor_close">質問パネルを閉じる</string>
+    <string name="tutor_quote">「%1$s」について</string>
+    <string name="tutor_quote_answer">「%1$s」への答えについて</string>
     <string name="tutor_about_answer">回答について</string>
     <string name="tutor_about_chapter">この章について</string>
     <string name="tutor_about_lesson">このレッスンについて</string>

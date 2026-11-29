@@ -52,7 +52,6 @@ import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.SaveErrorText
-import com.zoonk.android.feature.practice.ideasTutorScope
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillCountdown
@@ -166,7 +165,7 @@ internal fun MistakeLessonQuestion(
             if (ideas) {
                 TaskActions { width ->
                     DrillStartButton(viewModel::startDrill, width)
-                    task.drill.ideasTutorScope?.let { IdeasAskButton(it, app, navigator) }
+                    task.drill.lesson?.let { IdeasAskButton(it, app, navigator) }
                 }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
@@ -208,7 +207,7 @@ internal fun MistakeLessonQuestion(
                             } else {
                                 TutorScope.Step(task.lessonId, task.step.id, task.step.position + 1, task.mistakeId)
                             }
-                        TutorAskButton(scope, app, navigator)
+                        TutorAskButton(scope, app, navigator, quote = task.missedQuestion)
                     }
                 }
             }

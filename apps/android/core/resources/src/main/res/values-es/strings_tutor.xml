@@ -100,6 +100,8 @@
   "tutor_plan_change_not_now": "9f4ffa82fb8a5e96504b1bd549c8a530ebe9385f292ebfac39a596be0089c2a2",
   "tutor_plan_change_replaced": "3032d26f37c73d95068c075097a710bdf204a112dde28c927cafbb75e22809f6",
   "tutor_plan_change_undo": "6ad410121d29f5943b2fec938751b3984ab5f47b5793e1882340cee81a19497e",
+  "tutor_quote": "142644ad3e9a2d4521423d0af97b9d601f7685aa5237d4ea9afc88575e5958d6",
+  "tutor_quote_answer": "0da48401c411cd0c7f3efe6bef0e00775dfe9842de17e7805c0ee3e6ab16aa61",
   "tutor_retry_last_question": "8a489340bf3b0a6749bef1915b4c05a1c35595185c6d9366cd12bda1a57280f3",
   "tutor_send": "fa2db300b29960dcbda52dc712cef32ae4b96372c16714577ac0bc3fe8da934e",
   "tutor_sign_in": "46f49052a82172b1d802b39c05f7fc487249bcefe65d95934968779635025a42",
@@ -149,6 +151,8 @@
     <string name="tutor_description_module">Haz preguntas sobre este módulo</string>
     <string name="tutor_description_item">Consultar sobre esta pregunta</string>
     <string name="tutor_close">Cerrar preguntas</string>
+    <string name="tutor_quote">Sobre “%1$s”</string>
+    <string name="tutor_quote_answer">Sobre tu respuesta a “%1$s”</string>
     <string name="tutor_about_answer">Sobre tu respuesta</string>
     <string name="tutor_about_chapter">Sobre este capítulo</string>
     <string name="tutor_about_lesson">Sobre esta lección</string>

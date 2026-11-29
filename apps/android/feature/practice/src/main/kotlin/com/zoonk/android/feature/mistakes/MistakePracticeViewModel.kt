@@ -76,6 +76,7 @@ sealed interface MistakePracticeTask {
         val targetLanguage: String?,
         val step: LessonStep,
         val tutorAvailable: Boolean,
+        val missedQuestion: String,
     ) : MistakePracticeTask
 }
 
@@ -636,6 +637,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
                         lesson.targetLanguage,
                         lesson.step.toLessonStep(),
                         entry.tutorAvailable,
+                        entry.snapshot.question,
                     ),
                 )
             } else {

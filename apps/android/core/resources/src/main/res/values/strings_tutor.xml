@@ -24,6 +24,8 @@
     <string name="tutor_description_module">Ask questions about this module</string>
     <string name="tutor_description_item">Ask about this question</string>
     <string name="tutor_close">Close questions</string>
+    <string name="tutor_quote">About “%1$s”</string>
+    <string name="tutor_quote_answer">About your answer to “%1$s”</string>
 
 
     <string name="tutor_about_answer">About your answer</string>

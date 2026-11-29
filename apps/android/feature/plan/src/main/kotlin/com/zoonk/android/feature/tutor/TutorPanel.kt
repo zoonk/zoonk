@@ -281,6 +281,7 @@ internal fun TutorSheet(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
+    quote: String? = null,
 ) {
     val vm = rememberTutor(scope, app)
     // Taken once, so a sheet made again by a fold keeps what the learner made of it.
@@ -336,6 +337,7 @@ internal fun TutorSheet(
                 }
             }
             HorizontalDivider()
+            quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
             TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions)
         }
     }

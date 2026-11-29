@@ -547,8 +547,8 @@ internal fun RunAskButton(
 ) {
     when (val scope = runTutorScope(question, run, blockId)) {
         null -> Unit
-        is TutorScope.Lesson -> IdeasAskButton(scope, app, navigator)
-        else -> TutorAskButton(scope, app, navigator)
+        is TutorScope.Lesson -> question.drill?.lesson?.let { IdeasAskButton(it, app, navigator) }
+        else -> TutorAskButton(scope, app, navigator, quote = question.question)
     }
 }
 
@@ -573,15 +573,17 @@ internal fun runTutorScope(
 
 /** A content gap's screen of ideas asks about their lesson, in that lesson's own conversation. */
 internal val Drill.ideasTutorScope: TutorScope.Lesson?
-    get() = lesson?.let { TutorScope.Lesson(it.id) }
+    get() = lesson?.tutorScope
+
+private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 
 /** The buddy beside a drill's screen of ideas, offering the lesson's own suggestions as the lesson does. */
 @Composable
 internal fun IdeasAskButton(
-    scope: TutorScope.Lesson,
+    lesson: Drill.Lesson,
     app: AppContainer,
     navigator: AppNavigator,
-) = TutorAskButton(scope, app, navigator, lessonSuggestions = lessonTutorSuggestions())
+) = TutorAskButton(lesson.tutorScope, app, navigator, lessonSuggestions = lessonTutorSuggestions(), quote = lesson.title)
 
 /** A timed drill's clock never waits on a menu, so its question is reported once answered. */
 internal fun runReportTarget(

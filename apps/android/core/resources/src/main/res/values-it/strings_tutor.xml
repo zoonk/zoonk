@@ -100,6 +100,8 @@
   "tutor_plan_change_not_now": "b541974701f24af459cda2f3897b3cf4f9df0a64cdcf6fd9304e8aa4b8e9e8d4",
   "tutor_plan_change_replaced": "ae0359b85e4bdf1565d63be58117074e8f641dad5a03a1129df51f01a2e01131",
   "tutor_plan_change_undo": "56cb338b1d96b658bfbf756685f7363691687f60992d7d0a4a60cc8f3b77f765",
+  "tutor_quote": "bb6cb1a17ae3d524bb85d9a915fe0a924dfeb6a4a341fefae291a4df0a55b031",
+  "tutor_quote_answer": "d4225c4cabb3a88050563706a50a35ee4669c10ca5660fec293f56abebaef6df",
   "tutor_retry_last_question": "bf45f188f33c057da0d05eaa233044c5d0cda36562190a07c4b3b0d24f434da6",
   "tutor_send": "b8db02a14c5e8b9430dacec75fb767665814e2fa6bda4dc4e1b13af4524fa773",
   "tutor_sign_in": "625bac0ebf6df9556276839e55438ab5088b8a010256b0dccc330f165eb34f58",
@@ -149,6 +151,8 @@
     <string name="tutor_description_module">Fai domande su questo modulo</string>
     <string name="tutor_description_item">Fai una domanda su questo quesito</string>
     <string name="tutor_close">Chiudi il pannello delle domande</string>
+    <string name="tutor_quote">Su “%1$s”</string>
+    <string name="tutor_quote_answer">Sulla tua risposta a “%1$s”</string>
     <string name="tutor_about_answer">Sulla tua risposta</string>
     <string name="tutor_about_chapter">Su questo capitolo</string>
     <string name="tutor_about_lesson">Informazioni sulla lezione</string>
