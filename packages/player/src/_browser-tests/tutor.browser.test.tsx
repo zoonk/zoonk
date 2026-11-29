@@ -143,6 +143,27 @@ function codeLines(block: Element): string[] {
   );
 }
 
+/** An on-screen keyboard as the browser reports it: the visible part of the page shrinks to `visibleHeight`. */
+function showKeyboard(visibleHeight: number) {
+  const original = globalThis.visualViewport;
+
+  const keyboard = Object.assign(new EventTarget(), {
+    height: visibleHeight,
+    offsetLeft: 0,
+    offsetTop: 0,
+    pageLeft: 0,
+    pageTop: 0,
+    scale: 1,
+    width: globalThis.innerWidth,
+  });
+
+  Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: keyboard });
+
+  onTestFinished(() => {
+    Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: original });
+  });
+}
+
 function distanceFromBottom(log: Locator) {
   const element = log.element();
   return element.scrollHeight - element.scrollTop - element.clientHeight;
@@ -151,6 +172,24 @@ function distanceFromBottom(log: Locator) {
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
   afterEach(restoreViewport);
+
+  it.each([
+    { keyboardAt: 460, name: "phone", size: PHONE },
+    { keyboardAt: 380, name: "tablet held sideways", size: { height: 768, width: 1000 } },
+  ])("keeps the field above the on-screen keyboard on a $name", async ({ keyboardAt, size }) => {
+    await atViewport(size, async () => {
+      const { lesson } = lessonWithTutor();
+      showKeyboard(keyboardAt);
+      playLesson({ lesson });
+
+      const sheet = await openTutor();
+      await composer(sheet).click();
+
+      await expect
+        .poll(() => composer(sheet).element().getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(keyboardAt);
+    });
+  });
 
   it("heads a guest's question sheet with the guest's own buddy", async () => {
     renderLessonPlayer({
@@ -746,6 +785,9 @@ describe("tutor answers", () => {
 
     await Promise.all([import("@streamdown/math"), import("@streamdown/mermaid")]);
     await expectCount(sheet.getByRole("math"), 2);
+
+    // A diagram draws once the learner scrolls down to it.
+    await userEvent.wheel(sheet.getByRole("log"), { delta: { y: 10_000 } });
     await expect.element(sheet.getByRole("document", { name: "How an orbit forms" })).toBeVisible();
   });
 
@@ -967,7 +1009,7 @@ describe("tutor answers", () => {
     expect(performance.getEntriesByName(imageUrl)).toHaveLength(0);
   });
 
-  it("keeps a streamed answer in view while the learner follows the bottom", async () => {
+  it("moves a sent question to the top and keeps its answer there to read from its start", async () => {
     const { api, lesson } = lessonWithTutor();
     const stream = tutorAnswerStream();
     api.next("answer", () => Promise.resolve(stream.response));
@@ -998,7 +1040,62 @@ describe("tutor answers", () => {
 
     stream.finish();
     stream.close();
-    await expect.poll(() => distanceFromBottom(log)).toBeLessThanOrEqual(48);
+
+    await expect.element(log.getByText("Stream this answer.")).toBeInViewport({ ratio: 1 });
+    await expect.element(log.getByText("Saved question 7")).not.toBeInViewport();
+    expect(distanceFromBottom(log)).toBeGreaterThan(48);
+  });
+
+  it("keeps a learner reading back in place when the question they sent is saved", async () => {
+    const { api, lesson } = lessonWithTutor();
+    const saveQuestion = api.hold("create");
+
+    api.questions = Array.from({ length: 8 }, (_, index) =>
+      api.question({
+        answer: `Earlier explanation ${index}: ${TUTOR_ANSWER}`,
+        question: `Earlier question ${index}`,
+        status: "completed",
+      }),
+    );
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    const log = sheet.getByRole("log", { name: "Questions about this lesson" });
+    await ask(sheet, "Save this while I read back.");
+
+    await userEvent.wheel(log, { delta: { y: -10_000 } });
+    await expect.poll(() => log.element().scrollTop).toBe(0);
+
+    await saveQuestion();
+    await expect.element(log.getByText(TUTOR_ANSWER).last()).toBeInTheDocument();
+    expect(log.element().scrollTop).toBe(0);
+  });
+
+  it("keeps the learner's place when earlier questions load above it", async () => {
+    const { api, lesson } = lessonWithTutor({ pageSize: 3 });
+
+    api.questions = Array.from({ length: 9 }, (_, index) =>
+      api.question({
+        answer: `Earlier explanation ${index}: ${TUTOR_ANSWER.repeat(6)}`,
+        question: `Earlier question ${index}`,
+        status: "completed",
+      }),
+    );
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    const log = sheet.getByRole("log", { name: "Questions about this lesson" });
+    await userEvent.wheel(log, { delta: { y: -10_000 } });
+
+    const firstShown = log.getByText("Earlier question 6", { exact: true });
+    await expect.element(firstShown).toBeInViewport();
+    const turn = firstShown.element().closest("[data-slot=message-scroller-item]");
+    const shownAt = () => turn?.getBoundingClientRect().top;
+    const before = shownAt() ?? 0;
+    await sheet.getByRole("button", { name: "Load earlier questions" }).click();
+
+    await expect.element(log.getByText("Earlier question 3", { exact: true })).toBeInTheDocument();
+    await expect.poll(shownAt).toBeCloseTo(before, -1);
   });
 
   it("doesn't move a learner who scrolls up while an answer streams", async () => {

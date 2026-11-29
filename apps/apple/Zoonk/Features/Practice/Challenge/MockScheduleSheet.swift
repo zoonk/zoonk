@@ -35,6 +35,24 @@ struct MockScheduleLink: View {
   }
 }
 
+/// The challenge bar's own `MockScheduleLink`: an outlined button beside Start, as "Move to Monday" is.
+struct MockScheduleButton: View {
+  @Environment(AppRouter.self) private var router
+
+  let planItemId: String
+  let today: String
+  var isDisabled = false
+
+  var body: some View {
+    PracticeSecondaryButton(
+      title: LocalizedStringResource("Change schedule", table: "Today"), icon: .setDate,
+      isDisabled: isDisabled
+    ) {
+      router.present(.mockSchedule(planItemId: planItemId, today: today))
+    }
+  }
+}
+
 struct MockScheduleSheet: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(AppRouter.self) private var router

@@ -9,7 +9,6 @@ extension PracticeDrill.Kind {
     case .reteach: "lightbulb"
     case .retry: "arrow.counterclockwise"
     case .spotTheTrap: "exclamationmark.triangle"
-    case .timed: "timer"
     }
   }
 }
@@ -29,10 +28,6 @@ extension PracticeDrill {
       LocalizedStringResource(
         "There's a trap in here. Find it before you answer.", table: "Practice",
         comment: "How a trap drill goes.")
-    case .timed:
-      LocalizedStringResource(
-        "\(timeLimitSeconds ?? 0) seconds a question, like on the day.", table: "Practice",
-        locale: .appLanguage, comment: "How a timed drill goes.")
     case .noGuessing:
       LocalizedStringResource(
         "Only answer when you're sure. Saying you're not sure is fine.", table: "Practice",
@@ -95,46 +90,22 @@ struct DrillIdeaView: View {
   }
 }
 
-/// Its task ends the question when the time runs out; key it by the question. It counts from
-/// `start`, so drawing it again never adds time.
-struct DrillCountdownView: View {
-  /// VoiceOver hears the clock only at these marks: every second would talk over the question.
-  private static let warnings = [10, 5]
-
-  let seconds: Int
-  let start: Date
-  let onTimeUp: () -> Void
+struct DrillIdeaActions: View {
+  let ask: PracticeAskTarget?
+  let start: () -> Void
+  @Environment(\.practiceHooks) private var hooks
 
   var body: some View {
-    let end = start.addingTimeInterval(TimeInterval(seconds))
+    PracticeActionRow {
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Start the questions", table: "Practice",
+          comment: "Starts a content-gap drill's questions after its idea."),
+        action: start)
 
-    HStack(spacing: 12) {
-      Image(systemName: "timer").foregroundStyle(.mutedForeground).accessibilityHidden(true)
-      ProgressView(timerInterval: start...end, countsDown: true) {
-        EmptyView()
-      } currentValueLabel: {
-        EmptyView()
+      if let ask, let askButton = hooks.askButton {
+        askButton(ask)
       }
-      PlanDate.countdown(to: end, from: start)
-        .typeStyle(.body.weight(.medium).monospaced())
-        .frame(minWidth: 44, alignment: .trailing)
-        .accessibilityLabel(
-          Text(
-            "Time left", tableName: "Practice", comment: "VoiceOver label of a timed drill's clock."
-          ))
-    }
-    .task {
-      for mark in Self.warnings where end.timeIntervalSinceNow > TimeInterval(mark) {
-        try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow - TimeInterval(mark)))
-        if Task.isCancelled { return }
-        announcePolitely(
-          String(
-            localized: "\(mark) seconds left", table: "Practice",
-            locale: .appLanguage, comment: "VoiceOver: a timed drill's clock is about to run out"))
-      }
-
-      try? await Task.sleep(for: .seconds(max(end.timeIntervalSinceNow, 0)))
-      if !Task.isCancelled { onTimeUp() }
     }
   }
 }
@@ -173,24 +144,11 @@ struct FixedMistakesNote: View {
 }
 
 struct DrillAnswerNotes: View {
-  static var timesUp: String {
-    String(
-      localized: "Time's up. It counts as a miss, so it comes back.", table: "Practice",
-      comment: "After a timed drill's clock ran out.")
-  }
-
   let drill: PracticeDrill?
   let notSure: Bool
-  let timedOut: Bool
   let trap: String?
 
   var body: some View {
-    if timedOut {
-      QuestionNote(systemImage: "timer") {
-        Text(Self.timesUp)
-      }
-    }
-
     if notSure, drill?.kind == .noGuessing {
       QuestionNote(systemImage: "hand.raised") {
         Text(

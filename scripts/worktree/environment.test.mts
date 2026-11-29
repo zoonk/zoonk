@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
-import { requireCheckoutDatabase } from "../../packages/db/src/checkout-database.ts";
+import { opensDatabase, requireCheckoutDatabase } from "../../packages/db/src/checkout-database.ts";
 import { worktreeDatabaseName } from "../../packages/db/src/local-database-names.ts";
 import { getLocalDatabaseUrl } from "../../packages/db/src/local-database.ts";
 import { requireDevelopmentDatabase } from "./databases.mts";
@@ -147,6 +147,35 @@ function linkedWorktree(): string {
   writeFileSync(join(worktree, ".git"), "gitdir: /checkout/.git/worktrees/example\n");
   return worktree;
 }
+
+describe(opensDatabase, () => {
+  it("checks the Prisma commands that open the database, wherever options sit", () => {
+    for (const argv of [
+      ["migrate", "deploy"],
+      ["migrate", "reset", "--force"],
+      ["--config", "prisma.config.ts", "migrate", "deploy"],
+      ["db", "seed"],
+      ["studio"],
+      ["migrate", "diff", "--from-config-datasource", "--to-schema", "src/prisma"],
+    ]) {
+      expect(opensDatabase(argv)).toBe(true);
+    }
+  });
+
+  it("leaves commands that read no database alone", () => {
+    for (const argv of [
+      ["generate"],
+      ["validate"],
+      ["format"],
+      ["--version"],
+      ["migrate", "--help"],
+      ["migrate", "deploy", "-h"],
+      ["migrate", "diff", "--from-empty", "--to-schema", "src/prisma"],
+    ]) {
+      expect(opensDatabase(argv)).toBe(false);
+    }
+  });
+});
 
 describe(requireCheckoutDatabase, () => {
   it("refuses another checkout's local database in a worktree, naming both", () => {

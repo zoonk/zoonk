@@ -49,6 +49,8 @@ export type GenerateStepVariantParams = {
   problems?: string[];
   /** The country the screen's lesson is set in; null is the language's own. */
   country: string | null;
+  /** A language lesson's: its examples happen where this language is spoken. */
+  targetLanguage?: string | null;
   model?: string;
   useFallback?: boolean;
   reasoning?: Reasoning;
@@ -67,7 +69,7 @@ function buildUserPrompt(params: GenerateStepVariantParams): string {
   return `
     SCREEN_KIND: ${params.screen.kind}
     LANGUAGE: ${getPromptLanguageName({ language: params.language })}
-${formatLocalContext({ country: params.country, language: params.language })}
+${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
     LEVEL: ${params.level}
     LESSON_TITLE: ${params.lessonTitle}
     SCREEN: ${JSON.stringify(params.screen.content)}

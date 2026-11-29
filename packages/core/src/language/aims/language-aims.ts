@@ -49,11 +49,12 @@ const GUIDED_HOURS: Readonly<Record<CefrLevel, number>> = {
   C2: 1100,
 };
 
-const OWN_LEVEL_HOURS: Readonly<Record<string, number>> = {
-  advanced: GUIDED_HOURS.C1,
-  basic: GUIDED_HOURS.A2,
-  intermediate: GUIDED_HOURS.B1,
-  none: 0,
+/** The CEFR level each level a learner can say stands for; `none` is below A1. */
+const OWN_LEVELS: Readonly<Record<string, CefrLevel | null>> = {
+  advanced: "C1",
+  basic: "A2",
+  intermediate: "B1",
+  none: null,
 };
 
 export function isLanguageReason(value: unknown): value is LanguageReason {
@@ -95,15 +96,21 @@ export function languagePlanningBand(score: number) {
   return CEFR_LEVELS.indexOf(getLanguageStartBand(getCefrHours(score)));
 }
 
+/** A level the learner said (`basic`) or a CEFR label, as a CEFR score; null below A1 or unknown. */
+export function getStatedLanguageScore(level: unknown): number | null {
+  const own = typeof level === "string" ? OWN_LEVELS[level] : undefined;
+  return own === undefined ? parseCefrScore(level) : parseCefrScore(own);
+}
+
 /** Hours already behind a learner at `level`: a CEFR label, or the level they said (`basic`). */
 export function getStartHours(level: unknown): number | null {
-  const score = parseCefrScore(level);
+  const score = getStatedLanguageScore(level);
 
   if (score !== null) {
     return getCefrHours(score);
   }
 
-  return typeof level === "string" ? (OWN_LEVEL_HOURS[level] ?? null) : null;
+  return level === "none" ? 0 : null;
 }
 
 /**

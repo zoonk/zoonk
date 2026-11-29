@@ -862,4 +862,59 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "Aprender música do zero",
     language: "pt",
   }),
+  testCase("pt-bounded-question-where-two-conditions-meet", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+    language: "pt",
+  }),
+  testCase("en-bounded-engineering-question-under-two-conditions", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "Learn how to design shallow foundations on expansive clay in a seismic zone",
+    language: "en",
+  }),
+  testCase("es-bounded-legal-question-studied-in-depth", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+    language: "es",
+  }),
+  testCase("en-bounded-term-from-scratch-is-a-level", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "I want to learn about p-hacking from scratch",
+    language: "en",
+  }),
+  testCase("de-bounded-contested-term", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+    language: "de",
+  }),
+  testCase("ja-bounded-single-concept", {
+    expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
+    goal: "複利の仕組みをしっかり学びたい",
+    language: "ja",
+  }),
+  testCase("en-field-physics-from-scratch", {
+    expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
+    goal: "Physics from scratch",
+    language: "en",
+  }),
+  testCase("pt-field-specialty-in-one-word", {
+    expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
+    goal: "Aprender cardiologia",
+    language: "pt",
+  }),
+  testCase("en-field-economics-in-depth", {
+    expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
+    goal: "Learn economics in depth from zero",
+    language: "en",
+  }),
+  testCase("pt-field-everything-about-biology", {
+    expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
+    goal: "Aprender tudo sobre biologia",
+    language: "pt",
+  }),
+  testCase("es-field-a-tool", {
+    expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
+    goal: "Quiero aprender Excel",
+    language: "es",
+  }),
 ];

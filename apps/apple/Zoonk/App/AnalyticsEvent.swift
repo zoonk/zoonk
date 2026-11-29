@@ -15,7 +15,6 @@ enum AnalyticsEvent: Equatable {
 
   enum Insight: String {
     case planChange = "plan_change"
-    case schedule
     case tip
   }
 
@@ -323,7 +322,6 @@ extension AnalyticsEvent.Insight {
   init?(_ insight: MemoryInsight) {
     switch insight.kind {
     case .planChange: self = .planChange
-    case .scheduleIdea: self = .schedule
     case .tip: self = .tip
     case .unrecognized: return nil
     }

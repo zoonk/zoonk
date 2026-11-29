@@ -32,6 +32,8 @@ type RawSkillGraphSkill = {
   prerequisites: string[];
   /** The `LIBRARY_SKILLS` id the model chose, before code applies it. */
   reuse?: string | null;
+  /** A bounded goal's skill that exists only because another skill's lessons need it. */
+  supporting?: boolean;
   subject?: string | null;
   topics: string[];
 };
@@ -134,6 +136,7 @@ function dedupeSkills(skills: readonly RawSkillGraphSkill[]) {
         ...survivor,
         outcome: survivor.outcome || skill.outcome,
         prerequisites: [...survivor.prerequisites, ...skill.prerequisites],
+        supporting: Boolean(survivor.supporting && skill.supporting),
         topics: [...new Set([...survivor.topics, ...skill.topics])],
       });
     } else if (name) {
@@ -308,11 +311,20 @@ export function normalizeSkillGraph(
       .map((course) => toKey(course.key)),
   );
 
+  // The learner's first lesson is never dropped: core puts the saved opening back first.
+  const supportingSkills = new Set(
+    uniqueSkills.filter((skill) => skill.supporting).map((skill) => skill.key),
+  );
+
   const ordered = orderSkillGraph({
+    dropUnused: supportingSkills,
     nodes: graphSkills,
-    supporting: new Set(
-      graphSkills.filter((skill) => supportingCourses.has(skill.course)).map((skill) => skill.key),
-    ),
+    supporting: new Set([
+      ...graphSkills
+        .filter((skill) => supportingCourses.has(skill.course))
+        .map((skill) => skill.key),
+      ...supportingSkills,
+    ]),
   });
 
   const normalized = normalizePhases({ phases: raw.phases, skills: ordered }, keepPhaseSlots);

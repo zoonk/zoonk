@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
@@ -7,7 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getGoalsCacheTag, getMemoryCacheTag } from "../../cache/tags";
+import { getMemoryCacheTag } from "../../cache/tags";
 import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
 import { getCurrentMemoryInsight } from "./get-current-memory-insight";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
@@ -23,7 +22,7 @@ function utcDay(date: Date): Date {
 async function learnerWithGoal() {
   const user = await userFixture();
 
-  const goal = await goalFixture({ studyTime: "07:00", userId: user.id });
+  const goal = await goalFixture({ userId: user.id });
 
   mockSession(user.id);
   return { goal, user };
@@ -41,24 +40,17 @@ describe(getCurrentMemoryInsight, () => {
   it("shows the newest insight for the goal until the learner answers it", async () => {
     const { goal, user } = await learnerWithGoal();
 
-    const insight = await memoryInsightFixture({
-      goalId: goal.id,
-      kind: "scheduleIdea",
-      message: "Want to study at 8 pm?",
-      payload: { studyTime: "20:00" },
-      userId: user.id,
-    });
+    const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toStrictEqual({
       insight: {
         createdAt: insight.createdAt,
         goalId: goal.id,
         id: insight.id,
-        kind: "scheduleIdea",
-        message: "Want to study at 8 pm?",
+        kind: "tip",
+        message: insight.message,
         planChange: null,
         status: "pending",
-        studyTime: "20:00",
       },
       status: "ready",
     });
@@ -66,6 +58,22 @@ describe(getCurrentMemoryInsight, () => {
     await respondToMemoryInsight({
       input: { quote: null, status: "dismissed" },
       insightId: insight.id,
+    });
+
+    await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toStrictEqual({
+      insight: null,
+      status: "ready",
+    });
+  });
+
+  it("shows no study time suggestion the previous release saved", async () => {
+    const { goal, user } = await learnerWithGoal();
+
+    await memoryInsightFixture({
+      goalId: goal.id,
+      kind: "scheduleIdea",
+      message: "Want to study at 8 pm?",
+      userId: user.id,
     });
 
     await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toStrictEqual({
@@ -127,16 +135,9 @@ describe(getCurrentMemoryInsight, () => {
 });
 
 describe(respondToMemoryInsight, () => {
-  it("accepting a schedule idea moves the goal's study time", async () => {
+  it("accepting a tip records the answer and refreshes memory", async () => {
     const { goal, user } = await learnerWithGoal();
-
-    const insight = await memoryInsightFixture({
-      goalId: goal.id,
-      kind: "scheduleIdea",
-      message: "Want to study at 8 pm?",
-      payload: { studyTime: "20:00" },
-      userId: user.id,
-    });
+    const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     const result = await respondToMemoryInsight({
       input: { quote: await seenInsightQuote(insight.id), status: "accepted" },
@@ -148,23 +149,12 @@ describe(respondToMemoryInsight, () => {
       status: "updated",
     });
 
-    const updated = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    expect(updated.studyTime).toBe("20:00");
-
     expect(revalidateTag).toHaveBeenCalledWith(getMemoryCacheTag(user.id), { expire: 0 });
-    expect(revalidateTag).toHaveBeenCalledWith(getGoalsCacheTag(user.id), { expire: 0 });
   });
 
-  it("dismissing changes nothing else, and an insight is answered once", async () => {
+  it("answers an insight once", async () => {
     const { goal, user } = await learnerWithGoal();
-
-    const insight = await memoryInsightFixture({
-      goalId: goal.id,
-      kind: "scheduleIdea",
-      message: "Want to study at 8 pm?",
-      payload: { studyTime: "20:00" },
-      userId: user.id,
-    });
+    const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     await expect(
       respondToMemoryInsight({
@@ -179,9 +169,6 @@ describe(respondToMemoryInsight, () => {
         insightId: insight.id,
       }),
     ).resolves.toStrictEqual({ status: "alreadyAnswered" });
-
-    const unchanged = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    expect(unchanged.studyTime).toBe("07:00");
   });
 
   it("can't answer another learner's insight or a check with nothing to say", async () => {

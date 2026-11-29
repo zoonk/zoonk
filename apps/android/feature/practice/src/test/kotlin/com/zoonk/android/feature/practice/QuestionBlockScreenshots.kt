@@ -68,12 +68,11 @@ class QuestionBlockScreenshots {
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
-    private val timed =
+    private val noGuessing =
         JsonObject(
             mapOf(
-                "kind" to JsonPrimitive("timed"),
+                "kind" to JsonPrimitive("noGuessing"),
                 "lesson" to kotlinx.serialization.json.JsonNull,
-                "timeLimitSeconds" to JsonPrimitive(45),
             ),
         )
 
@@ -82,8 +81,10 @@ class QuestionBlockScreenshots {
         dark: Boolean = false,
         check: Boolean = false,
         open: Boolean = false,
+        signedIn: Boolean = false,
         vararg questions: JsonObject,
     ) {
+        val app = if (signedIn) signedInApp(rule.activity) else AppContainer.preview(rule.activity)
         val cache =
             AppCache(
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),
@@ -99,7 +100,7 @@ class QuestionBlockScreenshots {
             ZoonkTheme(darkTheme = dark) {
                 val navigator = rememberAppNavigator()
                 val run by viewModel.state.collectAsStateWithLifecycle()
-                run?.let { Runner(read, it, viewModel, AppContainer.preview(rule.activity), navigator, onClose = {}) }
+                run?.let { Runner(read, it, viewModel, app, navigator, onClose = {}) }
             }
         }
 
@@ -141,18 +142,43 @@ class QuestionBlockScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneTimedDark() {
+    fun phoneDrillDark() {
         show(
-            "phone-timed-dark",
+            "phone-drill-dark",
             dark = true,
             questions =
                 arrayOf(
                     planet(
-                        "drill" to timed,
+                        "drill" to noGuessing,
                         "mistakeId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
                     ),
                     next,
                 ),
+        )
+    }
+
+    private val reteach =
+        JsonObject(
+            mapOf(
+                "kind" to JsonPrimitive("reteach"),
+                "lesson" to
+                    JsonObject(
+                        mapOf(
+                            "id" to JsonPrimitive("cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+                            "ideas" to strings("A planet orbits a star and has cleared its path.", "Moons orbit planets, not stars."),
+                            "title" to JsonPrimitive("What makes a planet"),
+                        ),
+                    ),
+            ),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneIdeas() {
+        show(
+            "block-phone-ideas",
+            signedIn = true,
+            questions = arrayOf(planet("drill" to reteach, "mistakeId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"), next),
         )
     }
 

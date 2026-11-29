@@ -198,6 +198,7 @@ function normalizeGoal({
   const targetDate = cleanTargetDate({ date: goal.targetDate, today });
 
   return {
+    breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
     countryDependent: (goal.kind === "learn" || goal.kind === "exam") && goal.countryDependent,
     displayName: cleanText(goal.displayName ?? null),

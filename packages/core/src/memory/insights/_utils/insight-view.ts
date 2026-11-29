@@ -8,7 +8,6 @@ const insightPayloadSchema = z.object({
   planChangeId: z.string().optional(),
   planChangeStatus: z.enum(["applied", "proposed"]).optional(),
   skillId: z.string().optional(),
-  studyTime: z.string().optional(),
 });
 
 export type InsightPayload = z.infer<typeof insightPayloadSchema>;
@@ -21,7 +20,7 @@ export function readInsightPayload(value: unknown): InsightPayload {
 export async function toMemoryInsightView(
   insight: MemoryInsight,
 ): Promise<MemoryInsightView | null> {
-  if (!insight.kind || !insight.message) {
+  if (!insight.kind || insight.kind === "scheduleIdea" || !insight.message) {
     return null;
   }
 
@@ -58,6 +57,5 @@ export async function toMemoryInsightView(
     message: insight.message,
     planChange,
     status: insight.status,
-    studyTime: payload.studyTime ?? null,
   };
 }

@@ -46,4 +46,5 @@ function revalidateUserAnalyticsPaths({ userId }: { userId: string }) {
   revalidatePath("/stats/growth");
   revalidatePath("/stats/engagement");
   revalidatePath("/subscriptions");
+  revalidatePath("/questions");
 }

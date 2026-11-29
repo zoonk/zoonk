@@ -81,6 +81,19 @@ describe(findSkillGraphProblems, () => {
     ).toStrictEqual(["offNoticeFirst"]);
   });
 
+  it("finds supporting skills nothing needs", () => {
+    expect(
+      codes(
+        [
+          skill({ key: "answer", name: "Answer the question", prerequisites: ["meaning"] }),
+          skill({ key: "meaning", name: "Read what it measures", supporting: true }),
+          skill({ key: "survey", name: "Survey the whole field", supporting: true }),
+        ],
+        false,
+      ),
+    ).toStrictEqual(["orphanSupport"]);
+  });
+
   it("finds skills whose names differ only in articles", () => {
     expect(
       codes([

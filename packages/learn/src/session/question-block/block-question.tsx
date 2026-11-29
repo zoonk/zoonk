@@ -1,6 +1,5 @@
 "use client";
 
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { QuestionDontKnow, QuestionMainAction } from "../../_components/question-actions";
@@ -8,14 +7,8 @@ import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
-import { DrillCountdown } from "../../mistakes/drill/drill-countdown";
 import { DrillIdeas, DrillNote, DrillStartButton } from "../../mistakes/drill/drill-intro";
-import {
-  type Drill,
-  type LessonHref,
-  isIdeaFirst,
-  pressesCheck,
-} from "../../mistakes/drill/drill-types";
+import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
 import { ItemSupport } from "../../questions/item-text";
@@ -46,7 +39,7 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
   const question = detail.questions[index] ?? null;
   const drill = question?.drill ?? null;
   const first = drill !== null && detail.questions[index - 1]?.mistakeId !== question?.mistakeId;
-  const opening = { index, stage: getOpeningStage({ drill, first }), timedOut: false };
+  const opening = { index, stage: getOpeningStage({ drill, first }) };
   const [state, setState] = useState(opening);
   const current = state.index === index ? state : opening;
 
@@ -59,8 +52,6 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
     first,
     stage: current.stage,
     start: () => setState({ ...current, stage: "open" }),
-    timeUp: () => setState({ ...current, timedOut: true }),
-    timedOut: current.timedOut,
   };
 }
 
@@ -85,7 +76,6 @@ export function BlockDrillNotes({
     <DrillAnswerNotes
       drill={blockDrill.drill}
       notSure={answer !== null && "dontKnow" in answer}
-      timedOut={blockDrill.timedOut}
       trap={feedback.trap}
     />
   );
@@ -220,23 +210,9 @@ export function BlockQuestion({
     return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
   }
 
-  function timeUp() {
-    blockDrill.timeUp();
-    const minDurationMs = (drill?.timeLimitSeconds ?? 0) * MS_PER_SECOND;
-    void run.submit(NOT_SURE, { minDurationMs, sender: "timer" });
-  }
-
   return (
     <>
       {showsDrillNote(blockDrill) && drill && <DrillNote drill={drill} lessonHref={lessonHref} />}
-
-      {drill?.timeLimitSeconds && phase.kind === "answering" && (
-        <DrillCountdown
-          key={`clock-${question.itemId}`}
-          onTimeUp={timeUp}
-          seconds={drill.timeLimitSeconds}
-        />
-      )}
 
       <BlockRecording detail={detail} phase={phase} question={question} />
 
@@ -290,7 +266,7 @@ function getMainAction({
 
   return {
     action: question.key ? "continue" : "check",
-    busy: phase.kind === "checking" && pressesCheck(phase.sender),
+    busy: phase.kind === "checking" && phase.sender === "check",
     disabled: phase.kind === "checking" || draft.answer === null,
     onPress: () => (draft.answer ? void run.submit(draft.answer) : undefined),
   };
@@ -300,7 +276,12 @@ export function BlockQuestionActions(props: BlockActionsProps) {
   const t = useExtracted();
 
   if (props.blockDrill.stage === "idea") {
-    return <DrillStartButton onStart={props.blockDrill.start} />;
+    return (
+      <>
+        <DrillStartButton onStart={props.blockDrill.start} />
+        {props.ask}
+      </>
+    );
   }
 
   const { drill } = props.blockDrill;

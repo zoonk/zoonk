@@ -523,7 +523,9 @@ describe("today's session the learner was shown", () => {
     });
 
     const [standIn, checkpoint] = await Promise.all([
+      // The plan's last skill is a one-lesson stand-in too: read the long one, which comes first.
       prisma.planItem.findFirstOrThrow({
+        orderBy: { position: "asc" },
         where: { kind: "lesson", lessonId: null, plan: { goalId: goal.id } },
       }),
       prisma.planItem.findFirstOrThrow({

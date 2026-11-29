@@ -29,37 +29,24 @@ describe("Today card writes", () => {
     await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({ status: "notFound" });
   });
 
-  it.each(["tip", "scheduleIdea"] as const)(
-    "marks a %s answer once and does not change planning inputs",
-    async (kind) => {
-      const user = await userFixture();
-      const goal = await goalFixture({ studyTime: "07:00", userId: user.id });
-      const plan = await planFixture({ goalId: goal.id });
+  it("marks a tip answer once and does not change planning inputs", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+    const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
-      const insight = await memoryInsightFixture({
-        goalId: goal.id,
-        kind,
-        payload: { studyTime: "20:00" },
-        userId: user.id,
-      });
+    mockSession(user.id);
+    const answer = { input: { quote: null, status: "accepted" }, insightId: insight.id } as const;
+    await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({ status: "updated" });
 
-      mockSession(user.id);
-      const answer = { input: { quote: null, status: "accepted" }, insightId: insight.id } as const;
-      await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({ status: "updated" });
+    await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({
+      status: "alreadyAnswered",
+    });
 
-      await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({
-        status: "alreadyAnswered",
-      });
-
-      await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      ).resolves.toMatchObject({ studyTime: kind === "tip" ? "07:00" : "20:00" });
-
-      await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
-    },
-  );
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputVersion: plan.inputVersion,
+    });
+  });
 
   it.each(["suggestion", "insight"] as const)(
     "takes the marker before %s rows and commits one concurrent answer",
@@ -109,16 +96,10 @@ describe("Today card writes", () => {
     },
   );
 
-  it("rolls back an accepting schedule answer that lost to a dismissal while waiting for its marker", async () => {
+  it("refuses an acceptance that lost to a dismissal while waiting for its marker", async () => {
     const user = await userFixture();
-    const goal = await goalFixture({ studyTime: "07:00", userId: user.id });
-
-    const insight = await memoryInsightFixture({
-      goalId: goal.id,
-      kind: "scheduleIdea",
-      payload: { studyTime: "20:00" },
-      userId: user.id,
-    });
+    const goal = await goalFixture({ userId: user.id });
+    const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     mockSession(user.id);
 
@@ -144,8 +125,8 @@ describe("Today card writes", () => {
 
     await expect(answer).resolves.toStrictEqual({ status: "alreadyAnswered" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      studyTime: "07:00",
-    });
+    await expect(
+      prisma.memoryInsight.findUniqueOrThrow({ where: { id: insight.id } }),
+    ).resolves.toMatchObject({ status: "dismissed" });
   });
 });

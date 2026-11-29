@@ -105,6 +105,16 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/pt/plan",
   },
   {
+    configuration: "phone touch pt",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason:
+      "A balanced phase row title on the Plan's path leaves its last long word alone on a phone, on main too",
+    relation: "lone-word",
+    scenario: "/pt/plan",
+  },
+  {
     configuration: "phone touch en-US",
     issue: 3006,
     maxMeasured: null,

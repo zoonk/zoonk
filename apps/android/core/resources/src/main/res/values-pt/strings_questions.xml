@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "482c43fed6a96cf3f30ee79f35ff9646305810a523af0da81bdc11d17936f053",
   "questions_drill_open_lesson": "217687ab5a61a30bf2abfe83b2fca85dfa54f9fe5491587be41a9b3ec2966a89",
   "questions_drill_reteach_ideas": "1b41389ec4c918e81e5e1f4c9905116a5c43b490a8a85d501ebb0995e7231ada",
-  "questions_drill_seconds_left": "b4173464cea0838e6d7c9ce3ced519cd83138406a25a05483b5de1d2cc03c234",
   "questions_drill_spot_the_trap": "324a9816d921de8362947bf87850cd69a23a1725c18f3d9733063555662f1333",
   "questions_drill_start": "c78a08aabefc00ff564c94e3f65f2ace8edd779c0399fa360274f59d8927f591",
-  "questions_drill_time_left": "7731c8c68680d3850fe5b73ee1c6109f36cc311f53674afdcaacb2861055d56f",
-  "questions_drill_time_up": "e4e6594bcb0c5e0680d4c31557124729496bedf41dea609e977fe545d2bb29cd",
-  "questions_drill_timed": "eade4ce5d394bc164166eecff427e64a0bdfe442987aece5ba94b85af1f4d7d9",
-  "questions_drill_timed_out": "4de0b45cb951e35e1c76dae8d6c88fb4a62e73d1fa046eb760529d4861d82c1f",
   "questions_drill_trap": "cdc81c59a67e52203952acfaece6f3da5e6934d8b2c125bda04bbf193f645c59",
   "questions_entry_decimals": "4c95c9671f631d6f7c4da79fcc9964c69ae1bc5e9369379adbfb89591270bc89",
   "questions_entry_fraction": "d838ea60728aed5015f9d6795fcc9c99d746ff79a2dd40ee5deb52232c0d5d00",
@@ -131,23 +126,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_reteach_ideas">Primeiro a ideia, depois a prática.</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d segundo por pergunta, como no dia da prova.</item>
-        <item quantity="many">%d segundos por pergunta, como no dia da prova.</item>
-        <item quantity="other">%d segundos por pergunta, como no dia da prova.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>
     <string name="questions_drill_start">Começar as perguntas</string>
-    <string name="questions_drill_timed_out">O tempo acabou. Conta como erro, então a pergunta volta depois.</string>
     <string name="questions_drill_not_sure_praise">Boa escolha. É melhor dizer que não tem certeza do que chutar.</string>
     <string name="questions_drill_trap">A pegadinha:</string>
-    <string name="questions_drill_time_up">O tempo acabou</string>
-    <string name="questions_drill_time_left">Tempo restante</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">%d segundo restante</item>
-        <item quantity="many">%d segundos restantes</item>
-        <item quantity="other">%d segundos restantes</item>
-    </plurals>
     <string name="questions_drill_not_sure">Não tenho certeza</string>
     <string name="questions_drill_open_lesson">Revisar a aula</string>
 </resources>

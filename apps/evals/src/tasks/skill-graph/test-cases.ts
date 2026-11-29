@@ -5,6 +5,7 @@ import { CGU_BLUEPRINT, CGU_WRITTEN_TASKS } from "./cgu-blueprint";
 import { DISCIPLINE_ALIAS_CASES } from "./discipline-alias-cases";
 import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
+import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
 import {
   ALCE_TECNICO_PORTUGUESE,
@@ -363,6 +364,7 @@ const COMMUNITY_GARDEN_DOMAINS = [
 
 export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
+  ...NARROW_GOAL_CASES,
   {
     expectations: `
       - MUST be in US English

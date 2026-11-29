@@ -46,7 +46,6 @@ function mockInsight(output: Partial<MemoryInsightOutput>) {
       lessonFocus: null,
       message: "You miss the last questions more often. Try a short break before them.",
       skill: null,
-      studyTime: null,
       ...output,
     },
     provenance: PROVENANCE,
@@ -62,12 +61,7 @@ async function learnerWithAnswers({
 }) {
   const [user, skill] = await Promise.all([userFixture(), skillFixture({ name: "Percentages" })]);
 
-  const goal = await goalFixture({
-    language: "en",
-    studyTime: "07:00",
-    title: "ENEM 2026",
-    userId: user.id,
-  });
+  const goal = await goalFixture({ language: "en", title: "ENEM 2026", userId: user.id });
 
   const plan = await planFixture({ goalId: goal.id });
   await planItemFixture({ planId: plan.id, skillId: skill.id });
@@ -135,13 +129,7 @@ describe("memory after a session", () => {
     );
 
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        goal: "ENEM 2026",
-        kinds: ["tip", "scheduleIdea"],
-        language: "en",
-        skills: [],
-        studyTime: "07:00",
-      }),
+      expect.objectContaining({ goal: "ENEM 2026", kinds: ["tip"], language: "en", skills: [] }),
     );
 
     vi.mocked(generateMemoryInsight).mockClear();
@@ -210,19 +198,9 @@ describe("memory after a session", () => {
     expect(generateMemoryInsight).toHaveBeenCalledOnce();
   });
 
-  it("stores a schedule idea with the time to move to", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    mockInsight({ kind: "scheduleIdea", message: "Want to study at 8 pm?", studyTime: "20:00" });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    const insight = await prisma.memoryInsight.findFirstOrThrow({ where: { userId: user.id } });
-    expect(insight).toMatchObject({ kind: "scheduleIdea", payload: { studyTime: "20:00" } });
-  });
-
   it("keeps the day's check without an insight when the coach has nothing valid to say", async () => {
     const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    mockInsight({ kind: "scheduleIdea", message: "Keep studying at 7 am.", studyTime: "07:00" });
+    mockInsight({ kind: "planChange", lessonFocus: "Fractions", skill: 1 });
 
     await endSessionFor({ goalId: goal.id, userId: user.id });
 

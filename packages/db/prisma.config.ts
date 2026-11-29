@@ -1,13 +1,23 @@
 import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
-import { requireCheckoutDatabase } from "./src/checkout-database";
+import {
+  opensDatabase,
+  requireCheckoutDatabase,
+  requireSetUpDatabase,
+} from "./src/checkout-database";
 import { getUnpooledDatabaseUrl } from "./src/local-database";
 
 config();
 
+const databaseUrl = requireCheckoutDatabase(getUnpooledDatabaseUrl());
+
+if (opensDatabase(process.argv.slice(2))) {
+  await requireSetUpDatabase(databaseUrl);
+}
+
 // Prisma's CLI gives up connecting after 5 s by default, sooner than an idle Neon compute or a busy local server can answer:
 // https://neon.com/docs/guides/prisma
-const url = new URL(requireCheckoutDatabase(getUnpooledDatabaseUrl()));
+const url = new URL(databaseUrl);
 url.searchParams.set("connect_timeout", "30");
 
 /** @public */

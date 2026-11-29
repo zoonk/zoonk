@@ -15,6 +15,7 @@ import { insertGoalWithPlan, setActiveGoal } from "./_utils/create-goal-records"
 import { loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { readCourseStart } from "./course-start-details";
+import { readBreadth } from "./goal-breadth";
 import { type GoalView } from "./goal-contract";
 
 export type NextLevelResult =
@@ -111,12 +112,17 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
         where: { id: goal.id, status: { not: "completed" } },
       });
 
-      const savedStart = readCourseStart(isJsonObject(goal.details) ? goal.details : {});
+      const details = isJsonObject(goal.details) ? goal.details : {};
+      const savedStart = readCourseStart(details);
       const start = savedStart ?? (goal.sourceCourseId ? { chapterId: null } : null);
 
       const origin =
         start &&
         (await tx.course.findUnique({ select: { country: true }, where: { id: course.courseId } }));
+
+      // A bounded goal's next level is the same ask one band deeper, so it keeps the ask's name.
+      const breadth = origin ? undefined : readBreadth(details.breadth);
+      const title = breadth === "bounded" ? goal.title : course.title;
 
       await insertGoalWithPlan(tx, {
         ...(origin && {
@@ -127,15 +133,16 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
             sourceCourseId: goal.sourceCourseId ?? undefined,
           },
         }),
+        breadth,
         dailyMinutes: goal.dailyMinutes,
         draft: {
           details: buildNextDetails({ goal, level: nextLevel }),
-          displayName: course.title,
+          displayName: breadth === "bounded" ? goal.displayName : title,
           kind: "learn",
           language: goal.language,
           primaryCourseId: course.courseId,
           prompt: goal.prompt,
-          title: course.title,
+          title,
         },
         id: nextId,
         input: {
