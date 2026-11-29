@@ -48,7 +48,7 @@ function datesFor({ goal, item, items, plan, today }: OwnedChallenge) {
     (other) =>
       other.id !== item.id &&
       other.status !== "skipped" &&
-      ["boss", "checkpoint", "mock"].includes(other.kind),
+      ["checkpoint", "mock"].includes(other.kind),
   );
 
   const held = new Set(
