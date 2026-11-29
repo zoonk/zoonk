@@ -49,7 +49,6 @@ export function getWeeklyQuestions({
   return conditions?.questions ?? getOfferQuestions(readBossOffer({ item }));
 }
 
-/** A weekly call asks no questions. */
 async function loadWeeklySize({
   conditions,
   goal,

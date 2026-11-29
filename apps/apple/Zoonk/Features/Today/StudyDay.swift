@@ -330,8 +330,6 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
       let fullLength: Bool
     }
 
-    /// A live call in the language studied, with no questions: a language plan's phase
-    /// challenges, and its weekly challenge when the day was built as one.
     let call: Bool
     let kind: String
     let mock: Bool

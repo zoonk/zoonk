@@ -9,7 +9,6 @@ async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUni
   return findCurrentUnit({ doneIds, units });
 }
 
-/** A phase challenge calls on its phase's last unit; the weekly challenge on the learner's current one. */
 export async function findCheckpointUnit({
   goal,
   planItemId,

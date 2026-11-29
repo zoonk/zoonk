@@ -495,7 +495,7 @@ private fun Intro(challenge: Challenge) {
     }
 }
 
-/** Main's `useTricksterDetail`: what he asks, and how many right answers win once both are known. */
+/** Main's `useTricksterDetail`. */
 @Composable
 private fun tricksterDetail(challenge: Challenge): String {
     val count = challenge.questions?.toInt()?.takeIf { it > 0 }

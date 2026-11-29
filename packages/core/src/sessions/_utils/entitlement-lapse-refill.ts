@@ -22,7 +22,6 @@ type EntitlementRefill = {
   basis: { id: string; inputVersion: number; version: number };
   blocks: DayBlockInput[];
   lessons: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
-  /** Weekly calls the learner can no longer take, each turned into the weekly questions in its own block. */
   quizzes: (DayBlockInput & { id: string })[];
 };
 
@@ -34,7 +33,6 @@ function isPendingWeeklyCall(block: Pick<StudySessionBlock, "payload" | "status"
   return block.status === "pending" && readBlockPayload(block).checkpoint?.kind === "weekly";
 }
 
-/** The day's own weekly questions, as the day would build them now, take the weekly call's place. */
 function toWeeklyQuizzes({
   calls,
   planned,

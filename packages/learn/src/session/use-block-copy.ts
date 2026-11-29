@@ -32,7 +32,6 @@ type BlockCopyInput = Pick<
   | "writingUnit"
 >;
 
-/** Under the weekly challenge's name, wherever it's listed: it's a call, not questions. */
 export function useWeeklyCallLine(): string {
   const t = useExtracted();
 

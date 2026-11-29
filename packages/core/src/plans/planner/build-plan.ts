@@ -94,7 +94,6 @@ export type BuildPlanInput = {
   today: Date;
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
-  /** A weekly challenge taken as a live call (`isWeeklyCall`) holds a call's time instead of its questions'. */
   weeklyCheckpointMinutes?: number;
   writing?: PlanWriting;
 };

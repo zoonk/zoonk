@@ -168,7 +168,6 @@ export function toDayBlockView({
   /** The whole day, which a block's wait and a practice's number depend on. */
   blocks: readonly DayBlockInput[];
   blockedTestOutChapters?: ReadonlySet<string>;
-  /** Whose plan the day is: a language plan's phase challenges are calls. */
   goalKind: GoalKind | null;
   /** The exam goal's skills its board asks a lot; empty for other goals. */
   oftenTestedSkillIds?: ReadonlySet<string>;

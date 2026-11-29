@@ -178,7 +178,6 @@ internal fun conversationTitle(intro: LanguageConversationIntro): String =
         intro.challenge == LanguageConversationIntro.Challenge.WEEKLY,
     )
 
-/** A checkpoint call's title before it's written, from the plan challenge it is. */
 @Composable
 internal fun checkpointCallTitle(challenge: LanguageCheckpointCallPreparing.Challenge): String =
     callTitle(exam = null, examTask = null, checkpoint = true, weekly = challenge == LanguageCheckpointCallPreparing.Challenge.WEEKLY)

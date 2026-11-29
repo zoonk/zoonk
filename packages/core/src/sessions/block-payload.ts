@@ -136,7 +136,6 @@ export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 
-/** A language plan's phase challenges are live calls; its weekly challenge is one only when built as one. */
 export function isCallCheckpoint({
   checkpoint,
   goalKind,

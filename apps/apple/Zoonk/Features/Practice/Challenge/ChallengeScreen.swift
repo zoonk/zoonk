@@ -452,7 +452,6 @@ struct ChallengeScreen: View {
     challenge.kind != .weekly && !challenge.mock
   }
 
-  /// A language plan's phase challenge, or its weekly challenge built as a call.
   private func isCall(_ challenge: Components.Schemas.Challenge) -> Bool {
     challenge.call != nil && !challenge.mock
   }
@@ -640,8 +639,7 @@ struct ChallengeScreen: View {
     return facts
   }
 
-  /// Main's call intro: how long and at what level, how many goals, and what wins it when
-  /// something does. A weekly call has no pass mark: finishing it is enough.
+  /// Main's `CallIntro` facts.
   private func callFacts(_ call: Components.Schemas.Challenge.CallPayload, passMark: Int?)
     -> [String]
   {
@@ -921,7 +919,7 @@ struct ChallengeScreen: View {
     comment: "A challenge's start or move failed.")
 }
 
-/// Main's `CallGoals`: what to get across on the call, in the language it's in.
+/// Main's `CallGoals`.
 private struct ChallengeGoalRows: View {
   let goals: [(label: String, description: String)]
   let language: String?

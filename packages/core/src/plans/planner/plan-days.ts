@@ -79,7 +79,6 @@ export function createLearnDays({
   planStart = start,
   targetDate,
 }: CalendarInput & {
-  /** The weekly challenge's time: a call takes less than its questions. */
   checkpointMinutes?: number;
   eventWeekday: number;
   mockMinutes?: number | null;

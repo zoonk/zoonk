@@ -375,7 +375,6 @@ extension StudyBlock {
   }
 }
 
-/// Under the weekly challenge's name, wherever it's listed: it's a call, not questions.
 var weeklyCallLine: String {
   String(
     localized: "A live call", table: "Today",

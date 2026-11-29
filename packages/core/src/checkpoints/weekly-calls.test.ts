@@ -34,7 +34,6 @@ function plusFixture(userId: string) {
   });
 }
 
-/** A language learner past their first unit, with this week's challenge due today. */
 async function weeklyLanguageFixture({ plus, speaking }: { plus: boolean; speaking: number }) {
   const setup = await languageGoalFixture();
   const { checkpoints, goal, items, plan, skills, user } = setup;
