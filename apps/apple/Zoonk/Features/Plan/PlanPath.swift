@@ -428,7 +428,7 @@ struct PlanChapterRow: View {
       LocalizedStringResource(
         "\(chapter.lessonsDone) of \(chapter.lessonsTotal) lessons done", table: "Plan",
         locale: .appLanguage, comment: "Spoken on a started chapter, before its title")
-    case .todo, .currentPhase:
+    case .todo, .currentPhase, .skippedBlock:
       nil
     }
   }

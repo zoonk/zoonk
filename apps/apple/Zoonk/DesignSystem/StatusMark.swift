@@ -7,11 +7,13 @@ struct StatusMark: View {
     case done
     case next
     case skipped
+    case skippedBlock
     case todo
   }
 
   let status: Status
 
+  @ScaledMetric(relativeTo: .body) private var skippedRing = 8.0
   @ScaledMetric(relativeTo: .body) private var nextDot = 8.0
   @ScaledMetric(relativeTo: .body) private var nextRing = 3.0
   @ScaledMetric(relativeTo: .body) private var currentDot = 10.0
@@ -48,6 +50,10 @@ struct StatusMark: View {
         .imageScale(.small)
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+    case .skippedBlock:
+      Circle()
+        .strokeBorder(Color.mutedForeground.opacity(0.5), lineWidth: 1.5)
+        .frame(width: skippedRing, height: skippedRing)
     case .todo:
       Image(systemName: "circle.fill")
         .imageScale(.small)

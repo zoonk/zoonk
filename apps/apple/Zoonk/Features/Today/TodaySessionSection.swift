@@ -569,7 +569,7 @@ struct BlockRow: View {
     case .completed:
       StatusMark(status: .done)
     case .skipped:
-      StatusMark(status: .skipped)
+      StatusMark(status: .skippedBlock)
     case .active, .pending:
       KindMark(kind: block.learnKind)
         .frame(minWidth: 20)
@@ -673,13 +673,14 @@ struct DayFoldRow: View {
       isOpen.toggle()
     } label: {
       HStack(spacing: 12) {
-        Image(systemName: onlySkipped ? "circle" : isDone ? "checkmark" : "ellipsis")
-          .imageScale(onlySkipped ? .small : .medium)
-          .foregroundStyle(
-            isDone && !onlySkipped ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground)
-          )
-          .frame(minWidth: 20)
-          .accessibilityHidden(true)
+        if onlySkipped {
+          StatusMark(status: .skippedBlock)
+        } else {
+          Image(systemName: isDone ? "checkmark" : "ellipsis")
+            .foregroundStyle(isDone ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground))
+            .frame(minWidth: 20)
+            .accessibilityHidden(true)
+        }
 
         HStack(spacing: 6) {
           Group {
