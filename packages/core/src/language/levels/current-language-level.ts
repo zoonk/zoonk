@@ -11,7 +11,8 @@ type SkillLevelRow = { score: number; startScore: number };
 /**
  * Lessons lift a skill only up to what a test measured or the learner said: doing well in a few
  * lessons doesn't show they know the situations they haven't reached. Untested, only a fall below
- * the skill's start moves it.
+ * both the skill's start and this goal's stated level moves it, since every goal in the language
+ * shares the skill's row.
  */
 function getPlanningScore({
   row,
@@ -25,7 +26,9 @@ function getPlanningScore({
   tested: number | null;
 }): number[] {
   if (tested === null) {
-    return row && row.score < row.startScore ? [row.score] : [];
+    return row && stated !== null && row.score < Math.min(row.startScore, stated)
+      ? [row.score]
+      : [];
   }
 
   if (!row) {

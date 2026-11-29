@@ -16,7 +16,7 @@ function countLessons(lessons: ReadonlyMap<string | null, number>): number {
   return [...lessons.values()].reduce((sum, count) => sum + count, 0);
 }
 
-async function setup(level: string) {
+async function setup(details: Record<string, unknown>) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -35,7 +35,7 @@ async function setup(level: string) {
   const { goal, plan } = await unplannedGoalFixture({
     ...pair,
     dailyMinutes: 60,
-    details: { level, targetScore: "C1" },
+    details: { ...details, targetScore: "C1" },
     kind: "language",
     settings: { stopsAtAim: true },
     userId: user.id,
@@ -70,11 +70,15 @@ async function readPlan(planId: string) {
   };
 }
 
-async function answerReadingWell({
+async function answerWell({
+  skill,
+  startScore,
   targetLanguage,
   userId,
   windows,
 }: {
+  skill: "listening" | "reading";
+  startScore: number;
   targetLanguage: string;
   userId: string;
   windows: number;
@@ -89,8 +93,8 @@ async function answerReadingWell({
           total: LEVEL_WINDOW_ANSWERS,
         },
         language: targetLanguage,
-        skill: "reading",
-        startScore: 0,
+        skill,
+        startScore,
         userId,
       }),
     );
@@ -99,13 +103,20 @@ async function answerReadingWell({
 
 describe("a language plan while lessons raise the learner's level", () => {
   it("keeps a from-zero learner's beginner situations in order and at their size", async () => {
-    const { goal, library, pair, plan, user } = await setup("none");
+    const { goal, library, pair, plan, user } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
     expect(before.order).toStrictEqual(library.skills.map((skill) => skill.id));
 
     // Four easy windows of beginner reading lift the live score from A1 to B1; listening has no answers yet.
-    await answerReadingWell({ targetLanguage: pair.targetLanguage, userId: user.id, windows: 4 });
+    await answerWell({
+      skill: "reading",
+      startScore: 0,
+      targetLanguage: pair.targetLanguage,
+      userId: user.id,
+      windows: 4,
+    });
+
     await refreshGoalPlan({ goalId: goal.id });
 
     const after = await readPlan(plan.id);
@@ -115,8 +126,40 @@ describe("a language plan while lessons raise the learner's level", () => {
     expect(after.pastLevel).toStrictEqual([]);
   });
 
+  it("keeps them when a poor window lowers a reading level another goal in the language set higher", async () => {
+    const { goal, pair, plan, user } = await setup({ level: "none" });
+    const before = await readPlan(plan.id);
+
+    await prisma.languageSkillLevel.create({
+      data: {
+        language: pair.targetLanguage,
+        score: 3,
+        skill: "reading",
+        startScore: 3,
+        userId: user.id,
+      },
+    });
+
+    await prisma.$transaction((tx) =>
+      addSkillEvidence(tx, {
+        evidence: { ceiling: BEGINNER_CEILING, correct: 0, total: LEVEL_WINDOW_ANSWERS },
+        language: pair.targetLanguage,
+        skill: "reading",
+        startScore: 3,
+        userId: user.id,
+      }),
+    );
+
+    await refreshGoalPlan({ goalId: goal.id });
+    const after = await readPlan(plan.id);
+
+    expect(after.order).toStrictEqual(before.order);
+    expect(after.lessons).toStrictEqual(before.lessons);
+    expect(after.pastLevel).toStrictEqual([]);
+  });
+
   it("brings left-out beginner situations back first once the level that left them out is gone", async () => {
-    const { goal, library, plan } = await setup("none");
+    const { goal, library, plan } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
     await prisma.goal.update({
@@ -153,19 +196,46 @@ describe("a language plan while lessons raise the learner's level", () => {
     expect(countLessons(after.lessons)).toBe(countLessons(before.lessons));
   });
 
-  it("moves a learner who said they're past the basics up to their own level, not beyond", async () => {
-    const { goal, library, pair, plan, user } = await setup("basic");
-    const before = await readPlan(plan.id);
-    const intermediate = library.skills.slice(3).map((skill) => skill.id);
+  it.each([
+    {
+      details: { level: "basic" },
+      skills: ["reading"],
+      startScore: 0,
+      who: "who said they know the basics",
+    },
+    {
+      details: { level: "A2", skillLevels: { listening: "A2", reading: "A2" } },
+      skills: ["reading", "listening"],
+      startScore: 1,
+      who: "a level test placed at A2",
+    },
+  ] as const)(
+    "keeps a learner $who at that level, not beyond",
+    async ({ details, skills, startScore }) => {
+      const { goal, library, pair, plan, user } = await setup(details);
+      const before = await readPlan(plan.id);
+      const intermediate = library.skills.slice(3).map((skill) => skill.id);
 
-    expect(before.order).toStrictEqual(intermediate);
+      expect(before.order).toStrictEqual(intermediate);
 
-    await answerReadingWell({ targetLanguage: pair.targetLanguage, userId: user.id, windows: 4 });
-    await refreshGoalPlan({ goalId: goal.id });
+      await Promise.all(
+        skills.map((skill) =>
+          answerWell({
+            skill,
+            startScore,
+            targetLanguage: pair.targetLanguage,
+            userId: user.id,
+            windows: 4,
+          }),
+        ),
+      );
 
-    const after = await readPlan(plan.id);
+      await refreshGoalPlan({ goalId: goal.id });
 
-    expect(after.order).toStrictEqual(intermediate);
-    expect(after.lessons).toStrictEqual(before.lessons);
-  });
+      const after = await readPlan(plan.id);
+
+      expect(after.order).toStrictEqual(intermediate);
+      expect(after.lessons).toStrictEqual(before.lessons);
+    },
+  );
 });
