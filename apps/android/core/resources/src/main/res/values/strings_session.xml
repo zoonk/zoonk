@@ -33,7 +33,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Another way to see it</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
-    <string name="session_block_returning_asked">Requested replay</string>
+    <string name="session_block_returning_asked">You asked to do this lesson again</string>
     <string name="session_block_returning_missed">This one\'s been tricky</string>
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>

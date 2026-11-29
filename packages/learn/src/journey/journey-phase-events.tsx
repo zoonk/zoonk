@@ -4,7 +4,7 @@ import { type PlanPhaseCheckpointView } from "@zoonk/core/plans/plan-view-contra
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon } from "lucide-react";
+import { MicIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindDot } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
@@ -67,6 +67,32 @@ function EventRow({ children, href }: { children: React.ReactNode; href: string 
       {children}
       <RowChevron />
     </LearnLink>
+  );
+}
+
+export function PendingRedoRows() {
+  const t = useExtracted();
+  const { plan } = usePlanScreen();
+
+  if (!plan.pendingRedos?.length) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col divide-y">
+      {plan.pendingRedos.map((redo) => (
+        <EventRow href={null} key={redo.id}>
+          <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
+            <RotateCcwIcon aria-label={t("Redo")} className="text-kind-review size-4" role="img" />
+          </span>
+          <PathRowBody
+            value={redo.date && <PlanDateText className={EVENT_DATE_CLASS} isoDate={redo.date} />}
+          >
+            <span className="font-medium">{redo.lessonTitle}</span>
+          </PathRowBody>
+        </EventRow>
+      ))}
+    </div>
   );
 }
 

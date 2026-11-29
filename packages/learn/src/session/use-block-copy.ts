@@ -101,7 +101,7 @@ export function useRemedialLine() {
     }
 
     if (block.returning === "asked") {
-      return t("Requested replay");
+      return t("You asked to do this lesson again");
     }
 
     if (block.returning === "again") {

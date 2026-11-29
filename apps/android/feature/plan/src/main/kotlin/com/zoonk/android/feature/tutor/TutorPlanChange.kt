@@ -28,6 +28,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsInnerAnyOf1Value
 import com.zoonk.api.models.PlanChangeDecisionInput.Status as Decision
 
 /** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
@@ -38,6 +39,7 @@ internal fun TutorPlanChange(
     failed: Boolean,
     repriced: Boolean,
     live: Boolean,
+    lessonId: String?,
     onDecide: (Decision) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -45,24 +47,34 @@ internal fun TutorPlanChange(
     val proposed = waiting && live
     val applied = change.status == PlanChange.Status.APPLIED
     val words = planChangeWords(change)
+    val deepen = change.deepen
 
     OutlinedCard(modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // A change that left the plan as it was steps back in the conversation.
                 Text(
-                    words.title,
+                    deepen?.topic ?: words.title,
                     Modifier.semantics { heading() },
                     color = if (proposed || applied) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                words.why?.takeIf { proposed }?.let {
+                words.why?.takeIf { proposed && deepen == null }?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
 
             if (proposed) {
-                PlanEffectDiff(change.effect, repriced = repriced)
+                if (deepen != null) {
+                    val anchor =
+                        change.operations
+                            .filterIsInstance<PlanChangeOperationsInnerAnyOf1Value>()
+                            .firstOrNull()
+                            ?.value
+                            ?.anchorLessonId
+                    TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
+                }
+                PlanEffectDiff(change.effect, repriced = repriced, summary = deepen == null)
             }
             planChangeOfficialDateLine(
                 change,

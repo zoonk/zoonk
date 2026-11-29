@@ -350,7 +350,14 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let status: String
   }
 
+  struct PendingRedo: Decodable, Equatable, Identifiable, Sendable {
+    let date: String?
+    let id: String
+    let lessonTitle: String
+  }
+
   var fundedMocks: [FundedMock]?
+  var pendingRedos: [PendingRedo]?
   let areas: [Area]
   let bases: Bases?
   var changes: [TodayView.PlanChange]?

@@ -343,6 +343,13 @@ private fun TurnView(
                     failed = change.id in state.failedDecisions,
                     repriced = change.id in state.repricedChanges,
                     live = change.id == liveProposal,
+                    lessonId =
+                        when (val scope = vm.scope) {
+                            is TutorScope.Lesson -> scope.lessonId
+                            is TutorScope.Step -> scope.lessonId
+                            is TutorScope.Answer -> scope.lessonId
+                            else -> null
+                        },
                     onDecide = { vm.decidePlanChange(change, it) },
                 )
             }

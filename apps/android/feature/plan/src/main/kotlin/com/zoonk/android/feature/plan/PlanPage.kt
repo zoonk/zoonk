@@ -508,6 +508,9 @@ internal fun PlanContent(
                         item(key = "numbers", contentType = "numbers") { numbers(NumberVariant.Tiles) }
                         if (hasSuggestion) item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Line) }
                     }
+                    if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                        item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoRows(page) }
+                    }
                     if (structure != null) {
                         // Main's order: above the subjects, not among them, since neither is a subject with a preparation.
                         item(key = "places", contentType = "places") {

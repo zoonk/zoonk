@@ -445,6 +445,8 @@ private struct PlanContent: View {
   ) -> some View {
     let testRow = includesTestRow ? PlanTestRow(goalId: goal.id, plan: context.plan) : nil
 
+    PlanPendingRedoRows(plan: context.plan)
+
     if let structure {
       // Unpicked choices are the suggestion's; beside the page its settings name the pick.
       PlanSyllabusSection(

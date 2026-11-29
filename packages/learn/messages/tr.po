@@ -2393,6 +2393,7 @@ msgstr "Sonucunu en sonda göreceksin."
 
 #: src/challenge/challenge-labels.tsx
 #: src/challenge/challenge-moved-screen.tsx
+#: src/conversation/tutor-deepen-rows.tsx
 #: src/journey/journey-phase-events.tsx
 #: src/journey/roadmap-lane.tsx
 #: src/journey/schedule-details.tsx
@@ -2414,6 +2415,7 @@ msgid "Today"
 msgstr "Bugün"
 
 #: src/challenge/challenge-labels.tsx
+#: src/conversation/tutor-deepen-rows.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -2939,6 +2941,57 @@ msgstr "Kaydedildi. Tercihler bölümünden değiştirebilirsin."
 msgctxt "Iecqzz"
 msgid "Where you live: {country}"
 msgstr "Yaşadığın ülke: {country}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "zZXMDL"
+msgid "Lesson to be written"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+#: src/journey/journey-phase-events.tsx
+msgctxt "3XyF4d"
+msgid "Redo"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tVZstv"
+msgid "Redo this lesson"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "0h6yGx"
+msgid "being prepared"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tZyZVu"
+msgid "Lessons removed"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "JrQaEw"
+msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "MIwM57"
+msgid "lower priority"
+msgstr ""
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "ToazT6"
+msgid "{correct, number}/{total, number} correct"
+msgstr ""
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -12744,6 +12797,11 @@ msgstr "Daha önce yanlış yaptığın sorular"
 msgctxt "hHRG9b"
 msgid "A pattern in your mistakes"
 msgstr "Tekrarlayan hataların"
+
+#: src/session/use-block-copy.ts
+msgctxt "Y92hsd"
+msgid "You asked to do this lesson again"
+msgstr ""
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

@@ -8022,7 +8022,69 @@
           }
         }
       }
-    }
+    },
+    "%lld lessons from %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lesson from %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lessons from %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new lessons" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld/%lld correct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld correct"
+          }
+        }
+      }
+    },
+    "Lesson added" : {},
+    "Lesson to be written" : {},
+    "Lessons removed" : {},
+    "Redo" : {},
+    "Redo this lesson" : {},
+    "Tomorrow" : {},
+    "being prepared" : {},
+    "lower priority" : {}
   },
   "version" : "1.0"
 }

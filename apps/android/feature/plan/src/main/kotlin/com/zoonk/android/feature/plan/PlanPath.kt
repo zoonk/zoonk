@@ -52,6 +52,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.listRowWordsStart
@@ -113,6 +114,28 @@ internal fun PathSection(
                     leading = { MarkIcon(R.drawable.ic_library) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun PendingRedoRows(page: PlanPageState) {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        page.plan.pendingRedos.orEmpty().forEachIndexed { index, redo ->
+            if (index > 0) ListDivider()
+            ListRow(
+                chevronSpace = true,
+                headline = { Text(redo.lessonTitle) },
+                leading = {
+                    Icon(
+                        painterResource(R.drawable.ic_replay),
+                        contentDescription = stringResource(R.string.tutor_deepen_redo),
+                        modifier = Modifier.size(markSize()),
+                        tint = LearnKind.Review.color,
+                    )
+                },
+                meta = redo.date?.let { date -> { TrailingText(planDate(date.toJavaLocalDate(), page.today)) } },
+            )
         }
     }
 }

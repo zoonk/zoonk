@@ -57,6 +57,29 @@ struct PlanPathSection: View {
   }
 }
 
+struct PlanPendingRedoRows: View {
+  let plan: GoalPlan
+
+  var body: some View {
+    if let redos = plan.pendingRedos, !redos.isEmpty {
+      PageSection {
+        ForEach(redos) { redo in
+          PlanMarkedRow(
+            title: Text(verbatim: redo.lessonTitle),
+            when: redo.date.map { .date(Text(verbatim: PlanDate.text($0, today: plan.today))) }
+          ) {
+            Image(systemName: LearnKind.review.systemImage)
+              .foregroundStyle(LearnKind.review.color)
+              .accessibilityLabel(Text("Redo", tableName: "Tutor"))
+          }
+        }
+      } header: {
+        EmptyView()
+      }
+    }
+  }
+}
+
 struct PlanPathRows: View {
   let context: PlanContext
 

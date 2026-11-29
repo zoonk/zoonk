@@ -33,6 +33,7 @@ import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-act
 import { type JourneyStanding, PlanNumbers } from "./journey-hero";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
+import { PendingRedoRows } from "./journey-phase-events";
 import { PlanHeader, usePlanDaysLeft } from "./plan-header";
 import { PlanRoadmap } from "./plan-roadmap";
 import { MoreSection, PathSection, PhasesSheet } from "./plan-sections";
@@ -188,6 +189,8 @@ function JourneyBody({
             {numbers("tiles", "")}
             <PlanSuggestionSlot />
           </div>
+
+          <PendingRedoRows />
 
           {structure ? (
             <>
