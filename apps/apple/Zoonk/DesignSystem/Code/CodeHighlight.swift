@@ -1,5 +1,13 @@
 import Foundation
 
+extension String {
+  /// Byte for byte: `==` takes "é" written as one character and as "e" with an accent for the
+  /// same text, though a program reads and prints them differently.
+  func isSameProgram(as other: String) -> Bool {
+    utf8.elementsEqual(other.utf8)
+  }
+}
+
 enum CodeHighlight {
   enum Kind: Equatable {
     case builtin, comment, keyword, number, plain, string
@@ -73,7 +81,8 @@ enum CodeHighlight {
     override var hash: Int {
       var hasher = Hasher()
       hasher.combine(scanner)
-      hasher.combine(code)
+      var source = code
+      source.withUTF8 { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
       return hasher.finalize()
     }
 
@@ -82,7 +91,7 @@ enum CodeHighlight {
         return false
       }
 
-      return scanner == other.scanner && code == other.code
+      return scanner == other.scanner && code.isSameProgram(as: other.code)
     }
   }
 

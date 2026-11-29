@@ -104,14 +104,16 @@ struct CodeLineField: UIViewRepresentable {
     func show(_ text: String, in field: UITextView) {
       let width = field.bounds.width > 0 ? field.bounds.width : .greatestFiniteMagnitude
 
-      guard let style, shown?.text != text || shown?.style != style || shown?.width != width
+      guard let style,
+        shown?.text.isSameProgram(as: text) != true || shown?.style != style
+          || shown?.width != width
       else {
         return
       }
 
       shown = (text, style, width)
 
-      if field.text != text {
+      if field.text?.isSameProgram(as: text) != true {
         field.text = text
       }
 

@@ -107,6 +107,17 @@ struct CodeHighlightTests {
     #expect(lines("a = 1\n\nb = 2", "python").count == 3)
   }
 
+  @Test func cachedTokensKeepTheExactSourceCodeUnits() throws {
+    let decomposed = "// cafe\u{301}"
+    let composed = "// caf\u{e9}"
+
+    _ = lines(decomposed, "java")
+    let token = try #require(lines(composed, "java").first?.first)
+
+    #expect(token.kind == .comment)
+    #expect(Array(token.text.utf16) == Array(composed.utf16))
+  }
+
   @Test func aWrappedLineKeepsItsIndentationInColumnsWithTabsAtFourColumnStops() {
     let line = CodeLineText(lines("  \t  print(x)", "python")[0])
 
