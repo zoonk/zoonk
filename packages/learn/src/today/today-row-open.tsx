@@ -18,10 +18,12 @@ export function RowOpen({
   block,
   children,
   isNext,
+  label,
 }: {
   block: DayStep;
   children: React.ReactNode;
   isNext: boolean;
+  label: string;
 }) {
   const { actions } = useTodayScreen();
   const [pending, startTransition] = useTransition();
@@ -41,6 +43,7 @@ export function RowOpen({
   if (href) {
     return (
       <LearnLink
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         href={href}
@@ -57,6 +60,7 @@ export function RowOpen({
       <button
         aria-busy={pending || undefined}
         aria-disabled={pending || undefined}
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         onClick={pending ? undefined : open}
@@ -72,15 +76,18 @@ export function RowOpen({
 
 export function LessonAgainLink({
   children,
+  label,
   lessonId,
 }: {
   children: React.ReactNode;
+  label: string;
   lessonId: string;
 }) {
   const { actions } = useTodayScreen();
 
   return (
     <LearnLink
+      aria-label={label}
       className={cn(ROW_OPEN_CLASS, "after:-inset-x-2.5")}
       href={actions.lessonAgainHref(lessonId)}
       lessonWritten

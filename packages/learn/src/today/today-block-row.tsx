@@ -80,9 +80,28 @@ function useCountsTowardMission() {
     );
 }
 
-function RowName({ block, isNext }: { block: DayStep; isNext: boolean }) {
+function useRowStatus(status: DayStep["status"]): string {
   const t = useExtracted();
-  const title = useBlockTitle();
+
+  if (status === "completed") {
+    return t(", done");
+  }
+
+  return status === "skipped" ? t(", skipped") : "";
+}
+
+function RowName({
+  block,
+  isNext,
+  status,
+  title,
+}: {
+  block: DayStep;
+  isNext: boolean;
+  status: string;
+  title: string;
+}) {
+  const t = useExtracted();
   const countsTowardMission = useCountsTowardMission()(block);
 
   return (
@@ -93,9 +112,8 @@ function RowName({ block, isNext }: { block: DayStep; isNext: boolean }) {
       )}
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
-      {title(block)}
-      {block.status === "completed" && <span className="sr-only">{t(", done")}</span>}
-      {block.status === "skipped" && <span className="sr-only">{t(", skipped")}</span>}
+      {title}
+      {status && <span className="sr-only">{status}</span>}
       {countsTowardMission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
   );
@@ -149,10 +167,17 @@ function RowTarget({
   lessonAgainId: string | null;
   opens: boolean;
 }) {
-  const name = <RowName block={block} isNext={isNext} />;
+  const title = useBlockTitle()(block);
+  const status = useRowStatus(block.status);
+  const label = `${title}${status}`;
+  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
 
   if (lessonAgainId) {
-    return <LessonAgainLink lessonId={lessonAgainId}>{name}</LessonAgainLink>;
+    return (
+      <LessonAgainLink label={label} lessonId={lessonAgainId}>
+        {name}
+      </LessonAgainLink>
+    );
   }
 
   const readsAgain = block.status === "completed" && Boolean(block.maps);
@@ -162,7 +187,7 @@ function RowTarget({
   }
 
   return (
-    <RowOpen block={block} isNext={isNext}>
+    <RowOpen block={block} isNext={isNext} label={label}>
       {name}
     </RowOpen>
   );
