@@ -1,18 +1,19 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isInside, listProcessDirectories } from "../worktree/cleanup.mts";
+import { listProcessDirectories } from "../worktree/cleanup.mts";
 
 const LAUNCHER_EXIT_MS = 60_000;
 const SERVICE_EXIT_MS = 15_000;
 const POLL_MS = 250;
 
-type RunningProcess = { command: string; directory: string; pid: number };
+type RunningProcess = { command: string; directory: string; parent: number; pid: number };
 
 /**
  * A checkout's stack is the `start.mts` launcher running at its root, which `pnpm dev`, `pnpm start`
- * and their variants run, and the app servers running in its `apps/` folders. pnpm's `sh -c`
- * wrapper ignores signals, so the launcher is the process to stop.
+ * and their variants run, and the app servers it started. pnpm's `sh -c` wrapper ignores signals,
+ * so the launcher is the process to stop. An app server another command started in the same
+ * checkout, such as a `next build` for E2E, isn't part of it.
  */
 export function findStack({
   checkout,
@@ -21,34 +22,51 @@ export function findStack({
   checkout: string;
   processes: RunningProcess[];
 }) {
+  const launchers = processes.filter(
+    ({ command, directory }) =>
+      directory === checkout && /(?:^|\/)node\s+scripts\/dev\/start\.mts\b/u.test(command),
+  );
+
+  const parents = new Map(processes.map(({ parent, pid }) => [pid, parent]));
+  const launcherPids = new Set(launchers.map(({ pid }) => pid));
+
+  const descends = (pid: number, seen = new Set<number>()): boolean => {
+    const parent = parents.get(pid);
+
+    if (parent === undefined || seen.has(pid)) {
+      return false;
+    }
+
+    return launcherPids.has(parent) || descends(parent, seen.add(pid));
+  };
+
   return {
-    launchers: processes.filter(
-      ({ command, directory }) =>
-        directory === checkout && /(?:^|\/)node\s+scripts\/dev\/start\.mts\b/u.test(command),
-    ),
+    launchers,
     services: processes.filter(
-      ({ command, directory }) =>
-        isInside({ directories: [`${checkout}/apps`], path: directory }) &&
-        /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u.test(command),
+      ({ command, pid }) =>
+        /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u.test(command) && descends(pid),
     ),
   };
 }
 
 async function listProcesses(): Promise<RunningProcess[]> {
-  const commands = new Map(
-    execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8" })
+  const table = new Map(
+    execFileSync("ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8" })
       .split("\n")
-      .map((line) => /^(?<pid>\d+)\s+(?<command>.*)$/u.exec(line.trim())?.groups)
+      .map((line) => /^(?<pid>\d+)\s+(?<parent>\d+)\s+(?<command>.*)$/u.exec(line.trim())?.groups)
       .filter((groups) => groups !== undefined)
-      .map(({ command, pid }) => [Number(pid), command ?? ""] as const),
+      .map(
+        ({ command, parent, pid }) =>
+          [Number(pid), { command: command ?? "", parent: Number(parent) }] as const,
+      ),
   );
 
-  const directories = await listProcessDirectories();
+  const listed = await listProcessDirectories();
+  const directories = new Map(listed.map(({ directory, pid }) => [pid, directory]));
 
-  return directories.flatMap(({ directory, pid }) => {
-    const command = commands.get(pid);
-    return command === undefined || pid === process.pid ? [] : [{ command, directory, pid }];
-  });
+  return [...table]
+    .filter(([pid]) => pid !== process.pid)
+    .map(([pid, row]) => ({ ...row, directory: directories.get(pid) ?? "", pid }));
 }
 
 function isRunning(pid: number): boolean {
