@@ -105,6 +105,18 @@ describe(createSourceUploadToken, () => {
     expect(issueSignedToken).not.toHaveBeenCalled();
   });
 
+  it("refuses a path that isn't ASCII before counting it, since Blob can't sign it", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await expect(
+      createSourceUploadToken({ pathname: `sources/${user.id}/${randomUUID()}-한국사 프린트.pdf` }),
+    ).resolves.toStrictEqual({ status: "invalidPathname" });
+
+    expect(issueSignedToken).not.toHaveBeenCalled();
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
   it("refuses once today's or the rolling month's uploads are used up, saying which", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
@@ -187,6 +199,14 @@ describe(isOwnUploadPathname, () => {
     );
 
     expect(isOwnUploadPathname({ pathname: "sources/user-1/notes/a.pdf", userId: "user-1" })).toBe(
+      false,
+    );
+
+    expect(isOwnUploadPathname({ pathname: "sources/user-1/프린트.pdf", userId: "user-1" })).toBe(
+      false,
+    );
+
+    expect(isOwnUploadPathname({ pathname: "sources/user-1/a\tb.pdf", userId: "user-1" })).toBe(
       false,
     );
   });

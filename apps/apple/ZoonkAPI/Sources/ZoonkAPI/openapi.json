@@ -35081,6 +35081,12 @@
                 "type": "string",
                 "maxLength": 200
               },
+              "fileName": {
+                "description": "The file's name on the learner's device. Titles the source when `title` is empty; an empty name is ignored.",
+                "nullable": true,
+                "type": "string",
+                "maxLength": 1000
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -35199,7 +35205,7 @@
               "pathname": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file (Zoonk's apps start the name with a random UUID). The name can't contain `/`, `\\`, `%`, `?`, `#`, tabs or line breaks, or end with a space."
+                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space."
               }
             },
             "required": [
