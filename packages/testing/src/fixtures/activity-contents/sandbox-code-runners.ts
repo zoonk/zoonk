@@ -134,8 +134,7 @@ export const sandboxCodeRunnerFixtures = [
     starter: String.raw`cat(4 + 3, "\n", sep = "")`,
   }),
   runner({
-    after: "  }\n}",
-    before: "object Main {\n  def main(args: Array[String]): Unit = {",
+    before: "object Main:\n  def main(args: Array[String]): Unit =",
     language: "scala",
     solution: "    println(4 * 3)",
     starter: "    println(4 + 3)",

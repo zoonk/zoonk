@@ -269,7 +269,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
   },
   scala: {
     aliases: ["sc"],
-    convention: "Use Scala 2 syntax and define main(args: Array[String]) in object Main.",
+    convention: "Use Scala 3 syntax and define main(args: Array[String]) in object Main.",
     fileName: "Main.scala",
     name: "Scala",
     runs: "sandbox",

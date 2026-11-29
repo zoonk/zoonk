@@ -1,6 +1,10 @@
 import "server-only";
 import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
 
+const scalaVersion = "3.10.1";
+const scalaArchive = `https://github.com/scala/scala3/releases/download/${scalaVersion}/scala3-${scalaVersion}.tar.gz`;
+const scalaLibrary = `/opt/scala/maven2/org/scala-lang/scala-library/${scalaVersion}/scala-library-${scalaVersion}.jar`;
+
 export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   "asm-x86-64-nasm": {
     ...defaultResources,
@@ -208,13 +212,23 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   },
   scala: {
     ...defaultResources,
-    compile: ["scalac", "-J-XX:TieredStopAtLevel=1", "-nobootcp", "Main.scala"],
+    compile: [
+      "java",
+      "-XX:TieredStopAtLevel=1",
+      "-cp",
+      "/opt/scala/lib/scala.jar",
+      "dotty.tools.dotc.Main",
+      "-color:never",
+      "-classpath",
+      scalaLibrary,
+      "Main.scala",
+    ],
     errorLine: /Main\.scala:(?<line>\d+):/u,
-    install: apt("scala openjdk-25-jdk-headless"),
-    run: ["java", "-XX:TieredStopAtLevel=1", "-cp", ".:/usr/share/java/scala-library.jar", "Main"],
+    install: `${apt("openjdk-25-jdk-headless")} && curl -fsSL ${scalaArchive} -o scala.tar.gz && echo '02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9  scala.tar.gz' | sha256sum -c - && mkdir -p /opt/scala && tar -xzf scala.tar.gz -C /opt/scala --strip-components=1 && rm scala.tar.gz`,
+    run: ["java", "-XX:TieredStopAtLevel=1", "-cp", `.:${scalaLibrary}`, "Main"],
     smoke: {
-      hello: 'object Main { def main(args: Array[String]): Unit = println("hello") }',
-      invalid: 'object Main {\n\n  val n: Int = "text"\n}',
+      hello: 'object Main:\n  def main(args: Array[String]): Unit =\n    println("hello")',
+      invalid: 'object Main:\n  def main(args: Array[String]): Unit =\n    val n: Int = "text"',
     },
   },
 } satisfies Record<string, SandboxToolchain>;
