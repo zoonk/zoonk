@@ -13,6 +13,7 @@ import {
   sandboxBase,
 } from "./sandbox-driver";
 import {
+  SANDBOX_RUN_SECONDS,
   SANDBOX_TOOLCHAINS,
   compileSeconds,
   runBudgetMs,
@@ -35,7 +36,10 @@ const CHECK_SECONDS = 20;
 const CHECK_OUTPUT_BYTES = 65_536;
 const TIMED_OUT = 137;
 const ERROR_LINE = 3;
-const MIN_COMPILE_HEADROOM = 0.5;
+const MIN_HEADROOM = 0.5;
+
+// Time the production wrapper inside the VM and leave its exit code and stderr intact.
+const TIME_STAGE = 'LC_ALL=C TIMEFORMAT=%3R; { time "$@" 2>&3; } 3>&2 2>"$0"';
 
 type VerifyFork = "all" | "new" | "none";
 
@@ -115,37 +119,73 @@ async function smokePrograms({
   language: SandboxLanguage;
   sandbox: ProgramSandbox;
 }) {
-  const { hello, invalid } = SANDBOX_TOOLCHAINS[language].smoke;
-  const timings = { compileMs: 0, firstOutputMs: 0 };
+  const { hello, invalid, message } = SANDBOX_TOOLCHAINS[language].smoke;
+  const timings = { compile: 0, outputAt: 0, run: 0 };
   const runId = randomUUID();
+  const staged = `${SANDBOX_STAGING_DIR}/${runId}`;
 
   const observed: ProgramSandbox = {
     ...sandbox,
     read: async (path) => {
-      const output = await sandbox.read(path);
+      const phase = path === `${staged}/compile.stdout` ? "compile" : "run";
 
-      if (path === `${SANDBOX_STAGING_DIR}/${runId}/run.stdout`) {
-        timings.firstOutputMs = performance.now() - began;
+      if (path !== `${staged}/${phase}.stdout`) {
+        return sandbox.read(path);
       }
+
+      const [output, elapsed] = await Promise.all([
+        sandbox.read(path).then((stdout) => {
+          if (phase === "run") {
+            timings.outputAt = performance.now();
+          }
+
+          return stdout;
+        }),
+        sandbox.read(`${staged}/${phase}.seconds`),
+      ]);
+
+      if (!/^\d+\.\d{3}$/u.test(elapsed.trim())) {
+        throw new Error(`${language} hello did not report its ${phase} time`);
+      }
+
+      timings[phase] = Number(elapsed) * MS_PER_SECOND;
 
       return output;
     },
-    run: async (command) => {
-      const started = performance.now();
-      const exitCode = await sandbox.run(command);
+    run: (command) => {
+      const [phase] = command.args;
 
-      if (command.args[0] === "compile") {
-        timings.compileMs = performance.now() - started;
+      if (phase !== "compile" && phase !== "run") {
+        return sandbox.run(command);
       }
 
-      return exitCode;
+      return sandbox.run({
+        args: ["-c", TIME_STAGE, `${staged}/${phase}.seconds`, command.cmd, ...command.args],
+        cmd: "/bin/bash",
+        sudo: command.sudo,
+      });
     },
   };
 
   const good = await executeSandboxProgram({ code: hello, language, runId, sandbox: observed });
 
-  if (good.stop !== "done" || good.output.trim() !== "hello") {
+  if (good.stop !== "done" || good.output.trim() !== "hello" || good.errorOutput !== "") {
     throw new Error(`${language} hello smoke failed (${good.stop}): ${good.errorOutput}`);
+  }
+
+  const compileLimitMs = compileSeconds(language) * MS_PER_SECOND;
+  const compileMs = Math.round(timings.compile);
+  const runLimitMs = SANDBOX_RUN_SECONDS * MS_PER_SECOND;
+  const runToOutputMs = Math.round(timings.run);
+
+  if (compileMs > compileLimitMs * (1 - MIN_HEADROOM)) {
+    throw new Error(
+      `${language} hello compile took ${compileMs} ms of its ${compileLimitMs} ms limit`,
+    );
+  }
+
+  if (compileLimitMs === 0 && runToOutputMs >= runLimitMs * (1 - MIN_HEADROOM)) {
+    throw new Error(`${language} hello run took ${runToOutputMs} ms of its ${runLimitMs} ms limit`);
   }
 
   const bad = await executeSandboxProgram({
@@ -155,18 +195,9 @@ async function smokePrograms({
     sandbox,
   });
 
-  if (bad.stop !== "error" || bad.error?.line !== ERROR_LINE) {
+  if (bad.stop !== "error" || bad.error?.line !== ERROR_LINE || bad.error.message !== message) {
     throw new Error(
-      `${language} syntax smoke expected line ${ERROR_LINE}, got ${bad.error?.line ?? "no line"} (${bad.stop}): ${bad.errorOutput}`,
-    );
-  }
-
-  const compileLimitMs = compileSeconds(language) * MS_PER_SECOND;
-  const compileMs = Math.round(timings.compileMs);
-
-  if (timings.compileMs > compileLimitMs * (1 - MIN_COMPILE_HEADROOM)) {
-    throw new Error(
-      `${language} hello compile took ${compileMs} ms of its ${compileLimitMs} ms limit`,
+      `${language} syntax smoke expected line ${ERROR_LINE}: ${message}. Got ${bad.stop} ${JSON.stringify(bad.error)}. Output: ${bad.errorOutput}`,
     );
   }
 
@@ -174,7 +205,10 @@ async function smokePrograms({
     compileHeadroomMs: compileLimitMs - compileMs,
     compileLimitMs,
     compileMs,
-    firstOutputMs: Math.round(timings.firstOutputMs),
+    firstOutputMs: Math.round(timings.outputAt - began),
+    invalidError: bad.error,
+    runLimitMs,
+    runToOutputMs,
   };
 }
 

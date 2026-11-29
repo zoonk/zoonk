@@ -16,6 +16,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       hello:
         "section .rodata\nmsg: db 'hello', 10\nsection .text\nglobal _start\n_start:\n  mov eax, 1\n  mov edi, 1\n  lea rsi, [rel msg]\n  mov edx, 6\n  syscall\n  mov eax, 60\n  xor edi, edi\n  syscall",
       invalid: "section .text\n_start:\n  mov eax, missing",
+      message: "symbol `missing' not defined",
     },
   },
   bash: {
@@ -23,7 +24,11 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /main\.sh: line (?<line>\d+):/u,
     install: apt("bash"),
     run: ["bash", "--noprofile", "--norc", "main.sh"],
-    smoke: { hello: String.raw`printf 'hello\n'`, invalid: "\n\n)" },
+    smoke: {
+      hello: String.raw`printf 'hello\n'`,
+      invalid: "\n\n)",
+      message: "syntax error near unexpected token `)'",
+    },
   },
   // oxlint-disable-next-line id-length -- C uses its canonical one-letter language ID.
   c: {
@@ -35,11 +40,12 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     smoke: {
       hello: '#include <stdio.h>\nint main(void) { puts("hello"); }',
       invalid: "int main(void) {\n\n  return missing;\n}",
+      message: "‘missing’ undeclared (first use in this function)",
     },
   },
   cobol: {
     ...defaultResources,
-    compile: ["cobc", "-free", "-x", "-o", "main", "main.cob"],
+    compile: ["cobc", "-A", "-w", "-free", "-x", "-o", "main", "main.cob"],
     errorLine: /main\.cob:(?<line>\d+):/u,
     install: apt("gnucobol libc6-dev"),
     run: nativeRun,
@@ -47,14 +53,20 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       hello:
         'identification division.\nprogram-id. hello-world.\nprocedure division.\n    display "hello"\n    stop run.\n',
       invalid: "identification division.\nprogram-id. hello-world.\nprocedure divison.\n",
+      message: "syntax error, unexpected Identifier, expecting DIVISION",
     },
   },
   "common-lisp": {
     ...defaultResources,
     errorLine: /Line: (?<line>\d+), Column:/u,
+    errorMessage: /READ error during LOAD:\s*(?<message>[^\n]+)/u,
     install: apt("sbcl"),
     run: ["sbcl", "--script", "main.lisp"],
-    smoke: { hello: '(format t "hello~%")', invalid: "\n\n)" },
+    smoke: {
+      hello: '(format t "hello~%")',
+      invalid: "\n\n)",
+      message: "unmatched close parenthesis",
+    },
   },
   dart: {
     ...defaultResources,
@@ -64,14 +76,16 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     smoke: {
       hello: 'void main() { print("hello"); }',
       invalid: "void main() {\n\n  missing();\n}",
+      message: "Method not found: 'missing'.",
     },
   },
   elixir: {
     ...defaultResources,
     errorLine: /main\.exs:(?<line>\d+):/u,
+    errorMessage: /^\*\* \([^)]+\) (?:[^\n]+:\n[ \t]*error:[ \t]*)?(?<message>[^\n]+)/mu,
     install: apt("elixir"),
     run: ["elixir", "main.exs"],
-    smoke: { hello: 'IO.puts("hello")', invalid: "\n\n)" },
+    smoke: { hello: 'IO.puts("hello")', invalid: "\n\n)", message: "unexpected token: )" },
   },
   erlang: {
     ...defaultResources,
@@ -81,6 +95,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     smoke: {
       hello: '#!/usr/bin/env escript\nmain(_) -> io:format("hello~n").',
       invalid: "#!/usr/bin/env escript\nmain(_) ->\n    ).",
+      message: "syntax error before: ')'",
     },
   },
   fortran: {
@@ -92,6 +107,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     smoke: {
       hello: "program main\n  write(*, '(A)') 'hello'\nend program",
       invalid: "program main\n  implicit none\n  print *, missing\nend program",
+      message: "Symbol ‘missing’ at (1) has no IMPLICIT type",
     },
   },
   fsharp: {
@@ -104,6 +120,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       "-o",
       "out",
       "--nologo",
+      "-clp:ErrorsOnly;NoSummary",
       "-v",
       "q",
     ],
@@ -114,19 +131,30 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     },
     install: apt("dotnet-sdk-10.0"),
     run: ["dotnet", "out/main.dll"],
-    smoke: { hello: 'printfn "hello"', invalid: '\n\nprintfn "%d" missing' },
+    smoke: {
+      hello: 'printfn "hello"',
+      invalid: '\n\nprintfn "%d" missing',
+      message: "The value or constructor 'missing' is not defined.",
+    },
   },
   haskell: {
     ...defaultResources,
-    compile: ["ghc", "-o", "main", "Main.hs"],
+    compile: ["ghc", "-v0", "-o", "main", "Main.hs"],
     errorLine: /Main\.hs:(?<line>\d+):/u,
+    errorMessage: /^Main\.hs:\d+:\d+: error:\s*(?:\[GHC-\d+\]\s*)?(?:•\s*)?(?<message>[^\n]+)/mu,
     install: apt("ghc libc6-dev"),
     run: nativeRun,
-    smoke: { hello: 'main = putStrLn "hello"', invalid: "\n\nmain = missing" },
+    smoke: {
+      hello: 'main = putStrLn "hello"',
+      invalid: "\n\nmain = missing",
+      message: "Variable not in scope: missing",
+    },
   },
   julia: {
     ...defaultResources,
-    errorLine: /main\.jl:(?<line>\d+):/u,
+    errorLine: /main\.jl:(?<line>\d+)(?::|$)/mu,
+    errorMessage:
+      /^ERROR: (?:LoadError: )?(?:ParseError:\n[\s\S]*?^#[^\n]*?──[ \t]*)?(?<message>[^\n]+)/mu,
     install:
       "curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.4-linux-x86_64.tar.gz -o julia.tar.gz && echo 'cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz",
     run: [
@@ -138,14 +166,14 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       "-O0",
       "main.jl",
     ],
-    smoke: { hello: 'println("hello")', invalid: "\n\nx = )" },
+    smoke: { hello: 'println("hello")', invalid: "\n\nx = )", message: "unexpected `)`" },
   },
   lua: {
     ...defaultResources,
     errorLine: /main\.lua:(?<line>\d+):/u,
     install: apt("lua5.4"),
     run: ["lua5.4", "main.lua"],
-    smoke: { hello: 'print("hello")', invalid: "\n\n)" },
+    smoke: { hello: 'print("hello")', invalid: "\n\n)", message: "unexpected symbol near ')'" },
   },
   ocaml: {
     ...defaultResources,
@@ -153,35 +181,48 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /"main\.ml", line (?<line>\d+),/u,
     install: apt("ocaml"),
     run: nativeRun,
-    smoke: { hello: 'print_endline "hello"', invalid: "\n\nlet () = missing ()" },
+    smoke: {
+      hello: 'print_endline "hello"',
+      invalid: "\n\nlet () = missing ()",
+      message: "Unbound value missing",
+    },
   },
   octave: {
     ...defaultResources,
     errorLine: /(?:near line |\bmain at line )(?<line>\d+)/u,
+    errorMessage:
+      /^(?:error: parse error near line [^\n]*\n\s*|error: )(?<message>[^\n]+?)(?= near line \d+|$)/mu,
     install: apt("octave"),
     run: ["octave-cli", "--norc", "--quiet", "main.m"],
     smoke: {
       hello: 'disp("hello");',
       invalid: "% Calculate the cost of four passes.\nprice = 3;\ntotal = 4 * );",
+      message: "syntax error",
     },
   },
   pascal: {
     ...defaultResources,
-    compile: ["fpc", "-omain", "main.pas"],
+    compile: ["fpc", "-v0", "-l-", "-omain", "main.pas"],
     errorLine: /main\.pas\((?<line>\d+),\d+\)\s+(?:Error|Fatal):/u,
     install: apt("fp-compiler"),
     run: nativeRun,
     smoke: {
       hello: "program Hello;\nbegin\n  writeln('hello');\nend.",
       invalid: "program Hello;\nbegin\n  missing;\nend.",
+      message: 'Identifier not found "missing"',
     },
   },
   perl: {
     ...defaultResources,
     errorLine: /main\.pl line (?<line>\d+)/u,
+    errorMessage: /^(?<message>[^\n]+?) at main\.pl line \d+(?:, (?<detail>[^\n]+))?/mu,
     install: apt("perl"),
     run: ["perl", "main.pl"],
-    smoke: { hello: String.raw`print "hello\n";`, invalid: "\n\n)" },
+    smoke: {
+      hello: String.raw`print "hello\n";`,
+      invalid: "\n\n)",
+      message: 'syntax error, near ")"',
+    },
   },
   prolog: {
     ...defaultResources,
@@ -200,7 +241,11 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       "-t",
       "halt",
     ],
-    smoke: { hello: "main :- writeln(hello).", invalid: "\n\nmain :- )." },
+    smoke: {
+      hello: "main :- writeln(hello).",
+      invalid: "\n\nmain :- ).",
+      message: "Syntax error: Illegal start of term",
+    },
   },
   // oxlint-disable-next-line id-length -- R uses its canonical one-letter language ID.
   r: {
@@ -208,7 +253,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /main\.R:(?<line>\d+):/u,
     install: apt("r-base-core"),
     run: ["Rscript", "--vanilla", "-e", "source('main.R')"],
-    smoke: { hello: String.raw`cat("hello\n")`, invalid: "\n\n)" },
+    smoke: { hello: String.raw`cat("hello\n")`, invalid: "\n\n)", message: "unexpected ')'" },
   },
   scala: {
     ...defaultResources,
@@ -224,11 +269,14 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       "Main.scala",
     ],
     errorLine: /Main\.scala:(?<line>\d+):/u,
+    errorMessage:
+      /^[ \t]*\|[ \t]*(?<message>[A-Za-z][^\n]*)(?:\n[ \t]*\|[ \t]*(?<detail>Required:[^\n]*))?/mu,
     install: `${apt("openjdk-25-jdk-headless")} && curl -fsSL ${scalaArchive} -o scala.tar.gz && echo '02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9  scala.tar.gz' | sha256sum -c - && mkdir -p /opt/scala && tar -xzf scala.tar.gz -C /opt/scala --strip-components=1 && rm scala.tar.gz`,
     run: ["java", "-XX:TieredStopAtLevel=1", "-cp", `.:${scalaLibrary}`, "Main"],
     smoke: {
       hello: 'object Main:\n  def main(args: Array[String]): Unit =\n    println("hello")',
       invalid: 'object Main:\n  def main(args: Array[String]): Unit =\n    val n: Int = "text"',
+      message: 'Found: ("text" : String), Required: Int',
     },
   },
 } satisfies Record<string, SandboxToolchain>;

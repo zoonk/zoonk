@@ -3,9 +3,10 @@ import "server-only";
 export type SandboxToolchain = {
   compile?: readonly string[];
   errorLine: RegExp;
+  errorMessage?: RegExp;
   install: string;
   run: readonly string[];
-  smoke: { hello: string; invalid: string };
+  smoke: { hello: string; invalid: string; message: string };
   files?: Record<string, string>;
   vcpus: 1 | 2;
   /** Fills the learner's caches in the base, for work too slow to fit a learner's first compile. */

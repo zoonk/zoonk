@@ -45,6 +45,22 @@ describe("sandbox program commands", () => {
     ]);
   });
 
+  it("only returns the running program's stderr when compilation succeeds", async () => {
+    const sandbox = scriptedSandbox({
+      compile: { stderr: "compiler warning\n", stdout: "compiler progress\n" },
+      run: { stderr: "program message\n", stdout: "hello\n" },
+    });
+
+    await expect(
+      executeSandboxProgram({ code: "correct", language: "java", runId: randomUUID(), sandbox }),
+    ).resolves.toMatchObject({
+      error: null,
+      errorOutput: "program message\n",
+      output: "hello\n",
+      stop: "done",
+    });
+  });
+
   it("reports a long compile error as an error on its line, with capped diagnostics", async () => {
     const note = "note:   candidate expects 2 arguments, 1 provided\n".repeat(400);
 

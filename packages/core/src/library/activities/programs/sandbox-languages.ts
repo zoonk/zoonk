@@ -21,6 +21,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     smoke: {
       hello: '#include <iostream>\nint main() { std::cout << "hello\\n"; }',
       invalid: "\n\nint main() { missing; }",
+      message: "‘missing’ was not declared in this scope",
     },
   },
   csharp: {
@@ -33,6 +34,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       "-o",
       "out",
       "--nologo",
+      "-clp:ErrorsOnly;NoSummary",
       "-v",
       "q",
     ],
@@ -43,7 +45,11 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     },
     install: apt("dotnet-sdk-10.0"),
     run: ["dotnet", "out/main.dll"],
-    smoke: { hello: 'Console.WriteLine("hello");', invalid: "\n\nMissing();" },
+    smoke: {
+      hello: 'Console.WriteLine("hello");',
+      invalid: "\n\nMissing();",
+      message: "The name 'Missing' does not exist in the current context",
+    },
     vcpus: 2,
   },
   go: {
@@ -55,6 +61,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     smoke: {
       hello: 'package main\nimport "fmt"\nfunc main() { fmt.Println("hello") }',
       invalid: "package main\n\nfunc main() { missing() }",
+      message: "undefined: missing",
     },
     // A cold build cache compiles fmt alone for longer than the compile limit at one vCPU.
     warm: "go build std",
@@ -69,6 +76,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       hello:
         'class Main { public static void main(String[] args) { System.out.println("hello"); } }',
       invalid: "\n\nclass Main { public static void main(String[] args) { missing(); } }",
+      message: "cannot find symbol",
     },
   },
   kotlin: {
@@ -77,22 +85,36 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /Main\.kt:(?<line>\d+):/u,
     install: `${apt("openjdk-25-jdk-headless unzip")} && curl -fsSL ${kotlinArchive} -o kotlin.zip && echo 'ba1b9e6eb6ddc3275079224f2e9ea4a2b02eef7d59ce2d38404f04b22613c20a  kotlin.zip' | sha256sum -c - && unzip -q -o kotlin.zip -d /opt && rm kotlin.zip`,
     run: ["/opt/kotlinc/bin/kotlin", "-classpath", "main.jar", "MainKt"],
-    smoke: { hello: 'fun main() { println("hello") }', invalid: "\n\nfun main() { missing() }" },
+    smoke: {
+      hello: 'fun main() { println("hello") }',
+      invalid: "\n\nfun main() { missing() }",
+      message: "unresolved reference 'missing'.",
+    },
     vcpus: 2,
   },
   php: {
     ...defaultResources,
     errorLine: /main\.php(?::| on line )(?<line>\d+)/u,
+    errorMessage:
+      /^(?:Parse error: |Fatal error: (?:Uncaught \w+: )?)(?<message>[^\n]+?) in [^\n]*main\.php(?: on line |:)\d+$/mu,
     install: apt("php-cli"),
     run: ["php", "-n", "-d", "display_errors=stderr", "-d", "log_errors=0", "main.php"],
-    smoke: { hello: String.raw`<?php echo "hello\n";`, invalid: "<?php\n\necho ;" },
+    smoke: {
+      hello: String.raw`<?php echo "hello\n";`,
+      invalid: "<?php\n\necho ;",
+      message: 'syntax error, unexpected token ";"',
+    },
   },
   ruby: {
     ...defaultResources,
     errorLine: /main\.rb:(?<line>\d+)/u,
     install: apt("ruby"),
     run: ["ruby", "main.rb"],
-    smoke: { hello: 'puts "hello"', invalid: "\n\n)" },
+    smoke: {
+      hello: 'puts "hello"',
+      invalid: "\n\n)",
+      message: "syntax error, unexpected ')' (SyntaxError)",
+    },
   },
   rust: {
     ...defaultResources,
@@ -100,7 +122,11 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /main\.rs:(?<line>\d+):/u,
     install: apt("rustc gcc"),
     run: nativeRun,
-    smoke: { hello: 'fn main() { println!("hello"); }', invalid: "\n\nfn main() { missing(); }" },
+    smoke: {
+      hello: 'fn main() { println!("hello"); }',
+      invalid: "\n\nfn main() { missing(); }",
+      message: "cannot find function `missing` in this scope",
+    },
   },
   swift: {
     ...defaultResources,
@@ -108,7 +134,11 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /main\.swift:(?<line>\d+):/u,
     install: `${apt("binutils binutils-gold libc6-dev libcurl4-openssl-dev libedit2 libgcc-15-dev libpython3-dev libsqlite3-0 libstdc++-15-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev")} && mkdir -p /opt/swift && curl -fsSL ${swiftArchive} -o swift.tar.gz && echo '0e408a922a6f00955cbc61ef7a1c40cee3bdbbecb7d50b98ad9aa3b943045613  swift.tar.gz' | sha256sum -c - && tar -xzf swift.tar.gz -C /opt/swift --strip-components=1 && rm swift.tar.gz`,
     run: nativeRun,
-    smoke: { hello: 'print("hello")', invalid: "\n\nmissing()" },
+    smoke: {
+      hello: 'print("hello")',
+      invalid: "\n\nmissing()",
+      message: "cannot find 'missing' in scope",
+    },
   },
   typescript: {
     ...defaultResources,
@@ -128,6 +158,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     smoke: {
       hello: 'const greeting: string = "hello"; console.log(greeting);',
       invalid: '\n\nconst x: number = "text";',
+      message: "Type 'string' is not assignable to type 'number'.",
     },
   },
 };

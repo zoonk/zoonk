@@ -19,6 +19,7 @@ const SIGNAL_KILLED = 137;
 
 const ERROR_LABEL = /^(?:error|warning)(?:\[\w+\]| \w+)?:\s*/iu;
 const TRAILING_PROJECT = /\s+\[[^\]]+\]$/u;
+const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
 
 /**
  * The one line that names what went wrong, without the file and position the editor already
@@ -46,10 +47,20 @@ function errorMessage(errorLine: RegExp, errorOutput: string) {
 }
 
 export function sandboxRunError(language: SandboxLanguage, errorOutput: string) {
-  const { errorLine } = SANDBOX_TOOLCHAINS[language];
-  const line = Number(errorLine.exec(errorOutput)?.groups?.line) || null;
+  const toolchain = SANDBOX_TOOLCHAINS[language];
+  const diagnostics = errorOutput.replaceAll(SANDBOX_WORK_DIRECTORY, "");
+  const line = Number(toolchain.errorLine.exec(diagnostics)?.groups?.line) || null;
+  const matched = toolchain.errorMessage?.exec(diagnostics)?.groups;
 
-  return { line, message: errorMessage(errorLine, errorOutput) };
+  return {
+    line,
+    message: matched?.message
+      ? [matched.message, matched.detail]
+          .filter(Boolean)
+          .join(", ")
+          .replace(/^(?<label>\w+:)[ \t]+/u, "$<label> ")
+      : errorMessage(toolchain.errorLine, diagnostics),
+  };
 }
 
 async function runStage({
@@ -116,7 +127,7 @@ function resultOf({
   language: SandboxLanguage;
 }): CodeRunResult {
   const output = run?.stdout ?? "";
-  const errors = (compile?.stdout ?? "") + (compile?.stderr ?? "") + (run?.stderr ?? "");
+  const errors = run?.stderr ?? (compile?.stdout ?? "") + (compile?.stderr ?? "");
 
   const stop = stopOf({ compile, run });
 
