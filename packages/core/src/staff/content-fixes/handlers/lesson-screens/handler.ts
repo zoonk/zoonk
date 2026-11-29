@@ -30,7 +30,7 @@ async function resolve(
 ): Promise<Resolution<StoredScreens>> {
   const { id } = proposed;
 
-  const unavailable = await lessonProblem(db, id);
+  const unavailable = await lessonProblem(db, { lessonId: id });
 
   if (unavailable) {
     return refuse(unavailable);
