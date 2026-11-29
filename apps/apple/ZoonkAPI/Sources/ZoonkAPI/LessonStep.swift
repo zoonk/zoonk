@@ -50,10 +50,24 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     self.content = content
   }
 
+  /// A screen whose kind or content this build can't read, such as a value added to a kind it
+  /// knows, keeps its place as one it can't play, so the rest of the response still plays.
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    id = try container.decode(String.self, forKey: .id)
-    position = try container.decode(Int.self, forKey: .position)
+    let id = try container.decode(String.self, forKey: .id)
+    let position = try container.decode(Int.self, forKey: .position)
+
+    do {
+      self = try LessonStep(id: id, position: position, in: container)
+    } catch is DecodingError {
+      let skillId = (try? container.decodeIfPresent(String.self, forKey: .skillId)) ?? nil
+      self = LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
+    }
+  }
+
+  private init(id: String, position: Int, in container: KeyedDecodingContainer<CodingKeys>) throws {
+    self.id = id
+    self.position = position
     skillId = try container.decodeIfPresent(String.self, forKey: .skillId)
     citation = try container.decodeIfPresent(LessonCitation.self, forKey: .citation)
     image = try container.decodeIfPresent(LessonStepImage.self, forKey: .image)

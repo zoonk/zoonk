@@ -1226,6 +1226,36 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(unplayable, [["go", "future"]])
   }
 
+  /// A value added to a kind of screen this build knows, such as a new hook variant, makes only
+  /// that screen one the learner passes; it keeps its place and the rest of the lesson opens.
+  func testANewValueInsideAKnownScreenLeavesOnlyThatScreenUnplayable() async throws {
+    let api = LessonPlayerAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!,
+        transport: JSONTransport(
+          body: #"""
+            {"status": "ready", "tutorSuggestions": [], "lesson": {
+              "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
+              "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null,
+              "chapter": null, "level": "beginner", "skills": [], "summary": null,
+              "targetLanguage": null, "steps": [
+                {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0,
+                 "skillId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59", "kind": "hook",
+                 "content": {"variant": "poll", "text": "Which do you use most?"}},
+                {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a52", "position": 1,
+                 "kind": "explanation", "content": {"title": null, "text": "Sums add up."}}]}}
+            """#)))
+
+    guard case .ready(let lesson) = try await api.getLesson(id: "lesson", token: "token") else {
+      return XCTFail("Expected a ready lesson")
+    }
+
+    XCTAssertEqual(lesson.steps.map(\.kind), [.unsupported, .explanation])
+    XCTAssertEqual(lesson.steps.map(\.position), [0, 1])
+    XCTAssertEqual(lesson.steps.first?.id, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51")
+    XCTAssertEqual(lesson.steps.first?.skillId, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59")
+  }
+
   func testAFinishThatFailedTriesAgainWhenTheLearnerComesBack() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(
