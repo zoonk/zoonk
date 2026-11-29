@@ -11,7 +11,12 @@ import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../block-minutes";
-import { getBlockItemIds, readBlockPayload, toBlockPayload } from "../block-payload";
+import {
+  getBlockItemIds,
+  isLearnerSkipped,
+  readBlockPayload,
+  toBlockPayload,
+} from "../block-payload";
 import { type ExtraTime, type UpNextDay, isScheduledMock, listsUpNext } from "../extra-time";
 import { type PlannedBlock } from "../session-builder";
 import { type DayBlockInput } from "./day-block-view";
@@ -109,10 +114,13 @@ const EXTRA_LESSON_WINDOW = 6;
 
 export type ExtraBlocks = [PlannedBlock, ...PlannedBlock[]];
 
-function getLessonsDoneToday(session: ExtraDay): Set<string> {
+/** Lessons today already holds, done or skipped by the learner: "Put back today" is their way back. */
+function getHeldToday(session: ExtraDay): Set<string> {
   return new Set(
     session.blocks.flatMap((block) =>
-      block.lessonId && block.status === "completed" ? [block.lessonId] : [],
+      block.status === "completed" || isLearnerSkipped(block)
+        ? [block.lessonId, readBlockPayload(block).planItemId].filter((id) => id !== null)
+        : [],
     ),
   );
 }
@@ -136,12 +144,12 @@ export async function buildExtraLessons({
     return [];
   }
 
-  const done = getLessonsDoneToday(session);
+  const held = getHeldToday(session);
 
   const [items, plan] = await Promise.all([
     prisma.planItem.findMany({
       orderBy: { position: "asc" },
-      take: EXTRA_LESSON_WINDOW + done.size,
+      take: EXTRA_LESSON_WINDOW + held.size,
       where: {
         kind: { in: [...LEARN_KINDS] },
         plan: { goalId },
@@ -153,7 +161,9 @@ export async function buildExtraLessons({
   ]);
 
   const lessons = await loadPlanLessons({
-    items: items.filter((item) => !item.lessonId || !done.has(item.lessonId)),
+    items: items.filter(
+      (item) => !held.has(item.id) && (!item.lessonId || !held.has(item.lessonId)),
+    ),
     paceFactor: parsePlanSettings(plan?.settings).pace?.factor,
   });
 

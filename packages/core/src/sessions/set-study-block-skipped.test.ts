@@ -25,11 +25,13 @@ import {
 } from "./_utils/day-session-snapshot";
 import { followPlanChangeToday } from "./_utils/refresh-day-session";
 import { settleSessionDay } from "./_utils/settle-session-day";
+import { addExtraStudyBlock } from "./add-extra-study-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { toDayBlockRef } from "./day-block";
 import { finishStudyBlock } from "./finish-study-block";
 import { getSessionPageView } from "./get-session-page-view";
+import { getStudySession } from "./get-study-session";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { openStudyBlock } from "./open-block";
 import { setStudyBlockSkipped } from "./set-study-block-skipped";
@@ -651,6 +653,57 @@ describe(setStudyBlockSkipped, () => {
     await expect(blockRow(block.id)).resolves.toMatchObject({
       payload: { skippedAt: SESSION_NOW.toISOString() },
       status: "skipped",
+    });
+  });
+
+  it("leaves lessons skipped today out of what's up next and out of more time", async () => {
+    const user = await userFixture();
+
+    const { goal, lessons, planItems } = await sessionGoalFixture({
+      challengesDone: true,
+      itemsPerSkill: 0,
+      lessons: 4,
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: SESSION_TODAY,
+      plannedMinutes: 10,
+      userId: user.id,
+    });
+
+    const blocks = await Promise.all(
+      lessons
+        .slice(0, 2)
+        .map((lesson, index) =>
+          studySessionBlockFixture({
+            estimatedMinutes: 5,
+            lessonId: lesson.id,
+            payload: { planItemId: planItems[index]!.id, title: lesson.title },
+            position: index,
+            sessionId: session.id,
+          }),
+        ),
+    );
+
+    for (const block of blocks) {
+      // oxlint-disable-next-line no-await-in-loop -- one skip at a time, as a learner taps them.
+      await setStudyBlockSkipped(skipInput(block.id));
+    }
+
+    const view = await getStudySession({ input: {}, sessionId: session.id });
+
+    expect(view.status === "ready" && view.session.extraTime).toMatchObject({
+      available: true,
+      lessons: lessons.slice(2).map(({ title }) => ({ title })),
+    });
+
+    await expect(addExtraStudyBlock({ input: {}, sessionId: session.id })).resolves.toMatchObject({
+      block: { lessonId: lessons[2]!.id },
+      status: "ready",
     });
   });
 });
