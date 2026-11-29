@@ -1,16 +1,19 @@
 import { readFileSync } from "node:fs";
 
-const GIT = String.raw`\bgit(?:\s+-C\s+\S+)?\s+`;
+const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--no-pager|--[\w-]+=\S+))*\s+`;
 const ARGS = String.raw`(?:[^;&|\n]*\s)?`;
 
 const RULES = [
   {
-    pattern: new RegExp(String.raw`${GIT}add\s+${ARGS}(?:-A|--all|\.)(?=$|[\s;&|])`, "u"),
+    pattern: new RegExp(String.raw`${GIT}add\s+${ARGS}(?:-A|--all|\.\/?)(?=$|[\s;&|])`, "u"),
     reason:
       "Stage only this change's own paths (`git add <path>…`), so another agent's work in the tree stays out of your commit.",
   },
   {
-    pattern: new RegExp(String.raw`${GIT}commit\s+${ARGS}-[a-zA-Z]*a[a-zA-Z]*(?=$|[\s;&|])`, "u"),
+    pattern: new RegExp(
+      String.raw`${GIT}commit\s+${ARGS}(?:--all|-[a-zA-Z]*a[a-zA-Z]*)(?=$|[\s;&|])`,
+      "u",
+    ),
     reason: "Stage this change's paths with `git add <path>…`, then commit without `-a`.",
   },
   {

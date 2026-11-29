@@ -1,11 +1,11 @@
 # Commands the repository's instructions forbid, so a Codex session can't run them by accident.
 prefix_rule(
-    pattern = ["git", "add", ["-A", "--all", "."]],
+    pattern = ["git", "add", ["-A", "--all", ".", "./"]],
     decision = "forbidden",
     justification = "Stage only this change's own paths with `git add <path>`.",
 )
 prefix_rule(
-    pattern = ["git", "commit", ["--amend", "-a", "-am", "--no-verify"]],
+    pattern = ["git", "commit", ["--amend", "-a", "-am", "--all", "--no-verify"]],
     decision = "forbidden",
     justification = "Add a new commit of this change's staged paths, and fix what the hooks report.",
 )
