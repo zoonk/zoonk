@@ -120,6 +120,14 @@ export function WriteScreen({
       }
       headerEnd={
         <>
+          <span className="flex lg:hidden">
+            <DetailsDrawer label={t("Question")} title={essay.writing.title} trigger="bar">
+              <div className="flex flex-col gap-8">
+                {question}
+                <WritingCriteriaSection writing={essay.writing} />
+              </div>
+            </DetailsDrawer>
+          </span>
           {skip && status !== "pending" && (
             <TaskHeaderMenu>
               <StudyBlockSkipItem
@@ -141,14 +149,6 @@ export function WriteScreen({
               />
             </TaskHeaderMenu>
           )}
-          <span className="flex lg:hidden">
-            <DetailsDrawer label={t("Question")} title={essay.writing.title} trigger="bar">
-              <div className="flex flex-col gap-8">
-                {question}
-                <WritingCriteriaSection writing={essay.writing} />
-              </div>
-            </DetailsDrawer>
-          </span>
         </>
       }
       headerTitle={<TaskHeaderTitle title={label} />}

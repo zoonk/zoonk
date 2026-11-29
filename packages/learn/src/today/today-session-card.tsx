@@ -93,7 +93,7 @@ function SessionQueue({ next }: { next: DayStep | null }) {
       {foldsDone && (
         <FoldRow
           controls={SESSION_LIST_ID}
-          done
+          done={done.some((block) => block.status === "completed")}
           label={doneLabel}
           onToggle={() => setDoneOpen((open) => !open)}
           open={doneOpen}
