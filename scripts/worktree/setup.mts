@@ -115,7 +115,7 @@ async function setupDatabases({ isolated, source }: { isolated: boolean; source:
 
   await together(
     databases
-      .filter((database) => database.fresh)
+      .filter((database) => database.markReady)
       .map((database) => markDatabase({ database, ready: true, source, worktree })),
   );
 

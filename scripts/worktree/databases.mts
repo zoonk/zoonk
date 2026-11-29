@@ -14,8 +14,14 @@ import {
   withDatabaseLock,
 } from "./postgres.mts";
 
-/** A fresh database is marked ready only once it's migrated and has its content. */
-export type CheckoutDatabase = { fresh: boolean; mode: DatabaseMode; seed: boolean; url: URL };
+/** A fresh or adopted database is marked ready only once it's migrated and has its content. */
+export type CheckoutDatabase = {
+  fresh: boolean;
+  markReady: boolean;
+  mode: DatabaseMode;
+  seed: boolean;
+  url: URL;
+};
 
 function prisma({
   args,
@@ -162,9 +168,10 @@ export function markDatabase({
 }
 
 /**
- * The primary checkout keeps a database its setup didn't create. A worktree's copy is named after the
- * worktree's own path, so one setup didn't finish, such as one a Prisma command created before setup
- * ran, is rebuilt.
+ * The primary checkout keeps a database its setup didn't create, unmarked. A worktree's copy is
+ * named after the worktree's own path, so a worktree adopts one its setup didn't create, such as one
+ * a Prisma command made before setup ran, keeping its rows; the regular seed only fills in what's
+ * missing, so test copies get it again. Only a copy this checkout's setup left unfinished is rebuilt.
  */
 async function prepareDatabase({
   database,
@@ -195,18 +202,18 @@ async function prepareDatabase({
     return database;
   }
 
-  if (state === "unmanaged" && !isolated) {
-    return database;
+  if (state && state !== "false") {
+    return isolated ? { ...database, markReady: true, seed: database.mode !== "dev" } : database;
   }
 
   // Never force a disconnect.
-  if (state) {
+  if (state === "false") {
     await query({ source: database.url, sql: `DROP DATABASE "${name}"` });
   }
 
   await query({ source: database.url, sql: `CREATE DATABASE "${name}" TEMPLATE template0` });
   await markDatabase({ database, ready: false, source, worktree });
-  return { ...database, fresh: true, seed: true };
+  return { ...database, fresh: true, markReady: true, seed: true };
 }
 
 async function hasDatabase(source: URL): Promise<boolean> {
@@ -278,7 +285,7 @@ export async function prepareDatabases({
   const databases = await together(
     (["dev", "test", "e2e"] as const).map((mode) =>
       prepareDatabase({
-        database: { fresh: false, mode, seed: false, url: urls[mode] },
+        database: { fresh: false, markReady: false, mode, seed: false, url: urls[mode] },
         isolated,
         source,
         worktree,

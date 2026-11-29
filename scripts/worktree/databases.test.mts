@@ -60,7 +60,7 @@ function databaseName(url: URL): string {
   return url.pathname.slice(1);
 }
 
-/** A table only the hand-made copy has, so a rebuilt copy reads as empty. */
+/** A table only the hand-made copy has, so a rebuilt copy would read as empty. */
 async function createUnmarkedCopy(url: URL): Promise<void> {
   await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName(url)}"` });
   psql({ database: databaseName(url), sql: "CREATE TABLE made_before_setup (id int)" });
@@ -86,26 +86,30 @@ afterEach(async () => {
 });
 
 describe.skipIf(!hasPostgres)(prepareDatabases, () => {
-  it("rebuilds a worktree's copy that a command created before setup", async () => {
+  it("adopts a worktree's copies that a command created before setup, keeping their rows", async () => {
     const worktree = linkedWorktree();
     const urls = databaseUrls(worktree);
-    await createUnmarkedCopy(urls.test);
+    await Promise.all([createUnmarkedCopy(urls.dev), createUnmarkedCopy(urls.test)]);
 
     const prepared = await prepareDatabases({
       isolated: true,
-      source: databaseUrl(`zoonk_missing_source_${process.pid}`),
+      // Never created, so the dev copy isn't restored from a source.
+      source: new URL(`/zoonk_missing_source_${process.pid}`, SERVER),
       urls,
       worktree,
     });
 
-    expect(prepared.map(({ fresh, mode }) => ({ fresh, mode }))).toStrictEqual([
-      { fresh: true, mode: "dev" },
-      { fresh: true, mode: "test" },
-      { fresh: true, mode: "e2e" },
+    expect(
+      prepared.map(({ fresh, markReady, mode, seed }) => ({ fresh, markReady, mode, seed })),
+    ).toStrictEqual([
+      { fresh: false, markReady: true, mode: "dev", seed: false },
+      { fresh: false, markReady: true, mode: "test", seed: true },
+      { fresh: true, markReady: true, mode: "e2e", seed: true },
     ]);
 
-    await expect(readMark(urls.test)).resolves.toBe(worktree);
-    expect(hasHandMadeTable(urls.test)).toBe(false);
+    expect(hasHandMadeTable(urls.dev)).toBe(true);
+    expect(hasHandMadeTable(urls.test)).toBe(true);
+    await expect(readMark(urls.e2e)).resolves.toBe(worktree);
   });
 
   it("keeps a database the primary checkout's setup didn't create", async () => {
@@ -121,7 +125,11 @@ describe.skipIf(!hasPostgres)(prepareDatabases, () => {
       worktree: primary,
     });
 
-    expect(prepared.find(({ mode }) => mode === "test")?.fresh).toBe(false);
+    expect(prepared.find(({ mode }) => mode === "test")).toMatchObject({
+      fresh: false,
+      markReady: false,
+    });
+
     expect(hasHandMadeTable(urls.test)).toBe(true);
   });
 });

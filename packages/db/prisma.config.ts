@@ -1,16 +1,17 @@
 import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
-import { requireCheckoutDatabase, requireSetUpDatabase } from "./src/checkout-database";
+import {
+  opensDatabase,
+  requireCheckoutDatabase,
+  requireSetUpDatabase,
+} from "./src/checkout-database";
 import { getUnpooledDatabaseUrl } from "./src/local-database";
 
 config();
 
 const databaseUrl = requireCheckoutDatabase(getUnpooledDatabaseUrl());
 
-// `prisma generate`, `validate` and `format` read no database, and turbo runs `generate` before every build.
-const command = process.argv.slice(2).find((argument) => !argument.startsWith("-"));
-
-if (command === "db" || command === "migrate" || command === "studio") {
+if (opensDatabase(process.argv.slice(2))) {
   await requireSetUpDatabase(databaseUrl);
 }
 
