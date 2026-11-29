@@ -1197,6 +1197,7 @@
         contentsOf: otherCells(
           reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
           cellKey: cellKey))
+      let slots = Self.keptSlots(out)
 
       // The system lays out its own chevron, and its glyph ends inside the margin a value without
       // one reaches; that row's end edge is where the system ends it.
@@ -1206,9 +1207,10 @@
             return nil
           }
           return (row, ink[0] + ink[2])
-        }, uniquingKeysWith: max)
+        }, uniquingKeysWith: max
+      ).merging(slots.edges) { system, _ in system }
 
-      return out.map { element in
+      return slots.elements.map { element in
         guard element["part"] as? String == "row", let id = element["id"] as? String,
           element["group"] is String
         else { return element }
@@ -1218,6 +1220,42 @@
         }
         return row
       }
+    }
+
+    /// A row with no chevron keeps the room its group's chevrons take, the gap before them
+    /// included, while main's `ListRowChevronSpace` is the chevron's own slot. So a kept room that
+    /// holds the other rows' chevrons is written as their column, and its row ends where they end.
+    private static func keptSlots(_ elements: [[String: Any]]) -> (
+      elements: [[String: Any]], edges: [String: Double]
+    ) {
+      var edges: [String: Double] = [:]
+
+      let written = elements.map { element -> [String: Any] in
+        guard element["part"] as? String == LayoutPart.holder.rawValue,
+          let row = element["row"] as? String, let group = element["group"] as? String,
+          let room = element["bounds"] as? [Double]
+        else { return element }
+
+        let chevrons = elements.compactMap { other -> [Double]? in
+          guard other["part"] as? String == LayoutPart.end.rawValue,
+            other["group"] as? String == group, other["row"] as? String != row,
+            other["ink"] is [Double]
+          else { return nil }
+          return other["bounds"] as? [Double]
+        }
+
+        guard let start = chevrons.map({ $0[0] }).min(),
+          let end = chevrons.map({ $0[0] + $0[2] }).max(),
+          room[0] - 0.5 <= start, end <= room[0] + room[2] + 0.5
+        else { return element }
+
+        var slot = element
+        slot["bounds"] = [start, room[1], Self.round(end - start), room[3]]
+        edges[row] = end
+        return slot
+      }
+
+      return (written, edges)
     }
 
     /// A text's frame and first line: its baseline, its capitals from its font, its type role.
