@@ -338,7 +338,7 @@ describe("exact lesson mistake practice", () => {
     expect(record.mock.calls[1]?.[0].stepId).toBe(step.id);
   });
 
-  it("shows the timed practice verdict while retaining the spoken transcript", async () => {
+  it("shows the practice verdict while retaining the spoken transcript", async () => {
     allowMicrophone();
 
     const checked = feedback();
@@ -355,27 +355,14 @@ describe("exact lesson mistake practice", () => {
 
     const record = vi
       .fn<NonNullable<Actions["record"]>>()
-      .mockResolvedValue({
-        feedback: {
-          ...checked,
-          fixed: false,
-          fixedMistakeIds: [],
-          isCorrect: false,
-          lessonResult: checked.lessonResult
-            ? { ...checked.lessonResult, isCorrect: false, score: null }
-            : null,
-          mistakeStatus: "open",
-        },
-        grade,
-        status: "graded",
-      });
+      .mockResolvedValue({ feedback: checked, grade, status: "graded" });
 
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
     const verdict = page.getByRole("region", { name: "Answer feedback" });
     await expect.element(verdict).toBeVisible();
-    await expect.element(verdict).toMatchTextContent(/Not quite/u);
+    await expect.element(verdict).toMatchTextContent(/Correct/u);
     await expect.element(verdict).toMatchTextContent(/How much is the rent\?/u);
   });
 });

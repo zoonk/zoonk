@@ -382,13 +382,7 @@ describe("shared daily skill reviews", () => {
       data: {
         payload: toBlockPayload({
           drills: [
-            {
-              itemIds: [fixture.second.id],
-              kind: "retry",
-              lessonId: null,
-              mistakeId: mistake.id,
-              timeLimitSeconds: null,
-            },
+            { itemIds: [fixture.second.id], kind: "retry", lessonId: null, mistakeId: mistake.id },
           ],
         }),
       },

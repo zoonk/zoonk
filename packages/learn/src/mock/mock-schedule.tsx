@@ -20,12 +20,16 @@ import { SheetHeader } from "../_components/sheet-header";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useMockSchedule } from "../learn-context";
 
+const LINK_TRIGGER = <Button className="relative z-1 self-start" size="sm" variant="link" />;
+
 export function MockSchedule({
   disabled = false,
   planItemId,
+  trigger = LINK_TRIGGER,
 }: {
   disabled?: boolean;
   planItemId: string;
+  trigger?: React.ReactElement;
 }) {
   const t = useExtracted();
   const format = useFormatIsoDate();
@@ -110,10 +114,7 @@ export function MockSchedule({
         }
       }}
     >
-      <DrawerTrigger
-        disabled={disabled}
-        render={<Button className="relative z-1 self-start" size="sm" variant="link" />}
-      >
+      <DrawerTrigger disabled={disabled} render={trigger}>
         {t("Change schedule")}
       </DrawerTrigger>
       <DrawerPopup>

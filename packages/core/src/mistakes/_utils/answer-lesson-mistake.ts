@@ -113,7 +113,6 @@ export async function answerLessonMistake({
   attemptId,
   saved,
   kind,
-  timeLimitSeconds,
   timeZone,
 }: {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
@@ -123,7 +122,6 @@ export async function answerLessonMistake({
   attemptId: string;
   saved: Attempt | null;
   kind: MistakeDrillKind;
-  timeLimitSeconds: number | null;
   timeZone: string;
 }): Promise<MistakePracticeAnswerResult> {
   const { lesson } = replay;
@@ -182,8 +180,7 @@ export async function answerLessonMistake({
 
   const drilled = applyDrillRules({
     dontKnow: unknown,
-    drill: { kind, timeLimitSeconds },
-    durationMs,
+    drill: { kind },
     isCorrect: saved?.isCorrect ?? verdict.isCorrect,
     misconception: null,
   });
@@ -226,7 +223,6 @@ export async function answerLessonMistake({
               explanation: verdict.feedback,
               replay,
             },
-            timeLimitMs: drilled.timeLimitMs,
           },
           practiceQuestion: { id: lesson.step.id, kind: "lesson" },
           practicedMistakeId: mistake.id,

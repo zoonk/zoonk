@@ -351,12 +351,6 @@ class MistakePracticeScreenshots {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneTimedDark() {
-        show("phone-timed-dark", drill = drill("timed", seconds = 45), dark = true)
-    }
-
-    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneRightOnTheDayOfTheMiss() {
         show("phone-same-day-right", play = ::check, feedback = { practiceFeedback(requiresLaterDay = true) })

@@ -40,11 +40,10 @@ fun QuestionFeedback(
     answer: Answer,
     feedback: AnswerFeedback,
     words: TrueFalseWords,
-    timedOut: Boolean,
     modifier: Modifier = Modifier,
     notes: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val verdict = verdict(feedback.isCorrect, blank = feedback.blank, notSure = answer == Answer.DontKnow && !timedOut)
+    val verdict = verdict(feedback.isCorrect, blank = feedback.blank, notSure = answer == Answer.DontKnow)
     val streak = if (feedback.isCorrect) feedback.hyperdrive?.streak ?: 0 else 0
     val explanation = MaterialTheme.typography.bodyMedium
 

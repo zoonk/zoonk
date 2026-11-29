@@ -6,6 +6,7 @@ import {
   TASK_ASIDE_PLACE_CLASS,
   TASK_GUTTER_CLASS,
 } from "@zoonk/learn/_components/task-layout";
+import { focusOnPointer } from "@zoonk/learn/questions/answer-field";
 import { BOTTOM_BAR_ROOM_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { BusyIcon, Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
@@ -54,7 +55,7 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
 
   useEffect(() => {
     if (docked) {
-      inputRef.current?.focus({ preventScroll: true });
+      focusOnPointer(inputRef.current);
     }
   }, [docked]);
 

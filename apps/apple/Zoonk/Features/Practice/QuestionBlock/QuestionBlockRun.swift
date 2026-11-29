@@ -54,17 +54,14 @@ final class QuestionBlockRun {
   /// The answer Check would send for the question in view; nil until complete.
   var draft: PracticeAnswer?
   private(set) var drillStage: DrillStage = .open
-  /// A timed drill's clock ran out: its "I don't know yet" is the clock's, not the learner's.
-  private(set) var timedOut = false
   /// Set when the block isn't active anymore (finished or skipped elsewhere): the host reads where
   /// the session stands.
   private(set) var needsRefresh = false
 
   private let client: any QuestionBlockClient
   private let now: () -> Date
-  /// When the question in view was shown, which its answer's time and a timed drill's clock count
-  /// from.
-  private(set) var shownAt: Date
+  /// When the question in view was shown, which its answer's time counts from.
+  private var shownAt: Date
 
   init(
     detail: QuestionBlockDetail, client: any QuestionBlockClient,
@@ -104,23 +101,17 @@ final class QuestionBlockRun {
       return nil
     }
 
-    guard let question, !question.placement, answered || drill?.timeLimitSeconds == nil else {
-      return nil
-    }
+    guard let question, !question.placement else { return nil }
 
     return .question(
       itemId: question.itemId, question: question.question, blockId: detail.block.id,
       answered: answered)
   }
 
-  /// `minDurationMs` is a timed drill's whole time box when it ran out, however the clock ticked.
-  func submit(_ answer: PracticeAnswer, by sender: AnswerSender = .check, minDurationMs: Int = 0)
-    async
-  {
+  func submit(_ answer: PracticeAnswer, by sender: AnswerSender = .check) async {
     await send(
       SentAnswer(
-        answer: answer, sender: sender,
-        measuredMs: max(minDurationMs, Int(now().timeIntervalSince(shownAt) * 1000)),
+        answer: answer, sender: sender, measuredMs: Int(now().timeIntervalSince(shownAt) * 1000),
         failed: state.phase.failed))
   }
 
@@ -155,7 +146,6 @@ final class QuestionBlockRun {
   func next() async {
     state.next()
     draft = nil
-    timedOut = false
     shownAt = now()
     drillStage = openingStage()
 
@@ -179,12 +169,6 @@ final class QuestionBlockRun {
   func startDrill() {
     shownAt = now()
     drillStage = .open
-  }
-
-  /// A timed drill's clock ran out: it counts as a miss, sent as "I don't know yet".
-  func timeUp() async {
-    timedOut = true
-    await submit(.dontKnow, by: .timer, minDurationMs: (drill?.timeLimitSeconds ?? 0) * 1000)
   }
 
   private func openingStage() -> DrillStage {

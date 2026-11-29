@@ -50,7 +50,9 @@ function DrawerBackdrop({ className, ...props }: DrawerPrimitive.Backdrop.Props)
  * A sheet docked at the bottom on a phone, where it also closes with a swipe down. From `sm` it is
  * a centered dialog, like `Dialog`: a pointer has no use for a grab handle, and a docked box puts
  * a short form far from where the learner was looking. Base UI needs the Viewport wrapper for
- * swipe gestures, and its keyboard provider keeps a focused field above a phone's keyboard.
+ * swipe gestures. Its keyboard provider measures an on-screen keyboard while a field has focus, and
+ * the viewport ends where the keyboard starts, so the sheet or dialog sits above it and gives up
+ * height rather than going under it.
  */
 function DrawerPopup({
   className,
@@ -72,12 +74,15 @@ function DrawerPopup({
       <DrawerPortal>
         <DrawerBackdrop />
         <DrawerPrimitive.Viewport
-          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+          className={cn(
+            "fixed inset-0 z-50 flex flex-col items-center justify-end pt-[max(1rem,env(safe-area-inset-top))] pb-(--drawer-keyboard-inset)",
+            "sm:justify-center sm:pb-[calc(var(--drawer-keyboard-inset,0px)+1rem)]",
+          )}
           data-slot="drawer-viewport"
         >
           <DrawerPrimitive.Popup
             className={cn(
-              "bg-background flex max-h-[80dvh] w-full flex-col rounded-t-2xl border-t outline-none sm:max-w-lg sm:rounded-2xl sm:border",
+              "bg-background flex max-h-[80dvh] min-h-0 w-full flex-col rounded-t-2xl border-t outline-none sm:max-w-lg sm:rounded-2xl sm:border",
               "transform-[translateY(var(--drawer-swipe-movement-y))]",
               "transition-transform duration-450 ease-[cubic-bezier(0.32,0.72,0,1)]",
               "data-swiping:duration-0 data-swiping:select-none",

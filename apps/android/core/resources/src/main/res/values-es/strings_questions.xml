@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "1bc7b0fd0cc1b59f319301aa99e5947efb340bffe37d33ea872176e64eae57fe",
   "questions_drill_open_lesson": "57ca868893639d92a4648fc01df4c73bdabcd27efaa0ba4ef55ba7fa3f1d805d",
   "questions_drill_reteach_ideas": "d4636792c9382d3024ccd5d10466160ba6ce002f9b2f011afdb96626dcffdc09",
-  "questions_drill_seconds_left": "431fc245f6010bb4b376ebb8624ea556a6332a52f1fa3ad789800475ea28cf8e",
   "questions_drill_spot_the_trap": "d04bb0f40673a72267ddd2e27e84a897944ce0e494a270dbdded0cf1d6bd1359",
   "questions_drill_start": "fc61a4e3e8eed85c6b4a65c62c9c74f008a6f6328bb90094da7525d33a35d086",
-  "questions_drill_time_left": "ecd9e2f6fd478218cbe49a85437c752e959fd1bb90a2b3ee4294018f5ce7744f",
-  "questions_drill_time_up": "1e00db2b47014476e0a5a8f4e6cfbe0b4c0ed1871ff34a41a28137f2f888978f",
-  "questions_drill_timed": "df39cd59454db4676af2d7bcddf57c03280b5ef13e3cf1867219a7cba453f1ca",
-  "questions_drill_timed_out": "8416521480f58c3e15651d8aa299bfecbc58d907e4137aee099420c0ef845a98",
   "questions_drill_trap": "4b62dc8d499339717ea1499449cb27fb4ae7c374add4921a7b7ee72c1c2d433c",
   "questions_entry_decimals": "03e7f48c9fca35941a2ff73b133e024ff0e54357870bcb62b445e165d71dcf05",
   "questions_entry_fraction": "cf3405730397e69622f700873f4f2783ee0bbe34187cb590e1d7b7f7741b47fb",
@@ -131,23 +126,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Pregunta de un examen anterior · %1$s</string>
     <string name="questions_drill_reteach_ideas">Primero la idea, luego ponla en práctica.</string>
     <string name="questions_drill_spot_the_trap">Aquí hay una trampa. Encuéntrala antes de responder.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d segundo por pregunta, como el día del examen.</item>
-        <item quantity="many">%d segundos por pregunta, como el día del examen.</item>
-        <item quantity="other">%d segundos por pregunta, como el día del examen.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Responde solo cuando no tengas dudas. Está bien decir que no lo tienes claro.</string>
     <string name="questions_drill_start">Empezar con las preguntas</string>
-    <string name="questions_drill_timed_out">Se acabó el tiempo. Cuenta como un error, así que la pregunta volverá a aparecer.</string>
     <string name="questions_drill_not_sure_praise">Buena decisión. Es mejor decir que no lo tienes claro que hacer una suposición.</string>
     <string name="questions_drill_trap">La trampa:</string>
-    <string name="questions_drill_time_up">Se acabó el tiempo</string>
-    <string name="questions_drill_time_left">Tiempo restante</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">Queda %d segundo</item>
-        <item quantity="many">Quedan %d segundos</item>
-        <item quantity="other">Quedan %d segundos</item>
-    </plurals>
     <string name="questions_drill_not_sure">No lo tengo claro</string>
     <string name="questions_drill_open_lesson">Repasar la lección</string>
 </resources>

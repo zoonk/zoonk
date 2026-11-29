@@ -6,6 +6,7 @@ import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { type ContentFixMedia, readContentFixMedia } from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
+import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
 import { readyFixMedia } from "./ready-fix-media";
 import { type FixUnit } from "./resolved-change";
@@ -120,7 +121,10 @@ export function applyApprovedFix({
       return { status: "stale" };
     }
 
+    const fixedQuestions = await readFixedQuestions(tx, changes);
     await applyFixChanges(tx, { changes, context: { fixId, media: produced, now }, unit });
+    await refreshMistakesAfterFix(tx, fixedQuestions);
+
     return { changes, status: "applied", unit };
   });
 }

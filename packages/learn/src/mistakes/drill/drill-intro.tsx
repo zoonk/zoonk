@@ -9,7 +9,6 @@ import {
   LightbulbIcon,
   type LucideIcon,
   RotateCcwIcon,
-  TimerIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -27,7 +26,6 @@ const DRILL_ICON: Readonly<Record<Drill["kind"], LucideIcon>> = {
   reteach: LightbulbIcon,
   retry: RotateCcwIcon,
   spotTheTrap: TriangleAlertIcon,
-  timed: TimerIcon,
 };
 
 function LessonLink({

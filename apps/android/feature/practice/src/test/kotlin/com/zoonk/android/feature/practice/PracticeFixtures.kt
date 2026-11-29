@@ -72,7 +72,6 @@ internal val RETEACH =
                         "title" to JsonPrimitive("What makes a planet"),
                     ),
                 ),
-            "timeLimitSeconds" to JsonNull,
         ),
     )
 

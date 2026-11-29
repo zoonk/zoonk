@@ -99,17 +99,16 @@ export function useQuestionBlock({
     dispatch({ type: "answerFailed" });
   };
 
-  /** `minDurationMs` is a timed drill's whole time box when it ran out, however the clock ticked. */
   const submit = (
     answer: StudyQuestionAnswer,
-    { minDurationMs = 0, sender = "check" }: { minDurationMs?: number; sender?: AnswerSender } = {},
+    { sender = "check" }: { sender?: AnswerSender } = {},
   ) =>
     send({
       answer,
       durationMs: getSentDurationMs({
         answer,
         failed: state.phase.kind === "answerFailed" ? state.phase : null,
-        measuredMs: Math.max(minDurationMs, Math.round(performance.now() - shownAt.current)),
+        measuredMs: Math.round(performance.now() - shownAt.current),
       }),
       sender,
     });

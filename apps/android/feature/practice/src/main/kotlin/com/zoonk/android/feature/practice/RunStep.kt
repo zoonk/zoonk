@@ -64,7 +64,6 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
-import com.zoonk.android.feature.questions.DrillCountdown
 import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
@@ -129,20 +128,13 @@ interface RunControls {
 
     fun startDrill()
 
-    /** [minDurationMs] is a timed drill's whole time when it ran out, however the clock ticked. */
     fun submit(
         question: Question,
         answer: Answer,
         sender: AnswerSender = AnswerSender.Check,
-        minDurationMs: Long = 0,
     )
 
     fun retry()
-
-    fun timeUp(
-        question: Question,
-        seconds: Int,
-    )
 
     /** Continue: after a verdict, or after [RunPhase.AlreadyAnswered] in a session's block. */
     fun next(questions: List<Question>)
@@ -375,8 +367,7 @@ internal fun RunQuestion(
     afterFeedback: @Composable () -> Unit = {},
 ) {
     val drill = question.drill
-    val phase = run.phase
-    val checked = phase as? RunPhase.Checked
+    val checked = run.phase as? RunPhase.Checked
     val openLesson: (String) -> Unit = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) }
     val previous = questions.getOrNull(run.index - 1)
 
@@ -392,12 +383,6 @@ internal fun RunQuestion(
             DrillNote(drill, openLesson, answered = checked != null)
         }
     }
-    // The clock times the learner's answer, so it's part of their turn.
-    val seconds = drill?.timeLimitSeconds
-    if (part.showsTurn && seconds != null && phase == RunPhase.Answering) {
-        DrillCountdown(seconds = seconds, onTimeUp = { controls.timeUp(question, seconds) })
-    }
-
     if (part.showsScreen) {
         if (question.placement) PlacementNote(notToday = controls.notToday)
         question.citation?.takeIf { question.quoted }?.let { QuotedSource(it) }
@@ -433,9 +418,8 @@ internal fun RunQuestion(
             answer = checked.answer,
             feedback = checked.feedback,
             words = words,
-            timedOut = run.timedOut,
         ) {
-            DrillAnswerNotes(drill, notSure = checked.answer == Answer.DontKnow, timedOut = run.timedOut, trap = checked.feedback.trap)
+            DrillAnswerNotes(drill, notSure = checked.answer == Answer.DontKnow, trap = checked.feedback.trap)
         }
         afterFeedback()
     }
@@ -509,7 +493,7 @@ internal fun AnswerActions(
             }
             // One button through Check and Continue, so focus stays on it as it changes.
             Button(
-                busy = sender == AnswerSender.Check || sender == AnswerSender.Timer,
+                busy = sender == AnswerSender.Check,
                 onClick = {
                     when {
                         done -> controls.next(questions)
@@ -567,7 +551,6 @@ internal fun runTutorScope(
         question.placement -> null
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
         !question.tutorAvailable -> null
-        question.drill?.timeLimitSeconds != null && checked == null -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
@@ -606,14 +589,12 @@ internal fun IdeasAskButton(
 @Composable
 private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
 
-/** A timed drill's clock never waits on a menu, so its question is reported once answered. */
 internal fun runReportTarget(
     screen: String,
     question: Question?,
     run: QuestionRun,
 ): FeedbackTarget? {
     if (question == null || run.stage == DrillStage.Ideas) return null
-    if (question.drill?.timeLimitSeconds != null && run.phase !is RunPhase.Checked) return null
     return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
 }
 

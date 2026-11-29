@@ -18,13 +18,12 @@ export function getBlockTutorItem({
   question: StudyQuestion | null;
 }): TutorItem | null {
   const answered = phase.kind === "feedback";
-  const timed = blockDrill.drill !== null && blockDrill.drill.timeLimitSeconds !== null;
 
   if (blockDrill.stage === "idea" && blockDrill.drill) {
     return getIdeaTutorItem({ drill: blockDrill.drill, position: index });
   }
 
-  if (!question || question.placement || (timed && !answered)) {
+  if (!question || question.placement) {
     return null;
   }
 

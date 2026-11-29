@@ -7,7 +7,7 @@ const LESSON = { id: "gap-lesson", ideas: ["An idea."], title: "Space complexity
 function gapEntry(tutorAvailable = true): PracticeEntry {
   return {
     cause: "gap",
-    drill: { kind: "reteach", lesson: LESSON, timeLimitSeconds: null },
+    drill: { kind: "reteach", lesson: LESSON },
     lesson: null,
     mistakeId: "mistake",
     questions: [

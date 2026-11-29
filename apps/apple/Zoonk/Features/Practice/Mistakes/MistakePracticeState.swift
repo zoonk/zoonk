@@ -131,9 +131,7 @@ struct MistakePracticeState: Equatable {
       return nil
     }
 
-    guard step.entry.tutorAvailable, let question = step.question,
-      answered || step.entry.drill.timeLimitSeconds == nil
-    else { return nil }
+    guard step.entry.tutorAvailable, let question = step.question else { return nil }
 
     return .question(
       itemId: question.itemId, question: question.question, blockId: nil, answered: answered,
@@ -167,7 +165,7 @@ struct MistakePracticeState: Equatable {
 
     record(
       grade, mistakeId: mistakeId,
-      verdict: sender != .timer && answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
+      verdict: answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
     phase = .feedback(answer: answer, grade: grade, sender: sender)
   }
 
