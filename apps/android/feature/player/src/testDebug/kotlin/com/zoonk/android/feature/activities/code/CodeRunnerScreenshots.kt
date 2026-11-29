@@ -12,11 +12,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -259,7 +260,8 @@ class CodeRunnerScreenshots {
                 compose.waitForIdle()
             }
             if (scene.updates != null) {
-                compose.onNodeWithText("Run").performClick()
+                // Through its action, not a touch: a touch's ripple would still be drawn when the frame is copied.
+                compose.onNodeWithText("Run").performSemanticsAction(SemanticsActions.OnClick)
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
                 compose.waitForIdle()
             }
