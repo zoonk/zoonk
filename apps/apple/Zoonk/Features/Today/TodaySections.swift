@@ -836,7 +836,7 @@ private struct WeekChallengeRow: View {
           ? Text("Mock exam", tableName: "Today", comment: "The week's mock")
           : Text("Weekly challenge", tableName: "Today", comment: "The week's challenge")
         FactSegments(facts)
-          .typeStyle(.data)
+          .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
     } icon: {
