@@ -159,11 +159,7 @@ export async function draftLessonActivities({
   }
 
   if (lesson.targetLanguage) {
-    return claimLessonActivitiesDraft({
-      base,
-      draft: () => draftLanguageActivities({ analytics, lessonId }),
-      lessonId,
-    });
+    return draftLanguageActivities({ analytics, base, lessonId });
   }
 
   const inputs = await loadPublishedLessonInputs(lessonId);

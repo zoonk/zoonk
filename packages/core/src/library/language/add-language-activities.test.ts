@@ -208,7 +208,7 @@ describe(draftLanguageActivities, () => {
       { fix: "Translate it.", problem: "The tip's example is wrong.", screen: tip },
     ]);
 
-    await expect(draftLanguageActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
       added: [{ screen: expect.any(Number), template: "dialogue" }],
       dropped: [
         "The check flagged the patternTable: Bill doesn't follow rent here. Fix: Use another word.",
@@ -220,11 +220,37 @@ describe(draftLanguageActivities, () => {
     });
   });
 
+  it("drafts again once a word fix changes what the writer reads", async () => {
+    const lesson = await publishedLesson(uniqueDraft());
+    mockActivities({ dialogue: null, patternTable: null });
+    await draftLessonActivities({ lessonId: lesson.id });
+
+    await prisma.lessonWord.updateMany({
+      data: { translation: "o aluguel mensal" },
+      where: { lessonId: lesson.id, position: 0 },
+    });
+
+    mockActivities({ dialogue: null, patternTable: null });
+    await draftLessonActivities({ lessonId: lesson.id });
+
+    expect(generateLanguageLessonActivities).toHaveBeenCalledTimes(2);
+
+    expect(generateLanguageLessonActivities).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        lesson: expect.objectContaining({
+          words: expect.arrayContaining([
+            expect.objectContaining({ translation: "o aluguel mensal" }),
+          ]),
+        }),
+      }),
+    );
+  });
+
   it("skips a lesson where neither fits, and one that already has an activity, without a check", async () => {
     const lesson = await publishedLesson(uniqueDraft());
     mockActivities({ dialogue: null, patternTable: null });
 
-    await expect(draftLanguageActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
       lessonId: lesson.id,
       reason: "Neither a dialogue nor a table fits.",
       status: "skipped",
@@ -232,7 +258,7 @@ describe(draftLanguageActivities, () => {
 
     const withDialogue = await publishedLesson({ ...uniqueDraft(), dialogue: languageDialogue() });
 
-    await expect(draftLanguageActivities({ lessonId: withDialogue.id })).resolves.toStrictEqual({
+    await expect(draftLessonActivities({ lessonId: withDialogue.id })).resolves.toStrictEqual({
       lessonId: withDialogue.id,
       reason: "Already has an activity screen.",
       status: "skipped",

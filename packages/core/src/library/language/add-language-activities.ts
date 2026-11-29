@@ -1,7 +1,9 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { type StepKind, prisma } from "@zoonk/db";
+import { claimLessonActivitiesDraft } from "../lessons/_utils/lesson-activities-draft-claim";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
 import { type LessonActivitiesDraft } from "../lessons/add-lesson-activities";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
@@ -99,7 +101,7 @@ function readTip(steps: readonly StoredStep[]) {
 
 /** Where new lessons put each screen: the table right after the tip, the dialogue before speaking. */
 function findSlots(steps: readonly StoredStep[]): Record<Template, number> {
-  const tip = steps.findLastIndex((step) => step.kind === "explanation");
+  const tip = steps.findIndex((step) => step.kind === "explanation");
   const firstSpoken = steps.findIndex((step) => AFTER_DIALOGUE.has(step.kind));
 
   return { dialogue: firstSpoken === -1 ? steps.length : firstSpoken, patternTable: tip + 1 };
@@ -160,16 +162,26 @@ function describeReason(added: readonly Template[]): string {
   return `Adds ${names} to a language lesson written before language lessons had them, keeping every screen it has.`;
 }
 
+/** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
+function draftKey({ base, lesson }: { base: string; lesson: StoredLesson }): string {
+  return createHash("sha256")
+    .update(JSON.stringify([base, lesson.words, lesson.sentences]))
+    .digest("hex");
+}
+
 /**
  * Writes the pattern table and dialogue a published language lesson lacks, checks them with the
- * language lesson check, and returns the `setScreens` fix that adds them. Nothing is saved: a staff
- * person proposes the fix and another approves it.
+ * language lesson check, and returns the `setScreens` fix that adds them. `base` fingerprints the
+ * lesson's screens: a lesson drafted before, unchanged since, replays its draft. Nothing else is
+ * saved: a staff person proposes the fix and another approves it.
  */
 export async function draftLanguageActivities({
   analytics,
+  base,
   lessonId,
 }: {
   analytics?: Analytics;
+  base: string;
   lessonId: string;
 }): Promise<LessonActivitiesDraft> {
   const lesson = await findLesson(lessonId);
@@ -188,6 +200,28 @@ export async function draftLanguageActivities({
     return { lessonId, reason: "Has no linked skill.", status: "skipped" };
   }
 
+  return claimLessonActivitiesDraft({
+    base: draftKey({ base, lesson }),
+    draft: () => writeDraft({ analytics, inputs, lesson, lessonId, skillId, tip }),
+    lessonId,
+  });
+}
+
+async function writeDraft({
+  analytics,
+  inputs,
+  lesson,
+  lessonId,
+  skillId,
+  tip,
+}: {
+  analytics?: Analytics;
+  inputs: NonNullable<Awaited<ReturnType<typeof readLanguageLessonInputs>>>;
+  lesson: StoredLesson;
+  lessonId: string;
+  skillId: string;
+  tip: { text: string; title: string };
+}): Promise<LessonActivitiesDraft> {
   const written = await generateLanguageLessonActivities({
     ...inputs.writerInput,
     analytics,
