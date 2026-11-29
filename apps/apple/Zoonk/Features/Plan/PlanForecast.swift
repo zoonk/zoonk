@@ -79,7 +79,7 @@ struct FinishReadout: View {
       case (.beyond, _):
         BigQuantity(PlanForecast.beyondText)
       case (_, .some(let aim)):
-        Text(verbatim: aim).typeStyle(.readout).monospaced()
+        Text(verbatim: aim).typeStyle(.readout)
       case (.month(let isoDate), nil):
         MonthYear(isoDate: isoDate)
       case (.year(let isoDate), nil):

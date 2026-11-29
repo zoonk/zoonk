@@ -76,10 +76,6 @@
 
       change(&records[id]!)
     }
-
-    func remove(_ id: UUID) {
-      records[id] = nil
-    }
   }
 
   extension EnvironmentValues {
@@ -142,10 +138,6 @@
 
     func lines(of part: UUID) -> [DrawnLine] {
       drawn.withLock { Array(($0[part]?.lines ?? [:]).values) }
-    }
-
-    func forget(_ part: UUID) {
-      _ = drawn.withLock { $0.removeValue(forKey: part) }
     }
   }
 
@@ -263,7 +255,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .sectionText) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -294,7 +285,6 @@
           } host: { host in
             update { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -364,10 +354,6 @@
           } action: { scale in
             update { $0.scale = scale }
           }
-          .onDisappear {
-            LayoutRegistry.shared.remove(id)
-            LayoutRuns.shared.forget(id)
-          }
       } else {
         content
       }
@@ -411,7 +397,6 @@
           .onChange(of: isEnabled) { _, isEnabled in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.disabled = !isEnabled }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -436,7 +421,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .anchor(name)) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -456,7 +440,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .surface) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -763,13 +746,17 @@
   }
 
   enum LayoutHosts {
-    /// A record counts while its view is in the window, and under a screen that covers the window,
-    /// inside that screen. A view can leave the window, or stay under a cover, without
-    /// `onDisappear`, and one laid out and left at once, such as the tab a link leaves at launch,
-    /// never reaches the window at all.
+    /// A record counts while its view is in the window and nothing holding it is hidden, as a list
+    /// hides a row it keeps for reuse, and under a screen that covers the window, inside that
+    /// screen. A view can leave the window, or stay under a cover, without `onDisappear`, and one
+    /// laid out and left at once, such as the tab a link leaves at launch, never reaches the window
+    /// at all. So a record outlives `onDisappear`: a list row scrolled or pushed out and back is
+    /// shown again without entering the window again, and its record is the one that says where.
     @MainActor
     static func isOnScreen(_ host: UIView?, in window: UIWindow, top: UIView) -> Bool {
-      guard let host, host.window === window else { return false }
+      guard let host, host.window === window,
+        !sequence(first: host, next: \.superview).contains(where: \.isHidden)
+      else { return false }
       let covers = top.convert(top.bounds, to: window).contains(window.bounds)
       return !covers || host.isDescendant(of: top)
     }
@@ -1197,6 +1184,7 @@
         contentsOf: otherCells(
           reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
           cellKey: cellKey))
+      let slots = Self.keptSlots(out)
 
       // The system lays out its own chevron, and its glyph ends inside the margin a value without
       // one reaches; that row's end edge is where the system ends it.
@@ -1206,9 +1194,10 @@
             return nil
           }
           return (row, ink[0] + ink[2])
-        }, uniquingKeysWith: max)
+        }, uniquingKeysWith: max
+      ).merging(slots.edges) { system, _ in system }
 
-      return out.map { element in
+      return slots.elements.map { element in
         guard element["part"] as? String == "row", let id = element["id"] as? String,
           element["group"] is String
         else { return element }
@@ -1218,6 +1207,42 @@
         }
         return row
       }
+    }
+
+    /// A row with no chevron keeps the room its group's chevrons take, the gap before them
+    /// included, while main's `ListRowChevronSpace` is the chevron's own slot. So a kept room that
+    /// holds the other rows' chevrons is written as their column, and its row ends where they end.
+    private static func keptSlots(_ elements: [[String: Any]]) -> (
+      elements: [[String: Any]], edges: [String: Double]
+    ) {
+      var edges: [String: Double] = [:]
+
+      let written = elements.map { element -> [String: Any] in
+        guard element["part"] as? String == LayoutPart.holder.rawValue,
+          let row = element["row"] as? String, let group = element["group"] as? String,
+          let room = element["bounds"] as? [Double]
+        else { return element }
+
+        let chevrons = elements.compactMap { other -> [Double]? in
+          guard other["part"] as? String == LayoutPart.end.rawValue,
+            other["group"] as? String == group, other["row"] as? String != row,
+            other["ink"] is [Double]
+          else { return nil }
+          return other["bounds"] as? [Double]
+        }
+
+        guard let start = chevrons.map({ $0[0] }).min(),
+          let end = chevrons.map({ $0[0] + $0[2] }).max(),
+          room[0] - 0.5 <= start, end <= room[0] + room[2] + 0.5
+        else { return element }
+
+        var slot = element
+        slot["bounds"] = [start, room[1], Self.round(end - start), room[3]]
+        edges[row] = end
+        return slot
+      }
+
+      return (written, edges)
     }
 
     /// A text's frame and first line: its baseline, its capitals from its font, its type role.
