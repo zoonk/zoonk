@@ -171,7 +171,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "rememberSession":
     case "settleSessionDay":
     case "prepareContentFixMedia":
-    case "refreshFixedMistakes":
     case "voiceContentFix":
     case "voiceWord":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));

@@ -1,15 +1,20 @@
+import { type StepKind, type TransactionClient } from "@zoonk/db";
+import { parseChoiceItem } from "../../../learner/_utils/choice-items";
+import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
+import { ITEM_SET_INCLUDE } from "../../../library/items/item-sets";
+import { refreshFixedMistakes } from "../../../mistakes/refresh-mistakes";
 import { type StoredChange } from "../contract";
 import { storedScreensSchema } from "../handlers/lesson-screens/schema";
 import { findStoredHandler } from "../handlers/registry";
 
-export type FixedQuestions = {
+type FixedQuestions = {
   itemIds: string[];
   /** Each screen the fix changed, to the screen that now asks it: itself, or its new version. */
   screens: Map<string, string>;
   variantIds: string[];
 };
 
-export function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
+function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
   const screens = new Map<string, string>();
   const itemIds = new Set<string>();
   const variantIds = new Set<string>();
@@ -48,6 +53,93 @@ export function findFixedQuestions(changes: readonly StoredChange[]): FixedQuest
   return { itemIds: [...itemIds], screens, variantIds: [...variantIds] };
 }
 
-export function fixesQuestions({ itemIds, screens, variantIds }: FixedQuestions): boolean {
-  return itemIds.length > 0 || screens.size > 0 || variantIds.length > 0;
+const SCREEN_SELECT = {
+  content: true,
+  id: true,
+  kind: true,
+  variants: { select: { content: true, key: true } },
+} as const;
+
+type ScreenRow = {
+  content: unknown;
+  id: string;
+  kind: StepKind;
+  variants: { content: unknown; key: string }[];
+};
+
+function readItems(tx: TransactionClient, ids: readonly string[]) {
+  return tx.item.findMany({
+    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+    where: { id: { in: [...ids] } },
+  });
+}
+
+function toScreenContent({ content, id, variants }: ScreenRow) {
+  return {
+    content,
+    id,
+    variants: new Map(variants.map((variant) => [variant.key, variant.content])),
+  };
+}
+
+/** Read before the fix applies: the questions as learners missed them, and where each will be asked. */
+export async function readFixedQuestions(tx: TransactionClient, changes: readonly StoredChange[]) {
+  const { itemIds, screens, variantIds } = findFixedQuestions(changes);
+
+  const variants =
+    variantIds.length > 0
+      ? await tx.stepVariant.findMany({
+          select: { stepId: true },
+          where: { id: { in: variantIds } },
+        })
+      : [];
+
+  const successors = new Map([
+    ...variants.map(({ stepId }): [string, string] => [stepId, stepId]),
+    ...screens,
+  ]);
+
+  const [steps, items] = await Promise.all([
+    successors.size > 0
+      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.keys()] } } })
+      : [],
+    itemIds.length > 0 ? readItems(tx, itemIds) : [],
+  ]);
+
+  return { items, steps, successors };
+}
+
+/** Run after the fix applies, in its transaction, so a learner never sees a copy the fix left behind. */
+export async function refreshMistakesAfterFix(
+  tx: TransactionClient,
+  { items, steps, successors }: Awaited<ReturnType<typeof readFixedQuestions>>,
+): Promise<void> {
+  const [afterSteps, afterItems] = await Promise.all([
+    steps.length > 0
+      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.values()] } } })
+      : [],
+    items.length > 0
+      ? readItems(
+          tx,
+          items.map(({ id }) => id),
+        )
+      : [],
+  ]);
+
+  const screens = steps.flatMap((before) => {
+    const after = afterSteps.find(({ id }) => id === successors.get(before.id));
+
+    return after?.kind === before.kind
+      ? [{ after: toScreenContent(after), before: toScreenContent(before), kind: before.kind }]
+      : [];
+  });
+
+  const fixedItems = items.flatMap((row) => {
+    const before = parseChoiceItem(row);
+    const afterRow = afterItems.find(({ id }) => id === row.id);
+    const after = afterRow && !afterRow.retiredAt ? parseChoiceItem(afterRow) : null;
+    return before && after ? [{ after, before }] : [];
+  });
+
+  await refreshFixedMistakes(tx, { items: fixedItems, screens });
 }

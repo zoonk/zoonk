@@ -10,7 +10,6 @@ import {
   endWebPlusBesideStoreStep,
   proposeOnboardingMemoryStep,
   proposeSessionMemoryStep,
-  refreshFixedMistakesStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
   settleSessionDayStep,
@@ -107,8 +106,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return voiceWordStep(task.input);
     case "updateLessonsShowing":
       return updateLessonsShowingStep(task.input);
-    case "refreshFixedMistakes":
-      return refreshFixedMistakesStep(task.input.fixId);
     case "prepareContentFixMedia":
     case "voiceContentFix":
       return prepareContentFixMedia(task.input.fixId);

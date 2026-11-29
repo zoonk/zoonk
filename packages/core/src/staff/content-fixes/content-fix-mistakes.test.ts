@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -18,7 +19,6 @@ import {
   signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
-import { refreshFixedMistakes } from "./refresh-fixed-mistakes";
 
 const YESTERDAY = new Date(Date.now() - 86_400_000);
 const inlineProgram = "Two and two make: `const sum = 2 + 2; console.log(sum);`";
@@ -68,10 +68,10 @@ async function missedCheck() {
 }
 
 describe("an open mistake after staff correct its question", () => {
-  it("replays the corrected screen a lesson fix published, graded again against the learner's pick", async () => {
+  it("replays the corrected screen through each lesson fix, graded again against the learner's pick", async () => {
     const { check, lesson, mistake, reading, user } = await missedCheck();
 
-    const fix = await apply([
+    await apply([
       {
         id: lesson.id,
         model: "Lesson",
@@ -85,11 +85,24 @@ describe("an open mistake after staff correct its question", () => {
       },
     ]);
 
-    await expect(
-      prisma.followUp.findMany({ where: { key: fix.id, kind: "refreshFixedMistakes" } }),
-    ).resolves.toMatchObject([{ input: { fixId: fix.id }, key: fix.id }]);
+    const current = await prisma.step.findMany({
+      where: { lessonId: lesson.id, ...CURRENT_STEPS },
+    });
 
-    await refreshFixedMistakes(fix.id);
+    const intro = current.find(({ kind }) => kind !== "check");
+    const moved = current.find(({ kind }) => kind === "check");
+
+    if (!intro || !moved) {
+      throw new Error("Expected the fixed lesson's screens");
+    }
+
+    await apply([
+      {
+        id: lesson.id,
+        model: "Lesson",
+        setScreens: { screens: [{ id: intro.id }, { id: moved.id }], version: 2 },
+      },
+    ]);
 
     const corrected = await prisma.step.findFirstOrThrow({
       where: { kind: "check", lessonId: lesson.id, ...CURRENT_STEPS },
@@ -133,7 +146,7 @@ describe("an open mistake after staff correct its question", () => {
       throw new Error("Expected two options");
     }
 
-    const fix = await apply([
+    await apply([
       {
         id: check.id,
         model: "Step",
@@ -150,11 +163,32 @@ describe("an open mistake after staff correct its question", () => {
       },
     ]);
 
-    await refreshFixedMistakes(fix.id);
-
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed", stepId: check.id });
+  });
+
+  it("keeps the question the learner missed when the fix corrects a variant they never saw", async () => {
+    const { check, mistake } = await missedCheck();
+    const variant = await stepVariantFixture({ content: question, stepId: check.id });
+
+    await apply([
+      {
+        id: variant.id,
+        model: "StepVariant",
+        set: { content: { ...question, question: "What is two plus two?" } },
+      },
+    ]);
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ).resolves.toMatchObject({
+      snapshot: {
+        question: `${inlineProgram}\n\nWhat is 2 + 2?`,
+        replay: { lesson: { step: { content: { context: inlineProgram }, id: check.id } } },
+      },
+      status: "open",
+    });
   });
 
   it("replays a practice question's new words with the learner's same pick", async () => {
@@ -199,8 +233,7 @@ describe("an open mistake after staff correct its question", () => {
       question: "Which rule applies in this case?",
     };
 
-    const fix = await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
-    await refreshFixedMistakes(fix.id);
+    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),

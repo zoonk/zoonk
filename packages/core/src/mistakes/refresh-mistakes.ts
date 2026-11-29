@@ -1,96 +1,139 @@
 import "server-only";
-import { type Mistake, type StepKind, prisma } from "@zoonk/db";
+import { isDeepStrictEqual } from "node:util";
+import { type Mistake, type StepKind, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
-import {
-  type ChoiceItem,
-  gradeChoiceAnswer,
-  parseChoiceItem,
-} from "../learner/_utils/choice-items";
+import { type ChoiceItem, gradeChoiceAnswer } from "../learner/_utils/choice-items";
 import { type ChoiceAnswer } from "../learner/contract";
 import { gradeLessonAnswer } from "../lesson-player/_utils/grade-lesson-answer";
 import {
   getAnsweredKind,
   lessonMistakeSnapshot,
 } from "../lesson-player/_utils/lesson-mistake-snapshot";
-import { findPlayableStepRow } from "../lesson-player/_utils/lesson-rows";
-import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
 import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
-import { isAnswerableStep } from "../lesson-player/lesson-run";
-import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
-import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
+import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { type MistakeReplay, readMistakeReplay } from "./mistake-replay";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { type RecordedMistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
+import { matchesMistakeSource } from "./mistake-source-snapshot";
 
-/** Typed and spoken answers were graded by a model, so their verdict and feedback stay as given. */
-const MODEL_GRADED_KINDS = new Set<StepKind>(["spokenAnswer", "typedAnswer"]);
+/** A screen's content and its variants' content, by variant key. */
+type ScreenContent = { content: unknown; id: string; variants: ReadonlyMap<string, unknown> };
 
-type OpenMistake = Pick<Mistake, "attemptId" | "id" | "snapshot" | "stepId" | "userId">;
+export type FixedScreen = { after: ScreenContent; before: ScreenContent; kind: StepKind };
+export type FixedItem = { after: ChoiceItem; before: ChoiceItem };
+
 type LessonReplay = Extract<MistakeReplay, { kind: "lesson" }>;
-type ItemReplay = Extract<MistakeReplay, { kind: "item" }>;
-
+type OpenMistake = Pick<Mistake, "attemptId" | "id" | "itemId" | "snapshot" | "stepId" | "userId">;
 type Refreshed = { fixed: boolean; snapshot: RecordedMistakeSnapshot; stepId?: string };
 
-async function readRecordedLessonAnswer(attemptId: string | null, userId: string) {
-  const attempt = attemptId
-    ? await prisma.attempt.findFirst({ select: { answer: true }, where: { id: attemptId, userId } })
+/** Their content is the whole question; other screens draw it from words, sentences or rules. */
+const CONTENT_KINDS = new Set<StepKind>(["challenge", "check", "spokenAnswer", "typedAnswer"]);
+
+function sameJson(left: unknown, right: unknown): boolean {
+  const leftJson = JSON.stringify(left);
+  const rightJson = JSON.stringify(right);
+  return isDeepStrictEqual(JSON.parse(leftJson), JSON.parse(rightJson));
+}
+
+function parsedContent(kind: StepKind, content: unknown): unknown {
+  const parsed = safeParseStepContent(kind, content);
+  return parsed.success ? parsed.data : null;
+}
+
+/** The learner missed the screen's own content or one variant's; a learner's own version matches neither. */
+function correctedContent({ screen, shown }: { screen: FixedScreen; shown: unknown }): unknown {
+  const { after, before, kind } = screen;
+
+  if (sameJson(parsedContent(kind, before.content), shown)) {
+    return parsedContent(kind, after.content);
+  }
+
+  const key = [...before.variants].find(([, content]) =>
+    sameJson(parsedContent(kind, content), shown),
+  )?.[0];
+
+  const variant = key === undefined ? undefined : after.variants.get(key);
+  return variant === undefined ? null : parsedContent(kind, variant);
+}
+
+async function readRecordedAnswer(tx: TransactionClient, mistake: OpenMistake) {
+  const attempt = mistake.attemptId
+    ? await tx.attempt.findFirst({
+        select: { answer: true },
+        where: { id: mistake.attemptId, userId: mistake.userId },
+      })
     : null;
 
   return lessonStepAnswerSchema.safeParse(attempt?.answer).data ?? null;
 }
 
+function toReplay(saved: LessonReplay, step: unknown): LessonReplay {
+  const replay = readMistakeReplay({ replay: { ...saved, lesson: { ...saved.lesson, step } } });
+  return replay?.kind === "lesson" ? replay : saved;
+}
+
 async function refreshLessonMistake({
   mistake,
   saved,
-  stepId,
+  screen,
+  tx,
 }: {
   mistake: OpenMistake;
-  saved: LessonReplay | null;
-  stepId: string;
-}): Promise<Refreshed | null> {
-  const row = await findPlayableStepRow({ stepId, userId: mistake.userId });
-  const [step] = row ? await loadPlayableSteps({ lesson: row.lesson, rows: [row] }) : [];
-
-  if (!row || !step || !isAnswerableStep(step)) {
-    return null;
-  }
-
+  saved: LessonReplay;
+  screen: FixedScreen;
+  tx: TransactionClient;
+}): Promise<Refreshed> {
   const snapshot = readMistakeSnapshot(mistake.snapshot);
-  const answer = await readRecordedLessonAnswer(mistake.attemptId, mistake.userId);
-  const answeredKind = answer ? getAnsweredKind({ answer, kind: step.kind }) : step.kind;
+  const shown = saved.lesson.step;
+  const moved = { ...shown, id: screen.after.id };
+  const stepId = screen.after.id;
 
-  const verdict =
-    answer && !MODEL_GRADED_KINDS.has(answeredKind)
-      ? await gradeLessonAnswer({
-          answer,
-          lesson: row.lesson,
-          step,
-          useModel: false,
-          userId: mistake.userId,
-        })
+  const content =
+    "content" in shown && CONTENT_KINDS.has(shown.kind)
+      ? correctedContent({ screen, shown: shown.content })
       : null;
 
-  const regraded =
-    verdict?.checked && lessonMistakeSnapshot({ answeredKind, lesson: row.lesson, step, verdict });
-
-  if (verdict && regraded) {
-    return { fixed: verdict.isCorrect, snapshot: { ...snapshot, ...regraded }, stepId: step.id };
+  if (!content) {
+    return { fixed: false, snapshot: { ...snapshot, replay: toReplay(saved, moved) }, stepId };
   }
 
-  const oldSample = saved ? getStepSampleAnswer(saved.lesson.step) : null;
+  const replay = toReplay(saved, { ...moved, content });
+  const { step } = replay.lesson;
+  const lesson = { ...replay.lesson, id: replay.lesson.lessonId };
+  const answer = await readRecordedAnswer(tx, mistake);
 
-  const replay: LessonReplay = {
-    kind: "lesson",
-    lesson: {
-      language: row.lesson.language,
-      lessonId: row.lesson.id,
-      level: row.lesson.level,
+  const grade = (target: typeof step) =>
+    answer
+      ? gradeLessonAnswer({ answer, lesson, step: target, useModel: false, userId: mistake.userId })
+      : null;
+
+  // Grading by code can disagree with the model that graded the answer, so it counts only when it
+  // also finds the answer wrong on the question the learner saw.
+  const before = await grade(shown);
+  const verdict = before?.isCorrect === false ? await grade(step) : null;
+
+  const regraded =
+    answer &&
+    verdict?.checked &&
+    lessonMistakeSnapshot({
+      answeredKind: getAnsweredKind({ answer, kind: step.kind }),
+      lesson,
       step,
-      targetLanguage: row.lesson.targetLanguage,
-    },
-  };
+      verdict,
+    });
+
+  if (verdict?.isCorrect) {
+    return { fixed: true, snapshot: { ...snapshot, replay }, stepId };
+  }
+
+  if (regraded) {
+    return { fixed: false, snapshot: { ...snapshot, ...regraded }, stepId };
+  }
+
+  // A model graded this answer, and its feedback stays; the question and its sample answer move on.
+  const oldSample = getStepSampleAnswer(shown);
 
   return {
     fixed: false,
@@ -103,17 +146,17 @@ async function refreshLessonMistake({
       question: getStepQuestion(step) ?? snapshot.question,
       replay,
     },
-    stepId: step.id,
+    stepId,
   };
 }
 
-/** The options' order and right answers stay when a question's words change, so the old picks still apply. */
+/** A fix keeps the options' order and right answers when their words change, so the old pick still applies. */
 function toChoiceAnswer({
   answer,
   item,
 }: {
   answer: string | null;
-  item: ItemReplay["item"];
+  item: ChoiceItem;
 }): ChoiceAnswer | null {
   if (answer === null) {
     return { dontKnow: true };
@@ -123,118 +166,119 @@ function toChoiceAnswer({
     return { isTrue: answer === "true" };
   }
 
-  if (item.format !== "multipleChoice") {
-    return null;
+  const texts = item.content.options.map((option) => option.text);
+  const single = item.content.select === 1;
+  const exact = texts.indexOf(answer);
+
+  if (exact !== -1) {
+    return single ? { selectedIndex: exact } : { selectedIndexes: [exact] };
   }
 
-  const picked = new Set(answer.split("; "));
+  const parts = answer.split("; ");
+  const indexes = texts.flatMap((text, index) => (parts.includes(text) ? [index] : []));
 
-  const indexes = item.content.options.flatMap((option, index) =>
-    picked.has(option.text) ? [index] : [],
-  );
-
-  return item.content.select === 1
-    ? { selectedIndex: indexes[0] ?? -1 }
-    : { selectedIndexes: indexes };
+  return !single && indexes.length === parts.length ? { selectedIndexes: indexes } : null;
 }
 
-async function refreshItemMistake({
+function refreshItemMistake({
+  item,
   mistake,
-  saved,
 }: {
+  item: FixedItem;
   mistake: OpenMistake;
-  saved: ItemReplay;
-}): Promise<Refreshed | null> {
-  const row = await prisma.item.findUnique({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { id: saved.item.id },
-  });
+}): Refreshed | null {
+  const saved = readMistakeReplay(mistake.snapshot);
+  const before: MistakeReplay = { item: item.before, kind: "item" };
 
-  const item: ChoiceItem | null = row && !row.retiredAt ? parseChoiceItem(row) : null;
-
-  if (!item || isSameMistakeQuestion({ answered: { item, kind: "item" }, saved })) {
-    return null;
-  }
+  const missedBefore = saved
+    ? isSameMistakeQuestion({ answered: before, saved })
+    : matchesMistakeSource({ replay: before, snapshot: mistake.snapshot });
 
   const snapshot = readMistakeSnapshot(mistake.snapshot);
-  const answer = toChoiceAnswer({ answer: snapshot.answer, item: saved.item });
 
-  if (!answer) {
-    return null;
-  }
+  const answer = missedBefore
+    ? toChoiceAnswer({ answer: snapshot.answer, item: item.before })
+    : null;
 
-  const graded = gradeChoiceAnswer({ answer, item });
-  return { fixed: false, snapshot: { ...snapshot, ...graded.snapshot } };
+  return answer
+    ? {
+        fixed: false,
+        snapshot: { ...snapshot, ...gradeChoiceAnswer({ answer, item: item.after }).snapshot },
+      }
+    : null;
 }
 
-async function refreshMistake({
-  itemIds,
+function refreshMistake({
+  items,
   mistake,
   screens,
+  tx,
 }: {
-  itemIds: ReadonlySet<string>;
+  items: readonly FixedItem[];
   mistake: OpenMistake;
-  screens: ReadonlyMap<string, string>;
-}): Promise<Refreshed | null> {
+  screens: readonly FixedScreen[];
+  tx: TransactionClient;
+}): Promise<Refreshed | null> | Refreshed | null {
   const saved = readMistakeReplay(mistake.snapshot);
 
-  if (saved?.kind === "item") {
-    return itemIds.has(saved.item.id) ? refreshItemMistake({ mistake, saved }) : null;
+  if (saved?.kind === "lesson") {
+    const screen = screens.find(({ before }) => before.id === saved.lesson.step.id);
+    return screen ? refreshLessonMistake({ mistake, saved, screen, tx }) : null;
   }
 
-  const shownId = saved ? saved.lesson.step.id : mistake.stepId;
-  const stepId = shownId ? screens.get(shownId) : undefined;
-  return stepId ? refreshLessonMistake({ mistake, saved, stepId }) : null;
+  const itemId = saved?.kind === "item" ? saved.item.id : mistake.itemId;
+  const item = items.find(({ before }) => before.id === itemId);
+  return item && (saved || !mistake.stepId) ? refreshItemMistake({ item, mistake }) : null;
 }
 
 /**
- * Open mistakes keep a copy of the question the learner missed, so they replay it after a lesson
- * is written again. A question staff corrected replaces that copy, graded again against the
- * learner's recorded answer; one the correction makes right leaves the notebook. Each mistake is
- * its own statement, and one the learner fixed meanwhile keeps their result.
+ * Open mistakes keep a copy of the question the learner missed, so they still replay it after a
+ * lesson is written again. In the transaction of a fix that corrects that question, the copy
+ * becomes the corrected question and the learner's recorded answer is graded again against it; a
+ * mistake the correction makes right leaves the notebook. A copy that isn't the version the fix
+ * changed, such as a learner's own version, only follows its screen to the new id.
  */
-export async function refreshMistakes({
-  itemIds,
-  screens,
-}: {
-  itemIds: readonly string[];
-  screens: ReadonlyMap<string, string>;
-}): Promise<void> {
-  const stepIds = [...screens.keys()];
+export async function refreshFixedMistakes(
+  tx: TransactionClient,
+  { items, screens }: { items: readonly FixedItem[]; screens: readonly FixedScreen[] },
+): Promise<void> {
+  const stepIds = screens.map(({ before }) => before.id);
+  const itemIds = items.map(({ before }) => before.id);
 
-  const mistakes = await prisma.mistake.findMany({
-    select: { attemptId: true, id: true, snapshot: true, stepId: true, userId: true },
+  if (stepIds.length === 0 && itemIds.length === 0) {
+    return;
+  }
+
+  const mistakes = await tx.mistake.findMany({
+    select: { attemptId: true, id: true, itemId: true, snapshot: true, stepId: true, userId: true },
     where: {
       OR: [
-        ...(stepIds.length > 0 ? [{ stepId: { in: stepIds } }] : []),
         ...stepIds.map((id) => ({
           snapshot: { equals: id, path: ["replay", "lesson", "step", "id"] },
         })),
         ...itemIds.map((id) => ({ snapshot: { equals: id, path: ["replay", "item", "id"] } })),
+        ...(itemIds.length > 0 ? [{ itemId: { in: itemIds }, stepId: null }] : []),
       ],
       status: "open",
     },
   });
 
-  const fixedItemIds = new Set(itemIds);
-
   for (const mistake of mistakes) {
-    // oxlint-disable-next-line no-await-in-loop -- one learner's mistake per statement
-    const refreshed = await refreshMistake({ itemIds: fixedItemIds, mistake, screens });
+    // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
+    const refreshed = await refreshMistake({ items, mistake, screens, tx });
 
     if (refreshed) {
-      const now = new Date();
       const serialized = JSON.stringify(refreshed.snapshot);
       const snapshot: unknown = JSON.parse(serialized);
 
-      // oxlint-disable-next-line no-await-in-loop -- one learner's mistake per statement
-      await prisma.mistake.updateMany({
+      // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
+      await tx.mistake.update({
         data: {
           snapshot: z.record(z.string(), z.json()).parse(snapshot),
           ...(refreshed.stepId ? { stepId: refreshed.stepId } : {}),
-          ...(refreshed.fixed ? { fixedAt: now, status: "fixed" } : {}),
+          ...(refreshed.fixed ? { fixedAt: new Date(), status: "fixed" } : {}),
         },
-        where: { id: mistake.id, status: "open" },
+        where: { id: mistake.id },
       });
     }
   }
