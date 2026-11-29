@@ -9,6 +9,7 @@ import {
   shouldRefillAfterEntitlementLapse,
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
+import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { hasSameBlocks } from "./day-block-content";
 import { type DayBlockInput } from "./day-block-view";
@@ -54,10 +55,6 @@ function toWeeklyQuizzes({
       ? [{ ...call, estimatedMinutes: quiz.estimatedMinutes, payload: quiz.payload }]
       : [];
   });
-}
-
-function sumMinutes(blocks: readonly Pick<StudySessionBlock, "estimatedMinutes">[]): number {
-  return blocks.reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0);
 }
 
 /** Only an entitlement lapse may refill an already-shown day; preview and Open must share the plan. */
@@ -172,12 +169,12 @@ export async function planEntitlementLapseRefill({
     plannedMinutes:
       lessons.length > 0
         ? plannedMinutes +
-          sumMinutes(
+          sumBlockMinutes(
             session.blocks.filter((block) => !keptIds.has(block.id) && !quizIds.has(block.id)),
           )
         : session.plannedMinutes -
-          sumMinutes(calls.filter((block) => quizIds.has(block.id))) +
-          sumMinutes(quizzes),
+          sumBlockMinutes(calls.filter((block) => quizIds.has(block.id))) +
+          sumBlockMinutes(quizzes),
     quizzes,
   };
 }

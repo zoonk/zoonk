@@ -3,6 +3,7 @@ import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { getItemKey } from "../../plans/planner/plan-items";
 import { type SessionPlanItem } from "../_utils/session-plan-item";
+import { sumBlockMinutes } from "../block-minutes";
 import { isRemedialPractice } from "../block-payload";
 import { isOutsidePlanLesson } from "../day-block";
 import { type PlannedBlock } from "../session-builder";
@@ -193,9 +194,9 @@ export function finishChapterCandidate({
     detail: {
       count: remaining.length,
       ...(chapterTitle ? { chapterTitle } : {}),
-      minutes: learning
-        .filter((block) => remaining.some((item) => isItemBlock({ block, item })))
-        .reduce((sum, block) => sum + block.estimatedMinutes, 0),
+      minutes: sumBlockMinutes(
+        learning.filter((block) => remaining.some((item) => isItemBlock({ block, item }))),
+      ),
     },
     kind: "finishChapter",
     ...(first?.id ? { opens: { blockId: first.id, kind: "block" as const } } : {}),

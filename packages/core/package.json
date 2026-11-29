@@ -701,6 +701,7 @@
     "./sessions/alternative-study-block": "./src/sessions/alternative-study-block.ts",
     "./sessions/answer-limits": "./src/sessions/answer-limits.ts",
     "./sessions/answer-study-question": "./src/sessions/answer-study-question.ts",
+    "./sessions/block-minutes": "./src/sessions/block-minutes.ts",
     "./sessions/block-view-contract": "./src/sessions/block-view-contract.ts",
     "./sessions/brain-power": "./src/sessions/brain-power.ts",
     "./sessions/catch-up-today": "./src/sessions/catch-up-today.ts",

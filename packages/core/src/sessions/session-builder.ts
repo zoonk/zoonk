@@ -17,7 +17,12 @@ import {
   toLessonBlock,
 } from "./_utils/session-lessons";
 import { type PlannedTime } from "./_utils/unwritten-time";
-import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "./block-minutes";
+import {
+  MIN_BLOCK_MINUTES,
+  PRACTICE_MINUTES_PER_QUESTION,
+  sumBlockMinutes,
+  toMinutes,
+} from "./block-minutes";
 import {
   type BlockCapsule,
   type BlockCheckpoint,
@@ -156,8 +161,7 @@ function fillReview({
 }): PlannedBlock[] {
   const others = blocks.filter((block) => block.kind !== "review");
 
-  const left =
-    budget - writingMinutes - others.reduce((sum, block) => sum + block.estimatedMinutes, 0);
+  const left = budget - writingMinutes - sumBlockMinutes(others);
 
   const fillsDay =
     !input.weakestReview &&
