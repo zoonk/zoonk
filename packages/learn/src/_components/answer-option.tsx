@@ -100,7 +100,7 @@ export function AnswerOptionGroup({
  * it. Only a guess, which counts as neither, says so once it's checked; before, its mark shows the
  * pick.
  */
-export function useAnswerTag({
+function useAnswerTag({
   guessed,
   picked,
   result,
