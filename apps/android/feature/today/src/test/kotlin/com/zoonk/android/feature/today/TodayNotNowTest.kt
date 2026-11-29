@@ -60,23 +60,6 @@ class TodayNotNowTest {
     }
 
     @Test
-    fun notNowOnAScheduleIdeaKeepsTheStudyTime() {
-        val today =
-            decodeFixture<Today>(
-                "today",
-                "notice" to "insight",
-                "insight" to fixture("memory-insight", "kind" to "scheduleIdea", "studyTime" to "7 PM"),
-            )
-        show(today)
-
-        rule.onNodeWithText("Not now").performClick()
-        rule.waitForIdle()
-
-        assertEquals(1, todayApi.insightQuotes.size)
-        rule.onNodeWithText("Your study time stays the same.").assertExists()
-    }
-
-    @Test
     fun anAppliedPlanChangeIdeaIsUndoneOnTheCard() {
         val applied =
             buildJsonObject {

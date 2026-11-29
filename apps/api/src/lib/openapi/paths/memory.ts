@@ -151,7 +151,7 @@ export const memoryPaths = {
   "/me/memory/insights/current": {
     get: {
       description:
-        'The insight Today shows after a session ("From your recent answers"): a tip, a plan change offer or a schedule idea, until the learner answers it. At most one a day; null when there is none.',
+        'The insight Today shows after a session ("From your recent answers"): a tip or a plan change offer, until the learner answers it. At most one a day; null when there is none.',
       operationId: "getCurrentMemoryInsight",
       requestParams: { query: memoryInsightQuerySchema },
       responses: {
@@ -170,7 +170,7 @@ export const memoryPaths = {
   "/me/memory/insights/{insightId}": {
     patch: {
       description:
-        "Accepts or dismisses an insight. Accepting a schedule idea moves the goal's study time to the suggested one. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
+        "Accepts or dismisses an insight. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
       operationId: "answerMemoryInsight",
       requestBody: {
         content: { "application/json": { schema: memoryInsightAnswerSchema } },

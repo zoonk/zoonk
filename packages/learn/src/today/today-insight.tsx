@@ -51,10 +51,6 @@ function useInsightChoices(insight: MemoryInsightView) {
       : { accept: t("Keep it"), dismiss: t("Undo"), open: null };
   }
 
-  if (insight.kind === "scheduleIdea") {
-    return { accept: t("Move it"), dismiss: t("Not now"), open: null };
-  }
-
   return { accept: t("Got it"), dismiss: null, open: null };
 }
 
@@ -65,18 +61,6 @@ function useAnsweredText(insight: MemoryInsightView) {
   return (answer: InsightAnswer): string => {
     if (insight.kind === "planChange") {
       return answer === "accepted" ? appliedLine(null) : t("Your plan stays as it was.");
-    }
-
-    if (insight.kind === "scheduleIdea") {
-      return answer === "accepted"
-        ? t({
-            description: "The time of day the learner studies changed.",
-            message: "Study time moved.",
-          })
-        : t({
-            description: "The time of day the learner studies stays the same.",
-            message: "Your study time stays the same.",
-          });
     }
 
     return t("Noted.");

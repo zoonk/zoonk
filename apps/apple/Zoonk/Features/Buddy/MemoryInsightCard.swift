@@ -130,12 +130,6 @@ struct MemoryInsightCard: View {
       insight.planChange?.status == .proposed
         ? Text("Add it", tableName: "Buddy", comment: "Accepts a plan change from an insight")
         : Text("Keep it", tableName: "Buddy", comment: "Keeps a lesson an insight already added")
-    case .scheduleIdea:
-      Text(
-        "Move it", tableName: "Buddy",
-        comment:
-          "Accepts a schedule idea: moves the time of day the learner studies to the time the sentence above names"
-      )
     case .unrecognized: nil
     case .tip:
       Text("Got it", tableName: "Buddy", comment: "Acknowledges a tip")
@@ -148,8 +142,6 @@ struct MemoryInsightCard: View {
       insight.planChange?.status == .proposed
         ? Text("No thanks", tableName: "Buddy", comment: "Declines a plan change from an insight")
         : Text("Undo", tableName: "Buddy", comment: "Undoes a lesson an insight added")
-    case .scheduleIdea:
-      Text("Not now", tableName: "Buddy", comment: "Declines a schedule idea")
     case .tip, .unrecognized:
       nil
     }
@@ -165,15 +157,6 @@ struct MemoryInsightCard: View {
         : String(
           localized: "Your plan stays as it was.", table: "Buddy",
           comment: "An insight's plan change was declined")
-    case .scheduleIdea:
-      accepted
-        ? String(
-          localized: "Study time moved.", table: "Buddy",
-          comment: "A schedule idea was accepted: the time of day the learner studies moved")
-        : String(
-          localized: "Your study time stays the same.", table: "Buddy",
-          comment:
-            "A schedule idea was declined: the time of day the learner studies stays the same")
     case .unrecognized: ""
     case .tip:
       String(localized: "Noted.", table: "Buddy", comment: "A tip was acknowledged")
