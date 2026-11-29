@@ -1007,6 +1007,58 @@ describe("tutor answers", () => {
     expect(distanceFromBottom(log)).toBeGreaterThan(48);
   });
 
+  it("keeps a learner reading back in place when the question they sent is saved", async () => {
+    const { api, lesson } = lessonWithTutor();
+    const saveQuestion = api.hold("create");
+
+    api.questions = Array.from({ length: 8 }, (_, index) =>
+      api.question({
+        answer: `Earlier explanation ${index}: ${TUTOR_ANSWER}`,
+        question: `Earlier question ${index}`,
+        status: "completed",
+      }),
+    );
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    const log = sheet.getByRole("log", { name: "Questions about this lesson" });
+    await ask(sheet, "Save this while I read back.");
+
+    await userEvent.wheel(log, { delta: { y: -10_000 } });
+    await expect.poll(() => log.element().scrollTop).toBe(0);
+
+    await saveQuestion();
+    await expect.element(log.getByText(TUTOR_ANSWER).last()).toBeInTheDocument();
+    expect(log.element().scrollTop).toBe(0);
+  });
+
+  it("keeps the learner's place when earlier questions load above it", async () => {
+    const { api, lesson } = lessonWithTutor({ pageSize: 3 });
+
+    api.questions = Array.from({ length: 9 }, (_, index) =>
+      api.question({
+        answer: `Earlier explanation ${index}: ${TUTOR_ANSWER.repeat(6)}`,
+        question: `Earlier question ${index}`,
+        status: "completed",
+      }),
+    );
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    const log = sheet.getByRole("log", { name: "Questions about this lesson" });
+    await userEvent.wheel(log, { delta: { y: -10_000 } });
+
+    const firstShown = log.getByText("Earlier question 6", { exact: true });
+    await expect.element(firstShown).toBeInViewport();
+    const turn = firstShown.element().closest("[data-slot=message-scroller-item]");
+    const shownAt = () => turn?.getBoundingClientRect().top;
+    const before = shownAt() ?? 0;
+    await sheet.getByRole("button", { name: "Load earlier questions" }).click();
+
+    await expect.element(log.getByText("Earlier question 3", { exact: true })).toBeInTheDocument();
+    await expect.poll(shownAt).toBeCloseTo(before, -1);
+  });
+
   it("doesn't move a learner who scrolls up while an answer streams", async () => {
     await atViewport(PHONE, async () => {
       const { api, lesson } = lessonWithTutor();

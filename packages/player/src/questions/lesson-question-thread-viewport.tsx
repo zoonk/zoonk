@@ -5,25 +5,11 @@ import {
   MessageScrollerButton,
   MessageScrollerProvider,
   MessageScrollerViewport,
-  useMessageScroller,
 } from "@zoonk/ui/components/message-scroller";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
-
-function QuestionScrollTarget({ questionId }: { questionId: string | null | undefined }) {
-  const { scrollToMessage } = useMessageScroller();
-
-  useEffect(() => {
-    if (questionId) {
-      scrollToMessage(questionId, { align: "start", behavior: "instant" });
-    }
-  }, [questionId, scrollToMessage]);
-
-  return null;
-}
 
 /** The side edge of the ask sheet's header, thread and field, its ✕ included. */
 export const THREAD_SIDE_CLASS = "px-4 sm:px-5";
@@ -46,17 +32,11 @@ export function ThreadPanel({ children }: { children: React.ReactNode }) {
  * A question just sent moves to the top and its answer comes in under it, never followed down, so
  * the learner reads it from its start. It opens on the latest question the same way.
  */
-export function ThreadViewport({
-  children,
-  className,
-  revealedQuestionId,
-  ...props
-}: React.ComponentProps<"div"> & { revealedQuestionId?: string | null }) {
+export function ThreadViewport({ children, className, ...props }: React.ComponentProps<"div">) {
   const t = useExtracted();
 
   return (
     <MessageScrollerProvider defaultScrollPosition="last-anchor" scrollPreviousItemPeek={0}>
-      <QuestionScrollTarget questionId={revealedQuestionId} />
       <MessageScroller>
         {/* The scroller preserves message positions; native anchoring would apply a second scroll adjustment. */}
         <MessageScrollerViewport
