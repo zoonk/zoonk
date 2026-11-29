@@ -36930,7 +36930,6 @@
                   "enum": [
                     "tip",
                     "planChange",
-                    "scheduleIdea",
                     "__unknown_api_value__"
                   ]
                 },
@@ -97005,10 +97004,9 @@
             "enum": [
               "tip",
               "planChange",
-              "scheduleIdea",
               "__unknown_api_value__"
             ],
-            "description": "A study tip, a plan change offer or a schedule idea"
+            "description": "A study tip or a plan change offer"
           },
           "message": {
             "type": "string",
@@ -97067,11 +97065,6 @@
               "dismissed",
               "__unknown_api_value__"
             ]
-          },
-          "studyTime": {
-            "nullable": true,
-            "description": "The suggested study time, such as \"20:00\", for a schedule idea",
-            "type": "string"
           }
         },
         "required": [
@@ -97081,8 +97074,7 @@
           "kind",
           "message",
           "planChange",
-          "status",
-          "studyTime"
+          "status"
         ],
         "additionalProperties": false
       },

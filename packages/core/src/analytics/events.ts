@@ -278,8 +278,4 @@ export type ServerAnalyticsEvent =
 
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
 
-export const INSIGHT_EVENT_KINDS = {
-  planChange: "plan_change",
-  scheduleIdea: "schedule",
-  tip: "tip",
-} as const;
+export const INSIGHT_EVENT_KINDS = { planChange: "plan_change", tip: "tip" } as const;

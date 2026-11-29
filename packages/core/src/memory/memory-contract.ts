@@ -170,7 +170,5 @@ export type MemoryInsightView = {
     quote: PlanChangeQuote;
     status: "applied" | "proposed";
   } | null;
-  /** Such as "20:00", for a schedule idea. */
-  studyTime: string | null;
   createdAt: Date;
 };

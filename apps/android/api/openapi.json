@@ -37135,8 +37135,7 @@
                   "type": "string",
                   "enum": [
                     "tip",
-                    "planChange",
-                    "scheduleIdea"
+                    "planChange"
                   ]
                 },
                 "message": {
@@ -97289,10 +97288,9 @@
             "type": "string",
             "enum": [
               "tip",
-              "planChange",
-              "scheduleIdea"
+              "planChange"
             ],
-            "description": "A study tip, a plan change offer or a schedule idea"
+            "description": "A study tip or a plan change offer"
           },
           "message": {
             "type": "string",
@@ -97349,11 +97347,6 @@
               "accepted",
               "dismissed"
             ]
-          },
-          "studyTime": {
-            "nullable": true,
-            "description": "The suggested study time, such as \"20:00\", for a schedule idea",
-            "type": "string"
           }
         },
         "required": [
@@ -97363,8 +97356,7 @@
           "kind",
           "message",
           "planChange",
-          "status",
-          "studyTime"
+          "status"
         ],
         "additionalProperties": false
       },

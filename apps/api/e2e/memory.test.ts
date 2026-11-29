@@ -185,22 +185,16 @@ test.describe("Memory API", () => {
     await api.dispose();
   });
 
-  test("shows the current insight and applies an accepted schedule idea once", async () => {
+  test("shows the current insight and records an answer once", async () => {
     const [{ api, userId }, owner] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "memory-insight" }),
       userFixture(),
     ]);
 
-    const goal = await goalFixture({ studyTime: "07:00", userId });
+    const goal = await goalFixture({ userId });
 
     const [insight, theirs] = await Promise.all([
-      memoryInsightFixture({
-        goalId: goal.id,
-        kind: "scheduleIdea",
-        message: "You get more right after 8 pm. Want to move your study time to 8 pm?",
-        payload: { studyTime: "20:00" },
-        userId,
-      }),
+      memoryInsightFixture({ goalId: goal.id, userId }),
       memoryInsightFixture({ userId: owner.id }),
     ]);
 
@@ -209,12 +203,7 @@ test.describe("Memory API", () => {
       schema: currentMemoryInsightResponseSchema,
     });
 
-    expect(current.insight).toMatchObject({
-      id: insight.id,
-      kind: "scheduleIdea",
-      status: "pending",
-      studyTime: "20:00",
-    });
+    expect(current.insight).toMatchObject({ id: insight.id, kind: "tip", status: "pending" });
 
     const answered = await readBody({
       response: await api.patch(`/v1/me/memory/insights/${insight.id}`, {
@@ -224,9 +213,6 @@ test.describe("Memory API", () => {
     });
 
     expect(answered.insight.status).toBe("accepted");
-
-    const updatedGoal = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    expect(updatedGoal.studyTime).toBe("20:00");
 
     const [twice, hidden, invalid, noneLeft] = await Promise.all([
       api.patch(`/v1/me/memory/insights/${insight.id}`, { data: { status: "dismissed" } }),

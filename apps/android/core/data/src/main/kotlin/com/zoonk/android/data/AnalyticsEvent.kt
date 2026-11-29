@@ -127,7 +127,6 @@ sealed class AnalyticsEvent(
                 "insight" to
                     when (kind) {
                         MemoryInsight.Kind.PLAN_CHANGE -> "plan_change"
-                        MemoryInsight.Kind.SCHEDULE_IDEA -> "schedule"
                         MemoryInsight.Kind.TIP -> "tip"
                         MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> "unknown"
                     },
