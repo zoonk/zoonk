@@ -1,0 +1,526 @@
+[
+  {
+    "id": "javascript",
+    "language": "JS",
+    "code": "const café = Math.floor(`🌎\nmid` + 'x'); // count\nconsole.log(café, event.type);",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "builtin", "end": 17 },
+        { "kind": "plain", "end": 24 },
+        { "kind": "string", "end": 27 }
+      ],
+      [
+        { "kind": "string", "end": 4 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "string", "end": 10 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "comment", "end": 21 }
+      ],
+      [
+        { "kind": "builtin", "end": 7 },
+        { "kind": "plain", "end": 30 }
+      ]
+    ]
+  },
+  {
+    "id": "typescript",
+    "language": "tsx",
+    "code": "type Id = string; interface User { id: Id }\nconst log: Record<string, number> = {};",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 4 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "builtin", "end": 16 },
+        { "kind": "plain", "end": 18 },
+        { "kind": "keyword", "end": 27 },
+        { "kind": "plain", "end": 43 }
+      ],
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 11 },
+        { "kind": "builtin", "end": 17 },
+        { "kind": "plain", "end": 18 },
+        { "kind": "builtin", "end": 24 },
+        { "kind": "plain", "end": 26 },
+        { "kind": "builtin", "end": 32 },
+        { "kind": "plain", "end": 39 }
+      ]
+    ]
+  },
+  {
+    "id": "python",
+    "language": "py",
+    "code": "def 円(n):\n    for x in range(n): # count\n        print(fr\"{x}\", B'abc')\n    return f\"\"\"one\ntwo\"\"\"",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 9 }
+      ],
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "keyword", "end": 7 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "keyword", "end": 12 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "builtin", "end": 18 },
+        { "kind": "plain", "end": 23 },
+        { "kind": "comment", "end": 30 }
+      ],
+      [
+        { "kind": "plain", "end": 8 },
+        { "kind": "builtin", "end": 13 },
+        { "kind": "plain", "end": 14 },
+        { "kind": "string", "end": 21 },
+        { "kind": "plain", "end": 23 },
+        { "kind": "string", "end": 29 },
+        { "kind": "plain", "end": 30 }
+      ],
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "keyword", "end": 10 },
+        { "kind": "plain", "end": 11 },
+        { "kind": "string", "end": 18 }
+      ],
+      [{ "kind": "string", "end": 6 }]
+    ]
+  },
+  {
+    "id": "sql",
+    "language": "postgres",
+    "code": "sEleCT coalesce('It''s here', 'across\nlines'), \"select\", t.from FROM items -- filter\n/* block\ncomment */ WHERE n > 2.5e-3",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "builtin", "end": 15 },
+        { "kind": "plain", "end": 16 },
+        { "kind": "string", "end": 28 },
+        { "kind": "plain", "end": 30 },
+        { "kind": "string", "end": 37 }
+      ],
+      [
+        { "kind": "string", "end": 6 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "keyword", "end": 16 },
+        { "kind": "plain", "end": 26 },
+        { "kind": "keyword", "end": 30 },
+        { "kind": "plain", "end": 37 },
+        { "kind": "comment", "end": 46 }
+      ],
+      [{ "kind": "comment", "end": 8 }],
+      [
+        { "kind": "comment", "end": 10 },
+        { "kind": "plain", "end": 11 },
+        { "kind": "keyword", "end": 16 },
+        { "kind": "plain", "end": 21 },
+        { "kind": "number", "end": 27 }
+      ]
+    ]
+  },
+  {
+    "id": "java",
+    "language": "java",
+    "code": "public static void main(String[] args) { /* one\ntwo */ int n = 2; System.out.println('x'); }",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "keyword", "end": 13 },
+        { "kind": "plain", "end": 14 },
+        { "kind": "keyword", "end": 18 },
+        { "kind": "plain", "end": 24 },
+        { "kind": "builtin", "end": 30 },
+        { "kind": "plain", "end": 41 },
+        { "kind": "comment", "end": 47 }
+      ],
+      [
+        { "kind": "comment", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "keyword", "end": 10 },
+        { "kind": "plain", "end": 15 },
+        { "kind": "number", "end": 16 },
+        { "kind": "plain", "end": 18 },
+        { "kind": "builtin", "end": 24 },
+        { "kind": "plain", "end": 37 },
+        { "kind": "string", "end": 40 },
+        { "kind": "plain", "end": 44 }
+      ]
+    ]
+  },
+  {
+    "id": "c",
+    "language": "c",
+    "code": "# include <stdio.h>\nint main(void) { printf(\"%d\\n\", 0x2a); // print\n}",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 9 },
+        { "kind": "plain", "end": 19 }
+      ],
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 9 },
+        { "kind": "keyword", "end": 13 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "builtin", "end": 23 },
+        { "kind": "plain", "end": 24 },
+        { "kind": "string", "end": 30 },
+        { "kind": "plain", "end": 32 },
+        { "kind": "number", "end": 36 },
+        { "kind": "plain", "end": 39 },
+        { "kind": "comment", "end": 47 }
+      ],
+      [{ "kind": "plain", "end": 1 }]
+    ]
+  },
+  {
+    "id": "cpp",
+    "language": "c++",
+    "code": "#include <iostream>\nint main() { std::cout << \"hello\\n\"; return 0; }",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 8 },
+        { "kind": "plain", "end": 19 }
+      ],
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "builtin", "end": 16 },
+        { "kind": "plain", "end": 18 },
+        { "kind": "builtin", "end": 22 },
+        { "kind": "plain", "end": 26 },
+        { "kind": "string", "end": 35 },
+        { "kind": "plain", "end": 37 },
+        { "kind": "keyword", "end": 43 },
+        { "kind": "plain", "end": 44 },
+        { "kind": "number", "end": 45 },
+        { "kind": "plain", "end": 48 }
+      ]
+    ]
+  },
+  {
+    "id": "csharp",
+    "language": "c#",
+    "code": "using System;\nConsole.WriteLine($@\"{2}\"); char c = 'a';",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 13 }
+      ],
+      [
+        { "kind": "builtin", "end": 7 },
+        { "kind": "plain", "end": 18 },
+        { "kind": "string", "end": 25 },
+        { "kind": "plain", "end": 28 },
+        { "kind": "keyword", "end": 32 },
+        { "kind": "plain", "end": 37 },
+        { "kind": "string", "end": 40 },
+        { "kind": "plain", "end": 41 }
+      ]
+    ]
+  },
+  {
+    "id": "go",
+    "language": "golang",
+    "code": "package main\nfunc main() { fmt.Println(`raw\\\ntext`, 'a', 42) }",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 7 },
+        { "kind": "plain", "end": 12 }
+      ],
+      [
+        { "kind": "keyword", "end": 4 },
+        { "kind": "plain", "end": 14 },
+        { "kind": "builtin", "end": 17 },
+        { "kind": "plain", "end": 26 },
+        { "kind": "string", "end": 31 }
+      ],
+      [
+        { "kind": "string", "end": 5 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "string", "end": 10 },
+        { "kind": "plain", "end": 12 },
+        { "kind": "number", "end": 14 },
+        { "kind": "plain", "end": 17 }
+      ]
+    ]
+  },
+  {
+    "id": "rust",
+    "language": "rs",
+    "code": "fn name<'a>(s: &'a str) -> &'a str {\n    let c = 'é'; let bird = '🪶'; let tab = '\\t';\n    println!(\"{}\", c); s\n}",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 2 },
+        { "kind": "plain", "end": 19 },
+        { "kind": "builtin", "end": 22 },
+        { "kind": "plain", "end": 31 },
+        { "kind": "builtin", "end": 34 },
+        { "kind": "plain", "end": 36 }
+      ],
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "keyword", "end": 7 },
+        { "kind": "plain", "end": 12 },
+        { "kind": "string", "end": 15 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "keyword", "end": 20 },
+        { "kind": "plain", "end": 28 },
+        { "kind": "string", "end": 32 },
+        { "kind": "plain", "end": 34 },
+        { "kind": "keyword", "end": 37 },
+        { "kind": "plain", "end": 44 },
+        { "kind": "string", "end": 48 },
+        { "kind": "plain", "end": 49 }
+      ],
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "builtin", "end": 11 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "string", "end": 17 },
+        { "kind": "plain", "end": 24 }
+      ],
+      [{ "kind": "plain", "end": 1 }]
+    ]
+  },
+  {
+    "id": "swift",
+    "language": "swift",
+    "code": "let name: String = \"\"\"\nHello\n\"\"\"\nprint(name)",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "builtin", "end": 16 },
+        { "kind": "plain", "end": 19 },
+        { "kind": "string", "end": 22 }
+      ],
+      [{ "kind": "string", "end": 5 }],
+      [{ "kind": "string", "end": 3 }],
+      [
+        { "kind": "builtin", "end": 5 },
+        { "kind": "plain", "end": 11 }
+      ]
+    ]
+  },
+  {
+    "id": "kotlin",
+    "language": "kt",
+    "code": "fun main() { val x = \"\"\"text\non two lines\"\"\"; println(x) }",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "keyword", "end": 16 },
+        { "kind": "plain", "end": 21 },
+        { "kind": "string", "end": 28 }
+      ],
+      [
+        { "kind": "string", "end": 15 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "builtin", "end": 24 },
+        { "kind": "plain", "end": 29 }
+      ]
+    ]
+  },
+  {
+    "id": "php",
+    "language": "php",
+    "code": "<?php #[Example] function f() {\n# comment\n  echo strlen('x'); /* end */\n} ?>",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "keyword", "end": 25 },
+        { "kind": "plain", "end": 31 }
+      ],
+      [{ "kind": "comment", "end": 9 }],
+      [
+        { "kind": "plain", "end": 2 },
+        { "kind": "keyword", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "builtin", "end": 13 },
+        { "kind": "plain", "end": 14 },
+        { "kind": "string", "end": 17 },
+        { "kind": "plain", "end": 20 },
+        { "kind": "comment", "end": 29 }
+      ],
+      [
+        { "kind": "plain", "end": 2 },
+        { "kind": "keyword", "end": 4 }
+      ]
+    ]
+  },
+  {
+    "id": "ruby",
+    "language": "rb",
+    "code": "def greet(name)\n  puts \"Hello, #{name}\" # note\nend",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 15 }
+      ],
+      [
+        { "kind": "plain", "end": 2 },
+        { "kind": "builtin", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "string", "end": 23 },
+        { "kind": "plain", "end": 24 },
+        { "kind": "comment", "end": 30 }
+      ],
+      [{ "kind": "keyword", "end": 3 }]
+    ]
+  },
+  {
+    "id": "html",
+    "language": "svg",
+    "code": "<svg:viewBox x=\"12\" y='10'>It's here &amp; 12\n<!-- one\ntwo --></svg:viewBox>",
+    "lines": [
+      [
+        { "kind": "plain", "end": 1 },
+        { "kind": "keyword", "end": 12 },
+        { "kind": "plain", "end": 15 },
+        { "kind": "string", "end": 19 },
+        { "kind": "plain", "end": 22 },
+        { "kind": "string", "end": 26 },
+        { "kind": "plain", "end": 45 }
+      ],
+      [{ "kind": "comment", "end": 8 }],
+      [
+        { "kind": "comment", "end": 7 },
+        { "kind": "plain", "end": 9 },
+        { "kind": "keyword", "end": 20 },
+        { "kind": "plain", "end": 21 }
+      ]
+    ]
+  },
+  {
+    "id": "css",
+    "language": "scss",
+    "code": "@media (width > 40rem) { margin: -4px 50%; top: .5em; } /* wide */",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 6 },
+        { "kind": "plain", "end": 16 },
+        { "kind": "number", "end": 21 },
+        { "kind": "plain", "end": 33 },
+        { "kind": "number", "end": 37 },
+        { "kind": "plain", "end": 38 },
+        { "kind": "number", "end": 41 },
+        { "kind": "plain", "end": 48 },
+        { "kind": "number", "end": 52 },
+        { "kind": "plain", "end": 56 },
+        { "kind": "comment", "end": 66 }
+      ]
+    ]
+  },
+  {
+    "id": "plain",
+    "language": "output",
+    "code": "Total: 3 // done\nIt's 42 # no comment",
+    "lines": [[{ "kind": "plain", "end": 16 }], [{ "kind": "plain", "end": 20 }]]
+  },
+  {
+    "id": "unknown",
+    "language": "custom",
+    "code": "https://site Kit's # note\n#include x-- -- note\n'a' 43 /* comment */\n'unterminated",
+    "lines": [
+      [
+        { "kind": "plain", "end": 19 },
+        { "kind": "comment", "end": 25 }
+      ],
+      [
+        { "kind": "plain", "end": 13 },
+        { "kind": "comment", "end": 20 }
+      ],
+      [
+        { "kind": "string", "end": 3 },
+        { "kind": "plain", "end": 4 },
+        { "kind": "number", "end": 6 },
+        { "kind": "plain", "end": 7 },
+        { "kind": "comment", "end": 20 }
+      ],
+      [{ "kind": "plain", "end": 13 }]
+    ]
+  },
+  {
+    "id": "unlabelled",
+    "language": null,
+    "code": "// comment\n\n42 'ok'\n",
+    "lines": [
+      [{ "kind": "comment", "end": 10 }],
+      [],
+      [
+        { "kind": "number", "end": 2 },
+        { "kind": "plain", "end": 3 },
+        { "kind": "string", "end": 7 }
+      ],
+      []
+    ]
+  },
+  {
+    "id": "comment-closed",
+    "language": "js",
+    "code": "/* waiting */\nconst n = 2;",
+    "lines": [
+      [{ "kind": "comment", "end": 13 }],
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "number", "end": 11 },
+        { "kind": "plain", "end": 12 }
+      ]
+    ]
+  },
+  {
+    "id": "comment-after-deleting-close",
+    "language": "js",
+    "code": "/* waiting \nconst n = 2;",
+    "lines": [[{ "kind": "comment", "end": 11 }], [{ "kind": "comment", "end": 12 }]]
+  },
+  {
+    "id": "string-closed",
+    "language": "py",
+    "code": "x = \"\"\"start\nend\"\"\"\nprint(3)",
+    "lines": [
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "string", "end": 12 }
+      ],
+      [{ "kind": "string", "end": 6 }],
+      [
+        { "kind": "builtin", "end": 5 },
+        { "kind": "plain", "end": 6 },
+        { "kind": "number", "end": 7 },
+        { "kind": "plain", "end": 8 }
+      ]
+    ]
+  },
+  {
+    "id": "string-after-deleting-close",
+    "language": "py",
+    "code": "x = \"\"\"start\nend\nprint(3)",
+    "lines": [
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "string", "end": 12 }
+      ],
+      [{ "kind": "string", "end": 3 }],
+      [{ "kind": "string", "end": 8 }]
+    ]
+  },
+  {
+    "id": "max-unterminated-string",
+    "language": "js",
+    "code": "const s = `",
+    "suffix": { "text": "x", "count": 65525 },
+    "lines": [
+      [
+        { "kind": "keyword", "end": 5 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "string", "end": 65536 }
+      ]
+    ]
+  }
+]
