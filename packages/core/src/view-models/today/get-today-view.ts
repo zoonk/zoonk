@@ -67,6 +67,8 @@ type TodayProgress =
 
 type TodayWeeklyChallenge = {
   access: "open" | "plusRequired" | "preparing";
+  /** A live call instead of questions. */
+  call: boolean;
   date: Date | null;
   kind: "mixed" | "mock";
   /** An unsaved selected challenge stays visible without an intro action until Open persists it. */

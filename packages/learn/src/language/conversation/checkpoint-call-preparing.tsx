@@ -22,7 +22,14 @@ export function CheckpointCallPreparing({
   unitTitle: string;
 }) {
   const t = useExtracted();
-  const title = useConversationTitle({ exam: null, examTask: null, kind: "checkpoint" });
+
+  const title = useConversationTitle({
+    challenge: null,
+    exam: null,
+    examTask: null,
+    kind: "checkpoint",
+  });
+
   const call = useCallStart({ onStart });
 
   if (call.writing) {

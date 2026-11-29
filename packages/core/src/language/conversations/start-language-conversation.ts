@@ -3,6 +3,7 @@ import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session"
 import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { getStoredBlockWait } from "../../sessions/block-wait";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { getSession } from "../../users/get-session";
@@ -139,6 +140,7 @@ async function readCheckpointCall({
 
   return {
     intro: {
+      challenge: readBlockPayload(block).checkpoint?.kind ?? "boss",
       character: scenario.character,
       exam: null,
       examTask: null,

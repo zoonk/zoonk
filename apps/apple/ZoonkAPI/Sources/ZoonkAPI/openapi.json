@@ -39691,7 +39691,7 @@
           },
           "call": {
             "nullable": true,
-            "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true; null for every other challenge",
+            "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
             "type": "object",
             "properties": {
               "goals": {
@@ -42112,6 +42112,17 @@
       "LanguageConversationIntro": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -42211,6 +42222,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -50521,6 +50533,17 @@
       "LanguageConversation": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -50737,6 +50760,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -51268,6 +51292,17 @@
       "CompletedLanguageConversation": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -51559,6 +51594,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -85813,6 +85849,10 @@
                   true
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+              },
               "passMark": {
                 "type": "integer",
                 "minimum": 0,
@@ -85831,6 +85871,7 @@
               "rematch",
               "mock",
               "mockIdentity",
+              "call",
               "passMark",
               "timeLimitMinutes"
             ],
@@ -85863,6 +85904,10 @@
                   false
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+              },
               "passMark": {
                 "type": "integer",
                 "minimum": 0,
@@ -85880,6 +85925,7 @@
               "phase",
               "rematch",
               "mock",
+              "call",
               "passMark",
               "timeLimitMinutes"
             ],
@@ -108061,6 +108107,10 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+              },
               "checklist": {
                 "type": "array",
                 "items": {
@@ -108128,6 +108178,7 @@
             "required": [
               "access",
               "brainPower",
+              "call",
               "checklist",
               "conditions",
               "date",
@@ -109622,6 +109673,10 @@
                   "__unknown_api_value__"
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+              },
               "date": {
                 "nullable": true,
                 "type": "string",
@@ -109665,6 +109720,7 @@
             },
             "required": [
               "access",
+              "call",
               "date",
               "kind",
               "planItemId",

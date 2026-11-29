@@ -1,9 +1,11 @@
 import { type Goal, type PlanItem, prisma } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type findActiveSubscription } from "../../auth/subscription";
 import { loadWeeklyOutline } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { loadScheduledMock } from "../../exams/mocks/_utils/scheduled-mock";
 import { countPlannedQuestions } from "../../exams/mocks/mock-plan";
+import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
@@ -20,6 +22,7 @@ import {
 } from "../checkpoint-rules";
 import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
+import { isWeeklyCall } from "./weekly-call";
 
 const WEEK_DAYS = 7;
 
@@ -164,18 +167,20 @@ export async function loadSessionWeeklyChallenge({
   mockFunding,
   mockSkillIds,
   now,
+  readSubscription,
   skillIds,
   structure,
   today,
   userId,
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "id" | "targetDate">;
+  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "kind" | "targetDate" | "targetLanguage">;
   includesMockExams: boolean;
   items: readonly SessionPlanItem[];
   mockFunding?: PlanSettings["mockFunding"];
   /** Include every exam topic, even those omitted from the plan's teaching days. */
   mockSkillIds: readonly string[];
   now: Date;
+  readSubscription?: typeof findActiveSubscription;
   skillIds: readonly string[];
   structure: ExamStructure | null;
   today: Date;
@@ -194,6 +199,31 @@ export async function loadSessionWeeklyChallenge({
   }
 
   const asked = isMock ? mockSkillIds : skillIds;
+
+  const identity = {
+    kind: "weekly" as const,
+    phase: item.phase,
+    planItemId: item.id,
+    planItemKey: getItemKey(item),
+    rematch: false,
+    skillIds: [...asked],
+    title: item.titleSnapshot,
+  };
+
+  if (!isMock && (await isWeeklyCall({ goal, readSubscription, userId }))) {
+    return {
+      checkpoint: {
+        ...identity,
+        call: true,
+        itemIds: [],
+        minutes: CHECKPOINT_CALL_BLOCK_MINUTES,
+        mock: false,
+        passMark: 0,
+        timeLimitMinutes: null,
+      },
+      plusRequired: false,
+    };
+  }
 
   const { writable, ...picked } = isMock
     ? {
@@ -219,18 +249,7 @@ export async function loadSessionWeeklyChallenge({
     "mockQuestions" in picked ? picked.mockQuestions : getPlannedQuestions(picked.itemIds.length);
 
   return {
-    checkpoint: {
-      ...picked,
-      kind: "weekly",
-      mock: isMock,
-      passMark: getPassMark(questions),
-      phase: item.phase,
-      planItemId: item.id,
-      planItemKey: getItemKey(item),
-      rematch: false,
-      skillIds: [...asked],
-      title: item.titleSnapshot,
-    },
+    checkpoint: { ...picked, ...identity, mock: isMock, passMark: getPassMark(questions) },
     plusRequired: false,
   };
 }

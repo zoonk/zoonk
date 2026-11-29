@@ -71,7 +71,7 @@ describe("conversation settlement during queue changes", () => {
     });
 
     await settleConversation({
-      bossKind: "boss",
+      checkpointKind: "boss",
       feedback: null,
       objectives: 1,
       objectivesMet: ["Completed the goal"],
@@ -124,7 +124,7 @@ describe("conversation settlement during queue changes", () => {
 
     await expect(
       settleConversation({
-        bossKind: "boss",
+        checkpointKind: "boss",
         feedback: null,
         objectives: 1,
         objectivesMet: ["Completed the goal"],
@@ -180,7 +180,7 @@ describe("conversation settlement during queue changes", () => {
       const pid = await locked.promise;
 
       const settlement = settleConversation({
-        bossKind: "boss",
+        checkpointKind: "boss",
         feedback: null,
         objectives: 1,
         objectivesMet: ["Completed the goal"],

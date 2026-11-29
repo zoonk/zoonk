@@ -263,14 +263,14 @@ export function ChallengeIntro() {
     return <MockIntro />;
   }
 
-  if (challenge.kind === "weekly") {
-    return <WeeklyIntro />;
-  }
-
   const won = challenge.status === "done";
 
   if (challenge.call) {
     return won ? <WonCallIntro /> : <CallIntro call={challenge.call} />;
+  }
+
+  if (challenge.kind === "weekly") {
+    return <WeeklyIntro />;
   }
 
   return won ? <WonIntro /> : <TricksterIntro />;

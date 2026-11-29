@@ -5,6 +5,7 @@ import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer
 import { getExamPrepAccess as getTierExamPrep } from "../entitlements/limits";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readSavedPlan } from "../learner/facts/saved-plan";
+import { readActiveSubscription } from "../learner/facts/subscription";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { getExamPrepAccess } from "../sessions/_utils/exam-access";
@@ -12,6 +13,7 @@ import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { getOfferQuestions, readBossOffer } from "./_utils/challenge-offer";
 import { findNextWeeklyItem } from "./_utils/load-weekly-challenge";
 import { loadMockCard } from "./_utils/mock-card";
+import { isWeeklyCall } from "./_utils/weekly-call";
 import { getChallengeAccess } from "./challenge-contract";
 import {
   EXAM_DAY_CHECKLIST,
@@ -21,6 +23,7 @@ import {
 
 type WeeklyChallenge = {
   access: "open" | "plusRequired" | "preparing";
+  call: boolean;
   brainPower: number;
   checklist: ExamDayChecklistItem[];
   conditions: MockConditions | null;
@@ -44,6 +47,25 @@ export function getWeeklyQuestions({
   item: Pick<PlanItem, "facts" | "kind">;
 }): number | null {
   return conditions?.questions ?? getOfferQuestions(readBossOffer({ item }));
+}
+
+/** A weekly call asks no questions. */
+async function loadWeeklySize({
+  conditions,
+  goal,
+  item,
+  userId,
+}: {
+  conditions: MockConditions | null;
+  goal: Parameters<typeof isWeeklyCall>[0]["goal"];
+  item: Pick<PlanItem, "facts" | "kind">;
+  userId: string;
+}): Promise<Pick<WeeklyChallenge, "call" | "questions">> {
+  const call =
+    item.kind !== "mock" &&
+    (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId }));
+
+  return { call, questions: call ? 0 : getWeeklyQuestions({ conditions, item }) };
 }
 
 export type WeeklyChallengeResult =
@@ -108,7 +130,7 @@ export async function getWeeklyChallenge({
       date: item.scheduledFor,
       kind: isMock ? "mock" : "mixed",
       planItemId: item.id,
-      questions: getWeeklyQuestions({ conditions, item }),
+      ...(await loadWeeklySize({ conditions, goal, item, userId: owned.userId })),
       startTime: card?.startTime ?? goal.studyTime,
       timeZone: card?.startTime ? card.timeZone : null,
       title: item.titleSnapshot.trim() || null,

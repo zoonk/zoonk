@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
 import {
   type findActiveSubscription,
   findActiveSubscriptionForUser,
@@ -22,10 +22,44 @@ type EntitlementRefill = {
   basis: { id: string; inputVersion: number; version: number };
   blocks: DayBlockInput[];
   lessons: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
+  /** Weekly calls the learner can no longer take, each turned into the weekly questions in its own block. */
+  quizzes: (DayBlockInput & { id: string })[];
 };
 
 class RefillInputsChangedError extends Error {
   override name = "RefillInputsChangedError";
+}
+
+function isPendingWeeklyCall(block: Pick<StudySessionBlock, "payload" | "status">): boolean {
+  return block.status === "pending" && readBlockPayload(block).checkpoint?.kind === "weekly";
+}
+
+/** The day's own weekly questions, as the day would build them now, take the weekly call's place. */
+function toWeeklyQuizzes({
+  calls,
+  planned,
+}: {
+  calls: readonly StudySessionBlock[];
+  planned: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
+}): EntitlementRefill["quizzes"] {
+  return calls.flatMap((call) => {
+    const { planItemId } = readBlockPayload(call);
+
+    const quiz = planned.find(
+      (block) =>
+        block.kind === "checkpoint" &&
+        readBlockPayload(block).checkpoint?.kind === "weekly" &&
+        readBlockPayload(block).planItemId === planItemId,
+    );
+
+    return quiz
+      ? [{ ...call, estimatedMinutes: quiz.estimatedMinutes, payload: quiz.payload }]
+      : [];
+  });
+}
+
+function sumMinutes(blocks: readonly Pick<StudySessionBlock, "estimatedMinutes">[]): number {
+  return blocks.reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0);
 }
 
 /** Only an entitlement lapse may refill an already-shown day; preview and Open must share the plan. */
@@ -75,16 +109,18 @@ export async function planEntitlementLapseRefill({
   });
 
   const keptIds = new Set(kept.map((block) => block.id));
-
-  const lockedIds = session.blocks
-    .filter((block) => !keptIds.has(block.id))
-    .map((block) => block.id);
+  const locked = session.blocks.filter((block) => !keptIds.has(block.id));
+  const calls = locked.filter((block) => isPendingWeeklyCall(block));
+  const hidden = locked.filter((block) => !isPendingWeeklyCall(block));
+  const lockedIds = hidden.map((block) => block.id);
 
   const replaced = new Set(
     session.blocks.flatMap((block) => readBlockPayload(block).entitlementReplacementFor),
   );
 
-  if (lockedIds.every((id) => replaced.has(id))) {
+  const replacesTime = !lockedIds.every((id) => replaced.has(id));
+
+  if (!replacesTime && calls.length === 0) {
     return null;
   }
 
@@ -103,23 +139,30 @@ export async function planEntitlementLapseRefill({
     readSubscription,
   });
 
-  const lessons = planned
-    .filter((block) => block.kind === "learn")
-    .map((block) => ({
-      ...block,
-      payload: { ...block.payload, entitlementReplacementFor: lockedIds },
-    }));
+  const quizzes = toWeeklyQuizzes({ calls, planned });
 
-  if (lessons.length === 0) {
+  const lessons = replacesTime
+    ? planned
+        .filter((block) => block.kind === "learn")
+        .map((block) => ({
+          ...block,
+          payload: { ...block.payload, entitlementReplacementFor: lockedIds },
+        }))
+    : [];
+
+  if (lessons.length === 0 && quizzes.length === 0) {
     return null;
   }
 
+  const quizIds = new Set(quizzes.map((block) => block.id));
   const firstPosition = Math.max(-1, ...session.blocks.map((block) => block.position)) + 1;
 
   return {
     basis,
     blocks: [
-      ...kept,
+      ...session.blocks.flatMap((block) =>
+        keptIds.has(block.id) ? [block] : quizzes.filter((quiz) => quiz.id === block.id),
+      ),
       ...lessons.map((block, index) => ({
         ...block,
         brainPower: 0,
@@ -129,10 +172,15 @@ export async function planEntitlementLapseRefill({
     ],
     lessons,
     plannedMinutes:
-      plannedMinutes +
-      session.blocks
-        .filter((block) => !keptIds.has(block.id))
-        .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0),
+      lessons.length > 0
+        ? plannedMinutes +
+          sumMinutes(
+            session.blocks.filter((block) => !keptIds.has(block.id) && !quizIds.has(block.id)),
+          )
+        : session.plannedMinutes -
+          sumMinutes(calls.filter((block) => quizIds.has(block.id))) +
+          sumMinutes(quizzes),
+    quizzes,
   };
 }
 
@@ -194,6 +242,15 @@ export async function persistEntitlementLapseRefill({
         }
 
         const position = Math.max(-1, ...locked.blocks.map((block) => block.position)) + 1;
+
+        await Promise.all(
+          refill.quizzes.map((quiz) =>
+            transaction.studySessionBlock.update({
+              data: { estimatedMinutes: quiz.estimatedMinutes, payload: quiz.payload ?? undefined },
+              where: { id: quiz.id },
+            }),
+          ),
+        );
 
         await transaction.studySessionBlock.createMany({
           data: refill.lessons.map((block, index) => ({

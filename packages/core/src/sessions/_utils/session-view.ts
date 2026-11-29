@@ -27,6 +27,7 @@ export function toStudyBlockViews({
   answers,
   blocks,
   blockedTestOutChapters,
+  goalKind,
   oftenTestedSkillIds,
   pendingMistakeMinutes,
   preparing,
@@ -36,6 +37,7 @@ export function toStudyBlockViews({
   answers: DayViewFieldsInput["answers"];
   blocks: readonly StudySessionBlock[];
   blockedTestOutChapters?: ReadonlySet<string>;
+  goalKind: Parameters<typeof toDayBlockView>[0]["goalKind"];
   oftenTestedSkillIds?: ReadonlySet<string>;
   pendingMistakeMinutes?: ReadonlyMap<string, number>;
   preparing: ReadonlySet<number>;
@@ -60,6 +62,7 @@ export function toStudyBlockViews({
         block,
         blockedTestOutChapters,
         blocks,
+        goalKind,
         oftenTestedSkillIds,
         pendingMistakeMinutes,
         preparing: preparing.has(block.position),

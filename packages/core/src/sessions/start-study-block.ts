@@ -26,7 +26,7 @@ import {
   findOwnedStudyBlock,
 } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
-import { readBlockPayload } from "./block-payload";
+import { isCallCheckpoint, readBlockPayload } from "./block-payload";
 import { getStoredBlockWait } from "./block-wait";
 import { type StudyBlockStartInput } from "./contract";
 
@@ -205,10 +205,8 @@ export async function startStudyBlock({
 
   if (
     block.kind === "checkpoint" &&
-    checkpoint &&
-    !checkpoint.mock &&
-    checkpoint.kind !== "weekly" &&
     session.goal &&
+    isCallCheckpoint({ checkpoint, goalKind: session.goal.kind }) &&
     !(await arePhaseChallengesRequired({ goalKind: session.goal.kind, userId }))
   ) {
     return { status: "plusRequired" };

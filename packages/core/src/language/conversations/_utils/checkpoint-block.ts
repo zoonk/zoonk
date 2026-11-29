@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { readBlockPayload } from "../../../sessions/block-payload";
+import { isCallCheckpoint, readBlockPayload } from "../../../sessions/block-payload";
 import { loadDoneUnitIds } from "../../units/can-do-events";
 import { type LanguageUnit, findCurrentUnit, loadLanguageUnits } from "../../units/language-units";
 
@@ -9,6 +9,7 @@ async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUni
   return findCurrentUnit({ doneIds, units });
 }
 
+/** A phase challenge calls on its phase's last unit; the weekly challenge on the learner's current one. */
 export async function findCheckpointUnit({
   goal,
   planItemId,
@@ -19,7 +20,7 @@ export async function findCheckpointUnit({
   const units = await loadLanguageUnits(goal);
   const item = planItemId ? await prisma.planItem.findUnique({ where: { id: planItemId } }) : null;
 
-  if (!item) {
+  if (item?.kind !== "boss") {
     return findLearnerUnit({ goal, units });
   }
 
@@ -61,7 +62,7 @@ export async function findLanguageCheckpointBlock({
   const goal = block.session.goal;
   const payload = readBlockPayload(block);
 
-  if (goal?.kind !== "language" || payload.checkpoint?.kind === "weekly") {
+  if (goal?.kind !== "language" || !isCallCheckpoint({ ...payload, goalKind: goal.kind })) {
     return { status: "notLanguage" };
   }
 

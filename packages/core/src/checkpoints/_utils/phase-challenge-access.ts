@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import { findActiveSubscription } from "../../auth/subscription";
-import { readBlockPayload } from "../../sessions/block-payload";
+import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 
 /**
  * Free language plans show the Plus call, but progress never depends on a locked challenge.
@@ -21,6 +21,7 @@ export async function arePhaseChallengesRequired({
 
 type PhaseBlock = Pick<StudySessionBlock, "kind" | "payload" | "status">;
 
+/** Only a language plan locks its challenges, so the blocks it hides are its calls. */
 export function withoutLockedPhaseChallenges<Block extends PhaseBlock>({
   blocks,
   phaseChallengesRequired,
@@ -32,18 +33,13 @@ export function withoutLockedPhaseChallenges<Block extends PhaseBlock>({
     return [...blocks];
   }
 
-  return blocks.filter((block) => {
-    const checkpoint = readBlockPayload(block).checkpoint;
-
-    return (
+  return blocks.filter(
+    (block) =>
       block.status === "completed" ||
       block.status === "skipped" ||
       block.kind !== "checkpoint" ||
-      !checkpoint ||
-      checkpoint.mock ||
-      checkpoint.kind === "weekly"
-    );
-  });
+      !isCallCheckpoint({ checkpoint: readBlockPayload(block).checkpoint, goalKind: "language" }),
+  );
 }
 
 export function shouldRefillAfterEntitlementLapse({

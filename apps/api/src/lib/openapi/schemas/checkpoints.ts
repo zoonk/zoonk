@@ -137,7 +137,7 @@ export const challengeResponseSchema = z
       .nullable()
       .meta({
         description:
-          "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true; null for every other challenge",
+          "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
       }),
     canMove: z
       .boolean()

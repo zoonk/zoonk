@@ -159,6 +159,13 @@ const objectiveViewSchema = z.object({
 
 export const languageConversationViewSchema = z
   .object({
+    challenge: z
+      .enum(["boss", "finalBoss", "weekly"])
+      .nullable()
+      .meta({
+        description:
+          "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+      }),
     character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
     exam: speakingMockExamSchema
       .nullable()

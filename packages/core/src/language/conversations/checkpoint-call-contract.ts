@@ -5,6 +5,7 @@ import { languageConversationViewSchema } from "./conversation-contract";
 /** A checkpoint's call as its intro shows it before the call exists. */
 const languageConversationIntroSchema = languageConversationViewSchema
   .pick({
+    challenge: true,
     character: true,
     exam: true,
     examTask: true,

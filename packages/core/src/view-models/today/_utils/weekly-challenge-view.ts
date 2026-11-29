@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findNextWeeklyItem } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
+import { isWeeklyCall } from "../../../checkpoints/_utils/weekly-call";
 import { getChallengeAccess } from "../../../checkpoints/challenge-contract";
 import { MIN_CHECKPOINT_QUESTIONS } from "../../../checkpoints/checkpoint-rules";
 import {
@@ -9,6 +10,7 @@ import {
   getWeeklyChallenge,
   getWeeklyQuestions,
 } from "../../../checkpoints/get-weekly-challenge";
+import { readActiveSubscription } from "../../../learner/facts/subscription";
 import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
@@ -24,6 +26,7 @@ function toWeeklyChallenge(result: WeeklyChallengeResult): TodayView["weeklyChal
 
   return {
     access: challenge.access,
+    call: challenge.call,
     date: challenge.date,
     kind: challenge.kind,
     planItemId: challenge.planItemId,
@@ -46,6 +49,10 @@ async function readSelectedCard({
   const { goal } = selection.context;
   const isMock = item.kind === "mock";
 
+  const call =
+    !isMock &&
+    (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId: goal.userId }));
+
   const blueprint =
     isMock && goal.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null;
 
@@ -64,10 +71,11 @@ async function readSelectedCard({
       plusRequired: isMock && !session.examAccess.includesMockExams,
       preparing: card?.preparing,
     }),
+    call,
     date: item.scheduledFor,
     kind: isMock ? "mock" : "mixed",
     planItemId: item.id,
-    questions: getWeeklyQuestions({ conditions: card?.conditions, item }),
+    questions: call ? 0 : getWeeklyQuestions({ conditions: card?.conditions, item }),
     timeLimitMinutes: card?.conditions.timeLimitMinutes ?? null,
     title: item.titleSnapshot.trim() || null,
   };
@@ -106,7 +114,7 @@ export async function readTodayWeeklyChallenge({
     (candidate) =>
       candidate.planItemId === item.id &&
       candidate.checkpoint?.kind === "weekly" &&
-      candidate.questions >= MIN_CHECKPOINT_QUESTIONS,
+      (candidate.checkpoint.call || candidate.questions >= MIN_CHECKPOINT_QUESTIONS),
   );
 
   if (block?.checkpoint) {
@@ -115,6 +123,7 @@ export async function readTodayWeeklyChallenge({
         plusRequired: block.checkpoint.mock && !session.examAccess.includesMockExams,
         preparing: block.preparing,
       }),
+      call: block.checkpoint.call,
       date: item.scheduledFor,
       kind: block.checkpoint.mock ? "mock" : "mixed",
       planItemId: item.id,

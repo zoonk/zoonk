@@ -60,21 +60,18 @@ function fixedEvent(
   return { replacesDay: false, ...event };
 }
 
-function getWeeklyEvent({ date, mockMinutes }: { date: Date; mockMinutes: number | null }) {
-  if (mockMinutes !== null) {
-    return mockEvent({ date, fullLength: false, minutes: mockMinutes, replacesDay: true });
+function getWeeklyEvent({ date, minutes, mock }: { date: Date; minutes: number; mock: boolean }) {
+  if (mock) {
+    return mockEvent({ date, fullLength: false, minutes, replacesDay: true });
   }
 
-  return fixedEvent({
-    key: `checkpoint:${toIsoDate(date)}`,
-    kind: "checkpoint",
-    minutes: WEEKLY_CHECKPOINT_MINUTES,
-    title: "",
-  });
+  const key = `checkpoint:${toIsoDate(date)}`;
+  return fixedEvent({ key, kind: "checkpoint", minutes, title: "" });
 }
 
 export function createLearnDays({
   calendar,
+  checkpointMinutes = WEEKLY_CHECKPOINT_MINUTES,
   eventWeekday,
   mockMinutes = null,
   practiceBias,
@@ -82,6 +79,8 @@ export function createLearnDays({
   planStart = start,
   targetDate,
 }: CalendarInput & {
+  /** The weekly challenge's time: a call takes less than its questions. */
+  checkpointMinutes?: number;
   eventWeekday: number;
   mockMinutes?: number | null;
   start: Date;
@@ -90,6 +89,7 @@ export function createLearnDays({
 }): (date: Date) => DayShape {
   const firstCheckpoint = addDays(start, DAY_OF_SECOND_WEEK);
   const every = mockMinutes === null ? 1 : getMockWeeks({ calendar, minutes: mockMinutes });
+  const weekly = { minutes: mockMinutes ?? checkpointMinutes, mock: mockMinutes !== null };
 
   return (date) => {
     const open = targetDate === null || date < targetDate;
@@ -100,7 +100,7 @@ export function createLearnDays({
       isMockWeek({ date, every, firstMockDay: firstCheckpoint });
 
     return {
-      events: open && isCheckpointDay ? [getWeeklyEvent({ date, mockMinutes })] : [],
+      events: open && isCheckpointDay ? [getWeeklyEvent({ ...weekly, date })] : [],
       minutes: open ? getStudyMinutes({ calendar, date }) : 0,
       open,
       phase: null,
