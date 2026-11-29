@@ -202,7 +202,6 @@ function hasSameDayFlags(first: DayBlockRef["flags"], second: DayBlockRef["flags
   return (
     first.extra === second.extra &&
     first.fullReview === second.fullReview &&
-    Boolean(first.mapReview) === Boolean(second.mapReview) &&
     first.mistakesOnly === second.mistakesOnly &&
     Boolean(first.mistakesPractice) === Boolean(second.mistakesPractice) &&
     (first.returning ?? null) === (second.returning ?? null) &&
@@ -214,7 +213,11 @@ function hasSameDayFlags(first: DayBlockRef["flags"], second: DayBlockRef["flags
 }
 
 /** Never opens different work just because it occupies the same position after a change. */
-export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean {
+export function isSameDayWork(
+  first: DayBlockRef,
+  second: DayBlockRef,
+  showsMapReview = true,
+): boolean {
   return (
     first.kind === second.kind &&
     first.lessonId === second.lessonId &&
@@ -223,27 +226,42 @@ export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean 
     first.planItemKey === second.planItemKey &&
     (first.patternId ?? null) === (second.patternId ?? null) &&
     hasSameCheckpoint(first.checkpoint, second.checkpoint) &&
-    hasSameDayFlags(first.flags, second.flags)
+    hasSameDayFlags(first.flags, second.flags) &&
+    (!showsMapReview || Boolean(first.flags.mapReview) === Boolean(second.flags.mapReview))
   );
 }
 
-/** Duplicate matching work is ambiguous; the learner must see the fresh list before choosing. */
 export function resolveDayBlock<Block extends Parameters<typeof toDayBlockRef>[0]>({
   blocks,
   ref,
+  showsMapReview = true,
 }: {
   blocks: readonly Block[];
   ref: DayBlockRef;
+  showsMapReview?: boolean;
 }): { block: Block; status: "resolved" } | { status: "gone" | "ambiguous" } {
-  const matches = blocks.filter((block) => isSameDayWork(ref, toDayBlockRef(block)));
+  const matches = blocks.filter((block) =>
+    isSameDayWork(ref, toDayBlockRef(block), showsMapReview),
+  );
 
-  const block = matches[0];
+  const [first, second] = matches;
 
-  if (matches.length !== 1 || !block) {
-    return { status: matches.length === 0 ? "gone" : "ambiguous" };
+  if (!first) {
+    return { status: "gone" };
   }
 
-  return { block, status: "resolved" };
+  if (!second) {
+    return { block: first, status: "resolved" };
+  }
+
+  const differsByMapFlag =
+    !showsMapReview &&
+    matches.length === 2 &&
+    !isSameDayWork(toDayBlockRef(first), toDayBlockRef(second));
+
+  const atPosition = differsByMapFlag && matches.find((block) => block.position === ref.position);
+
+  return atPosition ? { block: atPosition, status: "resolved" } : { status: "ambiguous" };
 }
 
 /** Read-only link for an unstarted saved language call; returns null when Continue must resume through a POST. */

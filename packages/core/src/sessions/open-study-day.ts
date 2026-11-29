@@ -115,6 +115,7 @@ async function openDay(
   const { target, targetStatus } = findOpenDayTarget({
     session,
     shownDate: input.shownDate,
+    showsMapReview: input.showsMapReview,
     target: input.target,
   });
 
