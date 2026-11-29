@@ -115,9 +115,12 @@ export async function claimUsageInTransaction({
     return { decision, recorded: false };
   }
 
-  const takesGuestBudget = viewer.isGuest && costMicros > 0;
+  const guestSpendMicros = viewer.isGuest ? costMicros : 0;
 
-  if (takesGuestBudget && !(await claimGuestSpend({ costMicros, now, transaction }))) {
+  if (
+    guestSpendMicros > 0 &&
+    !(await claimGuestSpend({ costMicros: guestSpendMicros, now, transaction }))
+  ) {
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
@@ -127,6 +130,7 @@ export async function claimUsageInTransaction({
       countedAt: kind === "lessonStart" && !preparing ? now : null,
       createdAt: now,
       generated,
+      guestSpendMicros,
       kind,
       seconds: seconds ?? 0,
       targetId,

@@ -9,6 +9,7 @@ import {
   type EntitlementViewer,
   getEntitlementViewer,
 } from "../../../entitlements/_utils/entitlement-viewer";
+import { refundUsageInTransaction } from "../../../entitlements/_utils/refund-usage-in-transaction";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../../../entitlements/contract";
 import { executeSandboxProgram, sandboxRunError } from "./execute-sandbox-program";
@@ -255,8 +256,11 @@ async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
     });
 
     if (!charged) {
-      await transaction.usageRecord.deleteMany({
-        where: { kind: "codeRun", targetId: row.id, userId: row.userId },
+      await refundUsageInTransaction({
+        kind: "codeRun",
+        targetId: row.id,
+        transaction,
+        userId: row.userId,
       });
     }
   });

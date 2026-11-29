@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../../../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../../../_test-utils/mock-session";
+import { readGuestSpentMicros } from "../../../entitlements/_utils/guest-spend-budget";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../../../entitlements/limits";
 import { scriptedSandbox } from "./_test-utils/scripted-sandbox";
 import { runLearnerProgram } from "./run-learner-program";
@@ -183,6 +185,45 @@ describe("learner code run admission", () => {
     });
 
     await expect(runLearnerProgram(program())).resolves.toMatchObject({ status: "start" });
+  });
+
+  it("refunds only the guest run that never started, on the day it was claimed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      await useIsolatedBudgetDay();
+      const user = await userFixture();
+      mockGuestSession(user.id);
+      const claimedAt = new Date();
+      const started = program();
+      const unavailable = program("java");
+      const startedCost = sandboxCostMicros(started.language);
+      const unavailableCost = sandboxCostMicros(unavailable.language);
+
+      vi.mocked(sandboxDriver.fork)
+        .mockResolvedValueOnce(scriptedSandbox())
+        .mockRejectedValueOnce(new Error("Sandbox API is down"));
+
+      const completed = await finish(await runLearnerProgram(started));
+      expect(completed.stop).toBe("done");
+      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
+
+      const admission = await runLearnerProgram(unavailable);
+      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost + unavailableCost);
+      vi.setSystemTime(new Date(claimedAt.getTime() + MS_PER_DAY));
+
+      const failed = await finish(admission);
+      expect(failed.stop).toBe("unavailable");
+      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
+
+      const records = await prisma.usageRecord.findMany({
+        where: { kind: "codeRun", userId: user.id },
+      });
+
+      expect(records.map(({ targetId }) => targetId)).toStrictEqual([completed.runId]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("lets a lost run expire and replays its request as unavailable", async () => {

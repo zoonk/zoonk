@@ -19,17 +19,18 @@ enum UsageKind {
 /// id, so usage survives content changes. `seconds` is a live call's time: the most it may run when
 /// it connects, then how long it ran once it ends; 0 for every other use.
 model UsageRecord {
-  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind       UsageKind
-  targetId   String    @map("target_id") @db.Uuid
-  generated  Boolean   @default(false)
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind             UsageKind
+  targetId         String    @map("target_id") @db.Uuid
+  generated        Boolean   @default(false)
   /// A lesson start or explicitly requested map admission; null while only prepared.
-  countedAt  DateTime? @map("counted_at")
-  costMicros Int       @default(0) @map("cost_micros")
-  seconds    Int       @default(0)
-  createdAt  DateTime  @default(now()) @map("created_at")
+  countedAt        DateTime? @map("counted_at")
+  costMicros       Int       @default(0) @map("cost_micros")
+  guestSpendMicros Int?      @map("guest_spend_micros")
+  seconds          Int       @default(0)
+  createdAt        DateTime  @default(now()) @map("created_at")
 
   @@unique([userId, kind, targetId], name: "userUsageTarget")
   @@index([userId, createdAt])
