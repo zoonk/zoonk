@@ -151,16 +151,15 @@ class CodeRunsTest {
     fun refusalsReadAsTheLimitsTheAppShows() =
         runTest {
             responses += refusal(403, "SIGN_UP_REQUIRED")
-            responses += refusal(402, "USAGE_LIMIT_REACHED", """{"limit":{"tier":"free"}}""")
             responses += refusal(403, "USAGE_LIMIT_REACHED", """{"limit":{"tier":"guest"}}""")
             responses += refusal(429, "USAGE_LIMIT_REACHED", """{"limit":{"tier":"plus"}}""")
             responses += refusal(429, "SLOW_DOWN", """{"retryAfterSeconds":30}""")
 
-            val limits = List(5) { Limit.of(finished(run()) as MutationResult.Failed) }
+            val limits = List(4) { Limit.of(finished(run()) as MutationResult.Failed) }
 
             assertEquals(Limit.SignUpRequired, limits[0])
-            assertEquals(listOf(LimitTier.Free, LimitTier.Guest, LimitTier.Plus), limits.slice(1..3).map { (it as Limit.Reached).tier })
-            assertEquals(30, (limits[4] as Limit.SlowDown).retryAfterSeconds)
+            assertEquals(listOf(LimitTier.Guest, LimitTier.Plus), limits.slice(1..2).map { (it as Limit.Reached).tier })
+            assertEquals(30, (limits[3] as Limit.SlowDown).retryAfterSeconds)
         }
 
     @Test

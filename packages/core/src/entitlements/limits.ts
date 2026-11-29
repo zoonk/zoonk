@@ -73,7 +73,7 @@ export const FREE_LESSON_LIMIT = 20;
 
 /**
  * A code step passes only with a finished run, so a cap a learner could reach would block a lesson
- * they already started. Only a script reaches these; the day's AI spend still bounds the cost.
+ * they already started. These ceilings bound the cost of runs independently of the day's AI budget.
  */
 const CODE_RUN_CEILING = 300;
 const GUEST_CODE_RUN_CEILING = 60;

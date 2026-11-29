@@ -100,7 +100,6 @@ describe("POST /v1/code-runs", () => {
     ["free", "codeRun", 429],
     ["plus", "codeRun", 429],
     ["guest", "codeRun", 403],
-    ["free", "aiSpend", 402],
   ] as const)("returns the %s learner's %s limit with %i", async (tier, resource, status) => {
     const limit = { limit: 300, period: "day", resource, tier } as const;
     vi.mocked(runLearnerProgram).mockResolvedValueOnce({ limit, status: "limitReached" });

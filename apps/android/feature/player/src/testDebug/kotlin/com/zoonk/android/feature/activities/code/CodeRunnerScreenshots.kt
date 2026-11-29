@@ -127,7 +127,6 @@ private val scenes =
         Scene("java-offline", listOf(CodeRunUpdate.Ended(MutationResult.Failed(ApiError.Network)))),
         Scene("java-unavailable", listOf(ended(printed("", ProgramStop.Unavailable)))),
         Scene("java-sign-up-required", listOf(refused(403, "SIGN_UP_REQUIRED"))),
-        Scene("java-free-limit", listOf(refused(402, "USAGE_LIMIT_REACHED", """{"limit":{"tier":"free"}}"""))),
         Scene("java-slow-down", listOf(refused(429, "SLOW_DOWN", """{"retryAfterSeconds":30}"""))),
         Scene(
             "java-code-run-ceiling",

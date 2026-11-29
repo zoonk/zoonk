@@ -176,8 +176,6 @@ struct CodeRunAPI: Sendable {
         throw APIError.network
       case .conflict:
         return nil
-      case .code402(let response):
-        return Self.refused(status: 402, try? response.body.json)
       case .forbidden(let response):
         return Self.refused(status: 403, try? response.body.json)
       case .tooManyRequests(let response):

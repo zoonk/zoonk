@@ -191,15 +191,6 @@ describe("a program run on our servers", () => {
     {
       error: {
         code: "USAGE_LIMIT_REACHED",
-        details: { limit: { period: "day", tier: "free" } },
-        message: "This plan's limit is reached",
-      },
-      expected: { period: "day", status: "limitReached", tier: "free" },
-      status: 402,
-    },
-    {
-      error: {
-        code: "USAGE_LIMIT_REACHED",
         details: { limit: { period: "total", tier: "guest" } },
         message: "This plan's limit is reached",
       },
@@ -235,15 +226,6 @@ describe("a program run on our servers", () => {
     },
     {
       error: {
-        code: "USAGE_LIMIT_REACHED",
-        details: { limit: { period: "day", resource: "aiSpend", tier: "free" } },
-        message: "This plan's limit is reached",
-      },
-      expected: { period: "day", status: "limitReached", tier: "free" },
-      status: 402,
-    },
-    {
-      error: {
         code: "SLOW_DOWN",
         details: { retryAfterSeconds: 5 },
         message: "Take a short break, then try again",
@@ -254,27 +236,6 @@ describe("a program run on our servers", () => {
   ])("shows the refusal $error.code with $status", async ({ error, expected, status }) => {
     refuse(status, error);
     await expect(run()).resolves.toStrictEqual({ outcome: expected, phases: [] });
-  });
-
-  it("keeps when more runs come back for a monthly cap, stamped with when it arrived", async () => {
-    vi.useFakeTimers({ now: new Date("2026-12-02T09:00:30.000Z"), toFake: ["Date"] });
-
-    refuse(402, {
-      code: "USAGE_LIMIT_REACHED",
-      details: {
-        limit: { availableAt: "2026-12-04T09:00:00.000Z", period: "rolling30Days", tier: "free" },
-      },
-      message: "This plan's limit is reached",
-    });
-
-    await expect(run()).resolves.toMatchObject({
-      outcome: {
-        availableAt: "2026-12-04T09:00:00.000Z",
-        period: "rolling30Days",
-        receivedAt: Date.parse("2026-12-02T09:00:30.000Z"),
-        status: "limitReached",
-      },
-    });
   });
 
   it.each([

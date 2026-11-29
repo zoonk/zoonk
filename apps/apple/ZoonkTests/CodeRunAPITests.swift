@@ -132,9 +132,6 @@ struct CodeRunAPITests {
     }
 
     #expect(
-      try await run([.status(402, "USAGE_LIMIT_REACHED", details: limit("free"))]).0
-        == .refused(.limitReached(period: .day, tier: .free)))
-    #expect(
       try await run([.status(403, "USAGE_LIMIT_REACHED", details: limit("guest"))]).0
         == .refused(.limitReached(period: .day, tier: .guest)))
     #expect(

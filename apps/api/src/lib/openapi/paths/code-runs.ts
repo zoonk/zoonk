@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   conflictResponse,
   guestRefusalResponse,
-  paymentRequiredResponse,
   tooManyRequestsResponse,
   unauthorizedResponse,
   validationErrorResponse,
@@ -32,17 +31,12 @@ export const codeRunPaths = {
             "The request is invalid (`VALIDATION_ERROR`), or the source is longer than the largest program that runs (`CODE_TOO_LONG`, with `details.maxBytes`, that limit in UTF-8 bytes)",
         },
         "401": unauthorizedResponse,
-        "402": {
-          ...paymentRequiredResponse,
-          description:
-            "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED` with resource `aiSpend`)",
-        },
         "403": guestRefusalResponse,
         "409": { ...conflictResponse, description: "A run is already active (`ALREADY_RUNNING`)" },
         "429": {
           ...tooManyRequestsResponse,
           description:
-            "`SLOW_DOWN`: try again after `Retry-After`; or `USAGE_LIMIT_REACHED`, back tomorrow: the learner reached the day's run ceiling, the same for every account (resource `codeRun`), or a Plus learner reached today's AI budget (resource `aiSpend`)",
+            "`SLOW_DOWN`: try again after `Retry-After`; or `USAGE_LIMIT_REACHED`: the learner reached the day's run ceiling (resource `codeRun`)",
         },
       },
       security: AUTHENTICATED_SECURITY,
