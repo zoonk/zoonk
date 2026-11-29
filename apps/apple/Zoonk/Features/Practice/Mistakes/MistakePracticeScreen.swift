@@ -45,10 +45,10 @@ struct MistakePracticeScreen: View {
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
-        case .loaded(let set) where set.entries.isEmpty && set.unplayable > 0:
-          unplayable(set.unplayable)
+        case .loaded(let set) where set.entries.isEmpty && !set.unplayableMistakeIds.isEmpty:
+          unplayable(set.unplayableMistakeIds.count)
         case .loaded(let set) where set.entries.isEmpty && state.phase != .ending:
-          if scope.blockId == nil { nothingToPractice } else { alreadyFixed }
+          nothingToPractice
         case .loaded:
           run
         }
@@ -359,15 +359,22 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  /// A day's block whose mistakes were fixed elsewhere, once its completion got through: it goes on
-  /// into the day like any finished step.
-  private var alreadyFixed: some View {
+  /// Main's `NothingToPractice`. A day's block whose mistakes were fixed elsewhere, once its
+  /// completion got through, goes on into the day like any finished step.
+  private var nothingToPractice: some View {
     PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: MistakePracticeScope.alreadyFixed, detail: nil)
+      PracticeResultTitle(
+        title: scope.blockId == nil
+          ? LocalizedStringResource("Nothing to practice", table: "Practice")
+          : MistakePracticeScope.alreadyFixed,
+        detail: nil)
     } actions: {
       PracticeMainButton(
-        title: LocalizedStringResource(
-          "Done", table: "Practice", comment: "Leaves a finished screen.")
+        title: scope.blockId == nil
+          ? LocalizedStringResource(
+            "Back", table: "Practice", comment: "Leaves an empty practice.")
+          : LocalizedStringResource(
+            "Done", table: "Practice", comment: "Leaves a finished screen.")
       ) {
         dismiss()
       }
@@ -433,24 +440,6 @@ struct MistakePracticeScreen: View {
         }
       }
     }
-  }
-
-  private var nothingToPractice: some View {
-    StateMessage {
-      Label {
-        Text("Nothing to practice", tableName: "Practice")
-      } icon: {
-        Image(systemName: "checkmark.circle")
-      }
-    } actions: {
-      Button {
-        dismiss()
-      } label: {
-        Text("Back", tableName: "Practice", comment: "Leaves an empty practice.")
-      }
-      .buttonStyle(.outline)
-    }
-    .lonePage()
   }
 
   /// A run's end that didn't reach the server. With nothing answered (a day block emptied
@@ -622,6 +611,8 @@ struct MistakePracticeScreen: View {
     }
 
     let answerIds = state.answerIds
+    let unplayableMistakeIds =
+      if case .loaded(let set) = load { set.unplayableMistakeIds } else { [String]() }
     let goalId = goalId
     isFinishing = true
     defer { isFinishing = false }
@@ -630,7 +621,8 @@ struct MistakePracticeScreen: View {
       .finished,
       { identity in
         try await practice.api.finishMistakePractice(
-          token: identity.bearerToken, answerIds: answerIds, goalId: goalId, scope: scope)
+          token: identity.bearerToken, answerIds: answerIds,
+          unplayableMistakeIds: unplayableMistakeIds, goalId: goalId, scope: scope)
       })
     {
     case .done(let summary):

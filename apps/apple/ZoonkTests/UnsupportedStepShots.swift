@@ -5,8 +5,8 @@ import XCTest
 
 @testable import Zoonk
 
-/// Review pictures of a screen this build can't play, in a lesson and in mistake practice, written
-/// only on demand:
+/// Review pictures of a screen this build can't play, in a lesson and in mistake practice, and of a
+/// practice with nothing open, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/UnsupportedStepShots`.
 @MainActor
 final class UnsupportedStepShots: XCTestCase {
@@ -37,14 +37,22 @@ final class UnsupportedStepShots: XCTestCase {
         MistakePracticeScreen(), scheme: scheme, size: size,
         to: folder.appending(path: "\(name).png"))
     }
+
+    for (name, scheme) in [("empty.light", ColorScheme.light), ("empty.dark", .dark)] {
+      try await write(
+        MistakePracticeScreen(), scheme: scheme, size: .large,
+        server: UnsupportedStepServer(practice: UnsupportedStepServer.emptyPractice),
+        to: folder.appending(path: "\(name).png"))
+    }
   }
 
   private func write(
-    _ screen: some View, scheme: ColorScheme, size: DynamicTypeSize, to file: URL
+    _ screen: some View, scheme: ColorScheme, size: DynamicTypeSize,
+    server: UnsupportedStepServer = UnsupportedStepServer(), to file: URL
   ) async throws {
     let dependencies = AppDependencies(
       clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: UnsupportedStepServer()),
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
@@ -76,10 +84,13 @@ final class UnsupportedStepShots: XCTestCase {
   }
 }
 
-/// A lesson that opens on a code runner in a language this build lacks, and a practice whose two
-/// mistakes are on screens it can't show.
+/// A lesson that opens on a code runner in a language this build lacks, and by default a practice
+/// whose two mistakes are on screens it can't show.
 private struct UnsupportedStepServer: ClientTransport {
   static let lessonId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+  static let emptyPractice = #"{"trueFalseLabels": "trueFalse", "practice": []}"#
+
+  var practice = Self.unplayablePractice
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -88,7 +99,7 @@ private struct UnsupportedStepServer: ClientTransport {
 
     switch operationID {
     case "getLibraryLesson": json = Self.lesson
-    case "getCurrentUserMistakePractice": json = Self.practice
+    case "getCurrentUserMistakePractice": json = practice
     default: throw APIError.network
     }
 
@@ -127,7 +138,7 @@ private struct UnsupportedStepServer: ClientTransport {
     """#
   }
 
-  private static let practice = """
+  private static let unplayablePractice = """
     {"trueFalseLabels": "trueFalse", "practice": [
       \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", step: goStep)),
       \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a62", step: #""kind": "futureKind", "content": {}"#))]}
