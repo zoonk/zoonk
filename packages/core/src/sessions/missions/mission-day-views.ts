@@ -150,6 +150,10 @@ function getMissionOpens({
     return pick.opens;
   }
 
+  if (block.status === "skipped") {
+    return undefined;
+  }
+
   if (block.id) {
     return { blockId: block.id, kind: "block" };
   }

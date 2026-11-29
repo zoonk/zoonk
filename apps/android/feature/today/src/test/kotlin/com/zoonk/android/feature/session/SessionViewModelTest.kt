@@ -218,7 +218,15 @@ class SessionViewModelTest {
         }
 
     private fun opensALesson(api: FakeStudyApi) {
-        api.openings = listOf(opening("lesson", "lessonId" to step(1).lessonId.toString(), "sessionId" to SESSION.toString()))
+        api.openings =
+            listOf(
+                opening(
+                    "lesson",
+                    "blockId" to blockId(1).toString(),
+                    "lessonId" to step(1).lessonId.toString(),
+                    "sessionId" to SESSION.toString(),
+                ),
+            )
     }
 
     @Test

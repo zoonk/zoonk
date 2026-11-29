@@ -25,7 +25,7 @@ import {
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
 import { loadSessionAnswers } from "./_utils/session-answers";
-import { sumSessionSeconds } from "./_utils/session-ledger";
+import { isUnstudiedSkippedDay, sumSessionSeconds } from "./_utils/session-ledger";
 import {
   type SessionState,
   getMovedSkills,
@@ -156,6 +156,11 @@ export async function getStudySessionSummary({
   await io();
 
   const { session, userId } = owned;
+
+  if (await isUnstudiedSkippedDay(prisma, session)) {
+    return { status: "notFound" };
+  }
+
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
   const snapshot = readSessionSnapshot(session.startSnapshot);
   const current = isCurrentSession({ now: new Date(), session, timeZone });
@@ -182,7 +187,7 @@ export async function getStudySessionSummary({
   ]).then(([answers, { missions, preparing }]) =>
     toStudySessionView({
       answers,
-      blockViews: toStudyBlockViews({ answers, blocks: session.blocks, preparing }),
+      blockViews: toStudyBlockViews({ answers, blocks: session.blocks, dayOpen: false, preparing }),
       current,
       dayMinutes: session.plannedMinutes,
       examAccess: { includesMockExams: true },

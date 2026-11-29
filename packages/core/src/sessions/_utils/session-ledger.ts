@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { finishLearningEvent, startLearningEvent } from "../../stats/record-learning-event";
 import { BRAIN_POWER_BONUS } from "../brain-power";
+import { hasOnlySkippedBlocks } from "../day-blocks";
 import { type StudySessionRow } from "./study-session-access";
 
 function sessionRowWhere({ sessionId, userId }: { sessionId: string; userId: string }) {
@@ -54,6 +55,19 @@ export async function sumSessionSeconds(
   });
 
   return _sum.seconds ?? 0;
+}
+
+export async function isUnstudiedSkippedDay(
+  client: Pick<TransactionClient, "learningEvent">,
+  session: Pick<StudySessionRow, "endedAt" | "id" | "userId"> & {
+    blocks: readonly Pick<StudySessionRow["blocks"][number], "payload" | "status">[];
+  },
+): Promise<boolean> {
+  return (
+    !session.endedAt &&
+    hasOnlySkippedBlocks(session.blocks) &&
+    (await sumSessionSeconds(client, { sessionId: session.id, userId: session.userId })) === 0
+  );
 }
 
 /** Closes with recorded totals while preserving existing Brain Power; duplicate endings keep the first ending. */

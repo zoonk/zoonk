@@ -114,7 +114,7 @@ export async function answerItemMistake({
         answer: {
           answer: {
             ...canonical.recorded,
-            ...getPracticeAnswerKeys({ feedback, mistake, showing }),
+            ...getPracticeAnswerKeys({ feedback, mistake, run: input.run, showing }),
           },
           attemptId,
           graded: { durationMs, isCorrect: drilled.isCorrect },
@@ -132,7 +132,7 @@ export async function answerItemMistake({
           timeZone,
           userId,
         },
-        refuse: refuseClosedMistake({ mistakeId: mistake.id, userId }),
+        refuse: refuseClosedMistake({ mistakeId: mistake.id, run: input.run, userId }),
       });
 
   if (outcome.status === "refused") {

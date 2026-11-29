@@ -48,13 +48,20 @@ export function getAnsweredShowing({
 export function getPracticeAnswerKeys<Feedback>({
   feedback,
   mistake,
+  run,
   showing = getMistakeShowing(mistake),
 }: {
   feedback: Feedback;
   mistake: Pick<Mistake, "id" | "missedAt">;
+  run?: { blockId?: string };
   showing?: string;
 }) {
-  return { practiceFeedback: feedback, practiceMistakeId: mistake.id, practiceShowing: showing };
+  return {
+    ...(run?.blockId && { practiceBlockId: run.blockId }),
+    practiceFeedback: feedback,
+    practiceMistakeId: mistake.id,
+    practiceShowing: showing,
+  };
 }
 
 export function toMistakeQuestion({

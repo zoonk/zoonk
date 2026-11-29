@@ -297,7 +297,7 @@ final class StudyAPITests: XCTestCase {
   func testAPlanThatChangedWhileTheDayOpenedIsAskedOnceMore() async throws {
     let transport = StudyRecordingTransport(responses: [
       (.conflict, #"{"error":{"code":"STUDY_DAY_RETRYABLE","message":"Try again."}}"#),
-      (.ok, #"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
+      (.ok, #"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
     ])
     let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
 
@@ -306,7 +306,9 @@ final class StudyAPITests: XCTestCase {
       timeZone: "America/Sao_Paulo")
 
     XCTAssertEqual(
-      opening, .StudyBlockOpeningLesson(.init(kind: .lesson, lessonId: "l1", sessionId: "s1")))
+      opening,
+      .StudyBlockOpeningLesson(.init(blockId: "b1", kind: .lesson, lessonId: "l1", sessionId: "s1"))
+    )
     XCTAssertEqual(transport.sent.value.count, 2, "once more, in a request of its own")
     let target = try XCTUnwrap(transport.sent.value.first?.json["target"] as? NSDictionary)
     XCTAssertEqual(target["kind"] as? String, "next")

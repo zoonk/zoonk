@@ -1,0 +1,161 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { getLearnerLocalTime } from "../../learner/_utils/local-time";
+import {
+  type ProgressChange,
+  type ProgressLock,
+  applySessionProgress,
+} from "../../sessions/_utils/session-progress";
+import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
+import { getCompletionEnergyContext } from "../../stats/completion-energy";
+import { recordLearningEvent } from "../../stats/record-learning-event";
+import {
+  MISTAKE_PRACTICE_EVENT,
+  type PracticeAnswer,
+  getPracticeTime,
+  loadCountedRuns,
+  matchRun,
+  toRunContentIds,
+} from "./practice-runs";
+
+type PracticeRunTotals = { brainPower: number; correct: number; seconds: number; total: number };
+
+function getRunTotals({ answers, endedAt }: { answers: readonly PracticeAnswer[]; endedAt: Date }) {
+  const { brainPower } = scoreAnswers({
+    answers: answers.map((answer) => ({
+      isCorrect: answer.isCorrect,
+      material: "due" as const,
+      priorRightAnswers: 0,
+    })),
+  });
+
+  return {
+    brainPower,
+    correct: answers.filter((answer) => answer.isCorrect).length,
+    ...getPracticeTime({ answers, endedAt }),
+    total: answers.length,
+  };
+}
+
+type SettleInput = {
+  answers: PracticeAnswer[];
+  goalId: string | null;
+  timeZone: string;
+  userId: string;
+};
+
+type WriteRunInput = Omit<SettleInput, "answers"> & {
+  fresh: readonly PracticeAnswer[];
+  lock: ProgressLock;
+  run: { brainPower: number; id: string; seconds: number } | null;
+  runAnswers: readonly PracticeAnswer[];
+};
+
+async function writeRun(
+  tx: TransactionClient,
+  { fresh, goalId, lock, run, runAnswers, timeZone, userId }: WriteRunInput,
+): Promise<{
+  progress: { brainPower: ProgressChange; energy: ProgressChange };
+  result: PracticeRunTotals;
+  runId: string;
+}> {
+  const totals = getRunTotals({ answers: runAnswers, endedAt: lock.completedAt });
+  const correct = fresh.filter((answer) => answer.isCorrect).length;
+  const incorrect = fresh.length - correct;
+  const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
+  const brainPower = Math.max(0, totals.brainPower - (run?.brainPower ?? 0));
+  const seconds = Math.max(0, totals.seconds - (run?.seconds ?? 0));
+
+  const progress = await applySessionProgress(tx, {
+    completion: run === null,
+    delta: {
+      brainPower,
+      correctAnswers: correct,
+      energyDelta,
+      incorrectAnswers: incorrect,
+      seconds,
+    },
+    lock,
+    userId,
+  });
+
+  const counts = {
+    contentIds: toRunContentIds(runAnswers),
+    correctAnswers: totals.correct,
+    endedAt: lock.completedAt,
+    incorrectAnswers: totals.total - totals.correct,
+  };
+
+  const result = {
+    brainPower: (run?.brainPower ?? 0) + brainPower,
+    correct: totals.correct,
+    seconds: (run?.seconds ?? 0) + seconds,
+    total: totals.total,
+  };
+
+  if (run) {
+    await tx.learningEvent.update({
+      data: {
+        ...counts,
+        brainPower: run.brainPower + brainPower,
+        energyDelta: { increment: energyDelta },
+        seconds: run.seconds + seconds,
+        ...getLearnerLocalTime({ date: lock.completedAt, timeZone }),
+      },
+      where: { id: run.id },
+    });
+
+    return { progress, result, runId: run.id };
+  }
+
+  const event = await recordLearningEvent(tx, {
+    ...MISTAKE_PRACTICE_EVENT,
+    ...counts,
+    brainPower,
+    energyDelta,
+    goalId,
+    seconds,
+    startedAt: totals.startedAt,
+    timeZone,
+    titleSnapshot: null,
+    userId,
+  });
+
+  return { progress, result, runId: event.id };
+}
+
+/** Extends a single run row with uncounted answers; an unchanged finish replays its totals. */
+export async function settleLockedPracticeRun(
+  tx: TransactionClient,
+  { answers, ...input }: SettleInput,
+) {
+  const lock = await getCompletionEnergyContext({
+    timeZone: input.timeZone,
+    transaction: tx,
+    userId: input.userId,
+  });
+
+  const runs = await loadCountedRuns(tx, {
+    since: answers[0]?.answeredAt ?? lock.completedAt,
+    userId: input.userId,
+  });
+
+  const { fresh, run, runAnswers } = await matchRun(tx, { answers, runs, userId: input.userId });
+
+  if (fresh.length === 0) {
+    return {
+      counted: false,
+      progress: null,
+      result: {
+        brainPower: run?.brainPower ?? 0,
+        correct: run?.correctAnswers ?? 0,
+        seconds: run?.seconds ?? 0,
+        total: (run?.correctAnswers ?? 0) + (run?.incorrectAnswers ?? 0),
+      },
+      runId: run?.id ?? null,
+    };
+  }
+
+  const recorded = await writeRun(tx, { ...input, fresh, lock, run, runAnswers });
+  return { counted: true, ...recorded };
+}

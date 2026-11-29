@@ -34,6 +34,16 @@ export async function openPlannedDay(
     return { created: false, session, status: "opened" };
   }
 
+  return savePlannedDay(context);
+}
+
+export async function savePlannedDay(
+  context: SessionDayContext & {
+    keepEmpty?: boolean;
+    matches?: (planned: PlannedStudyDay) => boolean;
+  },
+): Promise<OpenPlannedDay> {
+  const { goal, now, timeZone, userId } = context;
   const planDay = (selection: SelectedDayPlan) => planStudyDay({ ...context, selection });
   const selection = await selectDayPlan({ goal, now, planDay, timeZone });
 
@@ -46,6 +56,10 @@ export async function openPlannedDay(
   }
 
   const planned = selection.opened ?? (await planDay(selection));
+
+  if (context.matches && !context.matches(planned)) {
+    return { status: "stale" };
+  }
 
   if (
     planned.blocks.length === 0 &&

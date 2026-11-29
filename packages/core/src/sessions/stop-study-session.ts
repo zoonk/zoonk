@@ -1,9 +1,11 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSessionMemoryFollowUps } from "../memory/memory-follow-ups";
 import { oweSessionPlanSettlement } from "./_utils/owe-session-plan-settlement";
 import { refreshPlanAroundSession } from "./_utils/refresh-plan";
+import { isUnstudiedSkippedDay } from "./_utils/session-ledger";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { settleSessionDay } from "./_utils/settle-session-day";
 import {
@@ -50,7 +52,14 @@ async function markSessionStop({ session, timeZone, userId }: StopContext) {
       SELECT id FROM study_sessions WHERE id = ${session.id}::uuid FOR NO KEY UPDATE
     `;
 
-    const current = await tx.studySession.findUniqueOrThrow({ where: { id: session.id } });
+    const current = await tx.studySession.findUniqueOrThrow({
+      include: { blocks: true },
+      where: { id: session.id },
+    });
+
+    if (await isUnstudiedSkippedDay(tx, current)) {
+      return unchanged(false);
+    }
 
     const [stopped] = await tx.studySession.updateManyAndReturn({
       data: { stoppedAt },
@@ -92,6 +101,11 @@ export async function recordStudySessionStop({
   }
 
   const { session, userId } = owned;
+
+  if (await isUnstudiedSkippedDay(prisma, session)) {
+    return { status: "notFound" };
+  }
+
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   await settleActiveBlocks({ session, timeZone, userId });

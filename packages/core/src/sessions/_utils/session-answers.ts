@@ -1,5 +1,11 @@
 import "server-only";
-import { type Attempt, type StudySessionBlock, prisma, sql } from "@zoonk/db";
+import {
+  type Attempt,
+  type StudySessionBlock,
+  type TransactionClient,
+  prisma,
+  sql,
+} from "@zoonk/db";
 import { restoreCheckpointAnswers } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { writingTaskSchema } from "../../exams/essays/writing-contract";
 import { classifyAnswers } from "../answer-material";
@@ -45,15 +51,17 @@ export function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string>
 
 /** Includes lesson answers in order, classified as due, new, or previously answered correctly for Brain Power. */
 export async function loadSessionAnswers({
+  db = prisma,
   blocks,
   sessionId,
   userId,
 }: {
+  db?: TransactionClient;
   blocks: readonly StudySessionBlock[];
   sessionId: string;
   userId: string;
 }): Promise<SessionAnswer[]> {
-  const rows = await prisma.$queryRaw<SessionAnswerRow[]>`
+  const rows = await db.$queryRaw<SessionAnswerRow[]>`
     SELECT ${ANSWER_COLUMNS}, NOT from_lesson AS "isBlockAnswer", answer -> 'writingTask' AS "writingTask",
            CASE WHEN ${SAVED_WRITING_ITEM} IS NOT NULL
              THEN answer #>> '{conditions,version}' END AS "writingVersion"
@@ -76,7 +84,7 @@ export async function loadSessionAnswers({
   const history =
     itemIds.length === 0 && stepIds.length === 0
       ? []
-      : await prisma.$queryRaw<AnswerRow[]>`
+      : await db.$queryRaw<AnswerRow[]>`
           SELECT ${ANSWER_COLUMNS} FROM attempts
           WHERE user_id = ${userId}::uuid AND is_correct
             AND (item_id = ANY(${itemIds}::uuid[]) OR step_id = ANY(${stepIds}::uuid[])

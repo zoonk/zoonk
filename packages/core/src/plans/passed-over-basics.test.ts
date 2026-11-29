@@ -2,6 +2,10 @@ import { type Skill, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -91,6 +95,48 @@ describe("basics a learner passed over as too basic", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("rotates past skipped assignments without treating their skills as asked", async () => {
+    const { goal, grammar, plan, user, vocabulary } = await setup();
+
+    const previous = await studySessionFixture({
+      goalId: goal.id,
+      localDate: day(1),
+      userId: user.id,
+    });
+
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+    await Promise.all([
+      studySessionBlockFixture({
+        kind: "practice",
+        payload: { skillIds: [grammar.id] },
+        position: 0,
+        sessionId: previous.id,
+        status: "skipped",
+      }),
+      studySessionBlockFixture({
+        kind: "practice",
+        payload: { skillIds: [vocabulary.id] },
+        position: 1,
+        sessionId: previous.id,
+        status: "completed",
+      }),
+    ]);
+
+    setClock(7);
+
+    const claims = await loadPracticeClaims({
+      goal,
+      graph: parsePlanGraph(saved.graph),
+      now: new Date(),
+      skillIds: [grammar.id, vocabulary.id],
+      today: day(7),
+      userId: user.id,
+    });
+
+    expect([...claims.lastAsked]).toStrictEqual([[vocabulary.id, day(1).getTime()]]);
   });
 
   it("are asked in practice within two weeks, and a miss brings back only that one's lessons", async () => {

@@ -260,7 +260,7 @@ final class BuddyDayOpeningTests: XCTestCase {
       openings: [
         try JSONDecoder().decode(
           StudyBlockOpening.self,
-          from: Data(#"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
+          from: Data(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
       ],
       holdsOpening: true)
     let buddy = BuddyAPIStub()

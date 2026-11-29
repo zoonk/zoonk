@@ -8,7 +8,12 @@ import {
 } from "@zoonk/db";
 import { z } from "zod";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { getBlockItemIds, hasWritingProgress, readBlockPayload } from "../block-payload";
+import {
+  getBlockItemIds,
+  hasWritingProgress,
+  isLearnerSkipped,
+  readBlockPayload,
+} from "../block-payload";
 import { lockSessionQueue } from "./session-queue-lock";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -220,7 +225,12 @@ function planRestore({
     unskipped: blocks.flatMap((block) => {
       const shown = before.get(block.id);
 
-      if (block.status !== "skipped" || !shown || shown.status === "skipped") {
+      if (
+        block.status !== "skipped" ||
+        isLearnerSkipped(block) ||
+        !shown ||
+        shown.status === "skipped"
+      ) {
         return [];
       }
 

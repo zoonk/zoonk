@@ -280,7 +280,8 @@ final class TodayStoreTests: XCTestCase {
     let lesson = try block(position: 0, kind: "learn", id: "b1", lessonID: "l1")
     let view = try today(session: day(blocks: [lesson], nextPosition: 0, id: "s1"))
     let api = StudyAPIStub(
-      openings: [try opening(#"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#)])
+      openings: [try opening(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#)]
+    )
     let store = TodayStore(api: api, cache: signedInCache())
 
     let destination = await store.open(lesson, as: .next, in: view).destination
@@ -405,7 +406,7 @@ final class TodayStoreTests: XCTestCase {
     let review = try block(position: 1, kind: "review", id: "b2")
     let api = StudyAPIStub(
       openings: [
-        try opening(#"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
+        try opening(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
         try opening(#"{"blockId":"b2","kind":"session","sessionId":"s1"}"#),
       ])
     let store = TodayStore(api: api, cache: signedInCache())
@@ -557,7 +558,7 @@ final class TodayStoreTests: XCTestCase {
     let api = StudyAPIStub(
       openings: [
         try unwrittenLesson(block: "b1", lesson: "l1"),
-        try opening(#"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
+        try opening(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
       ],
       writeOutcome: .ready)
     let store = TodayStore(api: api, cache: signedInCache())

@@ -3,7 +3,7 @@ import { type z } from "zod";
 import { type StudyWeek } from "../../progress/_utils/load-study-week";
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { type studyBlockSchema } from "../block-view-contract";
-import { getNextBlock, isDayBlock } from "../day-blocks";
+import { getNextBlock, hasOnlySkippedBlocks, isDayBlock } from "../day-blocks";
 import { type DayState, withDayState } from "../day-state";
 import { type ExtraTime } from "../extra-time";
 import { type Mission } from "../missions";
@@ -27,6 +27,8 @@ export function toStudyBlockViews({
   answers,
   blocks,
   blockedTestOutChapters,
+  dayOpen,
+  goalKind,
   oftenTestedSkillIds,
   pendingMistakeMinutes,
   preparing,
@@ -36,6 +38,8 @@ export function toStudyBlockViews({
   answers: DayViewFieldsInput["answers"];
   blocks: readonly StudySessionBlock[];
   blockedTestOutChapters?: ReadonlySet<string>;
+  dayOpen?: boolean;
+  goalKind?: NonNullable<StudySessionRow["goal"]>["kind"];
   oftenTestedSkillIds?: ReadonlySet<string>;
   pendingMistakeMinutes?: ReadonlyMap<string, number>;
   preparing: ReadonlySet<number>;
@@ -60,6 +64,8 @@ export function toStudyBlockViews({
         block,
         blockedTestOutChapters,
         blocks,
+        dayOpen,
+        goalKind,
         oftenTestedSkillIds,
         pendingMistakeMinutes,
         preparing: preparing.has(block.position),
@@ -159,5 +165,6 @@ export function toStudySessionView({
       status: session.status,
     },
     session.endedAt,
+    hasOnlySkippedBlocks(session.blocks),
   );
 }

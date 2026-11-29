@@ -9,7 +9,7 @@ import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { readBlockPayload } from "../block-payload";
 import { toDayBlockRef } from "../day-block";
-import { getNextBlock } from "../day-blocks";
+import { getNextBlock, hasOnlySkippedBlocks } from "../day-blocks";
 import { withDayState } from "../day-state";
 import { type DayView, type UnstartedDayView } from "../day-view";
 import { getExtraTime } from "../extra-time";
@@ -136,6 +136,8 @@ export async function readSavedDayView({
         block,
         blockedTestOutChapters,
         blocks: refill.blocks,
+        dayOpen: !session.endedAt && session.goal?.status === "active",
+        goalKind: session.goal?.kind,
         ...subjects.get(block.position),
         writingTasks,
       });
@@ -183,5 +185,6 @@ export async function readSavedDayView({
       status: "unstarted",
     },
     session.endedAt,
+    hasOnlySkippedBlocks(refill.blocks),
   );
 }

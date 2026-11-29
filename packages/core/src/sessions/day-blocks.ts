@@ -1,3 +1,5 @@
+import { isLearnerSkipped } from "./block-payload";
+
 type QueueBlock = {
   extra?: boolean;
   payload?: unknown;
@@ -27,6 +29,15 @@ export function getPlayOrder<Block extends QueueBlock>(blocks: readonly Block[])
         Number(isDayBlock(b)) - Number(isDayBlock(a)) ||
         a.position - b.position,
     );
+}
+
+export function hasOnlySkippedBlocks(
+  blocks: readonly { status: string; payload?: unknown }[],
+): boolean {
+  return (
+    blocks.some((block) => isLearnerSkipped(block)) &&
+    blocks.every((block) => block.status === "skipped")
+  );
 }
 
 /**

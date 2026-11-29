@@ -51,7 +51,8 @@ class StudyOpenerTest {
     fun continueOnASavedDayNamesTheShownStepAndOpensTheLessonTheServerStarted() =
         runTest {
             val api = FakeStudyApi()
-            api.openings = listOf(opening("lesson", "lessonId" to LESSON, "sessionId" to SESSION.toString()))
+            api.openings =
+                listOf(opening("lesson", "blockId" to blockId(0).toString(), "lessonId" to LESSON, "sessionId" to SESSION.toString()))
             val lesson = step(0)
 
             val result = opener(api).open(day(listOf(lesson)), lesson, next = true, goalId = GOAL)
@@ -97,7 +98,16 @@ class StudyOpenerTest {
         runTest {
             val api = FakeStudyApi()
             api.generation = LessonGeneration(generationId = null, status = LessonGeneration.Status.READY)
-            api.openings = listOf(unwritten(), opening("lesson", "lessonId" to LESSON, "sessionId" to SESSION.toString()))
+            api.openings =
+                listOf(
+                    unwritten(),
+                    opening(
+                        "lesson",
+                        "blockId" to blockId(0).toString(),
+                        "lessonId" to LESSON,
+                        "sessionId" to SESSION.toString(),
+                    ),
+                )
             val lesson = step(0, screen = StudyBlock.Screen.SESSION)
 
             val result = opener(api).open(day(listOf(lesson)), lesson, next = true, goalId = GOAL)

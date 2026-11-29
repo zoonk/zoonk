@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { canStartUsage } from "../../entitlements/_utils/check-usage";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -15,6 +15,28 @@ async function hasSpokenAllowance(): Promise<boolean> {
   const viewer = await getEntitlementViewer();
 
   return viewer ? canStartUsage({ kind: "assist", now: new Date(), viewer }) : false;
+}
+
+export async function completeMistakeBlock(
+  tx: TransactionClient,
+  { block, timeZone, userId }: { block: StudySessionBlock; timeZone: string; userId: string },
+): Promise<boolean> {
+  const now = new Date();
+
+  const { count } = await tx.studySessionBlock.updateMany({
+    data: {
+      completedAt: now,
+      payload: { ...readBlockPayload(block), timing: pausedBlockTiming({ block, now }) },
+      status: "completed",
+    },
+    where: { id: block.id, status: { in: ["active", "pending"] } },
+  });
+
+  if (count > 0) {
+    await oweDaySettlement(tx, { block, timeZone, userId });
+  }
+
+  return count > 0;
 }
 
 export async function finishMistakeBlock({
@@ -54,27 +76,10 @@ export async function finishMistakeBlock({
     }
 
     const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-      const now = new Date();
       const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const changed = await completeMistakeBlock(tx, { block: current, timeZone, userId });
 
-      const { count } = await tx.studySessionBlock.updateMany({
-        data: {
-          completedAt: now,
-          payload: {
-            ...readBlockPayload(current),
-            timing: pausedBlockTiming({ block: current, now }),
-          },
-          status: "completed",
-        },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
-      });
-
-      if (count === 0) {
-        return unchanged(current.status === "completed");
-      }
-
-      await oweDaySettlement(tx, { block, timeZone, userId });
-      return true;
+      return changed ? true : unchanged(current.status === "completed");
     });
 
     if (!completed) {

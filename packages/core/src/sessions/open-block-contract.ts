@@ -50,7 +50,12 @@ const sessionIdSchema = uuidSchema().meta({
 export const studyBlockOpeningSchema = z
   .discriminatedUnion("kind", [
     z
-      .object({ kind: z.literal("lesson"), lessonId: uuidSchema(), sessionId: sessionIdSchema })
+      .object({
+        blockId: uuidSchema(),
+        kind: z.literal("lesson"),
+        lessonId: uuidSchema(),
+        sessionId: sessionIdSchema,
+      })
       .strict()
       .meta({
         description: "The block started: open the lesson player",
@@ -122,6 +127,7 @@ export const studyBlockOpeningSchema = z
       }),
     z
       .object({
+        blockId: uuidSchema(),
         kind: z.literal("challenge"),
         planItemId: uuidSchema(),
         sessionId: sessionIdSchema,

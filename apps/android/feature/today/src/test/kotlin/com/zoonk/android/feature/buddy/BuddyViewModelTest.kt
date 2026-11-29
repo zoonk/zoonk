@@ -348,7 +348,7 @@ class BuddyViewModelTest {
     private fun opensALesson() =
         FakeStudyApi().apply {
             openings =
-                listOf(opening("lesson", "lessonId" to LESSON, "sessionId" to SESSION.toString()))
+                listOf(opening("lesson", "blockId" to BLOCK.toString(), "lessonId" to LESSON, "sessionId" to SESSION.toString()))
         }
 
     /** The route the page owes its visit, which `BuddyScreen` opens and then acknowledges. */

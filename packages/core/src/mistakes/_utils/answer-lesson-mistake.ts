@@ -212,7 +212,10 @@ export async function answerLessonMistake({
     ? { saved, status: "saved" as const }
     : await recordAnswerOnce({
         answer: {
-          answer: { ...canonicalAnswer, ...getPracticeAnswerKeys({ feedback, mistake }) },
+          answer: {
+            ...canonicalAnswer,
+            ...getPracticeAnswerKeys({ feedback, mistake, run: input.run }),
+          },
           attemptId,
           graded: { durationMs, isCorrect: drilled.isCorrect, score: verdict.score },
           language: lesson.language,
@@ -237,7 +240,7 @@ export async function answerLessonMistake({
           timeZone,
           userId,
         },
-        refuse: refuseClosedMistake({ mistakeId: mistake.id, userId }),
+        refuse: refuseClosedMistake({ mistakeId: mistake.id, run: input.run, userId }),
       });
 
   if (outcome.status === "refused") {

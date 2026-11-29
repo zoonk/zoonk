@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readBlockPayload } from "./block-payload";
+import { isLearnerSkipped, readBlockPayload } from "./block-payload";
 import { isDayBlock } from "./day-blocks";
 
 export const sessionMinutesSchema = z
@@ -57,7 +57,7 @@ function getUsedBlockMinutes(block: MinuteBlock): number {
     return getCreditedMinutes(block);
   }
 
-  return block.status === "skipped" ? 0 : (block.estimatedMinutes ?? 0);
+  return block.status === "skipped" && !isLearnerSkipped(block) ? 0 : (block.estimatedMinutes ?? 0);
 }
 
 export function getSessionUsedMinutes(blocks: readonly MinuteBlock[]): number {
@@ -99,6 +99,14 @@ export function getSessionMinutes({
 }): SessionMinutes {
   const blocks = allBlocks.filter((block) => isDayBlock(block));
 
+  const visiblePlanned = Math.max(
+    0,
+    planned -
+      blocks
+        .filter((block) => isLearnerSkipped(block))
+        .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0),
+  );
+
   const unfinished = blocks.filter(
     (block) => block.status === "pending" || block.status === "active",
   );
@@ -118,9 +126,9 @@ export function getSessionMinutes({
         ? 0
         : Math.max(
             0,
-            planned - blocks.reduce((sum, block) => sum + getCreditedMinutes(block), 0),
+            visiblePlanned - blocks.reduce((sum, block) => sum + getCreditedMinutes(block), 0),
             next?.estimatedMinutes ?? 0,
           ),
-    planned,
+    planned: visiblePlanned,
   };
 }

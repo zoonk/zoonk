@@ -40,7 +40,7 @@ export function getMissionBlocks<
       payload.extra ||
       isOutsidePlanLesson(payload) ||
       isRemedialPractice(payload) ||
-      block.status === "skipped"
+      (block.status === "skipped" && !payload.skippedAt)
     ) {
       return false;
     }

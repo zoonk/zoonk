@@ -51,6 +51,7 @@ async function loadLastAsked({
     where: {
       kind: { in: ["practice", "review"] },
       session: { goalId, localDate: { gte: new Date(since), lt: today } },
+      status: { not: "skipped" },
     },
   });
 

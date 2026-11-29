@@ -63,7 +63,7 @@ final class TutorAnswerLinkTests: XCTestCase {
   private func host() async throws -> (UIWindow, AnswerTabs, StudyAPIStub, AppRouter) {
     let opening = try JSONDecoder().decode(
       StudyBlockOpening.self,
-      from: Data(#"{"kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
+      from: Data(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
     let api = StudyAPIStub(openings: [opening, opening], holdsOpening: true)
     let cache = AppCache(session: .preview(account: .planTestAccount))
     let router = AppRouter(

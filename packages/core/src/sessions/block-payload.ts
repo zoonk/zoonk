@@ -101,6 +101,8 @@ const blockPayloadSchema = z.object({
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
   skillIds: z.array(z.string()).default([]),
+  skipRevision: uuidSchema().optional(),
+  skippedAt: z.iso.datetime().optional(),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
   timing: z
     .object({
@@ -131,6 +133,13 @@ const blockPayloadSchema = z.object({
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
+
+export function isLearnerSkipped(block: { status: string; payload?: unknown }): boolean {
+  return (
+    block.status === "skipped" &&
+    readBlockPayload({ payload: block.payload ?? {} }).skippedAt !== undefined
+  );
+}
 
 export function isRemedialPractice({
   mistakeIds,

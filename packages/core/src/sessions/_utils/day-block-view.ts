@@ -1,4 +1,4 @@
-import { type StudySessionBlock } from "@zoonk/db";
+import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import { getPlannedQuestions } from "../../checkpoints/checkpoint-rules";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
@@ -8,6 +8,7 @@ import { getStoredBlockWait } from "../block-wait";
 import { type BlockOutcome, EMPTY_OUTCOME, estimateBrainPower } from "../brain-power";
 import { getBlockScreen, isOutsidePlanLesson } from "../day-block";
 import { type DayBlockView } from "../day-view";
+import { getBlockSkip } from "./block-skip";
 import { getPracticeNumber } from "./practice-number";
 
 /** Planned blocks lack database ids until persistence. */
@@ -136,12 +137,53 @@ function getMistakeWork({
   };
 }
 
+function getSkipFields({
+  answeredAttemptIds,
+  answeredItemIds,
+  block,
+  dayOpen,
+  goalKind,
+  itemIds,
+  payload,
+}: {
+  answeredAttemptIds?: ReadonlySet<string>;
+  answeredItemIds: ReadonlySet<string>;
+  block: DayBlockInput;
+  dayOpen: boolean;
+  goalKind?: Goal["kind"];
+  itemIds: readonly string[];
+  payload: ReturnType<typeof readBlockPayload>;
+}) {
+  const answered = itemIds.filter((id) => answeredItemIds.has(id)).length;
+  const [itemId] = payload.itemIds;
+  const admissionId = payload.writing?.admissionId;
+
+  const writingSent = Boolean(
+    itemId && admissionId && answeredAttemptIds?.has(getWritingAttemptId({ admissionId, itemId })),
+  );
+
+  return {
+    answered,
+    skip: getBlockSkip({
+      answered: answered > 0 || payload.checkpointAnswers.length > 0,
+      block,
+      dayOpen,
+      goalKind,
+      payload,
+      writingSent,
+    }),
+    skipRevision: payload.skipRevision ?? null,
+  };
+}
+
 export function toDayBlockView({
   answeredAttemptIds,
   answeredItemIds,
   block,
   blocks,
   blockedTestOutChapters = NO_SKILLS,
+  dayOpen = true,
+  goalKind,
   oftenTestedSkillIds = NO_SKILLS,
   pendingMistakeMinutes,
   savedWritingTasks,
@@ -156,6 +198,8 @@ export function toDayBlockView({
   /** The whole day, which a block's wait and a practice's number depend on. */
   blocks: readonly DayBlockInput[];
   blockedTestOutChapters?: ReadonlySet<string>;
+  dayOpen?: boolean;
+  goalKind?: Goal["kind"];
   /** The exam goal's skills its board asks a lot; empty for other goals. */
   oftenTestedSkillIds?: ReadonlySet<string>;
   pendingMistakeMinutes?: ReadonlyMap<string, number>;
@@ -167,6 +211,17 @@ export function toDayBlockView({
 }): DayBlockView {
   const payload = readBlockPayload(block);
   const itemIds = getBlockItemIds(payload);
+
+  const skip = getSkipFields({
+    answeredAttemptIds,
+    answeredItemIds,
+    block,
+    dayOpen,
+    goalKind,
+    itemIds,
+    payload,
+  });
+
   const teaches = block.kind === "learn" || block.kind === "practice" || block.kind === "produce";
 
   const { estimatedMinutes, mistakeQuestions } = getMistakeWork({
@@ -176,7 +231,7 @@ export function toDayBlockView({
   });
 
   return {
-    answered: itemIds.filter((id) => answeredItemIds.has(id)).length,
+    answered: skip.answered,
     areaId: payload.areaId,
     areas: payload.areas,
     brainPower: block.brainPower,
@@ -224,6 +279,8 @@ export function toDayBlockView({
       mistakesPractice: payload.mistakeIds.length > 0,
       patternId: payload.patternId,
     }),
+    skip: skip.skip,
+    skipRevision: skip.skipRevision,
     status: block.status,
     subject,
     subjectExtra,

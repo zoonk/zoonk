@@ -53,6 +53,20 @@ describe(withDayState, () => {
     ).toBe("done");
   });
 
+  it("keeps an unstudied learner-skipped day open with nothing left", () => {
+    expect(
+      withDayState(
+        day({
+          blocks: [{ position: 0, status: "skipped" }],
+          minutes: { dailyGoal: 45, done: 0, left: 0, planned: 0 },
+          nextPosition: null,
+        }),
+        null,
+        true,
+      ).state,
+    ).toBe("ahead");
+  });
+
   it("waits on the mock after the regular review is done", () => {
     const blocks = [
       { position: 0, preparing: true, status: "pending" as const },

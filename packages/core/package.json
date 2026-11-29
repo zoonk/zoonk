@@ -727,6 +727,8 @@
     "./sessions/session-minutes": "./src/sessions/session-minutes.ts",
     "./sessions/settle-owed-session-day": "./src/sessions/settle-owed-session-day.ts",
     "./sessions/settle-session-plan": "./src/sessions/settle-session-plan.ts",
+    "./sessions/set-study-block-skipped": "./src/sessions/set-study-block-skipped.ts",
+    "./sessions/set-study-block-skipped-contract": "./src/sessions/set-study-block-skipped-contract.ts",
     "./sessions/start-study-block": "./src/sessions/start-study-block.ts",
     "./sessions/stop-study-session": "./src/sessions/stop-study-session.ts",
     "./sessions/summary-visit-contract": "./src/sessions/summary-visit-contract.ts",

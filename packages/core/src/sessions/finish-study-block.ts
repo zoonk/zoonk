@@ -10,13 +10,13 @@ import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
+import { prepareQuestionBlock } from "./_utils/prepare-question-block";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { type ProgressChange } from "./_utils/session-progress";
 import {
   type QuestionBlockSettlement,
   countOpenedCapsules,
-  prepareQuestionBlock,
   settleQuestionBlock,
 } from "./_utils/settle-question-block";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";

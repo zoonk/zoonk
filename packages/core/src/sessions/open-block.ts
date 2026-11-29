@@ -13,6 +13,7 @@ import { readLessonScreens } from "./_utils/lesson-screens";
 import { openSessionBlock, openingResult } from "./_utils/open-session-block";
 import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
 import { openSavedDay } from "./_utils/saved-mock-review";
+import { isUnstudiedSkippedDay } from "./_utils/session-ledger";
 import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import {
   STUDY_SESSION_INCLUDE,
@@ -20,6 +21,7 @@ import {
   findStudySessionFor,
 } from "./_utils/study-session-access";
 import { loadSessionWritingTasks } from "./_utils/writing-block-tasks";
+import { isLearnerSkipped } from "./block-payload";
 import { getNextBlock } from "./day-blocks";
 import { getSessionPageView } from "./get-session-page-view";
 import { type OpenStudyBlockInput, type OpenStudyBlockResult } from "./open-block-contract";
@@ -155,24 +157,6 @@ async function openSavedSession({
   return { session: view, status: "ready", userId };
 }
 
-/** Continue never begins a mock the learner didn't see. */
-function isChangedMock({
-  blocks,
-  expectedBlockId,
-  next,
-}: {
-  blocks: readonly StudyBlockView[];
-  expectedBlockId: string | undefined;
-  next: StudyBlockView | undefined;
-}): boolean {
-  if (!expectedBlockId || next?.id === expectedBlockId) {
-    return false;
-  }
-
-  const shown = blocks.find((block) => block.id === expectedBlockId);
-  return Boolean(next?.checkpoint?.mock || shown?.checkpoint?.mock);
-}
-
 async function openNext({
   target,
   timeZone,
@@ -202,7 +186,13 @@ async function openNext({
 
   const next = session.blocks.find((block) => block.id === session.nextBlockId);
 
-  if (isChangedMock({ blocks: session.blocks, expectedBlockId: target.expectedBlockId, next })) {
+  const shown = session.blocks.find((block) => block.id === target.expectedBlockId);
+
+  if (
+    target.expectedBlockId &&
+    next?.id !== target.expectedBlockId &&
+    (next?.checkpoint?.mock || shown?.checkpoint?.mock)
+  ) {
     return openingResult({ kind: "changed" });
   }
 
@@ -217,7 +207,10 @@ async function openNext({
   }
 
   // The day isn't over while a mock is still being prepared, so there's no summary yet: Today says when to come back.
-  if (session.blocks.some((block) => block.preparing && block.status === "pending")) {
+  if (
+    (await isUnstudiedSkippedDay(prisma, owned.session)) ||
+    session.blocks.some((block) => block.preparing && block.status === "pending")
+  ) {
     return openingResult({ kind: "today" });
   }
 
@@ -252,6 +245,10 @@ async function openTappedBlock({
 
   if (!saved) {
     return { status: "notFound" };
+  }
+
+  if (saved.blocks.some((block) => block.id === target.blockId && isLearnerSkipped(block))) {
+    return openingResult({ kind: "today" });
   }
 
   const opened = await openSavedSession({

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
@@ -24,6 +24,28 @@ class SessionAnswerUnchangedError extends Error {
   }
 }
 
+export async function lockSessionAnswerBlock({
+  blockId,
+  sessionId,
+  tx,
+  userId,
+}: {
+  blockId: string;
+  sessionId: string;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<void> {
+  await tx.$queryRaw`
+  SELECT id FROM study_session_blocks
+  WHERE id = ${blockId}::uuid AND session_id = ${sessionId}::uuid FOR UPDATE
+`;
+
+  await tx.$queryRaw`
+  SELECT id FROM study_sessions
+  WHERE id = ${sessionId}::uuid AND user_id = ${userId}::uuid FOR NO KEY UPDATE
+`;
+}
+
 /** Atomically accepts one verdict per session question, serializing duplicate tabs; run models and effects outside its locks. */
 export async function recordSessionAttempt({
   blockId,
@@ -36,15 +58,12 @@ export async function recordSessionAttempt({
     prisma.$transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: input.userId });
 
-      await tx.$queryRaw`
-      SELECT id FROM study_session_blocks
-      WHERE id = ${blockId}::uuid AND session_id = ${input.studySessionId}::uuid FOR UPDATE
-    `;
-
-      await tx.$queryRaw`
-      SELECT id FROM study_sessions
-      WHERE id = ${input.studySessionId}::uuid AND user_id = ${input.userId}::uuid FOR NO KEY UPDATE
-    `;
+      await lockSessionAnswerBlock({
+        blockId,
+        sessionId: input.studySessionId,
+        tx,
+        userId: input.userId,
+      });
 
       const block = await tx.studySessionBlock.findFirst({
         where: { id: blockId, session: { userId: input.userId }, sessionId: input.studySessionId },

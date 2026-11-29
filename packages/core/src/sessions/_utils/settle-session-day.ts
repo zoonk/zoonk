@@ -8,7 +8,7 @@ import {
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getSessionMemoryFollowUps } from "../../memory/memory-follow-ups";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
-import { readBlockPayload } from "../block-payload";
+import { isLearnerSkipped, readBlockPayload } from "../block-payload";
 import { isDayBlock } from "../day-blocks";
 import { type Mission } from "../missions";
 import { type BlockMissionResult } from "../missions/block-mission-result";
@@ -45,6 +45,32 @@ async function keepSessionEnd(
   await tx.studySession.update({ data: { endSnapshot: end }, where: { id: sessionId } });
 }
 
+async function hasStudyForDayEnd(
+  db: Pick<TransactionClient, "learningEvent">,
+  session: StudySessionRow,
+  dayBlocks: StudySessionRow["blocks"],
+): Promise<boolean> {
+  const learnerSkipped = session.blocks.some((block) => isLearnerSkipped(block));
+
+  const studied = learnerSkipped
+    ? session.blocks.some((block) => block.status === "completed")
+    : dayBlocks.length > 0;
+
+  return (
+    session.endedAt !== null ||
+    studied ||
+    (await sumSessionSeconds(db, { sessionId: session.id, userId: session.userId })) > 0
+  );
+}
+
+function lastBlockFinish(blocks: StudySessionRow["blocks"]) {
+  const finishes = blocks
+    .filter((block) => isDayBlock(block))
+    .flatMap((block) => block.completedAt?.getTime() ?? []);
+
+  return finishes.length > 0 ? new Date(Math.max(...finishes)) : null;
+}
+
 /** Completes only when no work remains; concurrent block finishes may close the session only once. */
 async function completeIfFinished({
   answers,
@@ -64,21 +90,12 @@ async function completeIfFinished({
     (block) => block.status === "completed" || block.status === "skipped",
   );
 
-  if (
-    !finished ||
-    (!session.endedAt &&
-      dayBlocks.length === 0 &&
-      (await sumSessionSeconds(prisma, { sessionId: session.id, userId })) === 0)
-  ) {
+  if (!finished || !(await hasStudyForDayEnd(prisma, session, dayBlocks))) {
     return false;
   }
 
   // A retry or an owed settlement can complete a session later; it still ended with its last block.
-  const finishes = session.blocks
-    .filter((block) => isDayBlock(block))
-    .flatMap((block) => block.completedAt?.getTime() ?? []);
-
-  const endedAt = finishes.length > 0 ? new Date(Math.max(...finishes)) : new Date();
+  const endedAt = lastBlockFinish(session.blocks) ?? new Date();
 
   const [end, memoryFollowUps] = await Promise.all([
     measureSessionState({ goalId: session.goalId, now: endedAt, timeZone, userId }),
@@ -109,6 +126,16 @@ async function completeIfFinished({
         eligible(locked.blocks).some(
           (block) => isDayBlock(block) && (block.status === "active" || block.status === "pending"),
         )
+      ) {
+        throw new SessionCompletionUnchangedError("open");
+      }
+
+      if (
+        !(await hasStudyForDayEnd(
+          tx,
+          locked,
+          eligible(locked.blocks).filter((block) => isDayBlock(block)),
+        ))
       ) {
         throw new SessionCompletionUnchangedError("open");
       }
@@ -151,13 +178,7 @@ async function completeIfFinished({
         return { session: current, status };
       }
 
-      const lockedFinishes = visible
-        .filter((block) => isDayBlock(block))
-        .flatMap((block) => block.completedAt?.getTime() ?? []);
-
-      const lastFinish =
-        lockedFinishes.length > 0 ? new Date(Math.max(...lockedFinishes)) : endedAt;
-
+      const lastFinish = lastBlockFinish(visible) ?? endedAt;
       const visibleIds = new Set(visible.map((block) => block.id));
 
       await Promise.all(
