@@ -54,6 +54,8 @@ export type CourseOutlineParams = {
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
+  /** A language course's: it happens where this language is spoken, whatever `country` says. */
+  targetLanguage?: string | null;
   courseTitle: string;
   level: CourseLevel;
   requiredSkills?: RequiredSkill[];
@@ -127,6 +129,7 @@ function toPromptVariants(params: CourseOutlineParams) {
     examSkills: exams || withoutTools,
     exams,
     extend: Boolean(params.extendSkills?.length),
+    languageCourse: Boolean(params.targetLanguage),
     material: Boolean(params.material),
     product: Boolean(params.product),
     whatsNew: Boolean(params.whatsNew),
@@ -168,7 +171,7 @@ function buildUserPrompt(
   return `
 ${formatBandInputs(params)}${mixed.length > 0 ? `\n    MIXED_AREA_CHAPTERS: ${formatMixedAreaChapters(mixed)}` : ""}
 
-${formatLocalContext({ country: params.country, language: params.language })}
+${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
 ${params.material ? `\n${formatUntrustedInput({ MATERIAL: params.material })}` : ""}
   `;
 }

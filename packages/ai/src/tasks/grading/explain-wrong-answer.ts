@@ -33,6 +33,8 @@ export type ExplainWrongAnswerParams = {
   language: string;
   /** The country the question's skill is set in; null is the language's own. */
   country: string | null;
+  /** A language goal's question happens where this language is spoken. */
+  targetLanguage?: string | null;
   model?: string;
   useFallback?: boolean;
   reasoning?: Reasoning;
@@ -55,11 +57,12 @@ export async function explainWrongAnswer({
   model = defaultModel,
   question,
   reasoning,
+  targetLanguage,
   useFallback = true,
 }: ExplainWrongAnswerParams) {
   const userPrompt = `
     LANGUAGE: ${getPromptLanguageName({ language })}
-${formatLocalContext({ country, language })}
+${formatLocalContext({ country, language, targetLanguage })}
     QUESTION: ${question}
     CORRECT_ANSWER: ${correctAnswer}
     KEY_POINTS:

@@ -1,4 +1,9 @@
-import { getContentCurrency, getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
+import {
+  getContentCurrency,
+  getLanguageCountry,
+  getTaughtCountry,
+  isCountryCode,
+} from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import { COUNTRY_PACKS, type CountryPack, REGISTERS } from "./country-packs";
 
@@ -6,13 +11,25 @@ export type ContentPlace = {
   language: string;
   /** The country the content is set in; null is the language's own country. */
   country: string | null;
+  /** A language course's: its content happens where this language is spoken, written in `language`. */
+  targetLanguage?: string | null;
 };
 
 /**
- * The one decision of which country content is set in: its own when it names one, else the one
- * content in its language has always been written for. Null for a language without one.
+ * The one decision of which country content is set in. A language course is general, so it
+ * happens where its language is spoken, whatever language its learners read. Other content is set
+ * in its own country when it names one, else the one content in its language has always been
+ * written for. Null when there's no such country.
  */
-export function resolveContentCountry({ country, language }: ContentPlace): string | null {
+export function resolveContentCountry({
+  country,
+  language,
+  targetLanguage,
+}: ContentPlace): string | null {
+  if (targetLanguage) {
+    return getTaughtCountry(targetLanguage);
+  }
+
   return country && isCountryCode(country) ? country : getLanguageCountry(language);
 }
 
@@ -122,12 +139,11 @@ function formatDerivedLines({ country, locale }: { country: string; locale: Supp
  * use the polite form a reader never gets.
  */
 export function formatLocalContext({
-  country,
-  language,
   register = true,
+  ...place
 }: ContentPlace & { register?: boolean }): string {
-  const locale = getContentLocale(language);
-  const settingCountry = resolveContentCountry({ country, language });
+  const locale = getContentLocale(place.language);
+  const settingCountry = resolveContentCountry(place);
 
   if (!locale || !settingCountry) {
     return "LOCAL_CONTEXT: none";

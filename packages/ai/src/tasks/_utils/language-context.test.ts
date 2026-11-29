@@ -32,6 +32,24 @@ describe(resolveContentCountry, () => {
     expect(resolveContentCountry({ country: "PT", language: "pt" })).toBe("PT");
     expect(resolveContentCountry({ country: "ZZ", language: "es" })).toBe("MX");
   });
+
+  it("sets a language course where its language is spoken, whatever its readers' language or country", () => {
+    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "pl" })).toBe(
+      "PL",
+    );
+
+    expect(resolveContentCountry({ country: "PT", language: "pt", targetLanguage: "it" })).toBe(
+      "IT",
+    );
+
+    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "da" })).toBe(
+      "DK",
+    );
+
+    expect(
+      resolveContentCountry({ country: null, language: "en", targetLanguage: "ar" }),
+    ).toBeNull();
+  });
 });
 
 describe(formatLocalContext, () => {

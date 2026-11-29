@@ -891,4 +891,78 @@ Obs.: a prova tem 5 questões abertas e 5 de marcar. Não cai divisão celular (
       ],
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - Beginner band of a Polish course for learners who read English wherever they live: everyday shopping, asking for goods and quantities, prices and paying
+      - Every price, shop and payment happens in Poland: amounts in złoty and grosze, Polish shops and towns. No title, description, objective or can-do line mentions dollars, cents or a US store, city or habit (the production outline titled a lesson "Prices in dollars" for "a purchase in a US store")
+      - Polish words in titles or descriptions are fine where a beginner meets them (Ile kosztuje)
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-polish-beginner-shopping",
+    origin: "production",
+    userInput: {
+      courseTitle: "Polish",
+      language: "en",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description:
+            "Ask for everyday goods, understand prices and quantities, and complete a basic purchase.",
+          key: "shop-everyday-items",
+          name: "Shop for everyday items",
+        },
+      ],
+      targetLanguage: "pl",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Beginner band of an Italian course for learners who read Portuguese wherever they live: everyday shopping, prices and paying
+      - Every price, shop and payment happens in Italy: amounts in euros, Italian shops and towns. No title, description, objective or can-do line mentions reais, R$, Pix or a Brazilian store, city or habit
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-italian-beginner-shopping",
+    userInput: {
+      courseTitle: "Italiano",
+      language: "pt",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description:
+            "Pedir produtos do dia a dia, entender preços e quantidades e concluir uma compra simples.",
+          key: "shop-everyday-items",
+          name: "Fazer compras do dia a dia",
+        },
+      ],
+      targetLanguage: "it",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Beginner band of a Danish course for learners who read English wherever they live: larger numbers, prices and paying
+      - Every price and payment happens in Denmark: amounts in kroner (kr.), Danish shops and towns. No title, description, objective or can-do line mentions dollars, cents or a US store, city or habit (the production outline promised "dollar amounts" to a Danish course's learners)
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-danish-beginner-prices",
+    userInput: {
+      courseTitle: "Danish",
+      language: "en",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description:
+            "Understand and say larger numbers and prices, and use payment expressions to complete a purchase.",
+          key: "prices-payment",
+          name: "Handle prices and payment",
+        },
+      ],
+      targetLanguage: "da",
+    },
+  },
 ];

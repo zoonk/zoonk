@@ -104,6 +104,7 @@ export function toOutlineParams({
       lessons: plan.material ? lessons : undefined,
       name,
     })),
+    targetLanguage: scope.targetLanguage,
     taughtElsewhere: plan.taughtElsewhere,
     withoutTools: plan.withoutTools,
   };
