@@ -278,7 +278,12 @@ export function NextStop({
         <SessionHeader
           exitHref={exitHref}
           lessonsComing={lessonsComing}
-          menu={<NamedStudyBlockSkipMenu block={block} onSelect={tap ? undefined : actions.skip} />}
+          menu={
+            <NamedStudyBlockSkipMenu
+              block={block}
+              onSelect={tap?.state === "opening" ? undefined : actions.skip}
+            />
+          }
           queue={rows}
           sessionBar={sessionBar}
         />
