@@ -129,7 +129,7 @@ function RowLines({
       {(showSubject || block.subjectExtra) && subject && (
         <span className={ROW_LINE_CLASS}>{subject}</span>
       )}
-      {!isFinished(block) && line && <span className={lineClass}>{line}</span>}
+      {(block.maps || !isFinished(block)) && line && <span className={lineClass}>{line}</span>}
 
       {isNext && block.canTestOut && block.chapterId && (
         <TestOutStartLink compact onStart={() => actions.startTestOut(block.chapterId ?? "")} />
