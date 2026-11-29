@@ -4,11 +4,13 @@ import { baseRecipe, sandboxBaseName } from "./sandbox-bases";
 import { AS_LEARNER, SANDBOX_WRAPPER } from "./sandbox-wrapper";
 import type * as Wrapper from "./sandbox-wrapper";
 
+const BASE_NAME = /^code-[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/u;
+
 describe(sandboxBaseName, () => {
   it("names each language's base by a hash of what the build puts in it", () => {
     const names = SANDBOX_LANGUAGE_IDS.map((language) => sandboxBaseName(language));
 
-    expect(names.every((name) => /^code-[a-z]+-[0-9a-f]{12}$/u.test(name))).toBe(true);
+    expect(names.every((name) => BASE_NAME.test(name))).toBe(true);
     expect(new Set(names).size).toBe(names.length);
   });
 

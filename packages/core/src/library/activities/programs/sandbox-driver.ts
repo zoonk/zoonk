@@ -17,6 +17,7 @@ export type ProgramSandbox = {
 
 type ForkInput = {
   deadline?: AbortSignal;
+  deleteOnStop?: boolean;
   language: SandboxLanguage;
   name: string;
   timeoutMs: number;
@@ -46,7 +47,11 @@ const COMMAND_TIMEOUT_MS = 26_000;
 const BASE_TIMEOUT_MS = 900_000;
 const INSTALL_ERROR_TAIL = 2000;
 
-function sandboxCommands(sandbox: Sandbox, deadline?: AbortSignal): ProgramSandbox {
+function sandboxCommands(
+  sandbox: Sandbox,
+  deadline?: AbortSignal,
+  deleteOnStop = false,
+): ProgramSandbox {
   const session = sandbox.currentSession();
 
   function withDeadline(ms: number) {
@@ -76,7 +81,14 @@ function sandboxCommands(sandbox: Sandbox, deadline?: AbortSignal): ProgramSandb
       return result.exitCode;
     },
     stop: async () => {
-      await session.stop({ signal: AbortSignal.timeout(IO_TIMEOUT_MS) });
+      const signal = AbortSignal.timeout(IO_TIMEOUT_MS);
+
+      if (deleteOnStop) {
+        await sandbox.delete({ signal });
+        return;
+      }
+
+      await session.stop({ signal });
     },
     write: (files) => session.writeFiles(files, { signal: withDeadline(IO_TIMEOUT_MS) }),
   };
@@ -84,7 +96,7 @@ function sandboxCommands(sandbox: Sandbox, deadline?: AbortSignal): ProgramSandb
 
 export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
   return {
-    fork: async ({ deadline, language, name, timeoutMs }) => {
+    fork: async ({ deadline, deleteOnStop, language, name, timeoutMs }) => {
       const forkDeadline = AbortSignal.timeout(SANDBOX_FORK_MS);
 
       const fork = await Sandbox.fork({
@@ -101,12 +113,14 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
         timeout: timeoutMs,
       });
 
+      const commands = sandboxCommands(fork, deadline, deleteOnStop);
+
       if (!fork.sourceSnapshotId) {
-        await safeAsync(() => sandboxCommands(fork).stop());
+        await safeAsync(commands.stop);
         throw new Error("The program sandbox base has no snapshot");
       }
 
-      return sandboxCommands(fork, deadline);
+      return commands;
     },
     reuse: async ({ deadline, name, timeoutMs }) => {
       const reuseDeadline = AbortSignal.timeout(IO_TIMEOUT_MS);
@@ -159,6 +173,7 @@ export async function sandboxBase({
       base.status === "stopped" &&
       Boolean(base.currentSnapshotId) &&
       base.tags?.zoonkCodeReady === "yes",
+    alreadyVerified: base.tags?.zoonkCodeForkVerified === "yes",
     install: async (script: string) => {
       const command = await base.runCommand({
         args: ["-euc", script],
@@ -176,14 +191,19 @@ export async function sandboxBase({
 
       return sandboxCommands(base);
     },
+    markVerified: async () => {
+      await base.update({ tags: { zoonkCodeForkVerified: "yes", zoonkCodeReady: "yes" } });
+    },
     seal: async () => {
-      await base.update({ tags: { zoonkCodeReady: "yes" } });
-      await base.stop();
+      await base.update({ tags: { zoonkCodeForkVerified: "no", zoonkCodeReady: "yes" } });
+      const { snapshot } = await base.stop();
       const stopped = await Sandbox.get(config);
 
       if (stopped.status !== "stopped" || !stopped.currentSnapshotId) {
         throw new Error(`Program base ${name} did not produce a snapshot`);
       }
+
+      return snapshot?.sizeBytes ?? null;
     },
     stop: async () => {
       await base.stop();

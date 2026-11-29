@@ -1,18 +1,28 @@
-import { logInfo } from "@zoonk/utils/logger";
-import {
-  buildSandboxBase,
-  smokeSandboxFork,
-} from "../src/library/activities/programs/build-sandbox-base";
+import { chunk } from "@zoonk/utils/chunk";
+import { buildSandboxBase } from "../src/library/activities/programs/build-sandbox-base";
 import { SANDBOX_LANGUAGE_IDS } from "../src/library/activities/programs/program-languages";
 import { sandboxLanguageSchema } from "../src/library/activities/programs/sandbox-contract";
 
 const args = process.argv.slice(2);
+const MAX_CONCURRENT_BUILDS = 16;
+const VERIFY_ALL = "--verify-fork";
+const VERIFY_NEW = "--verify-new-forks";
+
+function forkVerification() {
+  if (args.includes(VERIFY_ALL)) {
+    return "all";
+  }
+
+  return args.includes(VERIFY_NEW) ? "new" : "none";
+}
+
+const verifyFork = forkVerification();
 
 const languages = args
-  .filter((arg) => arg !== "--verify-fork")
+  .filter((arg) => arg !== VERIFY_ALL && arg !== VERIFY_NEW)
   .map((arg) => sandboxLanguageSchema.parse(arg));
 
-const selected = languages.length === 0 ? SANDBOX_LANGUAGE_IDS : languages;
+const selected = languages.length === 0 ? SANDBOX_LANGUAGE_IDS : [...new Set(languages)];
 
 const {
   VERCEL_ORG_ID: teamId,
@@ -28,22 +38,18 @@ if ([teamId, projectId, token].some(Boolean) && !(teamId && projectId && token))
 
 const options = teamId && projectId && token ? { projectId, teamId, token } : undefined;
 
-const builds = await Promise.allSettled(
-  selected.map(async (language) => {
-    const began = performance.now();
-    await buildSandboxBase({ language, options });
+const failures: unknown[] = [];
 
-    if (args.includes("--verify-fork")) {
-      await smokeSandboxFork({ language, options });
-    }
+for (const batch of chunk(selected, MAX_CONCURRENT_BUILDS)) {
+  // oxlint-disable-next-line no-await-in-loop -- wait for this batch before starting more VMs
+  const builds = await Promise.allSettled(
+    batch.map((language) => buildSandboxBase({ language, options, verifyFork })),
+  );
 
-    logInfo(`${language} base ready in ${Math.round(performance.now() - began)} ms`);
-  }),
-);
-
-const failures: unknown[] = builds.flatMap((build) =>
-  build.status === "rejected" ? [build.reason as unknown] : [],
-);
+  failures.push(
+    ...builds.flatMap((build) => (build.status === "rejected" ? [build.reason as unknown] : [])),
+  );
+}
 
 if (failures.length > 0) {
   throw new AggregateError(failures, "Some sandbox bases failed to build");

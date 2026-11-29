@@ -36,7 +36,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     run: nativeRun,
     smoke: {
       hello: '#include <iostream>\nint main() { std::cout << "hello\\n"; }',
-      invalid: "int main() { missing; }",
+      invalid: "\n\nint main() { missing; }",
     },
   },
   csharp: {
@@ -59,7 +59,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     },
     install: apt("dotnet-sdk-10.0"),
     run: ["dotnet", "out/main.dll"],
-    smoke: { hello: 'Console.WriteLine("hello");', invalid: "Missing();" },
+    smoke: { hello: 'Console.WriteLine("hello");', invalid: "\n\nMissing();" },
     vcpus: 2,
   },
   go: {
@@ -70,7 +70,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     run: nativeRun,
     smoke: {
       hello: 'package main\nimport "fmt"\nfunc main() { fmt.Println("hello") }',
-      invalid: "package main\nfunc main() { missing() }",
+      invalid: "package main\n\nfunc main() { missing() }",
     },
     // A cold build cache compiles fmt alone for longer than the compile limit at one vCPU.
     warm: "go build std",
@@ -84,7 +84,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     smoke: {
       hello:
         'class Main { public static void main(String[] args) { System.out.println("hello"); } }',
-      invalid: "class Main { public static void main(String[] args) { missing(); } }",
+      invalid: "\n\nclass Main { public static void main(String[] args) { missing(); } }",
     },
   },
   kotlin: {
@@ -93,7 +93,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /Main\.kt:(?<line>\d+):/u,
     install: `${apt("openjdk-25-jdk-headless unzip")} && curl -fsSL ${kotlinArchive} -o kotlin.zip && echo 'ba1b9e6eb6ddc3275079224f2e9ea4a2b02eef7d59ce2d38404f04b22613c20a  kotlin.zip' | sha256sum -c - && unzip -q -o kotlin.zip -d /opt && rm kotlin.zip`,
     run: ["/opt/kotlinc/bin/kotlin", "-classpath", "main.jar", "MainKt"],
-    smoke: { hello: 'fun main() { println("hello") }', invalid: "fun main() { missing() }" },
+    smoke: { hello: 'fun main() { println("hello") }', invalid: "\n\nfun main() { missing() }" },
     vcpus: 2,
   },
   php: {
@@ -101,14 +101,14 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /main\.php(?::| on line )(?<line>\d+)/u,
     install: apt("php-cli"),
     run: ["php", "-n", "-d", "display_errors=stderr", "-d", "log_errors=0", "main.php"],
-    smoke: { hello: String.raw`<?php echo "hello\n";`, invalid: "<?php echo ;" },
+    smoke: { hello: String.raw`<?php echo "hello\n";`, invalid: "<?php\n\necho ;" },
   },
   ruby: {
     ...defaultResources,
     errorLine: /main\.rb:(?<line>\d+)/u,
     install: apt("ruby"),
     run: ["ruby", "main.rb"],
-    smoke: { hello: 'puts "hello"', invalid: "def" },
+    smoke: { hello: 'puts "hello"', invalid: "\n\n)" },
   },
   rust: {
     ...defaultResources,
@@ -116,7 +116,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /main\.rs:(?<line>\d+):/u,
     install: apt("rustc gcc"),
     run: nativeRun,
-    smoke: { hello: 'fn main() { println!("hello"); }', invalid: "fn main() { missing(); }" },
+    smoke: { hello: 'fn main() { println!("hello"); }', invalid: "\n\nfn main() { missing(); }" },
   },
   swift: {
     ...defaultResources,
@@ -124,7 +124,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     errorLine: /main\.swift:(?<line>\d+):/u,
     install: `${apt("binutils binutils-gold libc6-dev libcurl4-openssl-dev libedit2 libgcc-15-dev libpython3-dev libsqlite3-0 libstdc++-15-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev")} && mkdir -p /opt/swift && curl -fsSL ${swiftArchive} -o swift.tar.gz && echo '0e408a922a6f00955cbc61ef7a1c40cee3bdbbecb7d50b98ad9aa3b943045613  swift.tar.gz' | sha256sum -c - && tar -xzf swift.tar.gz -C /opt/swift --strip-components=1 && rm swift.tar.gz`,
     run: nativeRun,
-    smoke: { hello: 'print("hello")', invalid: "missing()" },
+    smoke: { hello: 'print("hello")', invalid: "\n\nmissing()" },
   },
   typescript: {
     ...defaultResources,
@@ -143,7 +143,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     run: ["node", "main.js"],
     smoke: {
       hello: 'const greeting: string = "hello"; console.log(greeting);',
-      invalid: 'const x: number = "text";',
+      invalid: '\n\nconst x: number = "text";',
     },
   },
 };

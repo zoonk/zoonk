@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { logInfo } from "@zoonk/utils/logger";
 import { executeSandboxProgram } from "./execute-sandbox-program";
 import { type SandboxLanguage } from "./program-languages";
 import { baseRecipe } from "./sandbox-bases";
@@ -10,7 +12,12 @@ import {
   createSandboxDriver,
   sandboxBase,
 } from "./sandbox-driver";
-import { SANDBOX_TOOLCHAINS, runBudgetMs } from "./sandbox-languages";
+import {
+  SANDBOX_TOOLCHAINS,
+  compileSeconds,
+  runBudgetMs,
+  sandboxCostMicros,
+} from "./sandbox-languages";
 import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 const EXPECTED_SETUID = [
@@ -27,6 +34,10 @@ const EXPECTED_SETUID = [
 const CHECK_SECONDS = 20;
 const CHECK_OUTPUT_BYTES = 65_536;
 const TIMED_OUT = 137;
+const ERROR_LINE = 3;
+const MIN_COMPILE_HEADROOM = 0.5;
+
+type VerifyFork = "all" | "new" | "none";
 
 /** Run as the learner through the wrapper; prints each way out it finds and fails if there is one. */
 const ISOLATION_CHECK = `
@@ -96,14 +107,42 @@ async function checkIsolation({
 }
 
 async function smokePrograms({
+  began,
   language,
   sandbox,
 }: {
+  began: number;
   language: SandboxLanguage;
   sandbox: ProgramSandbox;
 }) {
   const { hello, invalid } = SANDBOX_TOOLCHAINS[language].smoke;
-  const good = await executeSandboxProgram({ code: hello, language, runId: randomUUID(), sandbox });
+  const timings = { compileMs: 0, firstOutputMs: 0 };
+  const runId = randomUUID();
+
+  const observed: ProgramSandbox = {
+    ...sandbox,
+    read: async (path) => {
+      const output = await sandbox.read(path);
+
+      if (path === `${SANDBOX_STAGING_DIR}/${runId}/run.stdout`) {
+        timings.firstOutputMs = performance.now() - began;
+      }
+
+      return output;
+    },
+    run: async (command) => {
+      const started = performance.now();
+      const exitCode = await sandbox.run(command);
+
+      if (command.args[0] === "compile") {
+        timings.compileMs = performance.now() - started;
+      }
+
+      return exitCode;
+    },
+  };
+
+  const good = await executeSandboxProgram({ code: hello, language, runId, sandbox: observed });
 
   if (good.stop !== "done" || good.output.trim() !== "hello") {
     throw new Error(`${language} hello smoke failed (${good.stop}): ${good.errorOutput}`);
@@ -116,53 +155,97 @@ async function smokePrograms({
     sandbox,
   });
 
-  if (bad.stop !== "error" || !bad.error?.line) {
-    throw new Error(`${language} syntax smoke failed (${bad.stop}): ${bad.errorOutput}`);
+  if (bad.stop !== "error" || bad.error?.line !== ERROR_LINE) {
+    throw new Error(
+      `${language} syntax smoke expected line ${ERROR_LINE}, got ${bad.error?.line ?? "no line"} (${bad.stop}): ${bad.errorOutput}`,
+    );
   }
+
+  const compileLimitMs = compileSeconds(language) * MS_PER_SECOND;
+  const compileMs = Math.round(timings.compileMs);
+
+  if (timings.compileMs > compileLimitMs * (1 - MIN_COMPILE_HEADROOM)) {
+    throw new Error(
+      `${language} hello compile took ${compileMs} ms of its ${compileLimitMs} ms limit`,
+    );
+  }
+
+  return {
+    compileHeadroomMs: compileLimitMs - compileMs,
+    compileLimitMs,
+    compileMs,
+    firstOutputMs: Math.round(timings.firstOutputMs),
+  };
 }
 
-export async function buildSandboxBase({
+async function buildBase({
+  base,
+  began,
   language,
-  options,
 }: {
+  base: Awaited<ReturnType<typeof sandboxBase>>;
+  began: number;
   language: SandboxLanguage;
-  options?: SandboxOptions;
 }) {
-  const base = await sandboxBase({ language, options });
-
-  if (base.alreadyBuilt) {
-    return;
-  }
-
   try {
     const sandbox = await base.install(baseRecipe(language));
-    await smokePrograms({ language, sandbox });
-    await base.seal();
+    await smokePrograms({ began, language, sandbox });
+    const snapshotBytes = await base.seal();
+    logInfo(language, { buildMs: Math.round(performance.now() - began), snapshotBytes });
   } catch (error) {
     await safeAsync(() => base.stop());
     throw error;
   }
 }
 
-export async function smokeSandboxFork({
+async function smokeSandboxFork({
   language,
   options,
 }: {
   language: SandboxLanguage;
   options?: SandboxOptions;
 }) {
-  const name = `check-${randomUUID()}`;
+  const began = performance.now();
 
   const sandbox = await createSandboxDriver(options).fork({
+    deleteOnStop: true,
     language,
-    name,
+    name: `check-${randomUUID()}`,
     timeoutMs: 2 * runBudgetMs(language),
   });
 
   try {
-    await smokePrograms({ language, sandbox });
+    const smoke = await smokePrograms({ began, language, sandbox });
     await checkIsolation({ language, sandbox });
+    logInfo(language, { ...smoke, sandboxCostMicros: sandboxCostMicros(language) });
   } finally {
     await sandbox.stop();
   }
+}
+
+export async function buildSandboxBase({
+  language,
+  options,
+  verifyFork,
+}: {
+  language: SandboxLanguage;
+  options?: SandboxOptions;
+  verifyFork: VerifyFork;
+}) {
+  const began = performance.now();
+  const base = await sandboxBase({ language, options });
+
+  if (!base.alreadyBuilt) {
+    await buildBase({ base, began, language });
+  }
+
+  if (
+    verifyFork === "all" ||
+    (verifyFork === "new" && (!base.alreadyBuilt || !base.alreadyVerified))
+  ) {
+    await smokeSandboxFork({ language, options });
+    await base.markVerified();
+  }
+
+  logInfo(`${language} base ready`);
 }
