@@ -161,12 +161,15 @@ func aimTitle(language: String?) -> String {
 }
 
 extension Text {
-  /// "B1 · Everyday conversations", the level in mono.
-  init(aimName aim: String) {
+  /// "B1 · Everyday conversations", the level in Geist Mono at `style`'s size, as main's
+  /// `font-mono`.
+  init(aimName aim: String, style: TypeStyle, legibility: LegibilityWeight?) {
+    let level = Text(verbatim: aim).font(style.monospaced().runFont(legibility: legibility))
+
     if let label = aimLabel(aim) {
-      self = Text("\(Text(verbatim: aim).monospaced())\u{00A0}· \(label)")
+      self = Text("\(level)\u{00A0}· \(label)")
     } else {
-      self = Text(verbatim: aim).monospaced()
+      self = level
     }
   }
 }
@@ -183,6 +186,7 @@ struct AimChoicesSheet: View {
   let pick: (String) async -> Bool
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.legibilityWeight) private var legibility
   @State private var picking: String?
   @State private var failed = false
   @State private var ends: [String: PlanForecast] = [:]
@@ -197,7 +201,9 @@ struct AimChoicesSheet: View {
             } label: {
               ChoiceRowLabel(isPicked: choice.aim == languageAim.aim) {
                 ChoiceWords(
-                  title: Text(aimName: languageAim.name(of: choice.aim)),
+                  title: Text(
+                    aimName: languageAim.name(of: choice.aim), style: ChoiceWords.titleStyle,
+                    legibility: legibility),
                   detail: aimChoiceDetail(
                     end: choice.aim == languageAim.aim ? currentEnd : ends[choice.aim]
                   ).map { Text($0) })

@@ -20,6 +20,7 @@ struct AdjustPlanSheet: View {
   }
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.legibilityWeight) private var legibility
   @State private var editor: PlanEditor
   /// The weekend switch answers at once, while the plan it changed is read again; until it's
   /// touched, it shows whether the plan's weekend has its own time.
@@ -136,7 +137,9 @@ struct AdjustPlanSheet: View {
 
       editor.run { await editor.change([.aim(choice.aim)]) }
     } words: {
-      ChoiceWords(title: Text(aimName: name), detail: detail.map { Text($0) })
+      ChoiceWords(
+        title: Text(aimName: name, style: ChoiceWords.titleStyle, legibility: legibility),
+        detail: detail.map { Text($0) })
     }
   }
 

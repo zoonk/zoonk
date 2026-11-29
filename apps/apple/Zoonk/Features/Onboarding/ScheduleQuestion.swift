@@ -21,6 +21,7 @@ struct ScheduleQuestion: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
+  @Environment(\.legibilityWeight) private var legibility
   @State private var found = PlanAsking<FindKey, TimeToCover, ContinuousClock>()
   @State private var advised = PlanAsking<AdviceKey, TimeAdvice, ContinuousClock>()
   @State private var picked: Int?
@@ -327,7 +328,7 @@ struct ScheduleQuestion: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
 
-          Text(aimName: languageAim.name(of: aim))
+          Text(aimName: languageAim.name(of: aim), style: .rowTitle, legibility: legibility)
             .typeStyle(.rowTitle)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

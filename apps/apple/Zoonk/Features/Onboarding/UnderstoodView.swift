@@ -722,6 +722,8 @@ private struct RowEditor: View {
   let onCancel: () -> Void
   let onSave: (String) async -> Bool
 
+  @Environment(\.typeStyle) private var style
+  @Environment(\.legibilityWeight) private var legibility
   @State private var text = ""
   @State private var date = Date.now
   @State private var isSaving = false
@@ -741,7 +743,7 @@ private struct RowEditor: View {
             text = aim
             save()
           } label: {
-            Text(aimName: aim)
+            Text(aimName: aim, style: style, legibility: legibility)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(.vertical, 6)
               .contentShape(.rect)
