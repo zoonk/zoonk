@@ -1,15 +1,23 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { describePaidAi } from "./paid-ai.mts";
+
+const NEXT = dirname(
+  createRequire(new URL("../../apps/main/package.json", import.meta.url)).resolve(
+    "next/package.json",
+  ),
+);
 
 function apps(files: Record<string, Record<string, string>>) {
   const root = mkdtempSync(join(tmpdir(), "paid-ai-"));
 
   return Object.entries(files).map(([name, envFiles]) => {
     const directory = join(root, name);
-    mkdirSync(directory);
+    mkdirSync(join(directory, "node_modules"), { recursive: true });
+    symlinkSync(NEXT, join(directory, "node_modules", "next"));
 
     for (const [file, content] of Object.entries(envFiles)) {
       writeFileSync(join(directory, file), content);
@@ -47,4 +55,15 @@ test("an app's own env file blocks it, and the command's 0 wins over the file", 
   expect(
     describePaidAi({ apps: started, environment: { ZOONK_NO_AI_SPEND: "0" }, mode: "development" }),
   ).toBe("Paid AI: on. Start with ZOONK_NO_AI_SPEND=1 to block it.");
+});
+
+test("a variable the env file expands reads as the app reads it", () => {
+  const started = apps({
+    api: { ".env.local": "ZOONK_NO_AI_SPEND=$OTHER\nOTHER=0\n" },
+    main: { ".env.local": "OTHER=1\nZOONK_NO_AI_SPEND=$OTHER\n" },
+  });
+
+  expect(describePaidAi({ apps: started, environment: {}, mode: "development" })).toBe(
+    "Paid AI: on in api; blocked by ZOONK_NO_AI_SPEND in main.",
+  );
 });

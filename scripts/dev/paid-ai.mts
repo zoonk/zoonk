@@ -1,17 +1,28 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { parseEnv } from "node:util";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const VARIABLE = "ZOONK_NO_AI_SPEND";
 
-/** The same reading as `isAiSpendDisabled` in `@zoonk/ai`. */
-function blocks(value: string | undefined): boolean {
-  const trimmed = value?.trim();
-  return Boolean(trimmed && trimmed !== "0");
-}
+const GUARD = fileURLToPath(
+  new URL("../../packages/ai/src/_utils/no-ai-spend.ts", import.meta.url),
+);
 
-/** Next.js lets the process environment win, then reads these files in this order. */
-function appValue({
+/**
+ * Loads the app's env files with the `@next/env` its own `next` uses, then asks the runtime guard,
+ * in a child process so neither touches this process's environment.
+ */
+const PROBE = `
+import { createRequire } from "node:module";
+import { join } from "node:path";
+const [directory, mode, guard] = process.argv.slice(1);
+const next = createRequire(join(directory, "package.json")).resolve("next/package.json");
+const { loadEnvConfig } = createRequire(next)("@next/env");
+loadEnvConfig(directory, mode === "development", { error: () => {}, info: () => {} });
+const { isAiSpendDisabled } = await import(guard);
+process.stdout.write(String(isAiSpendDisabled()));
+`;
+
+function blocksApp({
   directory,
   environment,
   mode,
@@ -19,21 +30,18 @@ function appValue({
   directory: string;
   environment: NodeJS.ProcessEnv;
   mode: "development" | "production";
-}): string | undefined {
-  if (environment[VARIABLE] !== undefined) {
-    return environment[VARIABLE];
+}): boolean {
+  const probe = spawnSync(
+    process.execPath,
+    ["--input-type=module", "--eval", PROBE, directory, mode, GUARD],
+    { encoding: "utf8", env: { ...environment, NODE_ENV: mode } },
+  );
+
+  if (probe.status !== 0) {
+    throw new Error(`Couldn't read ${VARIABLE} for ${directory}: ${probe.stderr}`);
   }
 
-  for (const name of [`.env.${mode}.local`, ".env.local", `.env.${mode}`, ".env"]) {
-    const file = join(directory, name);
-    const value = existsSync(file) ? parseEnv(readFileSync(file, "utf8"))[VARIABLE] : undefined;
-
-    if (value !== undefined) {
-      return value;
-    }
-  }
-
-  return undefined;
+  return probe.stdout === "true";
 }
 
 export function describePaidAi({
@@ -45,9 +53,7 @@ export function describePaidAi({
   environment: NodeJS.ProcessEnv;
   mode: "development" | "production";
 }): string {
-  const blocked = apps.filter((app) =>
-    blocks(appValue({ directory: app.directory, environment, mode })),
-  );
+  const blocked = apps.filter((app) => blocksApp({ directory: app.directory, environment, mode }));
 
   if (blocked.length === 0) {
     return `Paid AI: on. Start with ${VARIABLE}=1 to block it.`;
