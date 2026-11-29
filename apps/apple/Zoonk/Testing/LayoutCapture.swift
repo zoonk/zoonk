@@ -76,10 +76,6 @@
 
       change(&records[id]!)
     }
-
-    func remove(_ id: UUID) {
-      records[id] = nil
-    }
   }
 
   extension EnvironmentValues {
@@ -142,10 +138,6 @@
 
     func lines(of part: UUID) -> [DrawnLine] {
       drawn.withLock { Array(($0[part]?.lines ?? [:]).values) }
-    }
-
-    func forget(_ part: UUID) {
-      _ = drawn.withLock { $0.removeValue(forKey: part) }
     }
   }
 
@@ -263,7 +255,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .sectionText) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -294,7 +285,6 @@
           } host: { host in
             update { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -364,10 +354,6 @@
           } action: { scale in
             update { $0.scale = scale }
           }
-          .onDisappear {
-            LayoutRegistry.shared.remove(id)
-            LayoutRuns.shared.forget(id)
-          }
       } else {
         content
       }
@@ -411,7 +397,6 @@
           .onChange(of: isEnabled) { _, isEnabled in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.disabled = !isEnabled }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -436,7 +421,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .anchor(name)) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -456,7 +440,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .surface) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -763,13 +746,17 @@
   }
 
   enum LayoutHosts {
-    /// A record counts while its view is in the window, and under a screen that covers the window,
-    /// inside that screen. A view can leave the window, or stay under a cover, without
-    /// `onDisappear`, and one laid out and left at once, such as the tab a link leaves at launch,
-    /// never reaches the window at all.
+    /// A record counts while its view is in the window and nothing holding it is hidden, as a list
+    /// hides a row it keeps for reuse, and under a screen that covers the window, inside that
+    /// screen. A view can leave the window, or stay under a cover, without `onDisappear`, and one
+    /// laid out and left at once, such as the tab a link leaves at launch, never reaches the window
+    /// at all. So a record outlives `onDisappear`: a list row scrolled or pushed out and back is
+    /// shown again without entering the window again, and its record is the one that says where.
     @MainActor
     static func isOnScreen(_ host: UIView?, in window: UIWindow, top: UIView) -> Bool {
-      guard let host, host.window === window else { return false }
+      guard let host, host.window === window,
+        !sequence(first: host, next: \.superview).contains(where: \.isHidden)
+      else { return false }
       let covers = top.convert(top.bounds, to: window).contains(window.bounds)
       return !covers || host.isDescendant(of: top)
     }
