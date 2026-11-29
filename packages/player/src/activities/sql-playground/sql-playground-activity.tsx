@@ -150,6 +150,8 @@ export function SqlPlaygroundActivity({
             snippets={snippets}
           />
 
+          {state && state.status !== "done" && !isStale && <QueryFailure run={state} />}
+
           <SandboxRunBar
             canRun={!isChecked && query.trim() !== ""}
             hasRun={state !== null}
@@ -162,8 +164,6 @@ export function SqlPlaygroundActivity({
           />
         </div>
       )}
-
-      {state && state.status !== "done" && !isStale && <QueryFailure run={state} />}
 
       {result && (
         <SqlResult expected={isChecked ? expectedRows : null} isStale={isStale} result={result} />
