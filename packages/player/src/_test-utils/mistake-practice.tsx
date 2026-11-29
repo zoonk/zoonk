@@ -18,7 +18,7 @@ export type Actions = ComponentProps<typeof MistakePracticeRun>["actions"];
 
 type PracticeDrill = ComponentProps<typeof MistakePracticeRun>["practice"][number]["drill"];
 
-const RETRY_DRILL: PracticeDrill = { kind: "retry", lesson: null, timeLimitSeconds: null };
+const RETRY_DRILL: PracticeDrill = { kind: "retry", lesson: null };
 
 function result(checked = true): LessonStepCheckResult {
   return {

@@ -143,7 +143,7 @@ struct MistakePracticeState: Equatable {
 
     record(
       grade, mistakeId: mistakeId,
-      verdict: sender != .timer && answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
+      verdict: answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
     phase = .feedback(answer: answer, grade: grade, sender: sender)
   }
 

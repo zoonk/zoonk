@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_TYPED_ANSWER_LENGTH } from "@zoonk/core/lesson-player/contract";
-import { focusAnswerOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
+import { focusOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
@@ -45,7 +45,7 @@ export function LessonAnswerField({
 
   useEffect(() => {
     if (autoFocusOnPointer) {
-      focusAnswerOnPointer(fieldRef.current?.querySelector<HTMLElement>("input, textarea") ?? null);
+      focusOnPointer(fieldRef.current?.querySelector<HTMLElement>("input, textarea") ?? null);
     }
   }, [autoFocusOnPointer]);
 

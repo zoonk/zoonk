@@ -41497,10 +41497,9 @@
               "readCarefully",
               "reteach",
               "retry",
-              "spotTheTrap",
-              "timed"
+              "spotTheTrap"
             ],
-            "description": "The practice the mistake's cause calls for: reteach (content gap: the lesson's idea first), readCarefully (misread: asked again like a retry), spotTheTrap (trap: only the trap matching a wrong answer is named), timed (ran out of time: a time box per question), noGuessing (guess: an honest \"I'm not sure\" instead of a guess), retry (cause not known yet)"
+            "description": "The practice the mistake's cause calls for: reteach (content gap: the lesson's idea first), readCarefully (misread: asked again like a retry), spotTheTrap (trap: only the trap matching a wrong answer is named), noGuessing (guess: an honest \"I'm not sure\" instead of a guess), retry (cause not known yet, or ran out of time: asked again without a clock)"
           },
           "lesson": {
             "nullable": true,
@@ -41529,19 +41528,11 @@
               "title"
             ],
             "additionalProperties": false
-          },
-          "timeLimitSeconds": {
-            "nullable": true,
-            "description": "Seconds per question in a timed drill. An answer that takes them all counts as wrong; send dontKnow when time runs out",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
           }
         },
         "required": [
           "kind",
-          "lesson",
-          "timeLimitSeconds"
+          "lesson"
         ],
         "additionalProperties": false
       },

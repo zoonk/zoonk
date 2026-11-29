@@ -3573,7 +3573,6 @@ msgid "All parts handed in"
 msgstr "모든 파트 제출 완료"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7484,12 +7483,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "오늘의 미션"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "시간이 다 됐어요. 이 문제는 오답으로 처리돼서 나중에 다시 나와요."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7499,17 +7492,6 @@ msgstr "좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 �
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "함정:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, other {#초 남았어요}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "남은 시간"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7535,11 +7517,6 @@ msgstr "먼저 개념을 익힌 뒤 활용해 보세요."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "함정이 숨어 있어요. 답하기 전에 찾아보세요."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "실제 시험처럼 한 문제당 {seconds, number}초예요."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7833,6 +7810,11 @@ msgstr "한 과목"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "실제 시험처럼 제한 시간이 있어요. 끝나면 결과를 확인할 수 있어요."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "남은 시간"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"

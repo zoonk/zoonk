@@ -3573,7 +3573,6 @@ msgid "All parts handed in"
 msgstr "All parts handed in"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7484,12 +7483,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "Today's missions"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "Time's up. It counts as a miss, so it comes back."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7499,17 +7492,6 @@ msgstr "Good call. Saying you're not sure beats a guess."
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "The trap:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, one {# second left} other {# seconds left}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Time left"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7535,11 +7517,6 @@ msgstr "The idea first, then put it to use."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "There's a trap in here. Find it before you answer."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "{seconds, number} seconds a question, like on the day."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7833,6 +7810,11 @@ msgstr "One subject"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "Timed like the real exam. You see your result at the end."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Time left"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"

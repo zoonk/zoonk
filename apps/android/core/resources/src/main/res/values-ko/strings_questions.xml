@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "a1817a538cab84782ed293ccaa4ca982b625c7abef363a1dea1ea25e4bf7b492",
   "questions_drill_open_lesson": "3f349b3fec1344e5d428e02e746f8de27a32171022dd43da11846b952e5409a1",
   "questions_drill_reteach_ideas": "8269cb30bd9ee2088c96399916d4d812540cdd080442015e4d4d6c06e3580928",
-  "questions_drill_seconds_left": "7579d05979e953e1de6ecdf07851cbc21da058fb4eeab116f1c31a39118208c0",
   "questions_drill_spot_the_trap": "87685a98a12777df8f5ef6a20a218dec0a5209613118f212f6218ccc1c68ff41",
   "questions_drill_start": "c4eb2dd5aa0dc21f9a14d81db8ddc6858db5fbd988deec0e9fa39bfa1b4a4310",
-  "questions_drill_time_left": "9762d65f9574cb1c027f615075a647e5d943cba8d406f99a1be5011f17ad5a4d",
-  "questions_drill_time_up": "f6d30de0403ea55ced1e722ee4c76e1e4d802e596defed13d9ea7802c6578bbc",
-  "questions_drill_timed": "9708d19feb5bdb590c96d2fad7d5cfd177d2f30679ed07b81b080094d2f21cdb",
-  "questions_drill_timed_out": "236989b637e739ec591b925d5cde28e652fbe5290d5627223eaa31818421bdaf",
   "questions_drill_trap": "34b791d073480a2ddd7bc01990049a1b302f35985000e9200dd3b676acdf4ba6",
   "questions_entry_decimals": "4d1caf9dfdf61abb330ad1727bad976de75b90cbf93fa4c471bda1183d874364",
   "questions_entry_fraction": "e389f2e91d1c24cc1414487db559f7bdc6bdccfb921419b1b66711fbc8febb7e",
@@ -123,19 +118,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">기출문제 · %1$s</string>
     <string name="questions_drill_reteach_ideas">먼저 개념을 익힌 뒤 활용해 보세요.</string>
     <string name="questions_drill_spot_the_trap">함정이 숨어 있어요. 답하기 전에 찾아보세요.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="other">실제 시험처럼 문제당 %d초예요.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">확실할 때만 답하세요. 잘 모르겠다고 해도 괜찮아요.</string>
     <string name="questions_drill_start">문제 풀기</string>
-    <string name="questions_drill_timed_out">시간이 다 됐어요. 이 문제는 오답으로 처리돼서 나중에 다시 나와요.</string>
     <string name="questions_drill_not_sure_praise">좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 게 나아요.</string>
     <string name="questions_drill_trap">함정:</string>
-    <string name="questions_drill_time_up">시간이 다 됐어요</string>
-    <string name="questions_drill_time_left">남은 시간</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="other">%d초 남음</item>
-    </plurals>
     <string name="questions_drill_not_sure">잘 모르겠어요</string>
     <string name="questions_drill_open_lesson">레슨 복습하기</string>
 </resources>

@@ -201,15 +201,13 @@ struct QuestionBlockView: View {
     }
   }
 
-  /// Main's `getVoteTarget`: the question in view, once answered on a timed drill.
+  /// Main's `BlockMenu`: the question in view.
   private func reportTarget(_ phase: QuestionBlockPhase) -> FeedbackContext? {
-    guard let question = run.question else { return nil }
+    guard let question = run.question, run.drillStage != .idea else { return nil }
 
     switch phase {
-    case .feedback:
+    case .answering, .checking, .answerFailed, .alreadyAnswered, .feedback:
       break
-    case .answering, .checking, .answerFailed, .alreadyAnswered:
-      if run.drill?.timeLimitSeconds != nil { return nil }
     case .finishFailed, .finished, .finishReady, .finishing:
       return nil
     }
@@ -244,11 +242,6 @@ struct QuestionBlockView: View {
       } else {
         if let drill = run.drill, !drill.isIdeaFirst, run.isFirstOfDrill {
           DrillNoteView(drill: drill)
-        }
-
-        if let seconds = run.drill?.timeLimitSeconds, phase == .answering {
-          DrillCountdownView(seconds: seconds, start: run.shownAt) { Task { await run.timeUp() } }
-            .id("clock-\(question.id)")
         }
 
         asked(question, phase: phase).stimulus
@@ -314,7 +307,6 @@ struct QuestionBlockView: View {
       }
 
       let lead: [String?] = [
-        run.timedOut ? DrillAnswerNotes.timesUp : nil,
         String(localized: verdict(feedback, answer: answer).label),
         correctLine(feedback, question: question).map {
           PracticeAnswerText.rightAnswerLine($0).said
@@ -334,7 +326,7 @@ struct QuestionBlockView: View {
   private func verdict(_ feedback: PracticeFeedback, answer: PracticeAnswer) -> PracticeVerdict {
     PracticeVerdict(
       isCorrect: feedback.isCorrect, blank: feedback.blank,
-      notSure: answer.isDontKnow && !run.timedOut)
+      notSure: answer.isDontKnow)
   }
 
   private func correctLine(_ feedback: PracticeFeedback, question: PracticeQuestion) -> RichInline?
@@ -358,7 +350,7 @@ struct QuestionBlockView: View {
         citation: question.citation
       ) {
         DrillAnswerNotes(
-          drill: run.drill, notSure: answer.isDontKnow, timedOut: run.timedOut, trap: feedback.trap)
+          drill: run.drill, notSure: answer.isDontKnow, trap: feedback.trap)
 
         MistakeMovedNote(feedback: feedback)
       }
@@ -457,7 +449,7 @@ struct QuestionBlockView: View {
         PracticeMainButton(
           title: LocalizedStringResource(
             "Check", table: "Practice", comment: "Sends the answer to be graded."),
-          isBusy: phase.checking?.pressesCheck == true,
+          isBusy: phase.checking == .check,
           isDisabled: !accepts || answer == nil
         ) {
           if let answer {
@@ -474,7 +466,7 @@ struct QuestionBlockView: View {
 
   @ViewBuilder
   private func ask(answered: Bool) -> some View {
-    if let askButton = hooks.askButton, let question = run.question {
+    if let askButton = hooks.askButton, let question = run.question, !question.placement {
       askButton(
         PracticeAskTarget(
           itemId: question.itemId, question: question.question, blockId: run.detail.block.id,

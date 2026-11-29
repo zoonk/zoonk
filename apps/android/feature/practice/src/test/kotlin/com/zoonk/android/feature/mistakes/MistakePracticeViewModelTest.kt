@@ -383,12 +383,12 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun anHonestDontKnowIsNeitherRightNorWrongButTheClockRunningOutIsAMiss() =
+    fun anHonestDontKnowIsNeitherRightNorWrong() =
         runTest(dispatcher) {
             val api =
                 FakeMistakesApi(
                     practice(
-                        practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST), drill = drill("timed", seconds = 30)),
+                        practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST)),
                         practiceEntry(SECOND_MISTAKE, practiceQuestion(SECOND)),
                     ),
                 )
@@ -396,13 +396,12 @@ class MistakePracticeViewModelTest {
             val viewModel = viewModel(api)
             val read = started(viewModel).read
 
-            viewModel.timeUp(read.questions[0], seconds = 30)
+            viewModel.answer(Answer.Choice(1))
             advanceUntilIdle()
             viewModel.next(read.questions)
             viewModel.answer(Answer.DontKnow)
             advanceUntilIdle()
 
-            assertEquals(30_000L, api.answers[0].durationMs)
             assertEquals(listOf(TaskSegment.Wrong, TaskSegment.Read), segments(read.questions, viewModel.now.run))
         }
 

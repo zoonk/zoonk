@@ -229,7 +229,6 @@ data class Citation(
 data class Drill(
     val kind: Kind,
     val lesson: Lesson? = null,
-    val timeLimitSeconds: Int? = null,
 ) {
     @Serializable
     enum class Kind {
@@ -247,9 +246,6 @@ data class Drill(
 
         @SerialName("spotTheTrap")
         SpotTheTrap,
-
-        @SerialName("timed")
-        Timed,
     }
 
     @Serializable
@@ -333,7 +329,7 @@ sealed interface Answer {
         val text: String,
     ) : Answer
 
-    /** "I don't know yet", "I'm not sure", a blank statement, or a timed drill's time up. */
+    /** "I don't know yet", "I'm not sure", or a blank statement. */
     data object DontKnow : Answer
 }
 

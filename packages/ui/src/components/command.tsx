@@ -9,6 +9,7 @@ import {
   type AutocompleteItemProps,
   type AutocompleteListProps,
 } from "@base-ui/react/autocomplete";
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import {
   Dialog,
   DialogClose,
@@ -55,28 +56,31 @@ function CommandDialog({
 
   return (
     <Dialog {...props}>
-      <DialogPortal>
-        <DialogOverlay />
-        <DialogViewport className="flex items-start justify-center sm:px-4 sm:pt-[12vh] sm:pb-4">
-          <DialogPopup
-            finalFocus={finalFocus}
-            initialFocus={
-              suggestionsFirst
-                ? () => globalThis.matchMedia("(pointer: fine)").matches || popupRef.current
-                : undefined
-            }
-            ref={popupRef}
-            className={cn(
-              "flex h-dvh w-full flex-col overflow-hidden pt-[env(safe-area-inset-top)]",
-              "sm:bg-popover sm:text-popover-foreground sm:ring-input sm:max-w-column sm:h-auto sm:max-h-[calc(100dvh-12vh-1rem)] sm:rounded-xl sm:pt-0 sm:ring-1 sm:ring-inset",
-              "sm:dark:ring-foreground/20",
-              className,
-            )}
-          >
-            {children}
-          </DialogPopup>
-        </DialogViewport>
-      </DialogPortal>
+      {/* The sheets' keyboard measure, so the list ends where an on-screen keyboard starts and its last rows can scroll into view. */}
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        <DialogPortal>
+          <DialogOverlay />
+          <DialogViewport className="flex items-start justify-center pb-(--drawer-keyboard-inset) sm:px-4 sm:pt-[12vh] sm:pb-[calc(var(--drawer-keyboard-inset,0px)+1rem)]">
+            <DialogPopup
+              finalFocus={finalFocus}
+              initialFocus={
+                suggestionsFirst
+                  ? () => globalThis.matchMedia("(pointer: fine)").matches || popupRef.current
+                  : undefined
+              }
+              ref={popupRef}
+              className={cn(
+                "flex h-full w-full flex-col overflow-hidden pt-[env(safe-area-inset-top)]",
+                "sm:bg-popover sm:text-popover-foreground sm:ring-input sm:max-w-column sm:h-auto sm:max-h-full sm:rounded-xl sm:pt-0 sm:ring-1 sm:ring-inset",
+                "sm:dark:ring-foreground/20",
+                className,
+              )}
+            >
+              {children}
+            </DialogPopup>
+          </DialogViewport>
+        </DialogPortal>
+      </DrawerPrimitive.VirtualKeyboardProvider>
     </Dialog>
   );
 }
@@ -164,7 +168,7 @@ function CommandList({
 }: Omit<AutocompleteListProps, "render"> & { after?: React.ReactNode }) {
   return (
     <ScrollAreaRoot
-      className="flex min-h-0 flex-1 flex-col sm:flex-none"
+      className="flex min-h-0 flex-1 flex-col sm:flex-initial"
       data-slot="command-scroll-area"
     >
       <ScrollAreaViewport className="sm:max-h-[min(60vh,28rem)]">

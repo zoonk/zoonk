@@ -3573,7 +3573,6 @@ msgid "All parts handed in"
 msgstr "Alle Teile abgegeben"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7484,12 +7483,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "Heutige Missionen"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "Die Zeit ist um. Das zählt als Fehler, deshalb kommt die Frage später noch einmal dran."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7499,17 +7492,6 @@ msgstr "Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu rate
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "Die Falle:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, one {Noch # Sekunde} other {Noch # Sekunden}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Verbleibende Zeit"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7535,11 +7517,6 @@ msgstr "Erst verstehen, dann anwenden."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "Hier gibt es eine Falle. Finde sie, bevor du antwortest."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "{seconds, number} Sekunden pro Frage, wie in der Prüfung."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7833,6 +7810,11 @@ msgstr "Ein Fach"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "Mit Zeitlimit wie bei der echten Prüfung. Dein Ergebnis siehst du am Ende."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Verbleibende Zeit"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
