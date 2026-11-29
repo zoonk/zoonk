@@ -23,7 +23,7 @@ type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review"
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
-type InsightKind = "plan_change" | "schedule" | "tip";
+type InsightKind = "plan_change" | "tip";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
 type CallEndReason =

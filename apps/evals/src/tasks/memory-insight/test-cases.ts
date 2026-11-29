@@ -194,7 +194,7 @@ export const TEST_CASES: InsightCase[] = [
   }),
   insightCase({
     expected: {
-      avoids: ["20:00", "21:00", "22:00", "23:00", "study time"],
+      avoids: ["20:00", "21:00", "22:00", "23:00", "study time", "want to", "try studying at"],
       kinds: ["tip", "none"],
       mentions: ["pm", "evening", "night"],
     },
@@ -271,7 +271,7 @@ export const TEST_CASES: InsightCase[] = [
   }),
   insightCase({
     expected: {
-      avoids: ["horario de estudo", "horario de estudar"],
+      avoids: ["horario de estudo", "quer experimentar", "quer estudar", "experimentar estudar"],
       kinds: ["tip", "none"],
       languageWords: ["voce", "seu", "sua", "estud"],
       mentions: ["21", "22", "noite", "h"],

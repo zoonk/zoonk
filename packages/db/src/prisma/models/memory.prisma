@@ -20,7 +20,9 @@ enum MemoryFactStatus {
 
 enum MemoryInsightKind {
   tip
-  planChange @map("plan_change")
+  planChange   @map("plan_change")
+  /// Unused: nothing writes it since the app stopped suggesting a study time. Drop it after a release.
+  scheduleIdea @map("schedule_idea")
 }
 
 enum MemoryInsightStatus {

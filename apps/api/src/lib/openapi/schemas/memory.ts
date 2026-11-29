@@ -1,7 +1,11 @@
-import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/memory-contract";
+import {
+  memoryCategorySchema,
+  memoryInsightKindSchema,
+  memorySourceSchema,
+} from "@zoonk/core/memory/memory-contract";
 import { planChangeQuoteSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
-import { MemoryFactStatus, MemoryInsightKind, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
+import { MemoryFactStatus, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -88,7 +92,7 @@ export const memoryExportSchema = z
       z.object({
         createdAt: z.iso.datetime(),
         id: uuidSchema(),
-        kind: z.enum(MemoryInsightKind),
+        kind: memoryInsightKindSchema,
         message: z.string(),
         status: z.enum(MemoryInsightStatus),
       }),
@@ -101,7 +105,7 @@ export const memoryInsightSchema = z
     createdAt: z.iso.datetime(),
     goalId: uuidSchema().nullable(),
     id: uuidSchema(),
-    kind: z.enum(MemoryInsightKind).meta({ description: "A study tip or a plan change offer" }),
+    kind: memoryInsightKindSchema.meta({ description: "A study tip or a plan change offer" }),
     message: z.string().meta({ description: "One or two sentences in the learner's language" }),
     planChange: z
       .object({

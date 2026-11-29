@@ -66,6 +66,22 @@ describe(getCurrentMemoryInsight, () => {
     });
   });
 
+  it("shows no study time suggestion the previous release saved", async () => {
+    const { goal, user } = await learnerWithGoal();
+
+    await memoryInsightFixture({
+      goalId: goal.id,
+      kind: "scheduleIdea",
+      message: "Want to study at 8 pm?",
+      userId: user.id,
+    });
+
+    await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toStrictEqual({
+      insight: null,
+      status: "ready",
+    });
+  });
+
   it("never brings back an older insight once a newer one was answered", async () => {
     const { user } = await learnerWithGoal();
 
