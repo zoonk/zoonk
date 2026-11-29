@@ -501,6 +501,37 @@ describe(planMock, () => {
     expect(new Set(asked).size).toBe(16);
   });
 
+  it("fills a counted subject's share past a text whose questions would overrun it", () => {
+    const audit = candidates("Auditoria", 4, 1);
+    const ethics = candidates("Ética", 4, 1);
+
+    const text = ["text-1", "text-2"].map((itemId, position): MockCandidate => ({
+      answered: false,
+      area: "Auditoria",
+      difficulty: 0,
+      itemFormat: "multipleChoice",
+      itemId,
+      set: { id: "text", position, size: 2 },
+      skillId: "Auditoria-skill-0",
+    }));
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: [...audit.slice(0, 3), ...text, ...audit.slice(3), ...ethics],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 8 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 4 },
+        { name: "Ética", questions: 4 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      [...audit, ...ethics].map(({ itemId }) => itemId).toSorted(),
+    );
+  });
+
   it.each([
     { fullLength: true, kind: "full-length" },
     { fullLength: false, kind: "weekly" },

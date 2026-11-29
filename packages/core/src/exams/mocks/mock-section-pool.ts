@@ -4,6 +4,7 @@ import { type BlueprintSection } from "./mock-day-sections";
 import { type MockCandidate } from "./mock-plan";
 import { orderNewFirst } from "./mock-reuse";
 import { type AreaSections, isSectionArea } from "./mock-section-areas";
+import { type Unit, toUnits } from "./mock-sets";
 import { type SubjectShare, isSubjectArea } from "./mock-subject-shares";
 
 export function sectionPool({
@@ -47,6 +48,20 @@ function findShare({
     shares.find((share) => normalizeString(share.name) === area) ??
     shares.find((share) => isSubjectArea({ candidate, name: share.name }))
   );
+}
+
+/** A set is asked whole or not at all, so a share cut through one would come up short. */
+function fillShare({ quota, units }: { quota: number; units: readonly Unit[] }): MockCandidate[] {
+  let left = quota;
+
+  return units.flatMap((unit) => {
+    if (unit.length > left) {
+      return [];
+    }
+
+    left -= unit.length;
+    return [...unit];
+  });
 }
 
 export function orderBySubjectShares({
@@ -93,12 +108,16 @@ export function orderBySubjectShares({
     }),
   );
 
+  const unitsByShare = Map.groupBy(toUnits(pool), ([lead]) =>
+    lead ? (findShare({ candidate: lead, shares: subjectShares }) ?? null) : null,
+  );
+
   const first = shares.flatMap((share) =>
-    (bySubject.get(share) ?? []).slice(0, quotas.get(share) ?? 0),
+    fillShare({ quota: quotas.get(share) ?? 0, units: unitsByShare.get(share) ?? [] }),
   );
 
   const picked = new Set(first.map((candidate) => candidate.itemId));
-  const others = bySubject.get(null) ?? [];
+  const others = (unitsByShare.get(null) ?? []).flat();
 
   return [
     ...first,
