@@ -2,10 +2,13 @@ package com.zoonk.android.ui.code
 
 import com.zoonk.android.feature.activities.code.CodeLanguage
 import com.zoonk.android.feature.activities.code.CodeLanguages
+import com.zoonk.android.feature.activities.code.MAX_CODE_BYTES
 import com.zoonk.android.feature.activities.code.SyntaxProfile
 import com.zoonk.android.feature.activities.code.SyntaxString
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.management.ManagementFactory
 
 // The cases of main's `highlight-code.test.ts`, which this highlighter must match token for token.
 class CodeHighlightTest {
@@ -210,6 +213,20 @@ class CodeHighlightTest {
             coloredLine("\"a\"\u00A0-- b", null),
         )
         assertEquals(listOf(number("12")), coloredLine("x = 12\u0663", "python"))
+    }
+
+    @Test
+    fun `colors the longest line a run takes with work that grows with its length`() {
+        val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        val line = ";".repeat(MAX_CODE_BYTES)
+        highlightCode(";", "java")
+
+        val before = threads.currentThreadAllocatedBytes
+        val lines = highlightCode(line, "java")
+        val allocated = threads.currentThreadAllocatedBytes - before
+
+        assertEquals(listOf(line), lines.map(::codeLineText))
+        assertTrue("allocated $allocated bytes for ${line.length} characters", allocated < line.length * 1_024L)
     }
 }
 

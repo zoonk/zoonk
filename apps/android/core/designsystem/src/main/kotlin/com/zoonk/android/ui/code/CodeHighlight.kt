@@ -7,19 +7,18 @@ data class CodeToken(
 
 fun codeLineText(tokens: List<CodeToken>): String = tokens.joinToString("") { it.text }
 
-private val SPACE = Regex("[$SPACE_CHARS]+")
-
 /** A name after a dot is a property (`console.log`, `user.type`), never a keyword. */
 private fun wordKind(
     code: String,
     index: Int,
-    word: String,
+    end: Int,
     language: CodeScanner,
 ): CodeTokenKind {
+    if (code.getOrNull(index - 1) == '.') return CodeTokenKind.Plain
+    val word = code.substring(index, end)
     val name = if (language.ignoreCase) word.lowercase() else word
 
     return when {
-        code.getOrNull(index - 1) == '.' -> CodeTokenKind.Plain
         name in language.keywords -> CodeTokenKind.Keyword
         name in language.builtins -> CodeTokenKind.Builtin
         else -> CodeTokenKind.Plain
@@ -35,38 +34,45 @@ private fun RuleKind.tokenKind(): CodeTokenKind =
         RuleKind.Word -> CodeTokenKind.Plain
     }
 
+private class Run(
+    val kind: CodeTokenKind,
+    val start: Int,
+    var end: Int,
+)
+
+/** Where the token at [index] ends, and its kind. */
 private fun tokenAt(
     code: String,
     index: Int,
     language: CodeScanner,
-): CodeToken {
-    SPACE.matchAt(code, index)?.let { return CodeToken(CodeTokenKind.Plain, it.value) }
+): Pair<CodeTokenKind, Int> {
+    Scan.space(code, index)?.let { return CodeTokenKind.Plain to it }
 
     for (rule in language.rules) {
-        val text = rule.match(code, index)?.ifEmpty { null } ?: continue
-        val kind = if (rule.kind == RuleKind.Word) wordKind(code, index, text, language) else rule.kind.tokenKind()
-        return CodeToken(kind, text)
+        val end = rule.match(code, index)?.takeIf { it > index } ?: continue
+        val kind = if (rule.kind == RuleKind.Word) wordKind(code, index, end, language) else rule.kind.tokenKind()
+        return kind to end
     }
 
-    return CodeToken(CodeTokenKind.Plain, code.substring(index, index + 1))
+    return CodeTokenKind.Plain to index + 1
 }
 
 /** Adjacent tokens of one kind merge, so a line has as few runs as its colors need. */
 private fun tokenize(
     code: String,
     language: CodeScanner,
-): List<CodeToken> {
-    val tokens = mutableListOf<CodeToken>()
+): List<Run> {
+    val runs = mutableListOf<Run>()
     var index = 0
 
     while (index < code.length) {
-        val token = tokenAt(code, index, language)
-        val last = tokens.lastOrNull()
-        if (last?.kind == token.kind) tokens[tokens.lastIndex] = last.copy(text = last.text + token.text) else tokens += token
-        index += token.text.length
+        val (kind, end) = tokenAt(code, index, language)
+        val last = runs.lastOrNull()
+        if (last?.kind == kind) last.end = end else runs += Run(kind, index, end)
+        index = end
     }
 
-    return tokens
+    return runs
 }
 
 /**
@@ -81,11 +87,15 @@ fun highlightCode(
 ): List<List<CodeToken>> {
     val lines = mutableListOf(mutableListOf<CodeToken>())
 
-    tokenize(code, scanner).forEach { token ->
-        token.text.split("\n").forEachIndexed { part, text ->
-            if (part > 0) lines += mutableListOf<CodeToken>()
-            if (text.isNotEmpty()) lines.last() += CodeToken(token.kind, text)
+    tokenize(code, scanner).forEach { run ->
+        var start = run.start
+        for (index in run.start until run.end) {
+            if (code[index] != '\n') continue
+            if (index > start) lines.last() += CodeToken(run.kind, code.substring(start, index))
+            lines += mutableListOf<CodeToken>()
+            start = index + 1
         }
+        if (run.end > start) lines.last() += CodeToken(run.kind, code.substring(start, run.end))
     }
 
     return lines
