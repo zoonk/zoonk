@@ -194,6 +194,24 @@ describe("planning the checks a diff needs", () => {
     assert.equal(commands(result)["apple:check"], "pnpm apple:check");
   });
 
+  it("lets a deleted route decide the checks, but keeps it out of commands that open files", () => {
+    const route = "apps/api/src/app/v1/catalog/categories/route.ts";
+    const api: Workspace = { dir: "apps/api", name: "api", scripts: ["test", "typecheck"] };
+    const result = plan([], { deleted: [route], workspaces: [...WORKSPACES, api] });
+
+    assert.deepEqual(
+      ["openapi", "android:check", "apple:check", "knip", "typecheck", "verify-diff"].map((id) =>
+        Boolean(commands(result)[id]),
+      ),
+      [true, true, true, true, true, true],
+    );
+
+    assert.ok(result.checks.every((check) => !check.command.includes(route)));
+    assert.equal(commands(result).format, undefined);
+    assert.equal(commands(result).lint, undefined);
+    assert.equal(commands(result)["test:api"], undefined);
+  });
+
   it("checks dependencies, the lockfile and a Next.js upgrade", () => {
     const result = plan([
       file("pnpm-workspace.yaml", ["  next: 16.5.0"]),

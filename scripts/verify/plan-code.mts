@@ -1,5 +1,11 @@
 import { basename, dirname, posix } from "node:path";
-import { type PlanInput, type PlannedCheck, type Workspace, shellQuote } from "./plan-check.mts";
+import {
+  CODE,
+  type PlanInput,
+  type PlannedCheck,
+  type Workspace,
+  shellQuote,
+} from "./plan-check.mts";
 
 const TEST = /\.test\.[cm]?[jt]sx?$/u;
 const ROOT_TESTS = /^(?:scripts|apps\/apple\/scripts|apps\/evals\/src)\//u;
@@ -154,10 +160,13 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
 
   const touched = input.workspaces.filter((workspace) => byWorkspace.has(workspace.name));
 
+  // Deleting a module breaks its importers, so a deletion typechecks; no test opens it.
+  const typed = [...code, ...input.deleted.filter((path) => CODE.test(path))];
+
   const typechecked = input.workspaces.filter(
     (workspace) =>
       workspace.scripts.includes("typecheck") &&
-      code.some((path) => workspaceOf(path, input.workspaces) === workspace),
+      typed.some((path) => workspaceOf(path, input.workspaces) === workspace),
   );
 
   const scripts = code.filter((path) => ROOT_TESTS.test(path));
@@ -180,7 +189,7 @@ export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
           },
         ]
       : []),
-    ...(scripts.some((path) => path.startsWith("scripts/"))
+    ...(typed.some((path) => path.startsWith("scripts/"))
       ? [
           {
             command: "pnpm exec tsrs --project scripts/tsconfig.json",

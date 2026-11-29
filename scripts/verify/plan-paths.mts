@@ -16,6 +16,7 @@ const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
 const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
 const CONTRACT = /^apps\/api\/src\/(?:lib\/openapi\/|app\/.*\/route\.ts$)/u;
 
+/** `paths` includes deleted ones, so only the E2E specs come from the files that remain. */
 export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
   const added = input.files.flatMap((file) =>
     file.added.map(({ text }) => ({ path: file.path, text })),
@@ -93,7 +94,7 @@ export function pathChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
           ),
         ]
       : []),
-    ...e2eChecks(paths),
+    ...e2eChecks(input.files.map((file) => file.path)),
     ...nativeChecks(paths),
     ...translationChecks(input, paths, added),
   ];

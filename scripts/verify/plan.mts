@@ -29,6 +29,8 @@ function listed(paths: string[], whole: string): string {
  */
 export function planChecks(input: PlanInput): Plan {
   const paths = input.files.map((file) => file.path);
+  // A deleted path decides which checks apply, but no command opens it.
+  const changed = [...paths, ...input.deleted];
   const formatted = paths.filter((path) => FORMATTED.test(path));
   const code = paths.filter((path) => CODE.test(path));
   const markdown = paths.filter((path) => /\.mdx?$/u.test(path));
@@ -51,7 +53,7 @@ export function planChecks(input: PlanInput): Plan {
           }),
         ]
       : []),
-    ...(paths.some((path) => INSTRUCTIONS.test(path) || path.startsWith(".agents/"))
+    ...(changed.some((path) => INSTRUCTIONS.test(path) || path.startsWith(".agents/"))
       ? [
           check(
             "agent-rules",
@@ -62,9 +64,9 @@ export function planChecks(input: PlanInput): Plan {
       : []),
     ...(markdown.length > 0 ? [check("diff-check", "git diff --check", "Markdown changed")] : []),
     ...codeChecks(input, code),
-    ...pathChecks(input, paths),
-    ...pageChecks(input, paths),
-    ...(code.length > 0 || paths.some((path) => !/\.mdx?$/u.test(path))
+    ...pathChecks(input, changed),
+    ...pageChecks(input, changed),
+    ...(changed.some((path) => !/\.mdx?$/u.test(path))
       ? [
           check(
             "verify-diff",
@@ -93,6 +95,6 @@ export function planChecks(input: PlanInput): Plan {
           ]
         : []),
     ],
-    questions: learnerPathQuestions(input, paths),
+    questions: learnerPathQuestions(input, changed),
   };
 }
