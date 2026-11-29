@@ -142,6 +142,7 @@ describe(generateCourseOutline, () => {
     ["an exam's band whose skills sit in its subjects", SUBJECT_BAND],
     ["a product course's band", { ...BAND, product: PRODUCT }],
     ["a new release's chapter", { ...BAND, whatsNew: "What's new in version 8" }],
+    ["a language course's band", { ...BAND, courseTitle: "Polish", targetLanguage: "pl" }],
   ])("sends %s every input its instructions mention and no other variant's", async (_, params) => {
     const { instructions, prompt } = await sendOutline(params);
     const mentioned = findMentionedInputs(instructions);
@@ -170,6 +171,52 @@ describe(generateCourseOutline, () => {
     );
 
     expect(prompt).not.toMatch(/WITHOUT_TOOLS|EXAMS|EXTEND_SKILLS/u);
+  });
+
+  it.each([
+    ["an English reader's Polish", "en", "pl", "Poland", "PLN", "dollar"],
+    ["a Portuguese reader's Italian", "pt", "it", "Italy", "EUR", "Brazilian real"],
+    [
+      "an English reader's Danish, a language the app isn't written in",
+      "en",
+      "da",
+      "Denmark",
+      "DKK",
+      "dollar",
+    ],
+  ])(
+    "sets %s course where the language is spoken, never in its readers' country",
+    async (_, language, targetLanguage, place, currency, readersMoney) => {
+      const { instructions, prompt } = await sendOutline({
+        ...BAND,
+        courseTitle: "A language",
+        language,
+        targetLanguage,
+      });
+
+      expect(prompt).toContain(`- Place: ${place}`);
+      expect(prompt).toContain(`(${currency})`);
+      expect(prompt).not.toContain(readersMoney);
+      expect(instructions).toContain("This course teaches the language `COURSE_TITLE` names");
+    },
+  );
+
+  it("leaves a course for no one country's language without a place, to set where it's spoken", async () => {
+    const { instructions, prompt } = await sendOutline({
+      ...BAND,
+      courseTitle: "Arabic",
+      targetLanguage: "ar",
+    });
+
+    expect(prompt).toContain("LOCAL_CONTEXT: none");
+    expect(instructions).toContain("or a country where it's spoken when it's `none`");
+  });
+
+  it("keeps other courses in their own country, with no language-course rule", async () => {
+    const { instructions, prompt } = await sendOutline(BAND);
+
+    expect(prompt).toContain("- Place: the United States");
+    expect(instructions).not.toContain("This course teaches");
   });
 
   it("outlines a product course as tasks in the product, for the release it's written for", async () => {

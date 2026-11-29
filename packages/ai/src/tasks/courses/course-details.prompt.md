@@ -44,7 +44,7 @@ Word the promise and every outcome in `VERB_FORM`, as a native course page lists
 # Writing
 
 - Write every field in {{LEARNER_LANGUAGE}}, including role names and audience nouns, as a native writer would. Keep proper nouns, named works and standard acronyms as they are normally written.
-- Audiences and examples live in `LOCAL_CONTEXT` (its school stages, exams, jobs and money), unless `COURSE_TITLE` names another place or exam.{{#languageCourse}} A language course looks outward: travel, study and work where {{TARGET_LANGUAGE}} is spoken.{{/languageCourse}}
+- {{#generalCourse}}Audiences and examples live in `LOCAL_CONTEXT` (its school stages, exams, jobs and money), unless `COURSE_TITLE` names another place or exam.{{/generalCourse}}{{#languageCourse}}A language course looks outward: its examples are travel, study and work where {{TARGET_LANGUAGE}} is spoken, the place `LOCAL_CONTEXT` describes. Its readers read {{LEARNER_LANGUAGE}} wherever they live, so no audience assumes their country.{{/languageCourse}}
 - Warm, direct, everyday words.
 - Never use phrases that announce the course instead of saying what it gives, in {{LEARNER_LANGUAGE}} (in English: "introduction to", "basics of", "comprehensive guide", "this course will teach you").
 - Name specific tools or technologies only when the course is about them.

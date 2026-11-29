@@ -113,6 +113,27 @@ describe("the plan the buddy reads", () => {
     expect(plan.learnerHomeCountry).toBe("Germany");
   });
 
+  it("sets a language goal's content where its language is spoken, not where its reader's is", async () => {
+    const { goal, user } = await learnerBehind();
+
+    await Promise.all([
+      prisma.goal.update({
+        data: { kind: "language", language: "en", targetLanguage: "pl" },
+        where: { id: goal.id },
+      }),
+      prisma.userLearningProfile.update({
+        data: { homeCountry: "AU" },
+        where: { userId: user.id },
+      }),
+    ]);
+
+    const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
+    const plan = readPlanSnapshot(snapshot);
+
+    expect(plan.goal.contentCountry).toBe("Poland");
+    expect(plan.learnerHomeCountry).toBe("Australia");
+  });
+
   it("names the lessons earlier days left, with where they open, and only the learner's own", async () => {
     const [learner, other] = await Promise.all([learnerBehind(), learnerBehind()]);
 

@@ -30,6 +30,9 @@ vi.mock("./lesson-spec.prompt.md", () => ({
     "{{#product}}",
     "Plan it in the product.",
     "{{/product}}",
+    "{{#languageCourse}}",
+    "Set it where the language is spoken.",
+    "{{/languageCourse}}",
     "Check the plan.",
   ].join("\n"),
 }));
@@ -524,5 +527,35 @@ describe(generateLessonSpec, () => {
 
     expect(general.systemPrompt).not.toContain("Plan it in the product.");
     expect(general.userPrompt).not.toContain("PRODUCT");
+  });
+
+  it("sets a language lesson where its language is spoken, never in its reader's country", async () => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({
+        lessons: [oneSkillLesson({ kinds: ["hook", "explanation"], title: "Prices" })],
+      }),
+    );
+
+    const params = {
+      activityTemplates: [],
+      chapterTitle: "Everyday shopping",
+      country: null,
+      courseTitle: "Polish",
+      language: "en",
+      lessonDescription: "Ask how much something costs.",
+      lessonTitle: "Prices",
+      level: "beginner",
+    } satisfies Parameters<typeof generateLessonSpec>[0];
+
+    const [polish, general] = await Promise.all([
+      generateLessonSpec({ ...params, targetLanguage: "pl" }),
+      generateLessonSpec(params),
+    ]);
+
+    expect(polish.systemPrompt).toContain("Set it where the language is spoken.");
+    expect(polish.userPrompt).toContain("- Place: Poland");
+    expect(polish.userPrompt).not.toContain("dollar");
+    expect(general.systemPrompt).not.toContain("Set it where the language is spoken.");
+    expect(general.userPrompt).toContain("- Place: the United States");
   });
 });

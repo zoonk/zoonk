@@ -1,4 +1,9 @@
-import { getContentCurrency, getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
+import {
+  getContentCurrency,
+  getLanguageCountry,
+  getTaughtCountry,
+  isCountryCode,
+} from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import { COUNTRY_PACKS, type CountryPack, REGISTERS } from "./country-packs";
 
@@ -6,14 +11,26 @@ export type ContentPlace = {
   language: string;
   /** The country the content is set in; null is the language's own country. */
   country: string | null;
+  /** The language practiced: without a country of its own, content happens where it's spoken. */
+  targetLanguage?: string | null;
 };
 
 /**
- * The one decision of which country content is set in: its own when it names one, else the one
- * content in its language has always been written for. Null for a language without one.
+ * The one decision of which country content is set in: its own when it names one (an exam's, such
+ * as DELE's Spain). Otherwise a language course, which is general, happens where its language is
+ * spoken, whatever language its learners read, and other content in the country its language has
+ * always been written for. Null when there's no such country.
  */
-export function resolveContentCountry({ country, language }: ContentPlace): string | null {
-  return country && isCountryCode(country) ? country : getLanguageCountry(language);
+export function resolveContentCountry({
+  country,
+  language,
+  targetLanguage,
+}: ContentPlace): string | null {
+  if (country && isCountryCode(country)) {
+    return country;
+  }
+
+  return targetLanguage ? getTaughtCountry(targetLanguage) : getLanguageCountry(language);
 }
 
 /** The language's own country formats as the language always has; any other as the language does there. */
@@ -122,12 +139,11 @@ function formatDerivedLines({ country, locale }: { country: string; locale: Supp
  * use the polite form a reader never gets.
  */
 export function formatLocalContext({
-  country,
-  language,
   register = true,
+  ...place
 }: ContentPlace & { register?: boolean }): string {
-  const locale = getContentLocale(language);
-  const settingCountry = resolveContentCountry({ country, language });
+  const locale = getContentLocale(place.language);
+  const settingCountry = resolveContentCountry(place);
 
   if (!locale || !settingCountry) {
     return "LOCAL_CONTEXT: none";

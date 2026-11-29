@@ -82,7 +82,7 @@ function buildSystemPrompt({ language, targetLanguage }: CourseDetailsParams): s
     targetLanguage: targetLanguage ?? undefined,
     template: selectPromptVariants({
       template,
-      variants: { languageCourse: Boolean(targetLanguage) },
+      variants: { generalCourse: !targetLanguage, languageCourse: Boolean(targetLanguage) },
     }),
   });
 }
@@ -99,7 +99,7 @@ function buildUserPrompt(params: CourseDetailsParams): string {
     TARGET_LANGUAGE: ${targetLanguage}
     CHAPTERS: ${formatChapters(params.chapters)}
 
-${formatLocalContext({ country: params.country, language: params.language })}
+${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
   `;
 }
 

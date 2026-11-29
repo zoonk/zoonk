@@ -32,6 +32,31 @@ describe(resolveContentCountry, () => {
     expect(resolveContentCountry({ country: "PT", language: "pt" })).toBe("PT");
     expect(resolveContentCountry({ country: "ZZ", language: "es" })).toBe("MX");
   });
+
+  it("sets a language course where its language is spoken, whatever its readers' language", () => {
+    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "pl" })).toBe(
+      "PL",
+    );
+
+    expect(resolveContentCountry({ country: null, language: "pt", targetLanguage: "it" })).toBe(
+      "IT",
+    );
+
+    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "da" })).toBe(
+      "DK",
+    );
+
+    expect(
+      resolveContentCountry({ country: null, language: "en", targetLanguage: "ar" }),
+    ).toBeNull();
+  });
+
+  it("keeps a language exam in its own country, not the one its language's lessons teach", () => {
+    const dele = { country: "ES", language: "pt", targetLanguage: "es" };
+
+    expect(resolveContentCountry(dele)).toBe("ES");
+    expect(lineOf(formatLocalContext(dele), "Place")).toBe("- Place: Spain");
+  });
 });
 
 describe(formatLocalContext, () => {

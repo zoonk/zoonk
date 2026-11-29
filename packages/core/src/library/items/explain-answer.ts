@@ -75,6 +75,7 @@ export async function explainAnswer({
     keyPoints: context.keyPoints,
     language,
     question: context.context ? `${context.context}\n\n${context.question}` : context.question,
+    targetLanguage: context.targetLanguage,
   });
 
   const saved = await saveAnswerExplanation({
