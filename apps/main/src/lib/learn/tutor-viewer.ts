@@ -18,7 +18,6 @@ export async function getTutorViewer() {
   return { buddy, canAsk, goalId };
 }
 
-/** A run of questions also asks about a whole lesson, such as the ideas a drill reteaches. */
 export async function getQuestionTutorViewer() {
   const [viewer, suggestions] = await Promise.all([
     getTutorViewer(),

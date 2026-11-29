@@ -141,7 +141,6 @@ export function DrillIntro({
   onStart,
 }: {
   answered?: boolean;
-  /** The buddy's Ask button, beside Start on the screen of ideas. */
   ask?: React.ReactNode;
   drill: Drill;
   lessonHref: LessonHref | null;
