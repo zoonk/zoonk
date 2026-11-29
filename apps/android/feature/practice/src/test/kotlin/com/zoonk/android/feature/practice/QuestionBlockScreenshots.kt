@@ -68,12 +68,11 @@ class QuestionBlockScreenshots {
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
-    private val timed =
+    private val noGuessing =
         JsonObject(
             mapOf(
-                "kind" to JsonPrimitive("timed"),
+                "kind" to JsonPrimitive("noGuessing"),
                 "lesson" to kotlinx.serialization.json.JsonNull,
-                "timeLimitSeconds" to JsonPrimitive(45),
             ),
         )
 
@@ -141,14 +140,14 @@ class QuestionBlockScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneTimedDark() {
+    fun phoneDrillDark() {
         show(
-            "phone-timed-dark",
+            "phone-drill-dark",
             dark = true,
             questions =
                 arrayOf(
                     planet(
-                        "drill" to timed,
+                        "drill" to noGuessing,
                         "mistakeId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
                     ),
                     next,

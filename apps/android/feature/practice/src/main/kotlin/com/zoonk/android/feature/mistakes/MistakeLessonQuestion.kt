@@ -53,7 +53,6 @@ import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
-import com.zoonk.android.feature.questions.DrillCountdown
 import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
@@ -227,7 +226,6 @@ internal fun MistakeLessonQuestion(
                             DrillAnswerNotes(
                                 task.drill,
                                 notSure = state.run.answers[state.run.index]?.blank == true,
-                                timedOut = state.run.timedOut,
                                 trap = state.lessonGrade?.trap,
                             )
                             (state.run.phase as? RunPhase.Checked)?.let { graded -> MistakeNote(graded.feedback) }
@@ -243,11 +241,6 @@ internal fun MistakeLessonQuestion(
                     .padding(bottom = LESSON_BANK_GAP - PAGE_PADDING),
                 PAGE_SPACING,
             ) {
-                if (part.showsScreen && !checked) {
-                    task.drill.timeLimitSeconds?.let { seconds ->
-                        DrillCountdown(seconds, { viewModel.checkLesson(dontKnow = true, timedOut = true) })
-                    }
-                }
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
                     DrillNote(task.drill, onOpenLesson = null, answered = checked)
                 }

@@ -52,17 +52,11 @@ class AnswerActionsTest {
                     question: Question,
                     answer: Answer,
                     sender: AnswerSender,
-                    minDurationMs: Long,
                 ) {
                     sent += sender
                 }
 
                 override fun retry() = Unit
-
-                override fun timeUp(
-                    question: Question,
-                    seconds: Int,
-                ) = Unit
 
                 override fun next(questions: List<Question>) = Unit
             }
@@ -91,11 +85,11 @@ class AnswerActionsTest {
     }
 
     @Test
-    fun checkKeepsFocusAndSpinsWhileTheClocksAnswerIsChecked() {
+    fun checkKeepsFocusAndSpinsWhileItsAnswerIsChecked() {
         show()
         rule.onNodeWithText("Check").requestFocus().assertIsFocused()
 
-        checking(AnswerSender.Timer)
+        checking(AnswerSender.Check)
 
         rule
             .onNodeWithText("Check")
@@ -104,17 +98,6 @@ class AnswerActionsTest {
             .performClick()
         rule.assertOnlySpinnerOver("Check")
         assertEquals(emptyList<AnswerSender>(), sent)
-    }
-
-    @Test
-    fun notSureKeepsFocusAndOnlyCheckSpinsWhileTheClocksAnswerIsChecked() {
-        show()
-        rule.onNodeWithText("I don't know yet").requestFocus().assertIsFocused()
-
-        checking(AnswerSender.Timer)
-
-        rule.onNodeWithText("I don't know yet").assertIsFocused().assertIsNotEnabled()
-        rule.assertOnlySpinnerOver("Check")
     }
 
     @Test

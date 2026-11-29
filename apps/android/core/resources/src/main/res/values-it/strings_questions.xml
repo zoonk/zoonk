@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "43e9784bf535800729abf39c5d73ad69e9c7bbbabeea23f699a625604488b8f2",
   "questions_drill_open_lesson": "58f620fe5c0a19bd98782b31413999f4949913aeb7492b566428a10b7198ffad",
   "questions_drill_reteach_ideas": "eabe7545b04d586c80ffece07b39a52ec6269c0d1361eafd1d652c8d619c1c96",
-  "questions_drill_seconds_left": "8a8a3a9041d389365270eac3a3b93aa0514bf721c41237e8d171e87026132a86",
   "questions_drill_spot_the_trap": "a67cc1584cdb9b8cbaeaf71718f0218997323fb282b28b78acabc28643396efa",
   "questions_drill_start": "329cde0101dc687c83bce43add7caec2caa17635110f0b80eeafc8f6db0f8bcc",
-  "questions_drill_time_left": "e9f6236d60c8308556d1377945c1c57fdab0aa4e52e99427c29ba586f6e48522",
-  "questions_drill_time_up": "8e908e4d70efa74f3af48ab2cd89ab83c3e90afd5a63ec6a95656a7c0c424e92",
-  "questions_drill_timed": "97e26524fa2c6d15c2c31de950f9bde2862ddf24608315e1784d0b527e6626ba",
-  "questions_drill_timed_out": "236595afb3500553a074deec605f7b69a411ba58f951446177e72d87d9efbb63",
   "questions_drill_trap": "b396a49b45b393fc0294354dc17bdb291f8a37d44a31893929e9471a92b22e45",
   "questions_entry_decimals": "f697232daa753e1efc84b0b1f891af35811861bb18f3410468f533dfc4bdf616",
   "questions_entry_fraction": "bba07614df3ec12a828b4b495ccf89adde1562154607e7003a6f0ec4f66c1c9b",
@@ -131,23 +126,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>
     <string name="questions_drill_reteach_ideas">Prima il concetto, poi mettilo in pratica.</string>
     <string name="questions_drill_spot_the_trap">Qui c’è una trappola. Trovala prima di rispondere.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d secondo per domanda, come il giorno dell’esame.</item>
-        <item quantity="many">%d secondi per domanda, come il giorno dell’esame.</item>
-        <item quantity="other">%d secondi per domanda, come il giorno dell’esame.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Rispondi solo se non hai dubbi. Va bene anche dire che ne hai.</string>
     <string name="questions_drill_start">Inizia a rispondere</string>
-    <string name="questions_drill_timed_out">Tempo scaduto. Conta come errore, quindi ritroverai la domanda più avanti.</string>
     <string name="questions_drill_not_sure_praise">Hai fatto bene. Meglio dire che hai dei dubbi che tirare a indovinare.</string>
     <string name="questions_drill_trap">La trappola:</string>
-    <string name="questions_drill_time_up">Tempo scaduto</string>
-    <string name="questions_drill_time_left">Tempo rimasto</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">%d secondo rimasto</item>
-        <item quantity="many">%d secondi rimasti</item>
-        <item quantity="other">%d secondi rimasti</item>
-    </plurals>
     <string name="questions_drill_not_sure">Ho dei dubbi</string>
     <string name="questions_drill_open_lesson">Ripassa la lezione</string>
 </resources>

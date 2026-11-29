@@ -17,7 +17,6 @@ import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Citation
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
-import com.zoonk.android.feature.questions.DrillCountdown
 import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.ItemSet
@@ -166,7 +165,6 @@ internal fun QuestionMath() {
                     workedSteps = listOf("\$x^4 \\cdot x^2 = x^{4+2}$", "\$x^6 y$"),
                 ),
             words = TrueFalseWords.TrueFalse,
-            timedOut = false,
         )
     }
 }
@@ -288,21 +286,18 @@ internal fun QuestionFeedbacks() {
                     savedToNotebook = true,
                 ),
             words = TrueFalseWords.TrueFalse,
-            timedOut = false,
-        ) { DrillAnswerNotes(drill = null, notSure = false, timedOut = false, trap = "15% off isn't 15 reais off.") }
+        ) { DrillAnswerNotes(drill = null, notSure = false, trap = "15% off isn't 15 reais off.") }
         QuestionFeedback(
             question = choice,
             answer = Answer.Choice(1),
             feedback = AnswerFeedback(isCorrect = true, hyperdrive = AnswerFeedback.Hyperdrive(4), mistakeFixed = true),
             words = TrueFalseWords.TrueFalse,
-            timedOut = false,
         )
         QuestionFeedback(
             question = statement,
             answer = Answer.DontKnow,
             feedback = AnswerFeedback(isCorrect = false, blank = true),
             words = TrueFalseWords.RightWrong,
-            timedOut = false,
         )
     }
 }
@@ -331,10 +326,8 @@ internal fun QuestionMaterials() {
 @Composable
 internal fun QuestionDrills() {
     Samples {
-        DrillNote(Drill(Drill.Kind.Timed, timeLimitSeconds = 45), onOpenLesson = null)
-        key("full") { DrillCountdown(seconds = 45, onTimeUp = {}) }
-        key("ending") { DrillCountdown(seconds = 8, onTimeUp = {}) }
-        DrillAnswerNotes(drill = Drill(Drill.Kind.NoGuessing), notSure = true, timedOut = true, trap = null)
+        DrillNote(Drill(Drill.Kind.NoGuessing), onOpenLesson = null)
+        DrillAnswerNotes(drill = Drill(Drill.Kind.NoGuessing), notSure = true, trap = null)
         DrillNote(drill.copy(lesson = drill.lesson?.copy(ideas = emptyList())), onOpenLesson = {})
         DrillIdeas(drill, onOpenLesson = {})
     }
