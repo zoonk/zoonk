@@ -2,7 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type ExistingPlanItem } from "../planner/plan-items";
-import { readLessonRedos } from "./lesson-redos";
+import { readLessonRedos, removeLessonRedos } from "./lesson-redos";
 import { type ContextPlanItem, type PlanContext } from "./plan-context";
 import { type PlanSnapshot, getSnapshotStandInLessons, parsePlanSnapshot } from "./plan-snapshot";
 import { reduceRestoredSummary } from "./plan-summary";
@@ -55,11 +55,13 @@ function restoreStatus({
 
 /** Restored items keep their snapshot ids, so today's restored block payloads still reach them. */
 export async function restorePlan({
+  changeId,
   context,
   items,
   snapshot,
   tx,
 }: {
+  changeId: string;
   context: PlanContext;
   items: readonly ExistingPlanItem[];
   snapshot: PlanSnapshot;
@@ -77,7 +79,8 @@ export async function restorePlan({
     summary: snapshot.summary,
   });
 
-  const redos = new Map(readLessonRedos(snapshot.state.settings).map((redo) => [redo.id, redo]));
+  const settings = removeLessonRedos(snapshot.state.settings, { changeId });
+  const redos = new Map(readLessonRedos(settings).map((redo) => [redo.id, redo]));
 
   for (const redo of readLessonRedos(context.state.settings)) {
     if (redo.status === "done") {
@@ -87,11 +90,8 @@ export async function restorePlan({
 
   const state =
     redos.size > 0
-      ? {
-          ...snapshot.state,
-          settings: { ...snapshot.state.settings, lessonRedos: [...redos.values()] },
-        }
-      : snapshot.state;
+      ? { ...snapshot.state, settings: { ...settings, lessonRedos: [...redos.values()] } }
+      : { ...snapshot.state, settings };
 
   await writePlan({
     context,
