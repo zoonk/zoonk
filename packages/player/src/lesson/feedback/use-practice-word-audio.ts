@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpokenAudio } from "@zoonk/learn/speech";
+import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { useCallback, useRef } from "react";
 import { useWordAudio } from "../../use-word-audio";
 

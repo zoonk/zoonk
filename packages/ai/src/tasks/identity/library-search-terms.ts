@@ -16,11 +16,9 @@ const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";
 const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-haiku-5.5"] as const;
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model names the item before writing its terms. */
 const schema = z.object({
   items: z.array(z.object({ item: z.number().int(), terms: z.array(z.string()) })),
 });
-/* oxlint-enable eslint/sort-keys */
 
 /** In the order of the subjects asked for; none for one the model left out. */
 export type SearchTermsData = { subjects: { terms: string[] }[] };

@@ -19,6 +19,7 @@ import {
 } from "@zoonk/core/analytics/posthog-browser";
 import { RegisterSharedEventProperties } from "@zoonk/core/analytics/register-shared-properties";
 import { buildSharedEventProperties } from "@zoonk/core/analytics/shared-properties";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { afterFirstInput, hadFirstInput } from "@zoonk/utils/after-first-input";
 import {
   getUsageDataChoice,
@@ -128,9 +129,6 @@ function isUntrackedPage(): boolean {
   return globalThis.location.pathname.endsWith("/study-reminders/unsubscribe");
 }
 
-// oxlint-disable-next-line no-empty-function -- useSyncExternalStore requires a subscribe that returns an unsubscribe
-const subscribeToNothing = () => () => {};
-
 function subscribeToFirstInput(listener: () => void) {
   let listening = true;
 
@@ -150,7 +148,7 @@ export function AppAnalytics({ locale }: { locale: string }) {
   const learner = useLearnerSummary();
   const viewer = useMemo(() => getAnalyticsViewer({ learner, locale }), [learner, locale]);
   const share = useUsageDataSharing(viewer?.shareUsageData ?? null);
-  const untracked = useSyncExternalStore(subscribeToNothing, isUntrackedPage, () => true);
+  const untracked = useBrowserValue(isUntrackedPage, () => true);
   // Vercel counts a visitor when its script loads, so it loads on a person's first input, as PostHog does.
   const touched = useSyncExternalStore(subscribeToFirstInput, hadFirstInput, () => false);
 

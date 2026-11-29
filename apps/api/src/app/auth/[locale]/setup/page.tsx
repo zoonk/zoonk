@@ -2,7 +2,7 @@ import { AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { Setup, SetupFormSkeleton } from "@/components/setup";
 import { getAuthPageLocale } from "@/i18n/page-locale";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

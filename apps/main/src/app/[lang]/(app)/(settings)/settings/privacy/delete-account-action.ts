@@ -1,7 +1,7 @@
 "use server";
 
 import { getAuthError } from "@zoonk/auth/errors";
-import { deleteShownAccount } from "@zoonk/core/users/delete-current";
+import { deleteShownAccount } from "@zoonk/core/users/delete-current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 

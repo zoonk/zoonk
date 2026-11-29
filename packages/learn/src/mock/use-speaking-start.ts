@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useState } from "react";
 import { type ContentWriting } from "../generation/writing-wait";
 import { type MockActions, type MockStep } from "./mock-context";

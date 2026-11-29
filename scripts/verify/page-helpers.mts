@@ -3,7 +3,6 @@
 type InkBox = { bottom: number; left: number; right: number; top: number };
 
 declare global {
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkPage: {
     /**
      * What it draws: its text by its line boxes, a Lucide glyph by its drawn shape, a picture by

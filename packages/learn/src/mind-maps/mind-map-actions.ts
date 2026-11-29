@@ -4,7 +4,7 @@ import {
   type GoalMindMapsView,
   type MindMapStatus,
   type SaveMindMapInput,
-} from "@zoonk/core/mind-maps/contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { type MindMapLimit } from "../_components/help-limit-notice";
 
 export type MindMapRequestOutcome =

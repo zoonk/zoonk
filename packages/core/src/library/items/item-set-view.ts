@@ -1,4 +1,4 @@
-import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/schema";
+import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { ItemSetKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

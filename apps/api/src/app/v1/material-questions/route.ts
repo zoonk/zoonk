@@ -2,7 +2,7 @@ import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { readBody } from "@/lib/request-input";
-import { answerMaterialQuestion } from "@zoonk/core/library/sources/answer-question";
+import { answerMaterialQuestion } from "@zoonk/core/library/sources/answer-material-question";
 import { materialQuestionInputSchema } from "@zoonk/core/library/sources/material-question-contract";
 import { type NextRequest, NextResponse } from "next/server";
 

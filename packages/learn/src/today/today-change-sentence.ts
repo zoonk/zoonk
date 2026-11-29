@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type GoalDateKind, getGoalDateKind } from "../plan/goal-date-kind";
 import { useChangeWords } from "../plan/use-change-sentence";
 import { useTodayScreen } from "./today-context";

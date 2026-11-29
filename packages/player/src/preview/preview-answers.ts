@@ -1,8 +1,8 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { getActivityExpected } from "@zoonk/core/library/activities/expected";
-import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/expected-answer";
-import { type ActivityStepContent } from "@zoonk/core/library/activities/templates";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
+import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { type LessonPlayerAnswer } from "../lesson/lesson-player-types";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;

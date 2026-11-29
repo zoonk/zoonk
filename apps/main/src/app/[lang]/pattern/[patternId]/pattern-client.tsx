@@ -2,8 +2,8 @@
 
 import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
-import { type MistakePatternView } from "@zoonk/core/language/patterns/contract";
-import { LanguagePatternScreen } from "@zoonk/learn/language/pattern";
+import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
+import { LanguagePatternScreen } from "@zoonk/learn/language/pattern/language-pattern-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { dismissPatternAction, practicePatternAction } from "./pattern-actions";

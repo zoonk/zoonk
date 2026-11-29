@@ -1,16 +1,16 @@
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { collectCourseContentTags } from "@zoonk/core/cache/course-content";
-import { prepareCourseGoalPlan } from "@zoonk/core/goals/prepare-course-plan";
+import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import {
   type GoalRebuildFollowUp,
   recordGoalRebuildSaved,
-} from "@zoonk/core/goals/rebuild-follow-up";
+} from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { prepareCourseGoalPlan } from "@zoonk/core/goals/prepare-course-goal-plan";
 import { orderGoalCourses } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { linkResolvedCourseEdition } from "@zoonk/core/library/curriculum/link-resolved-course-edition";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { createGoalPlan } from "@zoonk/core/plans/create";
+import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
 import { isNoticeLandingExpiredError } from "@zoonk/core/plans/notice-wait";
 import {
   type PlanSetupTask,
@@ -18,7 +18,7 @@ import {
   listPlanSetupTasks,
   runPlanSetupTask,
   selectRoutineMemory,
-} from "@zoonk/core/plans/setup";
+} from "@zoonk/core/plans/plan-setup";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 

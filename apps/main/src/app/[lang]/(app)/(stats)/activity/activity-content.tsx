@@ -1,6 +1,6 @@
 import { getMenu } from "@/lib/menu";
 import { getLearningActivity } from "@zoonk/core/progress/get-learning-activity";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { StatsCalendarSkeleton } from "../_components/stats-calendar";

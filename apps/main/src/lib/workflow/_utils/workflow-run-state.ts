@@ -4,14 +4,14 @@ import {
   getGenerationKind,
   getStepMeaning,
   isGenerationDone,
-} from "@zoonk/learn/generation/kinds";
+} from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationFailure,
   type GenerationFirstLesson,
   type GenerationRun,
   type GenerationStepState,
   type GenerationStepTimes,
-} from "@zoonk/learn/generation/run";
+} from "@zoonk/learn/generation/generation-run";
 
 const MAX_LOST_CONNECTIONS = 5;
 

@@ -1,12 +1,12 @@
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import {
   type FollowedRunProps,
   GenerationFollowerProvider,
-} from "@zoonk/learn/generation/follower";
-import { type GenerationRun } from "@zoonk/learn/generation/run";
-import { LearnProvider } from "@zoonk/learn/provider";
+} from "@zoonk/learn/generation/generation-follower";
+import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { NextStop, type NextStopActions } from "@zoonk/learn/session/next-stop";
-import { type DayStep, type LessonReadiness } from "@zoonk/learn/session/types";
+import { type DayStep, type LessonReadiness } from "@zoonk/learn/session/session-types";
 import { createContext, use } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";

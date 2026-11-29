@@ -36,10 +36,9 @@ describe("skill merges across apps", () => {
     const before = await readSurvivorOf([duplicate.id], "shared");
     expect(before(duplicate.id)).toBe(duplicate.id);
 
-    vi.mocked(getSession).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This capability only reads the session's trusted identity and role.
-      { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-    );
+    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+      ReturnType<typeof getSession>
+    >);
 
     await expect(
       mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),

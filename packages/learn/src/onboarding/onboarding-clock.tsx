@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingStep } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type ReactNode, createContext, use, useEffect, useMemo, useRef } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { useVisibleWait } from "../generation/use-visible-wait";

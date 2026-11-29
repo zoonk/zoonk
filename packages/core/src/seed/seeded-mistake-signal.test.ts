@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/seed/personas";
+import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listSeedPersonas } from "../../../db/src/prisma/seed/learners/seed-personas";
 import { getSeedAnswerEvidence } from "../../../db/src/prisma/seed/learners/write-learning";

@@ -1,4 +1,4 @@
-import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/scope";
+import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
 import { type LearnerLookahead, getGoalLookahead } from "@zoonk/core/lookahead/learner-lookahead";
 import { endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";

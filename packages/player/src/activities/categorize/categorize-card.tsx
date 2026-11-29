@@ -1,4 +1,4 @@
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVertical } from "lucide-react";
 import { useActivityDraggable } from "../_components/activity-drag-drop";

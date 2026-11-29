@@ -1,6 +1,6 @@
 import { AuthGatePage, GatedPage } from "@/components/auth-gate";
-import { getSession } from "@zoonk/core/users/session";
-import { EnterLink } from "@zoonk/learn/enter-button";
+import { getSession } from "@zoonk/core/users/get-session";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import {
   Empty,

@@ -1,12 +1,12 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { toIconNeed } from "@zoonk/ai/tasks/icons/need";
-import { type LessonMarksParams } from "@zoonk/ai/tasks/lesson-marks";
+import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { type LessonMarksParams } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import {
   type LessonMarks,
   canScreenGetIcon,
   normalizeLessonMarks,
-} from "@zoonk/ai/tasks/lesson-marks/schema";
+} from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
 import { LESSON_MARKS_SCORE_CATEGORIES } from "./score-categories";
 
 type RawOutput = Parameters<typeof normalizeLessonMarks>[0]["output"];

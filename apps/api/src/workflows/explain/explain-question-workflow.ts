@@ -1,5 +1,5 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";

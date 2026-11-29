@@ -1,4 +1,4 @@
-import { type ReminderMessage } from "@zoonk/core/reminders/message";
+import { type ReminderMessage } from "@zoonk/core/reminders/reminder-message";
 import { getExtracted } from "next-intl/server";
 
 export type ReminderText = { body: string; title: string };

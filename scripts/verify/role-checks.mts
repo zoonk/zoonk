@@ -1,4 +1,3 @@
-/* oxlint-disable unicorn/consistent-function-scoping -- The probe is sent to the page as one function. */
 import { type Finding } from "./checks.mts";
 
 export type RoleFacts = { backLinksWithoutText: number; gates: number; unmarkedEyebrows: string[] };

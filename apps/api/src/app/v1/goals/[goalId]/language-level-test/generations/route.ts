@@ -4,7 +4,7 @@ import { levelTestError } from "@/lib/level-test-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
-import { prepareLanguageLevelTest } from "@zoonk/core/language/level-test/prepare";
+import { prepareLanguageLevelTest } from "@zoonk/core/language/level-test/prepare-language-level-test";
 import { NextResponse } from "next/server";
 
 const ACCEPTED = 202;

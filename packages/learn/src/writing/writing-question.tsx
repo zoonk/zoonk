@@ -1,6 +1,6 @@
 "use client";
 
-import { type EssayView } from "@zoonk/core/exams/essays/contract";
+import { type EssayView } from "@zoonk/core/exams/essays/essay-contract";
 import { type WritingPacing, type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import {
   Drawer,

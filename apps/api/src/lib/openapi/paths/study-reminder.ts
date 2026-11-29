@@ -4,7 +4,7 @@ import {
   studyReminderPhoneSchema,
   studyReminderResponseSchema,
   studyReminderUpdateSchema,
-} from "@zoonk/core/reminders/contract";
+} from "@zoonk/core/reminders/study-reminder-contract";
 import { z } from "zod";
 import { accessErrorCodes } from "../../access-error-codes";
 import {

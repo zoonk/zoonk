@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get";
+import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { useExtracted } from "next-intl";
 import { type LearnKind } from "../../_components/kind-tile";
 import { type Preparation } from "./use-preparation-parts";

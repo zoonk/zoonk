@@ -1,8 +1,11 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
-import { LESSON_ICON_STYLE_VERSION, generateLessonIconImage } from "@zoonk/ai/tasks/icons/image";
-import { type IconCandidate } from "@zoonk/ai/tasks/icons/match";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/need";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { type IconCandidate } from "@zoonk/ai/tasks/icons/icon-match";
+import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import {
+  LESSON_ICON_STYLE_VERSION,
+  generateLessonIconImage,
+} from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { type GenerationStatus, prisma, sql } from "@zoonk/db";
 import { uploadImage } from "../../images/upload-image";
 import { LESSON_ICON_DOCUMENT } from "../identity/_utils/search-documents";

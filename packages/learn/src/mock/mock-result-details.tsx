@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/contract";
+import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { usePassMarksNote } from "../_utils/use-pass-marks-note";

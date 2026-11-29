@@ -1,9 +1,9 @@
 import { request } from "@playwright/test";
-import { lessonClockResultSchema } from "@zoonk/core/lesson-player/clock-contract";
 import {
   libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
+import { lessonClockResultSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";

@@ -1,5 +1,5 @@
-import { getRequestInstant } from "@zoonk/core/learner/request-instant";
-import { type LearnerClockSnapshot } from "@zoonk/learn/learner-clock";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
+import { type LearnerClockSnapshot } from "@zoonk/learn/_utils/learner-clock";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { IP_TIME_ZONE_HEADER, TIME_ZONE_COOKIE, pickLearnerTimeZone } from "./learner-time-zone";

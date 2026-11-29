@@ -1,9 +1,9 @@
 "use server";
 
-import { changeGoalPlan } from "@zoonk/core/plans/change";
-import { planChangeInputSchema } from "@zoonk/core/plans/contract";
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/contract";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get";
+import { changeGoalPlan } from "@zoonk/core/plans/change-goal-plan";
+import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
+import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 

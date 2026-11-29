@@ -1,8 +1,8 @@
 "use client";
 
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { MatchMisses } from "@zoonk/learn/match-misses";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { MatchMisses } from "@zoonk/learn/_components/match-misses";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type MatchFields, arrangeMatchColumns } from "./match-pairs-columns";
 import { boardFromAnswer } from "./match-pairs-progress";
 

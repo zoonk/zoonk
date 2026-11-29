@@ -1,8 +1,8 @@
 import "server-only";
-import { getActiveGoalId } from "@zoonk/core/goals/active-goal";
-import { getOwnedGoal } from "@zoonk/core/goals/owned-goal";
-import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-thread";
-import { getSession } from "@zoonk/core/users/session";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
+import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-lesson-question-thread";
+import { getSession } from "@zoonk/core/users/get-session";
 
 export async function findBuddyGoal() {
   const goalId = await getActiveGoalId();

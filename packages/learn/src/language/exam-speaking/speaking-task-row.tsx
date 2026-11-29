@@ -3,7 +3,7 @@
 import {
   type SpeakingPaperTaskView,
   type SpeakingTaskView,
-} from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import {
   Collapsible,

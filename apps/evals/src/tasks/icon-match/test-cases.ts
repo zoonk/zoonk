@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type IconCandidate, type IconMatchParams } from "@zoonk/ai/tasks/icons/match";
+import { type IconCandidate, type IconMatchParams } from "@zoonk/ai/tasks/icons/icon-match";
 
 export type IconMatchExpected = { reuse: (string | null)[] };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { NetworkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerReadScene } from "../components/player-read-scene";

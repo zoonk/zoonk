@@ -1,4 +1,4 @@
-import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type LessonScreen, type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { describe, expect, it } from "vitest";
 import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { dropDecorativePictures, listPlannedPictures } from "./lesson-pictures";

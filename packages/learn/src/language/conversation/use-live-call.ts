@@ -4,8 +4,8 @@ import {
   type LanguageConversationObjectiveCheck,
   type LanguageConversationObjectiveCheckInput,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/voice-recorder";
+} from "@zoonk/core/language/conversations/conversation-contract";
+import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { type RefObject, useCallback, useState } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type CallLength } from "./live-call-clock";

@@ -1,4 +1,4 @@
-import { type ResearchTopic } from "@zoonk/ai/tasks/research/plan";
+import { type ResearchTopic } from "@zoonk/ai/tasks/research/research-plan";
 import { type ReferenceSyllabusNeed } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { sleep } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";

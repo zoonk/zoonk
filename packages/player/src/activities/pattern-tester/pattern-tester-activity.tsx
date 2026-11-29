@@ -1,6 +1,6 @@
 "use client";
 
-import { useKeptTyping } from "@zoonk/ui/hooks/kept-typing";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";

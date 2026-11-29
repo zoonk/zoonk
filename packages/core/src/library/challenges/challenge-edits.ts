@@ -1,5 +1,8 @@
-import { type ChallengeEdit } from "@zoonk/ai/tasks/challenge/fix";
-import { type WrittenChallengeCase, challengeCaseSchema } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeEdit } from "@zoonk/ai/tasks/challenge/challenge-fix";
+import {
+  type WrittenChallengeCase,
+  challengeCaseSchema,
+} from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { sumOf } from "@zoonk/utils/number";
 
 /**

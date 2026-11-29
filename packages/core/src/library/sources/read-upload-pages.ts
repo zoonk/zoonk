@@ -1,5 +1,5 @@
 import "server-only";
-import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe";
+import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";

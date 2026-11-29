@@ -1,7 +1,7 @@
 import { getAppLocale } from "@/i18n/locale";
 import { getCategoryMeta, getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
-import { LIST_COURSES_LIMIT, listCourses } from "@zoonk/core/courses/list";
+import { LIST_COURSES_LIMIT, listCourses } from "@zoonk/core/courses/list-courses";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { type Metadata } from "next";
 import { lang } from "next/root-params";

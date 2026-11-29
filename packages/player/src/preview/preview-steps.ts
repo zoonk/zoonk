@@ -7,15 +7,15 @@ import {
   type PlayableTeachingStepOf,
   type TeachingStepKind,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { getActivityAnswerRules } from "@zoonk/core/library/activities/answers";
-import { type StepMarks } from "@zoonk/core/library/marks/contract";
-import { parseStepContent } from "@zoonk/core/library/steps/contract";
+import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
+import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content";
 import {
   type ExerciseResources,
   serializeExerciseSteps,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { DRAWN_PICTURE_SIZE } from "@zoonk/learn/picture-box";
+import { DRAWN_PICTURE_SIZE } from "@zoonk/learn/_components/picture-box";
 import {
   numberedCheckContent,
   pictureCheckContent,

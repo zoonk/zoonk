@@ -1,4 +1,4 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
 /** Beginner plans the planner wrote for a household budget course, as stored. */
 export const BUDGET_LESSON_SPECS = {

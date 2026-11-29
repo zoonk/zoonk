@@ -2,15 +2,20 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
 
-type Advisory = {
-  findings: { paths: string[]; version: string }[];
-  id: number;
-  module_name: string;
-  severity: string;
-  title: string;
-  url: string;
-};
+const advisorySchema = z.object({
+  findings: z.array(z.object({ paths: z.array(z.string()), version: z.string() })),
+  id: z.number(),
+  module_name: z.string(),
+  severity: z.string(),
+  title: z.string(),
+  url: z.string(),
+});
+
+const auditSchema = z.object({ advisories: z.record(z.string(), advisorySchema) });
+
+type Advisory = z.infer<typeof advisorySchema>;
 
 export type Exposure = { advisory: Advisory; path: string; version: string };
 
@@ -39,16 +44,13 @@ function audit(directory: string): Exposure[] | null {
   };
 
   try {
-    const report: unknown = JSON.parse(run());
+    const report = auditSchema.safeParse(JSON.parse(run()));
 
-    if (!report || typeof report !== "object" || !("advisories" in report)) {
+    if (!report.success) {
       return null;
     }
 
-    const advisories = Object.values(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pnpm audit's JSON shape.
-      (report as { advisories: Record<string, Advisory> }).advisories,
-    );
+    const advisories = Object.values(report.data.advisories);
 
     return advisories
       .filter((advisory) => SERIOUS.has(advisory.severity))

@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";

@@ -1,7 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { hasStartedLesson } from "@zoonk/core/lesson-player/progress";
+import { hasStartedLesson } from "@zoonk/core/lesson-player/get-lesson-progress";
 import { NextResponse } from "next/server";
 
 async function getLibraryLessonProgress(

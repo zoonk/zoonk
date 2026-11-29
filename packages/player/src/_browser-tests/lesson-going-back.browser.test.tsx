@@ -1,4 +1,4 @@
-import { type LessonMap } from "@zoonk/core/library/lessons/map";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -253,24 +253,23 @@ describe("going back to reread", () => {
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
     await page.getByRole("button", { name: "Previous screen" }).click();
 
-    for (const { left, right } of pairs) {
-      const leftCard = page.getByRole("button", {
-        exact: true,
-        name: `${left}, matched with ${right}`,
-      });
+    await Promise.all(
+      pairs.map(async ({ left, right }) => {
+        const leftCard = page.getByRole("button", {
+          exact: true,
+          name: `${left}, matched with ${right}`,
+        });
 
-      const rightCard = page.getByRole("button", {
-        exact: true,
-        name: `${right}, matched with ${left}`,
-      });
+        const rightCard = page.getByRole("button", {
+          exact: true,
+          name: `${right}, matched with ${left}`,
+        });
 
-      // oxlint-disable-next-line no-await-in-loop -- Each pair is checked in turn.
-      await expectSideBySide(leftCard, rightCard);
-      // oxlint-disable-next-line no-await-in-loop -- Each pair is checked in turn.
-      await expect.element(leftCard).toBeDisabled();
-      // oxlint-disable-next-line no-await-in-loop -- Each pair is checked in turn.
-      await expect.element(rightCard).toBeDisabled();
-    }
+        await expectSideBySide(leftCard, rightCard);
+        await expect.element(leftCard).toBeDisabled();
+        await expect.element(rightCard).toBeDisabled();
+      }),
+    );
   });
 
   it("starts a missed activity over when it comes back, its first attempt a screen back", async () => {

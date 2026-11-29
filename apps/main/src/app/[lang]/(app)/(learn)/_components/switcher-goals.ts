@@ -2,8 +2,8 @@ import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import {
   type LearnerSummaryGoal,
   type LearnerSummaryWaitingGoal,
-} from "@zoonk/core/learner/summary/contract";
-import { hasNothingToSwitch } from "@zoonk/learn/goal-switch-options";
+} from "@zoonk/core/learner/summary/learner-summary-contract";
+import { hasNothingToSwitch } from "@zoonk/learn/shell/goal-switch-options";
 
 export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
   return goals.flatMap(

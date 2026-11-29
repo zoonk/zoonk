@@ -1,6 +1,6 @@
 "use server";
 
-import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip";
+import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
 

@@ -1,8 +1,9 @@
 name: Vitest
 
 # Every Vitest suite: unit tests, database and workflow integration tests against a fresh Postgres
-# migrated from scratch, and the player's browser tests. On every PR, and again on each push to
-# `main`, where `ci.yml` calls this workflow.
+# migrated from scratch, and the player's browser tests. On every PR that changes more than
+# documentation and agent instructions (`code-changes.yml`), and again on each push to `main`, where
+# `ci.yml` calls this workflow.
 on:
   workflow_call:
     inputs:
@@ -16,13 +17,19 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: vitest-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    uses: ./.github/workflows/code-changes.yml
+
   suites:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: vitest (${{ matrix.clock && format('{0} at {1} UTC', matrix.part, matrix.clock) || matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -132,11 +139,16 @@ jobs:
           pnpm turbo run test ${{ matrix.filter }} --concurrency=2 --cache=local:,remote: \
             ${{ matrix.args }} --changed=HEAD^1 --passWithNoTests --maxWorkers=2
 
-  # The one check branch protection requires: it passes only when every part passed.
+  # The one check branch protection requires: it passes only when every part passed, or when the
+  # pull request changes nothing a suite reads.
   vitest:
     if: always()
-    needs: suites
+    needs: [changes, suites]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
-        run: test "${{ needs.suites.result }}" = success
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          SUITES: ${{ needs.suites.result }}
+        run: test "$SUITES" = success || { test "$CHANGES" = success && test "$CODE" = false; }

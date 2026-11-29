@@ -1,7 +1,11 @@
 "use client";
 
-import { TOOL_SYSTEMS, type ToolChoice, type ToolSystem } from "@zoonk/core/plans/tools-contract";
-import { type PlanToolView } from "@zoonk/core/plans/view-contract";
+import {
+  TOOL_SYSTEMS,
+  type ToolChoice,
+  type ToolSystem,
+} from "@zoonk/core/plans/plan-tools-contract";
+import { type PlanToolView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,

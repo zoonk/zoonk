@@ -21,7 +21,6 @@ export type ProbeState = {
 };
 
 declare global {
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkVerify: ProbeState | undefined;
 }
 
@@ -47,7 +46,6 @@ export function installProbe() {
 
   globalThis.zoonkVerify = state;
 
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The probe is sent as one function.
   function describe(node: Node | null | undefined): string {
     if (!(node instanceof HTMLElement || node instanceof SVGElement)) {
       return "#text";

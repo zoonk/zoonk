@@ -2,8 +2,8 @@
 
 import { OUTLINE_STALE_AFTER_MS } from "@zoonk/core/lookahead/outline-ahead";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Page } from "../_components/page";

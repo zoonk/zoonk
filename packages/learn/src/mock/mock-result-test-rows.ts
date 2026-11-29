@@ -1,4 +1,4 @@
-import { type MockResult } from "@zoonk/core/exams/mocks/contract";
+import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 
 export type MockPoints = NonNullable<MockResult["points"]>;
 export type Tally = Omit<MockPoints, "parts" | "unjudged">;

@@ -1,6 +1,6 @@
 import "server-only";
-import { type ChapterView } from "@zoonk/core/view-models/chapter/contract";
-import { getChapterView } from "@zoonk/core/view-models/chapter/get";
+import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contract";
+import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
 import { type LessonRouting } from "./lesson-player-client";
 
 const TODAY: LessonRouting = { exit: "/today", exitTo: null, nextLesson: null };

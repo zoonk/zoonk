@@ -1,4 +1,4 @@
-import { SubjectIcon } from "@zoonk/learn/subject-icon";
+import { SubjectIcon } from "@zoonk/learn/syllabus/subject-icon";
 import { LanguageFlag, hasLanguageFlag } from "@zoonk/ui/components/language-flag";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getVarietyName } from "@zoonk/utils/language-regions";

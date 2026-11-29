@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getProgressView } from "@zoonk/core/view-models/progress/get";
+import { getProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { NextResponse } from "next/server";
 
 async function getProgress(

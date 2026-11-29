@@ -4,9 +4,12 @@ import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
-import { type CheckpointActions, CheckpointScreen } from "@zoonk/learn/checkpoint";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import {
+  type CheckpointActions,
+  CheckpointScreen,
+} from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 

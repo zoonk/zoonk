@@ -2,14 +2,14 @@ import { SectionPageHeader } from "@/components/learn/section-page";
 import { PlusBenefits } from "@/components/pricing/plus-benefits";
 import { type getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
 import { type Subscription } from "@zoonk/db";
-import { CHIP_CLASS } from "@zoonk/learn/chip";
+import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import {
   Page,
   PageSection,
   PageSectionHeader,
   PageSectionTitle,
   PageSubtitle,
-} from "@zoonk/learn/page";
+} from "@zoonk/learn/_components/page";
 import { isWebManagedSubscriptionProvider } from "@zoonk/utils/subscription";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";

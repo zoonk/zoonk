@@ -1,11 +1,11 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   type ExamSpeakingFeedbackView,
   type ExamTaskView,
   type SpeakingCriterionView,
-} from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

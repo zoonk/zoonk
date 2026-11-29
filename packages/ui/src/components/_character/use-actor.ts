@@ -1,6 +1,6 @@
 "use client";
 
-import { useCelebration } from "@zoonk/ui/hooks/celebration";
+import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { readDuration } from "@zoonk/ui/lib/motion";
 import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";

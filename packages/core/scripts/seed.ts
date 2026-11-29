@@ -1,7 +1,10 @@
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 import { prisma } from "@zoonk/db";
-import { SEED_PERSONA_NAMES, type SeedPersonaName } from "@zoonk/db/seed/personas";
+import {
+  SEED_PERSONA_NAMES,
+  type SeedPersonaName,
+} from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { logError } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { SCENARIO_STATES, seed, seedPersonaCopy } from "../src/seed/seed";

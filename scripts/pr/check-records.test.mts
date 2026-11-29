@@ -258,9 +258,8 @@ describe("pr:media check, on a capture's measured layout", () => {
     assert.ok(
       judged.every(
         (result) =>
-          result.problems.filter(
-            (problem) => /measurements were not recorded/u.test(problem.detail ?? ""),
-            // oxlint-disable-next-line no-magic-numbers -- Version 1 omits four new relationships.
+          result.problems.filter((problem) =>
+            /measurements were not recorded/u.test(problem.detail ?? ""),
           ).length === 4,
       ),
     );

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { type CourseIntent, classifyCourseIntent } from "@zoonk/ai/tasks/courses/intent";
+import { type CourseIntent, classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { buildExamIdentityKey } from "@zoonk/core/library/exams/identity";
+import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";

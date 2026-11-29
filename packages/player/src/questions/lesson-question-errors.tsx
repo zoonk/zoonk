@@ -5,8 +5,8 @@ import {
   HelpLimitNotice,
   useHelpLimitWords,
   useLiveLimit,
-} from "@zoonk/learn/help-limit";
-import { SaidLine } from "@zoonk/learn/subscribe-gate";
+} from "@zoonk/learn/_components/help-limit-notice";
+import { SaidLine } from "@zoonk/learn/_components/subscribe-gate";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

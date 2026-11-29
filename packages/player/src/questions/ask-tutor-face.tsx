@@ -1,4 +1,4 @@
-import { type TutorIdentity } from "@zoonk/learn/tutor-identity";
+import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 
 export function AskTutorFace({ identity }: { identity: TutorIdentity }) {
   return (

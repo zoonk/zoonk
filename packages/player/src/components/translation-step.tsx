@@ -4,7 +4,7 @@ import {
   type SerializedStep,
   type TranslationOption,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { Eyebrow } from "@zoonk/learn/eyebrow";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { useExtracted } from "next-intl";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { useWordAudio } from "../use-word-audio";

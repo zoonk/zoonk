@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/contract";
+import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { PhoneOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";

@@ -1,5 +1,5 @@
 import "server-only";
-import { getSession } from "@zoonk/core/users/session";
+import { getSession } from "@zoonk/core/users/get-session";
 import { redirect, unauthorized } from "next/navigation";
 
 export async function assertAdmin() {

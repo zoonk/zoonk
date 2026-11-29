@@ -1,5 +1,8 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { type ChartVisual, type TimelineVisual } from "@zoonk/core/library/steps/contract";
+import {
+  type ChartVisual,
+  type TimelineVisual,
+} from "@zoonk/core/library/steps/contract/step-contract";
 
 export const lettersChart: ChartVisual = {
   axisStart: null,

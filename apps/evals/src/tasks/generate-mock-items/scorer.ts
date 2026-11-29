@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createFixedScore } from "@/lib/score";
 import { calculateScore } from "@/lib/score-calculation";
 import { type CategoryScore, type TaskScorer, toTokenUsage } from "@/lib/types";
-import { type GeneratedItem, OPTION_LETTERS } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem, OPTION_LETTERS } from "@zoonk/ai/tasks/items/item-schemas";
 import { Output, generateText } from "ai";
 import z from "zod";
 import { type GenerateItemsCase, checkGeneratedItems } from "../generate-items/scorer";

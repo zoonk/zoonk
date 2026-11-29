@@ -1,6 +1,6 @@
 import "server-only";
-import { combineTaskProvenance } from "@zoonk/ai/combine-task-provenance";
-import { type TaskProvenance } from "@zoonk/ai/task-provenance";
+import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
+import { type TaskProvenance } from "@zoonk/ai/provenance/task-provenance";
 import {
   type GenerateLevelTestBankParams,
   type GenerateLevelTestBankSchema,

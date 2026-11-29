@@ -1,7 +1,7 @@
 "use server";
 
-import { updateLearningProfile } from "@zoonk/core/profile/update";
-import { getSession } from "@zoonk/core/users/session";
+import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
+import { getSession } from "@zoonk/core/users/get-session";
 import {
   USAGE_DATA_COOKIE,
   USAGE_DATA_COOKIE_MAX_AGE,

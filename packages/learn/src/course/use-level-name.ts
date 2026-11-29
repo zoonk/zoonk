@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanCourseLevel } from "@zoonk/core/plans/course-contract";
+import { type PlanCourseLevel } from "@zoonk/core/plans/plan-course-contract";
 import { useExtracted } from "next-intl";
 
 type CourseLevel = PlanCourseLevel["level"];

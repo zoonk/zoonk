@@ -1,7 +1,7 @@
-import { examChoiceInputSchema } from "@zoonk/core/exams/choices/contract";
-import { essaySubmissionInputSchema } from "@zoonk/core/exams/essays/contract";
+import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { essaySubmissionInputSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { writingResultSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { examResultInputSchema } from "@zoonk/core/exams/results/contract";
+import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { essayViewResponseSchema } from "../schemas/essays";

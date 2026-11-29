@@ -1,13 +1,16 @@
 import { getScreenPicture } from "@zoonk/core/lesson-player/picture-policy";
-import { getActivityAnswerRules } from "@zoonk/core/library/activities/answers";
-import { getActivityExpected, getExploreExpected } from "@zoonk/core/library/activities/expected";
+import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
+import {
+  getActivityExpected,
+  getExploreExpected,
+} from "@zoonk/core/library/activities/activity-expected";
 import {
   activityContentSchema,
   exploreActivitySchema,
   getActivityTemplate,
   isExploreTemplate,
-} from "@zoonk/core/library/activities/templates";
-import { getBaseMapView } from "@zoonk/player/base-map-view";
+} from "@zoonk/core/library/activities/activity-templates";
+import { getBaseMapView } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 import {
   activityContentFixtures,
   engineModeFixtures,

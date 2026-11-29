@@ -1,6 +1,6 @@
 import { CourseHere, CourseLevelZone } from "@/components/catalog/course-progress";
 import { type CourseLevel } from "@zoonk/db/enums";
-import { RouteZoneAhead } from "@zoonk/learn/route-line";
+import { RouteZoneAhead } from "@zoonk/learn/_components/route-line";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {

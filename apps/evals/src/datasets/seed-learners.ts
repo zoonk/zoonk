@@ -1,6 +1,6 @@
-import { type MemoryFactText } from "@zoonk/ai/tasks/memory/facts";
-import { localizeObject, localizeText } from "@zoonk/db/seed/localize";
-import { listSeedPersonas } from "@zoonk/db/seed/personas";
+import { type MemoryFactText } from "@zoonk/ai/tasks/memory/memory-facts";
+import { localizeObject, localizeText } from "@zoonk/db/prisma/seed/_utils/localize";
+import { listSeedPersonas } from "@zoonk/db/prisma/seed/learners/seed-personas";
 
 /**
  * Evals read the seed learners on one fixed Monday, so their dates (Ana's exam, Marcos's move)

@@ -1,4 +1,4 @@
-import { readSavedLessonMap } from "@zoonk/core/library/lessons/map";
+import { readSavedLessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { IdeaIcon } from "./content-fix-media-item";

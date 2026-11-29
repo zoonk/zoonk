@@ -1,4 +1,4 @@
-import { roundForDisplay } from "@zoonk/learn/format-number";
+import { roundForDisplay } from "@zoonk/learn/_utils/use-format-number";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { clamp } from "./snap-value";
 

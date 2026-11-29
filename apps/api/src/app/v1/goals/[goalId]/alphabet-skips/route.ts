@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip";
+import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
 import { NextResponse } from "next/server";
 
 async function skipAlphabet(

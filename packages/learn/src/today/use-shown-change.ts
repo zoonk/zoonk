@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { useState } from "react";
 
 type Change = NonNullable<TodayView["planChange"]>;

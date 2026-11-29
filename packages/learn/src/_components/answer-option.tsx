@@ -2,7 +2,7 @@
 
 import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/keyboard";
+import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

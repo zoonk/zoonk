@@ -2,7 +2,7 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { isExploreTemplate } from "@zoonk/core/library/activities/templates";
+import { isExploreTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content";
 import {
   activityFixtureAreas,

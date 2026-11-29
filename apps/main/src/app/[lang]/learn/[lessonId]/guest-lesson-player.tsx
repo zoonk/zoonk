@@ -3,7 +3,7 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
-import { GuestLessonFit, GuestSignUpLink } from "@zoonk/learn/guest-ending";
+import { GuestLessonFit, GuestSignUpLink } from "@zoonk/learn/onboarding/guest-lesson-ending";
 import { type ComponentProps, useMemo } from "react";
 import { GuestPlanStart } from "./guest-plan-start";
 import { LessonPlayerClient } from "./lesson-player-client";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChapterLessonView } from "@zoonk/core/view-models/chapter/contract";
+import { type ChapterLessonView } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

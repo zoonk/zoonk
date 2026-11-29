@@ -1,9 +1,9 @@
-import { type SpeechModelName } from "@zoonk/ai/speech-models";
 import {
   type LanguageAudioUsage,
   type SpeechProvenance,
   generateLanguageAudio as generateAudio,
-} from "@zoonk/ai/tasks/audio";
+} from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { type SpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
 import { type SafeReturn } from "@zoonk/utils/error";
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { toSlug } from "@zoonk/utils/string";

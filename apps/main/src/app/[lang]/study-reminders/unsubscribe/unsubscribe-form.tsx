@@ -2,8 +2,8 @@
 
 import { Link } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
-import { EnterButton, EnterLink } from "@zoonk/learn/enter-button";
-import { TaskStopMessage } from "@zoonk/learn/task-layout";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";

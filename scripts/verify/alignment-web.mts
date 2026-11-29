@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, max-statements, complexity, unicorn/consistent-function-scoping -- `readDiscovery` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
+/* oxlint-disable unicorn/consistent-function-scoping -- `readDiscovery` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
 import {
   type AlignmentFile,
   type AlignmentFinding,

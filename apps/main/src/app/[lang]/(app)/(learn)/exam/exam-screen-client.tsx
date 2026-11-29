@@ -2,10 +2,10 @@
 
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
-import { type MockOptionsView } from "@zoonk/core/exams/mocks/contract";
-import { type ExamView } from "@zoonk/core/exams/view/contract";
-import { type ExamActions, type ExamHrefs, ExamScreen } from "@zoonk/learn/exam";
-import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/entry";
+import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
+import { type ExamActions, type ExamHrefs, ExamScreen } from "@zoonk/learn/exam/exam-screen";
+import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/mock-entry";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";

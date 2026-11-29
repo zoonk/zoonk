@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
-import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/image";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/check";
-import { generateLessonImage } from "@zoonk/ai/tasks/images/generate";
-import { generateImageScene } from "@zoonk/ai/tasks/images/scene";
-import { tagLesson } from "@zoonk/ai/tasks/lesson-marks";
-import { uploadImage } from "@zoonk/core/images/upload";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
+import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import {
   type ContentFixMediaNeed,
   clipMediaKey,

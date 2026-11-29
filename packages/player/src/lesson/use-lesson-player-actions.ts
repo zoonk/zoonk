@@ -1,7 +1,7 @@
 "use client";
 
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade";
+import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";

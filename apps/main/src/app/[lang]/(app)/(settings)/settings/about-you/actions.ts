@@ -1,7 +1,7 @@
 "use server";
 
-import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer";
-import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/contract";
+import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
+import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-question-contract";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 export async function answerProfileQuestionAction(

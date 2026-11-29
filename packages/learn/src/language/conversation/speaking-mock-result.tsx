@@ -4,8 +4,8 @@ import {
   type LanguageConversationView,
   type SpeakingMockExam,
   type SpeakingMockFeedback,
-} from "@zoonk/core/language/conversations/contract";
-import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock";
+} from "@zoonk/core/language/conversations/conversation-contract";
+import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { CHIP_CLASS } from "../../_components/chip";

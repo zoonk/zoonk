@@ -6,7 +6,7 @@ import { useDayEntry, useDayTap } from "@/lib/session/use-day-entry";
 import { useDayTaps } from "@/lib/session/use-day-taps";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
 import { NextStop } from "@zoonk/learn/session/next-stop";
-import { SessionShell } from "@zoonk/learn/session/shell";
+import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { useCallback } from "react";
 
 const EXIT_HREF = "/today";

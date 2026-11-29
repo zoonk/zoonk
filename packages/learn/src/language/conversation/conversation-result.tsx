@@ -3,7 +3,7 @@
 import {
   type CallFeedback,
   type LanguageConversationView,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { useExtracted } from "next-intl";
 import { DiffLines } from "../../_components/diff-lines";
 import { StepCard, StepTitle } from "../../_components/step-card";

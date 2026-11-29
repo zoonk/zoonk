@@ -2,7 +2,7 @@
 
 import { getAuthError } from "@zoonk/auth/errors";
 import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
-import { updateCurrentUser } from "@zoonk/core/users/current";
+import { updateCurrentUser } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { logError } from "@zoonk/utils/logger";

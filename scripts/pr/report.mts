@@ -50,7 +50,7 @@ const KINDS = [
   },
   {
     kind: "stale",
-    label: "After picture older than a later commit to its app or the shared packages: retake",
+    label: "After picture older than a change to what draws it: rebuild and retake",
     summary: "stale",
   },
   {

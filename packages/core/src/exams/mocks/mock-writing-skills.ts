@@ -1,6 +1,6 @@
 import "server-only";
+import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
-import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/schemas";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";

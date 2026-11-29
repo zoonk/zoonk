@@ -76,16 +76,18 @@ export async function renderSheets(
 
     const screensFile = join(directory, "screens.png");
     const paintsFile = join(directory, "paints.png");
-    // oxlint-disable-next-line no-await-in-loop -- One sheet at a time in one browser.
-    await shoot(browser, {
-      file: screensFile,
-      html: document(`${path}: every screen`, `<div class="row">${screens.join("")}</div>`),
-    });
-    // oxlint-disable-next-line no-await-in-loop -- One sheet at a time in one browser.
-    await shoot(browser, {
-      file: paintsFile,
-      html: document(`${path}: every paint, by ms since the navigation started`, paints.join("")),
-    });
+
+    // oxlint-disable-next-line no-await-in-loop -- One page's two sheets at a time, so the browser holds two full-size sheets, not every page's.
+    await Promise.all([
+      shoot(browser, {
+        file: screensFile,
+        html: document(`${path}: every screen`, `<div class="row">${screens.join("")}</div>`),
+      }),
+      shoot(browser, {
+        file: paintsFile,
+        html: document(`${path}: every paint, by ms since the navigation started`, paints.join("")),
+      }),
+    ]);
 
     sheets.push(screensFile, paintsFile);
   }

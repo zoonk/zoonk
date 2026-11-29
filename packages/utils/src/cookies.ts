@@ -34,7 +34,7 @@ export async function setCookie(
 
   parts.push(`path=${path}`, `samesite=${sameSite}`);
 
-  // eslint-disable-next-line unicorn/no-document-cookie -- Fallback for older browsers
+  // oxlint-disable-next-line unicorn/no-document-cookie -- Where the Cookie Store API is missing or the page isn't a secure context.
   document.cookie = parts.join("; ");
 }
 

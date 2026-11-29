@@ -1,7 +1,7 @@
 "use client";
 
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
-import { EnterLink } from "@zoonk/learn/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -10,10 +10,10 @@ import {
   ListRowIcon,
   ListRowLeading,
   ListRowTitle,
-} from "@zoonk/learn/list";
-import { PageSectionLabel } from "@zoonk/learn/page";
-import { DoneMark } from "@zoonk/learn/status-mark";
-import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/task-layout";
+} from "@zoonk/learn/_components/list-group";
+import { PageSectionLabel } from "@zoonk/learn/_components/page";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { MapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLessonPlayerConfig } from "../lesson-player-context";

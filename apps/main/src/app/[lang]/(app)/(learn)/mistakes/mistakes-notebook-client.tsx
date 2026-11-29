@@ -4,7 +4,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
 import { askToWriteLesson } from "@/lib/lessons/lesson-writing-request";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { MistakesNotebook } from "@zoonk/learn/mistakes";
+import { MistakesNotebook } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { type ComponentProps, startTransition } from "react";
 import { resolveMistakeLessonAction } from "./mistake-actions";
 

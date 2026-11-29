@@ -1,8 +1,8 @@
 import { ChapterLessonRows } from "@/components/public/chapter-lesson-rows";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
-import { FactSegments } from "@zoonk/learn/facts";
-import { PageSection } from "@zoonk/learn/page";
+import { PageSection } from "@zoonk/learn/_components/page";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getExtracted } from "next-intl/server";
 
 export async function ChapterLessons({

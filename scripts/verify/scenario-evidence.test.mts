@@ -45,7 +45,6 @@ describe("words that prove a scenario", () => {
     const getByText = vi.fn(() => ({ filter: () => ({ count: async () => 2 }) }));
     const getScopedText = vi.fn(() => ({ filter: () => ({ count: async () => 1 }) }));
     const locator = vi.fn(() => ({ getByText: getScopedText }));
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The fake supplies the locator chain the proof uses.
     const page = { getByText, locator } as unknown as Parameters<typeof hasProof>[0]["page"];
 
     await expect(

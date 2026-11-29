@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
-import { type PlanPhaseView } from "@zoonk/core/plans/view-contract";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { type BuddyStatusView } from "../../../learn/src/buddies/buddy-status-view";

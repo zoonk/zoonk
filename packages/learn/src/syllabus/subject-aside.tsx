@@ -1,6 +1,9 @@
 "use client";
 
-import { type SyllabusSubject, type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import {
+  type SyllabusSubject,
+  type SyllabusView,
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";

@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get";
+import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
 import { NextResponse } from "next/server";
 
 async function listPronunciationReviews(

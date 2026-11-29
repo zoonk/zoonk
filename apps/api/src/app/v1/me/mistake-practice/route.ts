@@ -4,7 +4,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { readQueryParams } from "@/lib/request-input";
 import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
-import { getMistakePractice } from "@zoonk/core/mistakes/practice";
+import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
 import { NextResponse } from "next/server";
 
 async function getPractice(request: Request) {

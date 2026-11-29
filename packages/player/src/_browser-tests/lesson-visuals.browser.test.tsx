@@ -1,4 +1,4 @@
-import { type LessonVisual } from "@zoonk/core/library/steps/contract";
+import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";

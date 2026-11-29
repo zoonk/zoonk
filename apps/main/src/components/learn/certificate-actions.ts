@@ -1,9 +1,9 @@
 "use server";
 
-import { claimCourseCertificate } from "@zoonk/core/certificates/claim";
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/contract";
-import { markCertificateShown } from "@zoonk/core/certificates/mark-shown";
-import { updateCurrentUser } from "@zoonk/core/users/current";
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { claimCourseCertificate } from "@zoonk/core/certificates/claim-course-certificate";
+import { markCertificateShown } from "@zoonk/core/certificates/mark-certificate-shown";
+import { updateCurrentUser } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 

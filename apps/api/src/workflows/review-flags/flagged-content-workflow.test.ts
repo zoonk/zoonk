@@ -1,5 +1,5 @@
 import { generateStatuteDrills } from "@zoonk/ai/tasks/items/statute-drills";
-import { recordSourceChangeNotice } from "@zoonk/core/library/sources/notices";
+import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";

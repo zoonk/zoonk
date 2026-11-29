@@ -1,5 +1,5 @@
 import "server-only";
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type LevelTestResult } from "@zoonk/core/language/level-test/contract";
+import { type LevelTestResult } from "@zoonk/core/language/level-test/level-test-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isValidLocale } from "@zoonk/utils/locale";

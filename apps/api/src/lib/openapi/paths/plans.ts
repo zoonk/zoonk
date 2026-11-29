@@ -1,9 +1,9 @@
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
-import { planChangeInputSchema } from "@zoonk/core/plans/contract";
-import { planChangeDecisionInputSchema } from "@zoonk/core/plans/decision-contract";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/link-contract";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
-import { planToolChoiceInputSchema } from "@zoonk/core/plans/tool-choice-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
+import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
+import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
 import { goalSchema } from "../schemas/goals";
 import {

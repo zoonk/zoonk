@@ -1,5 +1,5 @@
-import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/activity-plan";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
+import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type CourseLevel } from "@zoonk/db";
 import lessons from "./published-lessons.json";
 

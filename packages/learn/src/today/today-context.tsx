@@ -1,11 +1,14 @@
 "use client";
 
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
-import { type MemoryInsightAnswerInput, type MemoryInsightView } from "@zoonk/core/memory/contract";
-import { type PlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanChangeAnswer } from "@zoonk/core/plans/decision-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
-import { type TodayView } from "@zoonk/core/view-models/today/get";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
+import {
+  type MemoryInsightAnswerInput,
+  type MemoryInsightView,
+} from "@zoonk/core/memory/memory-contract";
+import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { createContext, use } from "react";
 import { type TestOutStart } from "../_components/test-out-start-link";
 import { type LearnBuddy } from "../buddies/use-buddy-name";

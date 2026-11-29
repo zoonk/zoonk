@@ -4,7 +4,7 @@ import {
   type ImageInputSafetyRewriteParams,
   type ImageInputSafetyRewriteSchema,
   rewriteImageInputForSafetyRetry,
-} from "@zoonk/ai/tasks/images/input-safety-rewrite";
+} from "@zoonk/ai/tasks/images/image-prompt-safety-rewrite";
 import { TEST_CASES } from "./test-cases";
 
 export const imageInputSafetyRewriteTask: Task<

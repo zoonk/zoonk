@@ -1,7 +1,7 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
-import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/level-test-bank-fixture";
-import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
@@ -10,13 +10,13 @@ import { start } from "workflow/api";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
 import { levelTestBankWorkflow } from "./level-test-bank-workflow";
 
-vi.mock("@zoonk/ai/tasks/audio", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/audio/generate-language-audio", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLanguageAudio: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/check-level-test-questions", async (importOriginal) => {
-  const { checkLikeTheKeys } = await import("@zoonk/ai/tasks/language/level-test-bank-fixture");
+  const { checkLikeTheKeys } = await import("@zoonk/ai/tasks/language/_test-utils/level-test-bank");
   return { ...(await importOriginal<object>()), checkLevelTestQuestions: vi.fn(checkLikeTheKeys) };
 });
 

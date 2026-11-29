@@ -7,7 +7,7 @@ import {
   speechClipResponseSchema,
 } from "@/lib/openapi/schemas/speech-clips";
 import { readBody } from "@/lib/request-input";
-import { requestSpeechClip } from "@zoonk/core/audio/speech-clip";
+import { requestSpeechClip } from "@zoonk/core/audio/request-speech-clip";
 import { type NextRequest, NextResponse } from "next/server";
 
 const SERVICE_UNAVAILABLE = 503;

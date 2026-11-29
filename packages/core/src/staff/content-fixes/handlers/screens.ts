@@ -188,12 +188,12 @@ export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   ];
 }
 
-export async function deleteWrittenFromScreen(
+export async function deleteWrittenFromScreens(
   tx: TransactionClient,
-  stepId: string,
+  stepIds: readonly string[],
 ): Promise<void> {
-  await tx.answerExplanation.deleteMany({ where: { stepId } });
-  await tx.tutorSharedAnswer.deleteMany({ where: { stepId } });
+  await tx.answerExplanation.deleteMany({ where: { stepId: { in: [...stepIds] } } });
+  await tx.tutorSharedAnswer.deleteMany({ where: { stepId: { in: [...stepIds] } } });
 }
 
 async function withWrittenFromScreen<Stored>(
@@ -313,7 +313,7 @@ export const stepSet = defineFixHandler({
     });
 
     await syncStepCheckQuestion(tx, step);
-    await deleteWrittenFromScreen(tx, stored.id);
+    await deleteWrittenFromScreens(tx, [stored.id]);
   },
   model: "Step",
   op: "set",
@@ -339,7 +339,7 @@ export const variantSet = defineFixHandler({
       where: { id: stored.id },
     });
 
-    await deleteWrittenFromScreen(tx, stepId);
+    await deleteWrittenFromScreens(tx, [stepId]);
   },
   model: "StepVariant",
   op: "set",

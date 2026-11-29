@@ -1,5 +1,5 @@
-import { ListeningPlayer } from "@zoonk/learn/listening/player";
-import { ListeningStimulus } from "@zoonk/learn/listening/stimulus";
+import { ListeningPlayer } from "@zoonk/learn/listening/listening-player";
+import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";

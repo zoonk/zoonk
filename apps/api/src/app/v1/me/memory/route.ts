@@ -1,9 +1,9 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { memorySettingsUpdateSchema } from "@zoonk/core/memory/contract";
-import { getCurrentUserMemory } from "@zoonk/core/memory/get";
-import { updateMemorySettings } from "@zoonk/core/memory/settings";
+import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
+import { memorySettingsUpdateSchema } from "@zoonk/core/memory/memory-contract";
+import { updateMemorySettings } from "@zoonk/core/memory/update-memory-settings";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function getMemory() {

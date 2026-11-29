@@ -1,5 +1,5 @@
 import { Experimental_OpenAIRealtimeModelLive as OpenAIRealtimeModelLive } from "@ai-sdk/openai";
-import { type ConversationTurn } from "@zoonk/core/language/conversations/contract";
+import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   Experimental_AbstractRealtimeSession as AbstractRealtimeSession,
   type Experimental_RealtimeServerEvent as RealtimeServerEvent,

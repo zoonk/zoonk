@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studySessionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { claimStudySessionSummaryVisit } from "@zoonk/core/sessions/summary-visit";
+import { claimStudySessionSummaryVisit } from "@zoonk/core/sessions/claim-study-session-summary-visit";
 import { studySessionSummaryVisitInputSchema } from "@zoonk/core/sessions/summary-visit-contract";
 import { type NextRequest, NextResponse } from "next/server";
 

@@ -1,6 +1,9 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { findSharedPicture } from "@zoonk/ai/tasks/lesson-spec/visuals";
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { findSharedPicture } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { repairNegativeMoney } from "@zoonk/utils/negative-money";
 import { type TextLayout } from "@zoonk/utils/text-flaws";

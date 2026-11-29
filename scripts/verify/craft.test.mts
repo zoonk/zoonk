@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- The fixtures are measurements in pixels. */
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { centerLeads, edgeLeads } from "./craft-edges.mts";

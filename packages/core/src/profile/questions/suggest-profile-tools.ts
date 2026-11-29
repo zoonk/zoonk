@@ -1,5 +1,5 @@
 import "server-only";
-import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-tools";
+import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";

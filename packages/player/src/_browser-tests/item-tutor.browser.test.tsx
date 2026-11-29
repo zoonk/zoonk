@@ -1,5 +1,9 @@
-import { type TutorItem } from "@zoonk/learn/question-tutor";
-import { TaskAside, TaskAsideContent, getTaskAsideRootProps } from "@zoonk/learn/task-layout";
+import {
+  TaskAside,
+  TaskAsideContent,
+  getTaskAsideRootProps,
+} from "@zoonk/learn/_components/task-layout";
+import { type TutorItem } from "@zoonk/learn/questions/question-tutor";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";

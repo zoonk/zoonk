@@ -1,13 +1,13 @@
 "use client";
 
 import { Link, getPathname } from "@/i18n/navigation";
-import { useAppLocale } from "@zoonk/learn/locale";
-import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/frame";
+import { SignUpMainAction, SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
-import { SignUpMainAction, SubscribeMainAction } from "@zoonk/learn/subscribe-gate";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { BusyContent, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getCourseStartRemedy } from "./course-start-remedy";

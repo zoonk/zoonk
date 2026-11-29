@@ -2,9 +2,9 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { memoryFactPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { memoryFactUpdateSchema } from "@zoonk/core/memory/contract";
-import { deleteMemoryFact } from "@zoonk/core/memory/delete-fact";
-import { updateMemoryFact } from "@zoonk/core/memory/update-fact";
+import { deleteMemoryFact } from "@zoonk/core/memory/delete-memory-fact";
+import { memoryFactUpdateSchema } from "@zoonk/core/memory/memory-contract";
+import { updateMemoryFact } from "@zoonk/core/memory/update-memory-fact";
 import { type NextRequest, NextResponse } from "next/server";
 
 type FactContext = RouteContext<"/v1/me/memory/facts/[factId]">;

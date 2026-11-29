@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/contract";
+import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { ChoiceRows } from "../_components/choice-rows";

@@ -1,6 +1,9 @@
 "use client";
 
-import { type SyllabusSubject, type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import {
+  type SyllabusSubject,
+  type SyllabusView,
+} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted, useFormatter } from "next-intl";

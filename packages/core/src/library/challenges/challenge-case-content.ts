@@ -1,4 +1,4 @@
-import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/schema";
+import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import {
   drawsWithCharacters,

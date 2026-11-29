@@ -5,7 +5,7 @@ import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { placementSittingInputSchema } from "@zoonk/core/learner/placement/focus-test-contract";
-import { startPlacementSitting } from "@zoonk/core/learner/placement/sitting";
+import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createPlacementSitting(

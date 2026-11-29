@@ -2,9 +2,12 @@ import {
   type SpeakingPaperPlan,
   listSpeakingPaperTasks,
   saveSpeakingPaper,
-} from "@zoonk/core/exams/mocks/speaking-paper";
-import { type CallWriting } from "@zoonk/core/language/conversations/call-writing";
-import { prepareSpeakingMock, writeUnitScenario } from "@zoonk/core/language/conversations/prepare";
+} from "@zoonk/core/exams/mocks/mock-speaking-paper";
+import { type CallWriting } from "@zoonk/core/language/conversations/call-writing-contract";
+import {
+  prepareSpeakingMock,
+  writeUnitScenario,
+} from "@zoonk/core/language/conversations/prepare-language-calls";
 import {
   type ExamCardDraft,
   type WrittenExamCard,
@@ -12,7 +15,7 @@ import {
   needsExamTaskCard,
   saveExamTask,
   writeExamTaskCard,
-} from "@zoonk/core/language/exam-speaking/write";
+} from "@zoonk/core/language/exam-speaking/write-exam-speaking";
 
 type LearnerGoal = { goalId: string; userId: string };
 

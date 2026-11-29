@@ -1,5 +1,5 @@
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/scope";
 import { startPairLevelTest } from "./goal-ahead";
 import { waitForGraphInputs } from "./goal-content-inputs";
 import { type GoalContentInput } from "./goal-content-workflow";

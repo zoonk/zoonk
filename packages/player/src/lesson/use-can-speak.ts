@@ -1,7 +1,7 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
-import { useCanRecord } from "@zoonk/ui/hooks/voice-recorder";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useCanRecord } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useLessonPlayerConfig } from "./lesson-player-context";
 
 /**

@@ -27,13 +27,6 @@ export const DESIGN_RULES: Rule[] = [
   },
   {
     files: UI,
-    line: /<(?:div|span|li)\b[^>]*\bonClick=/u,
-    name: "Click on a non-control",
-    question: "Use a button or link so keyboards and screen readers can reach it.",
-    role: "design",
-  },
-  {
-    files: UI,
     line: /^(?!.*focus-visible:).*\boutline-none\b/u,
     name: "Focus outline removed",
     question: "Is keyboard focus still visible (a focus-visible ring)?",
@@ -45,13 +38,6 @@ export const DESIGN_RULES: Rule[] = [
     name: "Motion",
     question:
       "Does zoonk-motion allow it here (everyday screens stay still), and does it have a calm reduced-motion version?",
-    role: "design",
-  },
-  {
-    files: UI,
-    line: /<img\b/u,
-    name: "Plain image",
-    question: "Use next/image (sizes, lazy loading, no layout shift).",
     role: "design",
   },
 ];

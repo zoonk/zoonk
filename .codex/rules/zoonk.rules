@@ -1,0 +1,42 @@
+# Commands the repository's instructions forbid, so a Codex session can't run them by accident.
+# A prefix matches only leading words: forms with a global flag (`git -C <path> push --force`) or the flag after free text (`git commit -m <message> --amend`) are caught only by the Claude Code hook, `scripts/agents/guard-command.mts`.
+prefix_rule(
+    pattern = ["git", "add", ["-A", "--all", ".", "./"]],
+    decision = "forbidden",
+    justification = "Stage only this change's own paths with `git add <path>`.",
+)
+prefix_rule(
+    pattern = ["git", "commit", ["--amend", "-a", "-am", "--all", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Add a new commit of this change's staged paths, and fix what the hooks report.",
+)
+prefix_rule(
+    pattern = ["git", "commit", ["-q", "--quiet", "--no-edit"], ["--amend", "-a", "-am", "--all", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Add a new commit of this change's staged paths, and fix what the hooks report.",
+)
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Push new commits; never rewrite or skip checks on a shared branch.",
+)
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Push new commits; never rewrite or skip checks on a shared branch.",
+)
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream"], "origin", ["--force", "-f", "--force-with-lease", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Push new commits; never rewrite or skip checks on a shared branch.",
+)
+prefix_rule(
+    pattern = ["git", "push", "origin", "HEAD", ["--force", "-f", "--force-with-lease", "--no-verify"]],
+    decision = "forbidden",
+    justification = "Push new commits; never rewrite or skip checks on a shared branch.",
+)
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "The user reviews and merges every pull request. Mark it ready and hand it back.",
+)

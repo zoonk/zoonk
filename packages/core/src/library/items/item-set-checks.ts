@@ -1,5 +1,5 @@
-import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-set";
-import { type ChartVisual, type PlotVisual } from "@zoonk/ai/tasks/visuals/schema";
+import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { type ChartVisual, type PlotVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";

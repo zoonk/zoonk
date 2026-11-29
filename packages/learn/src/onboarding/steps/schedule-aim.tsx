@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageAim, type LanguageAimView } from "@zoonk/core/language/aims";
+import { type LanguageAim, type LanguageAimView } from "@zoonk/core/language/aims/language-aims";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { AimName, AimPicker } from "../../language-aim/aim-picker";

@@ -2,10 +2,15 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
-import { hasMindMapsPage } from "@zoonk/core/mind-maps/contract";
-import { listGoalMindMaps } from "@zoonk/core/mind-maps/list";
-import { toMindMapsPage } from "@zoonk/learn/mind-maps/page";
-import { MEASURED_CLASS, PAGE_COLUMN_CLASS, PageTitle, pageMeasureClass } from "@zoonk/learn/page";
+import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
+import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
+import {
+  MEASURED_CLASS,
+  PAGE_COLUMN_CLASS,
+  PageTitle,
+  pageMeasureClass,
+} from "@zoonk/learn/_components/page";
+import { toMindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { DetailHero, DetailHeroText } from "@zoonk/ui/components/detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";

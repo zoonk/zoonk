@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { mistakePatternPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readPathParams } from "@/lib/request-input";
-import { getMistakePattern } from "@zoonk/core/language/patterns/get";
+import { getMistakePattern } from "@zoonk/core/language/patterns/get-mistake-pattern";
 import { NextResponse } from "next/server";
 
 async function getPattern(

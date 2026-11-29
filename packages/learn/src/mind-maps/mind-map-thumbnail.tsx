@@ -4,7 +4,7 @@ import {
   MIND_MAP_THUMBNAIL_WIDTH,
   type MindMapImage,
   type MindMapOutline as Outline,
-} from "@zoonk/core/mind-maps/contract";
+} from "@zoonk/core/mind-maps/mind-map-contract";
 import { toMindMapSrc } from "./_utils/mind-map-urls";
 import { useMindMapAlt } from "./mind-map-description";
 

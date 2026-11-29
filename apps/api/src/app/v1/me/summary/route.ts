@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { getLearnerSummary } from "@zoonk/core/learner/summary";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import { resolveUsageDataSharing } from "@zoonk/utils/usage-data";
 import { NextResponse } from "next/server";

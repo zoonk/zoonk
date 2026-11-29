@@ -1,6 +1,6 @@
 "use client";
 
-import { type WritingStartAnswer } from "@zoonk/learn/writing";
+import { type WritingStartAnswer } from "@zoonk/learn/writing/writing-screen";
 
 /**
  * How the learner's own tap answered, carried to the question's page in this tab only. The address

@@ -96,9 +96,10 @@ describe("pr:media adopt, an Android render into a capture folder", () => {
     });
   });
 
-  it("fails a render from an uncommitted tree, or one older than a commit to the app", async () => {
+  it("fails a render from an uncommitted tree, or one from a commit this branch doesn't hold", async () => {
     const dirty = await adoptAndCheck([render({ uncommitted: sha256("draft") })]);
-    const stale = await adoptAndCheck([render({ commit: fixture.older, uncommitted: "clean" })]);
+    const rebased = { commit: sha256("rebased away"), uncommitted: "clean" };
+    const stale = await adoptAndCheck([render(rebased)]);
 
     assert.deepEqual(kinds(dirty.result), [
       "uncommitted",
@@ -159,7 +160,6 @@ describe("pr:media adopt, an Android render into a capture folder", () => {
       after.result.problems.filter((problem) =>
         /measurements were not recorded/u.test(problem.detail ?? ""),
       ).length,
-      // oxlint-disable-next-line no-magic-numbers -- Version 1 omits four new relationships.
       4,
     );
 

@@ -1,5 +1,5 @@
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import {
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,

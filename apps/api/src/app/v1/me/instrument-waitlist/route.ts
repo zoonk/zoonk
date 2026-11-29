@@ -2,9 +2,9 @@ import { accessErrorCodes } from "@/lib/access-error-codes";
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
-import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/contract";
-import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join";
-import { listInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/list";
+import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
+import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
+import { listInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/list-instrument-waitlist";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function listEntries() {

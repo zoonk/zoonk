@@ -2,7 +2,7 @@ import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/compone
 import { type AdminReviewFlag, listOpenReviewFlags } from "@/data/review-flags/list-review-flags";
 import { formatDate, toWords } from "@/lib/format";
 import { getItemLabel } from "@/lib/item-label";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import Link from "next/link";
 import { ReviewFlagActions } from "./review-flag-actions";
 

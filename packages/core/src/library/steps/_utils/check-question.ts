@@ -1,4 +1,4 @@
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/schemas";
+import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { safeParseStepContent } from "../contract/step-contract";
 
 export function toCheckQuestion(

@@ -2,8 +2,8 @@ import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
 import { getLessonHref } from "@/lib/public/public-hrefs";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
-import { CURRENT_ROW_CLASS, LIST_ROW_INTERACTIVE_CLASS } from "@zoonk/learn/list";
-import { ROUTE_CLASS, ROUTE_ROWS_CLASS, RouteMark } from "@zoonk/learn/route-line";
+import { CURRENT_ROW_CLASS, LIST_ROW_INTERACTIVE_CLASS } from "@zoonk/learn/_components/list-group";
+import { ROUTE_CLASS, ROUTE_ROWS_CLASS, RouteMark } from "@zoonk/learn/_components/route-line";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const ROW_CLASS = cn(LIST_ROW_INTERACTIVE_CLASS, "items-start py-3");

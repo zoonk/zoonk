@@ -3,7 +3,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { appleSubscriptionRequestSchema } from "@zoonk/core/subscriptions/apple-contract";
-import { syncCurrentUserAppleSubscription } from "@zoonk/core/subscriptions/apple-sync";
+import { syncCurrentUserAppleSubscription } from "@zoonk/core/subscriptions/sync-apple-subscription";
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest, NextResponse } from "next/server";
 import { getAppleSubscriptionErrorResponse } from "./_utils/apple-subscription-error";

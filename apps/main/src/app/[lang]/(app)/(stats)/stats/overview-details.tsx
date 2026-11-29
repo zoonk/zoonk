@@ -2,7 +2,6 @@ import { Link } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
 import { type getScoreHistory } from "@zoonk/core/progress/get-score-history";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
-import { toLabelCase } from "@zoonk/learn/label-case";
 import {
   ListGroup,
   ListRow,
@@ -12,13 +11,14 @@ import {
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
+} from "@zoonk/learn/_components/list-group";
 import {
   PageSection,
   PageSectionDetail,
   PageSectionHeader,
   PageSectionTitle,
-} from "@zoonk/learn/page";
+} from "@zoonk/learn/_components/page";
+import { toLabelCase } from "@zoonk/learn/_utils/label-case";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { formatMetricPercent } from "@zoonk/utils/number";
 import { ChevronRightIcon } from "lucide-react";

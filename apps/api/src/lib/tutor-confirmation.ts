@@ -1,6 +1,6 @@
 import { getBrowserLocale } from "@/i18n/locale";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tool-offer-contract";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { fieldMapViewSchema } from "@zoonk/core/view-models/map/contract";
+import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { type PlanItemStatus, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";

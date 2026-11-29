@@ -1,24 +1,27 @@
-import { targetCutoffSchema } from "@zoonk/core/exams/cutoffs/contract";
-import { examDocumentSchema } from "@zoonk/core/exams/document";
-import { EXAM_DAY_CHECKLIST_KEYS, EXAM_STAGES } from "@zoonk/core/exams/final-stretch/rules";
+import { targetCutoffSchema } from "@zoonk/core/exams/cutoffs/target-cutoff-contract";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import {
+  EXAM_DAY_CHECKLIST_KEYS,
+  EXAM_STAGES,
+} from "@zoonk/core/exams/final-stretch/final-stretch-rules";
 import {
   MOCK_PURPOSES,
   mockShapeSchema,
   netCalibrationSchema,
-} from "@zoonk/core/exams/mocks/contract";
-import { examResultScaleSchema } from "@zoonk/core/exams/results/contract";
+} from "@zoonk/core/exams/mocks/mock-contract";
+import { examResultScaleSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { writtenProjectionSchema } from "@zoonk/core/exams/scoring/written-points-contract";
 import {
   DAY_BEFORE_PLANS,
   type ExamMomentView,
   type ExamView,
-} from "@zoonk/core/exams/view/contract";
-import { speakingMockExamSchema } from "@zoonk/core/language/conversations/contract";
-import { speakingPaperViewSchema } from "@zoonk/core/language/exam-speaking/contract";
-import { TOPIC_FREQUENCY_LEVELS } from "@zoonk/core/library/exams/blueprint-past-contract";
+} from "@zoonk/core/exams/view/exam-view-contract";
+import { speakingMockExamSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { speakingPaperViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { examMapSchema } from "./exam-map";
 import { examMockSummarySchema } from "./exam-mock-summary";
 import { examMockProgressSchema } from "./exam-progress";
 import { examScoringSchema } from "./exam-scoring";
@@ -99,50 +102,6 @@ export const examMomentSchema = z
       }),
   })
   .meta({ id: "ExamMoment" }) satisfies z.ZodType<ExamMomentView>;
-
-const examMapLevelSchema = z.object({
-  mastered: z.number().int().min(0),
-  solid: z.number().int().min(0),
-  studied: z.number().int().min(0),
-  total: z.number().int().min(0),
-});
-
-const examMapTopicSchema = z.object({
-  appearances: z.number().int().min(0).nullable(),
-  frequency: z.enum(TOPIC_FREQUENCY_LEVELS).nullable(),
-  name: z.string(),
-});
-
-const examMapSubjectSchema = z.object({
-  frequency: z.enum(TOPIC_FREQUENCY_LEVELS).nullable(),
-  group: z
-    .string()
-    .nullable()
-    .meta({
-      description:
-        "The notice's group for the subject, such as its basic knowledge part (P1); null when the notice has none",
-    }),
-  level: examMapLevelSchema.nullable(),
-  name: z.string(),
-  questions: z.number().int().nullable(),
-  share: z.number().min(0).max(1).nullable(),
-  topics: z.array(examMapTopicSchema),
-});
-
-const examMapSchema = z
-  .object({
-    hasFrequency: z.boolean(),
-    questionsSource: z
-      .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
-      .nullable()
-      .meta({
-        description:
-          "Where the subjects' question counts come from when the notice gives none: the exam's latest edition, as one source counted it",
-      }),
-    subjects: z.array(examMapSubjectSchema),
-    topicCount: z.number().int().min(0),
-  })
-  .meta({ id: "ExamMap" });
 
 export const examResultResponseSchema = z
   .object({

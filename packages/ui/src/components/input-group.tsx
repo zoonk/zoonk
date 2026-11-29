@@ -44,7 +44,7 @@ function InputGroupAddon({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events jsx-a11y/no-noninteractive-element-interactions -- convenience click, input is keyboard accessible
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- A click only focuses the group's input, which the keyboard already reaches.
     <div
       className={cn(inputGroupAddonVariants({ align }), className)}
       data-align={align}

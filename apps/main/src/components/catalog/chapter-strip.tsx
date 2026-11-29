@@ -2,7 +2,7 @@ import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
-import { ROUTE_CLASS, getRouteStationClass } from "@zoonk/learn/route-line";
+import { ROUTE_CLASS, getRouteStationClass } from "@zoonk/learn/_components/route-line";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 

@@ -15,7 +15,7 @@ Failure paths count as much as happy paths: a lost answer on a bad connection ca
 ## Queries and waiting
 
 - Prefer `getByRole`, then `getByLabel`, `getByText`, or `getByPlaceholder`. Do not use CSS, `data-testid`, `data-slot`, or `.locator()` selectors. If the UI lacks an accessible query, fix its semantics. Scope queries to a meaningful region rather than hiding ambiguous matches with `.first()`.
-- Use Playwright's auto-waiting and assertions for the actual state: a saved indicator, validation message, enabled action, changed URL, or persisted record. Arbitrary sleeps and `networkidle` do not prove readiness.
+- Use Playwright's auto-waiting and assertions for the actual state: a saved indicator, validation message, enabled action, changed URL, or persisted record. Arbitrary sleeps and `networkidle` do not prove readiness, and a load state means nothing after a client-side navigation: `waitForLoadState` after a `<Link>` tap returns at once. Filter `getByRole("alert")` by text, since Next's route announcer is an alert too. `Response.finished()` never settles when a load fails after its headers: for a held route, keep the `Request`, await `request.response()` and assert `request.failure()` is null.
 - To act on a page before it hydrates, as a learner on a slow phone does, hold its scripts with `holdScripts` (`@zoonk/e2e/hydration`), act, then release them. `expectHydrated` waits until React owns an element.
 - Visibility does not prove an element is stable or receives pointer events. Investigate overlays, animations, stale elements, and product behavior before considering forced interactions. Do not use `force: true` as the standard fix for a flaky click.
 - `page.route()` intercepts browser requests, not downstream calls made on the server. Exercise real validation for server-action error cases or control the narrow external boundary through an existing test harness.
@@ -62,3 +62,5 @@ For a demonstrated timing or isolation concern, use `--repeat-each=2` or another
 ## `instant()` tests
 
 An `instant()` test guards the chosen prefetched UI under the network lock, not a blanket ban on skeletons. Preserve Today's learner-day and Start-button contract. Hard loads and incomplete or absent prefetches may show skeletons: the static shell must respond immediately while content streams. Check blank screens, slow paints and frozen taps in production page measurements and filmstrips.
+
+Under `instant()` the lock cookie also rides on the page's Server Action requests, which then get the prerendered shell instead of running. When the page calls an action on mount, resend it without that cookie (`route.fetch` with the `cookie` header minus `next-instant-navigation-testing`, then `route.fulfill`). A link's runtime prefetch (`next-router-prefetch: 2`) ends as `requestfailed`, because Next cancels its body after the static segment, so a fence waits for it to finish or fail.

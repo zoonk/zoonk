@@ -3,7 +3,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getMistakePattern } from "@zoonk/core/language/patterns/get";
+import { getMistakePattern } from "@zoonk/core/language/patterns/get-mistake-pattern";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

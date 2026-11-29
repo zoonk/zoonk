@@ -4,7 +4,7 @@ import {
   type FindOfficialSourcesParams,
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
-import { fetchDocument } from "@zoonk/core/library/sources/fetch";
+import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { isFileNameTitle } from "@zoonk/core/library/sources/file-name-title";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";

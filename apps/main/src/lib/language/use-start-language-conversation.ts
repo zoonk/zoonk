@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { type ConversationConnection } from "@zoonk/learn/language/conversation";
+import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
 import { useCallback } from "react";
 import {
   type LanguageConversationRequest,

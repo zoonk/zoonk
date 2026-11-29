@@ -1,4 +1,7 @@
-import { type WrittenLesson, type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {

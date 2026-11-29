@@ -7,7 +7,7 @@ import { goalGenerationQuerySchema } from "@/lib/openapi/schemas/content-generat
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { getGoalGenerationId } from "@zoonk/core/goals/generation-id";
+import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
 import { getGoalGenerationAccess } from "@zoonk/core/lookahead/goal-generation-access";
 import { type NextRequest, NextResponse } from "next/server";
 

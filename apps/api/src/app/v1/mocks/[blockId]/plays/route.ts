@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { mockPlayInputSchema } from "@zoonk/core/exams/mocks/answer-contract";
-import { recordMockPlay } from "@zoonk/core/exams/mocks/record-play";
+import { mockPlayInputSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { recordMockPlay } from "@zoonk/core/exams/mocks/record-mock-play";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function postPlay(request: NextRequest, context: RouteContext<"/v1/mocks/[blockId]/plays">) {

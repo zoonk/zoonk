@@ -1,18 +1,18 @@
-import { unshownCertificatesSchema } from "@zoonk/core/certificates/contract";
+import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
 import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
-import { examDocumentSchema } from "@zoonk/core/exams/document";
 import {
   writingPromptSchema,
   writingResultSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
-import { mockAnswerSchema } from "@zoonk/core/exams/mocks/answer-contract";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import {
   MOCK_PURPOSES,
   MOCK_SCORINGS,
   mockResultSchema,
   mockShapeSchema,
-} from "@zoonk/core/exams/mocks/contract";
-import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/contract";
+} from "@zoonk/core/exams/mocks/mock-contract";
+import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";

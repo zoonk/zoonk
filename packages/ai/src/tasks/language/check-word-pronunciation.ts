@@ -17,12 +17,10 @@ import systemPrompt from "./check-word-pronunciation.prompt.md";
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["google/gemini-3.8-flash", "xiaomi/mimo-v2.6-pro"] as const;
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model writes what it heard before choosing. */
 const schema = z.object({
   heard: z.string(),
   pronunciation: z.enum(["native", "english", "unclear"]),
 });
-/* oxlint-enable eslint/sort-keys */
 
 export type WordPronunciationCheck = z.infer<typeof schema> & {
   /** Called native, and what it heard is closer to the word's IPA than to the English reading. */

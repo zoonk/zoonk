@@ -1,4 +1,3 @@
-/* oxlint-disable no-await-in-loop -- Wait for consecutive layout observations in one page. */
 import { type Page } from "@playwright/test";
 import { compareLayout, snapshotLayout } from "./states-probe.mts";
 
@@ -26,14 +25,17 @@ export async function settle(page: Page, ms: number) {
   );
 }
 
+async function stayedStill(page: Page): Promise<boolean> {
+  await page.evaluate(snapshotLayout, "step");
+  await page.waitForTimeout(STILL_MS);
+  const { moved } = await page.evaluate(compareLayout, "");
+  return moved.length === 0;
+}
+
 export async function holdStill(page: Page) {
   for (let tries = 0; tries < STILL_TRIES; tries += 1) {
-    await page.evaluate(snapshotLayout, "step");
-    await page.waitForTimeout(STILL_MS);
-
-    const { moved: changed } = await page.evaluate(compareLayout, "");
-
-    if (changed.length === 0) {
+    // oxlint-disable-next-line no-await-in-loop -- Polls one page until a layout read matches the one before it.
+    if (await stayedStill(page)) {
       return;
     }
   }

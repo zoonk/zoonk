@@ -1,17 +1,17 @@
 import { type Task } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import { type WritingEvidence, gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
-import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import {
   applyWritingArithmetic,
   buildWritingFeedback,
-} from "@zoonk/core/exams/essays/writing-feedback";
+} from "@zoonk/core/exams/essays/_utils/writing-feedback";
+import { getWritingGraderSheet } from "@zoonk/core/exams/essays/_utils/writing-sheet";
+import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,
   countWritingLines,
 } from "@zoonk/core/exams/essays/writing-lines";
-import { getWritingGraderSheet } from "@zoonk/core/exams/essays/writing-sheet";
 import { type GradeWritingExpected, type GradeWritingInput } from "./cases/shared";
 import { scoreWritingGrade } from "./scorer";
 import { TEST_CASES } from "./test-cases";

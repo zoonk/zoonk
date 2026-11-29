@@ -1020,7 +1020,7 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(grade.correctAnswer, "251.54")
   }
 
-  // Mirrors core's `activity-answers.test.ts` and `@zoonk/utils` `rounded-answer.test.ts`.
+  // Mirrors core's `activity-answers.unit.test.ts` and `@zoonk/utils` `rounded-answer.test.ts`.
   func testANumberRoundedToThePlacesTypedIsRightWithTwoSignificantDigits() {
     let rise = { (typed: Double) in
       LessonGrading.isNumericAnswerRight(

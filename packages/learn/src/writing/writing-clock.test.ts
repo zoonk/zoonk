@@ -1,4 +1,4 @@
-import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/contract";
+import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-contract";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWritingClock } from "./writing-clock";

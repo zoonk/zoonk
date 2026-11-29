@@ -1,23 +1,25 @@
 "use client";
 
-import { type CeremonyMilestone, MilestoneCeremony } from "@zoonk/learn/ceremony";
-import { Eyebrow } from "@zoonk/learn/eyebrow";
-import { MomentReadouts } from "@zoonk/learn/moment-readouts";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { MomentReadouts } from "@zoonk/learn/_components/moment-readouts";
+import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
+import {
+  StepCard,
+  StepDetail,
+  StepHeader,
+  StepTitleNumber,
+} from "@zoonk/learn/_components/step-card";
+import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { DayMoment, StepWithDayMoment } from "@zoonk/learn/session/day-moment";
 import { MomentSavingTitle } from "@zoonk/learn/session/moment-header";
-import { StatTile, StatTiles } from "@zoonk/learn/stat-tile";
-import { StepCard, StepDetail, StepHeader, StepTitleNumber } from "@zoonk/learn/step-card";
-import { TricksterArt } from "@zoonk/learn/trickster-art";
-import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
-import { useState } from "react";
 
 type DayMomentProps = React.ComponentProps<typeof DayMoment>;
 type MissionMomentView = NonNullable<DayMomentProps["missionMoment"]>;
 type LearnBuddy = NonNullable<DayMomentProps["buddy"]>;
 
-const BUDDY: LearnBuddy = {
+export const BUDDY: LearnBuddy = {
   beltColor: "yellow",
   energy: 80,
   glasses: "round",
@@ -28,11 +30,11 @@ const BUDDY: LearnBuddy = {
 
 const BONUS = 50;
 
-function ignore() {
+export function ignore() {
   // Nothing to record.
 }
 
-const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
+export const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: ignore },
   linkComponent: ({ children, className, href }) => (
     <a className={className} href={href}>
@@ -284,39 +286,6 @@ export function ChallengeWonSpecimen() {
           reached={NOTHING_REACHED}
         />
       </div>
-    </LearnProvider>
-  );
-}
-
-const CEREMONIES: readonly { label: string; milestone: CeremonyMilestone }[] = [
-  { label: "New belt", milestone: { id: "belt", key: "orange", kind: "belt" } },
-  { label: "Buddy grows", milestone: { id: "stage", key: "young", kind: "buddyStage" } },
-  { label: "New glasses", milestone: { id: "glasses", key: "star", kind: "glasses" } },
-];
-
-export function CeremonySpecimen() {
-  const [open, setOpen] = useState<CeremonyMilestone | null>(null);
-
-  return (
-    <LearnProvider adapters={ADAPTERS}>
-      <div className="flex flex-wrap gap-2">
-        {CEREMONIES.map(({ label, milestone }) => (
-          <Button key={milestone.id} onClick={() => setOpen(milestone)} variant="outline">
-            {label}
-          </Button>
-        ))}
-      </div>
-
-      {open && (
-        <MilestoneCeremony
-          buddy={BUDDY}
-          key={open.id}
-          milestone={open}
-          onClose={() => setOpen(null)}
-          onShown={ignore}
-          onWearGlasses={async () => true}
-        />
-      )}
     </LearnProvider>
   );
 }

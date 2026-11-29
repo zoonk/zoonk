@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageUnitView } from "@zoonk/core/view-models/language/contract";
+import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import {

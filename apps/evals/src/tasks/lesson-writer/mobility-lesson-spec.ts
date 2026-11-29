@@ -1,5 +1,5 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 
 /**
  * A production lesson (8 Nov 2026) whose guess is right under one measure only: the ratio of the

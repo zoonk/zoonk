@@ -1,4 +1,4 @@
-import { useMeasuredWidth } from "@zoonk/ui/hooks/measured-width";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { SPEECH_LEVEL } from "@zoonk/ui/lib/microphone-level";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -91,7 +91,6 @@ function LevelTrack({ live, readLevel }: { live: boolean; readLevel: () => numbe
           <rect
             fill="currentColor"
             height={BAR_WIDTH}
-            // oxlint-disable-next-line react/no-array-index-key -- A bar is its place in the track.
             key={index}
             rx={BAR_WIDTH / 2}
             width={BAR_WIDTH}

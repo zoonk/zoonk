@@ -5,7 +5,7 @@ import { openStudyDayBodySchema } from "@/lib/openapi/schemas/open-study-day";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { serializeStudySession } from "@/lib/study-session-serializers";
-import { openStudyDay } from "@zoonk/core/sessions/open";
+import { openStudyDay } from "@zoonk/core/sessions/open-study-day";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function openDay(

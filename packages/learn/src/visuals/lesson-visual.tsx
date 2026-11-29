@@ -1,6 +1,6 @@
 "use client";
 
-import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract";
+import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract/step-contract";
 import { ChartVisualView } from "./chart-visual";
 import { PlotVisualView } from "./plot-visual";
 import { TimelineVisualView } from "./timeline-visual";

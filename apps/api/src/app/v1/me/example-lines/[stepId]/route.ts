@@ -7,7 +7,7 @@ import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import {
   getStepExampleLine,
   requestStepExampleLine,
-} from "@zoonk/core/library/variants/example-line";
+} from "@zoonk/core/library/variants/get-step-example-line";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function exampleLine(

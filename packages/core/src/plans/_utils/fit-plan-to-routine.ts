@@ -1,5 +1,5 @@
 import "server-only";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/routine-fit";
+import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { type Goal, prisma } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../daily-minutes";

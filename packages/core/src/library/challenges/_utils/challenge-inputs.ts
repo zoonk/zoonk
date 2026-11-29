@@ -1,5 +1,5 @@
 import "server-only";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { type Lesson } from "@zoonk/db";
 import { type ChallengeLessonSpec } from "../challenge-lesson-spec";
 

@@ -1,4 +1,4 @@
-import { type ActivityTemplateId } from "@zoonk/core/library/activities/templates";
+import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
 import {
   type ActivityRendererEntry,
   defineActivityRenderer,

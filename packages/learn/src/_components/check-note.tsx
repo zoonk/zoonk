@@ -1,6 +1,6 @@
 "use client";
 
-import { useTakingLong } from "@zoonk/ui/hooks/taking-long";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { useExtracted } from "next-intl";
 
 /** How long a check runs before its screen says it's taking longer than usual. */

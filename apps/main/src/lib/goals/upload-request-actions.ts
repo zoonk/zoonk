@@ -1,6 +1,6 @@
 "use server";
 
-import { dismissGoalUploadRequest } from "@zoonk/core/library/sources/upload-request";
+import { dismissGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

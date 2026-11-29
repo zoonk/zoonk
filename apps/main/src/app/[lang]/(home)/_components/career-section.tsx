@@ -7,8 +7,8 @@ import {
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
-} from "@zoonk/learn/list";
-import { StatusMark } from "@zoonk/learn/status-mark";
+} from "@zoonk/learn/_components/list-group";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { getExtracted } from "next-intl/server";
 import {
   EXAMPLE_ROWS_CLASS,

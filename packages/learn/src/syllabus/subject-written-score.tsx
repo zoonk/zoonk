@@ -1,7 +1,7 @@
 "use client";
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import {

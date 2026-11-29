@@ -3,7 +3,7 @@
 import { postAdminApi } from "@/lib/admin-api";
 import { assertAdmin } from "@/lib/admin-guard";
 import { type AdminActionState } from "@/lib/use-admin-action-state";
-import { dismissReviewFlagForAdmin } from "@zoonk/core/library/review-flags/admin";
+import { dismissReviewFlagForAdmin } from "@zoonk/core/library/review-flags/review-flags-admin";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";

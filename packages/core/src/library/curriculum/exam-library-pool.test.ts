@@ -95,10 +95,9 @@ describe("an exam's reusable Library skill pool", () => {
       itemFixture({ examBlueprintId: otherBlueprint.id, language: "pt", skillId: other.id }),
     ]);
 
-    vi.mocked(getSession).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Merges only read the identity and role.
-      { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-    );
+    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
+      ReturnType<typeof getSession>
+    >);
 
     await expect(
       mergeSkillForAdmin({ duplicateId: merged.id, survivorId: survivor.id }),

@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/contract";
+import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
-import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/map";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- The fixtures are layout in pixels. */
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { findOverlaps, overlapFindings } from "./press-checks.mts";

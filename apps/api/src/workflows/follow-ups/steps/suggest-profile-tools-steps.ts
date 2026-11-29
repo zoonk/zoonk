@@ -1,7 +1,7 @@
 import {
   finishProfileToolSuggestions,
   writeProfileToolSuggestions,
-} from "@zoonk/core/profile/questions/suggest-tools";
+} from "@zoonk/core/profile/questions/suggest-profile-tools";
 
 export async function writeProfileToolSuggestionsStep(
   task: Parameters<typeof writeProfileToolSuggestions>[0],

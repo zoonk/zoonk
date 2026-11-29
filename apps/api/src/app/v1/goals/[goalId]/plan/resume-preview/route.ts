@@ -2,7 +2,7 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getGoalResumePreview } from "@zoonk/core/plans/resume-preview";
+import { getGoalResumePreview } from "@zoonk/core/plans/get-goal-resume-preview";
 import { NextResponse } from "next/server";
 
 async function readResumePreview(

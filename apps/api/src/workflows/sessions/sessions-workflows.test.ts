@@ -1,8 +1,8 @@
-import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/plan-fixture";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/script";
-import { generateItems } from "@zoonk/ai/tasks/items/generate";
+import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
+import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
+import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";

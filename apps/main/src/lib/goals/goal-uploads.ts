@@ -4,10 +4,10 @@ import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import {
   type SourceReadStatus,
   sourceReadStatusSchema,
-} from "@zoonk/core/library/sources/contract";
-import { received } from "@zoonk/learn/help-limit";
-import { type AttachOutcome } from "@zoonk/learn/onboarding/actions";
-import { getUsageRefusal } from "@zoonk/player/usage-refusal";
+} from "@zoonk/core/library/sources/source-contract";
+import { received } from "@zoonk/learn/_components/help-limit-notice";
+import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { getUsageRefusal } from "@zoonk/player/questions/lesson-question-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadFolder } from "@zoonk/utils/user-blobs";

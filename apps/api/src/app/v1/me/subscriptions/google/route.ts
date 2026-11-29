@@ -4,7 +4,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
 import { googlePlaySubscriptionRequestSchema } from "@zoonk/core/subscriptions/google-play-contract";
-import { syncCurrentUserGooglePlaySubscription } from "@zoonk/core/subscriptions/google-play-sync";
+import { syncCurrentUserGooglePlaySubscription } from "@zoonk/core/subscriptions/sync-google-play-subscription";
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest, NextResponse } from "next/server";
 import { getGooglePlaySubscriptionErrorResponse } from "./_utils/google-play-subscription-error";

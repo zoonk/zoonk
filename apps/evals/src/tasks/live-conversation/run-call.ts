@@ -5,11 +5,11 @@ import {
   getLiveConversationLanguageName,
   hasLiveCallVariety,
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/contract";
 import {
   buildLiveCallScript,
   getObjectivesProgressCue,
-} from "@zoonk/core/language/conversations/live-call-script";
+} from "@zoonk/core/language/conversations/_utils/live-call-script";
+import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   type CallTurn,
   type SimulatedLearner,

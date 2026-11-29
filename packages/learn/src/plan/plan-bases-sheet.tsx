@@ -1,7 +1,7 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type PlanBaseView, type PlanBasesView } from "@zoonk/core/plans/view-contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PlanBaseView, type PlanBasesView } from "@zoonk/core/plans/plan-view-contract";
 import {
   Drawer,
   DrawerContent,

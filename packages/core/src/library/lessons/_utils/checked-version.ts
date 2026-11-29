@@ -1,9 +1,9 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/schema";
-import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { safeAsync } from "@zoonk/utils/error";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";

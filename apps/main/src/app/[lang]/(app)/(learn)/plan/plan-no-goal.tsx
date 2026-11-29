@@ -1,5 +1,11 @@
-import { getSession } from "@zoonk/core/users/session";
-import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "@zoonk/learn/page";
+import { getSession } from "@zoonk/core/users/get-session";
+import {
+  Page,
+  PageHeader,
+  PageHeaderContent,
+  PageSubtitle,
+  PageTitle,
+} from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { PlanGoalStart } from "./plan-goal-start";

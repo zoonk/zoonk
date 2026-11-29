@@ -4,7 +4,7 @@ import {
   findWrittenTaskSubjects,
   listTaskSubjectInputs,
 } from "@zoonk/ai/tasks/research/find-written-task-subjects";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-documents";
+import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 
 /** Ties each written task to the subjects the notice says its questions are on; none without written tasks. */
 export async function readWrittenTaskSubjectsStep({

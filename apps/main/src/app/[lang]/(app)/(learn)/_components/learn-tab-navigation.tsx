@@ -6,16 +6,16 @@ import { usePathname } from "@/i18n/navigation";
 import { getActiveTab } from "@/lib/learn/active-tab";
 import { useTabMissions } from "@/lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
-import { markAppEntry } from "@zoonk/learn/bar";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
-import { useGoalSwitchPending } from "@zoonk/learn/goal-switcher";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { useGoalSwitchPending } from "@zoonk/learn/shell/goal-switcher";
+import { markAppEntry } from "@zoonk/learn/shell/learn-bar";
 import {
   LearnBottomNavigation,
   LearnSideNavigation,
   type LearnTab,
   type LearnTabMissions,
-} from "@zoonk/learn/navigation";
-import { LearnShellMain } from "@zoonk/learn/shell";
+} from "@zoonk/learn/shell/learn-navigation";
+import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";

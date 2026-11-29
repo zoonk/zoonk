@@ -1,27 +1,27 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
 import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
   memoryInsightAnswerSchema,
-} from "@zoonk/core/memory/contract";
-import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond";
-import { catchUpToday } from "@zoonk/core/sessions/catch-up";
+} from "@zoonk/core/memory/memory-contract";
+import { addExtraStudyBlock } from "@zoonk/core/sessions/add-extra-study-block";
+import { catchUpToday } from "@zoonk/core/sessions/catch-up-today";
+import { claimStudySessionSummaryVisit } from "@zoonk/core/sessions/claim-study-session-summary-visit";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
-import { addExtraStudyBlock } from "@zoonk/core/sessions/extra-block";
-import { finishStudyBlock } from "@zoonk/core/sessions/finish-block";
+import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
 import { openStudyBlock } from "@zoonk/core/sessions/open-block";
 import {
   type OpenStudyBlockInput,
   type StudyBlockOpening,
   openStudyBlockInputSchema,
 } from "@zoonk/core/sessions/open-block-contract";
-import { saveDayForMission } from "@zoonk/core/sessions/save-for-mission";
-import { recordStudySessionStop } from "@zoonk/core/sessions/stop";
-import { claimStudySessionSummaryVisit } from "@zoonk/core/sessions/summary-visit";
+import { saveDayForMission } from "@zoonk/core/sessions/save-day-for-mission";
+import { recordStudySessionStop } from "@zoonk/core/sessions/stop-study-session";
 import { studySessionSummaryVisitInputSchema } from "@zoonk/core/sessions/summary-visit-contract";
-import { type StudyFinishOutcome } from "@zoonk/learn/session/types";
+import { type StudyFinishOutcome } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
