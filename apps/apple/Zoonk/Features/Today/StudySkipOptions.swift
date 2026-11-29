@@ -12,15 +12,15 @@ struct StudySkipButton: View {
     Button(action: action) {
       if skipped {
         Label {
-          Text("Skip for today", tableName: "Today")
+          Text("Skip this for today", tableName: "Today")
         } icon: {
-          Image(systemName: "forward.end")
+          Image(systemName: "calendar.badge.minus")
         }
       } else {
         Label {
           Text("Put back today", tableName: "Today")
         } icon: {
-          Image(systemName: "arrow.uturn.backward")
+          Image(systemName: "calendar.badge.plus")
         }
       }
     }

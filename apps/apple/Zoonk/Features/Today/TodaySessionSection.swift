@@ -9,7 +9,21 @@ struct TodayDisclosures {
 }
 
 struct TodaySessionSection: View {
+  /// Where VoiceOver lands once a skip or a put-back moves a row: the fold now holding it, or the
+  /// restored row's "…".
+  private enum SkipFocus: Hashable {
+    case doneFold
+    case options(position: Int)
+  }
+
+  private struct PendingSkip: Equatable {
+    let position: Int
+    let skipped: Bool
+  }
+
   @Environment(AppRouter.self) private var router
+  @AccessibilityFocusState private var skipFocus: SkipFocus?
+  @State private var pendingSkip: PendingSkip?
 
   let view: TodayView
   let busy: TodayDayView.Tap?
@@ -39,7 +53,19 @@ struct TodaySessionSection: View {
     }
     // Main's status line closes the day's list with a hairline, and opens a day with no list.
     .listSectionSeparator(
-      status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom)
+      status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom
+    )
+    .onChange(of: skippedPositions) { _, skipped in
+      guard let pending = pendingSkip, skipped.contains(pending.position) == pending.skipped
+      else { return }
+
+      pendingSkip = nil
+      skipFocus = pending.skipped ? .doneFold : .options(position: pending.position)
+    }
+  }
+
+  private var skippedPositions: [Int] {
+    session.blocks.filter { $0.status == .skipped }.map(\.position)
   }
 
   @ViewBuilder
@@ -56,7 +82,11 @@ struct TodaySessionSection: View {
     if foldsDone {
       DayFoldRow(
         isOpen: $disclosures.showsDone, isDone: true, count: done.count,
-        skipped: done.filter { $0.status == .skipped }.count)
+        skipped: done.filter { $0.status == .skipped }.count
+      )
+      // Main's fold row sits above the list, with no hairline between it and the rows it opens.
+      .listRowSeparator(.hidden, edges: .bottom)
+      .accessibilityFocused($skipFocus, equals: .doneFold)
     }
 
     if !foldsDone || disclosures.showsDone {
@@ -152,8 +182,12 @@ struct TodaySessionSection: View {
 
       if let skip = block.skip {
         rowMenu(block) {
-          StudySkipButton(skipped: skip == .offer) { setSkipped(block) }
+          StudySkipButton(skipped: skip == .offer) {
+            pendingSkip = PendingSkip(position: block.position, skipped: skip == .offer)
+            setSkipped(block)
+          }
         }
+        .accessibilityFocused($skipFocus, equals: .options(position: block.position))
       } else if block.checkpoint?.mock == true, block.status == .pending,
         let itemId = block.planItemId
       {
@@ -167,14 +201,17 @@ struct TodaySessionSection: View {
     .buttonStyle(.borderless)
   }
 
+  /// Main's row "…": the glyph ends on the row's trailing edge, and its 44pt target reaches into
+  /// the row's padding instead of setting the row's height.
   private func rowMenu<Actions: View>(_ block: StudyBlock, @ViewBuilder actions: () -> Actions)
     -> some View
   {
     Menu(content: actions) {
       Image(systemName: "ellipsis")
         .foregroundStyle(.mutedForeground)
-        .frame(width: 44, height: 44)
+        .frame(width: 44, height: 44, alignment: .trailing)
         .contentShape(.rect)
+        .padding(.vertical, -12)
     }
     .accessibilityLabel(studyBlockOptionsLabel(block))
     .disabled(busy != nil)
