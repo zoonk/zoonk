@@ -23,6 +23,16 @@
   "tutor_ask_subject": "4c236b2d7dda7c88bf1960179e2887f10796f80d42e42a0368dff16a415fabaf",
   "tutor_check_again": "2d7f8a5b89dc8d94e699d34d71cc64398145d90d1d29e4f74ca09f53756593d4",
   "tutor_close": "f0369ef5cc9a3c0e27f8ae5c94eba49b8b2168154eb3c8669881b7920a4def7a",
+  "tutor_deepen_added": "96f6606fbec6755f2b6e958aecc0a30deb01947f4d040accfc445d90bb642382",
+  "tutor_deepen_correct": "fdb5187b3ee652d1d99b1872ef5bee7ff66450e743240ed32b182245337f44bd",
+  "tutor_deepen_donor": "79e8b2b5c752a4de9e568babb90bf290bccb01ec3411fb23bde620f6629d3f48",
+  "tutor_deepen_left_out": "bbd91f57b5026b6938b3c588684cb746c3b303d50be1d52e3ac0696f63ffce03",
+  "tutor_deepen_new_lessons": "4f0450f2a47549e35433622ca0a11a9f897a06e0a22bc534574d3d034645f10f",
+  "tutor_deepen_preparing": "7b048c2a26dc4933835800abd506e857d7e6ce4087093d8a8e4620af65f1b9b1",
+  "tutor_deepen_priority": "5a425912433f414dcf492ac790a3de5ce25f40a959b3d0102f8db7810e8682e2",
+  "tutor_deepen_redo": "588284eda2972702ce70fa40120be2ac01187e25aa5408617241bb0497d6ad11",
+  "tutor_deepen_redo_here": "1fa42f3c73d1f4afc27fc5188fc62541601eaaf6e8a72648fcb3770701c37671",
+  "tutor_deepen_written": "00f5f32ced431fb5dbdc6ce21ae42f1166f6cc19a4524a07cebff3ec169c8ded",
   "tutor_description_answer": "d071f0679be74ed0e4bb2b2b1da415106290ce127ecc0724902c4aff934f56ad",
   "tutor_description_chapter": "dc3f539db9e00995c4aedf70653a1ff6ab6445e5320ba989d412f9a64c96f2b8",
   "tutor_description_item": "5f64cf2d9ef9852551f8276519b591cd64a189baea05739ec3cb46641a579ac7",
@@ -255,6 +265,22 @@
     <string name="tutor_offer_plus_subscribed">Dein Tarif und seine Abrechnung.</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Verwalten</string>
+    <string name="tutor_deepen_redo">Noch einmal</string>
+    <string name="tutor_deepen_redo_here">Diese Lektion noch einmal machen</string>
+    <string name="tutor_deepen_added">Lektion hinzugefügt</string>
+    <string name="tutor_deepen_written">Zu erstellende Lektion</string>
+    <string name="tutor_deepen_preparing">wird vorbereitet</string>
+    <string name="tutor_deepen_left_out">Lektionen entfernt</string>
+    <string name="tutor_deepen_priority">niedrigere Priorität</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s richtig</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="one">%1$d neue Lektion</item>
+        <item quantity="other">%1$d neue Lektionen</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="one">%1$d Lektion von %2$s</item>
+        <item quantity="other">%1$d Lektionen von %2$s</item>
+    </plurals>
     <string name="tutor_plan_change_apply">Übernehmen</string>
     <string name="tutor_plan_change_not_now">Jetzt nicht</string>
     <string name="tutor_plan_change_undo">Rückgängig machen</string>

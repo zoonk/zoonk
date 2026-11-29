@@ -19,6 +19,7 @@
   "session_block_rematch_lesson": "efc4952f5215fd31d91a92b57ee37edef7c989d400c8d77651e757e69cfecc22",
   "session_block_returning_again": "452fce9f05990893241ba76cc1b9a04c201b4f0364ae188a88d69ead897fdb7e",
   "session_block_returning_another_way": "e4c14f7f54462452ab30f01c0d3814e4855e9d987f07ad159191a066580063fc",
+  "session_block_returning_asked": "8ad086453544d57c4e8d2d769e797c89932bb27812444478851898e00a19f303",
   "session_block_returning_missed": "41cd8fadf41e8371d9c7922a7fb068e380f5ce8fa34ca642eeac13af90626e0f",
   "session_block_review": "86458fa163a7a26e48017e01d8b8340baf1c29e820dd8cb7a2f41a7876d6e98a",
   "session_block_review_topics": "d3e976daa5dbabe8495e0d3da291130efb3b159c10d33ca4eaecb9eabbf056ed",
@@ -129,6 +130,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Otra forma de entenderlo</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">Pediste volver a hacer esta lección</string>
     <string name="session_block_returning_missed">Esta idea te ha costado</string>
     <plurals name="session_block_questions">
         <item quantity="one">%d pregunta</item>

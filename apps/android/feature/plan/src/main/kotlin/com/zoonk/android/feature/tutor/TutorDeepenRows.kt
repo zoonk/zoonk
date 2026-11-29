@@ -22,7 +22,9 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.plan.planDate
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanChangeDeepen
 import com.zoonk.api.models.PlanChangeDeepenDonorsInner
@@ -118,7 +120,15 @@ private fun DonorRow(donor: PlanChangeDeepenDonorsInner) {
 
     DeepenRow(R.drawable.ic_do_not_disturb_on, R.string.tutor_deepen_left_out, quiet = true) {
         if (strength != null && strength.total > 0) {
-            RowFacts(title, stringResource(R.string.tutor_deepen_correct, strength.correct, strength.total))
+            val locale = currentLocale()
+            RowFacts(
+                title,
+                stringResource(
+                    R.string.tutor_deepen_correct,
+                    formatNumber(strength.correct.toDouble(), locale),
+                    formatNumber(strength.total.toDouble(), locale),
+                ),
+            )
             Meter(
                 share = strength.correct.toFloat() / strength.total,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
@@ -160,11 +170,16 @@ private fun RowFacts(
     ) {
         Text(
             title,
-            Modifier.weight(1f),
+            Modifier.weight(1f).alignByBaseline(),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (emphasized) FontWeight.Medium else null,
         )
-        Text(value, style = MaterialTheme.zoonkType.data, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            Modifier.alignByBaseline(),
+            style = MaterialTheme.zoonkType.data,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

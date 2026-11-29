@@ -65,16 +65,20 @@ internal fun TutorPlanChange(
             }
 
             if (proposed) {
-                if (deepen != null) {
-                    val anchor =
-                        change.operations
-                            .filterIsInstance<PlanChangeOperationsInnerAnyOf1Value>()
-                            .firstOrNull()
-                            ?.value
-                            ?.anchorLessonId
-                    TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
+                if (deepen == null) {
+                    PlanEffectDiff(change.effect, repriced = repriced)
+                } else {
+                    Column {
+                        val anchor =
+                            change.operations
+                                .filterIsInstance<PlanChangeOperationsInnerAnyOf1Value>()
+                                .firstOrNull()
+                                ?.value
+                                ?.anchorLessonId
+                        TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
+                        PlanEffectDiff(change.effect, repriced = repriced, summary = false)
+                    }
                 }
-                PlanEffectDiff(change.effect, repriced = repriced, summary = deepen == null)
             }
             planChangeOfficialDateLine(
                 change,

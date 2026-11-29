@@ -23,6 +23,16 @@
   "tutor_ask_subject": "97dd22eb895f68abaae64690556f1c003f22bd118babe3e32ed5c58f9971cab6",
   "tutor_check_again": "f97e1a5c3148294521fda85d6d5457db4f4cb8191e90d5ccdc7e1e98c8ce1aee",
   "tutor_close": "65e6c8aa4ff596718d13b0647cb26e38d232374594c01124b172b5acd7b826ae",
+  "tutor_deepen_added": "786274ea5f00c28f4de7b724f2c89c89e081caaab48bab9716d06093d1da5788",
+  "tutor_deepen_correct": "23f78d64974cb28a63b13f68fdaf1c92f02648dc8d1248ddb76c08fdcd566062",
+  "tutor_deepen_donor": "86018b005ebb47818e9d121d59f68ba021bd1ac366ddb5d1c4c972f9cda0e942",
+  "tutor_deepen_left_out": "663d30b5c6a8dd7e30b3d7d7e5d9336d4a1b3014edac205f635152ec861177c6",
+  "tutor_deepen_new_lessons": "3c131548114bf1d2accd68f8b50fadb47eb0ccd0e42adf6bc968e8da3e947708",
+  "tutor_deepen_preparing": "773ca593bf61d72f97e4e1007be1548dfaeca0feafb424f389979651bf17aa7b",
+  "tutor_deepen_priority": "23888214f0ecefcac177250a7fb13a674c1c463da2e9ee17c5e9637b6a2979fd",
+  "tutor_deepen_redo": "950a160de2d487edd9f30e43f955c62a814f0112b2858eb4b752f4a5c1b73cad",
+  "tutor_deepen_redo_here": "74c81cc31ffc53a3a9dce849c74f011e971309d65a5d4dbe39deb5d77d8bf4b6",
+  "tutor_deepen_written": "9c80d4aeb6445a85bfbf15b190cf2381658a4eba8c1c07bba7b00b553837c51b",
   "tutor_description_answer": "c897cd3e4882413846e71fc1a06b4ecbbb78a49660379f97cd9be622b3cc78af",
   "tutor_description_chapter": "017c4d63ed9eda345f3f91f4d441eaa18e93abc55fc0debe79ea00b110ba1c46",
   "tutor_description_item": "19d199c15033f631cdeccf09d5f96937d6d21026aa66124ee1b762eedcee3d49",
@@ -255,6 +265,22 @@
     <string name="tutor_offer_plus_subscribed">Paketin ve ödeme bilgilerin.</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Yönet</string>
+    <string name="tutor_deepen_redo">Tekrar yap</string>
+    <string name="tutor_deepen_redo_here">Bu dersi tekrar yap</string>
+    <string name="tutor_deepen_added">Ders eklendi</string>
+    <string name="tutor_deepen_written">Hazırlanacak ders</string>
+    <string name="tutor_deepen_preparing">Hazırlanıyor</string>
+    <string name="tutor_deepen_left_out">Dersler kaldırıldı</string>
+    <string name="tutor_deepen_priority">daha düşük öncelikli</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s doğru</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="one">%1$d yeni ders</item>
+        <item quantity="other">%1$d tane yeni ders</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="one">%2$s kaynağından %1$d ders</item>
+        <item quantity="other">%2$s kaynağından %1$d tane ders</item>
+    </plurals>
     <string name="tutor_plan_change_apply">Uygula</string>
     <string name="tutor_plan_change_not_now">Sonraya bırak</string>
     <string name="tutor_plan_change_undo">Geri al</string>

@@ -150,7 +150,7 @@
     <string name="tutor_deepen_preparing">being prepared</string>
     <string name="tutor_deepen_left_out">Lessons removed</string>
     <string name="tutor_deepen_priority">lower priority</string>
-    <string name="tutor_deepen_correct">%1$d/%2$d correct</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s correct</string>
     <plurals name="tutor_deepen_new_lessons">
         <item quantity="one">%1$d new lesson</item>
         <item quantity="other">%1$d new lessons</item>

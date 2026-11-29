@@ -23,6 +23,16 @@
   "tutor_ask_subject": "f28e3227db9bbeae103738f3893e9d75bf86e253adc28e47d0751bd4255cbad2",
   "tutor_check_again": "65ac143127c7822e7684cf655fff735e71863c3cd1fae39497a0b860982f44ff",
   "tutor_close": "bb727c8fdb6edd28bbd31c2c814defe5d8267fe595a79965e3c383ce618f2fe1",
+  "tutor_deepen_added": "7e07f4dce617cfb06dd58cd44147fa2ed00cb446d79e1e0f5a532ac50c5a2ca1",
+  "tutor_deepen_correct": "e7afa7a56a38430cfa7b653c479a5b59264ba79d003600c66c8c6564b35ecead",
+  "tutor_deepen_donor": "783f946576295e7cd6559eb93c0ea90dad14aaf86894e1b223800018fffe341b",
+  "tutor_deepen_left_out": "27f644d62501ab0ae0f8aadabf2ebc4592f6ef73011c66c330604ce74f7cce58",
+  "tutor_deepen_new_lessons": "413042937b39d004466cb9f16583906d426152bac2f1d88b0afd28a6b28c7fad",
+  "tutor_deepen_preparing": "6f891b44c203b61acd3da7e8341af768bc873b75c0650f5eb9b9e691a8578cba",
+  "tutor_deepen_priority": "070a0e8866f8140327bebb4f4f5cd74d46afb139f135b801d3661401417eab6d",
+  "tutor_deepen_redo": "d641d94d85d24947f535d98ebc60bc4540a7ee856dea4234473926968f69a319",
+  "tutor_deepen_redo_here": "d79474f1d81de3e3c838835eb1b2afa23222e7e4703abee44dd7e2c5ced87319",
+  "tutor_deepen_written": "bed2aa9f14440a96490da159c66f49476a0edd58af5fb480cb842fa0695d35fe",
   "tutor_description_answer": "93e4c302bfe44445bd3b8b88a1f425d2759ea12e5295503b145d5d31b53e7e90",
   "tutor_description_chapter": "3ca1ca21f132f16ff6c2d56ac86952c7eef37c6a7c6ea0dfd4d088268482687a",
   "tutor_description_item": "d1a45e4a294509009285316354a760557837e6021128ca3751cbc66f963ecec2",
@@ -252,6 +262,20 @@
     <string name="tutor_offer_plus_subscribed">契約中のプランとお支払いを確認できます。</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">管理する</string>
+    <string name="tutor_deepen_redo">やり直す</string>
+    <string name="tutor_deepen_redo_here">このレッスンをやり直す</string>
+    <string name="tutor_deepen_added">追加済みのレッスン</string>
+    <string name="tutor_deepen_written">作成予定のレッスン</string>
+    <string name="tutor_deepen_preparing">準備中</string>
+    <string name="tutor_deepen_left_out">削除したレッスン</string>
+    <string name="tutor_deepen_priority">優先度が低い</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s問正解</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="other">%1$dレッスン追加</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="other">%1$dレッスン（%2$sから）</item>
+    </plurals>
     <string name="tutor_plan_change_apply">適用する</string>
     <string name="tutor_plan_change_not_now">今はしない</string>
     <string name="tutor_plan_change_undo">元に戻す</string>

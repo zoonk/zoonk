@@ -19,6 +19,7 @@
   "session_block_rematch_lesson": "f7ce493a739d5dedd6a04ae2362d6a2a99acbc53beca1f1c6767738db499a997",
   "session_block_returning_again": "f2d4a95d6712b3da3ca30ae7838a0c7a7bab7b6cd43e0545cf64183a3f95d1ea",
   "session_block_returning_another_way": "2b0fa047713a187c7712f85a956dc212cb9c86c38e28cadee8da09f82381a089",
+  "session_block_returning_asked": "e899560128d62ec5f3310d5afdf1c46c0b22d05ef0dc4eeb4587f024aa20a93a",
   "session_block_returning_missed": "b7f4f290a90814107cedfc559d90c01021b76cf393d74949910ab290ee2422ce",
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
   "session_block_review_topics": "282b4c61cccc5e9c7d62c08689006d61d8ce244e857d6deb18cbfa6342153bdb",
@@ -127,6 +128,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">別の説明で見てみましょう</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">このレッスンをもう一度学びたいと希望しました</string>
     <string name="session_block_returning_missed">ここは難しかったところです</string>
     <plurals name="session_block_questions">
         <item quantity="other">%d問</item>

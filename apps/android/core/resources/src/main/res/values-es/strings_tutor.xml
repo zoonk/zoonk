@@ -23,6 +23,16 @@
   "tutor_ask_subject": "7a61f1886a1ab55e8a1697962827caf9ccb35882183de2a670cb642ef002eb2b",
   "tutor_check_again": "fe9069f0bb77e81ea3f4575a6145755c65630ee2819cf6bae7b88754adeb5ced",
   "tutor_close": "82c7a586aac5330be66b587dc9ae69ecf22464ffad9625701581980ceb015374",
+  "tutor_deepen_added": "813a00a8cda3f5aa21b60427d36b877f00e05fbfaa0f3f240cd097245cea43d0",
+  "tutor_deepen_correct": "3965d075516d4f8e9d4d8e3488c1bd51b61432c7ebea33bb2c34031685d65578",
+  "tutor_deepen_donor": "8e17158256e771fb20227c35eff134b5e25c8cf8ec9cac91d280a100b60df313",
+  "tutor_deepen_left_out": "6920cef21626ce86fd556d02d9e5e88436ab9415078e28c6d4b652ea0ba2c33a",
+  "tutor_deepen_new_lessons": "2eaab66687769a16d426f8fd5fbced3a54e435aa1e95a5a8805e0a70f1fe3cec",
+  "tutor_deepen_preparing": "ce8af300e84971e08c184338339741977b4c2fdba6473a0d2007e99f1fe6ba13",
+  "tutor_deepen_priority": "9fc03ed51a543ae024ec2fa55e52af171c4303a9e31b80f194036b7ca54b4d3a",
+  "tutor_deepen_redo": "9a51c1b85560e958ab8ad224f7fd2aa8544904b4ebd2dac3e6a20b0bdb8a0a36",
+  "tutor_deepen_redo_here": "d36b15509fda48fd0504f71903a5b304ffb59cba7f14bae323d998cdd85c389e",
+  "tutor_deepen_written": "cf6db214eaa6bb0ce0ad09bda48459093baf3da1cca3976fc100f8e48203c464",
   "tutor_description_answer": "252590d5a2dbcd0120d2e545b1430108b1d4e236e21cc2c6564317f944eb6a7e",
   "tutor_description_chapter": "61e2758ae8cc40f6983b31e17798bb66a346ac9f6ff634d4762ceda826144709",
   "tutor_description_item": "2260cd3912f63eec2ad9bb0f74f33e8ee90d2bf855d06810638465d4ed43bf0f",
@@ -258,6 +268,24 @@
     <string name="tutor_offer_plus_subscribed">Tu plan y su facturación.</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Administrar</string>
+    <string name="tutor_deepen_redo">Rehacer</string>
+    <string name="tutor_deepen_redo_here">Rehacer esta lección</string>
+    <string name="tutor_deepen_added">Lección agregada</string>
+    <string name="tutor_deepen_written">Lección por preparar</string>
+    <string name="tutor_deepen_preparing">en preparación</string>
+    <string name="tutor_deepen_left_out">Lecciones eliminadas</string>
+    <string name="tutor_deepen_priority">prioridad más baja</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s correctas</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="one">%1$d lección nueva</item>
+        <item quantity="many">%1$d lecciones nuevas</item>
+        <item quantity="other">%1$d lecciones nuevas</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="one">%1$d lección de %2$s</item>
+        <item quantity="many">%1$d lecciones de %2$s</item>
+        <item quantity="other">%1$d lecciones de %2$s</item>
+    </plurals>
     <string name="tutor_plan_change_apply">Aplicar</string>
     <string name="tutor_plan_change_not_now">Ahora no</string>
     <string name="tutor_plan_change_undo">Deshacer</string>

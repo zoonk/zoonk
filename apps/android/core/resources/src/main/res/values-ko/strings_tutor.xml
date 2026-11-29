@@ -23,6 +23,16 @@
   "tutor_ask_subject": "533f8364100db4b994da0f36b482dc51b2ab92b45fa7b58aaa41c0c9336565cb",
   "tutor_check_again": "dd500981b68b96cb1bba1ee6fa9358588c00da3c9d2cf5ef623577256f3ca14a",
   "tutor_close": "73b606a3257767c97ab3792bcd883005f10699c6d216465fc274c9e5a6845327",
+  "tutor_deepen_added": "52a275906492bd1d2cdce05d5e47898c75444c7967e1ccf8c325bc73511ab29f",
+  "tutor_deepen_correct": "538887c3579b80d6ba2e041fe5c98e5173ab7510e89b40374cf6e8204e23b83c",
+  "tutor_deepen_donor": "38ddfa37afbded395e4407154b16314f8d82075d8f23a9adb79264632c7b3113",
+  "tutor_deepen_left_out": "f9bd4450d187ee52dbd311ad8f35c1b06654dcf88eeaf63d15c92e9dec89a1b2",
+  "tutor_deepen_new_lessons": "c6c00b8dc1020aec067e19bbb0ec9245f43582f760fb20dee9ef5a3daf5115f2",
+  "tutor_deepen_preparing": "89f2df62fec4f9840b97391b2a2f2b9d3218ed959afb8e7dd8672a953e70d4e0",
+  "tutor_deepen_priority": "9f75b83f5da9d361733a9719e344e15050c6342145e7ec8268c4eb83f253f864",
+  "tutor_deepen_redo": "3c69c75347a29ee784edeaec8e01ff3d3044b5ae1e47dad54fd549cd920ee35e",
+  "tutor_deepen_redo_here": "b7b1471740919311c8f2d0a148e31251ed94e511bc65066f9f6856acccc8ebae",
+  "tutor_deepen_written": "ef390e6db243d23b005d6f45871f850eef273afadec4096b4b1154cc48ba2f6f",
   "tutor_description_answer": "e5cadeadb945dc1e589de88461951cebc58d798ffe4a1f3974eb1a3e201eaaeb",
   "tutor_description_chapter": "654bfe0175b59468ce6c1143df7d1073686e6431edadb59671d0e4e60777687f",
   "tutor_description_item": "2c0139756e2fea66d3d6b805ac7648ef610ee4d8bef8765ec851c97d52210638",
@@ -252,6 +262,20 @@
     <string name="tutor_offer_plus_subscribed">요금제와 결제 정보를 확인해요.</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">관리</string>
+    <string name="tutor_deepen_redo">다시 하기</string>
+    <string name="tutor_deepen_redo_here">이 레슨 다시 하기</string>
+    <string name="tutor_deepen_added">레슨 추가됨</string>
+    <string name="tutor_deepen_written">작성 예정 레슨</string>
+    <string name="tutor_deepen_preparing">준비 중</string>
+    <string name="tutor_deepen_left_out">삭제된 레슨</string>
+    <string name="tutor_deepen_priority">우선순위 낮음</string>
+    <string name="tutor_deepen_correct">정답 %1$s/%2$s개</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="other">%1$d개의 새 레슨</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="other">%1$d개의 %2$s에서 온 레슨</item>
+    </plurals>
     <string name="tutor_plan_change_apply">적용</string>
     <string name="tutor_plan_change_not_now">나중에</string>
     <string name="tutor_plan_change_undo">실행 취소</string>
