@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.mapReviewOffer
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -83,6 +84,7 @@ private fun MoreTime(
     val extraTime = model.day.extraTime
     if (!extraTime.available) return
 
+    val maps = extraTime.maps
     val minutes = formatNumber(extraTime.minutes.toDouble(), currentLocale())
     val label = if (model.today.studiedToday) R.string.today_study_more_minutes else R.string.today_practice_minutes
 
@@ -90,9 +92,9 @@ private fun MoreTime(
         busy = viewModel.pending == TodayTap.KeepLearning,
         onClick = actions.keepLearning,
         enabled = viewModel.pending == null,
-        leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+        leadingIcon = { ButtonIcon(if (maps == null) R.drawable.ic_play_arrow else R.drawable.ic_lan) },
     ) {
-        Text(stringResource(label, minutes))
+        Text(maps?.let { mapReviewOffer(it) } ?: stringResource(label, minutes))
     }
     if (viewModel.failed == TodayTap.KeepLearning) Failure(stringResource(R.string.today_save_failed))
 }

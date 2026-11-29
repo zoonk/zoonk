@@ -597,14 +597,15 @@ private fun SummaryBar(
                 onClick = actions.extraTime,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = busy == null,
-                leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+                leadingIcon = { ButtonIcon(if (extra.maps == null) R.drawable.ic_play_arrow else R.drawable.ic_lan) },
             ) {
                 Text(
-                    if (extra.lessons.isNotEmpty()) {
-                        stringResource(R.string.today_keep_learning)
-                    } else {
-                        stringResource(R.string.today_study_more_minutes, formatNumber(extra.minutes.toDouble(), locale))
-                    },
+                    extra.maps?.let { mapReviewOffer(it) }
+                        ?: if (extra.lessons.isNotEmpty()) {
+                            stringResource(R.string.today_keep_learning)
+                        } else {
+                            stringResource(R.string.today_study_more_minutes, formatNumber(extra.minutes.toDouble(), locale))
+                        },
                 )
             }
             if (failed == SessionAction.ExtraTime) SummaryError(stringResource(R.string.today_save_failed))

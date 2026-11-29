@@ -28,6 +28,7 @@ import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.FocusTestControlsInput
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,18 @@ data class BlockQuestions(
     val detail: StudyBlockDetail,
     val questions: List<Question>,
 )
+
+internal sealed interface MapReviewFinish {
+    data object Reading : MapReviewFinish
+
+    data object Saving : MapReviewFinish
+
+    data object Failed : MapReviewFinish
+
+    data class Done(
+        val completion: StudyBlockCompletion,
+    ) : MapReviewFinish
+}
 
 /**
  * Plays one block: checks each answer, then finishes the block from the learner's last tap. The
@@ -69,6 +82,10 @@ class QuestionBlockViewModel(
     val closed: StateFlow<Boolean> = closing.asStateFlow()
 
     private var closeWhenFinished = false
+    private val mapReview = MutableStateFlow<MapReviewFinish>(MapReviewFinish.Reading)
+    internal val mapReviewFinish: StateFlow<MapReviewFinish> = mapReview.asStateFlow()
+
+    internal val sessionId get() = key.sessionId
 
     private val sessionMover = SessionMover(steps, key.sessionId, viewModelScope)
     val sessionMove: StateFlow<SessionMove> = sessionMover.move
@@ -153,15 +170,27 @@ class QuestionBlockViewModel(
     }
 
     /** From Finish on a fully answered block, or Try again after finishing failed. */
-    fun finish() {
-        if (finishing?.isActive == true) return
-        run.update { it?.finishing() }
+    fun finish() = finishBlock(map = false)
+
+    internal fun finishMapReview() = finishBlock(map = true)
+
+    private fun finishBlock(map: Boolean) {
+        if (finishing?.isActive == true || mapReview.value is MapReviewFinish.Done) return
+        if (map) mapReview.value = MapReviewFinish.Saving else run.update { it?.finishing() }
         finishing =
             viewModelScope.launch {
                 when (val result = store.finish(key)) {
-                    is MutationResult.Done -> run.update { it?.finished(result.value) }
-                    is MutationResult.Failed -> run.update { it?.failed(RunPhase.FinishFailed) }
-                    MutationResult.Obsolete -> Unit
+                    is MutationResult.Done -> {
+                        if (map) mapReview.value = MapReviewFinish.Done(result.value) else run.update { it?.finished(result.value) }
+                    }
+
+                    is MutationResult.Failed -> {
+                        if (map) mapReview.value = MapReviewFinish.Failed else run.update { it?.failed(RunPhase.FinishFailed) }
+                    }
+
+                    MutationResult.Obsolete -> {
+                        if (map) mapReview.value = MapReviewFinish.Reading
+                    }
                 }
                 if (closeWhenFinished) closing.value = true
             }

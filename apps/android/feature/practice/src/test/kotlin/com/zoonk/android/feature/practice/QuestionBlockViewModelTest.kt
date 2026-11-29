@@ -11,6 +11,7 @@ import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
+import com.zoonk.android.feature.practice.block.MapReviewFinish
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
@@ -265,6 +266,31 @@ class QuestionBlockViewModelTest {
             viewModel.finish()
             advanceUntilIdle()
             assertEquals(2, finishes)
+        }
+
+    @Test
+    fun aMapReviewCanRetryAndFinishesOnceWithoutSendingAnAnswer() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            viewModel.finishMapReview()
+            viewModel.finishMapReview()
+            advanceUntilIdle()
+            assertEquals(MapReviewFinish.Failed, viewModel.mapReviewFinish.value)
+            assertEquals(1, finishes)
+
+            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
+            finish = {
+                finishes++
+                completed
+            }
+            viewModel.finishMapReview()
+            advanceUntilIdle()
+            viewModel.finishMapReview()
+            advanceUntilIdle()
+
+            assertEquals(MapReviewFinish.Done(completed), viewModel.mapReviewFinish.value)
+            assertEquals(2, finishes)
+            assertTrue(sent.isEmpty())
         }
 
     @Test

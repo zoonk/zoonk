@@ -185,7 +185,11 @@ class StudyOpener(
         cache.mutate(invalidating = OPENING) { session ->
             val sessionId = day.sessionId ?: keep(session, day, goalId)
             val added = api.addExtraBlock(session, sessionId, timeZone())
-            if (added == null) AppRoute.Today else follow(session, openBlock(session, blockTarget(added.id)))
+            when {
+                added == null -> AppRoute.Today
+                added.maps != null -> AppRoute.QuestionBlock(sessionId.toString(), added.id.toString())
+                else -> follow(session, openBlock(session, blockTarget(added.id)))
+            }
         }
 
     /** Saves an unopened day first, keeping it even with nothing in it. */
@@ -341,7 +345,9 @@ fun DayView.introTo(
     step: DayStep,
     goalId: UUID,
 ): AppRoute.Session? {
-    if (step.screen != StudyBlock.Screen.SESSION || step.kind == StudyBlock.Kind.LEARN || step.status != StudyBlock.Status.PENDING) {
+    if (step.maps != null || step.screen != StudyBlock.Screen.SESSION ||
+        step.kind == StudyBlock.Kind.LEARN || step.status != StudyBlock.Status.PENDING
+    ) {
         return null
     }
     return when {
@@ -389,6 +395,7 @@ private fun DayStep.shown() =
                 reinforcement,
                 weakest,
                 mistakesPractice = screen == StudyBlock.Screen.MISTAKES_PRACTICE,
+                mapReview = true.takeIf { maps != null },
                 mockPreparationReview = true.takeIf { mockPreparationReview },
                 returning = OpenStudyDayRequestTargetOneOfShownFlags.Returning.entries.firstOrNull { it.value == returning?.value },
             ),

@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,10 +18,12 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
+import com.zoonk.android.feature.mindmaps.MindMapReviewScreen
 import com.zoonk.android.feature.player.SessionEndActions
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
@@ -61,6 +64,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 @Composable
@@ -128,6 +132,12 @@ internal fun QuestionBlockContent(
 
     when (val state = loaded) {
         is LoadState.Loaded -> {
+            val block = state.value.block
+            if (block.maps != null) {
+                MapReviewBlock(block, app, navigator, viewModel, close, finished)
+                return
+            }
+
             val read = remember(state.value) { viewModel.questions(state.value) }
             LaunchedEffect(read) { viewModel.begin(read.questions) }
             val run by viewModel.state.collectAsStateWithLifecycle()
@@ -174,6 +184,59 @@ internal fun QuestionBlockContent(
     }
 }
 
+@Composable
+private fun MapReviewBlock(
+    block: StudyBlock,
+    app: AppContainer,
+    navigator: AppNavigator,
+    viewModel: QuestionBlockViewModel,
+    close: () -> Unit,
+    finished: (@Composable (StudyBlockCompletion) -> Unit)?,
+) {
+    val review by viewModel.mapReviewFinish.collectAsStateWithLifecycle()
+    val completion = (review as? MapReviewFinish.Done)?.completion
+    if (completion != null) {
+        if (finished != null) {
+            finished(completion)
+        } else {
+            BlockFinished(completion, true, app, viewModel, close, navigator::open, showsReadouts = false)
+        }
+        return
+    }
+
+    val session = app.studySessions.day[viewModel.sessionId]
+    val day = session.collectShown().value
+    val goalId = day.value?.goalId
+    val scope = rememberCoroutineScope()
+    when {
+        goalId != null -> {
+            MindMapReviewScreen(
+                goalId = goalId,
+                blockId = block.id,
+                refs = block.maps.orEmpty(),
+                app = app,
+                navigator = navigator,
+                close = close,
+                finish = if (block.status == StudyBlock.Status.ACTIVE) viewModel::finishMapReview else null,
+                finishing = review == MapReviewFinish.Saving,
+                finishFailed = review == MapReviewFinish.Failed,
+            )
+        }
+
+        day is LoadState.Failed && day.error != ApiError.NotFound -> {
+            RunLoadFailed(close, onRetry = { scope.launch { session.refresh() } })
+        }
+
+        day is LoadState.Failed || day == LoadState.Empty || day is LoadState.Loaded -> {
+            TaskNotFound(navigator)
+        }
+
+        else -> {
+            RunLoading(close)
+        }
+    }
+}
+
 private fun blockKey(
     sessionId: String,
     blockId: String,
@@ -188,6 +251,7 @@ internal fun BlockFinished(
     viewModel: QuestionBlockViewModel,
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit = {},
+    showsReadouts: Boolean = true,
 ) {
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
     val onSeePlus = { navigate(AppRoute.Subscription) }
@@ -212,7 +276,7 @@ internal fun BlockFinished(
                 },
         ) {
             completion?.let {
-                MomentReadouts(it.ownBrainPower, score = MomentScore(it.total.toInt(), it.correct.toInt()))
+                if (showsReadouts) MomentReadouts(it.ownBrainPower, score = MomentScore(it.total.toInt(), it.correct.toInt()))
                 CatchUpLine(it.dayProgress.catchUp)
                 SessionDayProgress(it)
                 DayMoment(it, buddy.look, buddy.name)

@@ -7,6 +7,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCapsulesInner
 import com.zoonk.api.models.StudyBlockLesson
+import com.zoonk.api.models.StudyBlockMapsInner
 import com.zoonk.api.models.StudyBlockWritingAvailability
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyDay
@@ -141,6 +142,7 @@ data class DayStep(
     val drill: Boolean = false,
     val preparing: Boolean = false,
     val mockPreparationReview: Boolean = false,
+    val maps: List<StudyBlockMapsInner>? = null,
     /** Why a lesson is back in the day: the learner keeps missing what it teaches. */
     val returning: StudyBlock.Returning? = null,
     /** The language pattern a [StudyBlock.Screen.PATTERN] step drills. */
@@ -148,6 +150,9 @@ data class DayStep(
 ) {
     val isFinished: Boolean
         get() = status == StudyBlock.Status.COMPLETED || status == StudyBlock.Status.SKIPPED
+
+    val canReplayMaps: Boolean
+        get() = maps != null && status == StudyBlock.Status.COMPLETED
 
     val canOpen: Boolean
         get() =
@@ -365,6 +370,7 @@ fun StudyBlock.toDayStep(): DayStep =
         drill = writingUnit == StudyBlock.WritingUnit.DRILL,
         preparing = preparing,
         mockPreparationReview = mockPreparationReview == true,
+        maps = maps,
         returning = returning,
         patternId = patternId,
     )
@@ -409,6 +415,7 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         drill = writingUnit == UnstartedStudyDayBlocksInner.WritingUnit.DRILL,
         preparing = preparing,
         mockPreparationReview = mockPreparationReview == true,
+        maps = maps,
         returning = returning?.let { shown -> StudyBlock.Returning.entries.first { it.value == shown.value } },
         patternId = patternId,
     )
