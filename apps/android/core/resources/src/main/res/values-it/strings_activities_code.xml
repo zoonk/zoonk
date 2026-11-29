@@ -41,6 +41,8 @@
   "activities_code_run_failed": "1f7534358a7008b208d6afe6fd18d49649b9b70c6d6853d435c74b09597a73a9",
   "activities_code_run_offline": "96751c954eb90742c913e8b0d8875574c2ac9046fc0c0f554cc9f3b2faf2cbec",
   "activities_code_run_to_see": "00adefe42b2fa03397e9da130814c231fe60d98ad95bf3f1101e97af1bb54330",
+  "activities_code_runner_explore_summary": "5046031263c0b06c06012af5e619226f54b92c250efa47c2a6ecd2d4710ff758",
+  "activities_code_runner_summary": "1930fb4a05ef408a0efb3dc363de74d248cfcf47eea962879a6710f6e4d69193",
   "activities_code_runtime_failed": "9bdb489c497434b539c01ec8877b027962869d1833af2fd5707280d01fff6cda",
   "activities_code_runtime_loading": "f487675fe380f431977c30bdf69a257d12e05c33febd46be99a5c652b82a958c",
   "activities_code_sample_doesnt_match": "0dcae04f4d57d8f729f58bb037697741bcaad091225958f7c45cf065a6cf7b72",
@@ -279,4 +281,14 @@
     <string name="activities_code_you_said_right">Hai detto %1$s, ed era proprio così.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Hai detto %1$s; il valore era %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">Un programma in %1$s di %2$d riga. Eseguilo per vedere cosa stampa.</item>
+        <item quantity="many">Un programma in %1$s di %2$d righe. Eseguilo per vedere cosa stampa.</item>
+        <item quantity="other">Un programma in %1$s di %2$d righe. Eseguilo per vedere cosa stampa.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">Un programma in %1$s di %2$d riga. Modifica le tue righe, eseguilo e confronta il risultato con quello atteso: %3$s</item>
+        <item quantity="many">Un programma in %1$s di %2$d righe. Modifica le tue righe, eseguilo e confronta il risultato con quello atteso: %3$s</item>
+        <item quantity="other">Un programma in %1$s di %2$d righe. Modifica le tue righe, eseguilo e confronta il risultato con quello atteso: %3$s</item>
+    </plurals>
 </resources>

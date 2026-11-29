@@ -1,7 +1,12 @@
 package com.zoonk.android.feature.activities.code
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -19,7 +24,7 @@ class NewLanguageRunnerTest {
 
     @Test
     fun aLanguageTheAppHasNeverSeenRunsOnOurServersUnderTheServersFileName() {
-        val runs = ScriptedCodeRuns()
+        val runs = ScriptedCodeRuns(listOf(ScriptedCodeRuns.ended(ScriptedCodeRuns.printed("4950\n"))))
 
         rule.runCode(
             runs,
@@ -28,6 +33,12 @@ class NewLanguageRunnerTest {
         )
 
         rule.onNodeWithText("main.nl").assertExists()
+        rule
+            .onNodeWithContentDescription(
+                "A New Lang program of 7 lines. Edit your lines, run it, and compare its output with the expected output: 5050",
+            ).assertExists()
+        rule.onNodeWithText("Line 3, indented 8 spaces: int total = 0;").assertExists()
+        rule.onNodeWithText("4950").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         assertEquals(listOf("new-lang"), runs.languages)
     }
 

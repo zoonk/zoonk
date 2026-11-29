@@ -41,6 +41,8 @@
   "activities_code_run_failed": "b58b6ff99e199a7a8afacac57eb3c80060053b73ddeceaf908f11a1fbbe3987d",
   "activities_code_run_offline": "a1d19849c5c2f1a02d2adb4c5bfa01d36b1089712ae1ce0a3012297f3da9e622",
   "activities_code_run_to_see": "b5b51792fffb8263d8925276e6940ee273a4d0191b0b085370b657d2996717eb",
+  "activities_code_runner_explore_summary": "980cce120c80345c6cbf6ab11707b1b45f9f8b52c9b86d7795c287d8dd41339d",
+  "activities_code_runner_summary": "af36c66bd08bab6bfa138c8bfe7cc9ba3ca88a2d3cf091725f69078cddf09e1e",
   "activities_code_runtime_failed": "897dead5ca5af59d601a0446d7b8fcd120fe467b8397c07c53cb40e0e386d2d5",
   "activities_code_runtime_loading": "b15b453fcfecee6018f0fdce57e3c77cbe5f5b5d1f3b7fb6f5357edc63ad88bd",
   "activities_code_sample_doesnt_match": "c2cec09635677d4e70365e7b066e5288e7fc4a0d1d856582972aaeb7b50b6412",
@@ -279,4 +281,14 @@
     <string name="activities_code_you_said_right">Você disse %1$s, e acertou.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Você disse %1$s; a resposta era %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">Um programa em %1$s com %2$d linha. Execute para ver o que ele imprime.</item>
+        <item quantity="many">Um programa em %1$s com %2$d linhas. Execute para ver o que ele imprime.</item>
+        <item quantity="other">Um programa em %1$s com %2$d linhas. Execute para ver o que ele imprime.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">Um programa em %1$s com %2$d linha. Edite suas linhas, execute o programa e compare a saída com a esperada: %3$s</item>
+        <item quantity="many">Um programa em %1$s com %2$d linhas. Edite suas linhas, execute o programa e compare a saída com a esperada: %3$s</item>
+        <item quantity="other">Um programa em %1$s com %2$d linhas. Edite suas linhas, execute o programa e compare a saída com a esperada: %3$s</item>
+    </plurals>
 </resources>

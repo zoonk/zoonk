@@ -41,6 +41,8 @@
   "activities_code_run_failed": "4ccae1ab6aa204bcd925100c192c0128a82e9b6686c94ad79cc51f2ba77ab344",
   "activities_code_run_offline": "88fb68e20df2248b00ebc437ee9f7516d018d68484c948584f6f4aa64a3eff5d",
   "activities_code_run_to_see": "2e1290bc2c742bea1681ecc2402240e02bed2e5911d43fe3c31e58aebad90fe6",
+  "activities_code_runner_explore_summary": "a097f9926b217ef9f1967f732dcb5bc46096a78c4fd6f5ef30cfb09b50b93520",
+  "activities_code_runner_summary": "25fb67576c2a5c70c9f113d3db7d58bd229c2cc72efacf1e36fcb9773d255bc4",
   "activities_code_runtime_failed": "ce52b75ac6bf6ac784bfa077edada8cf516616722c09c407ea1a53560504a608",
   "activities_code_runtime_loading": "79f99af8b4612fe2f36fed54033d8f20a335194e4fadf47013572e79946df9c6",
   "activities_code_sample_doesnt_match": "b7df0137c34c430853fa5cb0eddc0811005b385900bb666ea2044eee0d2b1e7f",
@@ -265,4 +267,10 @@
     <string name="activities_code_you_said_right">예상대로 %1$s(이)가 나왔어요.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$s(으)로 예상했지만, 실제로는 %2$s(이)가 나왔어요.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 실행해서 무엇이 출력되는지 확인해 보세요.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 수정할 수 있는 줄을 고치고 실행한 뒤, 출력 결과를 예상 출력과 비교해 보세요: %3$s</item>
+    </plurals>
 </resources>

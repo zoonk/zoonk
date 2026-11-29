@@ -180,4 +180,14 @@
     <string name="activities_code_you_said_right">You said %1$s, and it was.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">You said %1$s; it was %2$s.</string>
+
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">A %1$s program of %2$d line. Run it to see what it prints.</item>
+        <item quantity="other">A %1$s program of %2$d lines. Run it to see what it prints.</item>
+    </plurals>
+
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">A %1$s program of %2$d line. Edit your lines, run it, and compare its output with the expected output: %3$s</item>
+        <item quantity="other">A %1$s program of %2$d lines. Edit your lines, run it, and compare its output with the expected output: %3$s</item>
+    </plurals>
 </resources>

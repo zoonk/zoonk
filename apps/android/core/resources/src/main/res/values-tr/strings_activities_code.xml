@@ -41,6 +41,8 @@
   "activities_code_run_failed": "b00f30f9e708e3d119896ef1293e14c454ff619decfac1baf88009898af18c13",
   "activities_code_run_offline": "65b3b038d62fb8d6920cee9deb0604360b69f66c09d768569ff3ade53eabdcc8",
   "activities_code_run_to_see": "1b8a4282bf0afe66da8f2be87c334ff198b368d93654c3cef7d3f1cc185fbe6b",
+  "activities_code_runner_explore_summary": "228b6f5fd98325cf46c0dbdd37f419d016896cb7261addce232ff56f7d10fb1c",
+  "activities_code_runner_summary": "30a80f2c927f91dd225f871539d3f56b524e28fdc9edc8fea75b6262e078d5e9",
   "activities_code_runtime_failed": "80c99054e2a1bd6913131b3c6b32be048e7b86c2ffc8b7e35d614cabc0fafd31",
   "activities_code_runtime_loading": "ec3bc523804eab04a73678cca4c1ed4c4993bf4ebe5912aced7f2ccb6679ca05",
   "activities_code_sample_doesnt_match": "adbb01d8f14ce07090ec0dc2a77d605abe1ae455ebeb316e4d7211584684063d",
@@ -272,4 +274,12 @@
     <string name="activities_code_you_said_right">%1$s dedin, doğru çıktı.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$s dedin; doğru değer %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">%1$s dilinde %2$d satırlık bir program. Ne yazdırdığını görmek için çalıştır.</item>
+        <item quantity="other">%1$s dilinde %2$d satırlık bir program. Ne yazdırdığını görmek için çalıştır.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">%1$s dilinde %2$d satırlık bir program. Sana ayrılan satırları düzenle, programı çalıştır ve çıktısını beklenen çıktıyla karşılaştır: %3$s</item>
+        <item quantity="other">%1$s dilinde %2$d satırlık bir program. Sana ayrılan satırları düzenle, programı çalıştır ve çıktısını beklenen çıktıyla karşılaştır: %3$s</item>
+    </plurals>
 </resources>

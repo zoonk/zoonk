@@ -41,6 +41,8 @@
   "activities_code_run_failed": "8b4b60cf1e3f7d1369b86ea6aa27be2eb4ad5fd803fa66687aee586cf43a1d4d",
   "activities_code_run_offline": "f44f13d2f2b638c5c20adb87275fb0f0a6d12f7b43d7836976cd0625e899223c",
   "activities_code_run_to_see": "7da7bcc932180e9d1f9beee4a1ca02c4c09870e6911b1689662aee3150ccf166",
+  "activities_code_runner_explore_summary": "b7af48e33cc8e3b86be72eb55a09a97ca1c13cee5a8ffddf36a0b9391f4f40cf",
+  "activities_code_runner_summary": "2dae37f908c9f033db7e1eda92463b8934bc1e1e94db3cfac842ca53f2527878",
   "activities_code_runtime_failed": "af64ec94702f76ad419be1baadc92faaf5ff78fd90b185a45da5b1bc815586de",
   "activities_code_runtime_loading": "97067bb8ea51c3bafb8f284f06e72d70ccbca689f1d7024b81f48e2878a9a741",
   "activities_code_sample_doesnt_match": "be4fa21b4649965e89e221e86bca638b5082855a80b01fb76438af31fab8e318",
@@ -286,4 +288,16 @@
     <string name="activities_code_you_said_right">Twoja odpowiedź to %1$s i to się zgadza.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Twoja odpowiedź to %1$s; wynik to %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">Program w języku %1$s ma %2$d wiersz. Uruchom go, aby zobaczyć, co wyświetli.</item>
+        <item quantity="few">Program w języku %1$s ma %2$d wiersze. Uruchom go, aby zobaczyć, co wyświetli.</item>
+        <item quantity="many">Program w języku %1$s ma %2$d wierszy. Uruchom go, aby zobaczyć, co wyświetli.</item>
+        <item quantity="other">Program w języku %1$s ma %2$d wierszy. Uruchom go, aby zobaczyć, co wyświetli.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">Program w języku %1$s ma %2$d wiersz. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$s</item>
+        <item quantity="few">Program w języku %1$s ma %2$d wiersze. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$s</item>
+        <item quantity="many">Program w języku %1$s ma %2$d wierszy. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$s</item>
+        <item quantity="other">Program w języku %1$s ma %2$d wierszy. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$s</item>
+    </plurals>
 </resources>

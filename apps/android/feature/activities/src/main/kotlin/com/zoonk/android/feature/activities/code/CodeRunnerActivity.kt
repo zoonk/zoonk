@@ -177,7 +177,9 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     }
 
-    ActivityCanvas {
+    val expectedOutput = fields.expectedOutput.takeUnless { props.isExploring }
+    val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expectedOutput)
+    ActivityCanvas(description = summary) {
         CodePanel(
             fields,
             language,
@@ -189,7 +191,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             editors = editors,
             onRun = ::runProgram,
         )
-        CodeRunnerOutput(fields.expectedOutput.takeUnless { props.isExploring }, language, run, matches, mistake, editorRun.isStale)
+        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale)
         if (!props.isChecked) {
             val onReset =
                 if (program == original || props.isLocked) {
@@ -385,7 +387,7 @@ private fun CodePanel(
                             isLocked -> CodeLineTone.Plain
                             else -> CodeLineTone.Editable
                         }
-                    CodeLine(number, digits, tone = tone, style = style) {
+                    CodeLine(number, digits, tone = tone, spoken = if (isLocked) spoken.line(line, number) else null, style = style) {
                         CodeLineField(
                             state = editors.getValue(number),
                             scanner = scanner,

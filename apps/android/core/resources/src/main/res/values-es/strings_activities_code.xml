@@ -41,6 +41,8 @@
   "activities_code_run_failed": "83678b928b21ece846a034b72ae1e9fbec17cab3ce2000b70ccf2b114000b5b8",
   "activities_code_run_offline": "54009ea78a0c5d0bab876015c1f02427c3c52188b6d2e265ab8b35412dff9938",
   "activities_code_run_to_see": "39aa537ade0af9439133d199714ce025f627c65d5d92149c17e2831c00ed0083",
+  "activities_code_runner_explore_summary": "1b8192ba0ab005c879e830a47071c8cc3fbbdfec733be7290d92480c3d6ab99b",
+  "activities_code_runner_summary": "7836566749364cd9732ecbe92bba10d5418cdfe6bbdda8118ba142361c5ccb3c",
   "activities_code_runtime_failed": "bdf6a4b5d01fd8b4642b52007c85fe70027ec4e9cef96e9ee78c584991ee4b3c",
   "activities_code_runtime_loading": "68fefdaeb16ca8599e27bef1318e2d89b8e22b7d7516df29733a058c508271c8",
   "activities_code_sample_doesnt_match": "4f6856692097aeac0192f670ab766b8bafe241c99610479b2592c0295f6e7df2",
@@ -279,4 +281,14 @@
     <string name="activities_code_you_said_right">Dijiste %1$s y así fue.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Dijiste %1$s; el valor fue %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">Un programa en %1$s de %2$d línea. Ejecútalo para ver qué imprime.</item>
+        <item quantity="many">Un programa en %1$s de %2$d líneas. Ejecútalo para ver qué imprime.</item>
+        <item quantity="other">Un programa en %1$s de %2$d líneas. Ejecútalo para ver qué imprime.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">Un programa en %1$s de %2$d línea. Edita tus líneas, ejecútalo y compara su salida con la esperada: %3$s</item>
+        <item quantity="many">Un programa en %1$s de %2$d líneas. Edita tus líneas, ejecútalo y compara su salida con la esperada: %3$s</item>
+        <item quantity="other">Un programa en %1$s de %2$d líneas. Edita tus líneas, ejecútalo y compara su salida con la esperada: %3$s</item>
+    </plurals>
 </resources>

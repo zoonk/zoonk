@@ -41,6 +41,8 @@
   "activities_code_run_failed": "7b2daff48f6e6d816533a8ffd7dfd6b775071dfe50fb21636fb6bcdd52668616",
   "activities_code_run_offline": "a6f22ac317cc14e3ffbb3ff86de8fc8d0f319a9fbf538a149dbabc55896ccb1d",
   "activities_code_run_to_see": "f7e73f80c094d7f4fafcbab8829f56b6cc115c73beba0dd7204335429e23d06a",
+  "activities_code_runner_explore_summary": "8c43aecc622540ed957644ecf916d62e69b72dff668192fbdbe5b8d31406acb5",
+  "activities_code_runner_summary": "14b898817aa2ed15c31599f80b6501df4e0a193e89c1a7bbcf5aa4e1581f311c",
   "activities_code_runtime_failed": "9840681ca11f8adf7279051bb8a8ef29c3ff9393e0829b96a9032035f51515a8",
   "activities_code_runtime_loading": "9c36f5fb24f5ba8b0d87c339af44c3885396c82a94ed77d7ba57c0316706e11d",
   "activities_code_sample_doesnt_match": "96d4520275861adbc5143849e406d533774f13b44a42c6dad7721173dde808c7",
@@ -265,4 +267,10 @@
     <string name="activities_code_you_said_right">予想した%1$sで合っていました。</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$sと予想しましたが、実際は%2$sでした。</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="other">%1$sで書かれた%2$d行のプログラムです。実行して、何が表示されるか確かめてください。</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="other">%1$sで書かれた%2$d行のプログラムです。編集できる行を書き換えて実行し、出力が次の内容と一致するか確かめてください：%3$s</item>
+    </plurals>
 </resources>

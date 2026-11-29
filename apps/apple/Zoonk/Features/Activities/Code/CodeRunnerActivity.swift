@@ -181,6 +181,8 @@ private struct CodeRunnerCanvas: View {
   }
 
   var body: some View {
+    let expectedOutput = isExploring ? nil : fields.expectedOutput
+
     VStack(alignment: .leading, spacing: 12) {
       GroupBox {
         program
@@ -189,13 +191,19 @@ private struct CodeRunnerCanvas: View {
       }
 
       CodeRunnerOutput(
-        run: run, expectedOutput: isExploring ? nil : fields.expectedOutput,
+        run: run, expectedOutput: expectedOutput,
         language: language, isStale: isStale, matches: matches, mistake: mistake)
 
       if !isChecked {
         runControls(refusal: isRefusalLifted ? nil : refusal)
       }
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(
+        verbatim: SpokenCode.runnerSummary(
+          language: language.name, lineCount: lines.count, expectedOutput: expectedOutput))
+    )
     .announcesStatus(refusal?.words(.runs).said)
     .task(id: refusal) {
       isRefusalLifted = false
@@ -524,7 +532,18 @@ private struct CodeRunnerOutput: View {
         }
       }
     }
-    .announcesStatus(isStale ? nil : run.flatMap(stopMessage).map { String($0.characters) })
+    .announcesStatus(outputAnnouncement)
+  }
+
+  private var outputAnnouncement: String? {
+    guard let run, !isStale else {
+      return nil
+    }
+
+    let output =
+      run.output.isEmpty ? String(localized: Self.nothingPrinted) : trimmedOutput(run.output)
+    let stop = stopMessage(run).map { String($0.characters) }
+    return [output, stop].compactMap { $0 }.joined(separator: "\n")
   }
 
   private func cell(
@@ -549,11 +568,9 @@ private struct CodeRunnerOutput: View {
   private var printed: some View {
     if let run {
       if run.output.isEmpty {
-        Text(
-          "Nothing printed", tableName: "ActivitiesCode", comment: "A program ran without printing"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+        Text(Self.nothingPrinted)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       } else if expectedOutput != nil && !isStale {
         outputText(run.output)
           .foregroundStyle(matches ? Color.successText : .destructiveText)
@@ -579,10 +596,17 @@ private struct CodeRunnerOutput: View {
   }
 
   private func outputText(_ text: String) -> some View {
-    Text(verbatim: text.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression))
+    Text(verbatim: trimmedOutput(text))
       .typeStyle(.programOutput)
       .textSelection(.enabled)
   }
+
+  private func trimmedOutput(_ text: String) -> String {
+    text.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
+  }
+
+  private static let nothingPrinted = LocalizedStringResource(
+    "Nothing printed", table: "ActivitiesCode", comment: "A program ran without printing")
 
   /// Main's `NotQuiteLead`: the feedback's own line starts with it.
   private static var notQuite: RichInline {
