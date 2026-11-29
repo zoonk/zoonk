@@ -7,8 +7,8 @@ struct SentAnswer: Equatable {
 }
 
 extension SentAnswer {
-  /// An answer sent again unchanged after it failed to save keeps the time it first took: a timed
-  /// drill grades that time, and the wait on the failure isn't the learner's.
+  /// An answer sent again unchanged after it failed to save keeps the time it first took: the wait
+  /// on the failure isn't the learner's.
   init(answer: PracticeAnswer, sender: AnswerSender, measuredMs: Int, failed: SentAnswer?) {
     let resent = failed.flatMap { $0.answer == answer ? $0.durationMs : nil }
     self.init(answer: answer, sender: sender, durationMs: resent ?? measuredMs)
