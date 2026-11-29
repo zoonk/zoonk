@@ -70,6 +70,7 @@ const blockPayloadSchema = z.object({
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  lessonRedoId: z.string().optional(),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })

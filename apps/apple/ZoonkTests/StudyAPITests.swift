@@ -101,6 +101,7 @@ final class StudyAPITests: XCTestCase {
       ),
       (["returning": "anotherWay"], "What you own when you buy a share", "Another way to see it"),
       (["returning": "missed"], "What you own when you buy a share", "This one's been tricky"),
+      (["returning": "asked"], "What you own when you buy a share", "Requested replay"),
       (
         ["kind": "practice", "screen": "mistakesPractice", "questions": 3, "title": NSNull()],
         "Fix 3 mistakes", "Questions you missed before"

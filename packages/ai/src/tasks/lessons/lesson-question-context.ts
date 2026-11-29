@@ -70,6 +70,7 @@ export type PlanItemReason =
   | "newSkill"
   | "produce"
   | "reinforcement"
+  | "askedRedo"
   | "reviewDue"
   | "weakArea";
 

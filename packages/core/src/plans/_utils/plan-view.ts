@@ -41,6 +41,7 @@ import { buildScheduleView } from "./plan-schedule-view";
 import { getPlanSummaryBasis, readFreshPlanSummary } from "./plan-summary";
 import { buildPlanTimingView } from "./plan-timing-view";
 import { loadPlanTools, toPlanToolViews } from "./plan-tools";
+import { readLessonRedoViews } from "./read-lesson-redo-views";
 import { readPlanOffers, readSavedBases, readSavedFeasibility } from "./saved-plan-advice";
 import { getShortPlanShape, toShortPlanView } from "./short-plan-view";
 import { getWrittenPracticeView } from "./written-practice-view";
@@ -186,7 +187,7 @@ export async function buildPlanView({
     dateKind,
     noticeDates,
     examChoices,
-    today,
+    [today, pendingRedos],
     partAreas,
     taughtSkillIds,
     challengeResults,
@@ -208,7 +209,7 @@ export async function buildPlanView({
       today: toIsoDate(context.today),
     }),
     loadExamChoiceViews({ examBlueprintId: goal.examBlueprintId, picks: state.settings }),
-    readPlanToday({ context }),
+    Promise.all([readPlanToday({ context }), readLessonRedoViews(context)]),
     loadGraphPartAreas({ examBlueprintId: goal.examBlueprintId, graph: state.graph }),
     readTaughtStandInSkills(goal.userId, goal.id),
     readChallengeResults(
@@ -280,6 +281,7 @@ export async function buildPlanView({
       : null,
     ownLevel: getOwnLevel({ goal }),
     ...readPlanOffers({ fresh, partAreas, pastDate, summary }),
+    pendingRedos,
     phases: buildPlanPath({
       access,
       challengeResults,

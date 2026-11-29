@@ -67,6 +67,7 @@ export type PracticeItem = {
 export type SessionBuildInput = {
   /** On a shortened review day the lesson inputs contain only the optional study allocated to that day. */
   allowsReviewLessons?: boolean;
+  askedRedos?: readonly PlannedBlock[];
   /** Today's due capsules, most urgent first, with their questions picked. */
   capsules: BlockCapsule[];
   /** Earlier phases first; a day may carry more than one challenge. */
@@ -208,17 +209,28 @@ function buildDayBlocks(day: SessionBuildInput) {
     }),
   };
 
-  const dayBudget = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
+  const available = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
+  const redos = !input.mockReplacesDay && available > 0 ? (input.askedRedos ?? []) : [];
+  const redoMinutes = redos.reduce((sum, redo) => sum + redo.estimatedMinutes, 0);
+  const dayBudget = Math.max(0, available - redoMinutes);
 
-  if (dayBudget < MIN_BLOCK_MINUTES) {
-    return { blocks: [], plannedMinutes: 0 };
+  if (dayBudget < MIN_BLOCK_MINUTES && (redos.length === 0 || input.produces.length === 0)) {
+    return { blocks: [...redos], plannedMinutes: redoMinutes };
   }
 
   if (input.mockReplacesDay) {
     return buildMockDay(input.checkpoints);
   }
 
-  return buildMixedDay(input, dayBudget);
+  const rest = buildMixedDay(input, dayBudget);
+
+  return redos.length > 0
+    ? {
+        ...rest,
+        blocks: [...redos, ...rest.blocks],
+        plannedMinutes: redoMinutes + rest.plannedMinutes,
+      }
+    : rest;
 }
 
 function buildMixedDay(input: SessionBuildInput, dayBudget: number) {

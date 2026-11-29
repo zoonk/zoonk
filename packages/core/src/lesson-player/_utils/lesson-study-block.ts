@@ -4,12 +4,15 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
+import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { MAX_PACE_FACTOR, MIN_PACE_FACTOR } from "../../plans/planner/plan-pace";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
 import { findDayLessonBlock } from "../../sessions/_utils/day-lesson-block";
+import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";
 import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
+import { isOutsidePlanLesson } from "../../sessions/day-block";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { settleFinishedLesson } from "../../sessions/settle-finished-lesson";
 import { oweDaySettlement } from "../../sessions/settle-owed-session-day";
@@ -21,6 +24,10 @@ export type RunCompletion = Omit<
 >;
 
 export type LessonProgress = { brainPower: ProgressChange; energy: ProgressChange };
+
+export function isAskedRedoRun(run: Pick<LearningEvent, "contentIds">): boolean {
+  return getString(run.contentIds, "askedRedoBlockId") !== null;
+}
 
 /** Caller must hold the learner's progress lock. */
 export async function lockRunBlock({
@@ -39,6 +46,7 @@ export async function lockRunBlock({
   userId: string;
 }) {
   const found = await findDayLessonBlock({
+    askedRedoBlockId: getString(run.contentIds, "askedRedoBlockId"),
     client: tx,
     lessonId,
     now,
@@ -58,6 +66,35 @@ export async function lockRunBlock({
 }
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
+
+/** A finished block refits the session's lessons left, unless it was an extra or a reinforcement. */
+export async function refitAfterMainBlock(
+  tx: TransactionClient,
+  { block }: { block: RunBlock },
+): Promise<void> {
+  const payload = readBlockPayload(block);
+
+  if (payload.extra || isOutsidePlanLesson(payload)) {
+    return;
+  }
+
+  await refitSessionLessons(tx, { completedBlockId: block.id, sessionId: block.sessionId });
+}
+
+export function isOutsidePlanReplay({
+  block,
+  isReplay,
+  run,
+}: {
+  block: RunBlock | null;
+  isReplay: boolean;
+  run: Pick<LearningEvent, "contentIds">;
+}): boolean {
+  return (
+    isAskedRedoRun(run) ||
+    (isReplay && block !== null && isOutsidePlanLesson(readBlockPayload(block)))
+  );
+}
 
 /** Commits the block with the run that finished it and the Brain Power it paid, and owes its day's settlement, so a request that fails or ends before settling still leaves the block done, its day settled and its milestones awarded. */
 export async function completeRunBlock(
@@ -117,6 +154,17 @@ export async function completeRunBlock(
     },
     where: { id: block.id },
   });
+
+  if (payload.lessonRedoId && block.lessonId && block.session.goalId) {
+    await settleLessonRedo(tx, {
+      blockId: block.id,
+      goalId: block.session.goalId,
+      lessonId: block.lessonId,
+      localDate: block.session.localDate,
+      redoId: payload.lessonRedoId,
+      userId,
+    });
+  }
 
   await oweDaySettlement(tx, { block, timeZone, userId });
 

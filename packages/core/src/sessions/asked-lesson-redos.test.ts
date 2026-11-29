@@ -1,0 +1,201 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
+import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { addLessonRedos, readLessonRedos } from "../plans/_utils/lesson-redos";
+import { decidePlanChange } from "../plans/decide-plan-change";
+import { getGoalPlan } from "../plans/get-goal-plan";
+import { parsePlanSettings } from "../plans/planner/plan-state";
+import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
+import { openStudyDay } from "./open-study-day";
+
+const STUDY_DAY = "2026-09-30";
+const MISSED_DAY = "2026-09-29";
+const TIME_ZONE = "UTC";
+
+async function setup() {
+  const { lesson, user } = await setupPlayableLesson({ steps: ["summary"] });
+
+  const { goal, plan } = await sessionGoalFixture({
+    challengesDone: true,
+    goal: { createdAt: daysAgo(7) },
+    userId: user.id,
+  });
+
+  const change = await planChangeFixture({
+    kind: "edited",
+    payload: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], versionAfter: plan.version },
+    planId: plan.id,
+    status: "applied",
+  });
+
+  const redo = {
+    changeId: change.id,
+    from: MISSED_DAY,
+    id: randomUUID(),
+    lessonId: lesson.id,
+    minutes: 4,
+  };
+
+  const pending = { ...redo, id: randomUUID() };
+  const settings = addLessonRedos(parsePlanSettings(plan.settings), [redo, pending]);
+
+  await Promise.all([
+    prisma.plan.update({ data: { settings }, where: { id: plan.id } }),
+    learningEventFixture({
+      contentIds: { lessonId: lesson.id },
+      endedAt: daysAgo(5),
+      userId: user.id,
+    }),
+  ]);
+
+  async function read() {
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    return readLessonRedos(parsePlanSettings(saved.settings));
+  }
+
+  async function open(shownDate: string) {
+    const result = await openStudyDay({ goalId: goal.id, shownDate, timeZone: TIME_ZONE });
+
+    if (result.status !== "opened") {
+      throw new Error(`Opening today's redo returned ${result.status}`);
+    }
+
+    return result.sessionId;
+  }
+
+  return { change, goal, lesson, open, pending, plan, read, redo, user };
+}
+
+describe("requested lesson redos", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SESSION_NOW);
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it("carries a missed redo to an open day and atomically settles only the bound replay", async () => {
+    const { goal, lesson, open, pending, plan, read, redo, user } = await setup();
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: {
+        pendingRedos: [
+          { date: STUDY_DAY, id: redo.id, lessonTitle: lesson.title },
+          { date: "2026-10-01", id: pending.id, lessonTitle: lesson.title },
+        ],
+      },
+      status: "ready",
+    });
+
+    const sessionId = await open(STUDY_DAY);
+
+    const block = await prisma.studySessionBlock.findFirstOrThrow({
+      where: {
+        lessonId: lesson.id,
+        payload: { equals: redo.id, path: ["lessonRedoId"] },
+        sessionId,
+      },
+    });
+
+    expect(block.payload).toMatchObject({ returning: "asked" });
+    const opening = { target: { blockId: block.id, kind: "block" as const }, timeZone: TIME_ZONE };
+
+    const bound = await startLibraryLesson({
+      input: { opening, timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    const standalone = await startLibraryLesson({
+      input: { timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    if (bound.status !== "started" || standalone.status !== "started") {
+      throw new Error("The requested and standalone plays must both start");
+    }
+
+    const complete = (runId: string) =>
+      completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id });
+
+    expect(standalone.run.runId).not.toBe(bound.run.runId);
+    await expect(complete(standalone.run.runId)).resolves.toMatchObject({ status: "completed" });
+
+    await expect(read()).resolves.toStrictEqual([
+      { ...redo, status: "pending" },
+      { ...pending, status: "pending" },
+    ]);
+
+    const planItem = await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: 999,
+      status: "todo",
+    });
+
+    const results = await Promise.all([complete(bound.run.runId), complete(bound.run.runId)]);
+    expect(results.map((result) => result.status)).toStrictEqual(["completed", "completed"]);
+    await expect(complete(bound.run.runId)).resolves.toMatchObject({ status: "completed" });
+
+    await expect(read()).resolves.toStrictEqual([
+      { ...redo, completedOn: STUDY_DAY, status: "done" },
+      { ...pending, status: "pending" },
+    ]);
+
+    await expect(
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: bound.run.runId } }),
+    ).resolves.toMatchObject({ contentIds: { studySessionBlockId: block.id }, kind: "review" });
+
+    await expect(
+      prisma.learningEvent.count({ where: { kind: "lesson", userId: user.id } }),
+    ).resolves.toBe(1);
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: planItem.id } }),
+    ).resolves.toMatchObject({ status: "todo" });
+
+    vi.setSystemTime(daysAgo(-1));
+    const next = await open("2026-10-01");
+
+    await expect(
+      prisma.studySessionBlock.findMany({
+        select: { payload: true },
+        where: {
+          lessonId: lesson.id,
+          payload: { equals: "asked", path: ["returning"] },
+          sessionId: next,
+        },
+      }),
+    ).resolves.toMatchObject([{ payload: { lessonRedoId: pending.id } }]);
+  });
+
+  it("keeps a completed redo and removes its pending sibling when restoring the plan", async () => {
+    const { change, goal, plan, read, redo } = await setup();
+    const current = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const settings = parsePlanSettings(current.settings);
+
+    await prisma.plan.update({
+      data: {
+        settings: {
+          ...settings,
+          lessonRedos: readLessonRedos(settings).map((item) =>
+            item.id === redo.id ? { ...item, completedOn: STUDY_DAY, status: "done" } : item,
+          ),
+        },
+      },
+      where: { id: plan.id },
+    });
+
+    await expect(
+      decidePlanChange({ changeId: change.id, goalId: goal.id, input: { status: "undone" } }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(read()).resolves.toStrictEqual([
+      { ...redo, completedOn: STUDY_DAY, status: "done" },
+    ]);
+  });
+});

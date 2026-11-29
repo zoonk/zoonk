@@ -224,6 +224,7 @@ function planGoal({
     resolution,
     schedule: { ...schedule, dropped: droppedBeforeExam },
     start,
+    unscheduledRedos: funded.unscheduledRedos,
     windows,
   });
 

@@ -13,7 +13,10 @@ type OpenedDay = { blocks: readonly SavedBlock[]; plannedMinutes: number };
 
 function isRemedialBlock(block: SavedBlock) {
   const payload = readBlockPayload(block);
-  return isRemedialPractice(payload) || payload.returning !== null;
+
+  return (
+    isRemedialPractice(payload) || (payload.returning !== null && payload.returning !== "asked")
+  );
 }
 
 /** Preserve opened practice's share only after study begins; unstarted days rebuild whole. */
@@ -82,7 +85,11 @@ function withoutKept({
   const teaching = getSessionUsedMinutes(
     kept.filter((block) => {
       const { patternId, replacedOnlyLesson: replaced, returning } = readBlockPayload(block);
-      return !replaced && (returning !== null || (!dated && patternId !== null));
+
+      return (
+        !replaced &&
+        ((returning !== null && returning !== "asked") || (!dated && patternId !== null))
+      );
     }),
   );
 
@@ -90,6 +97,7 @@ function withoutKept({
   const minutesLeft = getSessionDayMinutes(input) - usedMinutes;
 
   const lessonIds = new Set(kept.flatMap((block) => (block.lessonId ? [block.lessonId] : [])));
+  const redoIds = new Set(kept.map((block) => readBlockPayload(block).lessonRedoId));
   const itemIds = new Set(kept.flatMap((block) => getBlockItemIds(readBlockPayload(block))));
 
   const keptCheckpoints = new Set(
@@ -114,6 +122,7 @@ function withoutKept({
 
   return {
     ...input,
+    askedRedos: input.askedRedos?.filter((block) => !redoIds.has(block.payload.lessonRedoId)),
     capsules: kinds.has("review") ? [] : input.capsules,
     checkpoints: input.checkpoints
       .filter((checkpoint) => !keptCheckpoints.has(checkpoint.planItemId))

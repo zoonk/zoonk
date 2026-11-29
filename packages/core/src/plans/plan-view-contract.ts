@@ -264,6 +264,7 @@ export type PlanView = {
   extraOffer?: (PlanOffer & { canApply: boolean; lessons: number }) | null;
   fitOffer: (PlanOffer & { canApply: boolean }) | null;
   fundedMocks: (PlanItemView & { id: string })[];
+  pendingRedos?: { date: string | null; id: string; lessonId: string; lessonTitle: string }[];
   phases: PlanPhaseView[];
   placementTest?: z.infer<typeof planPlacementTestSchema> | null;
   planId: string;

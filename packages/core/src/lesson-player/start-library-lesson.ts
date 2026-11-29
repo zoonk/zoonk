@@ -168,7 +168,25 @@ export async function startLibraryLesson({
         userId,
       });
 
+  const target = input.opening?.target;
+
+  const askedRedo =
+    studySessionId &&
+    (await prisma.studySessionBlock.findFirst({
+      orderBy: { startedAt: "desc" },
+      select: { id: true },
+      where: {
+        ...(target?.kind === "block" && { id: target.blockId }),
+        kind: "learn",
+        lessonId,
+        payload: { equals: "asked", path: ["returning"] },
+        session: { id: studySessionId, userId },
+        status: "active",
+      },
+    }));
+
   const opened = await openLessonRun({
+    askedRedoBlockId: askedRedo ? askedRedo.id : null,
     bindSession: opening !== null,
     lesson,
     now,

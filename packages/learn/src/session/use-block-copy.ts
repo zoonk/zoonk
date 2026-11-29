@@ -100,6 +100,10 @@ export function useRemedialLine() {
       return t("A pattern in your mistakes");
     }
 
+    if (block.returning === "asked") {
+      return t("Requested replay");
+    }
+
     if (block.returning === "again") {
       return t({
         description:

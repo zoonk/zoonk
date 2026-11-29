@@ -24,6 +24,7 @@ function getContent({
     block.estimatedMinutes,
     block.payload.patternId,
     block.payload.returning,
+    block.payload.lessonRedoId,
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
     block.payload.writing?.unit,
@@ -105,9 +106,17 @@ export function getKeptBlocks(
     ),
   );
 
+  const pendingRedos = new Set(
+    plan?.settings.lessonRedos?.filter((redo) => redo.status === "pending").map((redo) => redo.id),
+  );
+
   return blocks.filter((block) => {
     const payload = readBlockPayload(block);
     const { extra, skillIds, writingLessonId } = payload;
+
+    if (payload.lessonRedoId && plan && block.status === "pending") {
+      return pendingRedos.has(payload.lessonRedoId);
+    }
 
     return (
       block.status !== "pending" ||

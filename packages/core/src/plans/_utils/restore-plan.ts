@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type ExistingPlanItem } from "../planner/plan-items";
+import { readLessonRedos } from "./lesson-redos";
 import { type ContextPlanItem, type PlanContext } from "./plan-context";
 import { type PlanSnapshot, getSnapshotStandInLessons, parsePlanSnapshot } from "./plan-snapshot";
 import { reduceRestoredSummary } from "./plan-summary";
@@ -76,6 +77,22 @@ export async function restorePlan({
     summary: snapshot.summary,
   });
 
+  const redos = new Map(readLessonRedos(snapshot.state.settings).map((redo) => [redo.id, redo]));
+
+  for (const redo of readLessonRedos(context.state.settings)) {
+    if (redo.status === "done") {
+      redos.set(redo.id, redo);
+    }
+  }
+
+  const state =
+    redos.size > 0
+      ? {
+          ...snapshot.state,
+          settings: { ...snapshot.state.settings, lessonRedos: [...redos.values()] },
+        }
+      : snapshot.state;
+
   await writePlan({
     context,
     plan: {
@@ -88,7 +105,7 @@ export async function restorePlan({
       phases: snapshot.phases,
       sourceSkillIds: snapshot.sourceSkillIds,
       standInLessons: getSnapshotStandInLessons(snapshot),
-      state: snapshot.state,
+      state,
       summary,
     },
     tx,

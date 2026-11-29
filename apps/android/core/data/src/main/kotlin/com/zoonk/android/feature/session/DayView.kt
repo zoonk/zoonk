@@ -409,7 +409,7 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         drill = writingUnit == UnstartedStudyDayBlocksInner.WritingUnit.DRILL,
         preparing = preparing,
         mockPreparationReview = mockPreparationReview == true,
-        returning = returning?.let { shown -> StudyBlock.Returning.entries.first { it.value == shown.value } },
+        returning = returning?.let { shown -> StudyBlock.Returning.entries.firstOrNull { it.value == shown.value } },
         patternId = patternId,
     )
 

@@ -1,6 +1,7 @@
 import { MAX_PLAN_DAYS } from "../target-date-range";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type BuildPlanInput } from "./build-plan";
+import { reserveLessonRedoTime } from "./lesson-redo-time";
 import { listTakenMockDays } from "./mock-days";
 import { fundMocks } from "./mock-funding";
 import { type MockResolution } from "./mock-identity";
@@ -220,9 +221,19 @@ export function listFundedPlanDays({
     resolution,
   });
 
+  const redos = reserveLessonRedoTime({
+    days: funded.days,
+    settings: {
+      ...input.settings,
+      writingSchedule: allocation?.schedule ?? input.settings.writingSchedule,
+    },
+  });
+
   return {
     ...funded,
+    days: redos.days,
     teachingMinutes: allocation?.teachingMinutes,
+    unscheduledRedos: redos.unscheduled,
     writingRequirement: allocation?.writingRequirement,
     writingSchedule: allocation?.schedule,
   };

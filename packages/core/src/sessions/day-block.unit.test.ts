@@ -71,6 +71,20 @@ describe("day work selected before a session exists", () => {
     });
   });
 
+  it("opens a requested replay from an older client that omitted its returning reason", () => {
+    const redo = lesson({ planItemKey: null, returning: "asked" });
+    const ref = toDayBlockRef({ ...redo, returning: null });
+
+    expect(resolveDayBlock({ blocks: [redo], ref })).toStrictEqual({
+      block: redo,
+      status: "resolved",
+    });
+
+    expect(resolveDayBlock({ blocks: [{ ...redo, position: 2 }], ref })).toStrictEqual({
+      status: "gone",
+    });
+  });
+
   it("never substitutes a different lesson at the tapped position", () => {
     const changed = lesson({ lessonId: OTHER_LESSON, planItemKey: `lesson:${OTHER_LESSON}` });
 
