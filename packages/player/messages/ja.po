@@ -3535,6 +3535,11 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "<strong>{answer}</strong>を選んで「<question></question>」に答えました"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
+msgctxt "Pu0pPx"
+msgid "Finish review"
+msgstr "復習を終える"
+
+#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "最初のマップから始める"
@@ -3573,6 +3578,11 @@ msgstr "前のマップ"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "次へ"
+
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "kBuYqz"
+msgid "Map {current, number} of {total, number}"
+msgstr "{total, number}枚中{current, number}枚目のマップ"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "Vxnu0A"

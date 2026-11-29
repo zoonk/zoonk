@@ -3535,6 +3535,11 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "<strong>{answer}</strong> cevabını “<question></question>” sorusunda seçtin"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
+msgctxt "Pu0pPx"
+msgid "Finish review"
+msgstr "Tekrarı tamamla"
+
+#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "İlk haritadan başla"
@@ -3573,6 +3578,11 @@ msgstr "Önceki haritaya dön"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Devam et"
+
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "kBuYqz"
+msgid "Map {current, number} of {total, number}"
+msgstr "Harita {current, number} / {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "Vxnu0A"

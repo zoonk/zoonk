@@ -5026,8 +5026,10 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Lezioni salvate"
 
+#. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/session/use-block-copy.ts
 #: src/syllabus/subject-chapters.tsx
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
@@ -12357,6 +12359,12 @@ msgctxt "8i8j-M"
 msgid "We couldn't stop for today. Try again."
 msgstr "Non abbiamo potuto concludere lo studio per oggi. Riprova."
 
+#. A button after the day's study, the day before an exam: it opens that many mind maps to review.
+#: src/session/extra-time-button.tsx
+msgctxt "o583aV"
+msgid "{count, plural, one {Review # mind map} other {Review # mind maps}}"
+msgstr "{count, plural, one {Ripassa # mappa mentale} other {Ripassa # mappe mentali}}"
+
 #: src/session/extra-time-button.tsx
 msgctxt "dWsizD"
 msgid "Practice {minutes} more min"
@@ -12732,6 +12740,12 @@ msgstr "Stiamo preparando tutto…"
 msgctxt "vrNWq4"
 msgid "Earned today"
 msgstr "Ricompense di oggi"
+
+#. Under "Mind maps", a study step: how many mind maps the learner reviews.
+#: src/session/use-block-copy.ts
+msgctxt "eIczPA"
+msgid "{count, plural, one {# map} other {# maps}}"
+msgstr "{count, plural, one {# mappa mentale} other {# mappe mentali}}"
 
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts
