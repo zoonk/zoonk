@@ -112,11 +112,12 @@ object ActivityFixtures {
         }
     }
 
-    /** A step of content a fixture doesn't have, sent as the API sends it. */
+    /** A step of content a fixture doesn't have, sent as the API sends it, with a code runner's [codeLanguage] when it has one. */
     fun step(
         json: JsonElement,
         id: String,
-    ): LessonStep = sentStep(id, "activity", json) {}
+        codeLanguage: JsonObject? = null,
+    ): LessonStep = sentStep(id, "activity", json) { codeLanguage?.let { put("codeLanguage", it) } }
 
     /** The fixtures whose template an explanation can explore. */
     val exploreNames: Set<String> get() =

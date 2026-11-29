@@ -601,7 +601,7 @@ fun CodeListing(
     stateOf: (Int) -> String? = { null },
     stopPerLine: Boolean = false,
 ) {
-    val lines = remember(code, language) { highlightCode(code, language) }
+    val lines = rememberHighlightedCode(code, language)
     val digits = lines.size.toString().length
     val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
@@ -638,7 +638,7 @@ fun CodeSnippet(
     language: String?,
     modifier: Modifier = Modifier,
 ) {
-    val lines = remember(code, language) { highlightCode(code, language) }
+    val lines = rememberHighlightedCode(code, language)
     val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0

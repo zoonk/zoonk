@@ -59,13 +59,13 @@ sealed interface CodeRunUpdate {
 }
 
 /**
- * Runs a program in a language that [CodeLanguage.runsOnServer] on our servers, as the session current when it starts.
+ * Runs a program in a language the app has no interpreter for ([ProgramLanguage.interpreter]) on our servers, as the session current when it starts.
  * [requestId] names one tap: asking again with it, after a lost connection, never runs or charges twice.
  */
 fun interface CodeRuns {
     fun run(
         requestId: UUID,
-        language: CodeLanguage,
+        language: String,
         code: String,
     ): Flow<CodeRunUpdate>
 }
@@ -83,7 +83,7 @@ class LiveCodeRuns(
 ) : CodeRuns {
     override fun run(
         requestId: UUID,
-        language: CodeLanguage,
+        language: String,
         code: String,
     ): Flow<CodeRunUpdate> =
         channelFlow {
@@ -104,7 +104,7 @@ class LiveCodeRuns(
     private fun admitted(
         session: AuthenticatedSession,
         requestId: UUID,
-        language: CodeLanguage,
+        language: String,
         code: String,
     ): Flow<CodeRunEvent> =
         flow {
@@ -145,12 +145,11 @@ private class PhaseEvent(
 internal fun ApiClients.codeRunEvents(
     session: AuthenticatedSession,
     requestId: UUID,
-    language: CodeLanguage,
+    language: String,
     code: String,
 ): Flow<CodeRunEvent> =
     callbackFlow {
-        val runLanguage = RunCodeRequest.Language.entries.first { it.value == language.id }
-        val body = ApiRequestJson.encodeToString(RunCodeRequest.serializer(), RunCodeRequest(code, runLanguage, requestId))
+        val body = ApiRequestJson.encodeToString(RunCodeRequest.serializer(), RunCodeRequest(code, language, requestId))
         val request =
             Request
                 .Builder()

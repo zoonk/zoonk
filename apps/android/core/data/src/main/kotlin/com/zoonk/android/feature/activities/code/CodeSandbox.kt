@@ -87,14 +87,14 @@ class CodeSandbox(
 
     /** Loads the language's runtime; false when it can't, like Python while offline. */
     @MainThread
-    suspend fun warmUp(language: CodeLanguage): Boolean =
+    suspend fun warmUp(language: SandboxLanguage): Boolean =
         request("warmUp") { put("kind", sandboxJson.encodeToJsonElement(language)) }?.jsonPrimitive?.booleanOrNull == true
 
     /** JavaScript or Python, stopped after core's time and output limits. */
     @MainThread
     suspend fun runProgram(
         code: String,
-        language: CodeLanguage,
+        language: SandboxLanguage,
     ): ProgramRun =
         request("runProgram") {
             put("code", code)

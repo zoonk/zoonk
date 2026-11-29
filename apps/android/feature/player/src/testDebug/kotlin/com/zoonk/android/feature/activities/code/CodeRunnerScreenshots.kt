@@ -53,7 +53,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.put
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -113,6 +117,67 @@ private val wrappingPython =
 
 private const val WRAPPING_PYTHON = "wrappingPython"
 
+/** A runner in [language], which this build's old language list never had, as the server describes it with [name] and [fileName]. */
+private fun addedLanguage(
+    id: String,
+    language: String,
+    name: String,
+    fileName: String,
+    starter: String,
+    expected: String,
+) = ActivityFixtures.step(
+    buildJsonObject {
+        put(
+            "check",
+            buildJsonObject {
+                put("explanation", "")
+                put("kind", "interaction")
+            },
+        )
+        put(
+            "fields",
+            buildJsonObject {
+                put("editableLines", JsonArray(listOf(JsonPrimitive(2))))
+                put("expectedOutput", expected)
+                put("language", language)
+                put("mistakes", JsonArray(emptyList()))
+                put("solution", starter)
+                put("starterCode", starter)
+            },
+        )
+        put("prompt", "Run it and compare what it prints.")
+        put("template", "codeRunner")
+    },
+    id,
+    buildJsonObject {
+        put("fileName", fileName)
+        put("name", name)
+        put("runsOnDevice", false)
+    },
+)
+
+private val addedLanguages =
+    mapOf(
+        "lua" to
+            addedLanguage(
+                "lua-idle",
+                "lua",
+                "Lua",
+                "main.lua",
+                "local total = 0 -- running sum\nfor n = 1, 100 do total = total + n end\nprint(\"sum: \" .. total)",
+                "sum: 5050",
+            ),
+        "new-lang" to
+            addedLanguage(
+                "new-lang-idle",
+                "new-lang",
+                "New Lang",
+                "main.nl",
+                "let total = 0 # running sum\nloop n in 1..100 { total += n }\nsay \"sum: \" + total",
+                "sum: 5050",
+            ),
+    )
+
 private val scenes =
     listOf(
         Scene("java-idle", updates = null),
@@ -141,7 +206,10 @@ private val scenes =
         Scene("python-idle", updates = null, fixture = "codeRunner"),
         Scene("python-done", emptyList(), fixture = "codeRunner"),
         Scene("python-wrap-idle", updates = null, fixture = WRAPPING_PYTHON),
+        Scene("lua-idle", updates = null, fixture = "lua"),
+        Scene("new-lang-done", listOf(ended(printed("sum: 5050\n"))), fixture = "new-lang"),
         Scene("sql-error", emptyList(), fixture = "sqlPlayground", typed = "SELECT name, population FROM countries;"),
+        Scene("tracer-listing", updates = null, fixture = "codeTracer"),
     )
 
 /**
@@ -223,6 +291,7 @@ class CodeRunnerScreenshots {
                             when (scene.fixture) {
                                 null -> JavaCodeRunner.step(scene.name)
                                 WRAPPING_PYTHON -> wrappingPython
+                                in addedLanguages -> addedLanguages.getValue(scene.fixture)
                                 else -> ActivityFixtures.step(scene.fixture, id = scene.name)
                             }
                         val lesson = remember { playable(listOf(step)) }

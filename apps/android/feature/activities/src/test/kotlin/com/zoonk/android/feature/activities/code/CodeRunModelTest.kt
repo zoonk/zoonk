@@ -54,7 +54,7 @@ class CodeRunModelTest {
     @Test
     fun aRunShowsHowFarItGotThenWhatItPrinted() =
         runTest(dispatcher) {
-            model.run("class Main {}", CodeLanguage.Java)
+            model.run("class Main {}", "java")
             runCurrent()
             assertTrue(model.isRunning)
             assertNull(model.phase)
@@ -74,19 +74,19 @@ class CodeRunModelTest {
     @Test
     fun aRunWhoseEndWasLostAsksAgainWithTheSameRequestUntilItLands() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
             end(MutationResult.Failed(ApiError.Network))
             runCurrent()
             assertEquals(ServerRunIssue.Offline, model.issue.value)
 
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
             assertNull(model.issue.value)
             end(MutationResult.Done(printed))
             runCurrent()
 
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
 
             assertEquals(asked[0].first, asked[1].first)
@@ -96,13 +96,13 @@ class CodeRunModelTest {
     @Test
     fun aServerErrorMayHaveRunSoTheSameCodeAsksAgainWithTheSameRequest() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
             end(MutationResult.Failed(ApiError.Unavailable, status = 503))
             runCurrent()
             assertEquals(ServerRunIssue.Unavailable, model.issue.value)
 
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
 
             assertEquals(asked[0].first, asked[1].first)
@@ -111,12 +111,12 @@ class CodeRunModelTest {
     @Test
     fun editedCodeAfterALostRunIsANewRequest() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Go)
+            model.run("a", "go")
             runCurrent()
             end(MutationResult.Failed(ApiError.Network))
             runCurrent()
 
-            model.run("b", CodeLanguage.Go)
+            model.run("b", "go")
             runCurrent()
 
             assertNotEquals(asked[0].first, asked[1].first)
@@ -125,20 +125,20 @@ class CodeRunModelTest {
     @Test
     fun aRunTheServerAnsweredIsNeverAskedAgainByItsRequest() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Rust)
+            model.run("a", "rust")
             runCurrent()
             end(MutationResult.Done(printed.copy(stop = ProgramStop.Unavailable, output = "")))
             runCurrent()
             assertEquals(ServerRunIssue.Unavailable, model.issue.value)
             assertNull(model.result.value)
 
-            model.run("a", CodeLanguage.Rust)
+            model.run("a", "rust")
             runCurrent()
             end(MutationResult.Failed(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403))
             runCurrent()
             assertEquals(ServerRunIssue.Limited(Limit.SignUpRequired), model.issue.value)
 
-            model.run("a", CodeLanguage.Rust)
+            model.run("a", "rust")
             runCurrent()
 
             assertEquals(3, asked.map { it.first }.toSet().size)
@@ -148,14 +148,14 @@ class CodeRunModelTest {
     fun aProgramOverTheSizeLimitInUtf8BytesIsNeverSent() =
         runTest(dispatcher) {
             // Fewer characters than the limit, but each takes two bytes.
-            model.run("é".repeat(MAX_CODE_BYTES / 2 + 1), CodeLanguage.Java)
+            model.run("é".repeat(MAX_CODE_BYTES / 2 + 1), "java")
             runCurrent()
 
             assertEquals(ServerRunIssue.TooLong, model.issue.value)
             assertFalse(model.isRunning)
             assertTrue(asked.isEmpty())
 
-            model.run("é".repeat(MAX_CODE_BYTES / 2), CodeLanguage.Java)
+            model.run("é".repeat(MAX_CODE_BYTES / 2), "java")
             runCurrent()
 
             assertNull(model.issue.value)
@@ -165,7 +165,7 @@ class CodeRunModelTest {
     @Test
     fun aProgramTheServerRefusesAsTooLongSaysSo() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Java)
+            model.run("a", "java")
             runCurrent()
             end(MutationResult.Failed(ApiError.Unavailable, "CODE_TOO_LONG", 400))
             runCurrent()
@@ -176,7 +176,7 @@ class CodeRunModelTest {
     @Test
     fun aRunStillGoingWhenTheLearnerLeavesStopsAndShowsNothing() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Java)
+            model.run("a", "java")
             runCurrent()
 
             model.visit.end()
@@ -191,9 +191,9 @@ class CodeRunModelTest {
     @Test
     fun aSecondTapWhileRunningAsksNothing() =
         runTest(dispatcher) {
-            model.run("a", CodeLanguage.Java)
+            model.run("a", "java")
             runCurrent()
-            model.run("a", CodeLanguage.Java)
+            model.run("a", "java")
             runCurrent()
 
             assertEquals(1, asked.size)

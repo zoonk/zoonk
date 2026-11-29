@@ -219,6 +219,7 @@ internal fun ActivityView(
             },
             stepId = step.id,
             navigator = navigator,
+            codeLanguage = content.codeLanguage,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
@@ -413,6 +414,7 @@ internal fun ExploredActivityCanvas(
                     baseMap = explore.baseMap,
                     stepId = stepId,
                     navigator = navigator,
+                    codeLanguage = explore.codeLanguage,
                 ),
             )
         }

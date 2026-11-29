@@ -61,6 +61,7 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.ui.code.CodeListing
+import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -102,7 +103,7 @@ private val RunSaver = jsonSaver(sandboxJson, QueryRun.serializer())
 private fun SqlPlaygroundActivity(props: ActivityProps) {
     val fields = (props.content as SqlPlaygroundContent).value.fields
     val sandbox = LocalCodeSandbox.current
-    val runtime = rememberSandboxRuntime(sandbox, CodeLanguage.Sql)
+    val runtime = rememberSandboxRuntime(sandbox, SandboxLanguage.Sql)
     val editorRun = rememberEditorRun()
     val scope = rememberCoroutineScope()
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
@@ -153,7 +154,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                 CodeEditor(
                     state = query,
-                    language = CodeLanguage.Sql,
+                    scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
                     label = label,
                     placeholder = "SELECT",
                     focusRequester = focus,
@@ -177,7 +178,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                         }
 
                         QueryRun.Timeout -> {
-                            val seconds = checkNotNull(CodeLanguage.Sql.timeLimitSeconds)
+                            val seconds = SandboxLanguage.Sql.timeLimitSeconds
                             RunFailure(
                                 AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)),
                                 mine = true,
@@ -190,14 +191,14 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
 
                         else -> {
                             RunFailure(
-                                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, CodeLanguage.Sql.displayName)),
+                                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, SandboxLanguage.Sql.displayName)),
                                 mine = false,
                             )
                         }
                     }
                 }
                 SandboxRunBar(
-                    CodeLanguage.Sql.displayName,
+                    SandboxLanguage.Sql.displayName,
                     runtime,
                     isExploring = props.isExploring,
                     canRun =
@@ -480,7 +481,7 @@ private fun SqlReview(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
-                    CodeListing(it, CodeLanguage.Sql.id, label)
+                    CodeListing(it, SandboxLanguage.Sql.id, label)
                 }
             }
         }

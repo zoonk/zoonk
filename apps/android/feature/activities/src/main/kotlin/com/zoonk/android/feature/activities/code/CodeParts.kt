@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
+import com.zoonk.android.ui.code.CodeScanner
 import com.zoonk.android.ui.code.DrawnIndent
 import com.zoonk.android.ui.code.codeColors
 import com.zoonk.android.ui.code.codeColumnWidth
@@ -105,19 +106,19 @@ import com.zoonk.android.ui.theme.zoonkType
 /** The app's one sandbox; the lesson screen provides it. */
 val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson screen provides the code sandbox") }
 
-/** Runs on our servers, for the languages [CodeLanguage.runsOnServer]; the lesson screen provides it. */
+/** Runs on our servers, for the languages the app has no interpreter for; the lesson screen provides it. */
 val LocalCodeRuns = staticCompositionLocalOf<CodeRuns> { error("The lesson screen provides the code runs") }
 
 /** The code's colors, and its first line's leading spaces drawn at [indent]'s depth. */
 private data class Highlighting(
-    private val language: CodeLanguage,
+    private val scanner: CodeScanner,
     private val colors: CodeColors,
     private val indent: DrawnIndent = DrawnIndent.None,
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
         var offset = 0
         val text = asCharSequence().toString()
-        highlightCode(text, language.id).forEach { tokens ->
+        highlightCode(text, scanner).forEach { tokens ->
             val line = styledCodeLine(tokens, colors, field = true)
             line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
             offset += line.length + 1
@@ -164,7 +165,7 @@ private val OneLine =
 @Composable
 internal fun CodeLineField(
     state: TextFieldState,
-    language: CodeLanguage,
+    scanner: CodeScanner,
     label: String,
     readOnly: Boolean,
     wraps: Boolean,
@@ -199,7 +200,7 @@ internal fun CodeLineField(
         lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         onKeyboardAction = { onSubmit() },
         onTextLayout = { result -> rows = result },
-        outputTransformation = Highlighting(language, codeColors(), drawn),
+        outputTransformation = Highlighting(scanner, codeColors(), drawn),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorator = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
@@ -216,7 +217,7 @@ internal fun CodeLineField(
 @Composable
 internal fun CodeEditor(
     state: TextFieldState,
-    language: CodeLanguage,
+    scanner: CodeScanner,
     label: String,
     placeholder: String,
     focusRequester: FocusRequester,
@@ -246,7 +247,7 @@ internal fun CodeEditor(
             readOnly = readOnly,
             textStyle = style,
             keyboardOptions = codeKeyboard,
-            outputTransformation = Highlighting(language, codeColors()),
+            outputTransformation = Highlighting(scanner, codeColors()),
             cursorBrush = SolidColor(colors.primary),
             decorator = { field ->
                 Box {

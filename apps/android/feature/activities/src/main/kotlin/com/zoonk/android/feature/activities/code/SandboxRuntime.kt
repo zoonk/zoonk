@@ -28,7 +28,7 @@ class SandboxRuntime internal constructor() {
 @Composable
 fun rememberSandboxRuntime(
     sandbox: CodeSandbox,
-    language: CodeLanguage,
+    language: SandboxLanguage,
 ): SandboxRuntime {
     val runtime = remember(sandbox, language) { SandboxRuntime() }
 

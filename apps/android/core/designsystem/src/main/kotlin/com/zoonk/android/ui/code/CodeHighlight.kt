@@ -9,17 +9,12 @@ fun codeLineText(tokens: List<CodeToken>): String = tokens.joinToString("") { it
 
 private val SPACE = Regex("[$SPACE_CHARS]+")
 
-private fun Regex.textAt(
-    code: String,
-    index: Int,
-): String? = matchAt(code, index)?.value?.ifEmpty { null }
-
 /** A name after a dot is a property (`console.log`, `user.type`), never a keyword. */
 private fun wordKind(
     code: String,
     index: Int,
     word: String,
-    language: CodeLanguageSpec,
+    language: CodeScanner,
 ): CodeTokenKind {
     val name = if (language.ignoreCase) word.lowercase() else word
 
@@ -43,12 +38,12 @@ private fun RuleKind.tokenKind(): CodeTokenKind =
 private fun tokenAt(
     code: String,
     index: Int,
-    language: CodeLanguageSpec,
+    language: CodeScanner,
 ): CodeToken {
-    SPACE.textAt(code, index)?.let { return CodeToken(CodeTokenKind.Plain, it) }
+    SPACE.matchAt(code, index)?.let { return CodeToken(CodeTokenKind.Plain, it.value) }
 
     for (rule in language.rules) {
-        val text = rule.pattern.textAt(code, index) ?: continue
+        val text = rule.match(code, index)?.ifEmpty { null } ?: continue
         val kind = if (rule.kind == RuleKind.Word) wordKind(code, index, text, language) else rule.kind.tokenKind()
         return CodeToken(kind, text)
     }
@@ -59,7 +54,7 @@ private fun tokenAt(
 /** Adjacent tokens of one kind merge, so a line has as few runs as its colors need. */
 private fun tokenize(
     code: String,
-    language: CodeLanguageSpec,
+    language: CodeScanner,
 ): List<CodeToken> {
     val tokens = mutableListOf<CodeToken>()
     var index = 0
@@ -77,16 +72,16 @@ private fun tokenize(
 /**
  * The program's lines, each as its colored runs, with every character kept as written (main's
  * `highlightCode`). It scans tokens without parsing the language, which is enough for the short
- * programs lessons show; a comment or string that spans lines colors each of them. `language` is a
- * fence's name for it, or null when it has none.
+ * programs lessons show; a comment or string that spans lines colors each of them. A listing takes
+ * its [scanner] from [rememberCodeScanner].
  */
 fun highlightCode(
     code: String,
-    language: String?,
+    scanner: CodeScanner,
 ): List<List<CodeToken>> {
     val lines = mutableListOf(mutableListOf<CodeToken>())
 
-    tokenize(code, findCodeLanguage(language)).forEach { token ->
+    tokenize(code, scanner).forEach { token ->
         token.text.split("\n").forEachIndexed { part, text ->
             if (part > 0) lines += mutableListOf<CodeToken>()
             if (text.isNotEmpty()) lines.last() += CodeToken(token.kind, text)

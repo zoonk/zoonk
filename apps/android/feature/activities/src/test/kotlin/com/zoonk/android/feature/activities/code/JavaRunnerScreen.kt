@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +19,14 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /** [JavaCodeRunner]'s step on screen with [runs] answering it, after the learner taps Run. */
-fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) {
+fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) = runCode(runs, JavaCodeRunner.content)
+
+/** A code runner step's [content] on screen, with the server's [codeLanguage] for it and [runs] answering, after the learner taps Run. */
+fun ComposeContentTestRule.runCode(
+    runs: ScriptedCodeRuns,
+    content: ActivityStepContent,
+    codeLanguage: CodeLanguageDescriptor? = null,
+) {
     val sandbox = CodeSandbox(openPage = { null }, scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
     setContent {
         CompositionLocalProvider(
@@ -29,7 +37,7 @@ fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) {
             ZoonkTheme {
                 codeRunnerRenderer.canvas(
                     ActivityProps(
-                        JavaCodeRunner.content,
+                        content,
                         answer = null,
                         expected = null,
                         isCorrect = null,
@@ -37,6 +45,7 @@ fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) {
                         isLocked = false,
                         onAnswerChange = {},
                         stepId = "java",
+                        codeLanguage = codeLanguage,
                     ),
                 )
             }

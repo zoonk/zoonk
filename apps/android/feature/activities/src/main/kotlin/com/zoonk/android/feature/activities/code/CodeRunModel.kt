@@ -38,7 +38,7 @@ sealed interface ServerRunIssue {
 }
 
 /**
- * A code runner's runs on our servers ([CodeLanguage.runsOnServer]) for one step: whether one is going and how far it got,
+ * A code runner's runs on our servers (a [ProgramLanguage] with no interpreter) for one step: whether one is going and how far it got,
  * held for the step's visit, so a run still lands after a rotation and a run that lands after the learner left shows
  * nothing. Running the same program again after a lost connection or a server error asks with the same request, which the server answers
  * without running or charging it twice.
@@ -68,7 +68,7 @@ class CodeRunModel(
 
     fun run(
         code: String,
-        language: CodeLanguage,
+        language: String,
     ) {
         if (isRunning) return
         if (isCodeTooLong(code)) {
@@ -134,7 +134,7 @@ class CodeRunModel(
     private class Unanswered(
         val requestId: UUID,
         val code: String,
-        val language: CodeLanguage,
+        val language: String,
     )
 }
 

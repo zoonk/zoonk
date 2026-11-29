@@ -1,93 +1,63 @@
 package com.zoonk.android.feature.activities.code
 
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf16Fields
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsTablesInner
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
-val PlayableLibraryStepAnyOfContentOneOf16Fields.codeLanguage
-    get() =
-        when (language) {
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.UNKNOWN_DEFAULT_OPEN_API -> null
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.CPP -> CodeLanguage.Cpp
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.CSHARP -> CodeLanguage.CSharp
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.GO -> CodeLanguage.Go
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.JAVA -> CodeLanguage.Java
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.JAVASCRIPT -> CodeLanguage.JavaScript
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.KOTLIN -> CodeLanguage.Kotlin
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.PHP -> CodeLanguage.Php
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.PYTHON -> CodeLanguage.Python
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.RUBY -> CodeLanguage.Ruby
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.RUST -> CodeLanguage.Rust
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.SWIFT -> CodeLanguage.Swift
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.TYPESCRIPT -> CodeLanguage.TypeScript
-        }
-
 /**
- * Core's `PROGRAM_LANGUAGES`, plus the SQL playground's SQLite: the language's name, the file its program is called when a
- * step names none, and whether it runs on our servers ([CodeRuns]) or in the device's sandbox page ([CodeSandbox]).
+ * The interpreters this build ships in its sandbox page ([CodeSandbox]), by core's id, with the name a learner knows each
+ * by and core's `PROGRAM_TIME_LIMIT_MS`, where the page stops a run.
  */
 @Serializable
-enum class CodeLanguage(
+enum class SandboxLanguage(
     val displayName: String,
-    val fileName: String,
-    val runsOnServer: Boolean = true,
+    val timeLimitSeconds: Int,
 ) {
-    @SerialName("cpp")
-    Cpp("C++", "main.cpp"),
-
-    @SerialName("csharp")
-    CSharp("C#", "Program.cs"),
-
-    @SerialName("go")
-    Go("Go", "main.go"),
-
-    @SerialName("java")
-    Java("Java", "Main.java"),
-
     @SerialName("javascript")
-    JavaScript("JavaScript", "main.js", runsOnServer = false),
-
-    @SerialName("kotlin")
-    Kotlin("Kotlin", "Main.kt"),
-
-    @SerialName("php")
-    Php("PHP", "main.php"),
+    JavaScript("JavaScript", 3),
 
     @SerialName("python")
-    Python("Python", "main.py", runsOnServer = false),
-
-    @SerialName("ruby")
-    Ruby("Ruby", "main.rb"),
-
-    @SerialName("rust")
-    Rust("Rust", "main.rs"),
+    Python("Python", 5),
 
     @SerialName("sql")
-    Sql("SQLite", "query.sql", runsOnServer = false),
-
-    @SerialName("swift")
-    Swift("Swift", "main.swift"),
-
-    @SerialName("typescript")
-    TypeScript("TypeScript", "main.ts"),
+    Sql("SQLite", 3),
     ;
 
-    /** Core's id for it (`java`), which the API reads and a code fence names. */
-    val id: String get() = CodeLanguage.serializer().descriptor.getElementName(ordinal)
+    val id: String get() = SandboxLanguage.serializer().descriptor.getElementName(ordinal)
 
-    /**
-     * Core's `PROGRAM_TIME_LIMIT_MS`, where the device's sandbox page stops a run; null on our servers, which stop a build and
-     * a run at different limits.
-     */
-    val timeLimitSeconds: Int?
-        get() =
-            when (this) {
-                JavaScript, Sql -> 3
-                Python -> 5
-                else -> null
-            }
+    companion object {
+        /** The code runner's own interpreter for core's [id]; the SQL playground runs queries, not programs. */
+        fun forProgram(id: String): SandboxLanguage? = listOf(JavaScript, Python).firstOrNull { it.id == id }
+    }
+}
+
+/**
+ * A code runner's language: core's [id], which a run sends; the [name] the learner knows it by; the file its program is
+ * called when the step names none; and the app's own [interpreter] for it, or null when our servers run it ([CodeRuns]).
+ */
+data class ProgramLanguage(
+    val id: String,
+    val name: String,
+    val fileName: String?,
+    val interpreter: SandboxLanguage?,
+) {
+    companion object {
+        /**
+         * What the step's [descriptor] says, or for a step without one, the [catalog]'s name and the app's interpreter when
+         * it has one. A device language this build has no interpreter for goes to our servers, which say whether they run it.
+         */
+        fun of(
+            id: String,
+            descriptor: CodeLanguageDescriptor?,
+            catalog: CodeLanguages,
+        ) = ProgramLanguage(
+            id = id,
+            name = descriptor?.name ?: catalog.find(id)?.name ?: id,
+            fileName = descriptor?.fileName,
+            interpreter = SandboxLanguage.forProgram(id)?.takeIf { descriptor?.runsOnDevice != false },
+        )
+    }
 }
 
 /** Core's `MAX_CODE_BYTES`: the largest program, in UTF-8 bytes, that our servers run. */

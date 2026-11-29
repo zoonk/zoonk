@@ -90,8 +90,7 @@ private data class PauseResult(
 @Composable
 private fun CodeTracerActivity(props: ActivityProps) {
     val fields = (props.content as CodeTracerContent).value.fields
-    val isPython = fields.language == PlayableLibraryStepAnyOfContentOneOf17Fields.Language.PYTHON
-    val language = if (isPython) CodeLanguage.Python else CodeLanguage.JavaScript
+    val language = fields.language
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val start = firstStep(fields.pauses)
     // A screen opened again already checked shows the trace as it ended.
@@ -229,7 +228,7 @@ private fun TracerVariables(values: List<WatchedValue>) {
 @Composable
 private fun TracerPanel(
     code: String,
-    language: CodeLanguage,
+    language: String,
     currentLine: Int?,
     position: String,
     canGoBack: Boolean,
@@ -267,7 +266,7 @@ private fun TracerPanel(
         val current = stringResource(R.string.activities_code_current_line)
         CodeListing(
             code,
-            language.id,
+            language,
             stringResource(R.string.activities_code_code),
             toneOf = { if (it == currentLine) CodeLineTone.Current else CodeLineTone.Plain },
             stateOf = { line -> current.takeIf { line == currentLine } },

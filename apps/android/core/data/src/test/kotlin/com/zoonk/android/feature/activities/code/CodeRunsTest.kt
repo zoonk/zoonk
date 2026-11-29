@@ -71,7 +71,7 @@ class CodeRunsTest {
 
     private fun TestScope.runs() = LiveCodeRuns(api, AppCache(session, backgroundScope))
 
-    private suspend fun TestScope.run(code: String = "class Main {}") = runs().run(requestId, CodeLanguage.Java, code).toList()
+    private suspend fun TestScope.run(code: String = "class Main {}") = runs().run(requestId, "java", code).toList()
 
     @Test
     fun aRunStreamsHowFarItGotThenWhatItPrinted() =

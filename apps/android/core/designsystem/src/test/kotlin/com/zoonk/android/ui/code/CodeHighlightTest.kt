@@ -1,5 +1,9 @@
 package com.zoonk.android.ui.code
 
+import com.zoonk.android.feature.activities.code.CodeLanguage
+import com.zoonk.android.feature.activities.code.CodeLanguages
+import com.zoonk.android.feature.activities.code.SyntaxProfile
+import com.zoonk.android.feature.activities.code.SyntaxString
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -206,5 +210,64 @@ class CodeHighlightTest {
             coloredLine("\"a\"\u00A0-- b", null),
         )
         assertEquals(listOf(number("12")), coloredLine("x = 12\u0663", "python"))
+    }
+}
+
+class CatalogHighlightTest {
+    private fun profile(
+        requires: List<String> = emptyList(),
+        keywords: List<String> = listOf("say"),
+    ) = SyntaxProfile(
+        blockComments = emptyList(),
+        builtins = emptyList(),
+        ignoreCase = false,
+        keywords = keywords,
+        lineComments = listOf(";;"),
+        requires = requires,
+        strings = listOf(SyntaxString(close = "\"", open = "\"", escape = "backslash")),
+    )
+
+    private fun catalog(vararg languages: Pair<String, SyntaxProfile>) =
+        CodeLanguages(languages.map { (id, syntax) -> CodeLanguage(aliases = emptyList(), id = id, name = id, syntax = syntax) })
+
+    private fun kinds(
+        code: String,
+        language: String,
+        languages: CodeLanguages,
+    ) = highlightCode(code, CodeSyntax.of(languages).scanner(language)).first().map { it.kind to it.text }
+
+    @Test
+    fun `colors a language added after this build by its catalog profile`() {
+        assertEquals(
+            listOf(
+                CodeTokenKind.Keyword to "say",
+                CodeTokenKind.Plain to " ",
+                CodeTokenKind.String to "\"hi\"",
+                CodeTokenKind.Plain to " ",
+                CodeTokenKind.Comment to ";; done",
+            ),
+            kinds("say \"hi\" ;; done", "new-lang", catalog("new-lang" to profile())),
+        )
+    }
+
+    @Test
+    fun `colors a name the catalog doesn't know with the conservative fallback`() {
+        assertEquals(
+            listOf(
+                CodeTokenKind.Plain to "say ",
+                CodeTokenKind.String to "\"hi\"",
+                CodeTokenKind.Plain to " ;; ",
+                CodeTokenKind.Number to "1",
+            ),
+            kinds("say \"hi\" ;; 1", "new-lang", catalog()),
+        )
+    }
+
+    @Test
+    fun `colors plain a profile that needs a scanner behavior this build doesn't have`() {
+        assertEquals(
+            listOf(CodeTokenKind.Plain to "say \"hi\" ;; done"),
+            kinds("say \"hi\" ;; done", "new-lang", catalog("new-lang" to profile(requires = listOf("indentedBlocks")))),
+        )
     }
 }

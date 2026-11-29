@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,7 +68,9 @@ import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
+import com.zoonk.android.ui.code.currentCodeLanguages
 import com.zoonk.android.ui.code.highlightCode
+import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.code.rememberSpokenCode
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
@@ -101,11 +104,14 @@ private val RunSaver = jsonSaver(sandboxJson, ProgramRun.serializer())
 @Composable
 private fun CodeRunnerActivity(props: ActivityProps) {
     val fields = (props.content as CodeRunnerContent).value.fields
-    val language = fields.codeLanguage ?: return
+    val catalog = currentCodeLanguages()
+    val language =
+        remember(fields.language, props.codeLanguage, catalog) { ProgramLanguage.of(fields.language, props.codeLanguage, catalog) }
+    val interpreter = language.interpreter
     // A step's language never changes, so these calls stay the same across recompositions.
-    val server = if (language.runsOnServer) codeRunModel(props.stepId) else null
+    val server = if (interpreter == null) codeRunModel(props.stepId) else null
     val sandbox = LocalCodeSandbox.current
-    val runtime = if (server == null) rememberSandboxRuntime(sandbox, language) else null
+    val runtime = if (interpreter != null) rememberSandboxRuntime(sandbox, interpreter) else null
     val editorRun = rememberEditorRun()
     val scope = rememberCoroutineScope()
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
@@ -144,14 +150,14 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     fun runProgram() {
         if (isLocked || refused) return
-        if (server != null) {
-            server.run(readProgram(), language)
+        if (server != null || interpreter == null) {
+            server?.run(readProgram(), language.id)
             return
         }
         if (!editorRun.start()) return
         val code = readProgram()
         scope.launch {
-            val result = sandbox.runProgram(code, language)
+            val result = sandbox.runProgram(code, interpreter)
             editorRun.finish()
             if (isLocked) return@launch
             show(result, code)
@@ -208,7 +214,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
                 runtime != null -> {
                     SandboxRunBar(
-                        runtimeName = language.displayName,
+                        runtimeName = language.name,
                         runtime = runtime,
                         hasRun = run != null,
                         isExploring = props.isExploring,
@@ -231,7 +237,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 @Composable
 private fun ServerRunBar(
     model: CodeRunModel,
-    language: CodeLanguage,
+    language: ProgramLanguage,
     navigator: AppNavigator?,
     refusal: Limit?,
     limit: Limit?,
@@ -242,7 +248,7 @@ private fun ServerRunBar(
 ) {
     when (val issue = model.issue.value) {
         ServerRunIssue.Offline -> {
-            RunFailed(stringResource(R.string.activities_code_run_offline, language.displayName), onTryAgain = onRun)
+            RunFailed(stringResource(R.string.activities_code_run_offline, language.name), onTryAgain = onRun)
         }
 
         ServerRunIssue.Unavailable -> {
@@ -290,7 +296,7 @@ private fun ServerRunBar(
 private fun phaseLine(
     isRunning: Boolean,
     phase: CodeRunPhase?,
-    language: CodeLanguage,
+    language: ProgramLanguage,
 ): String? {
     val slow by produceState(false, isRunning) {
         value = false
@@ -302,7 +308,7 @@ private fun phaseLine(
     if (!isRunning || !slow) return null
 
     return when (phase) {
-        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting, language.displayName)
+        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting, language.name)
         CodeRunPhase.Compiling -> stringResource(R.string.activities_code_phase_compiling)
         CodeRunPhase.Running -> stringResource(R.string.activities_code_phase_running)
     }
@@ -313,7 +319,7 @@ private val PHASE_DELAY = 400.milliseconds
 @Composable
 private fun CodePanel(
     fields: PlayableLibraryStepAnyOfContentOneOf16Fields,
-    language: CodeLanguage,
+    language: ProgramLanguage,
     program: String,
     run: ProgramRun?,
     isStale: Boolean,
@@ -326,7 +332,8 @@ private fun CodePanel(
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val editable = fields.editableLines.map(Long::toInt).toSet()
     val lines = program.split("\n")
-    val highlightedLines = highlightCode(program, language.id)
+    val scanner = rememberCodeScanner(language.id)
+    val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
     val style = MaterialTheme.zoonkType.codeField
     val digits = lines.size.toString().length
     val errorLine = run?.error?.line?.takeUnless { isStale }
@@ -342,7 +349,7 @@ private fun CodePanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                fields.fileName ?: language.fileName,
+                fields.fileName ?: language.fileName ?: language.name,
                 Modifier.weight(1f),
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = GeistMono),
@@ -381,7 +388,7 @@ private fun CodePanel(
                     CodeLine(number, digits, tone = tone, style = style) {
                         CodeLineField(
                             state = editors.getValue(number),
-                            language = language,
+                            scanner = scanner,
                             label = stringResource(R.string.activities_code_line_yours, number),
                             readOnly = isLocked,
                             wraps = wraps,
@@ -417,7 +424,7 @@ private fun CodePanel(
 @Composable
 private fun CodeRunnerOutput(
     expectedOutput: String?,
-    language: CodeLanguage,
+    language: ProgramLanguage,
     run: ProgramRun?,
     matches: Boolean,
     mistake: String?,
@@ -550,7 +557,7 @@ private fun PrintedOutput(
 /** Main's `StopNotice`: the error and its line, or why the run was stopped. */
 @Composable
 private fun StopNotice(
-    language: CodeLanguage,
+    language: ProgramLanguage,
     run: ProgramRun,
 ) {
     val error = run.error
@@ -562,7 +569,7 @@ private fun StopNotice(
 
             run.stop == ProgramStop.Timeout -> {
                 AnnotatedString(
-                    language.timeLimitSeconds?.let { pluralStringResource(R.plurals.activities_code_stopped_after, it, it) }
+                    language.interpreter?.timeLimitSeconds?.let { pluralStringResource(R.plurals.activities_code_stopped_after, it, it) }
                         ?: stringResource(R.string.activities_code_took_too_long),
                 )
             }
