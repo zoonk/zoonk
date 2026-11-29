@@ -161,12 +161,19 @@ async function seedTwoPractice({ goal, localDate, userId }: SeedContext) {
     userId,
   });
 
+  const skill = await skillFixture({ name: "Mental arithmetic" });
+
+  const items = await Promise.all([
+    itemFixture({ content: choiceItemContent("What is 12 multiplied by 5?"), skillId: skill.id }),
+    itemFixture({ content: choiceItemContent("What is half of 42?"), skillId: skill.id }),
+  ]);
+
   await Promise.all(
-    [0, 1].map((position) =>
+    items.map((item, position) =>
       studySessionBlockFixture({
         estimatedMinutes: 3,
         kind: "practice",
-        payload: { goalId: goal.id, itemIds: [], title: "Practice" },
+        payload: { goalId: goal.id, itemIds: [item.id], skillIds: [skill.id] },
         position,
         sessionId: session.id,
       }),

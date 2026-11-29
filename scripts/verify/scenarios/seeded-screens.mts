@@ -105,7 +105,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     evidence: ['li:has([data-slot="today-row-lines"]) + li:has([data-slot="today-row-lines"])'],
     fixture: "two-practice",
     id: "today.two-practice",
-    proof: "Mixed practice",
+    proof: "Practice 2",
     screen: "/today",
   }),
   seeded({

@@ -190,7 +190,7 @@ export const SCENARIOS: Scenario[] = [
   {
     anchors: [PINNED_ACTION],
     id: "today.start",
-    prerequisites: { persona: { name: "maya" } },
+    prerequisites: { fixture: "two-practice", persona: { flags: ["--day", "1"], name: "maya" } },
     proof: "Start",
     proofWithin: "[data-slot=bottom-bar] [aria-describedby=today-next-title]",
     reach: [],
