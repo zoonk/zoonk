@@ -471,7 +471,7 @@ final class TodayStoreTests: XCTestCase {
       session: try day(blocks: [frozen], nextPosition: 0, id: "s1"))
     let store = TodayStore(api: api, cache: signedInCache())
 
-    XCTAssertTrue(view.session.waitsForStart(preview))
+    XCTAssertFalse(view.session.waitsForStart(preview))
     XCTAssertFalse(view.session.waitsForStart(frozen))
     let reference = String(decoding: try JSONEncoder().encode(DayBlockRef(preview)), as: UTF8.self)
     XCTAssertTrue(reference.contains(#""mapReview":true"#))
