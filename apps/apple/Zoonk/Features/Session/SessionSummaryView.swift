@@ -276,7 +276,7 @@ struct SessionSummaryView: View {
       keepLearning()
     } label: {
       if let maps = extraTime.maps {
-        MindMapReviewOfferTitle(count: maps)
+        Text(MindMapReviewCopy.offer(maps))
       } else if extraTime.lessons.isEmpty {
         Text(
           "Practice \(extraTime.minutes) more min", tableName: "Session",

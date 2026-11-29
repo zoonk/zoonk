@@ -259,6 +259,12 @@ struct TodaySessionAction: View {
       }
     }
 
+    if session.nextBlock == nil, session.extraTime.available, let count = session.extraTime.maps {
+      return TodayMainAction(
+        kind: .reviewMaps(count: count), isBusy: busy == .keepLearning,
+        failed: failed == .keepLearning, action: keepLearning)
+    }
+
     if !view.upNextLessons.isEmpty, session.nextBlock == nil {
       return TodayMainAction(
         kind: .keepLearning, isBusy: busy == .keepLearning,
@@ -324,6 +330,7 @@ struct TodayMainAction: View {
     case keepLearning
     case practice(minutes: Int)
     case prepareLessons
+    case reviewMaps(count: Int)
     case seePlan
     case startSession
     case summary
@@ -342,7 +349,7 @@ struct TodayMainAction: View {
   }
 
   var body: some View {
-    BusyButton(isBusy: isBusy, action: action) {
+    BusyButton(isBusy: isBusy, icon: icon, action: action) {
       title
     }
     .buttonStyle(.mainAction)
@@ -353,7 +360,7 @@ struct TodayMainAction: View {
 
   var failure: LocalizedStringResource {
     switch kind {
-    case .prepareLessons, .practice:
+    case .prepareLessons, .practice, .reviewMaps:
       Self.saveFailure
     case .keepLearning:
       LocalizedStringResource(
@@ -380,6 +387,8 @@ struct TodayMainAction: View {
       Text(
         "Get lessons", tableName: "Today",
         comment: "Asks for the day's lessons, which aren't written yet")
+    case .reviewMaps(let count):
+      Text(MindMapReviewCopy.offer(count))
     case .seePlan:
       Text("See plan", tableName: "Today", comment: "Opens the Plan")
     case .startSession:
@@ -387,6 +396,11 @@ struct TodayMainAction: View {
     case .summary:
       Text("See summary", tableName: "Today", comment: "Opens today's summary")
     }
+  }
+
+  private var icon: ActionIcon? {
+    if case .reviewMaps = kind { return .mindMap }
+    return nil
   }
 }
 
@@ -571,19 +585,6 @@ struct BlockRow: View {
       Text("Skipped", tableName: "Today", comment: "A skipped block")
     case .active, .pending:
       isNext ? Text("Next", tableName: "Today", comment: "The day's next block") : Text("")
-    }
-  }
-}
-
-struct MindMapReviewOfferTitle: View {
-  let count: Int
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(MindMapReviewCopy.title)
-      Text(MindMapReviewCopy.count(count))
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
     }
   }
 }
@@ -775,8 +776,9 @@ struct TodayDayStatus: View {
           localized: "You're done for today.", table: "Today", comment: "Day done")
       clause = nil
       // The summary has its link here while the main action is another.
-      link =
-        keepLearning || session.nextBlock != nil ? session.id.map { .summary(sessionID: $0) } : nil
+      if keepLearning || session.nextBlock != nil || session.extraTime.maps != nil {
+        link = session.id.map { .summary(sessionID: $0) }
+      }
     case .waiting where listHolds, .prepare where listHolds:
       return nil
     case .waiting:

@@ -119,6 +119,14 @@ final class MindMapsStore {
     return map
   }
 
+  func knownLessonMaps(goalId: String, chapterIds: Set<String>) -> [String: LoadState<
+    ChapterLessonMaps
+  >] {
+    chapterIds.reduce(into: [:]) { known, chapterId in
+      known[chapterId] = lessons["\(goalId):\(chapterId)"]?.state
+    }
+  }
+
   func lessonMaps(goalId: String, chapterId: String) -> Resource<ChapterLessonMaps> {
     let key = "\(goalId):\(chapterId)"
 

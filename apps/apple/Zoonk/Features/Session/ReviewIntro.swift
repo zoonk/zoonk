@@ -23,7 +23,7 @@ struct ReviewIntro: View {
   static func noteStart(of block: StudyBlock, goalID: String?) {
     let key = startsKey(goalID: goalID)
 
-    if block.kind == .review, !block.capsules.isEmpty {
+    if block.kind == .review, block.maps == nil, !block.capsules.isEmpty {
       UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
     }
   }

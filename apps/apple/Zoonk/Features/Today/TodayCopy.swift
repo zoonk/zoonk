@@ -10,6 +10,12 @@ enum MindMapReviewCopy {
       localized: "\(count) maps", table: "MindMaps", locale: .appLanguage,
       comment: "Number of maps in a study review")
   }
+
+  static func offer(_ count: Int) -> LocalizedStringResource {
+    LocalizedStringResource(
+      "Review \(count) mind maps", table: "MindMaps",
+      comment: "Offers a mind map review after the day's work is done")
+  }
 }
 
 /// What names a study block (main's `BlockCopyInput`), so Today's row and the block's own page

@@ -3435,6 +3435,29 @@
         }
       }
     },
+    "Review %lld mind maps" : {
+      "comment" : "Offers a mind map review after the day's work is done",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Review %lld mind map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Review %lld mind maps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Save" : {
       "comment" : "Saves a map to study again",
       "localizations" : {

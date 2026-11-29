@@ -91,7 +91,7 @@ struct TodayMoreSection: View {
               Label {
                 VStack(alignment: .leading, spacing: 2) {
                   if let maps = view.session.extraTime.maps {
-                    MindMapReviewOfferTitle(count: maps)
+                    Text(MindMapReviewCopy.offer(maps))
                   } else if view.studiedToday {
                     Text(
                       "Practice \(view.session.extraTime.minutes) more min", tableName: "Today",

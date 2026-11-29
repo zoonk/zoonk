@@ -96,7 +96,7 @@ struct StudyDay: Decodable, Equatable, Sendable {
   /// Start there, so the learner reads what it is before it starts. An unopened day's session shows
   /// only its next step.
   func waitsForStart(_ block: StudyBlock) -> Bool {
-    block.maps == nil && block.screen == .session && block.kind != .learn && block.status != .active
+    block.screen == .session && block.kind != .learn && block.status != .active
       && (block.id != nil || block.position == nextPosition)
   }
 

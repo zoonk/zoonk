@@ -119,6 +119,33 @@ enum MindMapDeck {
     return save.kind == .chapter ? .chapters : .lessons
   }
 
+  static func unavailable(
+    in cards: [MindMapCard], lessons: [String: LoadState<ChapterLessonMaps>]
+  ) -> Set<MindMapCard> {
+    Set(
+      cards.filter { card in
+        guard case .lesson(let chapterId, let lessonId) = card else { return false }
+
+        switch lessons[chapterId] {
+        case .failed(.notFound), .empty:
+          return true
+        case .loaded(let chapter):
+          return !chapter.lessons.contains { $0.lessonId == lessonId }
+        default:
+          return false
+        }
+      })
+  }
+
+  static func remaining(
+    in cards: [MindMapCard], afterDropping unavailable: Set<MindMapCard>, at current: MindMapCard?
+  ) -> (cards: [MindMapCard], current: MindMapCard?) {
+    let remaining = cards.filter { !unavailable.contains($0) }
+    let index = current.flatMap { cards.firstIndex(of: $0) } ?? 0
+    let next = cards[index...].first { !unavailable.contains($0) } ?? remaining.last
+    return (remaining, next)
+  }
+
   /// Where a deck opens: the tapped map, else the last one read on this device, else the first. A
   /// chapter opens at its first map. A lesson in two chapters opens in the one it was read in.
   static func start(

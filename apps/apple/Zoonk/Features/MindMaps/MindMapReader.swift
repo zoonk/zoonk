@@ -18,6 +18,7 @@ struct MindMapReader: View {
 
   @State private var openedDeck: (maps: GoalMindMaps, cards: [MindMapCard])?
   @State private var current: MindMapCard?
+  @State private var pageWidth: CGFloat?
   @State private var zoomed: ZoomedMap?
   @State private var isFinishing = false
   @State private var finishFailed = false
@@ -93,6 +94,7 @@ struct MindMapReader: View {
         }
       }
       .lonePage()
+      .taskTitle(Text(MindMapReviewCopy.title))
       .bottomBar(note: finishFailure) {
         if review != nil {
           doneButton
@@ -101,6 +103,8 @@ struct MindMapReader: View {
     } else {
       let title = title(current, maps: maps)
       let save = current.flatMap { saveTarget($0, maps: maps) }
+      let lessons = lessonResources(cards, around: index)
+      let unavailable = review == nil ? [] : unavailableCards(in: cards)
 
       ScrollViewReader { proxy in
         ScrollView(.horizontal) {
@@ -108,6 +112,8 @@ struct MindMapReader: View {
             ForEach(cards, id: \.self) { card in
               page(card, maps: maps)
                 .containerRelativeFrame(.horizontal)
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { pageWidth = $0 }
+                .accessibilityHidden(card != current)
             }
           }
           .scrollTargetLayout()
@@ -115,15 +121,28 @@ struct MindMapReader: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $current)
         .scrollIndicators(.hidden)
+        .mask(alignment: .leading) { Rectangle().frame(width: pageWidth) }
         // The position alone opens the deck on its first page under a resumed map's title, and a
         // new width (rotating, resizing) leaves it between pages: both scroll to the map shown.
-        .onScrollGeometryChange(for: CGFloat.self, of: \.containerSize.width) { _, _ in
+        .onChange(of: pageWidth) { _, _ in
           show(current, with: proxy)
         }
+        .onChange(of: cards) { _, _ in show(current, with: proxy) }
         .task { show(current, with: proxy) }
       }
       // The chapter of the map shown and the next one, read ahead.
-      .loads(lessonResources(cards, around: index), refreshable: false)
+      .loads(lessons, refreshable: false)
+      .onChange(of: unavailable, initial: true) { _, unavailable in
+        guard !unavailable.isEmpty else { return }
+        let remaining = MindMapDeck.remaining(in: cards, afterDropping: unavailable, at: current)
+        openedDeck = (maps, remaining.cards)
+        current = remaining.current
+
+        if activeReview != nil {
+          store.remember(
+            remaining.current.map(MindMapPosition.init), goalId: goalId, source: source)
+        }
+      }
       .onChange(of: current, initial: true) { _, card in
         if let card, review?.canFinish != false {
           store.remember(MindMapPosition(card), goalId: goalId, source: source)
@@ -163,6 +182,16 @@ struct MindMapReader: View {
         menuItems(cards)
       }
     }
+  }
+
+  private func unavailableCards(in cards: [MindMapCard]) -> Set<MindMapCard> {
+    let chapterIds = Set(
+      cards.compactMap { card in
+        if case .lesson(let chapterId, _) = card { return chapterId }
+        return nil
+      })
+    return MindMapDeck.unavailable(
+      in: cards, lessons: store.knownLessonMaps(goalId: goalId, chapterIds: chapterIds))
   }
 
   private func lessonResources(_ cards: [MindMapCard], around index: Int) -> [any CachedResource] {
@@ -206,7 +235,9 @@ struct MindMapReader: View {
             .taskColumn(alignment: .leading)
         }
         .lonePage()
-      } else if lessons.value != nil {
+      } else if lessons.value != nil || lessons.state == .empty
+        || lessons.state == .failed(.notFound)
+      {
         StateMessage {
           Label {
             Text(

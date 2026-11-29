@@ -743,6 +743,32 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.list, 2)
   }
 
+  func testReviewDropsMissingMapsWithoutDroppingFailedReads() {
+    let first = MindMapCard.chapter(chapterId: "first")
+    let missing = MindMapCard.lesson(chapterId: "missing", lessonId: "one")
+    let alsoMissing = MindMapCard.lesson(chapterId: "missing", lessonId: "two")
+    let retry = MindMapCard.lesson(chapterId: "retry", lessonId: "three")
+    let cards = [first, missing, alsoMissing, retry]
+    let unavailable = MindMapDeck.unavailable(
+      in: cards, lessons: ["missing": .failed(.notFound), "retry": .failed(.network)])
+
+    let remaining = MindMapDeck.remaining(in: cards, afterDropping: unavailable, at: missing)
+    XCTAssertEqual(remaining.cards, [first, retry])
+    XCTAssertEqual(remaining.current, retry)
+  }
+
+  func testReviewKeepsItsMapOrFallsBackWhenTheLastMapDisappears() {
+    let first = MindMapCard.lesson(chapterId: "first", lessonId: "one")
+    let current = MindMapCard.lesson(chapterId: "current", lessonId: "two")
+    let cards = [first, current]
+
+    XCTAssertEqual(
+      MindMapDeck.remaining(in: cards, afterDropping: [first], at: current).current, current)
+    XCTAssertEqual(
+      MindMapDeck.remaining(in: cards, afterDropping: [current], at: current).current, first)
+    XCTAssertNil(MindMapDeck.remaining(in: cards, afterDropping: Set(cards), at: current).current)
+  }
+
   func testAPlaceInADeckIsEachLearnersAndEachTabs() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "MindMapPositionsTests"))
     defaults.removePersistentDomain(forName: "MindMapPositionsTests")
