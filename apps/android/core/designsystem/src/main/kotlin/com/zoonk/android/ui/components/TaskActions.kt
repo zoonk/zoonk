@@ -124,13 +124,19 @@ private object BarActionsPolicy : MeasurePolicy {
         val lines = barLines(slots, width, gap, roomy)
         val placed =
             lines.map { line ->
-                val measure = { index: Int, size: Int, minHeight: Int ->
-                    measurables[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = minHeight))
+                val measure = { index: Int, size: Int ->
+                    measurables[index].measure(Constraints(minWidth = size, maxWidth = size))
                 }
-                val labeled = line.associate { (index, size) -> index to if (slots[index].glyph) null else measure(index, size, 0) }
+                val labeled = line.associate { (index, size) -> index to if (slots[index].glyph) null else measure(index, size) }
                 // Larger text grows the labeled buttons past a glyph's size, so the glyph takes their height.
                 val tallest = labeled.values.maxOfOrNull { it?.height ?: 0 } ?: 0
-                line.map { (index, size) -> labeled[index] ?: measure(index, size, tallest) }
+                line.map { (index, size) ->
+                    labeled[index] ?: if (tallest == 0) {
+                        measure(index, size)
+                    } else {
+                        measurables[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = tallest, maxHeight = tallest))
+                    }
+                }
             }
         val heights = placed.map { line -> line.maxOf { it.height } }
 
@@ -215,7 +221,7 @@ internal fun barLines(
 }
 
 /** True inside a [TaskActions], which lays out a [taskOption] itself. */
-private val LocalInTaskActions = compositionLocalOf { false }
+internal val LocalInTaskActions = compositionLocalOf { false }
 
 /**
  * Main's `TASK_OPTION_CLASS` and `max-lg:basis-full`: a button on a line of its own at the bar's full width on a phone, whatever
