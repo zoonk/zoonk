@@ -313,10 +313,9 @@ export function normalizeSkillGraph(
       .map((course) => toKey(course.key)),
   );
 
+  // The learner's first lesson is never dropped: core puts the saved opening back first.
   const supportingSkills = new Set(
-    uniqueSkills
-      .filter((skill) => skill.supporting && skill.key !== graphSkills[0]?.key)
-      .map((skill) => skill.key),
+    uniqueSkills.filter((skill) => skill.supporting).map((skill) => skill.key),
   );
 
   const ordered = orderSkillGraph({

@@ -137,7 +137,8 @@ describe(normalizeSkillGraph, () => {
   it("places a bounded goal's supporting skills before their first use and drops unused ones", () => {
     const graph = normalizeSkillGraph(
       rawGraph([
-        rawSkill({ course: "physics", key: "answer", supporting: true }),
+        rawSkill({ key: "unused-foundation", supporting: true }),
+        rawSkill({ course: "physics", key: "answer" }),
         rawSkill({ course: "physics", key: "read-case", phase: 1, prerequisites: ["meaning"] }),
         rawSkill({ key: "meaning", phase: 2, supporting: true }),
         rawSkill({ key: "field-survey", supporting: true }),
