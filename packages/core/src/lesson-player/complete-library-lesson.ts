@@ -90,6 +90,7 @@ async function prepareCompletion({
     lessonId,
     run,
     skippedWritingStepIds: input.skippedWritingStepIds,
+    unplayableStepIds: input.unplayableStepIds,
     userId,
   });
 
