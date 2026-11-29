@@ -81,7 +81,21 @@ function ScheduleButton({ className }: { className?: string }) {
   }
 
   if (challenge.mock) {
-    return <MockSchedule planItemId={challenge.planItemId} disabled={start.busy} />;
+    return (
+      <MockSchedule
+        disabled={start.busy}
+        planItemId={challenge.planItemId}
+        trigger={
+          <Button
+            className={cn("shrink-0", className)}
+            focusableWhenDisabled
+            icon={<CalendarCheckIcon aria-hidden="true" />}
+            size="xl"
+            variant="outline"
+          />
+        }
+      />
+    );
   }
 
   return (

@@ -32,16 +32,25 @@ const STRUCTURE = examStructureSchema.parse({
   subjects: [],
 });
 
-async function setup() {
-  const [user, blueprint, library] = await Promise.all([
+const SKILLS = [
+  { area: "Math", lessons: 30 },
+  { area: "Science", lessons: 10 },
+];
+
+/** A chapter per skill gives the plan chapter tests between its mocks. */
+const CHAPTERS = Array.from({ length: 8 }, (_, index) => ({
+  area: index % 2 === 0 ? "Math" : "Science",
+  lessons: 15,
+}));
+
+async function setup({
+  library = { skills: SKILLS },
+  targetDate = TARGET_DATE,
+}: { library?: Parameters<typeof planLibraryFixture>[0]; targetDate?: Date } = {}) {
+  const [user, blueprint, { graph }] = await Promise.all([
     userFixture(),
     examBlueprintFixture({ structure: STRUCTURE }),
-    planLibraryFixture({
-      skills: [
-        { area: "Math", lessons: 30 },
-        { area: "Science", lessons: 10 },
-      ],
-    }),
+    planLibraryFixture(library),
   ]);
 
   const [{ goal }] = await Promise.all([
@@ -51,7 +60,7 @@ async function setup() {
       examBlueprintId: blueprint.id,
       kind: "exam",
       settings: { startDate: "2020-09-28" },
-      targetDate: TARGET_DATE,
+      targetDate,
       timezone: TIME_ZONE,
       userId: user.id,
     }),
@@ -60,7 +69,7 @@ async function setup() {
     }),
   ]);
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPlan({ goalId: goal.id, graph });
   mockSession(user.id);
   return goal.id;
 }
@@ -205,6 +214,93 @@ describe("scheduled mock changes", () => {
         },
       }),
     ).resolves.toBeTruthy();
+  });
+
+  it("moves a mock onto a chapter test's day and the chapter test to another day", async () => {
+    const goalId = await setup({ library: { chapterPerSkill: true, skills: CHAPTERS } });
+
+    const challenges = await prisma.planItem.findMany({
+      orderBy: { scheduledFor: "asc" },
+      where: { kind: { in: ["boss", "mock"] }, plan: { goalId }, status: "todo" },
+    });
+
+    const mock = challenges.find((item) => item.kind === "mock");
+
+    const boss = challenges.find(
+      (item) =>
+        item.kind === "boss" &&
+        mock?.scheduledFor &&
+        item.scheduledFor &&
+        item.scheduledFor > mock.scheduledFor,
+    );
+
+    if (!mock || !boss?.scheduledFor) {
+      throw new Error("Expected a chapter test after the first mock");
+    }
+
+    const day = boss.scheduledFor.toISOString().slice(0, 10);
+
+    await expect(
+      getMockSchedule({ planItemId: mock.id, timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({ dates: expect.arrayContaining([day]), status: "ready" });
+
+    await expect(
+      changeMockSchedule({ input: { date: day, timeZone: TIME_ZONE }, planItemId: mock.id }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    const onDay = await prisma.planItem.findMany({
+      where: { plan: { goalId }, scheduledFor: boss.scheduledFor, status: "todo" },
+    });
+
+    expect(
+      onDay.filter((item) => ["boss", "mock"].includes(item.kind)).map((item) => item.kind),
+    ).toStrictEqual(["mock"]);
+
+    await expect(
+      prisma.planItem.count({ where: { kind: "boss", plan: { goalId }, status: "todo" } }),
+    ).resolves.toBe(challenges.filter((item) => item.kind === "boss").length);
+  });
+
+  it("keeps a chapter test's day off the list when the exam leaves it no other day", async () => {
+    const goalId = await setup({
+      library: { chapterPerSkill: true, skills: CHAPTERS },
+      targetDate: new Date("2020-10-14"),
+    });
+
+    vi.setSystemTime(new Date("2020-10-11T14:00:00Z"));
+
+    const challenges = await prisma.planItem.findMany({
+      orderBy: { scheduledFor: "asc" },
+      where: { kind: { in: ["boss", "mock"] }, plan: { goalId }, status: "todo" },
+    });
+
+    const mock = challenges.find((item) => item.kind === "mock");
+
+    const boss = challenges.find(
+      (item) =>
+        item.kind === "boss" &&
+        item.scheduledFor &&
+        mock?.scheduledFor &&
+        item.scheduledFor > mock.scheduledFor,
+    );
+
+    if (!mock || !boss?.scheduledFor) {
+      throw new Error("Expected a chapter test after the mock");
+    }
+
+    const day = boss.scheduledFor.toISOString().slice(0, 10);
+    const options = await getMockSchedule({ planItemId: mock.id, timeZone: TIME_ZONE });
+
+    expect(options.status).toBe("ready");
+    expect(options.status === "ready" && options.dates).not.toContain(day);
+
+    await expect(
+      changeMockSchedule({ input: { date: day, timeZone: TIME_ZONE }, planItemId: mock.id }),
+    ).resolves.toStrictEqual({ status: "notMovable" });
+
+    await expect(
+      prisma.planItem.count({ where: { kind: "boss", plan: { goalId }, status: "todo" } }),
+    ).resolves.toBe(challenges.filter((item) => item.kind === "boss").length);
   });
 
   it("accepts a later mock's vacated date when it is offered for the preceding mock", async () => {
