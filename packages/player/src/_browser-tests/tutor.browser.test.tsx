@@ -143,6 +143,27 @@ function codeLines(block: Element): string[] {
   );
 }
 
+/** An on-screen keyboard as the browser reports it: the visible part of the page shrinks to `visibleHeight`. */
+function showKeyboard(visibleHeight: number) {
+  const original = window.visualViewport;
+
+  const keyboard = Object.assign(new EventTarget(), {
+    height: visibleHeight,
+    offsetLeft: 0,
+    offsetTop: 0,
+    pageLeft: 0,
+    pageTop: 0,
+    scale: 1,
+    width: window.innerWidth,
+  });
+
+  Object.defineProperty(window, "visualViewport", { configurable: true, value: keyboard });
+
+  onTestFinished(() => {
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: original });
+  });
+}
+
 function distanceFromBottom(log: Locator) {
   const element = log.element();
   return element.scrollHeight - element.scrollTop - element.clientHeight;
@@ -151,6 +172,24 @@ function distanceFromBottom(log: Locator) {
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
   afterEach(restoreViewport);
+
+  it.each([
+    { keyboardAt: 460, name: "phone", size: PHONE },
+    { keyboardAt: 380, name: "tablet held sideways", size: { height: 768, width: 1000 } },
+  ])("keeps the field above the on-screen keyboard on a $name", async ({ keyboardAt, size }) => {
+    await atViewport(size, async () => {
+      const { lesson } = lessonWithTutor();
+      showKeyboard(keyboardAt);
+      playLesson({ lesson });
+
+      const sheet = await openTutor();
+      await composer(sheet).click();
+
+      await expect
+        .poll(() => composer(sheet).element().getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(keyboardAt);
+    });
+  });
 
   it("heads a guest's question sheet with the guest's own buddy", async () => {
     renderLessonPlayer({
