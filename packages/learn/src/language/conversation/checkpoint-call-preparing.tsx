@@ -1,5 +1,6 @@
 "use client";
 
+import { type CheckpointChallenge } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import {
   GenerationTimelineDescription,
   GenerationTimelineTitle,
@@ -13,22 +14,19 @@ import { useConversationTitle } from "./conversation-labels";
 import { type CallStartOutcome, useCallStart } from "./use-call-start";
 
 export function CheckpointCallPreparing({
+  challenge,
   exitHref,
   onStart,
   unitTitle,
 }: {
+  challenge: CheckpointChallenge;
   exitHref: string;
   onStart: () => Promise<CallStartOutcome>;
   unitTitle: string;
 }) {
   const t = useExtracted();
 
-  const title = useConversationTitle({
-    challenge: null,
-    exam: null,
-    examTask: null,
-    kind: "checkpoint",
-  });
+  const title = useConversationTitle({ challenge, exam: null, examTask: null, kind: "checkpoint" });
 
   const call = useCallStart({ onStart });
 

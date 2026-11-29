@@ -126,6 +126,7 @@ async function readCheckpointCall({
       : { status: "notFound" };
   }
 
+  const challenge = readBlockPayload(block).checkpoint?.kind ?? "boss";
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
   const scenario = await findUnitScenario({
@@ -135,12 +136,12 @@ async function readCheckpointCall({
   });
 
   if (!scenario) {
-    return { status: "preparing", unitTitle: unit.title };
+    return { challenge, status: "preparing", unitTitle: unit.title };
   }
 
   return {
     intro: {
-      challenge: readBlockPayload(block).checkpoint?.kind ?? "boss",
+      challenge,
       character: scenario.character,
       exam: null,
       examTask: null,

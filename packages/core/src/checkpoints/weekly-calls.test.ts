@@ -12,7 +12,10 @@ import { mockSession } from "../_test-utils/mock-session";
 import { reviewRunsInline } from "../_test-utils/review-runs";
 import { completeLanguageConversation } from "../language/conversations/complete-language-conversation";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
-import { startLanguageConversation } from "../language/conversations/start-language-conversation";
+import {
+  openLanguageCheckpointCall,
+  startLanguageConversation,
+} from "../language/conversations/start-language-conversation";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
@@ -133,6 +136,17 @@ describe("the weekly challenge as a call", () => {
       minutes: 2,
       studyBlockId: row.id,
       userId: user.id,
+    });
+  });
+
+  it("says it's the weekly challenge while its unit's call is still being written", async () => {
+    const { goal, renting } = await weeklyLanguageFixture({ plus: true, speaking: 2 });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await expect(openLanguageCheckpointCall(row.id)).resolves.toStrictEqual({
+      challenge: "weekly",
+      status: "preparing",
+      unitTitle: renting.title,
     });
   });
 

@@ -1,6 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { languageConversationViewSchema } from "./conversation-contract";
+import { checkpointChallengeSchema, languageConversationViewSchema } from "./conversation-contract";
+
+export type CheckpointChallenge = z.infer<typeof checkpointChallengeSchema>;
 
 /** A checkpoint's call as its intro shows it before the call exists. */
 const languageConversationIntroSchema = languageConversationViewSchema
@@ -43,7 +45,14 @@ export const languageCheckpointCallSchema = z
         id: "LanguageCheckpointCallIntro",
       }),
     z
-      .object({ status: z.literal("preparing"), unitTitle: z.string() })
+      .object({
+        challenge: checkpointChallengeSchema.meta({
+          description:
+            "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`)",
+        }),
+        status: z.literal("preparing"),
+        unitTitle: z.string(),
+      })
       .meta({
         description:
           "The unit's call isn't written yet: Start writes and makes it (`POST /v1/language-conversations`)",

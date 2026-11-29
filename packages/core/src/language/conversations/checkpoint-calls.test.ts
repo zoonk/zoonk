@@ -372,6 +372,7 @@ describe("language checkpoint calls", () => {
     const { block, renting, user } = await reachedCheckpointFixture({ speaking: 2 });
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
+      challenge: "boss",
       status: "preparing",
       unitTitle: renting.title,
     });

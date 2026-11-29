@@ -157,10 +157,11 @@ const objectiveViewSchema = z.object({
   met: z.boolean(),
 });
 
+export const checkpointChallengeSchema = z.enum(["boss", "finalBoss", "weekly"]);
+
 export const languageConversationViewSchema = z
   .object({
-    challenge: z
-      .enum(["boss", "finalBoss", "weekly"])
+    challenge: checkpointChallengeSchema
       .nullable()
       .meta({
         description:

@@ -42641,6 +42641,16 @@
       "LanguageCheckpointCallPreparing": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ],
+            "description": "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`)"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -42652,6 +42662,7 @@
           }
         },
         "required": [
+          "challenge",
           "status",
           "unitTitle"
         ],
