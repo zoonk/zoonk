@@ -88,11 +88,7 @@ export function moveWeeklyBlock({
       data: {
         payload: toPlanChangePayload({
           ...parsePlanChangePayload(change.payload),
-<<<<<<< Updated upstream
           movedChallengeBlock: { id: block.id, skippedAt: skippedAt ?? null },
-=======
-          movedChallengeBlock: { id: block.id, skippedAt },
->>>>>>> Stashed changes
         }),
       },
       where: { id: change.id },
