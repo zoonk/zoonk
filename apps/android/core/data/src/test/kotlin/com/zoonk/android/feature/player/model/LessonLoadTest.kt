@@ -34,6 +34,51 @@ class LessonLoadTest {
     }
 
     @Test
+    fun aKnownKindWithANewValueInItsContentOpensWithAPlaceholderNamingItsScreen() {
+        val challenge =
+            """
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"challenge",
+             "content":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
+              "meters":[{"id":"quality","label":"Quality","start":50,"goodWhen":"high"}],"panels":[],"skills":[],"startNodeId":"n1",
+              "nodes":[{"id":"n1","prompt":"Stop the line?","messages":[],
+                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","effects":[],"notes":[],"replies":[]}]}],
+              "endings":[{"id":"end","outcome":"Caught early."}]}}
+            """.trimIndent()
+        assertEquals(StepKind.Challenge, ApiJson.decodeFromString<PlayableLibraryStep>(challenge).toLessonStep().kind)
+
+        for (future in listOf(""""variant":"futureVariant"""", """"goodWhen":"futureDirection"""", """"quality":"futureQuality"""")) {
+            val known = future.substringBefore(":")
+            val step = challenge.replace(Regex("""$known:"[a-z]+""""), future)
+            val placeholder = assertOpensWithPlaceholder(step)
+            assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+            assertEquals(1, placeholder.position)
+        }
+
+        val hook =
+            """
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"hook",
+             "content":{"variant":"futureHook","text":"Did you know?"}}
+            """.trimIndent()
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), assertOpensWithPlaceholder(hook).content)
+    }
+
+    @Test
+    fun aKnownKindWhoseContentHasAShapeTheAppCantReadOpensWithAPlaceholderNamingItsScreen() {
+        val step =
+            """
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+             "content":{"template":"keyboardFretboard","prompt":"Play it","data":{"isExample":true},
+             "check":{"kind":"interaction","explanation":"Play the chord"},
+             "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}}}
+            """.trimIndent()
+        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(step).toLessonStep().kind)
+
+        val placeholder = assertOpensWithPlaceholder(step.replace(""""isExample":true""", """"futureProvenance":{"by":"teacher"}"""))
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+        assertEquals(1, placeholder.position)
+    }
+
+    @Test
     fun anInteractionWithAnUnknownChordQualityOpensAsAPlaceholder() {
         val step =
             """

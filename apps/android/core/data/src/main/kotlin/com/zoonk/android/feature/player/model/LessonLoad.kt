@@ -26,6 +26,7 @@ import com.zoonk.api.models.PlayableLibraryStepAnyOfImage
 import com.zoonk.api.models.PlayableLibraryStepAnyOfOptionPicturesValue
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.StepMarks
+import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -138,9 +139,32 @@ private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step
 
 /**
  * The lesson's screen at [index] as the app plays it. One this build can't show becomes [StepContent.Unsupported] instead of
- * failing the lesson: the learner can update the app or go on without it.
+ * failing the lesson: the learner can update the app or go on without it. That's a kind it doesn't know, or a known kind whose
+ * content holds a value newer than the build (a variant, a layout, a language), which it would otherwise draw as something else.
  */
-fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep() ?: unsupported(index)
+fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep()?.takeIf { it.content.isKnown } ?: unsupported(index)
+
+/**
+ * Whether every value in a screen's own content is one this build knows. An activity decides in [activityFrame], which can still
+ * ask a choice without its canvas, and an explanation's explore is an extra it leaves out on its own.
+ */
+private val StepContent.isKnown: Boolean
+    get() =
+        when (this) {
+            is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
+            is StepContent.Challenge -> content.knownBy(ChallengeStepContent.serializer())
+            is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
+            is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
+            is StepContent.Guess -> content.knownBy(GuessHook.serializer())
+            is StepContent.Fact -> content.knownBy(TextHook.serializer())
+            is StepContent.SpokenAnswer -> content.knownBy(SpokenAnswerStepContent.serializer())
+            is StepContent.Summary -> content.knownBy(SummaryStepContent.serializer())
+            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer())
+            is StepContent.WorkedExample -> content.knownBy(WorkedExampleStepContent.serializer())
+            is StepContent.Language -> exercise.knownBy(LanguageExercise.serializer())
+        }
+
+private fun <T> T.knownBy(serializer: SerializationStrategy<T>) = encodeWithKnownEnums(serializer, this) != null
 
 /** Keeps the server's id, so completion can name the screen as unplayable, and its place as written. */
 private fun PlayableLibraryStep.unsupported(index: Int): LessonStep {
@@ -270,7 +294,10 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                 teaching(
                     id.toString(),
                     skillId?.toString(),
-                    StepContent.SpokenAnswer(content, listening?.toExercise()),
+                    StepContent.SpokenAnswer(
+                        content,
+                        listening?.takeIf { it.knownBy(PlayableLibraryStepAnyOf5Listening.serializer()) }?.toExercise(),
+                    ),
                     image,
                     imagePending,
                     pictureWaitStartedAt,
