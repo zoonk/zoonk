@@ -102361,6 +102361,15 @@
       "UnderstoodGoal": {
         "type": "object",
         "properties": {
+          "breadth": {
+            "description": "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+            "type": "string",
+            "enum": [
+              "field",
+              "bounded",
+              "__unknown_api_value__"
+            ]
+          },
           "contentCountry": {
             "nullable": true,
             "allOf": [

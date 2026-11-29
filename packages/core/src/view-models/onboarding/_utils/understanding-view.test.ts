@@ -57,6 +57,21 @@ describe(toUnderstandingView, () => {
     expect(card?.draft.details).toMatchObject({ examDay: "booked", examTarget: "score" });
   });
 
+  it("keeps how much a learn goal asks for on the card, beside the draft a client sends back", async () => {
+    const card = await cardOf({
+      goal: {
+        breadth: "bounded",
+        countryDependent: false,
+        kind: "learn",
+        subject: "survivorship bias",
+        title: "Understand survivorship bias",
+      },
+    });
+
+    expect(card?.breadth).toBe("bounded");
+    expect(card?.draft.details).not.toHaveProperty("breadth");
+  });
+
   it("shows an exam's country as the learner said it, as whose exam it is", async () => {
     const card = await cardOf({
       goal: {
