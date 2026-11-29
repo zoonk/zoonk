@@ -14,22 +14,22 @@ import {
   COURSE_LIST_CACHE_TAG,
   getAllowanceCacheTag,
   getGoalsCacheTag,
-} from "@zoonk/core/cache-tags";
-import { listPublishedCourseEditions } from "@zoonk/core/courses/published-editions";
+} from "@zoonk/core/cache/tags";
+import { listPublishedCourseEditions } from "@zoonk/core/courses/list-published-course-editions";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
-import { findGoalStartLimit } from "@zoonk/core/entitlements/goal-start-limit";
+import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
 import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
-import { resolveCourseStartLanguage } from "@zoonk/core/goals/course-start-language";
-import { findCourseGoalStart } from "@zoonk/core/goals/start-course";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get";
-import { getSession } from "@zoonk/core/users/session";
-import { type GoalLimitReason } from "@zoonk/learn/onboarding/actions";
+import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-start-language";
+import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
+import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
+import { getSession } from "@zoonk/core/users/get-session";
+import { type GoalLimitReason } from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   OnboardingColumn,
   OnboardingFrame,
   OnboardingHeading,
   OnboardingPage,
-} from "@zoonk/learn/onboarding/frame";
+} from "@zoonk/learn/onboarding/onboarding-frame";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isUuid } from "@zoonk/utils/uuid";

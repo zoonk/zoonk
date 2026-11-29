@@ -3,8 +3,8 @@ import {
   type QuickExplanation,
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

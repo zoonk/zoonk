@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
-import { mockConditionsSchema } from "@zoonk/core/exams/mocks/contract";
+import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type LessonScreenSuggestion,
   buddyConversationsSchema,
@@ -8,7 +8,7 @@ import {
   lessonQuestionResourceSchema,
   lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/contract";
+import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {

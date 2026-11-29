@@ -12,7 +12,7 @@ import { getContentFix, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";

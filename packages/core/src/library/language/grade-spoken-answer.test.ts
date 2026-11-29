@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import {

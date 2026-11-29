@@ -4,9 +4,9 @@ import { compareReleaseLessons } from "@zoonk/ai/tasks/products/compare-release-
 import {
   type CourseContentWrite,
   collectCourseContentTags,
-} from "@zoonk/core/cache/course-content";
+} from "@zoonk/core/cache/revalidate-course-content";
+import { type GoalSkillRef } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type OutlineChapter } from "@zoonk/core/library/curriculum/save-outline-chapter";
-import { type GoalSkillRef } from "@zoonk/core/library/curriculum/scope";
 import {
   type CourseReleaseState,
   loadCourseRelease,

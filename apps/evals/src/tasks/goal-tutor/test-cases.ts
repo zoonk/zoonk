@@ -3,7 +3,7 @@ import {
   type ChapterScopeContext,
   type LessonScopeContext,
   type PlanScopeContext,
-} from "@zoonk/ai/tasks/lessons/question-context";
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type GenerateGoalTutorAnswerParams } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   ACCOUNTING_PLAN,

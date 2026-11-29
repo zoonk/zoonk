@@ -1,10 +1,13 @@
 "use client";
 
-import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/contract";
-import { AboutYouScreen } from "@zoonk/learn/about-you";
-import { isFocusLost } from "@zoonk/learn/focus-lost";
-import { useSideColumn } from "@zoonk/learn/side-column";
-import { LIST_DETAIL_GRID_CLASS, SIDE_DETAIL_PANE_CLASS } from "@zoonk/learn/side-detail";
+import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
+import {
+  LIST_DETAIL_GRID_CLASS,
+  SIDE_DETAIL_PANE_CLASS,
+} from "@zoonk/learn/_components/side-detail";
+import { isFocusLost } from "@zoonk/learn/_utils/is-focus-lost";
+import { useSideColumn } from "@zoonk/learn/_utils/use-side-column";
+import { AboutYouScreen } from "@zoonk/learn/profile-questions/about-you-screen";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { createContext, use, useCallback, useLayoutEffect, useRef } from "react";

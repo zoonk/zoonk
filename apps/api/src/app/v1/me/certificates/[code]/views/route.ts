@@ -2,7 +2,7 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { certificatePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { markCertificateShown } from "@zoonk/core/certificates/mark-shown";
+import { markCertificateShown } from "@zoonk/core/certificates/mark-certificate-shown";
 
 async function createView(
   _request: Request,

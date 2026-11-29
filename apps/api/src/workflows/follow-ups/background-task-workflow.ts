@@ -1,4 +1,4 @@
-import { type OwedFollowUp } from "@zoonk/core/follow-ups/contract";
+import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { prepareContentFixMedia } from "./content-fix-media";

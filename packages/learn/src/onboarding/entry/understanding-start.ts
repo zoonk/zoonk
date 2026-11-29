@@ -1,5 +1,5 @@
-import { type GoalCreateInput } from "@zoonk/core/goals/contract";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade";
+import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type Dispatch, type RefObject, useCallback } from "react";
 import { fromLocalGrade } from "./_utils/lesson-results";
 import {

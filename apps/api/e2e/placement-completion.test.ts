@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { planChangeSchema } from "@zoonk/core/plans/change-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";

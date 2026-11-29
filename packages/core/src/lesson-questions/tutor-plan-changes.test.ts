@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
-import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/edit-intent";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";

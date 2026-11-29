@@ -6,7 +6,7 @@ import {
   type MemoryExport,
   type MemoryFactView,
   type MemoryView,
-} from "@zoonk/core/memory/contract";
+} from "@zoonk/core/memory/memory-contract";
 import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";

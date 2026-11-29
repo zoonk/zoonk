@@ -14,10 +14,12 @@ export const USAGE = `Usage: pnpm pr:media check <body.md> [--root <dir>] [--man
 Checks the pictures a PR body shows and the after captures collected for the PR.
 
   check    fails when a picture in the body has no capture record with its bytes; when an after
-           picture's build is unknown, has uncommitted changes, or is older than a later commit to
-           its app or packages/; when an after picture has no read or an unresolved finding; when
-           an after capture's alignment.json fails a layout relationship, couldn't measure
-           one, or misses a required scenario; and when a native picture is still pending.
+           picture's build is unknown, has uncommitted changes, or is older than a change to what
+           draws it (a file its web build compiled, an Android render's app and the fixtures its
+           build reads, or else its app or packages/); when an after picture has no read or an
+           unresolved finding; when an after capture's alignment.json fails a layout
+           relationship, couldn't measure one, or misses a required scenario; and when a native
+           picture is still pending.
            A device picture appears only in the section device-section prints for it, and the
            body holds that text exactly once between blank lines; otherwise the check prints the
            section to paste. Every image GitHub draws from image syntax is checked, wherever

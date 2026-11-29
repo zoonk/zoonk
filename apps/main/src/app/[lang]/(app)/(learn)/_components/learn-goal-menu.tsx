@@ -5,7 +5,7 @@ import { VisitorLook } from "@/components/learner/visitor-look";
 import { PublicHomeLink } from "@/components/public/public-top-bar";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { GoalSwitcher } from "@zoonk/learn/goal-switcher";
+import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

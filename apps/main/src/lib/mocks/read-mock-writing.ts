@@ -1,7 +1,7 @@
 "use client";
 
 import { getFromBrowser } from "@/lib/api/browser-api";
-import { type MockWriting } from "@zoonk/learn/mock/chooser";
+import { type MockWriting } from "@zoonk/learn/mock/mock-chooser";
 import { getString } from "@zoonk/utils/json";
 
 /**

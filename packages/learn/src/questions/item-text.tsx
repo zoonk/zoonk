@@ -1,4 +1,4 @@
-import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract";
+import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { readWholeCodeFence } from "@zoonk/utils/code-fence";
 import { Fragment } from "react";

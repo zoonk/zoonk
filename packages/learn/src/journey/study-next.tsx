@@ -1,6 +1,6 @@
 "use client";
 
-import { type StudyNextView } from "@zoonk/core/view-models/map/contract";
+import { type StudyNextView } from "@zoonk/core/view-models/map/map-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { CircleAlertIcon, LibraryIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

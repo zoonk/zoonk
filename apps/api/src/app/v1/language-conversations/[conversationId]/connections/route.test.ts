@@ -12,7 +12,7 @@ import {
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
-} from "@zoonk/core/language/conversations/contract";
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER, RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { headers } from "next/headers";

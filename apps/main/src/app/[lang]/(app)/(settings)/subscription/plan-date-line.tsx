@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatMomentDate } from "@zoonk/learn/dates";
+import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { renderPlanDate } from "./plan-date";
 

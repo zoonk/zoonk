@@ -1,6 +1,6 @@
 import { ICON_MEANINGS, ICON_RULES, ICON_SIZES, type IconMeaning } from "@/design-system/shape";
-import { KindMark, type LearnKind } from "@zoonk/learn/kind-tile";
-import { DoneMark, StatusMark } from "@zoonk/learn/status-mark";
+import { KindMark, type LearnKind } from "@zoonk/learn/_components/kind-tile";
+import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import {
   BarChart3Icon,
   ChevronDownIcon,

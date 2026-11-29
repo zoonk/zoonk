@@ -65,8 +65,8 @@ async function chromeNames(role: string): Promise<string[]> {
     .map((node) => String(node.name?.value ?? ""));
 }
 
-/** Misses, so the code option `name` holds the right answer's "Correct" when Check brings it. */
-async function expectTagOnLastLineAtEnd(name: string, miss: string) {
+/** Misses, so Check marks the code option `name` as the right answer. */
+async function expectCheckKeepsHeight(name: string, miss: string) {
   const option = page.getByRole("radio", { name });
   await expect.element(option).toBeVisible();
 
@@ -74,17 +74,9 @@ async function expectTagOnLastLineAtEnd(name: string, miss: string) {
 
   await page.getByRole("radio", { exact: true, name: miss }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
-  await expect.element(option.getByText("Correct")).toBeVisible();
-
-  const lines = option.element().querySelectorAll("[data-slot='code-snippet-line']");
-  const last = [...lines].at(-1)?.getBoundingClientRect();
-  const words = option.element().querySelector("[data-slot='answer-option-tag']");
-  const tag = words?.getBoundingClientRect();
-  const row = words?.closest("[data-slot='line-marker']")?.parentElement;
+  await expect.element(option).toHaveAttribute("data-result", "right");
 
   expect(option.element().getBoundingClientRect().height).toBe(height);
-  expect((tag?.top ?? 0) + (tag?.height ?? 0) / 2).toBeLessThan(last?.bottom ?? 0);
-  expect(tag?.right).toBeCloseTo(row?.getBoundingClientRect().right ?? 0, 0);
 }
 
 describe("code in a lesson", () => {
@@ -235,7 +227,7 @@ describe("code in a lesson", () => {
     { answer: "Line 1: 8 Line 2: 12", right: "two" },
     { answer: `Line 1: ${LONG_LINE[0]} Line 2: ${LONG_LINE[1]}`, right: "wide" },
   ])(
-    "puts the right code option's tag on its last line at the card's end ($right)",
+    "keeps the right code option's height when Check marks it ($right)",
     async ({ answer, right }) => {
       await atViewport({ height: 844, width: 390 }, async () => {
         const lesson = buildLesson([
@@ -265,7 +257,7 @@ describe("code in a lesson", () => {
         renderLessonPlayer({ lesson });
         await document.fonts.ready;
 
-        await expectTagOnLastLineAtEnd(answer, "8 12");
+        await expectCheckKeepsHeight(answer, "8 12");
       });
     },
   );

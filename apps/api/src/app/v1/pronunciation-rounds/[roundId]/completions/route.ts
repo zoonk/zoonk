@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { pronunciationRoundPathParamsSchema } from "@/lib/openapi/schemas/pronunciation";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/contract";
-import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/finish";
+import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/finish-pronunciation-round";
+import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function completePronunciationRound(

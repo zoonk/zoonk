@@ -1,6 +1,6 @@
 "use client";
 
-import { isDominantPhenotype } from "@zoonk/core/library/activities/combination-grid";
+import { isDominantPhenotype } from "@zoonk/core/library/activities/templates/combination-grid";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export type GridTraits = { dominant: string; recessive: string } | null;

@@ -18,9 +18,11 @@ import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/contract";
-import { type LanguageProgressView } from "@zoonk/core/view-models/language/contract";
-import { type FieldMapView } from "@zoonk/core/view-models/map/contract";
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
+import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
 import {
   type GoalStatusControl,
   type JourneyLinks,
@@ -30,12 +32,11 @@ import {
   type PlanEnd,
   type PlanTutor,
   type StudyNext,
-} from "@zoonk/learn/journey";
-import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/planless";
-import { usePoll } from "@zoonk/learn/poll";
-import { TopicOutlineProvider } from "@zoonk/learn/topic-outline";
+} from "@zoonk/learn/journey/journey-screen";
+import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
 function useGoalStatus({
   goalId,
@@ -166,16 +167,8 @@ const STUDY_EVERYTHING = "everything";
 const ADJUST_PLAN = "adjust";
 const ADJUST_TIME = "time";
 
-/** The address the Plan opened at doesn't change while it's open: nothing to listen to. */
-function subscribeToArrival(): () => void {
-  return function unsubscribe() {
-    // Nothing was listened to, so there's nothing to stop.
-  };
-}
-
 function useArrivalChoice(): string | null {
-  return useSyncExternalStore(
-    subscribeToArrival,
+  return useBrowserValue(
     () => new URLSearchParams(globalThis.location.search).get(FOCUS_PARAM),
     () => null,
   );

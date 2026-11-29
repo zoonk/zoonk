@@ -4,7 +4,7 @@ import {
   isLawSource,
   readLawLookup,
   recordLawLookup,
-} from "@zoonk/core/library/sources/laws";
+} from "@zoonk/core/library/sources/law-sources";
 
 export async function readLawLookupStep(
   law: LawRequest,

@@ -3,7 +3,7 @@
 import {
   LANGUAGE_ACTIVITY_TYPES,
   type LanguageActivityType,
-} from "@zoonk/core/language/activities";
+} from "@zoonk/core/language/activities/language-activities";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { usePlanScreen } from "./plan-context";

@@ -1,8 +1,8 @@
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec";
+import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer";
-import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/fix";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-check";
+import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";

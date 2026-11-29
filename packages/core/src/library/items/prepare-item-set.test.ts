@@ -1,4 +1,4 @@
-import { toSetItem } from "@zoonk/ai/tasks/items/write-set";
+import { toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance, writtenItemSet } from "./_test-utils/generated-items";
 import { prepareWrittenItemSet } from "./prepare-item-set";

@@ -1,8 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/contract";
-import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/contract";
-import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet-identity";
+import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
+import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet/alphabet-identity";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

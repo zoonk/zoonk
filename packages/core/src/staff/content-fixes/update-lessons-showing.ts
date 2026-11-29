@@ -14,7 +14,7 @@ export async function updateLessonsShowing(unit: VocabularyUnit): Promise<void> 
   for (const id of lessonIds) {
     const now = new Date();
 
-    // oxlint-disable-next-line no-await-in-loop -- one statement per lesson
+    // oxlint-disable-next-line no-await-in-loop -- A common word shows in thousands of lessons: one lesson per statement keeps row locks short and the pool free.
     await prisma.lesson.updateMany({
       data: { updatedAt: now },
       where: { id, updatedAt: { lt: now } },

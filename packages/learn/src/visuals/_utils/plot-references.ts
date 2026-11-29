@@ -1,4 +1,4 @@
-import { type PlotVisual } from "@zoonk/core/library/steps/contract";
+import { type PlotVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
 import { type TextWidth, getWidestWord, wrapLabel } from "./category-labels";
 import { LABEL_GAP, LABEL_LINE_HEIGHT, PADDING } from "./chart-layout";

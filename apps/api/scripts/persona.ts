@@ -1,8 +1,8 @@
 /** Run it through `pnpm dev:persona`, which passes the URLs `pnpm dev` serves. */
 import { parseArgs } from "node:util";
-import { SCENARIO_STATES } from "@zoonk/core/seed";
+import { SCENARIO_STATES } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
-import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/seed/localize";
+import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";

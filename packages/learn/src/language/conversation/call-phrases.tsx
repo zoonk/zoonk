@@ -1,6 +1,6 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useId } from "react";

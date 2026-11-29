@@ -1,7 +1,7 @@
 "use client";
 
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { useClipboard } from "@zoonk/ui/hooks/clipboard";
+import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { useExtracted } from "next-intl";
 import { usePlanScreen } from "./plan-context";
 

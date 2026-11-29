@@ -5,19 +5,20 @@ import {
   type ServiceTier,
   chooseServiceTier,
 } from "@zoonk/ai/provider-options";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/schema";
-import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/lesson-draft";
-import { parseChallengeLessonSpec } from "@zoonk/core/library/challenges/lesson-spec";
+import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
+import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/challenge-lesson-draft";
+import { parseChallengeLessonSpec } from "@zoonk/core/library/challenges/challenge-lesson-spec";
 import {
   canRedraftLesson,
   getLessonGenerationState,
   isLessonSavedByRun,
-} from "@zoonk/core/library/generation/state";
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type LanguageLessonDraft,
   writeLanguageLessonDraft,
-} from "@zoonk/core/library/language/write-lesson-content";
-import { loadLessonReuse } from "@zoonk/core/library/lessons/reuse";
+} from "@zoonk/core/library/language/write-language-lesson-content";
+import { loadLessonReuse } from "@zoonk/core/library/lessons/lesson-reuse";
+import { getLessonWriterSpeed } from "@zoonk/core/library/lessons/lesson-writer-speed";
 import {
   type LessonCheckPlan,
   type LessonDraftState,
@@ -25,8 +26,7 @@ import {
   checkLessonContent,
   fixLessonContent,
   writeLessonContent,
-} from "@zoonk/core/library/lessons/write-content";
-import { getLessonWriterSpeed } from "@zoonk/core/library/lessons/writer-speed";
+} from "@zoonk/core/library/lessons/write-lesson-content";
 import { prisma } from "@zoonk/db";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type LessonStreamStep } from "./lesson-progress-step";

@@ -3,12 +3,19 @@ import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 import { getTestRunEnvironment } from "../../packages/db/src/test-environment.ts";
 
+/** Tests of code that never reaches the database run without one, so they start in a second. */
+const UNIT_TESTS = ["src/**/*.unit.test.ts", "scripts/**/*.unit.test.ts"];
+
+/** Vitest runs a project's global setup only when the run selects one of its files. */
+const DATABASE = { globalSetup: ["./global-setup.mts"], setupFiles: ["./setup-tests.ts"] };
+
 /**
  * A mocked module stays mocked in its worker, so files that mock their own run in a fresh worker
  * each; every other file shares workers and loads the app once per worker.
  */
 const OWN_MOCKS = globSync(["src/**/*.test.ts", "scripts/**/*.test.ts"], {
   cwd: import.meta.dirname,
+  exclude: UNIT_TESTS,
 }).filter(
   (file) =>
     !file.endsWith(".integration.test.ts") &&
@@ -53,24 +60,28 @@ export default defineConfig({
     environment: "node",
     // Real Workflow execution runs in its own config (`vitest.workflow.config.mts`).
     exclude: ["**/node_modules/**", "**/e2e/**", "**/*.integration.test.ts"],
-    globalSetup: ["../../packages/db/src/test-database.ts"],
     projects: [
       {
         extends: true,
+        test: { include: UNIT_TESTS, name: "unit", setupFiles: ["./setup-unit-tests.ts"] },
+      },
+      {
+        extends: true,
         test: {
+          ...DATABASE,
           exclude: [
             ...configDefaults.exclude,
             "**/e2e/**",
             "**/*.integration.test.ts",
+            ...UNIT_TESTS,
             ...OWN_MOCKS,
           ],
           isolate: false,
           name: "shared",
         },
       },
-      { extends: true, test: { include: OWN_MOCKS, name: "own-mocks" } },
+      { extends: true, test: { ...DATABASE, include: OWN_MOCKS, name: "own-mocks" } },
     ],
-    setupFiles: ["./setup-tests.ts"],
     // Tests read and write the real database; on CI two suites share a 4-vCPU runner, where a test
     // that takes a second locally takes four or five. A test that hangs still fails.
     testTimeout: 15_000,

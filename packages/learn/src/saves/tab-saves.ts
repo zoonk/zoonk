@@ -90,7 +90,6 @@ async function send(key: string, last: boolean): Promise<void> {
   }
 
   change({ stored: new Map(saves.stored).set(key, result) });
-  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- A BroadcastChannel has no target origin.
   getChannel()?.postMessage({ key, saved: result });
   tap.onStored(result);
   await send(key, result);

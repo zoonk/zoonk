@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/question";
+import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -12,7 +12,7 @@ import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
 import { startTutorAnswer } from "./tutor-answer";
 
-vi.mock("@zoonk/ai/tasks/lessons/question", async (original) => ({
+vi.mock("@zoonk/ai/tasks/lessons/lesson-question", async (original) => ({
   ...(await original<object>()),
   streamLessonQuestionAnswer: vi.fn(),
 }));

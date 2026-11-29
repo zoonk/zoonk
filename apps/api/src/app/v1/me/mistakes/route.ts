@@ -4,7 +4,7 @@ import { learnerAccessError } from "@/lib/learner-errors";
 import { mistakeListQuerySchema } from "@/lib/openapi/schemas/mistakes";
 import { createPaginatedResponse, decodeCursor } from "@/lib/pagination";
 import { readQueryParams } from "@/lib/request-input";
-import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user";
+import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { NextResponse } from "next/server";
 
 async function listMistakes(request: Request) {

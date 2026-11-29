@@ -1,5 +1,5 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 
 /**
  * A production lesson plan (8 Nov 2026). Screen 2 gives a generic example (80 of 100 new places to

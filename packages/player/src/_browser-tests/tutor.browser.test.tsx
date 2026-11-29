@@ -1,6 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { MemoryUpdated } from "@zoonk/learn/memory-updated";
-import { TaskAsideContent } from "@zoonk/learn/task-layout";
+import { TaskAsideContent } from "@zoonk/learn/_components/task-layout";
+import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";

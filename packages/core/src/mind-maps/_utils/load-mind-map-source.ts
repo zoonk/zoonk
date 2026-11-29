@@ -1,5 +1,8 @@
 import "server-only";
-import { type MindMapChapter, type MindMapLesson } from "@zoonk/ai/tasks/mind-maps/structure";
+import {
+  type MindMapChapter,
+  type MindMapLesson,
+} from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { type Step, prisma } from "@zoonk/db";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";

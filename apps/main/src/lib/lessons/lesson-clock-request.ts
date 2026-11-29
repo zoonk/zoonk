@@ -1,6 +1,6 @@
 import { postToApp } from "@/lib/http/post-to-app";
-import { type LessonClockOutcome } from "@zoonk/core/lesson-player/clock";
-import { type LessonClockInput } from "@zoonk/core/lesson-player/clock-contract";
+import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-contract";
+import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
 
 export async function sendLessonClock({
   input,

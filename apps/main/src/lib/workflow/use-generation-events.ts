@@ -85,12 +85,12 @@ export function useGenerationEvents({
         });
 
         let result = await reader.read();
-        /* eslint-disable no-await-in-loop -- Sequential stream reading is required */
+        /* oxlint-disable no-await-in-loop -- A stream reader hands out its chunks one read at a time, in order. */
         while (!result.done) {
           parser.feed(decoder.decode(result.value, { stream: true }));
           result = await reader.read();
         }
-        /* eslint-enable no-await-in-loop */
+        /* oxlint-enable no-await-in-loop */
 
         parser.feed(decoder.decode());
 

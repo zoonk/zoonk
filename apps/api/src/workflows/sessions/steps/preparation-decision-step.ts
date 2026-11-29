@@ -3,7 +3,7 @@ import {
   type UpcomingChallengeQuestionsRequest,
   requestUpcomingChallengeQuestionsFor,
 } from "@zoonk/core/checkpoints/challenge-questions";
-import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare";
+import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
 import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import {

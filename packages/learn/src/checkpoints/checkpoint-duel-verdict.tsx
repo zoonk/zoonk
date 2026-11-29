@@ -1,6 +1,6 @@
 "use client";
 
-import { type DuelDecision } from "@zoonk/core/checkpoints/contract";
+import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useExtracted } from "next-intl";
 import { FeedbackExplanation, FeedbackPanel, FeedbackVerdict } from "../_components/feedback-panel";
 import { useCheckpointScreen } from "./checkpoint-context";

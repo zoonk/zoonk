@@ -21,11 +21,9 @@ const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the need's number comes first. */
 const schema = z.object({
   needs: z.array(z.object({ need: z.int(), reuse: z.string().nullable() })),
 });
-/* oxlint-enable eslint/sort-keys */
 
 export type IconCandidate = { description: string; id: string; name: string; tags: string[] };
 

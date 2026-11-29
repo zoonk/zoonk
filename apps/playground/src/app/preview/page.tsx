@@ -1,5 +1,5 @@
-import { PlayerPreview } from "@zoonk/player/preview";
-import { getPreviewEntry, previewLesson } from "@zoonk/player/preview/catalog";
+import { PlayerPreview } from "@zoonk/player/preview/player-preview";
+import { getPreviewEntry, previewLesson } from "@zoonk/player/preview/preview-catalog";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";

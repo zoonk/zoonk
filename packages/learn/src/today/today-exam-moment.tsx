@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamMomentView } from "@zoonk/core/exams/view/contract";
+import { type ExamMomentView } from "@zoonk/core/exams/view/exam-view-contract";
 import { useExtracted } from "next-intl";
 import {
   Suggestion,

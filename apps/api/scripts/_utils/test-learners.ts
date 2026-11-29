@@ -1,7 +1,7 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
 import { prisma } from "@zoonk/db";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "@zoonk/db/local-database";
-import { listSeedEmails } from "@zoonk/db/seed/emails";
+import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
 import { getEnvironment } from "@zoonk/utils/environment";
 
 /** The owner's account shouldn't exist locally; if it does, it isn't a test learner. */

@@ -1,7 +1,7 @@
 "use client";
 
-import { type ElementCounts } from "@zoonk/core/library/activities/chemistry";
-import { findMoleculeStructure } from "@zoonk/core/library/activities/molecule-structure";
+import { type ElementCounts } from "@zoonk/core/library/activities/templates/_utils/chemistry";
+import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { MoleculeCanvas } from "./molecule-canvas";

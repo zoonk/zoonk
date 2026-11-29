@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminGateScreen } from "@/components/admin-gate-screen";
-import { OneTimeTokenLoginRedirect } from "@zoonk/core/auth/ott/login";
+import { OneTimeTokenLoginRedirect } from "@zoonk/core/auth/ott-login";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { useSearchParams } from "next/navigation";

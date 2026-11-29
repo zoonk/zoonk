@@ -3,9 +3,9 @@
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { type LanguageUnitView } from "@zoonk/core/view-models/language/contract";
-import { LanguageUnitScreen } from "@zoonk/learn/language/unit";
-import { RichTextBlocks } from "@zoonk/learn/rich-text";
+import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
+import { LanguageUnitScreen } from "@zoonk/learn/language/unit/language-unit-screen";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useMemo } from "react";
 
 export function UnitScreenClient({

@@ -9,8 +9,7 @@ import {
 } from "@/lib/goals/goal-uploads";
 import { answerUploadRequest } from "@/lib/goals/research-uploads";
 import { dismissUploadRequestAction } from "@/lib/goals/upload-request-actions";
-import { type GoalUploadRequest } from "@zoonk/core/library/sources/upload-request";
-import { type AttachedSource } from "@zoonk/learn/onboarding/actions";
+import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import {
   Suggestion,
   SuggestionContent,
@@ -18,13 +17,14 @@ import {
   SuggestionOpen,
   SuggestionResult,
   SuggestionSummary,
-} from "@zoonk/learn/suggestion";
+} from "@zoonk/learn/_components/suggestion";
+import { type AttachedSource } from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   UploadRequestCard,
   type UploadRequestView,
   useAnsweredUploadRead,
   useRequestCopy,
-} from "@zoonk/learn/upload-request";
+} from "@zoonk/learn/research/upload-request-card";
 import { FileSearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 

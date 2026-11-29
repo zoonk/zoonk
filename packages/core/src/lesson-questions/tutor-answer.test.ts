@@ -1,7 +1,7 @@
 import {
   LESSON_QUESTION_MODEL,
   streamLessonQuestionAnswer,
-} from "@zoonk/ai/tasks/lessons/question";
+} from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,9 +10,9 @@ import { updateMemoryFromActivity } from "../memory/update-memory-from-activity"
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { finishTutorAnswer, rememberTutorAnswer, startTutorAnswer } from "./tutor-answer";
-import type * as LessonQuestionTask from "@zoonk/ai/tasks/lessons/question";
+import type * as LessonQuestionTask from "@zoonk/ai/tasks/lessons/lesson-question";
 
-vi.mock("@zoonk/ai/tasks/lessons/question", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/lessons/lesson-question", async (importOriginal) => ({
   ...(await importOriginal<typeof LessonQuestionTask>()),
   streamLessonQuestionAnswer: vi.fn(),
 }));

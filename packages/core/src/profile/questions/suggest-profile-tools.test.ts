@@ -1,4 +1,4 @@
-import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-tools";
+import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -8,7 +8,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { writeProfileToolSuggestions } from "./suggest-profile-tools";
 
 // Inject a model failure after the real allowance claim without calling the provider.
-vi.mock("@zoonk/ai/tasks/profile/suggest-tools", () => ({ suggestProfileTools: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/profile/suggest-profile-tools", () => ({ suggestProfileTools: vi.fn() }));
 
 async function askForTools(userId: string) {
   await oweFollowUps({

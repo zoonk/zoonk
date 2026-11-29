@@ -5,7 +5,7 @@ import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
-import { generateCourseIcon } from "@zoonk/ai/tasks/courses/icon";
+import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
 import { type ReadCriterion } from "../plain-language-criterion";
 import { type CourseIconInput, TEST_CASES } from "./test-cases";
 

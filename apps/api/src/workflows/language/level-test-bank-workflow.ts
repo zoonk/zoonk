@@ -1,8 +1,8 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { writeLevelTestBankParts } from "@zoonk/ai/tasks/language/level-test-bank-parts";
 import { LEVEL_TEST_LEVELS, type TestLevel } from "@zoonk/ai/tasks/language/level-test-levels";
-import { type LevelTestBankLevel } from "@zoonk/core/language/level-test/write-bank";
-import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/steps";
+import { type LevelTestBankLevel } from "@zoonk/core/language/level-test/write-level-test-bank";
+import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";

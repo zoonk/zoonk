@@ -3,7 +3,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { getStudyBlock } from "@zoonk/core/sessions/block";
+import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { NextResponse } from "next/server";
 
 async function getBlock(

@@ -1,8 +1,8 @@
 "use client";
 
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
-import { useTaskAsideShown } from "@zoonk/learn/task-header";
-import { type TutorIdentity } from "@zoonk/learn/tutor-identity";
+import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
+import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { createContext, use, useMemo, useState } from "react";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type LessonQuestionNavigation } from "./lesson-question-navigation";

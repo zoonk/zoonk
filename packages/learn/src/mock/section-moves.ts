@@ -1,6 +1,6 @@
-import { type MockAnswer } from "@zoonk/core/exams/mocks/answer-contract";
-import { type MockView } from "@zoonk/core/exams/mocks/contract";
-import { type MockDraft, type MockSectionView } from "@zoonk/core/exams/mocks/view-contract";
+import { type MockAnswer } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockDraft, type MockSectionView } from "@zoonk/core/exams/mocks/mock-view-contract";
 
 export type SectionMoves = {
   canAdvance: boolean;

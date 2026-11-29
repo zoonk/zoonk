@@ -1,7 +1,7 @@
 import { startCallWriting } from "@/lib/call-writing";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
-import { mockConditionsSchema } from "@zoonk/core/exams/mocks/contract";
+import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";

@@ -5,7 +5,7 @@ import { readBody } from "@/lib/request-input";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
-import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate";
+import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate-lessons";
 import { type NextRequest, NextResponse } from "next/server";
 
 const ACCEPTED = 202;

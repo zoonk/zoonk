@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamView } from "@zoonk/core/exams/view/contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted, useFormatter } from "next-intl";

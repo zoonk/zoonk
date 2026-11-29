@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { changeNoticesQuerySchema } from "@/lib/openapi/schemas/research-sources";
 import { readQueryParams } from "@/lib/request-input";
 import { toChangeNoticeResource } from "@/lib/source-resources";
-import { listGoalChangeNotices } from "@zoonk/core/library/sources/notices";
+import { listGoalChangeNotices } from "@zoonk/core/library/sources/source-change-notices";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function getChangeNotices(request: NextRequest) {

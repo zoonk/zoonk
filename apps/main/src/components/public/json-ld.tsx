@@ -7,13 +7,16 @@ function serialize(data: JsonLdObject): string {
 }
 
 export function JsonLd({ items }: { items: JsonLdObject[] }) {
-  return items.map((item, index) => (
-    <script
-      // oxlint-disable-next-line react/no-danger -- JSON-LD must be raw JSON; `serialize` escapes `<`.
-      dangerouslySetInnerHTML={{ __html: serialize(item) }}
-      // oxlint-disable-next-line react/no-array-index-key -- The list is static per render.
-      key={index}
-      type="application/ld+json"
-    />
-  ));
+  return items.map((item) => {
+    const json = serialize(item);
+
+    return (
+      <script
+        // oxlint-disable-next-line react/no-danger -- JSON-LD must be raw JSON; `serialize` escapes `<`.
+        dangerouslySetInnerHTML={{ __html: json }}
+        key={json}
+        type="application/ld+json"
+      />
+    );
+  });
 }

@@ -1,6 +1,6 @@
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { type UnderstandingActions } from "@zoonk/learn/onboarding/actions";
+import { type UnderstandingActions } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   getUnderstandingAction,

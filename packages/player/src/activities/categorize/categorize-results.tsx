@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { ActivityReason, ActivityReasons } from "../_components/activity-reasons";
 

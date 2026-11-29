@@ -1,6 +1,6 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { type HelpLimit } from "@zoonk/learn/help-limit";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 

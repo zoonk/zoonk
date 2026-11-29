@@ -1,6 +1,6 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
-import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/question";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";

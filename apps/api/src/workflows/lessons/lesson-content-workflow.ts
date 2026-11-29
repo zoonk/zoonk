@@ -1,6 +1,6 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { LESSON_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { MAX_LESSON_DRAFTS } from "@zoonk/core/library/generation/held-back-drafts";
-import { LESSON_READY_STEP } from "@zoonk/core/library/generation/steps";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";

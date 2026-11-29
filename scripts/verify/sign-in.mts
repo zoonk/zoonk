@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { type APIRequestContext, request } from "@playwright/test";
+import { z } from "zod";
 import { AUTH_BASE_PATH } from "../../apps/api/src/lib/auth-base-path.ts";
 import { type Learner } from "./exposure.mts";
 
@@ -9,7 +10,20 @@ const BETTER_AUTH_DEFAULT_BASE_PATH = "/api/auth";
 const CODE_TIMEOUT_MS = 15_000;
 const CODE_POLL_MS = 500;
 
-type CapturedEmail = { htmlBody?: string; receivedAt: string; textBody?: string; to: string };
+const mailboxSchema = z.object({
+  emails: z.array(
+    z.object({
+      htmlBody: z.string().optional(),
+      receivedAt: z.string(),
+      textBody: z.string().optional(),
+      to: z.string(),
+    }),
+  ),
+});
+
+const signedInSchema = z.object({
+  user: z.object({ email: z.string(), id: z.string(), name: z.string() }),
+});
 
 async function readCode({
   email,
@@ -25,8 +39,8 @@ async function readCode({
   while (Date.now() < deadline) {
     // oxlint-disable-next-line no-await-in-loop -- Polls one mailbox until the code arrives.
     const response = await fetch(mailboxUrl);
-    // oxlint-disable-next-line no-await-in-loop, typescript/no-unsafe-type-assertion -- The dev mailbox's own response shape.
-    const { emails } = (await response.json()) as { emails: CapturedEmail[] };
+    // oxlint-disable-next-line no-await-in-loop -- Polls one mailbox until the code arrives.
+    const { emails } = mailboxSchema.parse(await response.json());
 
     const message = emails.find(
       (candidate) => candidate.to === email && Date.parse(candidate.receivedAt) >= since,
@@ -90,8 +104,7 @@ export async function signIn({
 
     const otp = await readCode({ email: address, mailboxUrl, since });
     const response = await post(context, `${auth}/sign-in/email-otp`, { email: address, otp });
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Better Auth's own response shape.
-    const { user } = (await response.json()) as { user: Learner };
+    const { user } = signedInSchema.parse(await response.json());
 
     return {
       learner: { email: user.email, id: user.id, name: user.name },

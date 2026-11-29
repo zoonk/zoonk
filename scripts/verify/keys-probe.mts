@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, unicorn/consistent-function-scoping, unicorn/no-array-callback-reference -- Each function is sent to the page on its own, so its helpers live inside it (`probe.mts`). */
+/* oxlint-disable unicorn/consistent-function-scoping, unicorn/no-array-callback-reference -- Each function is sent to the page on its own, so its helpers live inside it (`probe.mts`). */
 
 /** The control a key clicked, as the page describes it; null when the key clicked nothing. */
 export type Pressed = {
@@ -11,13 +11,9 @@ export type Pressed = {
 } | null;
 
 declare global {
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkPressed: Pressed | undefined;
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkRecord: ((event: MouseEvent) => void) | undefined;
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkChecked: Set<Element> | undefined;
-  // oxlint-disable-next-line no-var -- A page global is declared with `var`.
   var zoonkDescribePress: ((control: Element) => NonNullable<Pressed>) | undefined;
 }
 

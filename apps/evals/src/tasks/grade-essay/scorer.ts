@@ -1,11 +1,11 @@
 import { createFixedScore } from "@/lib/score";
 import { canDetectLanguage, detectLanguage } from "@/lib/text-language";
 import { type TaskScorer } from "@/lib/types";
+import { markWritingRows } from "@zoonk/core/exams/essays/_utils/writing-marks";
 import {
   WRITING_CHARACTERS_PER_LINE,
   estimateWritingLines,
 } from "@zoonk/core/exams/essays/writing-lines";
-import { markWritingRows } from "@zoonk/core/exams/essays/writing-marks";
 import { type GradeWritingExpected, type GradeWritingInput } from "./cases/shared";
 import { type GradeWritingOutput } from "./task";
 

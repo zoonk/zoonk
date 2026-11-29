@@ -1,4 +1,4 @@
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useRelearnSentence } from "./use-relearn-sentence";
 

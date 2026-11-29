@@ -1,5 +1,8 @@
 import "server-only";
-import { type MistakeCauseInput, classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/cause";
+import {
+  type MistakeCauseInput,
+  classifyMistakeCause,
+} from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { type MistakeCause } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";

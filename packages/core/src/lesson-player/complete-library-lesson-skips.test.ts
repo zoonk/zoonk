@@ -169,20 +169,23 @@ describe("non-language open-answer skips", () => {
     const other = await playableLessonFixture({ steps: ["typedAnswer"] });
     const runId = await startRun(setup.lesson.id);
 
-    for (const id of [
+    const ids = [
       stepOfKind(setup.steps, "check").id,
       stepOfKind(setup.steps, "activity").id,
       randomUUID(),
       other.steps[0]!.id,
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- each rejected payload must leave the same run open
-      await expect(
-        completeLibraryLesson({
-          input: { runId, skippedWritingStepIds: [id], timeZone: TIME_ZONE },
-          lessonId: setup.lesson.id,
-        }),
-      ).resolves.toStrictEqual({ status: "invalid" });
-    }
+    ];
+
+    await expect(
+      Promise.all(
+        ids.map((id) =>
+          completeLibraryLesson({
+            input: { runId, skippedWritingStepIds: [id], timeZone: TIME_ZONE },
+            lessonId: setup.lesson.id,
+          }),
+        ),
+      ),
+    ).resolves.toStrictEqual(ids.map(() => ({ status: "invalid" })));
 
     await expect(
       prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),

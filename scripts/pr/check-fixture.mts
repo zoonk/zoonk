@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { afterAll, onTestFinished } from "vitest";
 import { MS_PER_MINUTE } from "../../packages/utils/src/date.ts";
 import { checkPictures } from "./check.mts";
+import { type BuildInputs, INPUTS } from "./inputs.mts";
 import { type CaptureItem, type ManifestItem, type Read } from "./media.mts";
 
 export const CLEAN: Read = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [] };
@@ -77,7 +78,8 @@ removeAfterUse(history.repository);
  * A repository where `apps/main` changed after `older` and only docs changed after `current`,
  * with captures written into it: each picture's bytes are its own name. `changedAt` is when its
  * code last changed (`packages/`, at `current`), from the fixture's own dates. It marks files with
- * the repository's own `.gitattributes`, and `commit` adds a later commit of one file.
+ * the repository's own `.gitattributes`, and `commit` adds a later commit of one file, whose text
+ * is "changed" unless given.
  */
 export function checkFixture() {
   const { current, older } = history;
@@ -105,7 +107,10 @@ export function checkFixture() {
     };
   }
 
-  function capture(items: ManifestItem[], extra: { alignment?: unknown } = {}) {
+  function capture(
+    items: ManifestItem[],
+    extra: { alignment?: unknown; inputs?: BuildInputs } = {},
+  ) {
     const folder = mkdtempSync(join(repository, "capture-"));
 
     for (const item of items) {
@@ -116,6 +121,10 @@ export function checkFixture() {
 
     if (extra.alignment) {
       writeFileSync(join(folder, "alignment.json"), JSON.stringify(extra.alignment));
+    }
+
+    if (extra.inputs) {
+      writeFileSync(join(folder, INPUTS), JSON.stringify(extra.inputs));
     }
 
     return {
@@ -129,8 +138,8 @@ export function checkFixture() {
     };
   }
 
-  const commit = (path: string) =>
-    commitFile(repository, path, "changed", FIRST_COMMIT + 3 * MS_PER_MINUTE);
+  const commit = (path: string, text = "changed") =>
+    commitFile(repository, path, text, FIRST_COMMIT + 3 * MS_PER_MINUTE);
 
   return { capture, changedAt, commit, current, older, repository, shot };
 }

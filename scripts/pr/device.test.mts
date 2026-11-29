@@ -61,7 +61,6 @@ async function take(repository: string, installed: Installed, platform: "android
     items.map((item) => ({ ...item, read: CLEAN })),
   );
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The command records one capture.
   const item = items[0] as CaptureItem;
   const picture = join(to, "sheet-over-plan.png");
 

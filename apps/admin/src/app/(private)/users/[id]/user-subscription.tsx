@@ -10,7 +10,7 @@ import {
   getSubscriptionStatusLabel,
   getSubscriptionStore,
 } from "@/lib/subscription";
-import { FactSegments } from "@zoonk/learn/facts";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { CreditCardIcon } from "lucide-react";
 import { ChangePlanButton } from "./change-plan-button";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tool-offer-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { type ComponentProps } from "react";
 import { type DecideTutorPlanChange, type TutorPlanChange } from "./tutor-plan-change";

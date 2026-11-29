@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { fixChallengeCase } from "@zoonk/ai/tasks/challenge/fix";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/plan";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/plan-fixture";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/script";
+import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
+import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
+import { fixChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-fix";
+import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
+import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";

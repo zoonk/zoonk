@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as answer } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 function answerTools(picks: string[]) {
   return answer(

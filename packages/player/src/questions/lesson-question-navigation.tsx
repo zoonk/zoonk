@@ -1,7 +1,7 @@
 "use client";
 
 import { type LessonQuestionMemoryChange } from "@zoonk/core/lesson-questions/contract";
-import { type TutorCards } from "@zoonk/learn/tutor-cards";
+import { type TutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { type TutorAnswerLinks } from "./tutor-markdown";

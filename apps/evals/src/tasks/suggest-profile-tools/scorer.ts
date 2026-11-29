@@ -1,6 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { type SuggestProfileToolsSchema } from "@zoonk/ai/tasks/profile/suggest-tools";
+import { type SuggestProfileToolsSchema } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { normalizeString } from "@zoonk/utils/string";
 import { SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES } from "./score-categories";
 

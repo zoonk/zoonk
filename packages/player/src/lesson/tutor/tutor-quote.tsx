@@ -1,6 +1,6 @@
 "use client";
 
-import { LessonRichLine } from "@zoonk/learn/rich-text/lesson";
+import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { getTutorQuoteText } from "../_utils/lesson-aside";
 import { useLessonPlayer } from "../lesson-player-context";

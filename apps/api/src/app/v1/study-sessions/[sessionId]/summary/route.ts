@@ -4,7 +4,7 @@ import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudySessionSummary } from "@/lib/study-session-serializers";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { getStudySessionSummary } from "@zoonk/core/sessions/summary";
+import { getStudySessionSummary } from "@zoonk/core/sessions/get-study-session-summary";
 import { NextResponse } from "next/server";
 
 async function getSummary(

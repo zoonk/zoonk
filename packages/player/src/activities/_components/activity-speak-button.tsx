@@ -1,7 +1,7 @@
 "use client";
 
-import { type SpokenAudioState } from "@zoonk/learn/speech";
-import { SpeechStatusIcon, useSpeechActionLabel } from "@zoonk/learn/speech/parts";
+import { SpeechStatusIcon, useSpeechActionLabel } from "@zoonk/learn/speech/speech-parts";
+import { type SpokenAudioState } from "@zoonk/learn/speech/use-spoken-audio";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2 } from "lucide-react";

@@ -1,7 +1,7 @@
 import {
   type OnboardingStep,
   type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type FlowState = {
   current: OnboardingStep;

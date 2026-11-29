@@ -9,7 +9,7 @@ import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
 import { DrillCountdown } from "../../mistakes/drill/drill-countdown";
-import { DrillIntro } from "../../mistakes/drill/drill-intro";
+import { DrillIdeas, DrillNote, DrillStartButton } from "../../mistakes/drill/drill-intro";
 import {
   type Drill,
   type LessonHref,
@@ -66,7 +66,7 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
 
 type BlockDrill = ReturnType<typeof useBlockDrill>;
 
-function showsDrillIntro({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
+function showsDrillNote({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
   return drill !== null && !isIdeaFirst(drill) && first;
 }
 
@@ -198,7 +198,6 @@ export function useDraftAnswer(index: number, question: StudyQuestion | null) {
 type DraftAnswer = ReturnType<typeof useDraftAnswer>;
 
 export function BlockQuestion({
-  ask,
   blockDrill,
   detail,
   draft,
@@ -206,7 +205,6 @@ export function BlockQuestion({
   question,
   run,
 }: {
-  ask: React.ReactNode;
   blockDrill: BlockDrill;
   detail: StudyBlockDetail;
   draft: DraftAnswer;
@@ -219,9 +217,7 @@ export function BlockQuestion({
   const { drill, stage } = blockDrill;
 
   if (drill && stage === "idea") {
-    return (
-      <DrillIntro ask={ask} drill={drill} lessonHref={lessonHref} onStart={blockDrill.start} />
-    );
+    return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
   }
 
   function timeUp() {
@@ -232,7 +228,7 @@ export function BlockQuestion({
 
   return (
     <>
-      {showsDrillIntro(blockDrill) && drill && <DrillIntro drill={drill} lessonHref={lessonHref} />}
+      {showsDrillNote(blockDrill) && drill && <DrillNote drill={drill} lessonHref={lessonHref} />}
 
       {drill?.timeLimitSeconds && phase.kind === "answering" && (
         <DrillCountdown
@@ -302,6 +298,16 @@ function getMainAction({
 
 export function BlockQuestionActions(props: BlockActionsProps) {
   const t = useExtracted();
+
+  if (props.blockDrill.stage === "idea") {
+    return (
+      <>
+        <DrillStartButton onStart={props.blockDrill.start} />
+        {props.ask}
+      </>
+    );
+  }
+
   const { drill } = props.blockDrill;
   const { phase } = props.run.state;
   const checking = phase.kind === "checking";

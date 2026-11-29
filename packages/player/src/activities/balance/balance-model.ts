@@ -1,4 +1,4 @@
-import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate";
+import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
 
 export type Pan = { units: number; x: number };
 export type BalanceState = { left: Pan; right: Pan };

@@ -2,8 +2,8 @@
 
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
-import { type LessonTutorConfig } from "@zoonk/player/lesson/types";
-import { AskTutor, AskTutorScope } from "@zoonk/player/tutor";
+import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
+import { AskTutor, AskTutorScope } from "@zoonk/player/questions/ask-tutor";
 
 export type TutorViewer = {
   buddy: LessonTutorConfig["buddy"];

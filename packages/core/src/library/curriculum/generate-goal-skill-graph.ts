@@ -1,4 +1,4 @@
-import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/empty-skill-graph-error";
+import { EmptySkillGraphError } from "@zoonk/ai/tasks/curriculum/_utils/empty-skill-graph-error";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { runSkillGraphGeneration } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
 import { safeAsync } from "@zoonk/utils/error";

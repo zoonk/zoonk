@@ -3,7 +3,7 @@ import {
   appendLevelTestChecks,
   readLevelTestCheckShortage,
   writeLevelTestChecks,
-} from "@zoonk/core/language/level-test/replenish-checks";
+} from "@zoonk/core/language/level-test/replenish-level-test-checks";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { getWorkflowMetadata } from "workflow";
 import { acquireRunToken } from "../_shared/run-token";

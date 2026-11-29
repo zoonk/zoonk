@@ -1,7 +1,7 @@
 "use client";
 
-import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/practice";
-import { QuestionMainAction } from "@zoonk/learn/question-actions";
+import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
+import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { useMemo, useState } from "react";
 import { WordBankCheckContext } from "../components/word-bank";
 import { PlayerAudioProvider } from "../player-audio-context";

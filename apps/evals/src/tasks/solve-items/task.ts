@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve";
+import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { findKeyMismatch } from "@zoonk/core/library/items/key-mismatch";
 import { type SolveItemsExpected, type SolveItemsInput, TEST_CASES } from "./test-cases";
 

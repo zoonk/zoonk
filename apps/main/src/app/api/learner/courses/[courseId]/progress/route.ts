@@ -1,5 +1,5 @@
 import { type CourseProgress } from "@/components/catalog/course-progress-contract";
-import { hasStartedLesson } from "@zoonk/core/lesson-player/progress";
+import { hasStartedLesson } from "@zoonk/core/lesson-player/get-lesson-progress";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

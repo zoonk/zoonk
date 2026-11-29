@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
-import { type SolveItemsParams } from "@zoonk/ai/tasks/items/solve";
-import { formatStatuteSource } from "@zoonk/core/exams/statutes/articles";
+import { type SolveItemsParams } from "@zoonk/ai/tasks/items/solve-items";
+import { formatStatuteSource } from "@zoonk/core/exams/statutes/statute-articles";
 import { TEST_CASES as STATUTE_CASES } from "../statute-drills/test-cases";
 import { ITEM_SET_CASES } from "./item-set-cases";
 

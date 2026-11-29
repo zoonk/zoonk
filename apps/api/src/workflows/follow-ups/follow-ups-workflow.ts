@@ -1,6 +1,6 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
-import { type OwedFollowUp } from "@zoonk/core/follow-ups/contract";
-import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing";
+import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
+import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -72,7 +72,7 @@ async function startLessonContent(writing: LessonContentInput | null): Promise<v
 }
 
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
-// oxlint-disable-next-line complexity -- Each follow-up kind starts its own workflow.
+// oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
   const { userId } = followUp;
 

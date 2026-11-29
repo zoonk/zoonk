@@ -3,7 +3,7 @@ import {
   type LanguageLessonContent,
   type LanguageLessonInputs,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { listLanguageReviewScreens } from "@zoonk/core/library/language/review-screens";
+import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 

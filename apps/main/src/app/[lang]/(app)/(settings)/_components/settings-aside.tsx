@@ -1,5 +1,5 @@
-import { getSession } from "@zoonk/core/users/session";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
+import { getSession } from "@zoonk/core/users/get-session";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 
 const ACCOUNT_ID = "settings-aside-account";

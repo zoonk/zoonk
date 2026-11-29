@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { renameCourseForAdmin } from "@zoonk/core/courses/rename";
+import { renameCourseForAdmin } from "@zoonk/core/courses/rename-course";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";

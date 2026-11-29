@@ -1,7 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { type ResearchSearchPlan } from "@zoonk/ai/tasks/research/plan";
-import { type ProductHints } from "@zoonk/ai/tasks/research/source-plan";
+import { type ResearchSearchPlan } from "@zoonk/ai/tasks/research/research-plan";
+import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
 import { normalizeString } from "@zoonk/utils/string";
 
 export type ResearchPlanExpected = {

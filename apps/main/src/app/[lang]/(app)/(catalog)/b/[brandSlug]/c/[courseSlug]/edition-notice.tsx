@@ -1,6 +1,6 @@
 import { getCourseHref } from "@/data/courses/course-href";
 import { Link } from "@/i18n/navigation";
-import { listCourseEditionLinks } from "@zoonk/core/courses/published-editions";
+import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";

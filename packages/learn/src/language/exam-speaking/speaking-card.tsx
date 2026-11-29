@@ -1,6 +1,6 @@
 "use client";
 
-import { type SpeakingCard as SpeakingCardData } from "@zoonk/core/language/exam-speaking/contract";
+import { type SpeakingCard as SpeakingCardData } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

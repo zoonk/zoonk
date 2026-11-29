@@ -1,6 +1,6 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { type HitResult, worstHit } from "./rhythm-results";
 

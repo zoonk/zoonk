@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { GOAL_PARAM } from "@/lib/public/public-hrefs";
-import { type OnboardingNavigation } from "@zoonk/learn/onboarding/actions";
+import { type OnboardingNavigation } from "@zoonk/learn/onboarding/onboarding-actions";
 import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
 
 /** Without a navigation: the screen already shows the draft, and a refresh reads it back. */

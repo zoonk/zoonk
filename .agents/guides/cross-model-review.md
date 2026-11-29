@@ -9,4 +9,4 @@ Some models over-engineer, and a reviewer from another family catches the bugs, 
 - **Once per PR,** on the whole branch: never after each lane, fix batch or review comment. A later fix is covered by its own checks and by the PR's reviewers, which run again on each push.
 - **The agent that opens the PR runs it,** so a subagent that hands its work to a lead leaves it to the lead.
 - **One family available:** use a fresh agent of that family, given only the request and the diff, and say so in the handoff. Otherwise a review command that runs on the builder's own family doesn't count as this review.
-- The design and security reviews a change needs run at the same time, each in its own agent ([verify](../skills/verify/SKILL.md#5-review-it-as-a-principal-engineer-a-security-researcher-and-a-designer)).
+- A security or UX review runs beside it only when the diff calls for one ([verify](../skills/verify/SKILL.md#5-review-it-with-fresh-eyes-sized-to-the-risk)).

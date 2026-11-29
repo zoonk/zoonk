@@ -1,4 +1,4 @@
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemSet, type ItemSetKind, type MediaAsset, prisma } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { toListeningSetView } from "../listening/listening-set-view";

@@ -1,7 +1,7 @@
 "use client";
 
-import { type CheckpointView } from "@zoonk/core/checkpoints/contract";
-import { type ListeningSetView } from "@zoonk/core/library/listening/view";
+import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { type ListeningSetView } from "@zoonk/core/library/listening/listening-set-view";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { useEffect, useReducer, useRef } from "react";
 import {

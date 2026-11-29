@@ -1,6 +1,6 @@
 import { type EnergyData } from "@zoonk/core/progress/energy";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
-import { type CurrentUserProgress } from "@zoonk/core/progress/get-current-user";
+import { type CurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
 import { type LearningActivityData } from "@zoonk/core/progress/get-learning-activity";
 import { type ScoreHistoryResource } from "@zoonk/core/progress/get-score-history";
 import {

@@ -1,7 +1,7 @@
 import "server-only";
-import { getActiveGoalId } from "@zoonk/core/goals/active-goal";
-import { getSession } from "@zoonk/core/users/session";
-import { wordTutorSuggestions } from "@zoonk/player/tutor/suggestion-words";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getSession } from "@zoonk/core/users/get-session";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { lang } from "next/root-params";
 import { getLearnerBuddy } from "./learner-buddy";
 

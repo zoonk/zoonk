@@ -1,6 +1,6 @@
 "use client";
 
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { CircleStopIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

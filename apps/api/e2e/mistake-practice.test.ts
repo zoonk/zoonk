@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
-import { readMistakeSnapshot } from "@zoonk/core/mistakes/snapshot";
+import { readMistakeSnapshot } from "@zoonk/core/mistakes/mistake-snapshot";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";

@@ -1,4 +1,4 @@
-import { type InstrumentWaitlistEntryView } from "@zoonk/core/instrument-waitlist/contract";
+import { type InstrumentWaitlistEntryView } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

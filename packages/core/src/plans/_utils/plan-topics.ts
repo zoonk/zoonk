@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanEditTopic } from "@zoonk/ai/tasks/plans/edit-intent";
+import { type PlanEditTopic } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";

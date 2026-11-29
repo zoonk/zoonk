@@ -1,6 +1,6 @@
 "use client";
 
-import { useShortcutLabel } from "@zoonk/ui/hooks/shortcut-label";
+import { useShortcutLabel } from "@zoonk/ui/hooks/use-shortcut-label";
 import { SHORTCUTS, type ShortcutName, isModShortcut, pickKey } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type VariantProps, cva } from "class-variance-authority";

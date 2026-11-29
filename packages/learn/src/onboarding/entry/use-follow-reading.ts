@@ -1,6 +1,6 @@
 "use client";
 
-import { type SourceReadStatus } from "@zoonk/core/library/sources/contract";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { useEffect, useEffectEvent } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";

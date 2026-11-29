@@ -31,21 +31,21 @@ import {
   useGoToStudyDestination,
   useStudyNavigation,
 } from "@/lib/session/use-study-navigation";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type DayBlockRef } from "@zoonk/core/sessions/day-block";
-import { type SessionPageView } from "@zoonk/core/sessions/page";
-import { type LessonKind } from "@zoonk/learn/generation/kinds";
-import { type LessonNotWritten } from "@zoonk/learn/lesson-not-written";
-import { QuestionBlock } from "@zoonk/learn/session/block";
+import { type SessionPageView } from "@zoonk/core/sessions/get-session-page-view";
+import { type LessonNotWritten } from "@zoonk/learn/_components/lesson-not-written-notice";
+import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import { NextStop, type NextStopLesson, type NextStopTap } from "@zoonk/learn/session/next-stop";
-import { SessionSummary, type SummaryGoalKind } from "@zoonk/learn/session/summary";
+import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
   type DayStep,
   type StudyBlockDetail,
   type StudyDay,
   type StudySession,
   type StudySessionSummary,
-} from "@zoonk/learn/session/types";
+} from "@zoonk/learn/session/session-types";
+import { SessionSummary, type SummaryGoalKind } from "@zoonk/learn/session/summary/session-summary";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";

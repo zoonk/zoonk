@@ -1,6 +1,6 @@
 "use client";
 
-import { type ExamMockSummary } from "@zoonk/core/exams/view/contract";
+import { type ExamMockSummary } from "@zoonk/core/exams/view/exam-view-contract";
 import { useExtracted } from "next-intl";
 import {
   ListRow,

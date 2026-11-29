@@ -1,4 +1,4 @@
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { daysBetween } from "../_utils/iso-date";
 
 type EndMoveEffect = Pick<

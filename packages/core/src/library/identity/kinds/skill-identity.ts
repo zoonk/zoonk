@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/subject";
+import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { countryIdentityKey, getContentCountryScope } from "../../content-country";

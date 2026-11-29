@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getChapterMindMapStatus } from "@zoonk/core/mind-maps/status";
+import { getChapterMindMapStatus } from "@zoonk/core/mind-maps/get-chapter-mind-map-status";
 import { NextResponse } from "next/server";
 
 async function getStatus(

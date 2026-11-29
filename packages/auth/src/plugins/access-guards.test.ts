@@ -160,18 +160,21 @@ describe("access guards", () => {
     const organizationId = organization.id;
     const slug = `moved-${randomUUID()}`;
 
-    for (const body of [
+    const moves = [
       { data: { slug }, organizationId },
       { data: { kind: "school" }, organizationId },
       { data: { name: "Moved", slug }, organizationId: "" },
       { data: { kind: "school" } },
       { data: { slug: organization.slug } },
-    ]) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Each refusal is checked on its own.
-      await expect(
-        organizationAuth.api.updateOrganization({ body, headers }),
-      ).rejects.toMatchObject(BRAND_ADDRESS_LOCKED);
-    }
+    ];
+
+    await Promise.all(
+      moves.map((body) =>
+        expect(organizationAuth.api.updateOrganization({ body, headers })).rejects.toMatchObject(
+          BRAND_ADDRESS_LOCKED,
+        ),
+      ),
+    );
 
     await expect(
       organizationAuth.api.deleteOrganization({ body: { organizationId }, headers }),

@@ -3,7 +3,7 @@
 import {
   type OnboardingAnswerInput,
   type OnboardingPurpose,
-} from "@zoonk/core/view-models/onboarding/contract";
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Choice, ChoiceList } from "../choice-list";

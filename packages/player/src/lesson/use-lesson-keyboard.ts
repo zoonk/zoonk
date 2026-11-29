@@ -1,6 +1,6 @@
 "use client";
 
-import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/keyboard";
+import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { runPrimary, useLessonPrimary } from "./lesson-action-bar";
 import { useLessonPlayer } from "./lesson-player-context";

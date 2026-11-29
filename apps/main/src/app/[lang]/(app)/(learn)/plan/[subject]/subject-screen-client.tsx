@@ -4,13 +4,13 @@ import { MainTutorScope, type TutorViewer } from "@/components/learn/main-ask-tu
 import { useRouter } from "@/i18n/navigation";
 import { useWriteNow } from "@/lib/essays/use-write-now";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/contract";
-import { buildSubjectMindMapsHref } from "@zoonk/learn/mind-maps/urls";
-import { namesModules } from "@zoonk/learn/names-modules";
-import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/subject";
-import { TopicOutlineProvider } from "@zoonk/learn/topic-outline";
-import { AskTutorEntry } from "@zoonk/player/tutor";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { buildSubjectMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { namesModules } from "@zoonk/learn/syllabus/names-modules";
+import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
+import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useMemo } from "react";
 import { changePlanAction } from "../journey-actions";
 

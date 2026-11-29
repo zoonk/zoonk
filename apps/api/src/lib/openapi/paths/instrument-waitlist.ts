@@ -1,4 +1,4 @@
-import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/contract";
+import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
 import { accessErrorCodes } from "../../access-error-codes";
 import {
   instrumentWaitlistEntryResponseSchema,

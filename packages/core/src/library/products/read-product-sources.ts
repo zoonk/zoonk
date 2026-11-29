@@ -1,8 +1,8 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
-import { type ProductHints } from "@zoonk/ai/tasks/research/source-plan";
+import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
 import { type ProductWhereInput, prisma } from "@zoonk/db";
 import { toNameKey, whereProductNamed } from "./product-keys";
 import { type CheckedProductReading, checkProductReading } from "./product-reading";

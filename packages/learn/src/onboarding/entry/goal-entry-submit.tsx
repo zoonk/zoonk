@@ -1,6 +1,6 @@
 "use client";
 
-import { useEnterClick } from "@zoonk/ui/hooks/keyboard";
+import { useEnterClick } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../../_components/enter-button";
 import { OnboardingActions } from "../onboarding-frame";

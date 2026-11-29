@@ -1,9 +1,12 @@
-import { type AiGenerationContext } from "@zoonk/ai/ai-generation-event";
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { writeItemSet } from "@zoonk/ai/tasks/items/write-set";
-import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prep";
-import { type ItemSetToStore, type WrittenSetItem } from "@zoonk/core/library/items/create-set";
-import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-set";
+import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import {
+  type ItemSetToStore,
+  type WrittenSetItem,
+} from "@zoonk/core/library/items/create-item-set";
+import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-item-set";
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";

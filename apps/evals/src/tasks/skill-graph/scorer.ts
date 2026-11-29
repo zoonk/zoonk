@@ -1,15 +1,15 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
+  type SkillGraphProblem,
+  findSkillGraphProblems,
+} from "@zoonk/ai/tasks/curriculum/_utils/skill-graph-checks";
+import {
   type ExamOutline,
   canBuildOn,
   findUncoveredTopics,
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import {
-  type SkillGraphProblem,
-  findSkillGraphProblems,
-} from "@zoonk/ai/tasks/curriculum/skill-graph-checks";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { SKILL_GRAPH_SCORE_CATEGORIES } from "./score-categories";

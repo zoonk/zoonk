@@ -1,13 +1,14 @@
 "use client";
 
-import { NumberedLine } from "@zoonk/learn/numbered-line";
-import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text";
-import { RichInlineSegments } from "@zoonk/learn/rich-text/inline";
-import { SURFACE_CLASS } from "@zoonk/learn/surface";
+import { NumberedLine } from "@zoonk/learn/_components/numbered-line";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
+import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { MarkedText } from "../_components/marked-text";
 import { type StepOf } from "./lesson-step-view-props";
@@ -67,8 +68,7 @@ export function WorkedExampleContent({
   const isDone = revealed >= content.steps.length;
   const endRef = useNewestStepInView(revealed);
   const highlighter = useTermHighlighter();
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the screen opens, never updated.
-  const [openedWith] = useState(revealed);
+  const openedWith = useFirstValue(revealed);
 
   return (
     <div className={cn(highlighter, "flex w-full flex-col gap-5")} data-slot="worked-example">

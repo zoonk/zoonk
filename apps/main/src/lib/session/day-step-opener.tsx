@@ -6,7 +6,7 @@ import {
   type DayStepOpenerProps,
   DayStepOpenerProvider,
 } from "@zoonk/learn/session/day-step-opener";
-import { type DayStep } from "@zoonk/learn/session/types";
+import { type DayStep } from "@zoonk/learn/session/session-types";
 import { createContext, use } from "react";
 import { getStudyLessonHref } from "./lesson-opening";
 import { answerHere, openingHere } from "./tap-answer";

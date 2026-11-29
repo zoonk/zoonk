@@ -3,7 +3,7 @@ import {
   type SkillLevelBatch,
   findSkillLevelBatches,
   tagSkillLevels,
-} from "@zoonk/core/library/skills/tag-levels";
+} from "@zoonk/core/library/skills/tag-skill-levels";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 
 export async function findSkillLevelBatchesStep(skillIds: string[]): Promise<SkillLevelBatch[]> {

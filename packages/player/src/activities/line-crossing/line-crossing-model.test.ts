@@ -1,4 +1,4 @@
-import { lineCrossingTemplate } from "@zoonk/core/library/activities/line-crossing";
+import { lineCrossingTemplate } from "@zoonk/core/library/activities/templates/line-crossing";
 import {
   activityContentFixtures,
   engineModeFixtures,

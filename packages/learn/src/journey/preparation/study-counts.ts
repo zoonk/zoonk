@@ -1,4 +1,4 @@
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 
 type Count = { known: number; studied: number; total: number };
 

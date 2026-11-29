@@ -1,6 +1,6 @@
 import { getCertificateDownloadDisposition } from "@/lib/certificates/certificate-download";
 import { renderCertificateImage } from "@/lib/certificates/certificate-image";
-import { getPublicCertificate } from "@zoonk/core/certificates/public";
+import { getPublicCertificate } from "@zoonk/core/certificates/get-public-certificate";
 import {
   CERTIFICATE_IMAGE_VARIANTS,
   getCertificateImageVersion,

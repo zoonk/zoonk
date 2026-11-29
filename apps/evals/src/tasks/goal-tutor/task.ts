@@ -14,7 +14,7 @@ import {
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
-import { createAnswerLinks } from "@zoonk/core/lesson-questions/app-links";
+import { createAnswerLinks } from "@zoonk/core/lesson-questions/tutor-app-links";
 import { LEARNER_NEEDS_CASES } from "../lesson-question/learner-needs-cases";
 import { QUANTUM_PLAN } from "../lesson-question/screen-contexts";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";

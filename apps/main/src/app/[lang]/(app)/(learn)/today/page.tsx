@@ -4,9 +4,9 @@ import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-p
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/contract";
-import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/unfinished-draft";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
+import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
   ListGroup,
@@ -16,10 +16,10 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-} from "@zoonk/learn/list";
-import { Page, PageSectionTitle } from "@zoonk/learn/page";
-import { TodayPageHeader } from "@zoonk/learn/today/at-rest";
-import { TodayShell } from "@zoonk/learn/today/shell";
+} from "@zoonk/learn/_components/list-group";
+import { Page, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";

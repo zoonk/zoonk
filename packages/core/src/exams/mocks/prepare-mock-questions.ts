@@ -155,7 +155,7 @@ async function planScheduledSupply({
   const papers = [];
 
   for (const paper of upcoming) {
-    // oxlint-disable-next-line no-await-in-loop -- Each sitting reserves its own fresh questions.
+    // oxlint-disable-next-line no-await-in-loop -- Each sitting skips the questions the sittings before it reserved.
     const planned = await planScheduledFromBank({
       ...paper,
       exclude,

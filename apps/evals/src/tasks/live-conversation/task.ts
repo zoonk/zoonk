@@ -1,6 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
-import { meterAsExtra } from "@zoonk/ai/billed-calls";
+import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
 import { readCriteria } from "../plain-language-criterion";
 import { MEMORY_TEST_CASES } from "./memory-test-cases";
 import { type LiveConversationInput, runLiveCall } from "./run-call";

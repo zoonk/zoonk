@@ -6,12 +6,12 @@ import {
   checkLevelTestBankQuestions,
   claimLevelTestBankCheck,
   keepCheckedLevelTestQuestions,
-} from "@zoonk/core/language/level-test/check-bank";
-import { type LevelTestQuestion } from "@zoonk/core/language/level-test/contract";
+} from "@zoonk/core/language/level-test/check-level-test-bank";
+import { type LevelTestQuestion } from "@zoonk/core/language/level-test/level-test-contract";
 import {
   listLevelTestPassagesToVoice,
   voiceLevelTestPassage,
-} from "@zoonk/core/language/level-test/prepare-audio";
+} from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import {
   type LevelTestBankClaim,
   type LevelTestBankLevel,
@@ -19,8 +19,8 @@ import {
   releaseLevelTestBankClaim,
   storeLevelTestBank,
   writeLevelTestBankPart,
-} from "@zoonk/core/language/level-test/write-bank";
-import { type LevelTestBankStepName } from "@zoonk/core/library/generation/steps";
+} from "@zoonk/core/language/level-test/write-level-test-bank";
+import { type LevelTestBankStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 

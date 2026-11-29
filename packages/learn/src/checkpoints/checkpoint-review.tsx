@@ -1,6 +1,6 @@
 "use client";
 
-import { type CheckpointQuestion } from "@zoonk/core/checkpoints/contract";
+import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";

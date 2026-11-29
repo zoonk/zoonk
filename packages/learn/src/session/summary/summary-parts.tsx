@@ -2,6 +2,7 @@
 
 import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
 import { CountUp } from "@zoonk/ui/components/count-up";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
@@ -11,7 +12,6 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
 import { StatTile, StatTiles } from "../../_components/stat-tile";
 import {
@@ -203,8 +203,7 @@ export function DoneStep() {
   const stopped = useIsStopped();
   const { reminderActions, summary } = useSessionSummary();
   // Showing the offer claims it, so a re-read summary comes back without one; it stays for this visit.
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the summary opens, never updated.
-  const [reminderOffer] = useState(summary.reminderOffer);
+  const reminderOffer = useFirstValue(summary.reminderOffer);
 
   return (
     <StepCard className="items-stretch">

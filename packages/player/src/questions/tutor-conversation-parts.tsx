@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatMomentDate, useMomentDays } from "@zoonk/learn/dates";
+import { useFormatMomentDate, useMomentDays } from "@zoonk/learn/_utils/iso-date";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";

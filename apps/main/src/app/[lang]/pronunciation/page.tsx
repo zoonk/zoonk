@@ -4,7 +4,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { withQuery } from "@/lib/with-query";
-import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get";
+import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";

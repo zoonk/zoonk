@@ -11,7 +11,7 @@ import { sessionPreparationWorkflow } from "../../../../../workflows/sessions/se
 import { GET as readToday } from "../../../today/route";
 import { POST as prepareLessons } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 const NOW = new Date("2026-09-30T12:00:00Z");
 

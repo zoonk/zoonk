@@ -2,7 +2,7 @@
 
 import { ACCESS_ERROR_CODES } from "@zoonk/auth/access-contract";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { useAppLocale } from "@zoonk/learn/locale";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";

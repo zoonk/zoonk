@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { toItemSetStimulus } from "@zoonk/core/library/items/check-set-keys";
+import { toItemSetStimulus } from "@zoonk/core/library/items/check-item-set-keys";
 import { type SolveItemsExpected, type SolveItemsInput } from "./test-cases";
 
 function option({ isCorrect, reason, text }: { isCorrect: boolean; reason: string; text: string }) {

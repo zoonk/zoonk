@@ -1,4 +1,4 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 
 export type Placements = Readonly<Record<string, string>>;
 

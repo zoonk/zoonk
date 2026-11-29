@@ -8,7 +8,7 @@ import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { LESSON_GENERATION_PARAM } from "@/lib/lessons/lesson-writing-href";
 import { askToWriteLesson } from "@/lib/lessons/lesson-writing-request";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
-import { type LessonLimit } from "@zoonk/learn/help-limit";
+import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback } from "react";
 import { LESSON_LIMIT_PARAM, toLessonLimitParam } from "./lesson-limit-param";

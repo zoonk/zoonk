@@ -1,6 +1,6 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { getCurrentUserMemory } from "@zoonk/core/memory/get";
-import { Page } from "@zoonk/learn/page";
+import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
+import { Page } from "@zoonk/learn/_components/page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

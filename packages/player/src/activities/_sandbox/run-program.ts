@@ -1,9 +1,9 @@
-import { formatConsoleArgs } from "@zoonk/core/library/activities/console-values";
+import { formatConsoleArgs } from "@zoonk/core/library/activities/programs/console-values";
 import {
   MAX_PROGRAM_OUTPUT_LENGTH,
   capProgramText,
-} from "@zoonk/core/library/activities/program-limits";
-import { parsePythonError } from "@zoonk/core/library/activities/python-error";
+} from "@zoonk/core/library/activities/programs/program-limits";
+import { parsePythonError } from "@zoonk/core/library/activities/programs/python-error";
 import { type SandboxMessage, runInSandbox } from "./sandbox-host";
 
 type ProgramLanguage = "javascript" | "python";

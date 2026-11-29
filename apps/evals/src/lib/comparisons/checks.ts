@@ -1,6 +1,6 @@
 import path from "node:path";
-import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer";
-import { isNearSolidImage } from "@zoonk/core/images/quality";
+import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { isNearSolidImage } from "@zoonk/core/images/image-quality";
 import z from "zod";
 import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";

@@ -1,6 +1,6 @@
 import { type BeltColorOption, getBeltColors } from "@/lib/belt-colors";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
-import { DoneMark } from "@zoonk/learn/status-mark";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

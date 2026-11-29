@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamFactsContext } from "@zoonk/ai/tasks/lessons/question-context";
+import { type ExamFactsContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";

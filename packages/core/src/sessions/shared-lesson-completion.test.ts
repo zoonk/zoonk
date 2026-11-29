@@ -128,26 +128,28 @@ async function setup() {
   };
 }
 
-async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
-  for (const block of [fixture.pending, fixture.futurePending, fixture.pausedPending]) {
-    // oxlint-disable-next-line no-await-in-loop -- assert each saved queue's outcome
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ brainPower: 0, completedAt: null, status: "skipped" });
-  }
+function readBlocks(blocks: readonly { id: string }[]) {
+  return Promise.all(
+    blocks.map((block) => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } })),
+  );
+}
 
-  for (const block of [
+async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
+  const skipped = [fixture.pending, fixture.futurePending, fixture.pausedPending];
+
+  await expect(readBlocks(skipped)).resolves.toMatchObject(
+    skipped.map(() => ({ brainPower: 0, completedAt: null, status: "skipped" })),
+  );
+
+  const kept = [
     fixture.active,
     fixture.reinforcement,
     fixture.replay,
     fixture.history,
     fixture.foreignBlock,
-  ]) {
-    // oxlint-disable-next-line no-await-in-loop -- each exclusion has its own persisted status
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toStrictEqual(block);
-  }
+  ];
+
+  await expect(readBlocks(kept)).resolves.toStrictEqual(kept);
 
   await expect(
     startStudyBlock({ blockId: fixture.pending.id, input: {}, sessionId: fixture.other.id }),

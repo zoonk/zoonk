@@ -1,5 +1,8 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/answer-schema";
-import { MAX_BOND_ORDER, valenceOf } from "@zoonk/core/library/activities/chemistry";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import {
+  MAX_BOND_ORDER,
+  valenceOf,
+} from "@zoonk/core/library/activities/templates/_utils/chemistry";
 
 export type BuildAtom = { element: string; id: string };
 export type BuildBond = { from: string; order: number; to: string };

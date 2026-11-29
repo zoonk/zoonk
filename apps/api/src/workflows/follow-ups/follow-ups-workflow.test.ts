@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { FREE_LESSON_LIMIT } from "@zoonk/core/entitlements/limits";
-import { PlanConflictError } from "@zoonk/core/plans/conflict";
-import { refreshPlanSuggestion } from "@zoonk/core/plans/refresh-suggestion";
+import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
+import { refreshPlanSuggestion } from "@zoonk/core/plans/refresh-plan-suggestion";
 import { catchUpMockReplan } from "@zoonk/core/plans/replan-after-mock";
-import { refreshOwedStudyDay } from "@zoonk/core/sessions/refresh-owed-day";
+import { refreshOwedStudyDay } from "@zoonk/core/sessions/refresh-owed-study-day";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -34,8 +34,8 @@ import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 // Force a competing plan write after core's quick retry without timing real database writers.
-vi.mock("@zoonk/core/sessions/refresh-owed-day", () => ({ refreshOwedStudyDay: vi.fn() }));
-vi.mock("@zoonk/core/plans/refresh-suggestion", () => ({ refreshPlanSuggestion: vi.fn() }));
+vi.mock("@zoonk/core/sessions/refresh-owed-study-day", () => ({ refreshOwedStudyDay: vi.fn() }));
+vi.mock("@zoonk/core/plans/refresh-plan-suggestion", () => ({ refreshPlanSuggestion: vi.fn() }));
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
 
 const CAUSE = {

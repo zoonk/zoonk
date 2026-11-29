@@ -1,4 +1,4 @@
-import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-tools";
+import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -20,7 +20,7 @@ async function owedTools(userId: string) {
   return { ...row, input, kind: "suggestProfileTools" as const };
 }
 
-const model = boundaries["@zoonk/ai/tasks/profile/suggest-tools"].suggestProfileTools;
+const model = boundaries["@zoonk/ai/tasks/profile/suggest-profile-tools"].suggestProfileTools;
 
 describe("the profile tools workflow", () => {
   it("uses the current profile and active goals, stores the model's list, and completes its ask", async () => {

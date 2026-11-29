@@ -1,7 +1,7 @@
 "use client";
 
 import { splitExcerpt } from "@zoonk/core/library/activities/excerpt-passages";
-import { useSentenceSpace } from "@zoonk/learn/locale";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenText, CheckIcon, ScrollText } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -143,7 +143,7 @@ function SourceCard({
               text={segment.text}
             />
           ) : (
-            // oxlint-disable-next-line react/no-array-index-key -- Plain text between passages has no id
+            // oxlint-disable-next-line react/no-array-index-key -- The text between passages is fixed and has no ID, so its place is its identity.
             <span key={segmentIndex}>{segment.text}</span>
           );
         })}

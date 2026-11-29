@@ -1,6 +1,6 @@
-import { type CallLimit } from "@zoonk/learn/help-limit";
-import { LessonNotWrittenNotice } from "@zoonk/learn/lesson-not-written";
-import { LearnProvider } from "@zoonk/learn/provider";
+import { type CallLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
+import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";

@@ -99,10 +99,9 @@ describe("preparation after taking a subject out", () => {
         const admin = await userFixture({ role: "admin" });
         const survivor = await skillFixture();
 
-        vi.mocked(getSession).mockResolvedValue(
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The merge reads only the admin identity and role.
-          { user: { id: admin.id, role: "admin" } } as Awaited<ReturnType<typeof getSession>>,
-        );
+        vi.mocked(getSession).mockResolvedValue({
+          user: { id: admin.id, role: "admin" },
+        } as Awaited<ReturnType<typeof getSession>>);
 
         const merged = await mergeSkillForAdmin({
           duplicateId: removed.id,

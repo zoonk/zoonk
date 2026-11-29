@@ -1,6 +1,6 @@
 "use client";
 
-import { type PlanBaseView } from "@zoonk/core/plans/view-contract";
+import { type PlanBaseView } from "@zoonk/core/plans/plan-view-contract";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";

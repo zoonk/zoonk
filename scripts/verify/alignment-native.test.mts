@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- The fixtures are native control measurements. */
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { element, filledActions, fixtureCapture } from "./alignment-fixtures.mts";

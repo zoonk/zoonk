@@ -1,9 +1,9 @@
 import "server-only";
-import { getGoalPlan } from "@zoonk/core/plans/get";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get";
-import { getPlanRevealToday } from "@zoonk/core/view-models/today/plan-reveal";
-import { type RevealedPlan } from "@zoonk/learn/onboarding/actions";
-import { toSyllabusOutline } from "@zoonk/learn/syllabus-section-view";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPlanRevealToday } from "@zoonk/core/view-models/today/get-plan-reveal-today";
+import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
+import { toSyllabusOutline } from "@zoonk/learn/syllabus/syllabus-section-view";
 
 /** Null when the plan can't be read. */
 export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | null> {

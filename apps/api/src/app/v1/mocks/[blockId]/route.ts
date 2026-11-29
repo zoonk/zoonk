@@ -3,7 +3,7 @@ import { examError } from "@/lib/exam-errors";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getMock } from "@zoonk/core/exams/mocks/get";
+import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { NextResponse } from "next/server";
 
 async function getMockRoute(_request: Request, context: RouteContext<"/v1/mocks/[blockId]">) {

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { CURRENT_STEPS } from "@zoonk/core/library/lessons/versions";
+import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { prisma } from "@zoonk/db";
 
 export const countLibraryContent = cacheAdminData(async () => {

@@ -1,4 +1,4 @@
-import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/quotes";
+import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../../../library/lessons/lesson-map";
 import {

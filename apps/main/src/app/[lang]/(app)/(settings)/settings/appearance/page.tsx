@@ -1,8 +1,16 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getLearningProfile } from "@zoonk/core/profile/get";
-import { Page, PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/page";
-import { LIST_DETAIL_GRID_CLASS, SIDE_DETAIL_PANE_CLASS } from "@zoonk/learn/side-detail";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import {
+  Page,
+  PageSection,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
+import {
+  LIST_DETAIL_GRID_CLASS,
+  SIDE_DETAIL_PANE_CLASS,
+} from "@zoonk/learn/_components/side-detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

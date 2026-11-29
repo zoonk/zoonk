@@ -1,6 +1,6 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { mistakeAvailabilitySchema, mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
-import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/snapshot";
+import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/mistake-snapshot";
 import {
   activityBrainPowerSchema,
   missionMomentSchema,

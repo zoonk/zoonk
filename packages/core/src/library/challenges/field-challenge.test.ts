@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { assembleChallengeCase, draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/plan-fixture";
+import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
+import {
+  assembleChallengeCase,
+  draftEmptyScript,
+} from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";

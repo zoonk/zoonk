@@ -16,20 +16,24 @@ import {
   readSessionStoppedParam,
 } from "@/lib/session/session-stopped-param";
 import { withQuery } from "@/lib/with-query";
-import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/first-lesson-warm-up";
-import { getLessonWaitingState } from "@zoonk/core/lookahead/lesson-waiting-state";
-import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative";
-import { getStudyBlock } from "@zoonk/core/sessions/block";
+import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
+import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
 import {
   type NextStopFacts,
   type SessionPageView,
   getSessionPageView,
-} from "@zoonk/core/sessions/page";
-import { getStudySessionSummary } from "@zoonk/core/sessions/summary";
-import { getSession } from "@zoonk/core/users/session";
-import { type LessonLimit } from "@zoonk/learn/help-limit";
+} from "@zoonk/core/sessions/get-session-page-view";
+import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
+import { getStudySessionSummary } from "@zoonk/core/sessions/get-study-session-summary";
+import { getSession } from "@zoonk/core/users/get-session";
+import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { type DayStep, type StudyBlock, type StudySession } from "@zoonk/learn/session/types";
+import {
+  type DayStep,
+  type StudyBlock,
+  type StudySession,
+} from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

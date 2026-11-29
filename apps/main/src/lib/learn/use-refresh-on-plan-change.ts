@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { type PlanWatch } from "@zoonk/core/plans/changed-since-contract";
+import { type PlanWatch } from "@zoonk/core/plans/plan-changed-since-contract";
 import { hasPlanChangedAction } from "./plan-changes-action";
 
 /** Asking what changed costs a few small queries, where reading the Plan or Today costs a couple hundred. */

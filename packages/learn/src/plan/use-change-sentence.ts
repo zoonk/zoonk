@@ -1,9 +1,9 @@
 "use client";
 
 import { FOCUS_TEST_SOURCE } from "@zoonk/core/learner/placement/focus-test-contract";
-import { PHASE_DATES_SOURCE } from "@zoonk/core/plans/change-contract";
 import { OWN_LEVEL_SOURCE } from "@zoonk/core/plans/own-level-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/view-contract";
+import { PHASE_DATES_SOURCE } from "@zoonk/core/plans/plan-change-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useSentenceSpace } from "../_utils/locale";

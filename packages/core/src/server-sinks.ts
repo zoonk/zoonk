@@ -1,11 +1,11 @@
 import "server-only";
-import { registerAiGenerationSink } from "@zoonk/ai/ai-generation-sink";
-import { registerEvaluationRunSink } from "@zoonk/ai/evaluation-run-sink";
+import { registerEvaluationRunSink } from "@zoonk/ai/evaluate/evaluation-run-sink";
+import { registerAiGenerationSink } from "@zoonk/ai/provenance/ai-generation-sink";
 import { registerAuthEventSink } from "@zoonk/auth/auth-events";
 import {
   registerPlusGrantSink,
   registerSubscriptionChangeSink,
-} from "@zoonk/auth/subscription-events";
+} from "@zoonk/auth/stripe/subscription-events";
 
 /**
  * For instrumentation's `register()`, which runs before the first request of every server, each

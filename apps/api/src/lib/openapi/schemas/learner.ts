@@ -1,11 +1,11 @@
 import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
+import { focusTestViewSchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import {
   placementAttemptViewSchema,
   placementFinishSchema,
   placementResultSchema,
   placementStatusSchema,
-} from "@zoonk/core/learner/placement/contract";
-import { focusTestViewSchema } from "@zoonk/core/learner/placement/focus-test-contract";
+} from "@zoonk/core/learner/placement/placement-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

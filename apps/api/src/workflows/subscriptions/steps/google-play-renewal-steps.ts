@@ -1,7 +1,7 @@
 import {
   checkGooglePlayRenewal,
   findGooglePlayRenewalCheckAt,
-} from "@zoonk/core/subscriptions/google-play-renewal";
+} from "@zoonk/core/subscriptions/check-google-play-renewal";
 
 export async function findGooglePlayRenewalCheckAtStep(subscriptionId: string) {
   "use step";

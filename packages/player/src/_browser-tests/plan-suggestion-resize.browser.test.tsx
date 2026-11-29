@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
+import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { planTimeToCoverSchema } from "@zoonk/core/plans/time-advice-contract";
-import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/view-contract";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

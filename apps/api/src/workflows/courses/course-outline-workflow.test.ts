@@ -1,4 +1,4 @@
-import { EvaluationTimeoutError } from "@zoonk/ai/evaluate/timeout";
+import { EvaluationTimeoutError } from "@zoonk/ai/evaluate/evaluation-timeout";
 import {
   generateCourseOutline,
   streamCourseOutline,
@@ -8,14 +8,14 @@ import {
   type TeachingChaptersParams,
   findTeachingChapters,
 } from "@zoonk/ai/tasks/curriculum/teaching-chapters";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/search-terms";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
 import { askForLessons, endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
 import { OUTLINE_AHEAD_DAYS } from "@zoonk/core/lookahead/outline-ahead";
-import { createGoalPlan } from "@zoonk/core/plans/create";
+import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

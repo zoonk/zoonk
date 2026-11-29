@@ -50,7 +50,7 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
 
 /**
  * Only core can run the planner that lays out the rest of each plan, so seed through `seed` in
- * `@zoonk/core/seed`. Every row has a stable id or key, so running it again only brings the rows
+ * `@zoonk/core/seed/seed`. Every row has a stable id or key, so running it again only brings the rows
  * up to date.
  */
 export async function writeSeed(prisma: PrismaClient) {
@@ -61,7 +61,7 @@ export async function writeSeed(prisma: PrismaClient) {
 
 /**
  * Run `writeSeed` first: the copy points at its Library content. Copy through `seedPersonaCopy`
- * in `@zoonk/core/seed`, which lays out the rest of its plan. Without a `username`, signing in
+ * in `@zoonk/core/seed/seed`, which lays out the rest of its plan. Without a `username`, signing in
  * through the web asks for one first.
  */
 export async function writeSeedPersonaCopy(

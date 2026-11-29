@@ -1,6 +1,6 @@
 "use client";
 
-import { type LessonMap } from "@zoonk/core/library/lessons/map";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import {
   Popover,
   PopoverContent,

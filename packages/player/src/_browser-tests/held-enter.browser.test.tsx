@@ -1,4 +1,4 @@
-import { OnboardingPrimaryButton } from "@zoonk/learn/onboarding/frame";
+import { OnboardingPrimaryButton } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";

@@ -1,6 +1,7 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/is-mounted";
+import { InlineScript } from "@zoonk/ui/components/inline-script";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { OPEN_PAGE_HERE_SCRIPT } from "@zoonk/ui/lib/open-page-here-script";
 
 /**
@@ -15,10 +16,5 @@ export function OpenPageHere() {
     return null;
   }
 
-  return (
-    <script
-      // oxlint-disable-next-line react/no-danger -- A fixed script that must run before the first paint.
-      dangerouslySetInnerHTML={{ __html: OPEN_PAGE_HERE_SCRIPT }}
-    />
-  );
+  return <InlineScript script={OPEN_PAGE_HERE_SCRIPT} />;
 }

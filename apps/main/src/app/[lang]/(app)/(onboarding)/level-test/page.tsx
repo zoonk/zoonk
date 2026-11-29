@@ -2,10 +2,10 @@ import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goa
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { LEVEL_TEST_OUT_PARAM } from "@/lib/placement-test/level-check-href";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user";
-import { getGoalPlan } from "@zoonk/core/plans/get";
-import { OnboardingPage } from "@zoonk/learn/onboarding/frame";
-import { FocusTestSkeleton } from "@zoonk/learn/onboarding/skeletons";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
+import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";

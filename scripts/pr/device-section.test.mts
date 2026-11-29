@@ -54,7 +54,6 @@ async function fixture() {
   const device = join(to, "sheet-over-plan.png");
   const today = join(measured.folder, "today.png");
   const check = async (markdown: string) => checkBody({ markdown, repository, root: repository });
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The command records one capture.
   const section = deviceSection([{ item: items[0] as CaptureItem, link: device }]);
 
   return { check, device, repository, section, today };
@@ -291,9 +290,6 @@ describe("the pictures device-section names", () => {
 
     await assertProperty(asyncProperty(folder, take), { numRuns: 60 });
 
-    for (const plain of ["shots", "día/über", "日本/写真", "a.b-c_d"]) {
-      // oxlint-disable-next-line no-await-in-loop -- Each writes its own folder; order doesn't matter.
-      await take(plain);
-    }
+    await Promise.all(["shots", "día/über", "日本/写真", "a.b-c_d"].map((plain) => take(plain)));
   });
 });

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { solveItems } from "@zoonk/ai/tasks/items/solve";
-import { type ListeningSet } from "@zoonk/ai/tasks/listening/schema";
-import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-set";
-import { listeningContentSchema } from "@zoonk/core/library/listening/content";
+import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { type ListeningSet } from "@zoonk/ai/tasks/listening/listening-set-schema";
+import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
+import { listeningContentSchema } from "@zoonk/core/library/listening/listening-content";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";

@@ -64,7 +64,6 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
   const rows = current ? latest.filter((row) => row.workflow === current.workflow) : latest;
   const all = sumOf(kinds.map((row) => row.failed + row.stuck));
   const total = current ? current.failed + current.stuck : all;
-  // oxlint-disable-next-line react/purity -- A cached Server Component reads the time once per cache entry and never re-renders on the client.
   const now = Date.now();
 
   if (kinds.length === 0) {

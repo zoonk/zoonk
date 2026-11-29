@@ -1,6 +1,6 @@
 "use client";
 
-import { DownloadRow } from "@zoonk/learn/download-row";
+import { DownloadRow } from "@zoonk/learn/_components/download-row";
 import { useExtracted } from "next-intl";
 import { exportAccountDataAction } from "./export-data-action";
 

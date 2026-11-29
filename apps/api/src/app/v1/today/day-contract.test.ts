@@ -21,7 +21,7 @@ import { POST as openDay } from "../goals/[goalId]/study-sessions/route";
 import { GET as readSession } from "../study-sessions/[sessionId]/route";
 import { GET as readToday } from "./route";
 
-vi.mock("@zoonk/core/users/session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 describe("day lesson snapshots", () => {
   afterEach(() => vi.useRealTimers());

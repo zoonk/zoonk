@@ -3,8 +3,8 @@
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { type ChallengeDestination } from "@zoonk/core/checkpoints/challenge-contract";
-import { moveChallenge, undoChallengeMove } from "@zoonk/core/checkpoints/challenge-move";
-import { type StartChallengeResult, startChallenge } from "@zoonk/core/checkpoints/challenge-start";
+import { moveChallenge, undoChallengeMove } from "@zoonk/core/checkpoints/move-challenge";
+import { type StartChallengeResult, startChallenge } from "@zoonk/core/checkpoints/start-challenge";
 import { type UnfundedMove } from "@zoonk/core/plans/plan-error-contract";
 import {
   studyBlockStartInputSchema,

@@ -12,6 +12,8 @@ Robolectric renders real screens on the JVM in seconds. Use it to check every wi
 
 Use `captureRender()` on one selected Compose root, tagged node, or dialog for JVM captures. When several roots are open, select the intended root explicitly. It settles composition and layout, invalidates the selected Compose view, then lets Compose’s capture idle pass draw before PixelCopy reads the window surface. `captureToImage()` alone can copy an empty first frame on SDK 37 even after `waitForIdle()`; extra waits and repeated captures do not establish that a new frame was drawn.
 
+In a render of a tapped or selected state, tap with `performSemanticsAction(SemanticsActions.OnClick)`: `performClick()` and `performTouchInput { click() }` leave a press tint the device never shows, which changes on every run. Keep pointer input for behavior tests.
+
 Run the test task of the module that owns the screen (`:app` for the gallery and the shell); each module writes its reports under its own `build/`.
 
 Read the PNGs. Images aren't committed and CI doesn't compare pixels. A render shows layout, color and type; it doesn't show system bars, timing or TalkBack, so the emulator check still follows for runtime behavior.

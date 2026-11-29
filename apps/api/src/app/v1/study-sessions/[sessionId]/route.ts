@@ -4,7 +4,7 @@ import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudySession } from "@/lib/study-session-serializers";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { getStudySession } from "@zoonk/core/sessions/get";
+import { getStudySession } from "@zoonk/core/sessions/get-study-session";
 import { NextResponse } from "next/server";
 
 async function getSessionById(

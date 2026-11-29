@@ -1,8 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/scene-schema";
-import { getImagePalette } from "@zoonk/ai/tasks/images/style";
+import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { readStoredImage } from "../../../images/read-stored-image";
 import { drawImage, reviewImage } from "../../../library/media/_utils/draw-image";
 import { planLibraryImageScene } from "../../../library/media/_utils/draw-library-image";

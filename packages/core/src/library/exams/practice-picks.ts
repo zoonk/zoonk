@@ -1,4 +1,4 @@
-import { type OptionSelect } from "@zoonk/ai/tasks/items/schemas";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Goal } from "@zoonk/db";
 import { type NoticeFormats } from "./notice-formats";
 import { readGoalExamFormats } from "./short-answers";

@@ -1,10 +1,10 @@
 "use client";
 
-import { getExamDocument } from "@zoonk/core/exams/document";
-import { type GoalView } from "@zoonk/core/goals/contract";
-import { type LanguageAim, type LanguageAimView } from "@zoonk/core/language/aims";
+import { getExamDocument } from "@zoonk/core/exams/exam-document";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type LanguageAim, type LanguageAimView } from "@zoonk/core/language/aims/language-aims";
 import { type PlanReadiness } from "@zoonk/core/plans/time-advice-contract";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/contract";
+import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";

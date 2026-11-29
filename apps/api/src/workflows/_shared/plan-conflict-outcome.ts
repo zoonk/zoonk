@@ -1,4 +1,4 @@
-import { isPlanConflictError } from "@zoonk/core/plans/conflict";
+import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { type PlanStepOutcome } from "./plan-conflict-retry";
 
 export async function catchPlanConflict<T>(run: () => Promise<T>): Promise<PlanStepOutcome<T>> {

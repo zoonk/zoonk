@@ -1,7 +1,15 @@
 "use client";
 
-import { EnterLink } from "@zoonk/learn/enter-button";
-import { MomentReadouts } from "@zoonk/learn/moment-readouts";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { MomentReadouts } from "@zoonk/learn/_components/moment-readouts";
+import {
+  TASK_WRAPPING_ACTION_CLASS,
+  TaskActionBar,
+  TaskActionLabel,
+  TaskActions,
+  TaskBody,
+} from "@zoonk/learn/_components/task-layout";
+import { useStudyTimeFact } from "@zoonk/learn/_utils/time-format";
 import { DayMoment } from "@zoonk/learn/session/day-moment";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
@@ -12,14 +20,6 @@ import {
   PendingMainAction,
 } from "@zoonk/learn/session/moment-header";
 import { pickDayMoment } from "@zoonk/learn/session/pick-day-moment";
-import {
-  TASK_WRAPPING_ACTION_CLASS,
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/task-layout";
-import { useStudyTimeFact } from "@zoonk/learn/time-format";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

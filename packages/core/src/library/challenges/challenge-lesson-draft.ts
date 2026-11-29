@@ -1,5 +1,5 @@
 import "server-only";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/schema";
+import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { prisma } from "@zoonk/db";
 import { getScopeModel } from "../curriculum/curriculum-scope";
 import { parseHeldBackDrafts } from "../generation/held-back-drafts";

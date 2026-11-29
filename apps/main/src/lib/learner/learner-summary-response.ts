@@ -1,4 +1,4 @@
-import { type LearnerSummary } from "@zoonk/core/learner/summary/contract";
+import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { type Snapshot } from "./learner-snapshot";
 
 /** With when the server read it, so an older answer never wins. */

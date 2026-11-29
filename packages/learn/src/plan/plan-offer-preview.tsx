@@ -1,8 +1,8 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/contract";
+import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type SuggestedDailyTime } from "@zoonk/core/plans/plan-view-contract";
 import { type PlanTimeToCover } from "@zoonk/core/plans/time-advice-contract";
-import { type SuggestedDailyTime } from "@zoonk/core/plans/view-contract";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { SuggestionAction, SuggestionActions } from "../_components/suggestion";

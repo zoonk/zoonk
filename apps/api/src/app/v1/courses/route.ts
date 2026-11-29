@@ -4,7 +4,7 @@ import { toCatalogCourse } from "@/lib/catalog-responses";
 import { courseListQuerySchema } from "@/lib/openapi/schemas/courses";
 import { createPaginatedResponse, decodeCursor } from "@/lib/pagination";
 import { readQueryParams } from "@/lib/request-input";
-import { listCoursesPage } from "@zoonk/core/courses/list";
+import { listCoursesPage } from "@zoonk/core/courses/list-courses";
 import { NextResponse } from "next/server";
 
 type CoursePage = Awaited<ReturnType<typeof listCoursesPage>>;

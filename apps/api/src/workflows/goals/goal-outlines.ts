@@ -1,4 +1,4 @@
-import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/scope";
+import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { OUTLINE_SOON_DAYS } from "@zoonk/core/lookahead/outline-ahead";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";

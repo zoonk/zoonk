@@ -5,11 +5,11 @@ import { useOpenLanguageConversation } from "@/lib/language/use-start-language-c
 import { learnerStaying } from "@/lib/learner/learner-store";
 import { runWhenIdle } from "@/lib/run-when-idle";
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/contract";
-import { type LearnBuddy } from "@zoonk/learn/buddy-name";
-import { CheckpointCallPreparing } from "@zoonk/learn/language/checkpoint-call";
-import { type TappedCallAudio } from "@zoonk/learn/language/conversation";
-import { CheckpointCallIntro } from "@zoonk/learn/language/conversation-intro";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { CheckpointCallPreparing } from "@zoonk/learn/language/conversation/checkpoint-call-preparing";
+import { CheckpointCallIntro } from "@zoonk/learn/language/conversation/conversation-intro";
+import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type ConversationClient } from "../../conversation/[conversationId]/conversation-client";
 import { startCheckpointCallAction } from "./checkpoint-call-actions";

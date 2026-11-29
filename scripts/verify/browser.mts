@@ -309,12 +309,17 @@ export async function checkSchemes(
   const regularContrast = new Set<string>();
   const screenshots: string[] = [];
 
-  for (const colorScheme of schemes) {
-    // oxlint-disable-next-line no-await-in-loop -- One scheme at a time on the same screen.
+  async function showScheme(colorScheme: Scheme) {
     await page.emulateMedia({ colorScheme });
-
-    // oxlint-disable-next-line no-await-in-loop -- Scans the scheme showing now.
     const scan = await scanAccessibility(page, "axe");
+    const screenshot = `${name}-${colorScheme}.png`;
+    await takeScreenshot(page, { fullPage: true, path: screenshot });
+    return { scan, screenshot };
+  }
+
+  for (const colorScheme of schemes) {
+    // oxlint-disable-next-line no-await-in-loop -- The screen shows one scheme at a time, so each is scanned and shot before the next.
+    const { scan, screenshot } = await showScheme(colorScheme);
 
     for (const finding of scan.failing) {
       accessibility.add(finding);
@@ -324,9 +329,6 @@ export async function checkSchemes(
       regularContrast.add(finding);
     }
 
-    const screenshot = `${name}-${colorScheme}.png`;
-    // oxlint-disable-next-line no-await-in-loop -- Shoots the scheme showing now.
-    await takeScreenshot(page, { fullPage: true, path: screenshot });
     screenshots.push(screenshot);
   }
 

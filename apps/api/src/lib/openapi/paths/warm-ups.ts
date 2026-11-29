@@ -1,4 +1,4 @@
-import { warmUpDeckSchema } from "@zoonk/core/library/warm-ups/contract";
+import { warmUpDeckSchema } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { warmUpPathParamsSchema } from "../schemas/paths";
 import {
   notFoundResponse,

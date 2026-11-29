@@ -5,7 +5,7 @@ import {
   type CourseIntentSchema,
   classifyCourseIntent,
   courseIntentClassifier,
-} from "@zoonk/ai/tasks/courses/intent";
+} from "@zoonk/ai/tasks/courses/course-intent";
 import { type CourseIntentExpected, scoreCourseIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 

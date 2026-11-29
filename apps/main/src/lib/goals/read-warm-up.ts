@@ -1,7 +1,7 @@
 "use client";
 
 import { getFromBrowser } from "@/lib/api/browser-api";
-import { type WarmUpDeck, warmUpDeckSchema } from "@zoonk/core/library/warm-ups/contract";
+import { type WarmUpDeck, warmUpDeckSchema } from "@zoonk/core/library/warm-ups/warm-up-contract";
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;

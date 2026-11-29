@@ -1,4 +1,3 @@
-/* oxlint-disable import/no-default-export -- shim must match next/image's default export */
 /* oxlint-disable next/no-img-element -- test shim intentionally avoids next/image runtime */
 
 import { type ComponentProps } from "react";

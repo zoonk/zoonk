@@ -1,4 +1,4 @@
-import { type WrittenItemSet, toSetItem } from "@zoonk/ai/tasks/items/write-set";
+import { type WrittenItemSet, toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { type ItemSetToStore, type WrittenSetItem } from "./create-item-set";
 import { MIN_SET_QUESTIONS, checkWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";

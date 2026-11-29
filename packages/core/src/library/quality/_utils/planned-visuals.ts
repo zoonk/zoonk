@@ -1,6 +1,9 @@
-import { type LessonScreen, isPlannedActivity } from "@zoonk/ai/tasks/lesson-spec/rules";
-import { type LessonVisualKind } from "@zoonk/ai/tasks/lesson-spec/visuals";
-import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/schema";
+import {
+  type LessonScreen,
+  isPlannedActivity,
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { type LessonVisualKind } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
+import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type MarkdownTable, findMarkdownTables } from "@zoonk/utils/markdown-table";
 import { normalizeString } from "@zoonk/utils/string";
 import { checkWrittenExplore } from "../../steps/written-screens";
