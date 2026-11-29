@@ -32,6 +32,10 @@ type BlockCopyInput = Pick<
   | "writingUnit"
 >;
 
+export function isWeeklyCall({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): boolean {
+  return checkpoint?.call === true && checkpoint.kind === "weekly";
+}
+
 export function useWeeklyCallLine(): string {
   const t = useExtracted();
 
@@ -265,7 +269,7 @@ export function useBlockDetail() {
       return writingDetail(block);
     }
 
-    if (block.checkpoint?.call && block.checkpoint.kind === "weekly") {
+    if (isWeeklyCall(block)) {
       return weeklyCallLine;
     }
 

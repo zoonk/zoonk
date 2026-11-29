@@ -54,6 +54,9 @@ val DayStep.learnKind: LearnKind
         }
     }
 
+val DayStep.isWeeklyCall: Boolean
+    get() = checkpointFacts?.let { it.call && it.kind == CheckpointFacts.Kind.Weekly } == true
+
 /** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */
 private val DayStep.fromMistakes: Boolean
     get() = screen == StudyBlock.Screen.MISTAKES_PRACTICE || screen == StudyBlock.Screen.PATTERN
@@ -158,7 +161,6 @@ private fun practiceTitle(step: DayStep): String {
 @Composable
 fun blockDetail(step: DayStep): String? {
     val count = step.questions.toInt()
-    val call = step.checkpointFacts?.takeIf { it.call }
     if (step.alreadyFixed) return null
     remedialLine(step)?.let { return it }
 
@@ -176,12 +178,12 @@ fun blockDetail(step: DayStep): String? {
             if (step.reinforcement) stringResource(R.string.session_block_rematch_lesson) else step.canDo
         }
 
-        call?.kind == CheckpointFacts.Kind.Weekly -> {
+        step.isWeeklyCall -> {
             stringResource(R.string.session_block_weekly_call)
         }
 
         // A phase's call has no questions to count, and its name says what it is.
-        call != null -> {
+        step.checkpointFacts?.call == true -> {
             null
         }
 

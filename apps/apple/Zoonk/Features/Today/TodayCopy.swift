@@ -41,6 +41,10 @@ extension NamedBlock {
     challenge?.call == true
   }
 
+  var isWeeklyCall: Bool {
+    isCall && challenge?.weekly == true
+  }
+
   /// One name per block (main's `use-block-copy.ts`): "The Trickster", "Rematch", "Weekly
   /// challenge", "Mock exam", "Call", "Review", or a practice's topic.
   var displayTitle: String {
@@ -294,7 +298,7 @@ extension StudyBlock {
       return writingLine ?? subject ?? canDo
     }
 
-    if isCall, challenge?.weekly == true {
+    if isWeeklyCall {
       return weeklyCallLine
     }
 
@@ -361,6 +365,10 @@ extension StudyBlock {
     if fullReview {
       return String(
         localized: "Every topic", table: "Today", comment: "A review that covers every topic")
+    }
+
+    if isWeeklyCall {
+      return weeklyCallLine
     }
 
     if checkpoint != nil {
