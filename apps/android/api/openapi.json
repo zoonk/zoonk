@@ -6029,7 +6029,7 @@
     },
     "/steps/{stepId}/spoken-answers": {
       "post": {
-        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. An accent never blocks progress. 422 `NO_SPEECH` when no words were heard. The audio is only used for grading and never kept.",
+        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. An accent never blocks progress. The audio is only used for grading and never kept.",
         "operationId": "createSpokenAnswer",
         "security": [
           {
@@ -6129,7 +6129,7 @@
             }
           },
           "422": {
-            "description": "The request is valid but cannot be applied to the resource",
+            "description": "`NO_SPEECH` when no words were heard. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words, or the whole short sentence. Neither outcome records or scores the take.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6834,7 +6834,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Opens a Quick or Whole course test and schedules missing questions. An attempt already open is returned with its saved progress.",
+        "description": "Opens a language level test and schedules missing questions. An attempt already open is returned with its saved progress.",
         "operationId": "startLanguageLevelTest",
         "summary": "Open a language level test",
         "parameters": [
@@ -7042,7 +7042,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Answers the test's current question. `answerIndex` null means \"I don't know\". An answer to any other question, such as one sent twice or one the test no longer asks, saves nothing and returns the test as it is now.",
+        "description": "Answers the test's current question. Set audioDeferred on a listening question to finish without scoring it. `answerIndex` null means \"I don't know\". An answer to any other question, such as one sent twice or one the test no longer asks, saves nothing and returns the test as it is now.",
         "operationId": "answerLanguageLevelTest",
         "summary": "Answer a level test question",
         "parameters": [
@@ -10069,7 +10069,7 @@
     },
     "/library/lessons/{lessonId}/completions": {
       "post": {
-        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
+        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
         "operationId": "createLibraryLessonCompletion",
         "security": [
           {
@@ -16204,7 +16204,7 @@
     },
     "/goals/{goalId}/placement": {
       "get": {
-        "description": "Each phase's and each area's starting point, and what to do next (`status`). Placement asks the plan's areas in turns, starts each where the learner's own level points, asks harder questions after right answers and easier ones after wrong ones, and stops when every area of every phase has a confident starting point, not after a set number of questions. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
+        "description": "Each phase's and each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
         "operationId": "getGoalPlacement",
         "security": [
           {
@@ -16618,7 +16618,7 @@
     },
     "/goals/{goalId}/placement/sittings": {
       "post": {
-        "description": "Starts or resumes a learn goal's placement attempt with length quick or wholeCourse. A language goal can start its whole-course topic walk after the Whole-course level assessment. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`), and turns the test's session questions on. Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available or an attempt requires a length.",
+        "description": "Starts or resumes a course placement attempt. The default is quick. A quick attempt can continue as the whole course without repeating its first part. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`), and turns the test's session questions on. Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available.",
         "operationId": "createPlacementSitting",
         "security": [
           {
@@ -29212,6 +29212,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "micStartupMs": {
+            "description": "Milliseconds between pressing Record and the recorder starting, measured on a monotonic clock. On iOS and Android, any time awaiting microphone permission is excluded.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
           "mistakeId": {
             "type": "string",
             "format": "uuid",
@@ -29263,9 +29269,6 @@
             "x-zoonk-closed-enum": true
           }
         },
-        "required": [
-          "length"
-        ],
         "additionalProperties": false
       },
       "LanguageLevelTestAnswerInput": {
@@ -29292,6 +29295,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "audioDeferred": {
+            "type": "boolean"
           },
           "durationMs": {
             "description": "Milliseconds from showing the question to the answer, which count toward the learner's study time; anything over an hour counts as an hour",
@@ -32043,6 +32049,11 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
           },
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "fromScratch": {
             "description": "\"I'd rather start from scratch\": start every phase at its beginning",
             "type": "boolean"
@@ -32076,7 +32087,8 @@
         "enum": [
           "quick",
           "wholeCourse"
-        ]
+        ],
+        "x-zoonk-closed-enum": true
       },
       "GoalCreateInput": {
         "type": "object",
@@ -34346,6 +34358,12 @@
                   "level"
                 ],
                 "x-zoonk-closed-enum": true
+              },
+              "requestPlacement": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               }
             },
             "required": [
@@ -48335,12 +48353,11 @@
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
-              "length": {
-                "type": "string",
-                "enum": [
-                  "quick",
-                  "wholeCourse"
-                ]
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               },
               "result": {
                 "nullable": true,
@@ -48357,6 +48374,18 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "check_passed",
+                      "check_missed",
+                      "audio_deferred",
+                      "unknown_streak",
+                      "stopped",
+                      "question_cap",
+                      "nothing_to_check"
+                    ]
                   },
                   "finishedAt": {
                     "type": "string",
@@ -48382,6 +48411,24 @@
                         "C2"
                       ]
                     }
+                  },
+                  "nextLesson": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
                   },
                   "ranges": {
                     "type": "object",
@@ -48417,12 +48464,6 @@
                       ],
                       "additionalProperties": false
                     }
-                  },
-                  "wholeCourseReady": {
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
                   }
                 },
                 "required": [
@@ -48441,6 +48482,12 @@
                   "C1",
                   "C2"
                 ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               },
               "expectedSeconds": {
                 "type": "integer",
@@ -48467,6 +48514,8 @@
               }
             },
             "required": [
+              "estimatedMinutes",
+              "total",
               "expectedSeconds",
               "showAlphabetNote",
               "startedAt",
@@ -48482,12 +48531,11 @@
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
-              "length": {
-                "type": "string",
-                "enum": [
-                  "quick",
-                  "wholeCourse"
-                ]
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               },
               "result": {
                 "nullable": true,
@@ -48504,6 +48552,18 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "check_passed",
+                      "check_missed",
+                      "audio_deferred",
+                      "unknown_streak",
+                      "stopped",
+                      "question_cap",
+                      "nothing_to_check"
+                    ]
                   },
                   "finishedAt": {
                     "type": "string",
@@ -48529,6 +48589,24 @@
                         "C2"
                       ]
                     }
+                  },
+                  "nextLesson": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
                   },
                   "ranges": {
                     "type": "object",
@@ -48564,12 +48642,6 @@
                       ],
                       "additionalProperties": false
                     }
-                  },
-                  "wholeCourseReady": {
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
                   }
                 },
                 "required": [
@@ -48589,10 +48661,20 @@
                   "C2"
                 ]
               },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "answered": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "canStop": {
+                "type": "boolean",
+                "description": "Whether this unfinished attempt has completed at least one skill's assessment block"
               },
               "lastCorrect": {
                 "nullable": true,
@@ -48937,23 +49019,19 @@
               },
               "targetLanguage": {
                 "type": "string"
-              },
-              "total": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 9007199254740991,
-                "description": "Maximum scored questions, excluding any level confirmation"
               }
             },
             "required": [
+              "estimatedMinutes",
+              "total",
               "answered",
+              "canStop",
               "lastCorrect",
               "levels",
               "next",
               "showAlphabetNote",
               "status",
-              "targetLanguage",
-              "total"
+              "targetLanguage"
             ],
             "additionalProperties": false
           },
@@ -49050,6 +49128,18 @@
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
+              "end": {
+                "type": "string",
+                "enum": [
+                  "check_passed",
+                  "check_missed",
+                  "audio_deferred",
+                  "unknown_streak",
+                  "stopped",
+                  "question_cap",
+                  "nothing_to_check"
+                ]
+              },
               "finishedAt": {
                 "type": "string",
                 "format": "date-time",
@@ -49074,6 +49164,24 @@
                     "C2"
                   ]
                 }
+              },
+              "nextLesson": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
               },
               "ranges": {
                 "type": "object",
@@ -49109,12 +49217,6 @@
                   ],
                   "additionalProperties": false
                 }
-              },
-              "wholeCourseReady": {
-                "type": "boolean",
-                "enum": [
-                  true
-                ]
               }
             },
             "required": [
@@ -91359,15 +91461,15 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "How much of today's few minutes the day's answers used, from 0 to 1: the further along of its two limits, the answers and the answering time. Placement stops for the day at 1 (`dayBudgetUsed`), or sooner once it's sure, so it's how far along today's questions are at most, never a count still to come"
+            "description": "The fraction of the question allowance answered, from 0 to 1"
           },
           "dayBudgetUsed": {
             "type": "boolean",
-            "description": "Today's few minutes of placement are used: no next question today; the first week's sessions ask the rest"
+            "description": "The question allowance is used"
           },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's placement is its Focus test: sittings of a promised number of questions instead of a few minutes a day. Then `next` is set only while a sitting is open with questions left, `dayBudgetSpent` is the sitting's share answered, `dayBudgetUsed` says it has none left, and `started` that it has answers. Null for other goals",
+            "description": "An exam goal's placement is its Focus test: sittings of a fixed number of questions. Then `next` is set only while a sitting is open with questions left, `dayBudgetSpent` is the sitting's share answered, `dayBudgetUsed` says it has none left, and `started` that it has answers. Null for other goals",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTest"
@@ -91473,9 +91575,19 @@
       "PlacementAttempt": {
         "type": "object",
         "properties": {
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "chapter": {
+            "nullable": true,
+            "type": "string"
+          },
           "estimatedMinutes": {
             "type": "integer",
             "minimum": 0,
+            "exclusiveMinimum": true,
             "maximum": 9007199254740991
           },
           "id": {
@@ -91484,24 +91596,40 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "length": {
-            "$ref": "#/components/schemas/PlacementLength"
+            "type": "string",
+            "enum": [
+              "quick"
+            ]
           },
           "part": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "partComplete": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "questions": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          },
-          "partComplete": {
-            "type": "boolean"
+            "maximum": 9007199254740991,
+            "description": "Question ceiling fixed when the test starts"
           }
         },
         "required": [
+          "answered",
+          "chapter",
           "estimatedMinutes",
           "id",
           "length",
           "part",
-          "partComplete"
+          "partComplete",
+          "questions"
         ],
         "additionalProperties": false
       },
@@ -91673,10 +91801,16 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "About how long its questions take at the learner's pace"
+          },
+          "questions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
-          "minutes"
+          "minutes",
+          "questions"
         ],
         "additionalProperties": false
       },
@@ -91857,6 +91991,104 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "changeId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "chapter": {
+            "nullable": true,
+            "description": "Name of the Plan phase where the course starts.",
+            "type": "string"
+          },
+          "course": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "chapters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "done": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "lessons": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "skipped": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "start": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "done",
+                    "lessons",
+                    "skipped",
+                    "start"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "One entry per Plan phase in Plan order, including phases with no lessons."
+              },
+              "lessons": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "chapters",
+              "lessons"
+            ],
+            "additionalProperties": false
+          },
+          "finish": {
+            "type": "object",
+            "properties": {
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "end": {
+                "type": "string",
+                "enum": [
+                  "stopped",
+                  "question_cap",
+                  "material_exhausted",
+                  "unknown_streak",
+                  "found"
+                ]
+              },
+              "lessonsSkipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unknowns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "answered",
+              "end",
+              "lessonsSkipped",
+              "unknowns"
+            ],
+            "additionalProperties": false
+          },
           "finishedAt": {
             "type": "string",
             "format": "date-time",
@@ -91873,12 +92105,46 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "nextLesson": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "chapter": {
+                "nullable": true,
+                "type": "string"
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chapter",
+              "estimatedMinutes",
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "attemptId",
+          "chapter",
+          "course",
           "finishedAt",
-          "lessonsSkipped"
+          "lessonsSkipped",
+          "nextLesson"
         ],
         "additionalProperties": false
       },
@@ -91892,7 +92158,7 @@
           "unavailable",
           "failed"
         ],
-        "description": "What to do next. `preparing`: the goal's skill map isn't ready, so there's nothing to place yet; ask again soon. `asking`: `next` is the question to ask. `waitingForQuestions`: the questions placement needs next (`needsItems`) are still being written; ask again soon, or finish placement with what's known. `done`: nothing more to ask now, because every start is confident (`complete`), today's few minutes are used (`dayBudgetUsed`), or no question exists for what's left, which lessons and reviews settle instead. `unavailable`: no placement question could be written and none was answered; finish placement and go on without it (the first week's sessions and lessons place the learner). `failed`: the run building the goal's plan gave up before it had skills; start it again with POST /goals/{goalId}/generations."
+        "description": "What to do next. `preparing`: the goal's skill map isn't ready, so there's nothing to place yet; ask again soon. `asking`: `next` is the question to ask. `waitingForQuestions`: the questions placement needs next (`needsItems`) are still being written; ask again soon, or finish placement with what's known. `done`: nothing more to ask now, because the test or sitting has ended or is paused. `unavailable`: the next question is unavailable and no writer is known to be preparing it. `failed`: the plan build stopped before it had skills, or preparation stopped before a course test had enough questions. Starting the sitting again retries preparation."
       },
       "FocusTestSummary": {
         "type": "object",
@@ -91908,6 +92174,28 @@
           },
           "sessionQuestions": {
             "$ref": "#/components/schemas/FocusTestSessionQuestions"
+          },
+          "sitting": {
+            "nullable": true,
+            "description": "Accepted answers and the fixed question ceiling of the open sitting",
+            "type": "object",
+            "properties": {
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "questions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "answered",
+              "questions"
+            ],
+            "additionalProperties": false
           },
           "state": {
             "type": "string",
@@ -91926,6 +92214,7 @@
         "required": [
           "offer",
           "sessionQuestions",
+          "sitting",
           "state",
           "suggestsFocus"
         ],
@@ -91975,6 +92264,43 @@
             "type": "boolean",
             "description": "Every area of every phase had a confident start when placement finished. False when the plan had no skills yet: nothing was placed"
           },
+          "finish": {
+            "type": "object",
+            "properties": {
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "end": {
+                "type": "string",
+                "enum": [
+                  "stopped",
+                  "question_cap",
+                  "material_exhausted",
+                  "unknown_streak",
+                  "found"
+                ]
+              },
+              "lessonsSkipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unknowns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "answered",
+              "end",
+              "lessonsSkipped",
+              "unknowns"
+            ],
+            "additionalProperties": false
+          },
           "focusTest": {
             "nullable": true,
             "description": "An exam goal's Focus test after this finish, with its result (`checkpoint`); null for other goals",
@@ -92001,11 +92327,6 @@
             }
           },
           "lessonsSkipped": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "partLessonsSkipped": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -95665,6 +95986,29 @@
                 ],
                 "x-zoonk-closed-enum": true
               },
+              "offer": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "estimatedMinutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "questions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "estimatedMinutes",
+                  "questions"
+                ],
+                "additionalProperties": false
+              },
               "result": {
                 "nullable": true,
                 "allOf": [
@@ -95679,6 +96023,7 @@
               "state",
               "attempt",
               "kind",
+              "offer",
               "result"
             ],
             "additionalProperties": false
@@ -95698,6 +96043,11 @@
                   "continue",
                   "result"
                 ]
+              },
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "attempt": {
                 "nullable": true,
@@ -95739,6 +96089,18 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "check_passed",
+                      "check_missed",
+                      "audio_deferred",
+                      "unknown_streak",
+                      "stopped",
+                      "question_cap",
+                      "nothing_to_check"
+                    ]
+                  },
                   "finishedAt": {
                     "type": "string",
                     "format": "date-time",
@@ -95763,6 +96125,24 @@
                         "C2"
                       ]
                     }
+                  },
+                  "nextLesson": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
                   },
                   "ranges": {
                     "type": "object",
@@ -95798,12 +96178,6 @@
                       ],
                       "additionalProperties": false
                     }
-                  },
-                  "wholeCourseReady": {
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
                   }
                 },
                 "required": [
@@ -95814,6 +96188,12 @@
                   "ranges"
                 ],
                 "additionalProperties": false
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -103127,6 +103507,14 @@
             ],
             "additionalProperties": false
           },
+          "placement": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingPlacement"
+              }
+            ]
+          },
           "planReadiness": {
             "type": "object",
             "properties": {
@@ -103272,6 +103660,7 @@
           "goalIds",
           "languageAim",
           "libraryCourse",
+          "placement",
           "planReadiness",
           "planRevealed",
           "profile",
@@ -103321,6 +103710,128 @@
           "aim",
           "hours",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingPlacement": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "offer",
+              "direct",
+              "resume"
+            ]
+          },
+          "test": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "course"
+                    ],
+                    "x-zoonk-closed-enum": true
+                  },
+                  "offer": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "estimatedMinutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "questions": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "estimatedMinutes",
+                      "questions"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "offer"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "focus"
+                    ],
+                    "x-zoonk-closed-enum": true
+                  },
+                  "offer": {
+                    "nullable": true,
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/FocusTestOffer"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "offer"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "language"
+                    ],
+                    "x-zoonk-closed-enum": true
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "course",
+                      "focus",
+                      "language",
+                      "__unknown_api_union_tag__"
+                    ],
+                    "type": "string",
+                    "x-zoonk-unknown-tag": true
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "mode",
+          "test"
         ],
         "additionalProperties": false
       },

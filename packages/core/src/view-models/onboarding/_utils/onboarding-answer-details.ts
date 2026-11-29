@@ -1,9 +1,11 @@
 import { type Goal } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
-import { isCountryGoal } from "../../../goals/_utils/goal-content-country";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type ExamChoice } from "../../../exams/choices/exam-choices";
+import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
-import { getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
+import { getAnsweredQuestions, getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
 import { getReasonDetails } from "./reason-answer";
 
 /** Profile answers are saved on the learner before an answer reaches the goal. */
@@ -14,7 +16,7 @@ export type GoalAnswerInput = Exclude<
 
 type Details = Record<string, unknown>;
 
-const LEVEL_ANSWER_KEYS = new Set(["knownSubjects", "level"]);
+const LEVEL_ANSWER_KEYS = new Set(["knownSubjects", "level", "placementRequested"]);
 const REASON_ANSWER_KEYS = new Set(["reason", "targetScore"]);
 
 export function withoutReplacedAnswer({
@@ -85,17 +87,24 @@ export function getDetailChanges({
     case "level":
       return {
         ...(input.level ? { level: input.level } : {}),
+        ...(input.requestPlacement && { placementRequested: true }),
         ...(input.knownSubjects?.length ? { knownSubjects: input.knownSubjects } : {}),
       };
+    case "schedule":
+      return { placementPassed: true };
     case "buddy":
     case "examChoice":
     case "placement":
-    case "schedule":
     case "targetDate":
       return {};
     default:
       return {};
   }
+}
+
+/** An exam goal read before readings recorded whether its country matters takes its first one. */
+function takesCountryAnswer(goal: Goal): boolean {
+  return isCountryGoal(goal) || (goal.kind === "exam" && !hasCountryReading(goal));
 }
 
 export function isInvalidGoalAnswer({
@@ -111,15 +120,44 @@ export function isInvalidGoalAnswer({
 
   if (input.question === "placement" && input.attemptId) {
     const { attempt, finishedParts, result } = readPlacementAttempt(current);
+
+    if (!attempt && result?.courseStart) {
+      return result.attemptId !== input.attemptId;
+    }
+
     return (attempt?.id ?? result?.attemptId) !== input.attemptId || finishedParts.length === 0;
   }
 
   return (
     input.question === "contentCountry" &&
-    (!isCountryGoal(current) || (input.country !== null && !isCountryCode(input.country)))
+    (!takesCountryAnswer(current) || (input.country !== null && !isCountryCode(input.country)))
   );
 }
 
 export function getCountryAnswerData(input: GoalAnswerInput) {
   return input.question === "contentCountry" ? { contentCountry: input.country } : {};
+}
+
+/** Whether the goal already holds an answer to this country or option question, skipped included. */
+export function hasGoalAnswer({
+  current,
+  input,
+  picked,
+}: {
+  current: Goal;
+  input: GoalAnswerInput;
+  picked: readonly ExamChoice[];
+}): boolean {
+  if (input.question === "contentCountry") {
+    const details = isJsonObject(current.details) ? current.details : {};
+
+    return (
+      current.contentCountry !== null || getAnsweredQuestions(details).includes("contentCountry")
+    );
+  }
+
+  return (
+    input.question === "examChoice" &&
+    (input.choices ?? []).some(({ group }) => picked.some((pick) => pick.group === group))
+  );
 }

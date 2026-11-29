@@ -14,6 +14,7 @@
 - “lesson”: “aula”, not “lição”
 - “bookmark” (the icon that saves a lesson or a map): “ícone de salvar”, not “marcador”
 - “exam”: “prova”
+- the placement test, whatever the English calls it (“test”, “level test”, “placement”): “teste”, never “prova”, which is the exam
 - “subject”: “matéria”, not “disciplina”
 - “topic”: “tópico”, not “assunto” or “tema”
 - “notice” (official exam announcement): “edital”, never “edital oficial”
@@ -41,7 +42,7 @@
 - “score”, including an exam's “band”: “pontuação”, not “nota” or “faixa”; the admission cut-off stays “nota de corte”
 - “again”, including “Retry”: “de novo”, not “novamente”
 - “listening”: “escuta”
-- “Speaking”: “Conversação”
+- “Speaking” as a skill’s name (in a skill list or an exam part): “Conversação”. Speaking in a lesson, where the learner answers questions out loud: “falar”, “perguntas de fala”, never “Conversação”
 - “Free” (subscription name): “Grátis”
 - “Get Plus”: “assinar o Plus”, not “mudar para o Plus”
 - “language”: “idioma”

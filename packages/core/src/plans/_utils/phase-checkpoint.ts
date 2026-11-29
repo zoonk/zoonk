@@ -17,7 +17,7 @@ function buildCheckpoint({
   precision: PlanPhaseCheckpointView["precision"];
   timing?: ChallengeTiming;
 }): PlanPhaseCheckpointView | null {
-  if (!boss) {
+  if (!boss || boss.status === "testedOut") {
     return null;
   }
 
@@ -52,11 +52,12 @@ export function buildPhaseMilestones({
   const boss = items.find((item) => item.kind === "boss");
   const timing = boss && (timings.get(boss.id ?? "") ?? timings.get(getPlanReadItemKey(boss)));
   const checkpoint = buildCheckpoint({ boss, locked, precision: dates.precision, timing });
+  const finished = boss !== undefined && isWorkFinished(boss.status);
 
   return {
     challengeLeftOut: !later && phase.challengeLeftOut === true,
     checkpoint:
-      (timing?.later ?? later) && checkpoint?.state !== "done"
+      (timing?.later ?? later) && !finished
         ? {
             date: null,
             later: true,
