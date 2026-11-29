@@ -138,7 +138,7 @@ struct LessonStageView: View {
         HStack(spacing: 0) {
           if let pages = spread {
             ScrollViewReader { scroll in
-              LessonPage(store: store, fillsHeight: opensWithMap || isUnsupported) {
+              LessonPage(store: store, fillsHeight: opensWithMap) {
                 LessonNotice(state: state, store: store)
 
                 VStack(alignment: .leading, spacing: 20) {
@@ -173,8 +173,7 @@ struct LessonStageView: View {
 
           ScrollViewReader { scroll in
             LessonPage(
-              store: store,
-              fillsHeight: bankAtBottom || (spread == nil && opensWithMap) || isUnsupported
+              store: store, fillsHeight: bankAtBottom || (spread == nil && opensWithMap)
             ) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
@@ -476,10 +475,6 @@ struct LessonActionBar: View {
       }
       .disabled(!state.canGoBack || recordInBar?.isChecking == true)
 
-      if let promptAudio {
-        LessonAudioButton(url: promptAudio, style: .bar)
-      }
-
       if step?.kind == .unsupported {
         UpdateAppButton { title, isBusy, open in
           BusyButton(isBusy: isBusy, action: open) {
@@ -503,6 +498,10 @@ struct LessonActionBar: View {
         .buttonStyle(sizeClass == .compact ? .outline.tight : .outline)
       }
 
+      if let promptAudio {
+        LessonAudioButton(url: promptAudio, style: .bar)
+      }
+
       Group {
         if state.phase == .playing, let record = recordInBar?.button,
           recordInBar?.isChecking == false
@@ -514,9 +513,11 @@ struct LessonActionBar: View {
       }
       .barMainAction()
 
-      if showsLessonAsk(
-        isExplanation: step?.kind == .explanation, hasPanel: tutor.panel != nil,
-        hasOwnAsk: showsOwnAsk)
+      // The buddy can't see a screen this build can't show, so there's nothing to ask about.
+      if step?.kind != .unsupported,
+        showsLessonAsk(
+          isExplanation: step?.kind == .explanation, hasPanel: tutor.panel != nil,
+          hasOwnAsk: showsOwnAsk)
       {
         askButton
       }

@@ -378,31 +378,26 @@ struct MistakePracticeScreen: View {
   /// done as it opened, so the day goes on.
   private func unplayable(_ count: Int) -> some View {
     PracticeTaskLayout(isResult: true) {
-      UnsupportedStepMessage {
-        if count == 1 {
-          Text(
+      UnsupportedStepMessage(
+        title: count == 1
+          ? Text(
             "This mistake needs the latest Zoonk", tableName: "Practice",
             comment:
               "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
           )
-        } else {
-          Text(
+          : Text(
             "These mistakes need the latest Zoonk", tableName: "Practice",
             comment:
               "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
-          )
-        }
-      } line: {
-        if count == 1 {
-          Text(
+          ),
+        line: count == 1
+          ? Text(
             "Update the app to practice it.", tableName: "Practice",
             comment: "Under \"This mistake needs the latest Zoonk\", above Update and Done.")
-        } else {
-          Text(
+          : Text(
             "Update the app to practice them.", tableName: "Practice",
             comment: "Under \"These mistakes need the latest Zoonk\", above Update and Done.")
-        }
-      }
+      )
 
       if finishFailures > 0, !isFinishing {
         SaveFailureNotice(
