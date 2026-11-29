@@ -55,6 +55,19 @@ function candidates(area: string, count: number, skills = 3): MockCandidate[] {
   }));
 }
 
+/** A text's questions, one per area, asked together. */
+function textOf(id: string, areas: readonly string[]): MockCandidate[] {
+  return areas.map((area, position) => ({
+    answered: false,
+    area,
+    difficulty: 0,
+    itemFormat: "multipleChoice",
+    itemId: `${id}-${position}`,
+    set: { id, position, size: areas.length },
+    skillId: `${area}-skill-0`,
+  }));
+}
+
 const BANK = [
   ...candidates("Math", 40),
   ...candidates("Natural Sciences", 40),
@@ -501,35 +514,51 @@ describe(planMock, () => {
     expect(new Set(asked).size).toBe(16);
   });
 
-  it("fills a subject's share with single questions when a text's questions would run past it", () => {
-    const math = candidates("Math", 10, 1);
+  it("fills a counted subject's share past a text whose questions would overrun it", () => {
+    const audit = candidates("Auditoria", 4, 1);
+    const ethics = candidates("Ética", 4, 1);
 
-    const text: MockCandidate[] = ["text-1", "text-2"].map((itemId, position) => ({
-      answered: false,
-      area: "Math",
-      difficulty: null,
-      itemFormat: "multipleChoice",
-      itemId,
-      set: { id: "text", position, size: 2 },
-      skillId: "Math-skill-0",
-    }));
+    const text = textOf("text", ["Auditoria", "Auditoria"]);
 
     const plan = planMock({
       adaptive: false,
-      candidates: [...math.slice(0, 7), ...text, ...math.slice(7), ...candidates("Physics", 10, 1)],
+      candidates: [...audit.slice(0, 3), ...text, ...audit.slice(3), ...ethics],
       fullLength: true,
       mockNumber: 0,
-      structure: structure({ timeLimitMinutes: 60, totalQuestions: 16 }),
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 8 }),
       subjectShares: [
-        { name: "Math", questions: 8 },
-        { name: "Physics", questions: 8 },
+        { name: "Auditoria", questions: 4 },
+        { name: "Ética", questions: 4 },
       ],
     });
 
-    const asked = getPlannedItemIds(plan);
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      [...audit, ...ethics].map(({ itemId }) => itemId).toSorted(),
+    );
+  });
 
-    expect(asked).toHaveLength(16);
-    expect(asked.filter((itemId) => !itemId.startsWith("Physics"))).toHaveLength(8);
+  it("counts each question of a text against its own subject's share", () => {
+    const bank = [
+      ...textOf("shared", ["Auditoria", "Ética"]),
+      ...candidates("Auditoria", 1, 1),
+      ...candidates("Ética", 1, 1),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: bank,
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 2 },
+        { name: "Ética", questions: 2 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      bank.map(({ itemId }) => itemId).toSorted(),
+    );
   });
 
   it.each([

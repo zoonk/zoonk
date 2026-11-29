@@ -1,6 +1,6 @@
 import { type MockCandidate } from "./mock-plan";
 
-type Unit = readonly MockCandidate[];
+export type Unit = readonly MockCandidate[];
 
 function getSetMembers({
   pool,
@@ -14,7 +14,7 @@ function getSetMembers({
     .toSorted((first, second) => (first.set?.position ?? 0) - (second.set?.position ?? 0));
 }
 
-function toUnits(pool: readonly MockCandidate[]): Unit[] {
+export function toUnits(pool: readonly MockCandidate[]): Unit[] {
   const seen = new Set<string>();
 
   return pool.flatMap((candidate): Unit[] => {
