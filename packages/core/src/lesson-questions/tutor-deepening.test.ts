@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { prisma } from "@zoonk/db";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -102,7 +103,7 @@ async function extraLesson({
   return lesson;
 }
 
-async function setup(dailyMinutes: number) {
+async function setup(dailyMinutes: number, { finished = true } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
@@ -151,10 +152,12 @@ async function setup(dailyMinutes: number) {
 
   await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: NOW, status: "done" },
-    where: { lessonId: anchor.id, planId: plan.id },
-  });
+  if (finished) {
+    await prisma.planItem.updateMany({
+      data: { completedAt: NOW, status: "done" },
+      where: { lessonId: anchor.id, planId: plan.id },
+    });
+  }
 
   const thread = await prisma.lessonQuestionThread.create({
     data: { kind: "lesson", libraryLessonId: anchor.id, userId: user.id },
@@ -425,5 +428,46 @@ describe("deepening the topic in a lesson thread", () => {
       description: TITLE,
       visibility: "private",
     });
+  });
+
+  it("keeps the anchor's pending plan lesson without offering a redo of an earlier play", async () => {
+    const { anchor, goal, plan, thread, user } = await setup(40, { finished: false });
+
+    await learningEventFixture({
+      contentIds: { lessonId: anchor.id },
+      endedAt: NOW,
+      userId: user.id,
+    });
+
+    const anchorItem = () =>
+      prisma.planItem.findFirstOrThrow({ where: { lessonId: anchor.id, planId: plan.id } });
+
+    await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
+    mockDeepening();
+
+    const proposal = await proposeTutorPlanChange(
+      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
+    );
+
+    expect(proposal).toMatchObject({
+      change: { deepen: { incoming: [expect.objectContaining({ kind: "new" })] } },
+      status: "proposed",
+    });
+
+    if (proposal.status !== "proposed") {
+      return;
+    }
+
+    await expect(
+      decidePlanChange({
+        changeId: proposal.change.id,
+        goalId: goal.id,
+        input: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" } });
+
+    await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
+    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    expect(parsePlanSettings(stored.settings).lessonRedos ?? []).toStrictEqual([]);
   });
 });

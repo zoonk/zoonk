@@ -256,6 +256,9 @@ export async function computeDeepening({
   const available = {
     ...operation,
     lessonIds: operation.lessonIds.filter((id) => incomingMinutes.has(id)),
+    redo: context.items.some((item) => item.lessonId === anchor.id && item.status === "todo")
+      ? null
+      : operation.redo,
   };
 
   const attempts = allowShrink ? sizes(available) : [available];

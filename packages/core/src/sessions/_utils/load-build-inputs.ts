@@ -103,6 +103,7 @@ export async function loadSessionBuildInput(
   const { goal, keepsBlocks = false, keptLessonIds, localDate, now, userId } = context;
 
   const plan = await (context.dayPlan ?? loadDayPlan(context));
+  const { items } = plan;
   const settings = parsePlanSettings(plan.settings);
   const awaitingOutlines = plan.outlines === "awaiting";
 
@@ -244,7 +245,7 @@ export async function loadSessionBuildInput(
     unwritten: getDayUnwrittenTime({ reservedItems, today: localDate }),
   };
 
-  base.askedRedos = await loadAskedRedos({ ...base, date: localDate, settings, userId });
+  base.askedRedos = await loadAskedRedos({ ...base, date: localDate, items, settings, userId });
 
   if (!base.mockReplacesDay && !context.savedDay) {
     base.remedial = await loadDayRemediation({ context, plan });

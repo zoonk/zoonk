@@ -72,7 +72,7 @@ export async function getPlanEditLesson({
     skill && {
       anchor,
       area: getSkillArea({ graph, skill }),
-      finished: placed?.status === "done" || finished.has(anchor.id),
+      finished: placed?.status !== "todo" && (placed?.status === "done" || finished.has(anchor.id)),
       skill,
       stepTopic,
     }

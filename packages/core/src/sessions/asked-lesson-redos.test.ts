@@ -79,6 +79,27 @@ describe("requested lesson redos", () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it("serves the plan lesson alone when its earlier redo is still due", async () => {
+    const { lesson, open, plan, read, redo } = await setup();
+
+    const item = await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: 999,
+      scheduledFor: new Date(STUDY_DAY),
+      status: "todo",
+    });
+
+    const sessionId = await open(STUDY_DAY);
+
+    const blocks = await prisma.studySessionBlock.findMany({
+      where: { lessonId: lesson.id, sessionId },
+    });
+
+    expect(blocks).toMatchObject([{ payload: { planItemId: item.id } }]);
+    await expect(read()).resolves.toContainEqual({ ...redo, status: "pending" });
+  });
+
   it("carries a missed redo to an open day and atomically settles only the bound replay", async () => {
     const { goal, lesson, open, pending, plan, read, redo, user } = await setup();
 
@@ -157,6 +178,11 @@ describe("requested lesson redos", () => {
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: planItem.id } }),
     ).resolves.toMatchObject({ status: "todo" });
+
+    await prisma.planItem.update({
+      data: { completedAt: SESSION_NOW, status: "done" },
+      where: { id: planItem.id },
+    });
 
     vi.setSystemTime(daysAgo(-1));
     const next = await open("2026-10-01");

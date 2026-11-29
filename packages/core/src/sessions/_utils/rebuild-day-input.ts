@@ -122,7 +122,9 @@ function withoutKept({
 
   return {
     ...input,
-    askedRedos: input.askedRedos?.filter((block) => !redoIds.has(block.payload.lessonRedoId)),
+    askedRedos: input.askedRedos?.filter(
+      (block) => isNewLesson(block) && !redoIds.has(block.payload.lessonRedoId),
+    ),
     capsules: kinds.has("review") ? [] : input.capsules,
     checkpoints: input.checkpoints
       .filter((checkpoint) => !keptCheckpoints.has(checkpoint.planItemId))
