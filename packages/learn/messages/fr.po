@@ -2191,6 +2191,17 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Ce que tu dois exprimer"
 
+#: src/challenge/challenge-call-intro.tsx
+#: src/challenge/challenge-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/language/conversation/conversation-labels.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/session/use-block-copy.ts
+#: src/today/today-week-challenge.tsx
+msgctxt "7Y-wMz"
+msgid "Weekly challenge"
+msgstr "Défi hebdomadaire"
+
 #. A call in the language the learner studies. "Get your point across" means make yourself understood.
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "PK57-W"
@@ -2217,6 +2228,13 @@ msgstr "{count, plural, one {# objectif} other {# objectifs}}"
 msgctxt "u4uS38"
 msgid "{count} to win"
 msgstr "{count} pour gagner"
+
+#: src/challenge/challenge-call-intro.tsx
+#: src/checkpoints/checkpoint-result-view.tsx
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "5oy0X2"
+msgid "Weekly challenge done"
+msgstr "Défi hebdomadaire terminé"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2345,15 +2363,6 @@ msgstr "{correct, plural, =0 {# bonne réponse sur {total}} one {# réponse just
 msgctxt "jQav7N"
 msgid "Questions on what you studied this week."
 msgstr "Des questions sur ce que tu as étudié cette semaine."
-
-#: src/challenge/challenge-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/plan-diff/use-change-rows.ts
-#: src/session/use-block-copy.ts
-#: src/today/today-week-challenge.tsx
-msgctxt "7Y-wMz"
-msgid "Weekly challenge"
-msgstr "Défi hebdomadaire"
 
 #: src/challenge/challenge-intro.tsx
 #: src/mock/mock-answer-sheet.tsx
@@ -2704,11 +2713,6 @@ msgstr "Badge Chasseur de pièges"
 msgctxt "U_fdgH"
 msgid "What's next"
 msgstr "La suite"
-
-#: src/checkpoints/checkpoint-result-view.tsx
-msgctxt "5oy0X2"
-msgid "Weekly challenge done"
-msgstr "Défi hebdomadaire terminé"
 
 #: src/checkpoints/checkpoint-result-view.tsx
 #: src/language/conversation/call-stars-step.tsx
@@ -12715,6 +12719,12 @@ msgstr "Préparation en cours…"
 msgctxt "vrNWq4"
 msgid "Earned today"
 msgstr "Gagné aujourd’hui"
+
+#. Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions.
+#: src/session/use-block-copy.ts
+msgctxt "HS4tNy"
+msgid "A live call"
+msgstr ""
 
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts
