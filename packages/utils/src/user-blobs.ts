@@ -11,6 +11,25 @@ export function getSourceUploadFolder(userId: string): string {
   return getUserFolder({ folder: "sources", userId });
 }
 
+const FILE_EXTENSION = /\.[\dA-Za-z]{1,10}$/u;
+
+/**
+ * The file's name stays out of the path: Blob's SDK misreads a path that isn't ASCII when it signs an
+ * upload (https://github.com/vercel/storage/issues/1101). A new id names each file, and the extension
+ * tells Blob its type. Apple and Android build the same path.
+ */
+export function getSourceUploadPathname({
+  fileName,
+  userId,
+}: {
+  fileName: string;
+  userId: string;
+}): string {
+  const extension = FILE_EXTENSION.exec(fileName.trim())?.[0].toLowerCase() ?? "";
+
+  return `${getSourceUploadFolder(userId)}${crypto.randomUUID()}${extension}`;
+}
+
 export function getPrivateImageFolder(userId: string): string {
   return getUserFolder({ folder: "images", userId });
 }

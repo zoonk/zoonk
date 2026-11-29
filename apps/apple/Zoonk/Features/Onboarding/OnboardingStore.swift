@@ -503,8 +503,9 @@ final class OnboardingStore {
     }.value
   }
 
-  /// The file sits right in the learner's folder, under a name a URL reads as written, and its own
-  /// id keeps two files of the same name apart.
+  /// The file's name stays out of its path, as on the web (`getSourceUploadPathname`): Blob's SDK
+  /// can't sign a path that isn't ASCII. A new id names each file, and its extension tells Blob its
+  /// type.
   func attachFile(_ file: URL, goal: (id: String, language: String)? = nil) async throws
     -> AttachedSource
   {
@@ -512,17 +513,23 @@ final class OnboardingStore {
       throw OnboardingError.signUpRequired
     }
 
-    let name = file.lastPathComponent
-      .replacing(/[\/\\%?#\p{Cc}]/.matchingSemantics(.unicodeScalar), with: "-")
-      .replacing(/\s+$/, with: "")
-    let pathname = "sources/\(userID)/\(UUID().uuidString.lowercased())-\(name)"
+    let fileName = file.lastPathComponent
+    let id = UUID().uuidString.lowercased()
+    let pathname = "sources/\(userID)/\(id)\(Self.uploadExtension(fileName))"
 
     return try await Task { [cache, api] in
       try await cache.onboardingWrite { identity in
         try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
-        return try await api.attach(.file(pathname, goal: goal), token: identity.bearerToken)
+        return try await api.attach(
+          .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)
       }
     }.value
+  }
+
+  static func uploadExtension(_ fileName: String) -> String {
+    let trimmed = fileName.trimmingCharacters(in: .whitespaces)
+    let match = trimmed.firstMatch(of: /\.[0-9A-Za-z]{1,10}$/)
+    return match.map { String($0.output).lowercased() } ?? ""
   }
 
   func readStatus(sourceID: String) async throws -> SourceReadStatus {
