@@ -1,7 +1,6 @@
 import "server-only";
-import { type PlanItem, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type PlanItem, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../../plans/change-goal-plan";
 import {
@@ -14,10 +13,10 @@ import { type PlanEffect } from "../../plans/planner/plan-effect";
 import { type PlanChangeRefusal } from "../../plans/planner/plan-operations";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
 import { isWeeklyMoveDateAllowed } from "../../plans/planner/weekly-move-date";
-import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
-import { readBlockPayload } from "../../sessions/block-payload";
 import { type StudySessionTimeZoneInput } from "../../sessions/contract";
 import { isWeeklyChallengeItem } from "./load-weekly-challenge";
+import { canMoveChallengeBlock } from "./movable-challenge-block";
+import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
 
 const MONDAY = 1;
 const DAYS_PER_WEEK = 7;
@@ -117,6 +116,25 @@ export function canMoveToMonday(input: Parameters<typeof getMovableDay>[0]): boo
   );
 }
 
+export async function canMoveChallengeOnMonday({
+  challenge,
+  todayBlock,
+}: {
+  challenge: OwnedChallenge;
+  todayBlock: ChallengeBlock | null;
+}): Promise<boolean> {
+  if (
+    !isWeeklyChallengeItem(challenge.item) ||
+    (todayBlock && !canMoveChallengeBlock(todayBlock))
+  ) {
+    return false;
+  }
+
+  const rules = await loadChallengeMoveRules(challenge.goal.id);
+
+  return canMoveToMonday({ item: challenge.item, rules, today: challenge.today });
+}
+
 export function findChallengeOn({ date, planId }: { date: Date; planId: string }) {
   return prisma.planItem.findFirst({
     where: { kind: { in: ["checkpoint", "mock"] }, planId, scheduledFor: date, status: "todo" },
@@ -124,19 +142,15 @@ export function findChallengeOn({ date, planId }: { date: Date; planId: string }
 }
 
 export async function applyChallengeMove({
-  block,
   from,
   goalId,
   input,
   planId,
-  userId,
 }: {
-  block: Pick<StudySessionBlock, "id" | "sessionId"> | null;
   from: Date;
   goalId: string;
   input: StudySessionTimeZoneInput;
   planId: string;
-  userId: string;
 }): Promise<ApplyChallengeMoveResult> {
   const to = getNextMonday(from);
 
@@ -157,24 +171,7 @@ export async function applyChallengeMove({
     return result;
   }
 
-  const [moved] = await Promise.all([
-    findChallengeOn({ date: to, planId }),
-    block
-      ? writeLearnerChange({ userId }, async (tx) => {
-          const changed = await tx.studySessionBlock.updateMany({
-            data: { status: "skipped" },
-            where: { id: block.id, status: "pending" },
-          });
-
-          if (changed.count === 0) {
-            return unchanged(null);
-          }
-
-          await oweStartedDaySettlements(tx, [block]);
-          return null;
-        })
-      : null,
-  ]);
+  const moved = await findChallengeOn({ date: to, planId });
 
   return {
     move: {
@@ -193,28 +190,6 @@ export async function findMovedFrom(changeId: string): Promise<Date | null> {
   const operation = payload?.operations.find((entry) => entry.kind === "moveWeeklyEvent");
 
   return operation?.kind === "moveWeeklyEvent" ? fromIsoDate(operation.from) : null;
-}
-
-export async function restoreChallengeBlock({
-  block,
-  challenge,
-  userId,
-}: {
-  block: Pick<StudySessionBlock, "id" | "payload">;
-  challenge: Pick<PlanItem, "id">;
-  userId: string;
-}): Promise<void> {
-  await writeLearnerChange({ userId }, async (tx) => {
-    const changed = await tx.studySessionBlock.updateMany({
-      data: {
-        payload: { ...readBlockPayload(block), planItemId: challenge.id },
-        status: "pending",
-      },
-      where: { id: block.id, status: "skipped" },
-    });
-
-    return changed.count === 0 ? unchanged(null) : null;
-  });
 }
 
 export async function loadMoveEffect({

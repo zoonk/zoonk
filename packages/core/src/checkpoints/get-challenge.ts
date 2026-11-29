@@ -19,7 +19,7 @@ import { countBlockRecordings } from "./_utils/boss-recordings";
 import { getAvailableChallengeStatus } from "./_utils/challenge-availability";
 import { loadChallengeCall } from "./_utils/challenge-call";
 import { readTodayBlockStatus } from "./_utils/challenge-day";
-import { canMoveToMonday, loadChallengeMoveRules, loadMoveEffect } from "./_utils/challenge-move";
+import { canMoveChallengeOnMonday, loadMoveEffect } from "./_utils/challenge-move";
 import { readBossOffer } from "./_utils/challenge-offer";
 import { needsPlus } from "./_utils/challenge-plus";
 import { isChallengeReached } from "./_utils/challenge-reach";
@@ -54,22 +54,6 @@ function getKind(challenge: OwnedChallenge): CheckpointKind {
   }
 
   return isFinalBoss({ boss: challenge.item, items: challenge.items }) ? "finalBoss" : "boss";
-}
-
-async function canMove({
-  challenge,
-  todayBlock,
-}: {
-  challenge: OwnedChallenge;
-  todayBlock: ChallengeBlock | null;
-}): Promise<boolean> {
-  if (!isWeeklyChallengeItem(challenge.item) || (todayBlock && todayBlock.status !== "pending")) {
-    return false;
-  }
-
-  const rules = await loadChallengeMoveRules(challenge.goal.id);
-
-  return canMoveToMonday({ item: challenge.item, rules, today: challenge.today });
 }
 
 function findPhase(challenge: OwnedChallenge) {
@@ -277,7 +261,7 @@ export async function getChallenge({
 
   const [size, canMoveIt, counts, recordings, topics, call, moved] = await Promise.all([
     loadChallengeSize({ block: previewBlock, challenge, plannedBlock }),
-    status !== "plusRequired" && canMove({ challenge, todayBlock }),
+    status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
     loadMilestoneCounts(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, challenge }),

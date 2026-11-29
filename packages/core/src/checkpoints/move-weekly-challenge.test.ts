@@ -5,16 +5,13 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  LEARNER_LOCK,
-  holdLearnerLock,
-  waitForBlockedStatement,
-} from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { runOwedSettlements } from "../sessions/_test-utils/owed-settlements";
-import { applyChallengeMove, restoreChallengeBlock } from "./_utils/challenge-move";
+import { readBlockPayload } from "../sessions/block-payload";
+import { setStudyBlockSkipped } from "../sessions/set-study-block-skipped";
+import { getChallenge } from "./get-challenge";
 import { moveChallenge, undoChallengeMove } from "./move-challenge";
 import { moveWeeklyChallenge, undoWeeklyChallengeMove } from "./move-weekly-challenge";
 
@@ -177,6 +174,116 @@ describe(moveWeeklyChallenge, () => {
     expect(restored.payload).toMatchObject({ planItemId: back.id });
   });
 
+  it.each(["session", "challenge"] as const)(
+    "removes Put back from a learner-skipped challenge moved from the %s and restores the skip on Undo",
+    async (entry) => {
+      const { block, challenge } = await setup();
+      const input = { timeZone: "UTC" };
+      const target = { blockId: block.id, kind: "block" as const };
+
+      const readBlock = () =>
+        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+      await expect(
+        setStudyBlockSkipped({ ...input, skipRevision: null, skipped: true, target }),
+      ).resolves.toMatchObject({ status: "applied" });
+
+      const before = await readBlock();
+      const { skipRevision, skippedAt } = readBlockPayload(before);
+      expect(skippedAt).toBe(CHALLENGE_DAY.toISOString());
+
+      await expect(getChallenge({ input, planItemId: challenge.id })).resolves.toMatchObject({
+        challenge: { canMove: true },
+        status: "ready",
+      });
+
+      const moved =
+        entry === "session"
+          ? await moveWeeklyChallenge({ blockId: block.id, input })
+          : await moveChallenge({ input, planItemId: challenge.id });
+
+      expect(moved).toMatchObject({ move: { date: "2020-10-12" }, status: "moved" });
+
+      if (moved.status !== "moved" || !moved.move.changeId) {
+        throw new Error("Expected the moved challenge and its Undo");
+      }
+
+      const movedBlock = await readBlock();
+      expect(movedBlock.status).toBe("skipped");
+      expect(readBlockPayload(movedBlock).skippedAt).toBeUndefined();
+
+      const putBack = { ...input, skipRevision: skipRevision ?? null, skipped: false, target };
+
+      await expect(setStudyBlockSkipped(putBack)).resolves.toStrictEqual({
+        status: "notSkippable",
+      });
+
+      const undone =
+        "planItemId" in moved.move && typeof moved.move.planItemId === "string"
+          ? await undoChallengeMove({
+              changeId: moved.move.changeId,
+              input,
+              planItemId: moved.move.planItemId,
+            })
+          : await undoWeeklyChallengeMove({
+              blockId: block.id,
+              changeId: moved.move.changeId,
+              input,
+            });
+
+      expect(undone.status).toBe("undone");
+
+      await expect(readBlock()).resolves.toMatchObject({
+        payload: before.payload,
+        status: "skipped",
+      });
+
+      await expect(setStudyBlockSkipped(putBack)).resolves.toMatchObject({ status: "applied" });
+    },
+  );
+
+  it("leaves an unrelated weekly challenge skipped when undoing a move without a saved block", async () => {
+    const { block, challenge, plan } = await setup();
+    const input = { timeZone: "UTC" };
+
+    const other = await prisma.planItem.findFirstOrThrow({
+      where: { id: { not: challenge.id }, kind: "checkpoint", planId: plan.id },
+    });
+
+    await prisma.studySessionBlock.update({
+      data: { payload: { ...readBlockPayload(block), planItemId: other.id } },
+      where: { id: block.id },
+    });
+
+    await expect(
+      setStudyBlockSkipped({
+        ...input,
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: block.id, kind: "block" },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const before = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const moved = await moveChallenge({ input, planItemId: challenge.id });
+
+    if (moved.status !== "moved" || !moved.move.changeId || !moved.move.planItemId) {
+      throw new Error("Expected the moved challenge and its Undo");
+    }
+
+    await expect(
+      undoChallengeMove({
+        changeId: moved.move.changeId,
+        input,
+        planItemId: moved.move.planItemId,
+      }),
+    ).resolves.toMatchObject({ status: "undone" });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toStrictEqual(before);
+  });
+
   it("refills a started day whose last open block was the moved challenge", async () => {
     const { block, plan, session, user } = await setup();
 
@@ -322,79 +429,5 @@ describe(moveWeeklyChallenge, () => {
     await expect(moveWeeklyChallenge({ blockId: block.id, input: {} })).resolves.toStrictEqual({
       status: "notMovable",
     });
-  });
-});
-
-describe("challenge block learner locks", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(MONDAY);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it.each(["pending", "completed"] as const)(
-    "marks the move and only a changed %s block",
-    async (status) => {
-      const { block, challenge, plan, user } = await setup();
-      await prisma.studySessionBlock.update({ data: { status }, where: { id: block.id } });
-
-      const result = await applyChallengeMove({
-        block,
-        from: challenge.scheduledFor!,
-        goalId: plan.goalId,
-        input: { timeZone: "UTC" },
-        planId: plan.id,
-        userId: user.id,
-      });
-
-      expect(result.status).toBe("moved");
-
-      await expect(statusOf(block.id)).resolves.toBe(
-        status === "pending" ? "skipped" : "completed",
-      );
-    },
-  );
-
-  it("marks a restored block once and leaves a repeated restore unchanged", async () => {
-    const user = await userFixture();
-    const session = await studySessionFixture({ userId: user.id });
-    const block = await studySessionBlockFixture({ sessionId: session.id, status: "skipped" });
-    const challenge = { id: crypto.randomUUID() };
-    await restoreChallengeBlock({ block, challenge, userId: user.id });
-    await restoreChallengeBlock({ block, challenge, userId: user.id });
-    await expect(statusOf(block.id)).resolves.toBe("pending");
-  });
-
-  it("serializes competing restores at the learner marker before locking the block", async () => {
-    const user = await userFixture();
-    const session = await studySessionFixture({ userId: user.id });
-    const block = await studySessionBlockFixture({ sessionId: session.id, status: "skipped" });
-    const challenge = { id: crypto.randomUUID() };
-
-    const holder = holdLearnerLock({
-      beforeCommit: async (transaction) => {
-        await transaction.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${block.id}::uuid FOR UPDATE`;
-      },
-      userId: user.id,
-    });
-
-    const pid = await holder.pid;
-
-    const contenders = Promise.all([
-      restoreChallengeBlock({ block, challenge, userId: user.id }),
-      restoreChallengeBlock({ block, challenge, userId: user.id }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      holder.release();
-      await Promise.all([holder.done, contenders]);
-    }
-
-    await expect(contenders).resolves.toHaveLength(2);
   });
 });

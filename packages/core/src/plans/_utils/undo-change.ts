@@ -18,9 +18,11 @@ import { followPlanToday } from "./follow-plan-today";
 import { markPlanWrite } from "./mark-plan-write";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
+import { type PlanSnapshot } from "./plan-snapshot";
 import { revalidatePlanTags } from "./replan";
 import { canRestore, loadPlanSnapshot, restorePlan } from "./restore-plan";
 import { undoTestOutResult } from "./undo-test-out-result";
+import { restoreMovedWeeklyBlock } from "./weekly-move-block";
 
 async function isAskedAgain({
   change,
@@ -95,6 +97,30 @@ async function undoTestAnalytics({
     : null;
 }
 
+async function lockUndoDay({
+  context,
+  keepSession,
+  snapshot,
+  tx,
+}: {
+  context: PlanContext;
+  keepSession: boolean;
+  snapshot: PlanSnapshot;
+  tx: TransactionClient;
+}) {
+  if (keepSession || !snapshot.todaySession) {
+    return null;
+  }
+
+  return lockDaySession({
+    goalId: context.goal.id,
+    localDate: context.today,
+    snapshot: snapshot.todaySession,
+    tx,
+    userId: context.goal.userId,
+  });
+}
+
 export async function undoChange({
   change,
   context,
@@ -156,16 +182,7 @@ export async function undoChange({
       });
     }
 
-    const session =
-      !keepSession &&
-      snapshot.todaySession &&
-      (await lockDaySession({
-        goalId: context.goal.id,
-        localDate: context.today,
-        snapshot: snapshot.todaySession,
-        tx,
-        userId: context.goal.userId,
-      }));
+    const session = await lockUndoDay({ context, keepSession, snapshot, tx });
 
     for (const [completedAt, group] of testedOut) {
       // oxlint-disable-next-line no-await-in-loop -- Restore the snapshot dates under the plan lock.
@@ -180,6 +197,8 @@ export async function undoChange({
     }
 
     await restorePlan({ context: writeContext, items, snapshot, tx });
+
+    await restoreMovedWeeklyBlock({ block: payload.movedChallengeBlock, session, tx });
 
     if (keepSession) {
       await keepOpenSessionSelection(tx, {

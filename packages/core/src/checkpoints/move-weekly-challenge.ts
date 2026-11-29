@@ -8,13 +8,8 @@ import { type PlanChangeRefusal } from "../plans/planner/plan-operations";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import { getSession } from "../users/get-session";
-import {
-  applyChallengeMove,
-  findChallengeOn,
-  getMovableDay,
-  loadChallengeMoveRules,
-  restoreChallengeBlock,
-} from "./_utils/challenge-move";
+import { applyChallengeMove, getMovableDay, loadChallengeMoveRules } from "./_utils/challenge-move";
+import { canMoveChallengeBlock } from "./_utils/movable-challenge-block";
 
 type WeeklyChallengeMove = { changeId: string | null; date: string };
 
@@ -76,18 +71,11 @@ export async function moveWeeklyChallenge({
 
   const from = getMovableDay({ item, rules, today });
 
-  if (block.status !== "pending" || !item || !from) {
+  if (!canMoveChallengeBlock(block) || !item || !from) {
     return { status: "notMovable" };
   }
 
-  const result = await applyChallengeMove({
-    block,
-    from,
-    goalId: goal.id,
-    input,
-    planId: item.planId,
-    userId: goal.userId,
-  });
+  const result = await applyChallengeMove({ from, goalId: goal.id, input, planId: item.planId });
 
   if (result.status !== "moved") {
     return result;
@@ -121,19 +109,6 @@ export async function undoWeeklyChallengeMove({
 
   if (result.status !== "updated") {
     return { status: result.status === "invalid" ? "conflict" : result.status };
-  }
-
-  const plan = await prisma.plan.findUnique({
-    select: { id: true },
-    where: { goalId: found.goal.id },
-  });
-
-  const challenge = plan
-    ? await findChallengeOn({ date: found.block.session.localDate, planId: plan.id })
-    : null;
-
-  if (challenge) {
-    await restoreChallengeBlock({ block: found.block, challenge, userId: found.goal.userId });
   }
 
   return { status: "undone" };

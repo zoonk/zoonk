@@ -1,8 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { type PlanChangeRefusal } from "../plans/planner/plan-operations";
-import { readBlockPayload } from "../sessions/block-payload";
 import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import {
   type ChallengeMove,
@@ -11,14 +9,9 @@ import {
   findMovedFrom,
   getMovableDay,
   loadChallengeMoveRules,
-  restoreChallengeBlock,
 } from "./_utils/challenge-move";
-import {
-  type OwnedChallenge,
-  findChallengeBlock,
-  findOwnedChallenge,
-  getTodayBlock,
-} from "./_utils/owned-challenge";
+import { canMoveChallengeBlock } from "./_utils/movable-challenge-block";
+import { findChallengeBlock, findOwnedChallenge, getTodayBlock } from "./_utils/owned-challenge";
 
 export type MoveChallengeResult =
   | { move: ChallengeMove; status: "moved" }
@@ -53,30 +46,16 @@ export async function moveChallenge({
   const todayBlock = getTodayBlock({ block, today: challenge.today });
   const from = getMovableDay({ item: challenge.item, rules, today: challenge.today });
 
-  if (!from || (todayBlock && todayBlock.status !== "pending")) {
+  if (!from || (todayBlock && !canMoveChallengeBlock(todayBlock))) {
     return { status: "notMovable" };
   }
 
   return applyChallengeMove({
-    block: todayBlock,
     from,
     goalId: challenge.goal.id,
     input,
     planId: challenge.item.planId,
-    userId: challenge.userId,
   });
-}
-
-async function findSkippedWeeklyBlock(challenge: OwnedChallenge) {
-  const blocks = await prisma.studySessionBlock.findMany({
-    where: {
-      kind: "checkpoint",
-      session: { goalId: challenge.goal.id, localDate: challenge.today, userId: challenge.userId },
-      status: "skipped",
-    },
-  });
-
-  return blocks.find((block) => readBlockPayload(block).checkpoint?.kind === "weekly") ?? null;
 }
 
 /** Requires the moved challenge's new plan item and an unchanged plan; returns its restored item. */
@@ -114,13 +93,6 @@ export async function undoChallengeMove({
   const restored = from
     ? await findChallengeOn({ date: from, planId: challenge.item.planId })
     : null;
-
-  const backToday = from?.getTime() === challenge.today.getTime();
-  const block = restored && backToday ? await findSkippedWeeklyBlock(challenge) : null;
-
-  if (restored && block) {
-    await restoreChallengeBlock({ block, challenge: restored, userId: challenge.userId });
-  }
 
   return { planItemId: restored?.id ?? null, status: "undone" };
 }
