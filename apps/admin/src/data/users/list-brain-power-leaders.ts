@@ -68,10 +68,12 @@ function listBrainPowerByUser({
   return prisma.dailyProgress.groupBy({
     _sum: { brainPowerEarned: true, lessonsCompleted: true, timeSpentSeconds: true },
     by: ["userId"],
+    having: { brainPowerEarned: { _sum: { gt: 0 } } },
     orderBy: [{ _sum: { brainPowerEarned: "desc" } }, { userId: "asc" }],
     skip: offset,
     take: limit,
-    where: getBrainPowerProgressWhere({ startDate }),
+    // Every day in the period, so lessons and time on a day without Brain Power still count.
+    where: { date: { gte: startDate } },
   });
 }
 
