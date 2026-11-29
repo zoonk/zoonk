@@ -95,7 +95,6 @@ struct DrillIdeaView: View {
   }
 }
 
-/// The screen of ideas' bar: Start, and the buddy's Ask beside it.
 struct DrillIdeaActions: View {
   let ask: PracticeAskTarget?
   let start: () -> Void

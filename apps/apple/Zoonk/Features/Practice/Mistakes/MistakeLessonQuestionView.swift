@@ -95,8 +95,8 @@ struct MistakeLessonQuestionView: View {
     pressedWithFocus = focuses?.has(control) == true ? control : nil
   }
 
-  /// As main's `getPracticeTutorItem`: a timed screen's clock never waits on the buddy, so it's
-  /// offered there only once the answer is checked.
+  /// A timed screen's clock never waits on the buddy, so it's offered there only once the answer is
+  /// checked.
   private var offersAsk: Bool {
     let answered = grade.map { $0.lessonResult?.checked != false } ?? false
     return entry.tutorAvailable && (answered || entry.drill.timeLimitSeconds == nil)

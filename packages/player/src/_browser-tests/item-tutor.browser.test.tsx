@@ -111,7 +111,6 @@ function earlierDayTurns(api: ReturnType<typeof stubTutorApi>) {
 const FIRST_LESSON = crypto.randomUUID();
 const SECOND_LESSON = crypto.randomUUID();
 
-/** A run whose drills each open on their lesson's ideas, in one mounted tutor. */
 function IdeaScreens() {
   const [lessonId, setLessonId] = useState(FIRST_LESSON);
   const root = getTaskAsideRootProps();

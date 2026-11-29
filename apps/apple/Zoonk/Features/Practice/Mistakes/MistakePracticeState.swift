@@ -116,9 +116,6 @@ struct MistakePracticeState: Equatable {
     }
   }
 
-  /// What the buddy's Ask is about, as main's `getPracticeTutorItem`: the drill's lesson on its
-  /// screen of ideas, even when the question has no buddy, then the question, a timed one only once
-  /// answered.
   var askTarget: PracticeAskTarget? {
     guard let step else { return nil }
 

@@ -23,10 +23,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 
-/**
- * Main's aside beside a teaching screen on wide screens, on the learner's page of a spread: two of
- * the buddy's [suggestions] for the screen, ready to send, or anything else.
- */
 @Composable
 fun ScreenHelp(
     identity: TutorIdentity,
@@ -55,11 +51,7 @@ fun ScreenHelp(
     }
 }
 
-/**
- * The help that opens the conversation about [scope] itself, a suggestion picked waiting in its
- * composer under [quote]. The conversation shows only while the help does, so a book folding to one
- * column never covers it with a sheet.
- */
+/** The conversation shows only while the help does, so a book folding to one column never covers it with a sheet. */
 @Composable
 fun ScreenHelp(
     scope: TutorScope,

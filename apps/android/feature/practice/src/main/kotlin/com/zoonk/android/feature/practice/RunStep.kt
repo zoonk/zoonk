@@ -557,10 +557,6 @@ internal fun RunAskButton(
     }
 }
 
-/**
- * What the buddy on a run's question is about, as main: the lesson behind a drill's screen of ideas, which has its buddy
- * even where the question has none, then the question. None on a placement question, nor on a timed one before its answer.
- */
 internal fun runTutorScope(
     question: Question,
     run: QuestionRun,
@@ -576,17 +572,11 @@ internal fun runTutorScope(
     }
 }
 
-/** A content gap's screen of ideas asks about their lesson, in that lesson's own conversation. */
 internal val Drill.ideasTutorScope: TutorScope.Lesson?
     get() = lesson?.tutorScope
 
 private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 
-/**
- * A drill's screen of ideas: the ideas on the screen's page and, across a spread, the buddy's help with
- * their lesson on the turn's page, as beside a lesson's explanation. Where nobody [asks] (a placement
- * question) or the learner can't ask yet, that page stays blank and Start keeps its Ask.
- */
 @Composable
 internal fun IdeasPage(
     drill: Drill,
@@ -602,10 +592,6 @@ internal fun IdeasPage(
     }
 }
 
-/**
- * The buddy beside a drill's screen of ideas, offering the lesson's own suggestions as the lesson does.
- * Across a spread the help on the turn's page asks instead ([IdeasPage]).
- */
 @Composable
 internal fun IdeasAskButton(
     lesson: Drill.Lesson,

@@ -39,7 +39,6 @@ private const val PRACTICE_BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun strings(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
 
-/** A learner who can ask the buddy, Zu, whose conversations in [threads] are still empty. */
 internal fun signedInApp(
     context: Context,
     vararg threads: TutorThreadKey,
@@ -61,7 +60,6 @@ internal fun signedInApp(
 private const val RESTORE_TRIES = 100
 private const val RESTORE_WAIT_MILLIS = 20L
 
-/** A content gap's drill, which brings its lesson's ideas back before the questions. */
 internal val RETEACH =
     JsonObject(
         mapOf(

@@ -19,10 +19,6 @@ import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
 
-/**
- * Main's quote under the sheet's header: the question, the learner's answer to it, or the lesson
- * the conversation is about, in two lines at most behind a rule at its start.
- */
 @Composable
 internal fun TutorQuote(
     scope: TutorScope,

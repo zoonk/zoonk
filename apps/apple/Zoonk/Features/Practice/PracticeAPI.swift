@@ -63,7 +63,6 @@ struct MistakePracticeEntry: Equatable, Identifiable {
   var showing: String
   var lesson: MistakeLessonReplay? = nil
   var tutorAvailable = true
-  /// The question as the learner missed it, which the buddy's sheet quotes.
   var missedQuestion = ""
 
   var id: String { mistakeId }

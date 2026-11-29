@@ -129,10 +129,6 @@ class RunSpreadTest {
         rule.onNodeWithText("Check").assertIsEnabled()
     }
 
-    /**
-     * Beside a drill's ideas on an open book, the buddy's help asks about their lesson in place of Start's Ask. What it
-     * opened sits on the page after the fold, so closing the book closes it, and Start gets its Ask back.
-     */
     @Test
     @Config(qualifiers = BOOK)
     fun theHelpBesideADrillsIdeasClosesWithTheBook() {

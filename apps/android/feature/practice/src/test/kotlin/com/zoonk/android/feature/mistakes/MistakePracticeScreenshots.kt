@@ -174,7 +174,6 @@ class MistakePracticeScreenshots {
         write(name, sheet)
     }
 
-    /** The buddy's sheet, as its Ask opens it. */
     private fun ask() {
         rule.onNodeWithContentDescription("Ask Zu", substring = true).performClick()
         rule.waitForIdle()

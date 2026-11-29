@@ -89,8 +89,6 @@ final class QuestionBlockRun {
     return previous?.mistakeId != question.mistakeId
   }
 
-  /// What the buddy's Ask is about, as main's `getBlockTutorItem`: a drill's lesson on its screen
-  /// of ideas, then the question, never a placement one, and a timed one only once answered.
   var askTarget: PracticeAskTarget? {
     if drillStage == .idea {
       return drill?.lesson.map(PracticeAskTarget.lesson)

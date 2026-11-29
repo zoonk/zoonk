@@ -386,7 +386,6 @@ private fun suggestion(
     @StringRes label: Int,
 ) = TutorSuggestion(stringResource(label))
 
-/** Main's `wordTutorSuggestions`: a lesson's own suggestions in the app's language, for a lesson asked about outside its player. */
 @Composable
 fun lessonTutorSuggestions(): List<TutorSuggestion> =
     listOf(
