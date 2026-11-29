@@ -84,6 +84,7 @@ import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
+import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -544,12 +545,16 @@ internal fun RunAskButton(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    runTutorScope(question, run, blockId)?.let { TutorAskButton(it, app, navigator) }
+    when (val scope = runTutorScope(question, run, blockId)) {
+        null -> Unit
+        is TutorScope.Lesson -> IdeasAskButton(scope, app, navigator)
+        else -> TutorAskButton(scope, app, navigator)
+    }
 }
 
 /**
- * What the buddy on a run's question is about, as main: the lesson behind a drill's screen of ideas, then the question.
- * None on a placement question, nor on a timed one before its answer.
+ * What the buddy on a run's question is about, as main: the lesson behind a drill's screen of ideas, which has its buddy
+ * even where the question has none, then the question. None on a placement question, nor on a timed one before its answer.
  */
 internal fun runTutorScope(
     question: Question,
@@ -558,16 +563,25 @@ internal fun runTutorScope(
 ): TutorScope? {
     val checked = run.phase as? RunPhase.Checked
     return when {
-        !question.tutorAvailable || question.placement -> null
+        question.placement -> null
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
+        !question.tutorAvailable -> null
         question.drill?.timeLimitSeconds != null && checked == null -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
 
 /** A content gap's screen of ideas asks about their lesson, in that lesson's own conversation. */
-internal val Drill.ideasTutorScope: TutorScope?
+internal val Drill.ideasTutorScope: TutorScope.Lesson?
     get() = lesson?.let { TutorScope.Lesson(it.id) }
+
+/** The buddy beside a drill's screen of ideas, offering the lesson's own suggestions as the lesson does. */
+@Composable
+internal fun IdeasAskButton(
+    scope: TutorScope.Lesson,
+    app: AppContainer,
+    navigator: AppNavigator,
+) = TutorAskButton(scope, app, navigator, lessonSuggestions = lessonTutorSuggestions())
 
 /** A timed drill's clock never waits on a menu, so its question is reported once answered. */
 internal fun runReportTarget(

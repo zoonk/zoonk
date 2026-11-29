@@ -45,6 +45,7 @@ import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.DrillStage
+import com.zoonk.android.feature.practice.IdeasAskButton
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -165,9 +166,7 @@ internal fun MistakeLessonQuestion(
             if (ideas) {
                 TaskActions { width ->
                     DrillStartButton(viewModel::startDrill, width)
-                    task.drill.ideasTutorScope
-                        ?.takeIf { task.tutorAvailable }
-                        ?.let { TutorAskButton(it, app, navigator) }
+                    task.drill.ideasTutorScope?.let { IdeasAskButton(it, app, navigator) }
                 }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {

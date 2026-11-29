@@ -106,12 +106,15 @@
   "tutor_step_closed": "b6f490947c4f148ee2cca7ccca6484384dba414f8bf6b986fc67c933a5732b53",
   "tutor_step_open_failed": "0a9667107e136c516fedcf922fe47f5fe287f82a02937cce88feaa56fd74f563",
   "tutor_suggest_chapter": "c8d9c2bfcd36db4b63b5a2ed7c9c2ae471b6c1c9679a0319252ff432a2dfa9ab",
+  "tutor_suggest_deeper": "783f7174aea190b429cdf36240b46253a09a356f6652d08050f34c894b9460dc",
+  "tutor_suggest_example": "33ad0b74476fe640224dd7243b17b7ee6bd811a6dd0a0200c8f540212b423e8d",
   "tutor_suggest_item_asking": "e262a3172605ebd30963443c715f5794c08a38e4a67b33db50548ccabe482fe8",
   "tutor_suggest_item_idea": "3887b9b9f618367b95c6f5c1b343fb519693c646387d6e4033d451e4b6cdc015",
   "tutor_suggest_mock_missed": "9b618635c616e6d037e76e1ca1ac8c93c9f321198626c98b2e5f3ec9bf0edad3",
   "tutor_suggest_mock_practice": "49773bcbd3abd157f4216fbd23a2c4830bbd7b59912d6bebff007418935bbf82",
   "tutor_suggest_plan_next": "e9b70fecd0d235b2a86de083e24d21c4c32b1faaaf485ae48497b1aafda1b159",
   "tutor_suggest_plan_today": "0524ba21156497ff4aaba5fe2bad12a086a8db0f15bce72885b261bb71b45db5",
+  "tutor_suggest_simpler": "de4aca6072c1f5686ea2ef399bc6d9d25482a9cfbf2c3cbd83b08dcfc11b7a0d",
   "tutor_suggest_subject_cover": "0290c4d4d776ce1e8da502378069447d531bb3971125a08fee152220eda4f815",
   "tutor_suggest_subject_left": "2bc80b9c65759fb4e99dce2c729b4082ba6ab0be1b3d153cd9b8a643096dbe4e",
   "tutor_suggest_walk_through": "d5f25c855ef2268b5d0833ea8bf765af9805088e3f39469ffa68ecd143934c75",
@@ -188,6 +191,9 @@
     <string name="tutor_suggest_subject_cover">내 계획에 이 내용이 다 들어 있나요?</string>
     <string name="tutor_suggest_item_asking">이 문제는 무엇을 묻고 있나요?</string>
     <string name="tutor_suggest_item_idea">이 문제는 어떤 개념을 다루나요?</string>
+    <string name="tutor_suggest_simpler">더 쉽게 설명해 주세요</string>
+    <string name="tutor_suggest_deeper">더 깊이 알고 싶어요</string>
+    <string name="tutor_suggest_example">다른 예를 들어 주세요</string>
     <string name="tutor_link_title">이 링크를 열까요?</string>
     <string name="tutor_link_description">이 링크는 Zoonk 외부 웹사이트로 연결돼요.</string>
     <string name="tutor_link_cancel">취소</string>

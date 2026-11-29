@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.launch
 
 /**
@@ -382,6 +383,15 @@ private fun tutorSuggestions(
 private fun suggestion(
     @StringRes label: Int,
 ) = TutorSuggestion(stringResource(label))
+
+/** Main's `wordTutorSuggestions`: a lesson's own suggestions in the app's language, for a lesson asked about outside its player. */
+@Composable
+fun lessonTutorSuggestions(): List<TutorSuggestion> =
+    listOf(
+        TutorSuggestion(stringResource(R.string.tutor_suggest_simpler), LessonTutorSuggestion.Id.SIMPLER.value),
+        TutorSuggestion(stringResource(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
+        TutorSuggestion(stringResource(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
+    )
 
 private const val SHEET_SHARE = 0.7f
 private val HEADER_AVATAR_SIZE = 28.dp

@@ -106,12 +106,15 @@
   "tutor_step_closed": "111e27a41cd84d313b8a34b451d3a8baabadb9055111731e973de5b866519bee",
   "tutor_step_open_failed": "40da020b6c15068e941c7113a539be07824d53b1d7d858dfdcf027177fb01c69",
   "tutor_suggest_chapter": "a0cf82e56b55758f56df103fcbd2eea55063b0820b99f9e91756594c0d04086c",
+  "tutor_suggest_deeper": "4d2e2ae85e9d5d7b0d22ed95ba2e3ca75e9b459ca09b473aa3afbc4fdd0bfcf2",
+  "tutor_suggest_example": "eadd6d6af6c25880b9a3d1661155b6518fbcc612b945f6d16cad56e6eaf7cb36",
   "tutor_suggest_item_asking": "a67038d3864774899a2339a3fc30b0ea1cbf5573b512fbb14fcec79f6107fa21",
   "tutor_suggest_item_idea": "e9166243e0e6a5c46d7300a52b58a2bd32b50156d5bea4f64fb82c764cdf5168",
   "tutor_suggest_mock_missed": "f635bc97578fa496f5de820ae2cc65e06928046dd552f42e1e2ddcb7b7670976",
   "tutor_suggest_mock_practice": "2432feb754f3223e2777b7e30b4483d1d7fe92a523fa19f7d325ae78a6606c50",
   "tutor_suggest_plan_next": "3bd6c559e1347c0ad059067f28ccf33e30c4aadb069f2bba802ae2272e9013b8",
   "tutor_suggest_plan_today": "12aca650ca5f0f23835c057e422a8a14146eb7cd5ed9702ceefda4cb960d796e",
+  "tutor_suggest_simpler": "ab92a055264edb91fbd9a252f9b9a4f42ff87cf891935332b3d22d26fc374bdf",
   "tutor_suggest_subject_cover": "34eb934c3575ec86977a3945cc7f341c83b06f09dbdb17792023ccbef40902c4",
   "tutor_suggest_subject_left": "c64f67f43b3fc7b4fb576cdc6f68c0f9d278f599e6b4c210b27068bafea2ac71",
   "tutor_suggest_walk_through": "6229df574dc44af3d1e305d59d5ff0a9b0320c161facfe79ba48476848572789",
@@ -188,6 +191,9 @@
     <string name="tutor_suggest_subject_cover">Est-ce que mon plan couvre tout ça ?</string>
     <string name="tutor_suggest_item_asking">Que demande cette question ?</string>
     <string name="tutor_suggest_item_idea">Sur quelle notion porte cette question ?</string>
+    <string name="tutor_suggest_simpler">Explique-moi plus simplement</string>
+    <string name="tutor_suggest_deeper">Je veux approfondir</string>
+    <string name="tutor_suggest_example">Donne-moi un autre exemple</string>
     <string name="tutor_link_title">Ouvrir ce lien ?</string>
     <string name="tutor_link_description">Ce lien ouvre un site en dehors de Zoonk.</string>
     <string name="tutor_link_cancel">Annuler</string>

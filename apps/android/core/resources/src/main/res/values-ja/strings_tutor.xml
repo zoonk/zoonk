@@ -106,12 +106,15 @@
   "tutor_step_closed": "16f2a8e64628c7a07cd95df18e7b502c7772adced20df0cc670f293b8b363adb",
   "tutor_step_open_failed": "d839eb1cc2b6658b302b2dad4bab501ed25f0c8298796c5ddd96a19887c3305d",
   "tutor_suggest_chapter": "796f3551f96cd2aa09c5f69ab8770410d286db1adfb195ba68d6530baff52c0c",
+  "tutor_suggest_deeper": "4e1bcc8e8deb3a55dca3b3ae19a2834b9d9ec27b469b2d78f8e1a7dba93bf198",
+  "tutor_suggest_example": "85071bfd3bbfe715c0b52466225a09b10b86775546f415c7140af00c11abd96f",
   "tutor_suggest_item_asking": "cd704217835a1016856cc83618c97731c1944feac6d0985ce99d8ab620f0d213",
   "tutor_suggest_item_idea": "b9602d58183a9e7d9151e77a20efd76276a5f11d38a5b6c781166d5901544f69",
   "tutor_suggest_mock_missed": "064c5eb5e41230764e583f55af87c322980034a356a8fb39d50551eb451dd093",
   "tutor_suggest_mock_practice": "a30f396cc1f31fde094089a4b21916ae43b62cbe09178aa22bd5b59939be863e",
   "tutor_suggest_plan_next": "3b17a4c47bd95811cf010aff59407fe3cb3aee8a46ec95dd60c355659d65443c",
   "tutor_suggest_plan_today": "83e5b59c5f21112f1207d05c9779707413245ff0fe7f6b3c585debdbd0c9d5cb",
+  "tutor_suggest_simpler": "300a744694a97a415ad459c3ce10d3fe958bd19a979ca7824126c2fe81cd3451",
   "tutor_suggest_subject_cover": "e16a35fed31f096b08586820d2b10e89208c4582d535e802256a88013dc83c42",
   "tutor_suggest_subject_left": "72cb633103fe002fff24dcdbf639cedbb9b5d907ae71734c3c767a824393cbdb",
   "tutor_suggest_walk_through": "753992ad611d07b1d233f3654e83bb4915f5db26c9fa27f4ac4948a5e64853bf",
@@ -188,6 +191,9 @@
     <string name="tutor_suggest_subject_cover">この科目の内容はすべて学習計画に入っていますか？</string>
     <string name="tutor_suggest_item_asking">この問題では何を答えればいいですか？</string>
     <string name="tutor_suggest_item_idea">この問題はどんな考え方を扱っていますか？</string>
+    <string name="tutor_suggest_simpler">もっとわかりやすく教えてほしいです</string>
+    <string name="tutor_suggest_deeper">もっと詳しく知りたいです</string>
+    <string name="tutor_suggest_example">ほかの例も教えてほしいです</string>
     <string name="tutor_link_title">このリンクを開きますか？</string>
     <string name="tutor_link_description">このリンクを開くと、Zoonk以外のウェブサイトに移動します。</string>
     <string name="tutor_link_cancel">キャンセル</string>

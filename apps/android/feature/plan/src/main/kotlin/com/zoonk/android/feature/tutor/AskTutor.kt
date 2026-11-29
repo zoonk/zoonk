@@ -72,9 +72,10 @@ fun TutorAskButton(
     scope: TutorScope,
     app: AppContainer,
     navigator: AppNavigator,
+    lessonSuggestions: List<TutorSuggestion> = emptyList(),
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it })
+    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions)
 }
 
 /** The ask button whose conversation the screen also opens from elsewhere, as a lesson's offers do. */

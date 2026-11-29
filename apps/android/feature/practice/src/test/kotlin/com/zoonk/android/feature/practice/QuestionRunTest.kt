@@ -64,7 +64,16 @@ class QuestionRunTest {
             TutorScope.Item("1", blockId = null, answered = false, mistakeId = "m"),
             runTutorScope(gap, run.start(), blockId = null),
         )
-        assertNull(runTutorScope(gap.copy(tutorAvailable = false), run, blockId = null))
+    }
+
+    @Test
+    fun aMistakesIdeasKeepTheLessonsBuddyWhenItsQuestionHasNone() {
+        val reteach = Drill(Drill.Kind.Reteach, Drill.Lesson("l", "Cells", listOf("ATP")))
+        val gap = question("1", drill = reteach, mistakeId = "m").copy(tutorAvailable = false)
+        val run = QuestionRun.begin(listOf(gap))
+
+        assertEquals(TutorScope.Lesson("l"), runTutorScope(gap, run, blockId = null))
+        assertNull(runTutorScope(gap, run.start(), blockId = null))
     }
 
     @Test

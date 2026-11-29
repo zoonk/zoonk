@@ -73,6 +73,9 @@
     <string name="tutor_suggest_subject_cover">Does my plan cover all of it?</string>
     <string name="tutor_suggest_item_asking">What is this question asking?</string>
     <string name="tutor_suggest_item_idea">What idea is this question about?</string>
+    <string name="tutor_suggest_simpler">Explain it more simply</string>
+    <string name="tutor_suggest_deeper">I want to go deeper</string>
+    <string name="tutor_suggest_example">Give me another example</string>
 
     <string name="tutor_link_title">Open this link?</string>
     <string name="tutor_link_description">This link opens a website outside Zoonk.</string>
