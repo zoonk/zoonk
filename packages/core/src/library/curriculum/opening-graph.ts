@@ -1,11 +1,14 @@
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
+import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 type GraphSkill = GoalSkillGraph["skills"][number];
 
 /** A goal's first skill and the course that teaches it, saved before its graph is written. */
 export const goalOpeningSkillSchema = z.object({
+  /** The goal's breadth the opening was written for; older ones were written for a field. */
+  breadth: z.enum(GOAL_BREADTHS).optional(),
   course: z.object({
     // Older saved openings have no classification, so keep them in their original country scope.
     countrySpecific: z.boolean().default(true),

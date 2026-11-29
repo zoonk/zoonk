@@ -263,4 +263,39 @@ describe(readSavedGoalOpening, () => {
       skill: { course: { countrySpecific: true } },
     });
   });
+
+  it("never reuses an opening written for another breadth, so a goal read as bounded starts on its ask", async () => {
+    const user = await userFixture();
+
+    const [{ course, first, skill }, goal] = await Promise.all([
+      taughtCourse(),
+      goalFixture({ userId: user.id }),
+    ]);
+
+    await saveGoalOpening({
+      country: null,
+      goalId: goal.id,
+      lessonId: first.id,
+      opening: openingFor({ course, skill }),
+    });
+
+    await expect(readSavedGoalOpening(goal.id, null)).resolves.toMatchObject({
+      lesson: { id: first.id },
+    });
+
+    await prisma.goal.update({ data: { details: { breadth: "bounded" } }, where: { id: goal.id } });
+
+    await expect(readSavedGoalOpening(goal.id, null)).resolves.toBeNull();
+
+    await saveGoalOpening({
+      country: null,
+      goalId: goal.id,
+      lessonId: first.id,
+      opening: { ...openingFor({ course, skill }), breadth: "bounded" },
+    });
+
+    await expect(readSavedGoalOpening(goal.id, null)).resolves.toMatchObject({
+      skill: { breadth: "bounded" },
+    });
+  });
 });

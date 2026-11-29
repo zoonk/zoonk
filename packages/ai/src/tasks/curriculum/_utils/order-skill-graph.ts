@@ -31,14 +31,27 @@ function findFirstSubjectPhase<T extends GraphNode>({
   return phase;
 }
 
+/**
+ * Supporting skills go just before their first use: the phase the model wrote for one never delays
+ * the skills it serves. One in `dropUnused` that no other skill needs is left out, since it exists
+ * only for others; any other keeps its written phase.
+ */
 export function orderSkillGraph<T extends GraphNode>({
+  dropUnused = new Set(),
   nodes,
   supporting,
 }: {
+  dropUnused?: ReadonlySet<string>;
   nodes: readonly T[];
   supporting: ReadonlySet<string>;
 }): T[] {
-  const phased = pushPhasesAfterPrerequisites(removeCycles(nodes));
+  const acyclic = removeCycles(nodes);
+  const written = new Map(acyclic.map((node) => [node.key, node.phase]));
+
+  const phased = pushPhasesAfterPrerequisites(
+    acyclic.map((node) => (supporting.has(node.key) ? { ...node, phase: 1 } : node)),
+  );
+
   const dependents = new Map<string, T[]>();
 
   phased.forEach((node) => {
@@ -51,9 +64,16 @@ export function orderSkillGraph<T extends GraphNode>({
 
   const deferred = phased
     .filter((node) => supporting.has(node.key))
-    .map((node) => {
+    .flatMap((node) => {
       const phase = findFirstSubjectPhase({ dependents, memo, node, supporting });
-      return { ...node, phase: phase === Infinity ? node.phase : phase };
+
+      if (phase !== Infinity) {
+        return [{ ...node, phase }];
+      }
+
+      return dropUnused.has(node.key)
+        ? []
+        : [{ ...node, phase: written.get(node.key) ?? node.phase }];
     });
 
   const subjectFirst = [...phased.filter((node) => !supporting.has(node.key)), ...deferred];

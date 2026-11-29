@@ -53,4 +53,72 @@ export const TEST_CASES: TestCase<never, GoalOpeningParams>[] = [
       purpose: "careerChange",
     },
   },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-narrow-anemia-in-heart-failure",
+    userInput: {
+      breadth: "bounded",
+      goal: "Investigação da anemia em pacientes com insuficiência cardíaca",
+      language: "pt",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A bounded question, not a field: managing type 2 diabetes when the patient also has chronic kidney disease. The first skill is already the question's own (such as choosing or adjusting glucose-lowering drugs by kidney function), with what it rests on taught inside its lessons, never diabetes or kidney anatomy alone first
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-narrow-diabetes-with-kidney-disease",
+    userInput: {
+      breadth: "bounded",
+      goal: "Manage type 2 diabetes in patients with chronic kidney disease",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in German
+      - One contested political term, typed alone: the first skill teaches the term itself (what the movement claims and how it shows up), treated critically and accurately, never a course on German history or constitutional law first
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "de-narrow-term-reichsbuerger",
+    userInput: { breadth: "bounded", goal: "Reichsbürger", language: "de", ownLevel: "none" },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - One technical term, typed alone: the first skill teaches p-hacking itself through a concrete case, with what a p-value says taught inside its lessons, never a statistics course first
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-narrow-term-p-hacking",
+    userInput: { breadth: "bounded", goal: "p-hacking", language: "en", ownLevel: "none" },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A broad field from zero, not a narrow question: the first skill teaches concrete physics from everyday experience (such as describing motion or forces), not a mathematics course or an overview of physics
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-broad-physics-from-zero",
+    userInput: {
+      breadth: "field",
+      goal: "Physics from zero",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
 ];

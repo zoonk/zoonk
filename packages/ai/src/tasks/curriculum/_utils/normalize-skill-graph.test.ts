@@ -134,6 +134,25 @@ describe(normalizeSkillGraph, () => {
     ]);
   });
 
+  it("places a bounded goal's supporting skills before their first use and drops unused ones", () => {
+    const graph = normalizeSkillGraph(
+      rawGraph([
+        rawSkill({ course: "physics", key: "answer", supporting: true }),
+        rawSkill({ course: "physics", key: "read-case", phase: 1, prerequisites: ["meaning"] }),
+        rawSkill({ key: "meaning", phase: 2, supporting: true }),
+        rawSkill({ key: "field-survey", supporting: true }),
+        rawSkill({ course: "physics", key: "hard-case", outcome: true, phase: 2 }),
+      ]),
+    );
+
+    expect(graph.skills.map((skill) => [skill.key, skill.phase])).toStrictEqual([
+      ["answer", 1],
+      ["meaning", 1],
+      ["read-case", 1],
+      ["hard-case", 2],
+    ]);
+  });
+
   it("defers supporting skills to the first subject capability that uses them", () => {
     const source = rawGraph([
       rawSkill({ course: "physics", key: "phenomena" }),

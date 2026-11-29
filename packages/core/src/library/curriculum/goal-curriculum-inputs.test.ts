@@ -322,6 +322,43 @@ describe(loadGoalCurriculumInputs, () => {
     expect(shared.ownLevel).toBe("none");
   });
 
+  it("tells the graph a goal is bounded, and keeps a field's researched syllabus out of its coverage check", async () => {
+    const user = await userFixture();
+
+    const source = await sourceFixture({
+      extractedText: "Whole field syllabus",
+      title: "Syllabus",
+    });
+
+    const goal = await goalFixture({
+      details: { breadth: "bounded", level: "none", purpose: "deep" },
+      prompt: "Anemia em pacientes com insuficiência cardíaca",
+      userId: user.id,
+    });
+
+    await learnerSourceFixture({
+      goalId: goal.id,
+      origin: "research",
+      sourceId: source.id,
+      userId: user.id,
+    });
+
+    const inputs = await loadGoalCurriculumInputs(goal.id);
+
+    if (!inputs) {
+      throw new Error("Expected the goal's inputs");
+    }
+
+    const shared = toScopedGraphPrompt({
+      inputs,
+      scope: { generalGoal: "Anemia na insuficiência cardíaca", ownerId: null },
+    });
+
+    expect(inputs.references).toStrictEqual([]);
+    expect(inputs.graphPrompt.context).toBeUndefined();
+    expect(shared).toMatchObject({ breadth: "bounded", purpose: "deep" });
+  });
+
   it("writes an exam's shared graph from the exam alone, never its first learner's words, target or level", async () => {
     const [user, blueprint] = await Promise.all([
       userFixture(),
@@ -574,9 +611,13 @@ describe(isAwaitingGraphAnswers, () => {
   });
 });
 
-describe(getReferenceSyllabusNeed, () => {
-  const learn = { kind: "learn" as const, targetDate: null };
+const learn = { kind: "learn" as const, targetDate: null };
 
+function bounded(details: Record<string, unknown>) {
+  return getReferenceSyllabusNeed({ ...learn, details: { breadth: "bounded", ...details } });
+}
+
+describe(getReferenceSyllabusNeed, () => {
   it("checks a learn goal against reference syllabi when the learner goes deep or changes careers", () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "deep" } })).toBe("needed");
 
@@ -589,6 +630,12 @@ describe(getReferenceSyllabusNeed, () => {
     );
 
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "work" } })).toBe("notNeeded");
+  });
+
+  it("never checks a bounded goal against a field's syllabus, unless it's a career change", () => {
+    expect(bounded({ purpose: "deep" })).toBe("notNeeded");
+    expect(bounded({ onboardingId: crypto.randomUUID() })).toBe("notNeeded");
+    expect(bounded({ purpose: "careerChange" })).toBe("needed");
   });
 
   it("waits while onboarding may still ask the purpose, and never for other goals", () => {
