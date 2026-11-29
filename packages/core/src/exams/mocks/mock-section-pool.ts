@@ -63,7 +63,7 @@ function fillShares({
   quotas: ReadonlyMap<SubjectShare | null, number>;
   shareOf: (candidate: MockCandidate) => SubjectShare | null;
   units: readonly Unit[];
-}): MockCandidate[] {
+}): Unit[] {
   const left = new Map(quotas);
 
   return units.flatMap((unit) => {
@@ -81,7 +81,7 @@ function fillShares({
       left.set(owner, (left.get(owner) ?? 0) - 1);
     }
 
-    return [...unit];
+    return [unit];
   });
 }
 
@@ -129,19 +129,16 @@ export function orderBySubjectShares({
     }),
   );
 
-  const unitsByShare = Map.groupBy(toUnits(pool), ([lead]) => (lead ? shareOf(lead) : null));
-
-  const first = fillShares({
+  const taken = fillShares({
     quotas: new Map<SubjectShare | null, number>([...quotas, [null, wanted - size]]),
     shareOf,
-    units: shares.flatMap((share) => unitsByShare.get(share) ?? []),
+    units: toUnits(pool),
   });
 
+  const byLead = Map.groupBy(taken, ([lead]) => (lead ? shareOf(lead) : null));
+  const first = [...shares, null].flatMap((share) => byLead.get(share) ?? []).flat();
   const picked = new Set(first.map((candidate) => candidate.itemId));
-  const others = (unitsByShare.get(null) ?? []).flat();
+  const rest = pool.filter((candidate) => !picked.has(candidate.itemId));
 
-  return [
-    ...first,
-    ...(counted ? others : pool.filter((candidate) => !picked.has(candidate.itemId))),
-  ];
+  return [...first, ...(counted ? rest.filter((candidate) => shareOf(candidate) === null) : rest)];
 }

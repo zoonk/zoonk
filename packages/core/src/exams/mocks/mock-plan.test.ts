@@ -560,6 +560,30 @@ describe(planMock, () => {
     );
   });
 
+  it("seats a text that opens with an uncounted subject's question before the counted singles after it", () => {
+    const bank = [
+      ...textOf("text", ["História", "Auditoria"]),
+      ...candidates("Auditoria", 2, 1),
+      ...candidates("Ética", 1, 1),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: bank,
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 2 },
+        { name: "Ética", questions: 1 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      ["text-0", "text-1", "Auditoria-0", "Ética-0"].toSorted(),
+    );
+  });
+
   it("leaves a text out when its questions from uncounted subjects would take more than their seats", () => {
     const fits = [
       ...textOf("second", ["Ética", "Ética"]),
