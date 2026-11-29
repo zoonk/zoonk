@@ -6,6 +6,8 @@
   "mock_schedule_skip": "5b52d8e89379f9d5959cfd6ecdc1b13aec72213495915ee204c050ff1d545f6d",
   "mock_schedule_skipped": "0d05993386ff14dfb492f95b72ea1217ba8ca28d56b956a17f0628c1d1e8a306",
   "mock_schedule_title": "c4fe4d8db76dfd5cea8858067ffb3850718cb04859370b186cef6acc5d5c5613",
+  "study_block_put_back": "b0fe444c45e29eb59617d546d5d9d16b34f7eccc99bd9b6bd6a0c01cf485dccc",
+  "study_block_skip": "4fada0eb7a863f3c2d66764f8afe544f9fb712fc9e1c4148ac54f7db3077d88a",
   "today_add_to_today": "f9a24dd2c33dbe9160e8d5f5b79d1b3b1e3da898e78d33aec30e4c7bc16da1bc",
   "today_adjust_your_plan": "dc078f43c211846ac313aac076642f386066e3950b01f07a97275f64c0f28032",
   "today_already_know_chapter": "3d3d7cb051dd4abe689ae8d277d72587d78ba568f046b2fecb2ea385e30e8d13",
@@ -56,6 +58,7 @@
   "today_next_suggestion": "0ccc4c8838a9a8b79276ec6140b224758df47ef1fc8360e06b3738f46f559f22",
   "today_not_now": "d988fc453280d81c098a31b0ae564462a68bd1b73fce205b8ab27efaba641d5c",
   "today_noted": "2b5ce92a8f019993a9d8e6c06c89145854356caeed0346c4ec6e14d76d642d0a",
+  "today_nothing_else_planned": "ff1c22920147d2a2e8ec74d905145724755ab4249b18e97e8f0398235097fbb9",
   "today_nothing_new": "4937919d0c2d4b9ff2dd295f0a640f0e9c6638d6b484bc3d0e9b379319d5042e",
   "today_notice_exam": "e8bdbd634e6c09a9c0b9a02aefd78ddf2e9d82213dca08e3aa9b4d1078816488",
   "today_notice_exam_choice": "1a6128a9e8f80daaa49bffb279506931c21ea783d612d2ef893db87a08684e53",
@@ -113,6 +116,7 @@
   "today_step_done": "a1c313fba227a414e351775b37215be0fdd94a68654405193c3aba9b446bf706",
   "today_step_every_topic": "e19cda3424cf9ce043d244b4e5c69d6b00911a1a813b163d18827d1050157a38",
   "today_step_extra": "014f0711fc9e296a8a999fd56ffa1a8f620f5ddabd57c912113227d1a809eb86",
+  "today_step_more_options": "3a01925ab7eb175c6481526cd1a87c6b4aab2c1ca0be2cd250351eac41fddc10",
   "today_step_next": "293b6ebe0430dfa0112febbdf447f92790ccf2b99009192ff93ee731618c7bb3",
   "today_step_often_tested": "a1ecea59760e43ed186a97f46488beb4496c8024425c3f9a80b54ef70ef2ddb4",
   "today_step_open_failed": "9bf7d756c9f741a1508df9ee97d29c683affb5b3b32c110fe72bb29da58a510f",
@@ -386,4 +390,8 @@
     <string name="mock_schedule_skip">Diese Probeprüfung überspringen</string>
     <string name="mock_schedule_skipped">Probeprüfung übersprungen</string>
     <string name="mock_schedule_moved">Auf %1$s verschoben</string>
+    <string name="study_block_skip">Für heute überspringen</string>
+    <string name="study_block_put_back">Für heute wieder einplanen</string>
+    <string name="today_step_more_options">Weitere Optionen für %1$s</string>
+    <string name="today_nothing_else_planned">Für heute ist nichts Weiteres geplant</string>
 </resources>

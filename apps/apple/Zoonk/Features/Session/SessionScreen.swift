@@ -42,7 +42,7 @@ struct SessionScreen: View {
         block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
     else { return nil }
 
-    return .next(request, sessionID: sessionID)
+    return .next(request, sessionID: sessionID, label: studyBlockOptionsLabel(block))
   }
 
   var body: some View {

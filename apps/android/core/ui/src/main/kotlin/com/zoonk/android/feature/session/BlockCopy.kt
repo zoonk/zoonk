@@ -261,7 +261,7 @@ fun BlockMark(step: DayStep) {
 
     when {
         step.status == StudyBlock.Status.COMPLETED -> DoneMark()
-        step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.Skipped)
+        step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
         checkpoint != null && !checkpoint.mock && checkpoint.kind != CheckpointFacts.Kind.Weekly -> Trickster(Modifier.size(markSize()))
         else -> KindMark(step.learnKind)
     }

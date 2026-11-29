@@ -6,6 +6,8 @@
   "mock_schedule_skip": "b580a8a4effe88ac787a1d9d2a3b6562254eb686296719585fc0ce52c02b8228",
   "mock_schedule_skipped": "2195baacc2105dff4745cdb2c59eafc77f6577355e39038a7a60bb0b5a9c3b4c",
   "mock_schedule_title": "d31989176dadc7bb70164b62dcf222925d5679fb258a3b4a4ec710b2ced167bf",
+  "study_block_put_back": "233f485d46085d9b0d810eaa2b9383267bae14f72b063692cf0f2c43a682b9c2",
+  "study_block_skip": "a7964ebcc0309e630cbcd6c62c4950958d0f6d8c6e723d4081151e35b5dbd607",
   "today_add_to_today": "c9d7caee3f8fca1baff6ad2b850305a1bab8981effdf60d19aec4252566b6bea",
   "today_adjust_your_plan": "7427ea395266e702cc220ed45af02de16690f9a9824fd9f022e0e8abbdab81d1",
   "today_already_know_chapter": "702d6f001e9da0a91cfce6f2b45f5e81dd42a3055ef2d0c660a8fb58ddaa1691",
@@ -23,7 +25,7 @@
   "today_continue_mock_detail": "d86b25a836f481e37e7e7b96f6caeebfe7e62e423520984715dab9e59f1fe0ea",
   "today_continue_session": "20abe9710f2c1f019d006fc1a0b8006bdc51ebd72fcec39315b45b18c3a0c2cb",
   "today_done": "4a6b940ecab3f9e62e1dbf4061f7940781f57a9095bf5cb923f90686417260d9",
-  "today_done_count": "cbc44bdbaf1046935792743bf170ef66b4ef1e1231902b0e8cc0b358e033bdde",
+  "today_done_count": "faed024574be3b07d38283dfca3cec277b472e86bb1bc9bfe3d4da44427e4606",
   "today_done_day_off": "135c78381a16e2955cb2175daf71a6eab6613333951b6e8ffb626f8350b2969f",
   "today_earlier_lessons": "ba4e3dbe3b3a5ebc6dcf26809001e19bee47cd2ed03f574f90ea478d7ab755c8",
   "today_exam_choice_choose": "5741bdb58ec55beeb8202775641ce754044445d599e16c9ec6df8634436ecda8",
@@ -56,6 +58,7 @@
   "today_next_suggestion": "f534662308128bf50fc67f205c88bfc808b0fb1b75dfe3577232900c0ae245bf",
   "today_not_now": "9b5acedbbfd2e68ec55be92c116e460be29308bdacbea14cdf13c734c31cc844",
   "today_noted": "bf1c0ae5d4ebf8f997e3cc30d131e08dedb148acaf1e2d237ce6131b1d9856d2",
+  "today_nothing_else_planned": "e9dc928752973ecf75484366ecdaf31cd5a3ba9347fa0a609d3b65117da79729",
   "today_nothing_new": "7c0de129d963acaaf226601969c9c26fc13c81eca28c0b0a632b8206b0664c6d",
   "today_notice_exam": "d6822564c10e1d83f257a8abed6cb2dbfe144e68fd6357e06570539558bd3504",
   "today_notice_exam_choice": "fe0ac74952c313386ec8f530578105d7574a722f208d3f3cacf3a1e4d0b8863a",
@@ -105,7 +108,7 @@
   "today_shorter_day": "e94329b27f1a2029a9a547c30bcccb76b77a5ac726a6ed907fead1e6d48ad44f",
   "today_shorter_day_note": "d7161583aeae68590f7eed63859bfddcd45db5daf77d8ec66621495bfae4e532",
   "today_show_less": "9c1ce46ec3e0a0c9a93b4007ea04f3d102673031f5883140f4dfe118f3c4cecb",
-  "today_skipped_count": "cc36fce593141d4eda5d7be22cee8d6fd4feb65667793e4cb195ff83a9d1e612",
+  "today_skipped_count": "ea85ad0765876d455b602af4ae773629d0a7eca152f7647a6bdbf894440225ce",
   "today_start_session": "4e018fe47d47cafc5d8a0a74ef52888b391810a1b8396e57ebfe636d8f68e40b",
   "today_step_after_lessons": "0e8880997e3f6a315907af767900849eac89686273abdd9ed1c1132f27015a2a",
   "today_step_being_written": "b536fc770bdf978206e892035aed820685e0d45d2f10c85b89dd86c787508e67",
@@ -113,6 +116,7 @@
   "today_step_done": "75ea98d625c758f01b99d7b83391975ec4e6bfc619d6a5d94cd4aeb5b752d788",
   "today_step_every_topic": "9106328fb5bb393ec3f10b90693a3a319dc22862e074be0aa6c9247d4975f5c3",
   "today_step_extra": "a4170ecdc419f5b3abdaf47bf0b5f81490dc83e409394116bfb528bc32a04507",
+  "today_step_more_options": "55b26e98743de186e45950fce424887a91b3d1499bfeffadfcd2e2be9e9b4b3b",
   "today_step_next": "273d0caa15be65f720ff38083694a300389ac8ccdaaba078169e006611e06bf5",
   "today_step_often_tested": "8e01f7e3b3ce0dbc0bd95b275b1c78da3a8c315e74240b5c981b2b91e78d79dd",
   "today_step_open_failed": "86e7f5cf0d7b91ebf8b5d7cf6d6c7cc628d05980eca9276541e4db269b7aa9f1",
@@ -183,15 +187,15 @@
     <string name="today_steps_done">%1$s sur %2$s terminés</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
-        <item quantity="one">%d étape terminée</item>
-        <item quantity="many">%d étapes terminées</item>
-        <item quantity="other">%d étapes terminées</item>
+        <item quantity="one">%d terminé</item>
+        <item quantity="many">%d terminés</item>
+        <item quantity="other">%d terminés</item>
     </plurals>
     <!-- %d is how many of today's session steps the learner skipped; shown alone or after "2 done ·". -->
     <plurals name="today_skipped_count">
-        <item quantity="one">%d sautée</item>
-        <item quantity="many">%d sautées</item>
-        <item quantity="other">%d sautées</item>
+        <item quantity="one">%d sauté</item>
+        <item quantity="many">%d sautés</item>
+        <item quantity="other">%d sautés</item>
     </plurals>
     <plurals name="today_more_count">
         <item quantity="one">%d de plus</item>
@@ -397,4 +401,8 @@
     <string name="mock_schedule_skip">Ignorer cet examen blanc</string>
     <string name="mock_schedule_skipped">Examen blanc retiré du planning</string>
     <string name="mock_schedule_moved">Déplacé au %1$s</string>
+    <string name="study_block_skip">Passer pour aujourd’hui</string>
+    <string name="study_block_put_back">Remettre au programme d’aujourd’hui</string>
+    <string name="today_step_more_options">Plus d’options pour %1$s</string>
+    <string name="today_nothing_else_planned">Rien d’autre de prévu aujourd’hui</string>
 </resources>

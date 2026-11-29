@@ -1,5 +1,9 @@
 import SwiftUI
 
+func studyBlockOptionsLabel(_ block: StudyBlock) -> Text {
+  Text("More options for \(block.displayTitle)", tableName: "Today")
+}
+
 struct StudySkipButton: View {
   let skipped: Bool
   let action: () -> Void
@@ -25,14 +29,22 @@ struct StudySkipButton: View {
 
 enum StudySkipSource {
   case task(StudySkipTarget, sessionID: String? = nil)
-  case next(StudySkipRequest, sessionID: String?)
+  case next(StudySkipRequest, sessionID: String?, label: Text)
 }
 
 extension View {
   func studySkipOptions(_ source: StudySkipSource?, beforeSkip: (() async -> Bool)? = nil)
     -> some View
   {
-    studySkipOptions(source, beforeSkip: beforeSkip, showsOptions: false) { EmptyView() }
+    let label: Text =
+      if case .next(_, _, let name) = source {
+        name
+      } else {
+        Text("More options", tableName: "Today")
+      }
+    return studySkipOptions(source, beforeSkip: beforeSkip, showsOptions: false, label: label) {
+      EmptyView()
+    }
   }
 
   func studySkipOptions<Options: View>(
@@ -96,7 +108,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     let id: String? =
       switch source {
       case .task(_, let sessionID): sessionID
-      case .next(_, let sessionID): sessionID
+      case .next(_, let sessionID, _): sessionID
       case nil: nil
       }
 
@@ -127,7 +139,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       else { return nil }
 
       return StudySkipRequest(block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
-    case .next(let skip, _):
+    case .next(let skip, _, _):
       return skip
     case nil:
       return nil

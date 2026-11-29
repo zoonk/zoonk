@@ -47,7 +47,7 @@ struct TodaySessionSection: View {
     let next = session.nextBlock
     let done = session.blocks.filter(\.isFinished)
     let (before, upcoming) = session.queue(next: next)
-    let foldsDone = done.count > doneRows
+    let foldsDone = done.count > doneRows || done.contains { $0.skip == .putBack }
     let coming = session.comingLessons
     let upcomingCount = upcoming.count + (coming == nil ? 0 : 1)
     let foldedShown = StudyDay.shownUpcomingRows(upcomingCount)
@@ -176,7 +176,7 @@ struct TodaySessionSection: View {
         .frame(width: 44, height: 44)
         .contentShape(.rect)
     }
-    .accessibilityLabel(Text("More options for \(block.displayTitle)", tableName: "Today"))
+    .accessibilityLabel(studyBlockOptionsLabel(block))
     .disabled(busy != nil)
   }
 

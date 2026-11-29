@@ -8,16 +8,14 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
-import { pausedBlockTiming } from "../../sessions/_utils/block-timing";
+import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import { isCurrentSession } from "../../sessions/_utils/current-session";
 import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
-import { readBlockPayload } from "../../sessions/block-payload";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
-import { oweDaySettlement } from "../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getSession } from "../../users/get-session";
@@ -90,19 +88,7 @@ async function completePatternBlock(
     return;
   }
 
-  const { count } = await tx.studySessionBlock.updateMany({
-    data: {
-      completedAt: now,
-      payload: { ...readBlockPayload(block), timing: pausedBlockTiming({ block, now }) },
-      startedAt: block.startedAt ?? now,
-      status: "completed",
-    },
-    where: { id: block.id, status: { in: ["active", "pending"] } },
-  });
-
-  if (count > 0) {
-    await oweDaySettlement(tx, { block, timeZone, userId });
-  }
+  await completeDrillBlock(tx, { block, now, startedAt: block.startedAt ?? now, timeZone, userId });
 }
 
 /** Reusing a `requestId` replays the already-counted drill. */

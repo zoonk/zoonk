@@ -8,6 +8,7 @@ import { type MistakePracticeAnswerInput } from "../contract";
 import { finishMistakePractice } from "../finish-mistake-practice";
 import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
 import { readFixedMistakeIds } from "./practice-runs";
+import { recordPracticeAnswer } from "./record-practice-answer";
 
 type PracticeRunInput = Pick<MistakePracticeAnswerInput, "run" | "timeZone">;
 
@@ -54,6 +55,31 @@ export async function finishPracticeAnswer({
     mistakeStatus: fixed ? "fixed" : "open",
     reached: await countRunSoFar({ answerId: attempt.id, input }),
     requiresLaterDay: isCorrect && !fixed,
+  };
+}
+
+export async function recordPracticeAnswerFeedback({
+  feedback,
+  input,
+  ...recording
+}: Parameters<typeof recordPracticeAnswer>[0] & {
+  feedback: AnswerFeedback;
+  input: PracticeRunInput;
+}) {
+  const outcome = await recordPracticeAnswer(recording);
+
+  if (outcome.status === "refused") {
+    return { status: "invalidItem" as const };
+  }
+
+  return {
+    feedback: await finishPracticeAnswer({
+      attempt: outcome.status === "saved" ? outcome.saved : outcome.recorded.attempt,
+      feedback,
+      input,
+      mistakeId: recording.mistakeId,
+    }),
+    status: "ready" as const,
   };
 }
 

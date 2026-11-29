@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type DayStep } from "../session/session-types";
@@ -22,24 +23,19 @@ function useDoneFoldLabel(done: readonly DayStep[]): string {
   const skipped = done.filter((block) => block.status === "skipped").length;
   const completed = done.length - skipped;
 
+  const doneLabel = t("{count, plural, one {# done} other {# done}}", { count: completed });
+
   if (skipped === 0) {
-    return t("{count, plural, one {# done} other {# done}}", { count: completed });
+    return doneLabel;
   }
 
-  if (completed === 0) {
-    return t({
-      description: "Counts blocks of today's study session the learner skipped.",
-      message: "{count, plural, one {# skipped} other {# skipped}}",
-      values: { count: skipped },
-    });
-  }
-
-  return t({
-    description: "Counts blocks of today's study session the learner finished and skipped.",
-    message:
-      "{completed, plural, one {# done} other {# done}} · {skipped, plural, one {# skipped} other {# skipped}}",
-    values: { completed, skipped },
+  const skippedLabel = t({
+    description: "Folded skipped blocks",
+    message: "{count, plural, one {# skipped} other {# skipped}}",
+    values: { count: skipped },
   });
+
+  return completed === 0 ? skippedLabel : [doneLabel, skippedLabel].join(FACT_SEPARATOR);
 }
 
 function SessionQueue({ next }: { next: DayStep | null }) {

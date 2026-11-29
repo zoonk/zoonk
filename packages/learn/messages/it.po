@@ -11202,7 +11202,7 @@ msgctxt "32u5L7"
 msgid "{count, plural, one {# with one short lesson} other {# with one short lesson}}"
 msgstr "{count, plural, other {# con una breve lezione}}"
 
-#. Counts blocks of today's study session the learner skipped.
+#. Folded skipped blocks
 #: src/plan/use-operation-statement.ts
 #: src/today/today-session-card.tsx
 msgctxt "iykTqr"
@@ -12665,18 +12665,18 @@ msgstr "{completed, plural, =0 {# completate su {total}} one {# su {total} compl
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr ""
+msgstr "Rimetti in programma per oggi"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "Yrca1c"
 msgid "Skip for today"
-msgstr ""
+msgstr "Salta per oggi"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
 msgctxt "YCz8Z2"
 msgid "More options for {title}"
-msgstr ""
+msgstr "Altre opzioni per {title}"
 
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
@@ -13645,7 +13645,7 @@ msgstr "{exam} tra {days, plural, one {# giorno} other {# giorni}}"
 #: src/today/today-heading.tsx
 msgctxt "q-oJR2"
 msgid "Nothing else planned today"
-msgstr ""
+msgstr "Non c’è altro in programma oggi"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"
@@ -13801,12 +13801,6 @@ msgstr "{answered, number} su {count, plural, one {# domanda} other {# domande}}
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# completato} other {# completati}}"
-
-#. Counts blocks of today's study session the learner finished and skipped.
-#: src/today/today-session-card.tsx
-msgctxt "DIDXQf"
-msgid "{completed, plural, one {# done} other {# done}} · {skipped, plural, one {# skipped} other {# skipped}}"
-msgstr "{completed, plural, one {# completato} other {# completati}} · {skipped, plural, one {# saltato} other {# saltati}}"
 
 #: src/today/today-suggested-goal.tsx
 msgctxt "wF_58q"

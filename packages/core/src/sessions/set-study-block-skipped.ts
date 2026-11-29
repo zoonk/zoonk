@@ -12,7 +12,7 @@ import { toIsoDate } from "../plans/planner/plan-calendar";
 import { getSession } from "../users/get-session";
 import { getBlockSkip, isStudyBlockSkipDayOpen } from "./_utils/block-skip";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./_utils/block-timing";
-import { completeMistakeBlock } from "./_utils/finish-mistake-block";
+import { completeDrillBlock } from "./_utils/complete-drill-block";
 import { oweStartedDaySettlements } from "./_utils/owe-started-day-settlements";
 import { trackQuestionBlockCompleted } from "./_utils/session-events";
 import { lockSessionQueue } from "./_utils/session-queue-lock";
@@ -105,7 +105,7 @@ async function settleBeforeSkip(
     }
 
     await settleLockedPracticeRun(tx, { answers, goalId: session.goalId, timeZone, userId });
-    await completeMistakeBlock(tx, { ...input, settledBySkip: true });
+    await completeDrillBlock(tx, { ...input, now: new Date(), settledBySkip: true });
     return { status: "settled" as const };
   }
 

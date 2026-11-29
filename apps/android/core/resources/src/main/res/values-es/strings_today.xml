@@ -6,6 +6,8 @@
   "mock_schedule_skip": "d63c1a523cfe952d0abfe72574f3e58225d8db2bb18bdd52533d199d4018a9e5",
   "mock_schedule_skipped": "3837c356ffb5208e694e9c079e24e0ffdca6313f34e0aa4cd5a5c928c9ad0e12",
   "mock_schedule_title": "b07dd53c1268e87a99060801fbc024b50f602e8aa8df5e001c8a18da1980a358",
+  "study_block_put_back": "ee1d99c4b0df79c61da747d7f21fb3474b000c237ab815291bb5cae4ebf94b6a",
+  "study_block_skip": "c2291a1361ab177754680521c5a04cb9cdc6069b26bdaca208cd3f3d08b548f3",
   "today_add_to_today": "a924616cb0ffd60e5a5c84ac80b29b031f6e4d11f8f169420a7ed5918d299d77",
   "today_adjust_your_plan": "031dac4df8604d3c3a795e38f0eaaf7c2149d550ea3494e613956c536c49a762",
   "today_already_know_chapter": "049a493b6b17ec3a19457c4ec33489f8f1d2206c0a87fe49f79a2a777604751f",
@@ -56,6 +58,7 @@
   "today_next_suggestion": "45eb2c9f3a19f8573e2be9c309e91c8d4eff7322df5e0cfb424d4635ea7321c6",
   "today_not_now": "7d15274e66116674b7318ba10a1ff04723a59308f80d69b10c568a6e06c22031",
   "today_noted": "78476c1191852cb25fc59f2b93803dfb672bf329a73e07712eff238b0f314ec4",
+  "today_nothing_else_planned": "5f2498462463408a037e9f0b4bc92e705d1b4d9dea610c4065c679f7c55d89b6",
   "today_nothing_new": "49c74d257b582f82731f673c1404fd2c06098c63f7ff467d87ab8bbe41c1f419",
   "today_notice_exam": "103b67cdf149265749a023d617fe7caa8ff659cbb5353f8518d13c704984034e",
   "today_notice_exam_choice": "f74343068f462af0c31f2b55f23f58a32a12ee244908bce4c4ba0f84e86fe84f",
@@ -113,6 +116,7 @@
   "today_step_done": "45696908ee29ac94110f5b51a91683f83287ef9db7323d6f3da2ccc795fe71cb",
   "today_step_every_topic": "6675aa3d8a638f84437f0926ae5baf118b661007f16bd256eada78b2dfd2f4e7",
   "today_step_extra": "7959b289bdd1d2e39606ccd61510bd9b5a3abcfaf3534013e89041a41d8bd1bc",
+  "today_step_more_options": "29c45c8181cb1d9bed44ccd0f62f7a26ee906dd554e0219310c30b6490fc1e5f",
   "today_step_next": "72ccd4cf0ff18a254daa5494a789d1ad5f1c8c7a1dd5cb3e4f6f7d97f00a842f",
   "today_step_often_tested": "80a8db4c568b1d2e68eb0011c6fe7d91e2700cf438801abd2d3f574a262212c0",
   "today_step_open_failed": "71fc9d85c8cce0970111f797c170896883d0deac22f8e5b6e2572fe33654b89a",
@@ -397,4 +401,8 @@
     <string name="mock_schedule_skip">Omitir este simulacro</string>
     <string name="mock_schedule_skipped">Simulacro omitido</string>
     <string name="mock_schedule_moved">Se movió al %1$s</string>
+    <string name="study_block_skip">Saltar por hoy</string>
+    <string name="study_block_put_back">Volver a añadir hoy</string>
+    <string name="today_step_more_options">Más opciones para %1$s</string>
+    <string name="today_nothing_else_planned">No hay nada más planeado para hoy</string>
 </resources>

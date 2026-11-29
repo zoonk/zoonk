@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-enum class MarkStatus { Done, Next, Skipped, Todo }
+enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo }
 
 /**
  * The learner's place is a dot with a halo, never a fill: a fill means done. Decorative unless
@@ -38,6 +39,7 @@ fun StatusMark(
     val box = markSize()
     val tertiary = MaterialTheme.colorScheme.tertiary
     val todo = MaterialTheme.colorScheme.onSurface.copy(alpha = TODO_ALPHA)
+    val skipped = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier.size(box).markSemantics(contentDescription),
@@ -53,8 +55,19 @@ fun StatusMark(
                     painter = painterResource(R.drawable.ic_fast_forward_filled),
                     contentDescription = null,
                     modifier = Modifier.size(box * SKIPPED_SHARE),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = skipped,
                 )
+            }
+
+            MarkStatus.SkippedBlock -> {
+                Canvas(Modifier.size(box)) {
+                    val stroke = 1.5.dp.toPx()
+                    drawCircle(
+                        skipped.copy(alpha = 0.5f),
+                        radius = (size.minDimension * DOT_SHARE - stroke) / 2,
+                        style = Stroke(width = stroke),
+                    )
+                }
             }
 
             MarkStatus.Next -> {

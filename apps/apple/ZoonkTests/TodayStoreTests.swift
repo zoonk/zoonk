@@ -65,7 +65,8 @@ final class TodayStoreTests: XCTestCase {
   func testPuttingABlockBackUsesItsRevisionAndShowsTheRereadDay() async throws {
     let skipped = try skipBlock(status: "skipped", id: "b1", skip: "putBack", revision: "r1")
     let pending = try skipBlock(status: "pending", id: "b1", skip: "offer", revision: "r2")
-    let gone = try today(session: day(blocks: [skipped], nextPosition: nil, id: "s1"))
+    let gone = try today(
+      session: day(blocks: [skipped], nextPosition: nil, id: "s1", state: "ahead"))
     let returned = try today(session: day(blocks: [pending], nextPosition: 0, id: "s1"))
     let api = StudyAPIStub(today: .day(gone))
     let store = TodayStore(api: api, cache: signedInCache())

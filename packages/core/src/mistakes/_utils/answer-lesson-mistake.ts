@@ -1,7 +1,6 @@
 import "server-only";
 import { type Attempt, type Mistake } from "@zoonk/db";
 import { z } from "zod";
-import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -23,8 +22,7 @@ import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { cachedGradeDuration } from "./cached-grade-duration";
 import { markUncheckedBlockMistake } from "./practice-block";
-import { refuseClosedMistake } from "./practice-claim";
-import { finishPracticeAnswer } from "./practice-feedback";
+import { recordPracticeAnswerFeedback } from "./practice-feedback";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
 
 const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
@@ -208,52 +206,38 @@ export async function answerLessonMistake({
     workedSteps: [],
   };
 
-  const outcome = saved
-    ? { saved, status: "saved" as const }
-    : await recordAnswerOnce({
-        answer: {
-          answer: {
-            ...canonicalAnswer,
-            ...getPracticeAnswerKeys({ feedback, mistake, run: input.run }),
-          },
-          attemptId,
-          graded: { durationMs, isCorrect: drilled.isCorrect, score: verdict.score },
-          language: lesson.language,
-          mistake: {
-            questionText:
-              getStepQuestion(lesson.step) ?? readMistakeSnapshot(mistake.snapshot).question,
-            snapshot: {
-              ...readMistakeSnapshot(mistake.snapshot),
-              answer: verdict.answerText,
-              correctAnswer: verdict.correctAnswer,
-              explanation: verdict.feedback,
-              replay,
-            },
-            timeLimitMs: drilled.timeLimitMs,
-          },
-          practiceQuestion: { id: lesson.step.id, kind: "lesson" },
-          practicedMistakeId: mistake.id,
-          purpose: "learning",
-          skillId: mistake.skillId,
-          stepId: mistake.stepId,
-          targetLanguage: lesson.targetLanguage,
-          timeZone,
-          userId,
+  return recordPracticeAnswerFeedback({
+    answer: {
+      answer: {
+        ...canonicalAnswer,
+        ...getPracticeAnswerKeys({ feedback, mistake, run: input.run }),
+      },
+      attemptId,
+      graded: { durationMs, isCorrect: drilled.isCorrect, score: verdict.score },
+      language: lesson.language,
+      mistake: {
+        questionText:
+          getStepQuestion(lesson.step) ?? readMistakeSnapshot(mistake.snapshot).question,
+        snapshot: {
+          ...readMistakeSnapshot(mistake.snapshot),
+          answer: verdict.answerText,
+          correctAnswer: verdict.correctAnswer,
+          explanation: verdict.feedback,
+          replay,
         },
-        refuse: refuseClosedMistake({ mistakeId: mistake.id, run: input.run, userId }),
-      });
-
-  if (outcome.status === "refused") {
-    return { status: "invalidItem" };
-  }
-
-  return {
-    feedback: await finishPracticeAnswer({
-      attempt: outcome.status === "saved" ? outcome.saved : outcome.recorded.attempt,
-      feedback,
-      input,
-      mistakeId: mistake.id,
-    }),
-    status: "ready",
-  };
+        timeLimitMs: drilled.timeLimitMs,
+      },
+      practiceQuestion: { id: lesson.step.id, kind: "lesson" },
+      skillId: mistake.skillId,
+      stepId: mistake.stepId,
+      targetLanguage: lesson.targetLanguage,
+      timeZone,
+      userId,
+    },
+    feedback,
+    input,
+    mistakeId: mistake.id,
+    run: input.run,
+    saved,
+  });
 }

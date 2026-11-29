@@ -46,9 +46,9 @@ import com.zoonk.android.feature.session.SessionBar
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.StudyBlockOptions
-import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.checkpointFacts
 import com.zoonk.android.feature.session.drawsDayProgress
+import com.zoonk.android.feature.session.studyBlockOptionsLabel
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
@@ -127,7 +127,7 @@ private fun LazyListScope.sessionQueue(
         item(key = "fold-done", contentType = "fold") {
             FoldRow(
                 label = doneFoldLabel(queue.done),
-                done = true,
+                done = queue.done.any { it.status == StudyBlock.Status.COMPLETED },
                 open = viewModel.doneOpen,
                 onToggle = { viewModel.doneOpen = !viewModel.doneOpen },
                 modifier = Modifier.pageItem(),
@@ -326,7 +326,7 @@ private fun StepRow(
             if (changeSchedule != null || skip != null) {
                 {
                     StudyBlockOptions(
-                        description = stringResource(R.string.today_step_more_options, blockTitle(step)),
+                        description = studyBlockOptionsLabel(step),
                         enabled = !skipBusy,
                         quiet = true,
                     ) { close ->

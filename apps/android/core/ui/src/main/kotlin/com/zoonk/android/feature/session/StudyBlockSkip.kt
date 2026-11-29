@@ -152,10 +152,12 @@ data class StudyBlockSkipAction(
 @Composable
 fun TaskBlockMenu(
     action: StudyBlockSkipAction,
+    step: DayStep? = null,
     other: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
     if (action.skip == null && other == null) return
-    StudyBlockOptions(stringResource(R.string.feedback_more), enabled = !action.busy) { close ->
+    val description = if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
+    StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)
         action.skip?.let { skip ->
             SkipStudyBlockItem(onClick = {
@@ -165,6 +167,9 @@ fun TaskBlockMenu(
         }
     }
 }
+
+@Composable
+fun studyBlockOptionsLabel(step: DayStep): String = stringResource(R.string.today_step_more_options, blockTitle(step))
 
 @Composable
 fun StudyBlockOptions(

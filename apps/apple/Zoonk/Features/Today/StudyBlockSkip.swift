@@ -74,8 +74,6 @@ struct StudySkipResult: Decodable, Equatable, Sendable {
 
 extension TodayView {
   var hasOnlySkippedBlocks: Bool {
-    session.current && !studiedToday && session.comingLessons == nil
-      && session.blocks.contains { $0.skip == .putBack }
-      && session.blocks.allSatisfy { $0.status == .skipped }
+    session.state == .ahead && session.blocks.contains { $0.skip == .putBack }
   }
 }
