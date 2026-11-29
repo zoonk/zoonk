@@ -50,6 +50,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
@@ -97,6 +99,7 @@ internal fun CallFrame(
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
     val wide = isWideLayout()
@@ -121,6 +124,7 @@ internal fun CallFrame(
             onClose = onClose,
             modifier = modifier,
             title = title,
+            actions = { TaskBlockMenu(blockSkip) },
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
             aside = aside?.let { TaskAside(footer = bar.takeIf { barAfterFold }, content = it) },

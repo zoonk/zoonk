@@ -32,6 +32,9 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.catalog.toUuidOrNull
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -147,6 +150,14 @@ fun LanguageCheckpointCall(
             }
         }
 
+    val skip =
+        studyBlockSkip(
+            app,
+            navigator,
+            route.sessionId?.toUuidOrNull(),
+            modelKey = "checkpoint-call-block-skip",
+            select = { it.id == blockId },
+        )
     CheckpointCallContent(
         model = model,
         exits = exits,
@@ -155,6 +166,7 @@ fun LanguageCheckpointCall(
             navigator.showRoot(AppTab.Today)
         },
         conversation = { id, startWith -> ConversationEntry(id, app, exits, startWith) },
+        blockSkip = skip,
         otherwise = otherwise,
     )
 }
@@ -166,6 +178,7 @@ internal fun CheckpointCallContent(
     onToday: () -> Unit,
     conversation: @Composable (id: UUID, startWith: Boolean?) -> Unit,
     otherwise: @Composable () -> Unit,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     VisitOf(model.visit)
     model.opened?.let { opened ->
@@ -203,11 +216,11 @@ internal fun CheckpointCallContent(
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallIntroValue -> {
-                    CheckpointIntro(call.value, model, exits, onToday)
+                    CheckpointIntro(call.value, model, exits, onToday, blockSkip)
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallPreparingValue -> {
-                    CheckpointPreparing(call.value.unitTitle, model, exits)
+                    CheckpointPreparing(call.value.unitTitle, model, exits, blockSkip)
                 }
 
                 // Main sends the learner to Today, where the blocks before this one are.
@@ -231,6 +244,7 @@ private fun CheckpointIntro(
     model: CheckpointCallModel,
     exits: ConversationExits,
     onToday: () -> Unit,
+    blockSkip: StudyBlockSkipAction,
 ) {
     val launcher = rememberCallLauncher { microphone, _ -> model.start(microphone) }
     val start =
@@ -247,6 +261,7 @@ private fun CheckpointIntro(
         launcher = launcher,
         onSubscribe = { exits.open(AppRoute.Subscription) },
         onClose = exits::close,
+        blockSkip = blockSkip,
     )
 }
 
@@ -256,12 +271,13 @@ private fun CheckpointPreparing(
     unitTitle: String,
     model: CheckpointCallModel,
     exits: ConversationExits,
+    blockSkip: StudyBlockSkipAction,
 ) {
     val title = stringResource(R.string.conversation_unit_challenge)
     val writing by model.writing.generationId.collectAsStateWithLifecycle()
 
     if (writing != null) {
-        CallFrame(title = { CallTitle(title) }, onClose = exits::close, lonePage = true) {
+        CallFrame(title = { CallTitle(title) }, onClose = exits::close, lonePage = true, blockSkip = blockSkip) {
             item(key = "wait") {
                 WritingWait(model.writing, hint = null, modifier = Modifier.callItem()) {
                     Text(
@@ -283,6 +299,7 @@ private fun CheckpointPreparing(
     CallFrame(
         title = { CallTitle(title) },
         onClose = exits::close,
+        blockSkip = blockSkip,
         bottomBar = {
             StartCallButton(
                 starting = model.start == CheckpointCallModel.Start.Starting,

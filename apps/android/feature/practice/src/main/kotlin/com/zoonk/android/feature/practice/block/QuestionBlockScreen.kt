@@ -3,6 +3,7 @@ package com.zoonk.android.feature.practice.block
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,9 +46,11 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.CatchUpLine
 import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.ownBrainPower
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.session.toDayStep
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -104,7 +107,10 @@ fun QuestionBlock(
         viewModel(
             key = "block:$blockId:${runAccount(app)}",
         ) { QuestionBlockViewModel(key, app.questionBlocks, app.studyOpener, app.focusTests) }
-    QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
+    val skip = studyBlockSkip(app, navigator, key.sessionId, select = { it.id == key.blockId })
+    CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
+        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
+    }
 }
 
 @Composable

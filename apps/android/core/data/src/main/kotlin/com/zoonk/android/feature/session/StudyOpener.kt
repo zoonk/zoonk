@@ -30,6 +30,8 @@ import com.zoonk.api.models.StudyBlockOpeningMission
 import com.zoonk.api.models.StudyBlockOpeningNext
 import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockOpeningUnwrittenLesson
+import com.zoonk.api.models.StudyBlockSkipInput
+import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
@@ -41,6 +43,12 @@ import com.zoonk.api.models.LibraryLessonStartInputOpeningAnyOf as DayOpeningInp
 
 /** The study reads, and the writes a tap makes; nothing here starts AI work. */
 interface StudyApi {
+    suspend fun setBlockSkipped(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: StudyBlockSkipInput,
+    ): StudyBlockSkipResult
+
     suspend fun openDay(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -133,7 +141,14 @@ class StudyOpener(
                     )
                 }
             val encoded = ApiRequestJson.encodeToString(LibraryLessonStartInputOpening.serializer(), opening)
-            val route = AppRoute.Lesson(step.lessonId.toString(), day.sessionId?.toString(), opening = encoded)
+            val route =
+                AppRoute.Lesson(
+                    step.lessonId.toString(),
+                    day.sessionId?.toString(),
+                    opening = encoded,
+                    blockId = step.id?.toString(),
+                    shownDate = day.localDate.toString(),
+                )
             return MutationResult.Done(route)
         }
         return cache.mutate(invalidating = OPENING) { session ->
@@ -279,7 +294,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningLessonValue -> {
-            AppRoute.Lesson(value.lessonId.toString(), value.sessionId.toString())
+            AppRoute.Lesson(value.lessonId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningUnwrittenLessonValue -> {
@@ -303,7 +318,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningChallengeValue -> {
-            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString())
+            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningSessionValue -> {
@@ -316,7 +331,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningPatternValue -> {
-            AppRoute.Pattern(value.patternId.toString(), value.sessionId.toString())
+            AppRoute.Pattern(value.patternId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningTodayValue -> {
@@ -375,7 +390,7 @@ internal fun openDayBody(
     timeZone = timeZone,
 )
 
-private fun DayStep.shown() =
+internal fun DayStep.shown() =
     OpenStudyDayRequestTargetOneOfShown(
         areaId = areaId,
         chapterId = chapterId,

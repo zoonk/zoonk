@@ -125,9 +125,16 @@ fun RunPage(
     onClose: () -> Unit,
     title: @Composable () -> Unit = {},
     bottomBar: (@Composable () -> Unit)? = null,
+    headerActions: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    TaskScaffold(onClose = onClose, title = title, bottomBar = bottomBar, lonePage = true) { padding ->
+    TaskScaffold(
+        onClose = onClose,
+        title = title,
+        actions = { headerActions?.invoke() },
+        bottomBar = bottomBar,
+        lonePage = true,
+    ) { padding ->
         RunColumn(Modifier.padding(padding), content = content)
     }
 }

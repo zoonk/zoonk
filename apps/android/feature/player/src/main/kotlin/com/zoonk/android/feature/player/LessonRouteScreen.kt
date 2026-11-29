@@ -60,6 +60,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.accountFailure
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.ceremonies.CertificateCeremony
 import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
@@ -72,6 +73,9 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.TaskBlockMenu
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.tutorIdentity
@@ -160,6 +164,7 @@ fun LessonRouteScreen(
                             app,
                             lesson.outline,
                             exits,
+                            lessonBlockSkip(route, app, navigator),
                         )
                     } else {
                         GuestGate(lesson.outline, app, navigator, exits)
@@ -282,6 +287,7 @@ internal fun PlayingLesson(
             },
             finishedChapter = { FinishedChapterMoment(it, app, navigator::open) },
             bookmark = bookmark,
+            blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
         )
         LessonSounds(state, enabled = profile.value?.soundsEnabled ?: true)
     }
@@ -330,12 +336,14 @@ internal fun LessonFrame(
     modifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
     scrolls: Boolean = true,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: @Composable () -> Unit,
 ) {
     TaskScaffold(
         onClose = onClose,
         modifier = modifier,
         title = { title?.let { LessonTitle(it) } },
+        actions = { TaskBlockMenu(blockSkip) },
         bottomBar = bottomBar,
         lonePage = true,
     ) { padding ->
@@ -421,6 +429,7 @@ private fun WaitingLesson(
     app: AppContainer,
     outline: LessonOutline,
     exits: LessonPlayerExits,
+    blockSkip: StudyBlockSkipAction,
 ) {
     val resource = app.lessonPlayer.lesson(route.lessonId)
     val viewModel =
@@ -450,5 +459,25 @@ private fun WaitingLesson(
         exits,
         readLesson = resource::refresh,
         goalId = summary.value?.activeGoalId?.toString(),
+        blockSkip = blockSkip,
+    )
+}
+
+@Composable
+private fun lessonBlockSkip(
+    route: AppRoute.Lesson,
+    app: AppContainer,
+    navigator: AppNavigator,
+    sessionId: String? = route.sessionId,
+): StudyBlockSkipAction {
+    if (sessionId == null && route.opening == null) return StudyBlockSkipAction()
+    val blockId = route.blockId?.toUuidOrNull()
+    val lessonId = route.lessonId.toUuidOrNull() ?: return StudyBlockSkipAction()
+    return studyBlockSkip(
+        app,
+        navigator,
+        sessionId?.toUuidOrNull(),
+        shownDate = route.shownDate,
+        select = { if (blockId != null) it.id == blockId else it.lessonId == lessonId },
     )
 }

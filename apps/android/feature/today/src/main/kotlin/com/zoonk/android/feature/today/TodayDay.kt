@@ -48,15 +48,18 @@ import com.zoonk.android.feature.mock.MockScheduleNotice
 import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamOverActions
+import com.zoonk.android.feature.session.BlockSkipSurface
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.OpeningWaitLine
+import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -70,6 +73,7 @@ import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.mainActionWidth
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.LanguageToday
+import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.TodayGoal
@@ -86,6 +90,7 @@ internal class TodayDayModel(
 ) {
     val day = read.day
     val today = read.today
+    val allSkipped = day.state == StudySession.State.AHEAD && day.steps.any { it.skip == StudyBlock.Skip.PUT_BACK }
 
     /** Main's `useDayState`: a wait for the day's lessons that ran out asks for them, as a day nobody is preparing does. */
     val state = if (day.state == StudySession.State.WAITING && writingStalled) StudySession.State.PREPARE else day.state
@@ -138,6 +143,7 @@ fun TodayDay(
     onboarding: OnboardingStore? = null,
     snackbars: AppSnackbars,
     schedule: MockScheduleStore? = null,
+    blockSkips: StudyBlockSkipViewModel? = null,
     refreshIfChanged: suspend () -> Boolean,
     refreshIfLessonsMoved: suspend (Map<UUID, StudyBlockLesson>) -> Unit,
 ) {
@@ -155,6 +161,7 @@ fun TodayDay(
     DisposableEffect(viewModel, read.noticeVisit()) { onDispose { if (activity?.isChangingConfigurations != true) viewModel.endVisit() } }
     // In the app's snackbars, since the save it reports can end after a recreated window took this one's place.
     ActOn(viewModel.examOverFailure) { snackbars.show(R.string.today_save_failed) }
+    blockSkips?.let { VisitOf(it.visit) }
     TrackShown(AnalyticsEvent.TodayViewed)
     // Here rather than in the notice, which a lazy list or a layout change can compose again within one visit.
     viewModel.noticeEvent(read)?.let { TrackShown(it) }
@@ -168,7 +175,7 @@ fun TodayDay(
         }
     }
     val actions =
-        remember(viewModel, navigator, model, switching) {
+        remember(viewModel, navigator, model, switching, blockSkips) {
             val idle = { !switching }
             TodayActionHandlers(
                 open = { step -> if (idle()) viewModel.open(read, step, next = false) },
@@ -178,6 +185,10 @@ fun TodayDay(
                 upNext = { if (idle()) viewModel.keepLearning(read, fromUpNext = true) },
                 prepare = { if (idle()) viewModel.prepareLessons(read) },
                 navigate = navigator::open,
+                setSkipped =
+                    blockSkips?.let { skips ->
+                        { step -> if (idle()) skips.change(read.day.goalId ?: read.today.goal.id, read.day, step, BlockSkipSurface.Today) }
+                    },
                 schedule = schedule?.let { { id -> if (idle()) scheduleId = id.toString() } },
             )
         }
@@ -258,7 +269,7 @@ fun TodayDay(
                     if (schedule != null) {
                         item(key = "mock-notice") { MockScheduleNotice(schedule, Modifier.pageItem()) }
                     }
-                    todaySession(model, viewModel, actions, list, buddyName)
+                    todaySession(model, viewModel, actions, list, buddyName, blockSkips?.busy == true)
 
                     if (!beside) {
                         item(key = "aside", contentType = "aside") {
@@ -326,6 +337,7 @@ internal class TodayActionHandlers(
     val prepare: () -> Unit,
     val navigate: (AppRoute) -> Unit,
     val schedule: ((UUID) -> Unit)? = null,
+    val setSkipped: ((com.zoonk.android.feature.session.DayStep) -> Unit)? = null,
 )
 
 /** The day's one action, pinned to the bottom at every width; what it waits for or why it failed shows over the bar. */

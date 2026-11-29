@@ -133,6 +133,8 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
 import com.zoonk.android.feature.questions.NotSureButton
+import com.zoonk.android.feature.session.SkipStudyBlockItem
+import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -240,6 +242,7 @@ fun LessonPlayer(
     finishedChapter: FinishedChapterSlot? = null,
     onReportSaveFailure: () -> Unit = {},
     bookmark: (@Composable () -> Unit)? = null,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     val screen = remember(state) { state?.screen() }
     val ownEnd =
@@ -402,7 +405,7 @@ fun LessonPlayer(
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()
-                if (!missing) ScreenMenu(state, screen, viewModel)
+                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip)
             },
             exitConfirmation =
                 if (unsent) {
@@ -1039,6 +1042,7 @@ private fun ScreenMenu(
     state: LessonPlayerState?,
     screen: LessonScreen?,
     viewModel: LessonPlayerViewModel,
+    blockSkip: StudyBlockSkipAction,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -1077,6 +1081,14 @@ private fun ScreenMenu(
                     },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_bolt), contentDescription = null) },
                 )
+            }
+            val skip = blockSkip.skip
+            if (skip != null && state?.phase == LessonPhase.Playing) {
+                if (typed != null || screen?.canKnowThis == true) HorizontalDivider()
+                SkipStudyBlockItem(enabled = !blockSkip.busy, onClick = {
+                    open = false
+                    skip()
+                })
             }
             if (isDone && map != null) {
                 DropdownMenuItem(

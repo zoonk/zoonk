@@ -4,6 +4,12 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
+import com.zoonk.android.data.recode
+import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyBlockSkipInput
+import com.zoonk.api.models.StudyBlockSkipInputTarget
+import com.zoonk.api.models.StudyBlockSkipTargetBlock
+import com.zoonk.api.models.StudyBlockSkipTargetRef
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import java.util.UUID
@@ -11,7 +17,7 @@ import java.util.UUID
 class StudySessionStore(
     private val api: StudyApi,
     private val cache: AppCache,
-    timeZone: () -> String,
+    private val timeZone: () -> String,
 ) {
     val day: KeyedResources<UUID, StudySession> =
         cache.keyed(Audience.SignedIn, DOMAINS) { session, sessionId -> session?.let { api.session(it, sessionId, timeZone()) } }
@@ -23,6 +29,29 @@ class StudySessionStore(
         sessionId: UUID,
         visitId: UUID,
     ) = cache.mutate { api.recordSummaryVisit(it, sessionId, visitId) }
+
+    suspend fun setBlockSkipped(
+        goalId: UUID,
+        day: DayView,
+        step: DayStep,
+    ) = cache.mutate(invalidating = DOMAINS + DataDomain.LearnerModel) {
+        api.setBlockSkipped(
+            it,
+            goalId,
+            StudyBlockSkipInput(
+                shownDate = day.localDate,
+                skipped = step.skip == StudyBlock.Skip.OFFER,
+                target =
+                    step.id?.let { id ->
+                        StudyBlockSkipInputTarget.BlockWrapper(StudyBlockSkipTargetBlock(id, StudyBlockSkipTargetBlock.Kind.BLOCK))
+                    } ?: StudyBlockSkipInputTarget.RefWrapper(
+                        StudyBlockSkipTargetRef(StudyBlockSkipTargetRef.Kind.REF, step.shown().recode()),
+                    ),
+                skipRevision = step.skipRevision,
+                timeZone = timeZone(),
+            ),
+        )
+    }
 
     private companion object {
         val DOMAINS = setOf(DataDomain.Goals, DataDomain.UserProgress, DataDomain.UserSession)

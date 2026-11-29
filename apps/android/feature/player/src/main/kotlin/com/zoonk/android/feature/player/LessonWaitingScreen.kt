@@ -40,6 +40,7 @@ import com.zoonk.android.data.stepLabel
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.warmup.WaitContent
 import com.zoonk.android.feature.warmup.WaitQuizAction
 import com.zoonk.android.feature.warmup.WarmUpStore
@@ -78,6 +79,7 @@ fun LessonWaitingScreen(
     exits: LessonPlayerExits,
     readLesson: suspend () -> Unit,
     goalId: String? = null,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     val writing by viewModel.writing.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
@@ -119,6 +121,7 @@ fun LessonWaitingScreen(
     LessonFrame(
         // A lesson that isn't there has no name or description to show, only its notice and the way out, as the player does.
         title = outline.title.takeUnless { refused == LessonRefusal.NotFound },
+        blockSkip = blockSkip,
         onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else exits.close() },
         modifier = if (waits) Modifier.watchTouches(hold) else Modifier,
         bottomBar =

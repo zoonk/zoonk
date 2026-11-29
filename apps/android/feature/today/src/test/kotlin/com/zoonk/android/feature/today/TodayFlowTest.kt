@@ -66,6 +66,8 @@ import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyBlockOpeningTarget
+import com.zoonk.api.models.StudyBlockSkipInput
+import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.SuggestedGoal
@@ -684,6 +686,12 @@ class TodayFlowTest {
     private class OpeningApi : StudyApi {
         /** Holds the block "Keep learning" adds, so its wait stays on screen. */
         val extraBlockGate = CompletableDeferred<Unit>()
+
+        override suspend fun setBlockSkipped(
+            session: AuthenticatedSession,
+            goalId: UUID,
+            body: StudyBlockSkipInput,
+        ): StudyBlockSkipResult = error("Unexpected skip")
 
         override suspend fun openDay(
             session: AuthenticatedSession,

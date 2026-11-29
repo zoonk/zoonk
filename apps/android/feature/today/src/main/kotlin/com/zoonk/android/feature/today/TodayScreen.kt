@@ -46,6 +46,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
@@ -141,6 +142,7 @@ private fun TodayRead(
     viewModel: TodayViewModel,
     padding: PaddingValues,
 ) {
+    val blockSkips = viewModel(key = "today-block-skip") { StudyBlockSkipViewModel(app) }
     val state by app.today.today.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
     val switchingTo by app.goalSwitch.pending.collectAsStateWithLifecycle()
@@ -205,6 +207,7 @@ private fun TodayRead(
                         },
                         snackbars = app.snackbars,
                         schedule = app.mockSchedule,
+                        blockSkips = blockSkips,
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
                         language = language,

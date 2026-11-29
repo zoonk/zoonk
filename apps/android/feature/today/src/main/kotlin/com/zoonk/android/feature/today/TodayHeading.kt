@@ -72,8 +72,14 @@ internal fun TodayHeading(
     schedule: ((UUID) -> Unit)? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PageTitleRow(stringResource(R.string.today_title)) { DayTime(model, MaterialTheme.typography.headlineSmall, schedule = schedule) }
-        TodayLine(model, onAdjustPlan)
+        if (model.allSkipped) {
+            PageTitleRow(stringResource(R.string.today_nothing_else_planned))
+        } else {
+            PageTitleRow(
+                stringResource(R.string.today_title),
+            ) { DayTime(model, MaterialTheme.typography.headlineSmall, schedule = schedule) }
+            TodayLine(model, onAdjustPlan)
+        }
     }
 }
 

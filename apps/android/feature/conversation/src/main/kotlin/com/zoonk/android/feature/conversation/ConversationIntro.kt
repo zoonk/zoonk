@@ -29,6 +29,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.audio.MicrophoneOff
+import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -53,6 +54,7 @@ internal fun CallIntro(
     onSubscribe: () -> Unit,
     onClose: () -> Unit,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     val locale = currentLocale()
     val character = conversation.character
@@ -70,6 +72,7 @@ internal fun CallIntro(
     CallFrame(
         title = { CallTitle(conversationTitle(conversation)) },
         onClose = onClose,
+        blockSkip = blockSkip,
         bottomBar = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when {

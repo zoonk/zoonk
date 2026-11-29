@@ -63,7 +63,10 @@ import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.WritingRow
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
@@ -241,10 +244,11 @@ private fun WritingStart(
     val asking by viewModel.asking.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
     val header = stringResource(if (drill) R.string.essay_writing_practice else R.string.essay_written_answer)
+    val skip = studyBlockSkip(app, navigator, sessionId = null, modelKey = "writing-start-block-skip", select = { it.id == blockId })
 
     when (val shown = state) {
         WritingStartState.Available -> {
-            WritingAvailable(header, drill, task, asking, viewModel::requestStart, navigator::closeTask)
+            WritingAvailable(header, drill, task, asking, viewModel::requestStart, navigator::closeTask, skip)
         }
 
         is WritingStartState.LimitReached -> {
@@ -276,6 +280,7 @@ private fun WritingStart(
                     busy = false,
                     onRetry = viewModel::retryRun,
                     onClose = navigator::closeTask,
+                    blockSkip = skip,
                 )
                 return
             }
@@ -283,6 +288,7 @@ private fun WritingStart(
             TaskScaffold(
                 onClose = navigator::closeTask,
                 title = { BarTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
+                actions = { TaskBlockMenu(skip) },
             ) { padding ->
                 RunColumn(Modifier.padding(padding)) {
                     // One model call writes the question: the wait says what's coming, with no steps it doesn't have.
@@ -299,11 +305,11 @@ private fun WritingStart(
         }
 
         WritingStartState.Failed -> {
-            WritingFailed(header, drill, busy = asking, onRetry = viewModel::requestStart, onClose = navigator::closeTask)
+            WritingFailed(header, drill, busy = asking, onRetry = viewModel::requestStart, onClose = navigator::closeTask, blockSkip = skip)
         }
 
         WritingStartState.SignUpRequired -> {
-            WritingSignUp(header, onCreateAccount = { navigator.open(AppRoute.Login) }, onClose = navigator::closeTask)
+            WritingSignUp(header, onCreateAccount = { navigator.open(AppRoute.Login) }, onClose = navigator::closeTask, blockSkip = skip)
         }
     }
 }
@@ -316,14 +322,21 @@ internal fun WritingAvailable(
     busy: Boolean,
     onWrite: () -> Unit,
     onClose: () -> Unit,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     RunPage(
         onClose = onClose,
         title = { BarTitle(header) },
+        headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
-                    Button(onClick = onWrite, modifier = width, busy = busy) { Text(stringResource(R.string.essay_write)) }
+                    Button(
+                        onClick = onWrite,
+                        modifier = width,
+                        busy = busy,
+                        enabled = !blockSkip.busy,
+                    ) { Text(stringResource(R.string.essay_write)) }
                 }
             }
         },
@@ -351,11 +364,13 @@ internal fun WritingSignUp(
     header: String,
     onCreateAccount: () -> Unit,
     onClose: () -> Unit,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     // The same page a failed question gets, as the web's: the title says what's needed, the bar's one action gives it.
     RunPage(
         onClose = onClose,
         title = { BarTitle(header) },
+        headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -376,14 +391,21 @@ internal fun WritingFailed(
     busy: Boolean,
     onRetry: () -> Unit,
     onClose: () -> Unit,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     RunPage(
         onClose = onClose,
         title = { BarTitle(header) },
+        headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
-                    Button(onClick = onRetry, modifier = width, busy = busy) { Text(stringResource(R.string.essay_try_again)) }
+                    Button(
+                        onClick = onRetry,
+                        modifier = width,
+                        busy = busy,
+                        enabled = !blockSkip.busy,
+                    ) { Text(stringResource(R.string.essay_try_again)) }
                 }
             }
         },
@@ -465,6 +487,14 @@ private fun EssayLoaded(
     val finishing = ui.finishing || move.busy
     val finishFailures = maxOf(ui.finishFailures, if (move.failed != null) 1 else 0)
     val latest = ui.latest
+    val skip =
+        studyBlockSkip(
+            app,
+            navigator,
+            essay.sessionId,
+            select = { it.id == essay.blockId },
+            prepare = viewModel::flushDraftBeforeSkip,
+        )
 
     when {
         ui.results == null -> {
@@ -495,11 +525,11 @@ private fun EssayLoaded(
         }
 
         ui.mode == WritingMode.Write -> {
-            WriteScreen(essay, ui, viewModel, navigator)
+            WriteScreen(essay, ui, viewModel, navigator, skip)
         }
 
         else -> {
-            WritingQuestionScreen(essay, ui, viewModel, navigator)
+            WritingQuestionScreen(essay, ui, viewModel, navigator, skip)
         }
     }
 }
@@ -515,9 +545,11 @@ internal fun WritingQuestionScreen(
     ui: EssayUi,
     viewModel: EssayViewModel,
     navigator: AppNavigator,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     TaskScaffold(
         onClose = navigator::closeTask,
+        actions = { TaskBlockMenu(blockSkip) },
         title = { BarTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
@@ -543,6 +575,7 @@ internal fun WriteScreen(
     ui: EssayUi,
     viewModel: EssayViewModel,
     navigator: AppNavigator,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     var questionOpen by rememberSaveable { mutableStateOf(false) }
     val field = remember { FocusRequester() }
@@ -578,6 +611,7 @@ internal fun WriteScreen(
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
             }
+            if (ui.send != WritingSend.Pending) TaskBlockMenu(blockSkip)
         },
         aside =
             TaskAside(title = essay.writing.title) {
@@ -599,7 +633,7 @@ internal fun WriteScreen(
                         busy = ui.send == WritingSend.Pending,
                         onClick = viewModel::send,
                         modifier = width,
-                        enabled = ui.canSend,
+                        enabled = ui.canSend && !blockSkip.busy,
                     ) {
                         Text(stringResource(if (rewrite) R.string.essay_grade_rewrite else R.string.essay_grade_answer))
                     }
@@ -625,7 +659,7 @@ internal fun WriteScreen(
                             .heightIn(min = FIELD_MIN_HEIGHT)
                             .focusRequester(field)
                             .semantics { contentDescription = fieldLabel },
-                    readOnly = ui.send == WritingSend.Pending,
+                    readOnly = ui.send == WritingSend.Pending || blockSkip.busy,
                     textStyle = MaterialTheme.typography.bodyLarge,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     colors = writingAreaColors(),

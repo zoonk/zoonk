@@ -12,6 +12,8 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyBlockOpeningInput
 import com.zoonk.api.models.StudyBlockOpeningTarget
+import com.zoonk.api.models.StudyBlockSkipInput
+import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.StudySessionSummaryVisitInput
@@ -25,6 +27,12 @@ class LiveStudyApi(
     private val api: ApiClients,
 ) : StudyApi {
     private val essays = LiveEssayApi(api)
+
+    override suspend fun setBlockSkipped(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: StudyBlockSkipInput,
+    ): StudyBlockSkipResult = perform { api.clients(session).studySessions.setStudyBlockSkipped(goalId, body) }
 
     override suspend fun startWriting(
         session: AuthenticatedSession,

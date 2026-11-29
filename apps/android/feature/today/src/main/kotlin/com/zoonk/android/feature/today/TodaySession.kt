@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,10 +41,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.mock.ChangeMockSchedule
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.SessionBar
+import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StepOpenFailed
+import com.zoonk.android.feature.session.StudyBlockOptions
+import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.checkpointFacts
 import com.zoonk.android.feature.session.drawsDayProgress
 import com.zoonk.android.navigation.AppRoute
@@ -73,16 +76,19 @@ internal fun LazyListScope.todaySession(
     actions: TodayActionHandlers,
     list: LazyListState,
     buddyName: String,
+    skipBusy: Boolean,
 ) {
     val day = model.day
 
-    if (drawsDayProgress(day.sessionBar.total, held = day.heldMinutes > 0)) {
+    if (!model.allSkipped && drawsDayProgress(day.sessionBar.total, held = day.heldMinutes > 0)) {
         item(key = "segments", contentType = "segments") { TodayDayProgress(model, Modifier.pageItem().padding(top = 20.dp)) }
     }
 
-    sessionQueue(model, day.nextStep, viewModel, actions, list)
+    sessionQueue(model, day.nextStep, viewModel, actions, list, skipBusy)
 
-    item(key = "status", contentType = "status") { TodayDayStatus(model, actions, Modifier.pageItem().padding(top = 12.dp)) }
+    if (!model.allSkipped) {
+        item(key = "status", contentType = "status") { TodayDayStatus(model, actions, Modifier.pageItem().padding(top = 12.dp)) }
+    }
 
     if (model.upNext.isNotEmpty()) {
         upNext(model.upNext, day.nextStep == null, viewModel.pending, failed = viewModel.failed == TodayTap.UpNext, actions)
@@ -97,11 +103,12 @@ private fun LazyListScope.sessionQueue(
     viewModel: TodayViewModel,
     actions: TodayActionHandlers,
     list: LazyListState,
+    skipBusy: Boolean,
 ) {
     if (model.day.steps.isEmpty()) return
 
     val queue = model.day.queue
-    val foldsDone = queue.done.size > DONE_ROWS
+    val foldsDone = queue.done.size > DONE_ROWS || queue.done.any { it.skip == StudyBlock.Skip.PUT_BACK }
     val moreOpen = viewModel.moreOpen
     val coming = if (model.day.lessonsComing || model.day.lessonsToPrepare) 1 else 0
     val upcoming = queue.after.size + coming
@@ -148,6 +155,8 @@ private fun LazyListScope.sessionQueue(
             onNavigate = actions.navigate,
             divider = index != beforeNext && !(stepsEnd && index == rowsShown.lastIndex),
             schedule = actions.schedule,
+            setSkipped = actions.setSkipped,
+            skipBusy = skipBusy,
         )
     }
 
@@ -290,8 +299,13 @@ private fun StepRow(
     onNavigate: (AppRoute) -> Unit = {},
     divider: Boolean = true,
     schedule: ((UUID) -> Unit)? = null,
+    setSkipped: ((DayStep) -> Unit)? = null,
+    skipBusy: Boolean = false,
 ) {
     val mockItem = step.planItemId?.takeIf { step.checkpointFacts?.mock == true && step.status == StudyBlock.Status.PENDING }
+    val changeSchedule = if (mockItem != null && schedule != null) ({ schedule(mockItem) }) else null
+    val putBack = step.skip == StudyBlock.Skip.PUT_BACK
+    val skip = setSkipped?.takeIf { putBack || step.skip == StudyBlock.Skip.OFFER }
     DayStepRow(
         model.day,
         step,
@@ -303,18 +317,38 @@ private fun StepRow(
         openFailed = openFailed,
         divider = divider,
         below =
-            when {
-                mockItem != null && schedule != null -> {
-                    { ChangeMockSchedule { schedule(mockItem) } }
+            if (isNext && step.canTestOut && step.chapterId != null) {
+                { TestOutLink(model, requireNotNull(step.chapterId), onNavigate) }
+            } else {
+                null
+            },
+        trailing =
+            if (changeSchedule != null || skip != null) {
+                {
+                    StudyBlockOptions(
+                        description = stringResource(R.string.today_step_more_options, blockTitle(step)),
+                        enabled = !skipBusy,
+                        quiet = true,
+                    ) { close ->
+                        if (changeSchedule != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.mock_schedule_change)) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_schedule), contentDescription = null) },
+                                onClick = {
+                                    close()
+                                    changeSchedule()
+                                },
+                            )
+                        } else if (skip != null) {
+                            SkipStudyBlockItem(putBack = putBack, onClick = {
+                                close()
+                                skip(step)
+                            })
+                        }
+                    }
                 }
-
-                isNext && step.canTestOut && step.chapterId != null -> {
-                    { TestOutLink(model, requireNotNull(step.chapterId), onNavigate) }
-                }
-
-                else -> {
-                    null
-                }
+            } else {
+                null
             },
     )
 }

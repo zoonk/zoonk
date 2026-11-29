@@ -1,0 +1,199 @@
+package com.zoonk.android.feature.session
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Visit
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.today.TodayRead
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyBlockSkipResult
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+enum class BlockSkipSurface(
+    val value: String,
+) {
+    Today("today"),
+    NextStop("nextStop"),
+    Task("task"),
+}
+
+class StudyBlockSkipViewModel(
+    private val app: AppContainer,
+    private val prepare: suspend () -> Boolean = { true },
+) : ViewModel() {
+    val visit = Visit()
+    val completed = visit.outcome<UUID>()
+    var busy by mutableStateOf(false)
+        private set
+
+    fun change(
+        goalId: UUID,
+        day: DayView,
+        step: DayStep,
+        surface: BlockSkipSurface,
+    ) {
+        val skipped =
+            when (step.skip) {
+                StudyBlock.Skip.OFFER -> true
+                StudyBlock.Skip.PUT_BACK -> false
+                else -> return
+            }
+        if (busy) return
+        val learner = app.sessions.current ?: return
+        val started = visit.number
+        busy = true
+
+        viewModelScope.launch {
+            try {
+                if (!prepare() || started != visit.number || app.sessions.current != learner) return@launch
+                val result = app.studySessions.setBlockSkipped(goalId, day, step)
+                val answer = (result as? MutationResult.Done)?.value ?: return@launch
+                val completedOnServer =
+                    answer is StudyBlockSkipResult.StudyBlockSkipAppliedValue || answer is StudyBlockSkipResult.StudyBlockSkipSettledValue
+                val savedId = day.sessionId
+                val sessionId = (answer as? StudyBlockSkipResult.StudyBlockSkipAppliedValue)?.value?.sessionId ?: savedId
+                if (completedOnServer && started == visit.number) {
+                    app.analytics.track(AnalyticsEvent.StudyBlockSkip(step.kind.value, surface.value, skipped))
+                }
+                when (surface) {
+                    BlockSkipSurface.Today -> {
+                        app.today.today.refresh()
+                    }
+
+                    BlockSkipSurface.NextStop -> {
+                        if (savedId == null) app.today.today.refresh()
+                        sessionId?.let { app.studySessions.day[it].refresh() }
+                    }
+
+                    BlockSkipSurface.Task -> {
+                        app.today.today.refresh()
+                        if (!completedOnServer && savedId != null) app.studySessions.day[savedId].refresh()
+                    }
+                }
+                val moveOn = surface == BlockSkipSurface.NextStop || (surface == BlockSkipSurface.Task && completedOnServer)
+                if (moveOn && sessionId != null && app.sessions.current == learner) {
+                    completed.send(started, sessionId)
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+}
+
+@Composable
+fun studyBlockSkip(
+    app: AppContainer,
+    navigator: AppNavigator,
+    sessionId: UUID?,
+    shownDate: String? = null,
+    modelKey: String = "study-block-skip",
+    select: (DayStep) -> Boolean,
+    prepare: suspend () -> Boolean = { true },
+): StudyBlockSkipAction {
+    val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
+    VisitOf(model.visit)
+    ActOn(model.completed) { navigator.showRoot(AppTab.Today) }
+
+    val read =
+        if (sessionId != null) {
+            val session by app.studySessions.day[sessionId].collectShown()
+            session.value?.let { it.toDayView() to it.goalId }
+        } else {
+            val today by app.today.today.collectShown()
+            (today.value as? TodayRead.Day)?.let { it.day to it.today.goal.id }
+        }
+    val day = read?.first?.takeIf { shownDate == null || it.localDate.toString() == shownDate }
+    val goal = read?.second
+    val step = day?.steps?.singleOrNull { it.skip == StudyBlock.Skip.OFFER && select(it) }
+    return StudyBlockSkipAction(
+        busy = model.busy,
+        skip =
+            if (day != null && goal != null && step != null) {
+                { model.change(goal, day, step, BlockSkipSurface.Task) }
+            } else {
+                null
+            },
+    )
+}
+
+val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
+
+data class StudyBlockSkipAction(
+    val busy: Boolean = false,
+    val skip: (() -> Unit)? = null,
+)
+
+@Composable
+fun TaskBlockMenu(
+    action: StudyBlockSkipAction,
+    other: (@Composable (close: () -> Unit) -> Unit)? = null,
+) {
+    if (action.skip == null && other == null) return
+    StudyBlockOptions(stringResource(R.string.feedback_more), enabled = !action.busy) { close ->
+        other?.invoke(close)
+        action.skip?.let { skip ->
+            SkipStudyBlockItem(onClick = {
+                close()
+                skip()
+            })
+        }
+    }
+}
+
+@Composable
+fun StudyBlockOptions(
+    description: String,
+    enabled: Boolean = true,
+    quiet: Boolean = false,
+    items: @Composable (close: () -> Unit) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Box {
+        MoreButton(onClick = { open = true }, contentDescription = description, enabled = enabled, quiet = quiet)
+        DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
+            items { open = false }
+        }
+    }
+}
+
+@Composable
+fun SkipStudyBlockItem(
+    onClick: () -> Unit,
+    putBack: Boolean = false,
+    enabled: Boolean = true,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(if (putBack) R.string.study_block_put_back else R.string.study_block_skip)) },
+        onClick = onClick,
+        enabled = enabled,
+        leadingIcon = {
+            Icon(painterResource(if (putBack) R.drawable.ic_undo else R.drawable.ic_playlist_remove), contentDescription = null)
+        },
+    )
+}

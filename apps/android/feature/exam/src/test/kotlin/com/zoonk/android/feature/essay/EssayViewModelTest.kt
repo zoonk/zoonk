@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -36,8 +37,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -125,6 +128,30 @@ class EssayViewModelTest {
 
         assertEquals("An answer off the topic asked gets zero.", result(ZEROED_RESULT).toGrade()!!.points!!.zeroReason)
     }
+
+    @Test
+    fun skippingWaitsForTheDraftToSaveAndRefusesIfItConflicts() =
+        runTest(dispatcher) {
+            val device = Device(this, FakeEssayApi(essay(draft = "On this device.", draftRevision = 1)))
+            val viewModel = with(device) { open() }
+            viewModel.startWriting()
+            type(viewModel, "The latest words.")
+
+            val gate = CompletableDeferred<Unit>()
+            device.api.saveGate = gate
+            device.api.saveAnswers += DraftSave.Conflict(WritingDraft(ADMISSION, 2, "On the other device."))
+            val flushed = async { viewModel.flushDraftBeforeSkip() }
+            runCurrent()
+
+            assertEquals(listOf("The latest words."), device.api.saved.map { it.text })
+            assertFalse(flushed.isCompleted)
+            gate.complete(Unit)
+            assertFalse(flushed.await())
+            assertEquals("The latest words.", device.keptOnDisk()?.text)
+
+            viewModel.keepThis()
+            assertTrue(viewModel.flushDraftBeforeSkip())
+        }
 
     @Test
     fun aDraftSavedOnAnotherDeviceStopsSavingAndAsksBeforeAnythingIsOverwritten() =
