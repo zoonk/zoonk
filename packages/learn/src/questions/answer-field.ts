@@ -6,7 +6,7 @@ export function usesOnScreenKeyboard(): boolean {
   return !globalThis.matchMedia("(pointer: fine)").matches;
 }
 
-export function focusAnswerOnPointer(element: HTMLElement | null): void {
+export function focusOnPointer(element: HTMLElement | null): void {
   if (element && !usesOnScreenKeyboard()) {
     element.focus({ preventScroll: true });
   }
