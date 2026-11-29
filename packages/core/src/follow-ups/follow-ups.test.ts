@@ -201,7 +201,11 @@ describe(listFollowUps, () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
     const second = "019c9bd7-bf11-73cb-9cc8-fe371298190c";
 
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => vi.useRealTimers());
+    vi.setSystemTime(new Date("2026-10-30T12:00:00Z"));
     await oweFollowUps({ followUps: [writeLesson()], userId: user.id });
+    vi.setSystemTime(new Date("2026-10-30T12:01:00Z"));
     await oweFollowUps({ followUps: [writeLesson(second)], userId: user.id });
     await oweFollowUps({ followUps: [writeLesson()], userId: other.id });
 
