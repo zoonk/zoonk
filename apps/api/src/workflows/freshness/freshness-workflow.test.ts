@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
-import { generateSkillGraphSection } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import {
+  generateSkillGraphFrame,
+  generateSkillGraphSection,
+} from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
@@ -23,6 +26,7 @@ import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract"
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
+import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -45,6 +49,7 @@ import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { findAndStoreSources } from "../research/research-sources";
 import { freshnessWorkflow } from "./freshness-workflow";
 import { readNoticeAgainWorkflow } from "./read-notice-again-workflow";
+import { reconcileExamNotice } from "./reconcile-exam-notice";
 
 const TASK = {
   provenance: {
@@ -804,6 +809,139 @@ describe(freshnessWorkflow, () => {
         ],
       });
     }
+  });
+
+  it("bounds course search calls while saving the admitted notice sections", async () => {
+    const subjects = [
+      "Anatomy",
+      "Botany",
+      "Chemistry",
+      "Economics",
+      "Geology",
+      "History",
+      "Optics",
+      "Statistics",
+    ].map((name) => ({
+      citation: { passage: "", sourceId: "notice" },
+      name,
+      questions: null,
+      topics: [`${name} methods`],
+      weight: 1,
+    }));
+
+    const [blueprint, course, skill] = await Promise.all([
+      examBlueprintFixture({ structure: { formats: [], mock: null, rules: [], subjects } }),
+      courseFixture(),
+      skillFixture(),
+    ]);
+
+    const phases = [{ milestone: null, name: "Foundations" }];
+
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: {
+          phases,
+          skills: [
+            {
+              area: "Introduction",
+              courseIds: [course.id],
+              lessons: 5,
+              name: skill.name,
+              phase: 0,
+              skillId: skill.id,
+            },
+          ],
+        },
+        model: "test/fixture",
+        promptVersion: "test",
+        runId: randomUUID(),
+      },
+    });
+
+    const level = "beginner" as const;
+
+    const courses = subjects.map(({ name }) => ({
+      countrySpecific: false,
+      key: name,
+      levels: [level],
+      title: `${name} ${blueprint.id}`,
+    }));
+
+    vi.mocked(checkCoverage).mockResolvedValue({
+      ...TASK,
+      data: { examWeights: [], missing: [], placements: [] },
+    });
+
+    vi.mocked(generateSkillGraphFrame).mockResolvedValue({
+      ...TASK,
+      output: {
+        courses,
+        phases: [{ milestone: "Apply the tested ideas", title: "Foundations" }],
+        sections: subjects.map(({ name }, index) => ({
+          area: name,
+          course: name,
+          estimatedLessons: 10,
+          phases: [1],
+          skills: 1,
+          subject: `S${index + 1}`,
+        })),
+      },
+    });
+
+    vi.mocked(generateSkillGraphSection).mockImplementation(async ({ part }) => ({
+      ...TASK,
+      output: {
+        skills: part.sections.map(({ area, course: key, subject }) => ({
+          area,
+          course: key,
+          description: `Use ${area} methods.`,
+          estimatedLessons: 10,
+          examWeight: 3,
+          key: subject,
+          level,
+          name: `Apply ${area} methods`,
+          outcome: false,
+          phase: 1,
+          prerequisites: [],
+          topics: [`${subject}.1`],
+        })),
+      },
+    }));
+
+    await reconcileExamNotice({
+      analytics: { contentScope: "shared" },
+      examBlueprintId: blueprint.id,
+    });
+
+    const courseSearches = vi
+      .mocked(generateSearchTerms)
+      .mock.calls.filter(([input]) => input.subjects.some(({ kind }) => kind === "course"));
+
+    expect(courseSearches).toHaveLength(6);
+
+    const stored = await prisma.examSkillGraph.findUniqueOrThrow({
+      where: { examBlueprintId: blueprint.id },
+    });
+
+    const { skills } = parsePlanGraph(stored.graph);
+
+    expect(skills.map(({ area, topics }) => ({ area, topics }))).toStrictEqual(
+      expect.arrayContaining(subjects.map(({ name, topics }) => ({ area: name, topics }))),
+    );
+
+    const written = skills.filter(({ name }) => name.startsWith("Apply "));
+
+    expect(
+      written.map(({ area, courseIds, lessons }) => ({
+        area,
+        courses: courseIds?.length,
+        lessons,
+      })),
+    ).toStrictEqual(
+      subjects.slice(0, 6).map(({ name }) => ({ area: name, courses: 1, lessons: 10 })),
+    );
   });
 
   it("reads an exam's stored notice again on an admin's request, though nothing changed", async () => {

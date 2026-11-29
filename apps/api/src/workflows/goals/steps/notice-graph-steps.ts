@@ -90,11 +90,7 @@ export async function extendNoticeFrameStep({
 
   const frame = extendNoticeFrame({ draft: output, graph, subjects });
 
-  const batches = toSectionCalls(
-    frame.sections.filter((section) => subjects.includes(section.subject)),
-  );
-
-  return { batches, frame };
+  return { batches: toSectionCalls(frame.sections), frame };
 }
 
 export async function writeNoticeSectionsStep({

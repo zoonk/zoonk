@@ -160,7 +160,6 @@ describe(addNoticeSections, () => {
         graph: { ...GRAPH, skills: [opening] },
         needsCoverage: pending,
         outline: OUTLINE,
-        subjects: ["S2"],
         written: [WRITTEN],
       });
 
@@ -183,10 +182,9 @@ describe(addNoticeSections, () => {
         graph: GRAPH,
         needsCoverage: false,
         outline: OUTLINE,
-        subjects: ["S2"],
         written: [],
       }),
-    ).toThrow("The graph writer must teach every missing notice subject.");
+    ).toThrow("The graph writer must teach every requested notice section.");
   });
 });
 

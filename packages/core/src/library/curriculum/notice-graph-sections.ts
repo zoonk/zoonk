@@ -16,6 +16,8 @@ import { type PlannedSkillGraph } from "./goal-plan-graph";
 type Frame = SkillsPart["frame"];
 type WrittenSection = Parameters<typeof normalizeNoticeSections>[0]["written"][number];
 
+const MAX_NEW_NOTICE_COURSES = 6;
+
 export function listMissingNoticeSubjects({
   graph,
   outline,
@@ -142,7 +144,20 @@ export function extendNoticeFrame({
     throw new Error("The graph frame must include every missing notice subject.");
   }
 
-  return { courses, phases, sections };
+  const missing = sections.filter((section) => subjects.includes(section.subject));
+  const existing = new Set(graph.courses.map((course) => course.key));
+  const requested = new Set(missing.map((section) => section.course));
+
+  const admitted = new Set([
+    ...existing,
+    ...[...requested].filter((key) => !existing.has(key)).slice(0, MAX_NEW_NOTICE_COURSES),
+  ]);
+
+  return {
+    courses: courses.filter((course) => admitted.has(course.key)),
+    phases,
+    sections: missing.filter((section) => admitted.has(section.course)),
+  };
 }
 
 function nextCourseKey(courses: readonly { key: string }[]): string {
@@ -166,21 +181,15 @@ export function addNoticeSections({
   graph,
   needsCoverage,
   outline,
-  subjects,
   written,
 }: {
   frame: Frame;
   graph: PlannedSkillGraph;
   needsCoverage: boolean;
   outline: ExamOutline;
-  subjects: readonly string[];
   written: WrittenSection[];
 }) {
-  const areas = new Set(
-    frame.sections
-      .filter((section) => subjects.includes(section.subject))
-      .map((section) => section.area),
-  );
+  const areas = new Set(frame.sections.map((section) => section.area));
 
   const additions = normalizeNoticeSections({
     frame,
@@ -192,7 +201,7 @@ export function addNoticeSections({
   const skills = additions.map(({ skill }) => skill);
 
   if ([...areas].some((area) => !skills.some((skill) => skill.area === area))) {
-    throw new Error("The graph writer must teach every missing notice subject.");
+    throw new Error("The graph writer must teach every requested notice section.");
   }
 
   const used = new Set(skills.map((skill) => skill.course));

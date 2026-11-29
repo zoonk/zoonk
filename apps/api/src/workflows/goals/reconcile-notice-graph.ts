@@ -28,7 +28,6 @@ export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeS
     graph: placed.graph,
     needsCoverage: placed.needsCoverage,
     outline: input.params.examBlueprint,
-    subjects: placed.missingSubjects,
     written,
   });
 
