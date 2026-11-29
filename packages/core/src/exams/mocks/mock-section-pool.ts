@@ -4,6 +4,7 @@ import { type BlueprintSection } from "./mock-day-sections";
 import { type MockCandidate } from "./mock-plan";
 import { orderNewFirst } from "./mock-reuse";
 import { type AreaSections, isSectionArea } from "./mock-section-areas";
+import { takeQuestions } from "./mock-sets";
 import { type SubjectShare, isSubjectArea } from "./mock-subject-shares";
 
 export function sectionPool({
@@ -93,9 +94,12 @@ export function orderBySubjectShares({
     }),
   );
 
-  const first = shares.flatMap((share) =>
-    (bySubject.get(share) ?? []).slice(0, quotas.get(share) ?? 0),
-  );
+  // A set cut at the share's edge would be left out whole, so each share is filled set by set.
+  const first = shares.flatMap((share) => {
+    const own = bySubject.get(share) ?? [];
+    const taken = new Set(takeQuestions({ pool: own, wanted: quotas.get(share) ?? 0 }));
+    return own.filter((candidate) => taken.has(candidate.itemId));
+  });
 
   const picked = new Set(first.map((candidate) => candidate.itemId));
   const others = bySubject.get(null) ?? [];

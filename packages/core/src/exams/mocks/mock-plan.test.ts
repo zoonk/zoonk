@@ -501,6 +501,37 @@ describe(planMock, () => {
     expect(new Set(asked).size).toBe(16);
   });
 
+  it("fills a subject's share with single questions when a text's questions would run past it", () => {
+    const math = candidates("Math", 10, 1);
+
+    const text: MockCandidate[] = ["text-1", "text-2"].map((itemId, position) => ({
+      answered: false,
+      area: "Math",
+      difficulty: null,
+      itemFormat: "multipleChoice",
+      itemId,
+      set: { id: "text", position, size: 2 },
+      skillId: "Math-skill-0",
+    }));
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: [...math.slice(0, 7), ...text, ...math.slice(7), ...candidates("Physics", 10, 1)],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 16 }),
+      subjectShares: [
+        { name: "Math", questions: 8 },
+        { name: "Physics", questions: 8 },
+      ],
+    });
+
+    const asked = getPlannedItemIds(plan);
+
+    expect(asked).toHaveLength(16);
+    expect(asked.filter((itemId) => !itemId.startsWith("Physics"))).toHaveLength(8);
+  });
+
   it.each([
     { fullLength: true, kind: "full-length" },
     { fullLength: false, kind: "weekly" },
