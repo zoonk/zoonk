@@ -561,6 +561,29 @@ describe(planMock, () => {
     );
   });
 
+  it("leaves a text out when its questions from uncounted subjects would take more than their seats", () => {
+    const fits = [
+      ...textOf("second", ["Ética", "Ética"]),
+      ...textOf("third", ["Auditoria", "História"]),
+    ];
+
+    const plan = planMock({
+      adaptive: false,
+      candidates: [...textOf("first", ["Auditoria", "História", "História"]), ...fits],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({ timeLimitMinutes: 60, totalQuestions: 4 }),
+      subjectShares: [
+        { name: "Auditoria", questions: 1 },
+        { name: "Ética", questions: 2 },
+      ],
+    });
+
+    expect(getPlannedItemIds(plan).toSorted()).toStrictEqual(
+      fits.map(({ itemId }) => itemId).toSorted(),
+    );
+  });
+
   it.each([
     { fullLength: true, kind: "full-length" },
     { fullLength: false, kind: "weekly" },

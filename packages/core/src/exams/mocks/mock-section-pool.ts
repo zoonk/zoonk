@@ -52,21 +52,22 @@ function findShare({
 
 /**
  * A set is asked whole or not at all, so a share cut through one would come up short. A set's
- * questions can belong to different subjects, so each one counts against its own subject's share.
+ * questions can belong to different subjects, so each one counts against its own subject's share,
+ * or, for a subject the notice doesn't count, against the seats the counted shares leave (`null`).
  */
 function fillShares({
   quotas,
   shareOf,
   units,
 }: {
-  quotas: ReadonlyMap<SubjectShare, number>;
+  quotas: ReadonlyMap<SubjectShare | null, number>;
   shareOf: (candidate: MockCandidate) => SubjectShare | null;
   units: readonly Unit[];
 }): MockCandidate[] {
   const left = new Map(quotas);
 
   return units.flatMap((unit) => {
-    const owners = unit.flatMap((candidate) => shareOf(candidate) ?? []);
+    const owners = unit.map((candidate) => shareOf(candidate));
 
     const fits = [...Map.groupBy(owners, (owner) => owner)].every(
       ([owner, taken]) => (left.get(owner) ?? 0) >= taken.length,
@@ -131,7 +132,7 @@ export function orderBySubjectShares({
   const unitsByShare = Map.groupBy(toUnits(pool), ([lead]) => (lead ? shareOf(lead) : null));
 
   const first = fillShares({
-    quotas,
+    quotas: new Map<SubjectShare | null, number>([...quotas, [null, wanted - size]]),
     shareOf,
     units: shares.flatMap((share) => unitsByShare.get(share) ?? []),
   });
