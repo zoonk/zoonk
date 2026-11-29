@@ -5034,7 +5034,7 @@ msgstr "Endet später"
 #: src/journey/phase-when.tsx
 msgctxt "NkyTeK"
 msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
-msgstr "{dateKind, select, month {Endet ungefähr um {date} herum} year {Endet ungefähr um {date} herum} other {Endet ungefähr um {date} herum}}"
+msgstr "{dateKind, select, month {Endet etwa im {date}} year {Endet ungefähr um {date} herum} other {Endet etwa am {date}}}"
 
 #: src/journey/plan-roadmap.tsx
 msgctxt "EcisNA"
