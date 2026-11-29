@@ -41716,6 +41716,10 @@
                       "__unknown_api_union_tag__"
                     ],
                     "type": "string"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -42015,6 +42019,10 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "description": "Aim for 120 characters or fewer."
               }
             },
             "required": [
@@ -48891,6 +48899,18 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -57416,6 +57436,11 @@
                                   "__unknown_api_union_tag__"
                                 ],
                                 "type": "string"
+                              },
+                              "runs": {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 10000
                               }
                             },
                             "required": [
@@ -60084,6 +60109,11 @@
                                   "__unknown_api_union_tag__"
                                 ],
                                 "type": "string"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
                               }
                             },
                             "required": [
@@ -62390,6 +62420,16 @@
                                   "__unknown_api_union_tag__"
                                 ],
                                 "type": "string"
+                              },
+                              "solution": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "task": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
                               }
                             },
                             "required": [
@@ -68169,6 +68209,11 @@
                           "__unknown_api_union_tag__"
                         ],
                         "type": "string"
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
                       }
                     },
                     "required": [
@@ -68991,6 +69036,15 @@
                                     "__unknown_api_union_tag__"
                                   ],
                                   "type": "string"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
+                                },
+                                "source": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
                                 }
                               },
                               "required": [
@@ -69808,6 +69862,10 @@
                               "__unknown_api_union_tag__"
                             ],
                             "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -71489,6 +71547,11 @@
                                       "__unknown_api_union_tag__"
                                     ],
                                     "type": "string"
+                                  },
+                                  "runs": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 10000
                                   }
                                 },
                                 "required": [
@@ -72669,6 +72732,11 @@
                                       "__unknown_api_union_tag__"
                                     ],
                                     "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 40 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -73735,6 +73803,16 @@
                                       "__unknown_api_union_tag__"
                                     ],
                                     "type": "string"
+                                  },
+                                  "solution": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -75094,6 +75172,10 @@
                               "__unknown_api_union_tag__"
                             ],
                             "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -75749,6 +75831,10 @@
                                   "__unknown_api_union_tag__"
                                 ],
                                 "type": "string"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -76086,6 +76172,10 @@
                                   "__unknown_api_union_tag__"
                                 ],
                                 "type": "string"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -79535,6 +79625,16 @@
                           "__unknown_api_union_tag__"
                         ],
                         "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -80303,6 +80403,10 @@
                               "__unknown_api_union_tag__"
                             ],
                             "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -80917,6 +81021,10 @@
                               "__unknown_api_union_tag__"
                             ],
                             "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -84096,6 +84204,16 @@
                           "__unknown_api_union_tag__"
                         ],
                         "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -84175,6 +84293,23 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skillId": {
+                "nullable": true,
+                "description": "The skill the screen teaches or checks, when it has its own",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -84853,6 +84988,11 @@
                       "__unknown_api_union_tag__"
                     ],
                     "type": "string"
+                  },
+                  "goalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -90828,6 +90968,26 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "context": {
+                "nullable": true,
+                "description": "A situation shown before the question",
+                "type": "string"
+              },
+              "itemId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Answer with this item ID"
+              },
+              "skillId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Skill ID"
+              },
+              "question": {
+                "type": "string"
               }
             },
             "required": [
@@ -95841,6 +96001,11 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -99307,6 +99472,10 @@
                       "__unknown_api_union_tag__"
                     ],
                     "type": "string"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -109483,6 +109652,12 @@
                       "__unknown_api_union_tag__"
                     ],
                     "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Preparation, from 0 to 1"
                   }
                 },
                 "required": [
@@ -111636,6 +111811,13 @@
                   "__unknown_api_union_tag__"
                 ],
                 "type": "string"
+              },
+              "ignoredFrom": {
+                "nullable": true,
+                "description": "UTF-16 offset where text exceeds the line limit",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [

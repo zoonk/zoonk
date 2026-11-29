@@ -41870,6 +41870,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -42171,6 +42175,10 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "title": {
+                "type": "string",
+                "description": "Aim for 120 characters or fewer."
               }
             },
             "required": [
@@ -49023,6 +49031,18 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -57564,6 +57584,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "runs": {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 10000
                               }
                             },
                             "required": [
@@ -60261,6 +60286,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
                               }
                             },
                             "required": [
@@ -62583,6 +62613,16 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "solution": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "task": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
                               }
                             },
                             "required": [
@@ -68419,6 +68459,11 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
                       }
                     },
                     "required": [
@@ -69242,6 +69287,15 @@
                                   ],
                                   "type": "string",
                                   "x-zoonk-unknown-tag": true
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
+                                },
+                                "source": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
                                 }
                               },
                               "required": [
@@ -70064,6 +70118,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -71762,6 +71820,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "runs": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 10000
                                   }
                                 },
                                 "required": [
@@ -72953,6 +73016,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 40 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -74020,6 +74088,16 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "solution": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -75391,6 +75469,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -76054,6 +76136,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -76394,6 +76480,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -79858,6 +79948,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -80635,6 +80735,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -81255,6 +81359,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -84444,6 +84552,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -84525,6 +84643,23 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skillId": {
+                "nullable": true,
+                "description": "The skill the screen teaches or checks, when it has its own",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -85199,6 +85334,11 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "goalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -91188,6 +91328,26 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "context": {
+                "nullable": true,
+                "description": "A situation shown before the question",
+                "type": "string"
+              },
+              "itemId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Answer with this item ID"
+              },
+              "skillId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Skill ID"
+              },
+              "question": {
+                "type": "string"
               }
             },
             "required": [
@@ -96141,6 +96301,11 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -99571,6 +99736,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -109666,6 +109835,12 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Preparation, from 0 to 1"
                   }
                 },
                 "required": [
@@ -111831,6 +112006,13 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "ignoredFrom": {
+                "nullable": true,
+                "description": "UTF-16 offset where text exceeds the line limit",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
