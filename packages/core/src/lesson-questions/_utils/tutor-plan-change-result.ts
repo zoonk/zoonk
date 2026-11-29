@@ -98,11 +98,12 @@ function describeChoice(operation: ChoiceOperation): string {
 
 type NoticeOperation = Extract<
   PlanOperation,
-  { kind: "fitPhaseDates" | "followNotice" | "setExtras" | "setNoticeDate" }
+  { kind: "deepenTopic" | "fitPhaseDates" | "followNotice" | "setExtras" | "setNoticeDate" }
 >;
 
 function isNoticeOperation(operation: PlanOperation): operation is NoticeOperation {
   return (
+    operation.kind === "deepenTopic" ||
     operation.kind === "fitPhaseDates" ||
     operation.kind === "setExtras" ||
     operation.kind === "followNotice" ||
@@ -112,6 +113,8 @@ function isNoticeOperation(operation: PlanOperation): operation is NoticeOperati
 
 function describeNoticeOperation(operation: NoticeOperation): string {
   switch (operation.kind) {
+    case "deepenTopic":
+      return `more lessons on ${operation.objective}`;
     case "followNotice":
       return "the plan follows the exam notice";
     case "setNoticeDate":
@@ -256,6 +259,14 @@ export function toPlanChangeModelResult(
 ): GoalTutorPlanChangeResult {
   switch (result.status) {
     case "proposed":
+      if (result.change.deepen) {
+        return {
+          keptArea: result.change.deepen.keptArea,
+          leftOut: result.leftOut,
+          status: "deepening",
+        };
+      }
+
       return {
         cautions: result.cautions,
         changes: describeChange(result.change),
@@ -267,7 +278,12 @@ export function toPlanChangeModelResult(
     case "invalid":
       return { leftOut: result.leftOut, reason: result.error, status: "notPossible" };
     case "unchanged":
-      return { leftOut: result.leftOut, status: "unchanged" };
+      return {
+        leftOut: result.leftOut,
+        minutes: result.minutes,
+        reason: result.reason,
+        status: "unchanged",
+      };
     case "notReady":
     case "notUnderstood":
       return { status: result.status };

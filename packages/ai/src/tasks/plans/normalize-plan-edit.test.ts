@@ -26,6 +26,29 @@ function change(attrs: Partial<Parameters<typeof normalizePlanEdit>[0]["raw"]["c
 }
 
 describe(normalizePlanEdit, () => {
+  it("keeps the existing topic when changing which areas fund it", () => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: { area: "Mathematics", objective: "Ratios", status: "declined" },
+      },
+      raw: {
+        changes: [
+          change({
+            areas: ["  Natural sciences ", "Mathematics", "an area outside the plan"],
+            kind: "reviseDeepening",
+          }),
+        ],
+        summary: "Make room in natural sciences",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { kind: "deepenTopic", objective: null, payFrom: ["Natural sciences"], revise: true },
+    ]);
+  });
+
   it("uses the caller's time limits and preserves days off", () => {
     const result = normalizePlanEdit({
       input: { ...input, dailyMinutesLimits: { max: 90, min: 10 } },

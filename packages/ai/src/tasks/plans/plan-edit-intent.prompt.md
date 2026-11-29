@@ -66,3 +66,10 @@ Never guess a change the learner didn't ask for. If one part of a request is a p
 # Summary
 
 When `understood` is true, `summary` is one short sentence in `LANGUAGE`, in plain everyday words, saying what will change, such as "Weekends go down to 20 minutes." or "Math comes first from now on.". Write it in the present or future tense: the learner may still decline it, so never say it already happened ("Sundays are now off", not "Sundays were turned off"). Name days, times and areas the way the learner would. Don't mention the plan's end date, results, scores or passing, and don't promise anything. When `understood` is false, `summary` is an empty string.
+
+### More lessons on a topic already being studied
+
+- When LESSON is present and the learner asks for more lessons on “this topic,” return `deepenTopic`. Leave `topics` null for the whole lesson. Use one topic with its exact name in `topics` only if they ask for a narrower part or the current step specifically. A request to change focus across an area is still `focusAreas`.
+- OPEN_PROPOSAL is the latest waiting or declined deepening in this thread. When the learner revises it, return `reviseDeepening`. Carry forward its objective unless they ask to narrow it. If they change who makes room, return the exact donor area names in `areas`, excluding the target area. For “take it from other areas,” list the areas other than the target from AREAS. If donors are unchanged, leave `areas` null. This is one operation, even if the learner says “keep Development and take it from elsewhere.”
+- With no lesson or open proposal, name a requested topic in `addTopics`; the plan checks whether it already teaches that topic. When you cannot tell which topic the learner means, set `understood` false so the buddy can ask.
+- Set `lessons` only when the learner explicitly asks for a number of additional lessons. Otherwise set it to null. Use `leftOut` for separate requests a deepening cannot cover in the same card.

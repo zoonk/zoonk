@@ -6,6 +6,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-acti
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
+import { planDeepeningSchema } from "./deepening-settings";
 import { PACE_FAMILIES } from "./plan-pace";
 
 const PLAN_PHASE_KINDS = [
@@ -144,6 +145,7 @@ const planSettingsSchema = z.object({
   checkpointOverflow: z
     .array(z.object({ date: isoDateSchema, minutes: z.number().positive() }))
     .default([]),
+  deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),

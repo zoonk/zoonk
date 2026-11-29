@@ -66,7 +66,7 @@ export function toPlanChangeView({
     lessonsSkipped: payload.lessonsSkipped ?? 0,
     officialDate: payload.officialDate,
     operations: payload.operations,
-    quote: getPlanChangeQuote(payload.effect),
+    quote: getPlanChangeQuote(payload.effect, payload.deepen, payload.operations),
     reason: LEARNER_FACING_SOURCES.has(payload.source) || !change.reason ? null : change.reason,
     seen: payload.seenAt !== null,
     source: payload.source,

@@ -33,6 +33,13 @@ type PlanEditOperation =
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
   | { kind: "addExamStrategy" }
+  | {
+      kind: "deepenTopic";
+      lessons?: number;
+      objective: string | null;
+      payFrom?: string[];
+      revise: boolean;
+    }
   | { kind: "addTopics"; startDate: string | null; topics: PlanEditTopic[] };
 
 export type PlanEdit = {
@@ -45,6 +52,7 @@ export type PlanEdit = {
 
 /** A few short phrases are all a reply needs to answer them. */
 const MAX_LEFT_OUT = 3;
+const MAX_DEEPENING_LESSONS = 9;
 
 type RawPart = { area: string; name: string; skills: string[] };
 
@@ -56,6 +64,7 @@ type RawChange = {
   bias: string | null;
   date: string | null;
   kind: string;
+  lessons?: number | null;
   minutes: number | null;
   start: (typeof AREA_STARTS)[number] | null;
   topics: readonly PlanEditTopic[] | null;
@@ -67,6 +76,19 @@ export type PlanEditSkill = { area: string; name: string; skillId: string };
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
   examStrategyOffered?: boolean;
+  lesson?: {
+    area: string;
+    finished: boolean;
+    skill: string;
+    stepTopic: string | null;
+    title: string;
+  };
+  openProposal?: {
+    area: string;
+    objective: string;
+    payFrom?: string[];
+    status: "proposed" | "declined";
+  };
   areas: readonly string[];
   goalKind: string;
   language?: string;
@@ -221,6 +243,37 @@ function toTopicsStart({ context, date }: { context: Context; date: string | nul
   return context.targetDate && date >= context.targetDate ? null : date;
 }
 
+function toDeepenOperation({
+  change,
+  context,
+}: {
+  change: RawChange;
+  context: Context;
+}): PlanEditOperation | null {
+  const revise = change.kind === "reviseDeepening";
+  const target = revise ? context.openProposal : context.lesson;
+
+  if (!target) {
+    return null;
+  }
+
+  const payFrom = toAreas({ context, values: change.areas }).filter((area) => area !== target.area);
+  const objective = change.topics?.[0]?.name.trim() || null;
+
+  const lessons =
+    typeof change.lessons === "number" && change.lessons > 0
+      ? Math.min(change.lessons, MAX_DEEPENING_LESSONS)
+      : undefined;
+
+  return {
+    kind: "deepenTopic",
+    ...(lessons !== undefined && { lessons }),
+    objective,
+    ...(change.areas !== null && { payFrom }),
+    revise,
+  };
+}
+
 function toOperation({
   change,
   context,
@@ -251,6 +304,9 @@ function toOperation({
       return toCadenceOperation({ change, context });
     case "addExamStrategy":
       return context.examStrategyOffered ? { kind: "addExamStrategy" } : null;
+    case "deepenTopic":
+    case "reviseDeepening":
+      return toDeepenOperation({ change, context });
     case "addTopics":
       return toTopicsOperation({
         areas: context.areas,

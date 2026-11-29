@@ -15,6 +15,7 @@ import { reopenWrittenTestOuts } from "../planner/written-test-outs";
 import { loadRunBossFacts } from "./boss-plan-facts";
 import { isTodayShown, loadPlanCarryOver } from "./carried-lessons";
 import { choosePlanSettings } from "./choose-plan-pace";
+import { loadDeepeningPlannerLessons } from "./deepen-planner-lessons";
 import { loadExtraPlanGraph } from "./extra-plan-graph";
 import { listFinishedDays } from "./finished-days";
 import { keepPastBasicsBands } from "./level-bands";
@@ -147,6 +148,12 @@ export async function loadReplanFacts({
     loadQuickBaseLessons(state.settings),
   ]);
 
+  const lessons = await loadDeepeningPlannerLessons({
+    lessons: loaded.lessons,
+    settings: state.settings,
+    userId: context.goal.userId,
+  });
+
   const project = (forContext: PlanContext) => {
     const { items, reopenedItemIds } = reopenWrittenTestOuts({
       items: forContext.items,
@@ -157,7 +164,7 @@ export async function loadReplanFacts({
       ...shapePlannerInputs({
         context: { ...forContext, items },
         examDomains,
-        loaded,
+        loaded: { ...loaded, lessons },
         resolved,
         state,
         writtenSkillIds,

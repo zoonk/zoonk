@@ -57,6 +57,7 @@ export type BuildPlanInput = {
   bases?: readonly PlanBase[];
   bringBackSetAside?: boolean;
   carryOver?: CarryOver | null;
+  deepeningKeep?: ReadonlySet<string>;
   fullMockMinutes?: number;
   goal: { dailyMinutes: number; kind: GoalKind; targetDate: Date | null };
   goalId?: string;

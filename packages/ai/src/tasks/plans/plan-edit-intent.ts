@@ -46,6 +46,8 @@ export const PLAN_EDIT_KINDS = [
   "setWrittenCadence",
   "addExamStrategy",
   "addTopics",
+  "deepenTopic",
+  "reviseDeepening",
 ] as const;
 
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
@@ -58,6 +60,7 @@ const changeSchema = z.object({
   cadence: z.enum(WRITTEN_CADENCES).nullable(),
   date: z.string().nullable(),
   kind: z.enum(PLAN_EDIT_KINDS),
+  lessons: z.int().nullable(),
   minutes: z.number().nullable(),
   parts: z
     .array(z.object({ area: z.string(), name: z.string(), skills: z.array(z.string()) }))
@@ -81,6 +84,19 @@ export type PlanEditInput = {
   areas: string[];
   dailyMinutes: number;
   examStrategyOffered?: boolean;
+  lesson?: {
+    area: string;
+    finished: boolean;
+    skill: string;
+    stepTopic: string | null;
+    title: string;
+  };
+  openProposal?: {
+    area: string;
+    objective: string;
+    payFrom?: string[];
+    status: "proposed" | "declined";
+  };
   goalKind: "exam" | "explain" | "language" | "learn";
   language: string;
   /** It fills in what the request leaves open and never adds a change on its own. */
@@ -136,7 +152,12 @@ function buildUserPrompt(input: PlanEditInput): string {
     AREAS: ${areas}
     WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
 
-${formatUntrustedInput({ MEMORY: formatMemory(input.memory), REQUEST: input.request })}
+${formatUntrustedInput({
+  ...(input.lesson && { LESSON: JSON.stringify(input.lesson) }),
+  MEMORY: formatMemory(input.memory),
+  ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
+  REQUEST: input.request,
+})}
   `;
 }
 
@@ -181,6 +202,8 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   return {
     AREAS: input.areas.join("\n") || "none",
     EXAM_STRATEGY_OFFERED: String(input.examStrategyOffered === true),
+    ...(input.lesson && { LESSON: JSON.stringify(input.lesson) }),
+    ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
     REQUEST: input.request,
     TARGET_DATE: input.targetDate ?? "none",
     TODAY: formatToday(input.today),
@@ -196,12 +219,14 @@ export const planEditKindClassifier = {
     addTopics:
       "Add topics or a project the plan doesn't teach yet, such as more of the learner's field or a portfolio project.",
     clearTargetDate: "Remove the goal's date or deadline.",
+    deepenTopic: "Add more lessons about the lesson or step the learner is studying.",
     focusAreas: "More time and depth for some areas of the plan, which come first.",
     none: "Not a change to the plan, unclear, or a different goal.",
     reduceAreas: "Less time for some areas the learner wants less of, which stay in the plan.",
     restoreActivities: "Bring back a kind of language practice that was left out.",
     restoreAreas:
       "Bring back areas that were skipped, or give areas with less time their usual time.",
+    reviseDeepening: "Revise the prior deepening, such as choosing the areas that make room.",
     setAreaStart:
       "Some areas' lessons are too basic: start them past the basics, or from them again.",
     setDailyMinutes: "A new daily time for every study day.",

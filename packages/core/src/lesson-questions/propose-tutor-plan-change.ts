@@ -2,7 +2,11 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { toProvenanceData } from "../library/_utils/library-rows";
-import { isPlanReady, proposeChange } from "../plans/_utils/apply-plan-change";
+import {
+  type UnchangedFocusReason,
+  isPlanReady,
+  proposeChange,
+} from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
@@ -14,7 +18,8 @@ import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
 import { type PlanOperationError } from "../plans/planner/plan-operations";
 import { getSession } from "../users/get-session";
-import { findAnsweringGoal } from "./_utils/answering-question";
+import { findAnsweringQuestion } from "./_utils/answering-question";
+import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
 
 /** leftOut contains learner requests no supported plan operation covered; the buddy must answer them separately. */
 type LeftOut = { leftOut: string[] };
@@ -29,7 +34,7 @@ export type TutorPlanChangeResult =
       status: "proposed";
     })
   | (LeftOut & { error: PlanOperationError; status: "invalid" })
-  | (LeftOut & { status: "unchanged" })
+  | (LeftOut & { minutes?: number; reason: UnchangedFocusReason; status: "unchanged" })
   | { status: "notFound" | "notReady" | "notUnderstood" | "unauthorized" };
 
 /** A generation that loses its claim must leave its proposal declined and unseen. */
@@ -70,22 +75,27 @@ async function linkToAnswer({
 }
 
 async function proposeForGoal({
-  goalId,
+  answering,
+  questionId,
   request,
+  revision,
 }: {
-  goalId: string;
+  answering: AnsweringQuestion;
+  questionId: string;
   request: string;
+  revision: number;
 }): Promise<
   | Exclude<TutorPlanChangeResult, { status: "proposed" }>
   | (LeftOut & {
       changeId: string;
+      linked: boolean;
       goal: PlanContext["goal"];
       operations: PlanOperation[];
       replaced: string[];
       status: "proposed";
     })
 > {
-  const owned = await findOwnedPlan({ goalId });
+  const owned = await findOwnedPlan({ goalId: answering.goal.id });
 
   if (owned.status !== "ready") {
     return owned;
@@ -95,7 +105,15 @@ async function proposeForGoal({
     return { status: "notReady" };
   }
 
-  const { data, provenance } = await interpretPlanWords({ context: owned.context, text: request });
+  const input = await loadTutorDeepenInput({ answering, context: owned.context });
+
+  const { data, provenance } = await interpretPlanWords({
+    ...input,
+    context: owned.context,
+    text: request,
+  });
+
+  const deepening = data.operations.some((operation) => operation.kind === "deepenTopic");
 
   if (!data.understood) {
     return { status: "notUnderstood" };
@@ -110,6 +128,14 @@ async function proposeForGoal({
 
     const result = await proposeChange({
       approval: "always",
+      ...(deepening && {
+        answer: {
+          keepOfferSize: data.revises !== undefined,
+          questionId,
+          replaces: input.open?.id,
+          revision,
+        },
+      }),
       context,
       operations: data.operations,
       provenance: toProvenanceData(provenance),
@@ -120,7 +146,7 @@ async function proposeForGoal({
     const { leftOut } = data;
 
     if (result.status === "unchanged") {
-      return { leftOut, status: result.status };
+      return { ...result, leftOut };
     }
 
     if (result.status === "invalid") {
@@ -132,6 +158,7 @@ async function proposeForGoal({
           changeId: result.changeId,
           goal: context.goal,
           leftOut,
+          linked: deepening,
           operations: data.operations,
           replaced: result.replaced ?? [],
           status: "proposed" as const,
@@ -163,19 +190,22 @@ export async function proposeTutorPlanChange({
     return { status: "notFound" };
   }
 
-  const goal = await findAnsweringGoal({ questionId, revision, userId: session.user.id });
+  const answering = await findAnsweringQuestion({ questionId, revision, userId: session.user.id });
 
-  if (!goal) {
+  if (!answering) {
     return { status: "notFound" };
   }
 
-  const proposed = await proposeForGoal({ goalId: goal.id, request: text });
+  const proposed = await proposeForGoal({ answering, questionId, request: text, revision });
 
   if (proposed.status !== "proposed") {
     return proposed;
   }
 
-  const linked = await linkToAnswer({ ...proposed, questionId, revision, userId: session.user.id });
+  const linked =
+    proposed.linked ||
+    (await linkToAnswer({ ...proposed, questionId, revision, userId: session.user.id }));
+
   revalidatePlanTags(session.user.id);
 
   if (!linked) {

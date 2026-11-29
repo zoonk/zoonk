@@ -105,6 +105,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.union([
       z.object({ lessonId: uuidSchema() }),
       z.object({ quickSkillId: uuidSchema() }),
+      z.object({ deepeningChangeId: uuidSchema(), goalId: uuidSchema() }),
     ]),
     kind: z.literal("writeLesson"),
   }),

@@ -215,8 +215,10 @@ async function findReviewAhead({
 
 async function planWithAndWithout({
   context,
+  deepeningKeep,
   baseline: suppliedBaseline,
   operations,
+  openedKeys,
   state,
 }: Parameters<typeof computeChange>[0]): Promise<{
   baseline: ComputedPlan;
@@ -249,7 +251,7 @@ async function planWithAndWithout({
     return { baseline, bringsBackSetAside: planning.bringBackSetAside, computed };
   }
 
-  const request = { ...getChangePlanning(operations), context };
+  const request = { ...getChangePlanning(operations), context, deepeningKeep, openedKeys };
 
   const plan = async (planning: typeof request) => {
     const [baseline, computed] = await Promise.all([
@@ -275,11 +277,15 @@ async function planWithAndWithout({
 export async function computeChange({
   baseline,
   context,
+  deepeningKeep,
   operations,
+  openedKeys,
   state,
 }: {
   context: PlanContext;
+  deepeningKeep?: ReadonlySet<string>;
   operations: readonly PlanOperation[];
+  openedKeys?: readonly string[];
   baseline?: ComputedPlan;
   state: PlanState;
 }): Promise<ComputedChange> {
@@ -287,7 +293,7 @@ export async function computeChange({
     baseline: compared,
     bringsBackSetAside,
     computed,
-  } = await planWithAndWithout({ baseline, context, operations, state });
+  } = await planWithAndWithout({ baseline, context, deepeningKeep, openedKeys, operations, state });
 
   const reviewDate = await findReviewAhead({ computed, context });
 

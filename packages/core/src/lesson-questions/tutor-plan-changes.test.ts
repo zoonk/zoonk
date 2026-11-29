@@ -884,7 +884,7 @@ describe("plan changes the buddy proposes", () => {
 
     await expect(
       proposeTutorPlanChange({ ...asked, request: "Put math first" }),
-    ).resolves.toStrictEqual({ leftOut: [], status: "unchanged" });
+    ).resolves.toStrictEqual({ leftOut: [], reason: "alreadyIn", status: "unchanged" });
 
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
   });
@@ -1466,7 +1466,7 @@ describe("plan changes the buddy proposes", () => {
 
     await expect(
       proposeTutorPlanChange({ ...again, request: "Start Law past the basics" }),
-    ).resolves.toStrictEqual({ leftOut: [], status: "unchanged" });
+    ).resolves.toStrictEqual({ leftOut: [], reason: "alreadyIn", status: "unchanged" });
   });
 
   it("says what leaving out an exam subject with questions costs before the learner applies it", async () => {

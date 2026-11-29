@@ -21,7 +21,9 @@ export function getReplacedProposalIds({
   replacement: ProposalReplacement;
 }): string[] {
   const newer = new Set([
-    ...getChangeLevers(replacement),
+    ...[...getChangeLevers(replacement)].filter(
+      (lever) => replacement.applied || !lever.startsWith("deepen:"),
+    ),
     ...(replacement.applied ? APPLIED_LEVERS : []),
   ]);
 

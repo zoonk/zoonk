@@ -56,9 +56,10 @@ export type GoalTutorPlanChangeResult =
       changes: string;
       status: "proposed";
     }
+  | { keptArea: string | null; leftOut: string[]; status: "deepening" }
   | { leftOut?: string[]; reason: string; status: "notPossible" }
   /** The plan already works that way, or the change wouldn't move anything in it. */
-  | { leftOut: string[]; status: "unchanged" }
+  | { leftOut: string[]; minutes?: number; reason?: string; status: "unchanged" }
   | { status: "notReady" | "notUnderstood" };
 
 export type ProposeGoalPlanChange = (request: string) => Promise<GoalTutorPlanChangeResult>;
@@ -192,7 +193,7 @@ export function createCardTools({
     }
 
     const result = await proposePlanChange(request);
-    card.shown = result.status === "proposed";
+    card.shown = result.status === "proposed" || result.status === "deepening";
     return result;
   };
 
