@@ -4,6 +4,8 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.api.ApiJson
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -41,10 +43,23 @@ object JavaCodeRunner {
 
     val content: ActivityStepContent get() = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), json)
 
-    fun content(language: String): ActivityStepContent {
+    fun content(language: String): ActivityStepContent = withFields("language" to JsonPrimitive(language))
+
+    /** [program] as both starter and solution, with only line [editable] the learner's. */
+    fun content(
+        program: String,
+        editable: Int,
+    ): ActivityStepContent =
+        withFields(
+            "starterCode" to JsonPrimitive(program),
+            "solution" to JsonPrimitive(program),
+            "editableLines" to JsonArray(listOf(JsonPrimitive(editable))),
+        )
+
+    private fun withFields(vararg changes: Pair<String, JsonElement>): ActivityStepContent {
         val fields = json.getValue("fields") as JsonObject
-        val renamed = JsonObject(json + ("fields" to JsonObject(fields + ("language" to JsonPrimitive(language)))))
-        return ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), renamed)
+        val changed = JsonObject(json + ("fields" to JsonObject(fields + changes)))
+        return ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), changed)
     }
 
     fun step(id: String): LessonStep = ActivityFixtures.step(json, id)

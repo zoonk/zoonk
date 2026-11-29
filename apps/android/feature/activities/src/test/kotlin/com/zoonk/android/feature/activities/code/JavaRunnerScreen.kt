@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -25,6 +26,20 @@ fun ComposeContentTestRule.runCode(
     content: ActivityStepContent,
     codeLanguage: CodeLanguageDescriptor? = null,
 ) {
+    showCode(runs, content, codeLanguage)
+    onNodeWithText("Run").performClick()
+    waitForIdle()
+}
+
+/** The runner in the player's [phase], with its [answer]: both read on each composition, so a test can change them. */
+fun ComposeContentTestRule.showCode(
+    runs: ScriptedCodeRuns,
+    content: ActivityStepContent,
+    codeLanguage: CodeLanguageDescriptor? = null,
+    phase: () -> ActivityPhase = { ActivityPhase.Answering },
+    answer: () -> ActivityAnswer? = { null },
+    onAnswerChange: (ActivityAnswer?) -> Unit = {},
+) {
     val sandbox = CodeSandbox(openPage = { null }, scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
     setContent {
         CompositionLocalProvider(
@@ -36,12 +51,12 @@ fun ComposeContentTestRule.runCode(
                 codeRunnerRenderer.canvas(
                     ActivityProps(
                         content,
-                        answer = null,
+                        answer = answer(),
                         expected = null,
                         isCorrect = null,
-                        phase = ActivityPhase.Answering,
-                        isLocked = false,
-                        onAnswerChange = {},
+                        phase = phase(),
+                        isLocked = phase() == ActivityPhase.Checked,
+                        onAnswerChange = onAnswerChange,
                         stepId = "java",
                         codeLanguage = codeLanguage,
                     ),
@@ -49,7 +64,6 @@ fun ComposeContentTestRule.runCode(
             }
         }
     }
-    onNodeWithText("Run").performClick()
     waitForIdle()
 }
 

@@ -115,7 +115,11 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val scope = rememberCoroutineScope()
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val isLocked by rememberUpdatedState(props.isLocked)
-    val original = if (props.isExploring) fields.solution else fields.starterCode
+    // A right answer opened again keeps only its output, so the program that prints it is the solution, as main's
+    // is; one checked in this visit keeps the learner's own lines.
+    val reopenedRight =
+        rememberSaveable { props.isChecked && props.answer.output?.let { sameOutput(it, fields.expectedOutput) } == true }
+    val original = if (props.isExploring || reopenedRight) fields.solution else fields.starterCode
     val lines = original.lines()
     val editors =
         fields.editableLines.map(Long::toInt).filter { it in 1..lines.size }.associateWith { number ->
