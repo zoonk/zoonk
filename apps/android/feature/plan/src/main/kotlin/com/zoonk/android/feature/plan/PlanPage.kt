@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -456,90 +457,93 @@ internal fun PlanContent(
         @Composable { asideBeside: Boolean ->
             val noteRoom = rememberBarNoteRoom(list)
             Column(Modifier.fillMaxSize()) {
-                LazyColumn(
-                    modifier = Modifier.weight(1f).barNoteViewport(noteRoom),
-                    state = list,
-                    contentPadding = PaddingValues(start = margin, end = margin, top = 8.dp, bottom = 32.dp + noteRoom.height),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    item(key = "header", contentType = "header") {
-                        PlanHeader(
-                            page = page,
-                            links = links,
-                            resume = resume,
-                            isSaving = isSaving,
-                            onSetStatus = onSetStatus,
-                            rename = rename,
-                            report = report,
-                            onAdjust = adjust,
-                            examInMenu = asideBeside,
-                        )
-                    }
-                    countryRebuild?.let { rebuild ->
-                        item(key = "country-rebuild", contentType = "notice") {
-                            CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
-                        }
-                    }
-                    val testedOut = page.plan.changes.firstOrNull { it.kind == "testedOut" }
-                    if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
-                        item(key = testedOut.id, contentType = "tested-out-change") {
-                            val state = edits.changes[testedOut.id]
-                            TestedOutChangeCard(
-                                change = testedOut,
-                                dateKind = page.dateKind,
-                                undone = state?.undone == true,
-                                saving = state?.undoing == true,
-                                failed = state?.undoFailed == true,
-                                onUndo = { edits.undo(testedOut) },
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    // Main's: a paused plan has no place in time until the learner resumes, and a one-phase plan has no phone bar.
+                    val roadmap = !page.isPaused && roadmapLayout(page.plan.roadmapPhases.size, maxWidth - margin * 2) != null
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().barNoteViewport(noteRoom),
+                        state = list,
+                        contentPadding = PaddingValues(start = margin, end = margin, top = 8.dp, bottom = 32.dp + noteRoom.height),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                    ) {
+                        item(key = "header", contentType = "header") {
+                            PlanHeader(
+                                page = page,
+                                links = links,
+                                resume = resume,
+                                isSaving = isSaving,
+                                onSetStatus = onSetStatus,
+                                rename = rename,
+                                report = report,
+                                onAdjust = adjust,
+                                examInMenu = asideBeside,
                             )
                         }
-                    }
-                    // Main's: a paused plan has no place in time to show until the learner resumes.
-                    if (!page.isPaused) {
-                        item(key = "roadmap", contentType = "roadmap") {
-                            PlanRoadmap(page, links, onOpenPath = if (structure != null) ({ pathOpen = true }) else null)
-                        }
-                    }
-                    // The exam-over question sits in the page's pane with its answers, the page's bar, never across panes.
-                    if (asideBeside && examOver && hasSuggestion) {
-                        item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Panel) }
-                    }
-                    if (!asideBeside) {
-                        item(key = "numbers", contentType = "numbers") { numbers(NumberVariant.Tiles) }
-                        if (hasSuggestion) item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Line) }
-                    }
-                    if (structure != null) {
-                        // Main's order: above the subjects, not among them, since neither is a subject with a preparation.
-                        item(key = "places", contentType = "places") {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                focusTest?.invoke()
-                                // Unpicked choices are the suggestion's; beside the aside, its properties name the pick.
-                                if (!asideBeside) {
-                                    PlanChoiceLines(
-                                        choices = page.plan.examChoices,
-                                        onChange = { onAdjust?.invoke(PlanSection.Choices) },
-                                    )
-                                }
+                        countryRebuild?.let { rebuild ->
+                            item(key = "country-rebuild", contentType = "notice") {
+                                CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
                             }
                         }
-                        item(key = "structure", contentType = "structure") {
-                            PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
+                        val testedOut = page.plan.changes.firstOrNull { it.kind == "testedOut" }
+                        if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
+                            item(key = testedOut.id, contentType = "tested-out-change") {
+                                val state = edits.changes[testedOut.id]
+                                TestedOutChangeCard(
+                                    change = testedOut,
+                                    dateKind = page.dateKind,
+                                    undone = state?.undone == true,
+                                    saving = state?.undoing == true,
+                                    failed = state?.undoFailed == true,
+                                    onUndo = { edits.undo(testedOut) },
+                                )
+                            }
                         }
-                    } else {
-                        item(key = "path", contentType = "path") {
-                            PathSection(page, links, alphabet = alphabet, course = page.libraryCourse, test = focusTest)
+                        if (roadmap) {
+                            item(key = "roadmap", contentType = "roadmap") {
+                                PlanRoadmap(page, links, onOpenPath = if (structure != null) ({ pathOpen = true }) else null)
+                            }
                         }
+                        // The exam-over question sits in the page's pane with its answers, the page's bar, never across panes.
+                        if (asideBeside && examOver && hasSuggestion) {
+                            item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Panel) }
+                        }
+                        if (!asideBeside) {
+                            item(key = "numbers", contentType = "numbers") { numbers(NumberVariant.Tiles) }
+                            if (hasSuggestion) item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Line) }
+                        }
+                        if (structure != null) {
+                            // Main's order: above the subjects, not among them, since neither is a subject with a preparation.
+                            item(key = "places", contentType = "places") {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    focusTest?.invoke()
+                                    // Unpicked choices are the suggestion's; beside the aside, its properties name the pick.
+                                    if (!asideBeside) {
+                                        PlanChoiceLines(
+                                            choices = page.plan.examChoices,
+                                            onChange = { onAdjust?.invoke(PlanSection.Choices) },
+                                        )
+                                    }
+                                }
+                            }
+                            item(key = "structure", contentType = "structure") {
+                                PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
+                            }
+                        } else {
+                            item(key = "path", contentType = "path") {
+                                PathSection(page, links, alphabet = alphabet, course = page.libraryCourse, test = focusTest)
+                            }
+                        }
+                        item(key = "more", contentType = "more") {
+                            MoreSection(
+                                links,
+                                savedLessons = savedLessonsRow,
+                                completedLessons = completedLessonsRow,
+                                mindMaps = mindMapsRow,
+                                exam = !asideBeside,
+                            )
+                        }
+                        barNoteInPage(noteRoom)
                     }
-                    item(key = "more", contentType = "more") {
-                        MoreSection(
-                            links,
-                            savedLessons = savedLessonsRow,
-                            completedLessons = completedLessonsRow,
-                            mindMaps = mindMapsRow,
-                            exam = !asideBeside,
-                        )
-                    }
-                    barNoteInPage(noteRoom)
                 }
                 if (page.isPaused) {
                     ResumeGoalBar(enabled = resume != Resume.Pending, busy = isSaving, failure = resumeFailure, noteRoom = noteRoom) {

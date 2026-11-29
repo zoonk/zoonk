@@ -97,18 +97,32 @@ internal fun PlanRoadmap(
     onOpenPath: (() -> Unit)? = null,
 ) {
     val phases = page.plan.roadmapPhases
-    if (phases.isEmpty()) return
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val bandsFit = MIN_BAND_WIDTH * phases.size + BAND_GAP * (phases.size - 1) <= maxWidth
-        // A plan with one phase has no phases to set side by side: its bar says when it ends.
-        if (phases.size == 1 || maxWidth < FULL_ROADMAP_WIDTH || !bandsFit) {
-            RoadmapCompact(page, phases, onOpenPath)
-        } else {
-            RoadmapFull(page, phases, links, maxWidth)
+        when (roadmapLayout(phases.size, maxWidth)) {
+            RoadmapLayout.Full -> RoadmapFull(page, phases, links, maxWidth)
+            RoadmapLayout.Compact -> RoadmapCompact(page, phases, onOpenPath)
+            null -> Unit
         }
     }
 }
+
+internal enum class RoadmapLayout { Full, Compact }
+
+/**
+ * Main's: the timeline once its bands fit [width], else the phone's bar. A one-phase plan gets no bar: it would repeat
+ * the Progress bar under it, and the path already dates the phase's end.
+ */
+internal fun roadmapLayout(
+    phases: Int,
+    width: Dp,
+): RoadmapLayout? =
+    when {
+        phases == 0 -> null
+        width >= FULL_ROADMAP_WIDTH && MIN_BAND_WIDTH * phases + BAND_GAP * (phases - 1) <= width -> RoadmapLayout.Full
+        phases > 1 -> RoadmapLayout.Compact
+        else -> null
+    }
 
 private val FULL_ROADMAP_WIDTH = 560.dp
 
@@ -125,7 +139,8 @@ private fun roadmapPosition(
     phases: List<PlanPhase>,
 ): RoadmapPosition? {
     val index = phases.indexOfFirst { it.state == PlanPhase.State.CURRENT }
-    val current = phases.getOrNull(index) ?: return null
+    // Main's `getRoadmapPlace`: one phase is the whole plan, so it has no place to name.
+    val current = phases.getOrNull(index)?.takeIf { phases.size > 1 } ?: return null
     return RoadmapPosition(
         phaseEnd(page, current).takeUnless { page.isPaused },
         index + 1,
@@ -180,32 +195,24 @@ private fun RoadmapCompact(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         RoadmapMeter(phases, Modifier.fillMaxWidth())
-        CompactLine(page, phases, position, onOpen)
+        CompactLine(phases, position, onOpen)
     }
 }
 
-/** Main's line under the bar: "Phase 1 of 4" and that phase's end. One phase is the whole plan: no place to name, and its end is the plan's finish. */
 @Composable
 private fun CompactLine(
-    page: PlanPageState,
     phases: List<PlanPhase>,
     position: RoadmapPosition?,
     onOpen: (() -> Unit)?,
 ) {
-    val only = phases.singleOrNull()
-    val end = if (only == null) position?.end else phaseEnd(page, only).takeUnless { page.isPaused }
-    val shown = if (only == null) position != null || onOpen != null else end != null || onOpen != null
-    if (!shown) return
+    if (position == null && onOpen == null) return
 
     val done = phases.count { it.state == PlanPhase.State.DONE }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-    ) {
-        if (only == null && position != null) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (position != null) {
             PositionLine(position, Modifier.weight(1f))
-        } else if (only == null) {
+            position.end?.let { PhaseEndLine(it) }
+        } else {
             Text(
                 text = pluralStringResource(R.plurals.plan_phases_done, phases.size, done, phases.size),
                 modifier = Modifier.weight(1f),
@@ -213,7 +220,6 @@ private fun CompactLine(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        end?.let { PhaseEndLine(it) }
         if (onOpen != null) ListRowChevron()
     }
 }
@@ -302,7 +308,12 @@ private fun RoadmapFull(
     val bands = bandLayout(parted, loose, weights, width, dates)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Main's: the legend ends on the edge, after the place when there is one.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+        ) {
             // The bands name each phase, so the line names only the place.
             position?.let {
                 Text(
