@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: vitest-${{ github.event.pull_request.number || github.run_id }}

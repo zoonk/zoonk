@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: e2e-api-${{ github.event.pull_request.number || github.run_id }}
