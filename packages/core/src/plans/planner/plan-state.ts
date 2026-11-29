@@ -82,6 +82,15 @@ export const planGraphSchema = z.object({
   skills: z.array(graphSkillSchema).default([]),
 });
 
+const lessonRedoSchema = z.object({
+  changeId: z.string(),
+  from: isoDateSchema,
+  id: z.string(),
+  lessonId: z.string(),
+  minutes: z.number().positive(),
+  status: z.enum(["pending", "done"]),
+});
+
 const lightWeekSchema = z.object({ endDate: isoDateSchema, startDate: isoDateSchema });
 
 const movedEventSchema = z.object({ from: isoDateSchema, to: isoDateSchema });
@@ -141,6 +150,7 @@ const planSettingsSchema = z.object({
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  lessonRedos: z.array(lessonRedoSchema).optional(),
   lightWeeks: z.array(lightWeekSchema).default([]),
   mockFunding: z.array(mockFundingSchema).default([]),
   /**
@@ -210,6 +220,7 @@ export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type PlanPhase = z.infer<typeof planPhaseSchema>;
+export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type LightWeek = z.infer<typeof lightWeekSchema>;
 export type MovedEvent = z.infer<typeof movedEventSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
