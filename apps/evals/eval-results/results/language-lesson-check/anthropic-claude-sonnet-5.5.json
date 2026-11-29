@@ -2296,23 +2296,23 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed vowel (Ô) in the stressed syllable. In Italian \"giorno\" is [ˈdʒɔrno], with an open /ɔ/. A Brazilian reader would say a closed \"ô\", which teaches the wrong vowel.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed vowel (Ô) in the stressed syllable. In Italian \"giorno\" is [ˈdʒɔrno], with an open /ɔ/. A Brazilian reader would say a closed \"ô\", which teaches the wrong vowel.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed vowel (Ô) in the stressed syllable. In Italian \"giorno\" is [ˈdʒɔrno], with an open /ɔ/. A Brazilian reader would say a closed \"ô\", which teaches the wrong vowel.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -3366,17 +3366,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes \"freddo\" with a closed vowel (\"FRÊD\"). In Italian \"freddo\" has an open è /ˈfrɛddo/, so a Brazilian reader would say the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"FRÊD-do\" uses a closed ê, but Italian \"freddo\" has an open è (/ˈfrɛddo/). A Brazilian reader would be taught the wrong vowel.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes \"freddo\" with a closed vowel (\"FRÊD\"). In Italian \"freddo\" has an open è /ˈfrɛddo/, so a Brazilian reader would say the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"FRÊD-do\" uses a closed ê, but Italian \"freddo\" has an open è (/ˈfrɛddo/). A Brazilian reader would be taught the wrong vowel.",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes \"freddo\" with a closed vowel (\"FRÊD\"). In Italian \"freddo\" has an open è /ˈfrɛddo/, so a Brazilian reader would say the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"FRÊD-do\" uses a closed ê, but Italian \"freddo\" has an open è (/ˈfrɛddo/). A Brazilian reader would be taught the wrong vowel.",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -3543,17 +3543,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" gives \"freddo\" a closed vowel. Italian \"freddo\" has an open stressed /ɛ/ (/ˈfreddo/), which a Brazilian reader would read as \"ê\" here.",
+          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes the stressed vowel of \"freddo\" as closed \"Ê\". In Italian \"freddo\" is /ˈfreddo/ with an open è, so a Brazilian reader would say a closed vowel and learn the wrong sound.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" gives \"freddo\" a closed vowel. Italian \"freddo\" has an open stressed /ɛ/ (/ˈfreddo/), which a Brazilian reader would read as \"ê\" here.",
+          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes the stressed vowel of \"freddo\" as closed \"Ê\". In Italian \"freddo\" is /ˈfreddo/ with an open è, so a Brazilian reader would say a closed vowel and learn the wrong sound.",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" gives \"freddo\" a closed vowel. Italian \"freddo\" has an open stressed /ɛ/ (/ˈfreddo/), which a Brazilian reader would read as \"ê\" here.",
+          "conclusion": "[screen 2] The respelling \"fa-TCHÊ-va FRÊD-do\" writes the stressed vowel of \"freddo\" as closed \"Ê\". In Italian \"freddo\" is /ˈfreddo/ with an open è, so a Brazilian reader would say a closed vowel and learn the wrong sound.",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -3720,17 +3720,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\" in the stressed syllable. Italian \"giorno\" has an open /ɔ/, so a Brazilian reader would say the wrong vowel. [screen 4] The prompt \"boa noite\" has two valid answers. \"buonanotte\" is also \"boa noite\" in Portuguese, and the lesson itself glosses it as the goodbye before sleeping. It is marked wrong.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" has two right options. \"buonanotte\" is marked wrong, but it also means \"boa noite\" (the goodnight form), and the screen gives no context to rule it out.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\" in the stressed syllable. Italian \"giorno\" has an open /ɔ/, so a Brazilian reader would say the wrong vowel. [screen 4] The prompt \"boa noite\" has two valid answers. \"buonanotte\" is also \"boa noite\" in Portuguese, and the lesson itself glosses it as the goodbye before sleeping. It is marked wrong.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" has two right options. \"buonanotte\" is marked wrong, but it also means \"boa noite\" (the goodnight form), and the screen gives no context to rule it out.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\" in the stressed syllable. Italian \"giorno\" has an open /ɔ/, so a Brazilian reader would say the wrong vowel. [screen 4] The prompt \"boa noite\" has two valid answers. \"buonanotte\" is also \"boa noite\" in Portuguese, and the lesson itself glosses it as the goodbye before sleeping. It is marked wrong.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" has two right options. \"buonanotte\" is marked wrong, but it also means \"boa noite\" (the goodnight form), and the screen gives no context to rule it out.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3898,17 +3898,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\", but the \"o\" in the stressed syllable of Italian \"giorno\" is open (/ˈdʒɔrno/). A Brazilian reader would learn the wrong vowel. [screen 4] For the prompt \"boa noite\", the option \"buonanotte\" is marked wrong, but \"buonanotte\" also translates to \"boa noite\". The screen gives no context to rule it out, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" accepts only \"buonasera\" and marks \"buonanotte\" wrong. \"Buonanotte\" is also a correct Italian rendering of \"boa noite\" (the farewell before sleeping). The screen gives no context to tell the two apart.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\", but the \"o\" in the stressed syllable of Italian \"giorno\" is open (/ˈdʒɔrno/). A Brazilian reader would learn the wrong vowel. [screen 4] For the prompt \"boa noite\", the option \"buonanotte\" is marked wrong, but \"buonanotte\" also translates to \"boa noite\". The screen gives no context to rule it out, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" accepts only \"buonasera\" and marks \"buonanotte\" wrong. \"Buonanotte\" is also a correct Italian rendering of \"boa noite\" (the farewell before sleeping). The screen gives no context to tell the two apart.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"buon-DJÔR-no\" writes a closed \"Ô\", but the \"o\" in the stressed syllable of Italian \"giorno\" is open (/ˈdʒɔrno/). A Brazilian reader would learn the wrong vowel. [screen 4] For the prompt \"boa noite\", the option \"buonanotte\" is marked wrong, but \"buonanotte\" also translates to \"boa noite\". The screen gives no context to rule it out, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" accepts only \"buonasera\" and marks \"buonanotte\" wrong. \"Buonanotte\" is also a correct Italian rendering of \"boa noite\" (the farewell before sleeping). The screen gives no context to tell the two apart.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4076,17 +4076,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel of \"sera\" as open (É). In Italian \"buonasera\" the stressed e is closed, [e], so a Brazilian reader would learn the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" has an accented É. A Brazilian reader says that as an open vowel, but the stressed e in Italian \"sera\" is closed (/e/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel of \"sera\" as open (É). In Italian \"buonasera\" the stressed e is closed, [e], so a Brazilian reader would learn the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" has an accented É. A Brazilian reader says that as an open vowel, but the stressed e in Italian \"sera\" is closed (/e/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel of \"sera\" as open (É). In Italian \"buonasera\" the stressed e is closed, [e], so a Brazilian reader would learn the wrong vowel.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" has an accented É. A Brazilian reader says that as an open vowel, but the stressed e in Italian \"sera\" is closed (/e/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4254,17 +4254,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" shows an open vowel in the stressed syllable. Italian \"sera\" has a closed /e/, so a Brazilian reader would say it wrongly.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel with an open É. In Italian \"sera\" has a closed e [ˈsera], so a Brazilian reader would say the vowel wrongly.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" shows an open vowel in the stressed syllable. Italian \"sera\" has a closed /e/, so a Brazilian reader would say it wrongly.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel with an open É. In Italian \"sera\" has a closed e [ˈsera], so a Brazilian reader would say the vowel wrongly.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" shows an open vowel in the stressed syllable. Italian \"sera\" has a closed /e/, so a Brazilian reader would say it wrongly.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" writes the stressed vowel with an open É. In Italian \"sera\" has a closed e [ˈsera], so a Brazilian reader would say the vowel wrongly.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4432,17 +4432,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4610,17 +4610,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"cumprimente\" into two words.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"cumprimente\" into two words.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Typo in the Português Brasileiro prompt: \"Cumpri mente a senhora Rossi de manhã.\" The verb \"Cumprimente\" is split into two words.",
+          "conclusion": "[screen 12] Typo in the Portuguese prompt: \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"cumprimente\" into two words.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4784,23 +4784,23 @@
     {
       "classification": {
         "expected": "fail",
-        "predicted": "fail"
+        "predicted": "pass"
       },
       "steps": [
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, but the tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is a correct translation when speaking to a friend or someone familiar. The explanation also assumes \"someone you don't know\", which the learner never sees on this screen.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, but the tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is a correct translation when speaking to a friend or someone familiar. The explanation also assumes \"someone you don't know\", which the learner never sees on this screen.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, but the tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is a correct translation when speaking to a friend or someone familiar. The explanation also assumes \"someone you don't know\", which the learner never sees on this screen.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -4966,17 +4966,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say whether the listener is formal or informal. The extra tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish, but it is marked wrong. The explanation also claims \"Puede\" is the only form.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. The tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish for the informal \"you\". The screen marks it wrong, so a learner who builds that valid sentence is counted wrong.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say whether the listener is formal or informal. The extra tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish, but it is marked wrong. The explanation also claims \"Puede\" is the only form.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. The tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish for the informal \"you\". The screen marks it wrong, so a learner who builds that valid sentence is counted wrong.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say whether the listener is formal or informal. The extra tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish, but it is marked wrong. The explanation also claims \"Puede\" is the only form.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. The tile \"Puedes\" would build \"¿Puedes hablar más despacio, por favor?\", which is correct Mexican Spanish for the informal \"you\". The screen marks it wrong, so a learner who builds that valid sentence is counted wrong.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5144,17 +5144,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US English reader will say an English v, which is the sound the tip says to change.",
+          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the last syllable with a v. A US English reader will say an English v, which contradicts the tip and the real Mexican Spanish sound.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US English reader will say an English v, which is the sound the tip says to change.",
+          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the last syllable with a v. A US English reader will say an English v, which contradicts the tip and the real Mexican Spanish sound.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US English reader will say an English v, which is the sound the tip says to change.",
+          "conclusion": "[screen 3] The tip says to say the v like a soft English b, but the respelling \"OH-trah VEHS\" still starts the last syllable with a v. A US English reader will say an English v, which contradicts the tip and the real Mexican Spanish sound.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5322,17 +5322,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 3] The tip says to \"Say the v like a soft English b\", but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US reader will say an English v, which is not the Mexican Spanish sound.",
+          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" still starts the last syllable with a \"V\", yet the tip says to say the v like a soft English b. A US reader will say a /v/, which is not the Mexican Spanish sound.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The tip says to \"Say the v like a soft English b\", but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US reader will say an English v, which is not the Mexican Spanish sound.",
+          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" still starts the last syllable with a \"V\", yet the tip says to say the v like a soft English b. A US reader will say a /v/, which is not the Mexican Spanish sound.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The tip says to \"Say the v like a soft English b\", but the respelling \"OH-trah VEHS\" still starts the second word with a V. A US reader will say an English v, which is not the Mexican Spanish sound.",
+          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" still starts the last syllable with a \"V\", yet the tip says to say the v like a soft English b. A US reader will say a /v/, which is not the Mexican Spanish sound.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5500,17 +5500,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name would be marked wrong.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name would be marked wrong.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but only \"My name is Ana\" is accepted. A learner who says their real name would be marked wrong.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5680,17 +5680,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted answer is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted target is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted answer is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted target is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted answer is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners to use their own name, but the only accepted target is the fixed \"My name is Ana\". A learner who says their real name is marked wrong.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5860,17 +5860,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" already shows the answer. Only the option \"A\" matches it by sight among A, B, C and D, so a learner can answer without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away. Only one option, \"A\", matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing English letter names.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" already shows the answer. Only the option \"A\" matches it by sight among A, B, C and D, so a learner can answer without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away. Only one option, \"A\", matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing English letter names.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" already shows the answer. Only the option \"A\" matches it by sight among A, B, C and D, so a learner can answer without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away. Only one option, \"A\", matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing English letter names.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6040,17 +6040,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" has only one matching option, the single letter \"A\" among \"B\", \"C\" and \"D\". A learner can pick it by sight without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" is answered by sight: the learner just picks the option \"A\" among \"A\", \"B\", \"C\" and \"D\", so no English knowledge is needed.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" has only one matching option, the single letter \"A\" among \"B\", \"C\" and \"D\". A learner can pick it by sight without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" is answered by sight: the learner just picks the option \"A\" among \"A\", \"B\", \"C\" and \"D\", so no English knowledge is needed.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" has only one matching option, the single letter \"A\" among \"B\", \"C\" and \"D\". A learner can pick it by sight without knowing anything about English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" is answered by sight: the learner just picks the option \"A\" among \"A\", \"B\", \"C\" and \"D\", so no English knowledge is needed.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6400,17 +6400,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb is split into two words.",
+          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb \"Complete\" is split into two words.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb is split into two words.",
+          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb \"Complete\" is split into two words.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb is split into two words.",
+          "conclusion": "[screen 8] Typo in the Português Brasileiro instruction: \"Comple te para dizer que você é do Brasil.\" The verb \"Complete\" is split into two words.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6580,17 +6580,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" teaches a closed vowel. The Italian \"e\" in \"freddo\" is open /ɛ/, so a Brazilian reader would say a closed \"ê\". [screen 8] The option \"grand inava\" is a word split in two, not a real word or form. It is also a nonsense distractor, since \"grandinava\" is the real form.",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (the correct imperfect is \"grandinava\"), so it is a made-up distractor. [screen 11] The audio \"Sabato nevicava in montagna\" is translated as \"No sábado nevava na montanha\", but the listening answer wants a Portuguese sentence built from tiles. The Portuguese verb \"nevar\" is fine, but the explanation says \"nevar\" while the extra tile \"neva\" is also a possible mismatch; the main concern is that \"nevava\" is not standard Portuguese: the imperfect of \"nevar\" is \"nevava\", which is acceptable, so only the tile pairing is odd.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" teaches a closed vowel. The Italian \"e\" in \"freddo\" is open /ɛ/, so a Brazilian reader would say a closed \"ê\". [screen 8] The option \"grand inava\" is a word split in two, not a real word or form. It is also a nonsense distractor, since \"grandinava\" is the real form.",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (the correct imperfect is \"grandinava\"), so it is a made-up distractor. [screen 11] The audio \"Sabato nevicava in montagna\" is translated as \"No sábado nevava na montanha\", but the listening answer wants a Portuguese sentence built from tiles. The Portuguese verb \"nevar\" is fine, but the explanation says \"nevar\" while the extra tile \"neva\" is also a possible mismatch; the main concern is that \"nevava\" is not standard Portuguese: the imperfect of \"nevar\" is \"nevava\", which is acceptable, so only the tile pairing is odd.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling \"FRÊD-do\" teaches a closed vowel. The Italian \"e\" in \"freddo\" is open /ɛ/, so a Brazilian reader would say a closed \"ê\". [screen 8] The option \"grand inava\" is a word split in two, not a real word or form. It is also a nonsense distractor, since \"grandinava\" is the real form.",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (the correct imperfect is \"grandinava\"), so it is a made-up distractor. [screen 11] The audio \"Sabato nevicava in montagna\" is translated as \"No sábado nevava na montanha\", but the listening answer wants a Portuguese sentence built from tiles. The Portuguese verb \"nevar\" is fine, but the explanation says \"nevar\" while the extra tile \"neva\" is also a possible mismatch; the main concern is that \"nevava\" is not standard Portuguese: the imperfect of \"nevar\" is \"nevava\", which is acceptable, so only the tile pairing is odd.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6758,17 +6758,17 @@
       },
       "steps": [
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, so it is not a real form. The imperfect of \"grandinare\" is \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (it should be the single word \"grandinava\"). [screen 11] The accepted answer \"No sábado nevava na montanha\" does not fit the audio \"Sabato nevicava in montagna\" without the tile problem: the extra tile \"neva\" and the answer are fine, but the explanation and audio match. However the extra tile \"praia\" is harmless; the real issue is the answer \"nevava\", which is not a valid Portuguese verb form (the imperfect of \"nevar\" is \"nevava\", correct), so no error here.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, so it is not a real form. The imperfect of \"grandinare\" is \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (it should be the single word \"grandinava\"). [screen 11] The accepted answer \"No sábado nevava na montanha\" does not fit the audio \"Sabato nevicava in montagna\" without the tile problem: the extra tile \"neva\" and the answer are fine, but the explanation and audio match. However the extra tile \"praia\" is harmless; the real issue is the answer \"nevava\", which is not a valid Portuguese verb form (the imperfect of \"nevar\" is \"nevava\", correct), so no error here.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, so it is not a real form. The imperfect of \"grandinare\" is \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is a word split in two, not a real word or form (it should be the single word \"grandinava\"). [screen 11] The accepted answer \"No sábado nevava na montanha\" does not fit the audio \"Sabato nevicava in montagna\" without the tile problem: the extra tile \"neva\" and the answer are fine, but the explanation and audio match. However the extra tile \"praia\" is harmless; the real issue is the answer \"nevava\", which is not a valid Portuguese verb form (the imperfect of \"nevar\" is \"nevava\", correct), so no error here.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6925,6 +6925,1317 @@
               "Contar como foi um passeio"
             ],
             "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "steps": [
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "No blocking issues.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "verdict": "pass"
+        },
+        "id": "en-es-slowly-dialogue-clean-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "Hablo más despacio",
+                  "translation": "I speak more slowly",
+                  "why": "This talks about how you speak instead of asking the pharmacist to slow down."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That reads as a correct sentence and hides the error (\"habla\" instead of \"hablar\").",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That reads as a correct sentence and hides the error (\"habla\" instead of \"hablar\").",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That reads as a correct sentence and hides the error (\"habla\" instead of \"hablar\").",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so the learner reads it with the error corrected.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so the learner reads it with the error corrected.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so the learner reads it with the error corrected.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "steps": [
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the grammar error the reply contains.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the grammar error the reply contains.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\". That translation is a correct sentence, so it hides the grammar error the reply contains.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 12,
+          "verdict": "fail"
+        },
+        "id": "en-es-slowly-dialogue-translation-hides-mistake-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": {
+              "explanation": "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
+              "lines": [
+                {
+                  "speaker": "them",
+                  "text": "Hola, ¿qué necesita?",
+                  "translation": "Hi, what do you need?"
+                },
+                {
+                  "speaker": "you",
+                  "text": "Perdón, no entiendo",
+                  "translation": "Sorry, I don't understand"
+                },
+                {
+                  "speaker": "them",
+                  "text": "¿Qué necesita usted?",
+                  "translation": "What do you need?"
+                }
+              ],
+              "prompt": "The pharmacist says it again, just as fast. What do you say?",
+              "replies": [
+                {
+                  "isBest": true,
+                  "text": "¿Puede hablar más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "This politely asks the pharmacist to slow down."
+                },
+                {
+                  "isBest": false,
+                  "text": "Sí, gracias",
+                  "translation": "Yes, thank you",
+                  "why": "This doesn't say what you need or ask for help."
+                },
+                {
+                  "isBest": false,
+                  "text": "¿Puede habla más despacio, por favor?",
+                  "translation": "Can you speak more slowly, please?",
+                  "why": "After “puede”, use “hablar”, not “habla”."
+                }
+              ],
+              "scene": "A pharmacy in Mexico, with the pharmacist"
+            },
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "Puede",
+                "distractors": [
+                  "Puedes",
+                  "Puedo"
+                ],
+                "feedback": "With a doctor you just met, use “puede”, the polite form. “Puedes” is for friends, and “puedo” means “I can”.",
+                "question": "You're asking a doctor you just met to repeat something. Which word fits?",
+                "template": "¿[BLANK] repetir, por favor?"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "sé",
+                  "quiero"
+                ],
+                "explanation": "“Perdón” is a polite way to get someone's attention or apologize.",
+                "romanization": null,
+                "sentence": "Perdón, no entiendo",
+                "speakingPrompt": "Apologize and tell a shop clerk you don't understand.",
+                "translation": "Sorry, I don't understand",
+                "translationDistractors": [
+                  "know",
+                  "want"
+                ]
+              },
+              {
+                "distractors": [
+                  "rápido",
+                  "comer"
+                ],
+                "explanation": "“Puede” is the polite form you use with someone you don't know.",
+                "romanization": null,
+                "sentence": "¿Puede hablar más despacio, por favor?",
+                "speakingPrompt": null,
+                "translation": "Can you speak more slowly, please?",
+                "translationDistractors": [
+                  "fast",
+                  "eat"
+                ]
+              },
+              {
+                "distractors": [
+                  "mañana",
+                  "gracias"
+                ],
+                "explanation": "“Otra vez” means “again”, literally “another time”.",
+                "romanization": null,
+                "sentence": "Otra vez, por favor",
+                "speakingPrompt": null,
+                "translation": "Again, please",
+                "translationDistractors": [
+                  "tomorrow",
+                  "thanks"
+                ]
+              }
+            ],
+            "summary": [
+              "“¿Puede hablar más despacio?” politely asks someone to slow down.",
+              "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "¿Puede repetir, por favor?",
+                  "translation": "Can you repeat that, please?"
+                },
+                {
+                  "sentence": "¿Puede hablar más despacio?",
+                  "translation": "Can you speak more slowly?"
+                }
+              ],
+              "text": "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
+              "title": "Polite requests with “puede”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "más rápido",
+                  "más alto",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "mahs dehs-PAH-syoh",
+                "romanization": null,
+                "tip": null,
+                "translation": "more slowly",
+                "word": "más despacio"
+              },
+              {
+                "distractors": [
+                  "¿Puede pagar?",
+                  "¿Puede esperar?",
+                  "¿Puede venir?"
+                ],
+                "note": "It's the polite form, for someone you don't know.",
+                "pronunciation": "PWEH-deh rreh-peh-TEER",
+                "romanization": null,
+                "tip": "Roll the r at the start of “repetir”.",
+                "translation": "Can you repeat that? (to a stranger)",
+                "word": "¿Puede repetir?"
+              },
+              {
+                "distractors": [
+                  "otra cosa",
+                  "por favor",
+                  "más tarde"
+                ],
+                "note": null,
+                "pronunciation": "OH-trah BEHS",
+                "romanization": null,
+                "tip": "Say the v like a soft English b.",
+                "translation": "again",
+                "word": "otra vez"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "¿Puede hablar más despacio, por favor?",
+                "¿Podría hablar más despacio, por favor?"
+              ],
+              "keyPoints": [
+                "Uses the polite “puede” or “podría”",
+                "Uses “más despacio”"
+              ],
+              "prompt": "Write to a hotel receptionist: “Can you speak more slowly, please?”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "en",
+            "lessonCanDo": "Ask someone to repeat or speak more slowly",
+            "lessonDescription": "Ask a stranger to slow down or say it again",
+            "lessonTitle": "Can you speak more slowly?",
+            "level": "A1",
+            "targetLanguage": "es",
+            "unitCanDos": [
+              "Greet people",
+              "Ask for help when you don't understand"
+            ],
+            "unitTitle": "First conversations"
           }
         }
       }
