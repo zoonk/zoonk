@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -25,6 +26,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.Runner
+import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -49,6 +51,7 @@ class RunSpreadTest {
     private fun show(
         vararg questions: JsonObject = arrayOf(planet(), star()),
         restoration: StateRestorationTester? = null,
+        app: AppContainer = AppContainer.preview(rule.activity),
     ) {
         val cache =
             AppCache(
@@ -64,7 +67,7 @@ class RunSpreadTest {
         val content: @Composable () -> Unit = {
             ZoonkTheme {
                 val run by viewModel.state.collectAsStateWithLifecycle()
-                run?.let { Runner(read, it, viewModel, AppContainer.preview(rule.activity), rememberAppNavigator(), onClose = {}) }
+                run?.let { Runner(read, it, viewModel, app, rememberAppNavigator(), onClose = {}) }
             }
         }
 
@@ -126,6 +129,32 @@ class RunSpreadTest {
         rule.onNodeWithText("Check").assertIsEnabled()
     }
 
+    /**
+     * Beside a drill's ideas on an open book, the buddy's help asks about their lesson in place of Start's Ask. What it
+     * opened sits on the page after the fold, so closing the book closes it, and Start gets its Ask back.
+     */
+    @Test
+    @Config(qualifiers = BOOK)
+    fun theHelpBesideADrillsIdeasClosesWithTheBook() {
+        val restoration = StateRestorationTester(rule)
+        val app = signedInApp(rule.activity, TutorThreadKey.Lesson(IDEAS_LESSON))
+        show(planet("drill" to RETEACH, "mistakeId" to MISTAKE), star(), restoration = restoration, app = app)
+        val ask = hasContentDescription("Ask Zu", substring = true)
+
+        rule.unfoldBook(folds)
+        rule.onNode(ask).assertDoesNotExist()
+        assertAfterFold("the help", text("Explain it more simply"))
+
+        rule.onNodeWithText("Explain it more simply").performClick()
+        rule.onNodeWithText("About “What makes a planet”").assertExists()
+        rule.onNode(hasSetTextAction()).assertTextContains("Explain it more simply")
+
+        restoration.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        rule.onNodeWithText("About “What makes a planet”").assertDoesNotExist()
+        rule.onNode(ask).assertExists()
+    }
+
     private fun planet(vararg fields: Pair<String, Any?>) =
         blockQuestion(FIRST, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"), *fields)
 
@@ -137,6 +166,7 @@ class RunSpreadTest {
     private companion object {
         const val FIRST = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val SECOND = "4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+        const val MISTAKE = "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"

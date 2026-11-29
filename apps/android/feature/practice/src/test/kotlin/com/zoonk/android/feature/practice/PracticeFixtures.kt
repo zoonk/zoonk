@@ -1,19 +1,29 @@
 package com.zoonk.android.feature.practice
 
+import android.content.Context
+import android.os.Looper
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.account
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.tutor.TutorThread
+import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,12 +31,54 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import org.robolectric.Shadows.shadowOf
 import java.util.UUID
 
 private const val PRACTICE_SESSION = "1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 private const val PRACTICE_BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun strings(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
+
+/** A learner who can ask the buddy, Zu, whose conversations in [threads] are still empty. */
+internal fun signedInApp(
+    context: Context,
+    vararg threads: TutorThreadKey,
+): AppContainer {
+    val app = AppContainer.preview(context, account = account(ANA))
+    app.scope.launch { app.sessions.restore() }
+    // The restore writes the learner's drafts' folder off the main thread before it signs in.
+    repeat(RESTORE_TRIES) {
+        shadowOf(Looper.getMainLooper()).idle()
+        if (app.sessions.state.value is SessionState.SignedIn) return@repeat
+        Thread.sleep(RESTORE_WAIT_MILLIS)
+    }
+    check(app.sessions.state.value is SessionState.SignedIn)
+    app.learnerSummary.summary.replace(learnerSummary())
+    threads.forEach { app.tutor.threads[it].replace(TutorThread.Empty) }
+    return app
+}
+
+private const val RESTORE_TRIES = 100
+private const val RESTORE_WAIT_MILLIS = 20L
+
+/** A content gap's drill, which brings its lesson's ideas back before the questions. */
+internal val RETEACH =
+    JsonObject(
+        mapOf(
+            "kind" to JsonPrimitive("reteach"),
+            "lesson" to
+                JsonObject(
+                    mapOf(
+                        "id" to JsonPrimitive(IDEAS_LESSON),
+                        "ideas" to strings("A planet orbits a star and has cleared its path.", "Moons orbit planets, not stars."),
+                        "title" to JsonPrimitive("What makes a planet"),
+                    ),
+                ),
+            "timeLimitSeconds" to JsonNull,
+        ),
+    )
+
+internal const val IDEAS_LESSON = "cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal val PASSAGE =
     JsonObject(

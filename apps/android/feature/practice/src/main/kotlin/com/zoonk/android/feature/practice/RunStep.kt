@@ -82,9 +82,12 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isLongText
+import com.zoonk.android.feature.tutor.ScreenHelp
+import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
+import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -113,6 +116,7 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
+import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FeedbackSubmissionContext
@@ -361,6 +365,7 @@ internal fun RunQuestion(
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
+    app: AppContainer,
     navigator: AppNavigator,
     part: StepPart,
     inlineSet: Boolean,
@@ -376,7 +381,7 @@ internal fun RunQuestion(
     val previous = questions.getOrNull(run.index - 1)
 
     if (drill != null && run.stage == DrillStage.Ideas) {
-        if (part.showsScreen) DrillIdeas(drill, openLesson)
+        IdeasPage(drill, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
         return
     }
 
@@ -577,13 +582,43 @@ internal val Drill.ideasTutorScope: TutorScope.Lesson?
 
 private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 
-/** The buddy beside a drill's screen of ideas, offering the lesson's own suggestions as the lesson does. */
+/**
+ * A drill's screen of ideas: the ideas on the screen's page and, across a spread, the buddy's help with
+ * their lesson on the turn's page, as beside a lesson's explanation. Where nobody [asks] (a placement
+ * question) or the learner can't ask yet, that page stays blank and Start keeps its Ask.
+ */
+@Composable
+internal fun IdeasPage(
+    drill: Drill,
+    asks: Boolean,
+    part: StepPart,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val lesson = drill.lesson
+    if (part.showsScreen) DrillIdeas(drill, onOpenLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) })
+    if (part == StepPart.Turn && asks && lesson != null && canAskBeside(app)) {
+        ScreenHelp(lesson.tutorScope, app, navigator, lessonTutorSuggestions(), quote = lesson.title)
+    }
+}
+
+/**
+ * The buddy beside a drill's screen of ideas, offering the lesson's own suggestions as the lesson does.
+ * Across a spread the help on the turn's page asks instead ([IdeasPage]).
+ */
 @Composable
 internal fun IdeasAskButton(
     lesson: Drill.Lesson,
     app: AppContainer,
     navigator: AppNavigator,
-) = TutorAskButton(lesson.tutorScope, app, navigator, lessonSuggestions = lessonTutorSuggestions(), quote = lesson.title)
+) {
+    if (spreadShows() && canAskBeside(app)) return
+    TutorAskButton(lesson.tutorScope, app, navigator, lessonSuggestions = lessonTutorSuggestions(), quote = lesson.title)
+}
+
+/** As beside a lesson's explanation, help beside the screen offers only what the learner can send: a guest keeps the Ask. */
+@Composable
+private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
 
 /** A timed drill's clock never waits on a menu, so its question is reported once answered. */
 internal fun runReportTarget(

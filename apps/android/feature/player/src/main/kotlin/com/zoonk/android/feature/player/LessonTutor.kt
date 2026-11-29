@@ -3,13 +3,10 @@ package com.zoonk.android.feature.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -20,9 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -101,41 +96,6 @@ internal fun AskBuddyOffer(
         }
     }
 }
-
-/**
- * Main's aside beside a teaching screen on wide screens, on the learner's page of a spread: two of the
- * buddy's suggestions for the screen, ready to send, or anything else. A screen that shows "I didn't
- * get this" ([simplerOnScreen]) already asks for the simpler explanation, so the aside offers the others.
- */
-@Composable
-internal fun ScreenHelp(
-    tutor: LessonTutor,
-    simplerOnScreen: Boolean,
-    onAsk: (TutorSuggestion?) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(R.drawable.ic_contact_support),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                tutor.identity.askText(R.string.tutor_ask_screen),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tutor.suggestions.filterNot { simplerOnScreen && it.id == SIMPLER_SUGGESTION }.take(SCREEN_SUGGESTIONS).forEach { suggestion ->
-                SuggestionChip(onClick = { onAsk(suggestion) }, label = { Text(suggestion.label) })
-            }
-            SuggestionChip(onClick = { onAsk(null) }, label = { Text(stringResource(R.string.player_ask_something_else)) })
-        }
-    }
-}
-
-private const val SCREEN_SUGGESTIONS = 2
 
 /** Text that teaches, which the buddy can explain another way: an explanation, a hook's fact, or the lesson's map. */
 internal val LessonStep.teachesInText: Boolean

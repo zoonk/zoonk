@@ -46,6 +46,7 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
+import com.zoonk.android.feature.practice.IdeasPage
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -55,7 +56,6 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillCountdown
-import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
@@ -219,7 +219,7 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                if (part.showsScreen) DrillIdeas(task.drill, openLesson)
+                IdeasPage(task.drill, asks = true, part, app, navigator)
                 return@CompositionLocalProvider
             }
             val result: @Composable () -> Unit = {
