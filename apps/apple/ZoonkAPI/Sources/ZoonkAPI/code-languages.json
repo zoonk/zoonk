@@ -117,7 +117,9 @@
         "lineComments": [
           "#"
         ],
-        "requires": [],
+        "requires": [
+          "attachedMarks"
+        ],
         "strings": [
           {
             "close": "\"",
@@ -953,7 +955,9 @@
         "lineComments": [
           "//"
         ],
-        "requires": [],
+        "requires": [
+          "singleQuotedChar"
+        ],
         "strings": [
           {
             "close": "\"",
@@ -1112,7 +1116,9 @@
         "lineComments": [
           "--"
         ],
-        "requires": [],
+        "requires": [
+          "singleQuotedChar"
+        ],
         "strings": [
           {
             "close": "\"",
@@ -1416,7 +1422,9 @@
         "lineComments": [
           "#"
         ],
-        "requires": [],
+        "requires": [
+          "attachedMarks"
+        ],
         "strings": [
           {
             "close": "\"\"\"",
@@ -1740,7 +1748,9 @@
           "%",
           "#"
         ],
-        "requires": [],
+        "requires": [
+          "attachedMarks"
+        ],
         "strings": [
           {
             "close": "\"",
@@ -1880,7 +1890,9 @@
         "lineComments": [
           "#"
         ],
-        "requires": [],
+        "requires": [
+          "attachedMarks"
+        ],
         "strings": [
           {
             "close": "\"",

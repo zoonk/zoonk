@@ -121,7 +121,7 @@ final class CodeScanner: Sendable {
 
   private enum Match: Sendable {
     case comment(CommentSyntax)
-    case string([StringOpening], markup: Bool, singleQuotedChar: Bool)
+    case string([StringOpening], markup: Bool, singleQuotedChar: Bool, attachedMarks: Bool)
     case cDirective, phpTag, markupTag, cssAtRule
     case number, cssNumber
     case word, cssWord, hyphenatedWord
@@ -138,6 +138,8 @@ final class CodeScanner: Sendable {
     let lines: [[UInt16]]
     /// PHP's `#[` starts an attribute.
     let php: Bool
+    /// A `#` right after a value is part of it (`$#`, `${#name}`, `$#items`).
+    let attachedMarks: Bool
   }
 
   fileprivate struct StringOpening: Sendable {
@@ -148,7 +150,8 @@ final class CodeScanner: Sendable {
 
   /// The scanner behaviors this build knows. A profile that requires any other colors plain.
   static let knownRequirements: Set<String> = [
-    "cDirective", "css", "hyphenatedWords", "markup", "php", "plain", "singleQuotedChar",
+    "attachedMarks", "cDirective", "css", "hyphenatedWords", "markup", "php", "plain",
+    "singleQuotedChar",
   ]
 
   static let newline = ascii("\n")
@@ -207,7 +210,8 @@ final class CodeScanner: Sendable {
           ($0.element.open.utf16.count, -$0.offset) > ($1.element.open.utf16.count, -$1.offset)
         }
         .map { (Array($0.element.open.utf16), Array($0.element.close.utf16)) },
-      lines: profile.lineComments.map { Array($0.utf16) }, php: required.contains("php"))
+      lines: profile.lineComments.map { Array($0.utf16) }, php: required.contains("php"),
+      attachedMarks: required.contains("attachedMarks"))
     var rules = [Rule(color: .kind(.comment), match: .comment(comments))]
 
     if required.contains("cDirective") {
@@ -227,7 +231,8 @@ final class CodeScanner: Sendable {
         color: .kind(.string),
         match: .string(
           sortedOpenings, markup: markup,
-          singleQuotedChar: required.contains("singleQuotedChar"))))
+          singleQuotedChar: required.contains("singleQuotedChar"),
+          attachedMarks: required.contains("attachedMarks"))))
 
     if css {
       rules.append(Rule(color: .kind(.keyword), match: .cssAtRule))
@@ -304,9 +309,10 @@ final class CodeScanner: Sendable {
   private static func match(_ match: Match, in code: [UInt16], at index: Int) -> Int? {
     switch match {
     case .comment(let syntax): Scan.comment(code, at: index, syntax: syntax)
-    case .string(let openings, let markup, let singleQuotedChar):
+    case .string(let openings, let markup, let singleQuotedChar, let attachedMarks):
       Scan.string(
-        code, at: index, openings: openings, markup: markup, singleQuotedChar: singleQuotedChar)
+        code, at: index, openings: openings, markup: markup, singleQuotedChar: singleQuotedChar,
+        attachedMarks: attachedMarks)
     case .cDirective: Scan.cDirective(code, at: index)
     case .phpTag: Scan.phpTag(code, at: index)
     case .markupTag: Scan.markupTag(code, at: index)
@@ -350,15 +356,24 @@ private enum Scan {
       return nil
     }
 
+    if syntax.attachedMarks, line == hash, follows(code, at: index, enders: hashEnders) {
+      return nil
+    }
+
     return find([CodeScanner.newline], in: code, from: index) ?? code.count
   }
 
   static func string(
     _ code: [UInt16], at index: Int, openings: [CodeScanner.StringOpening], markup: Bool,
-    singleQuotedChar: Bool
+    singleQuotedChar: Bool, attachedMarks: Bool
   ) -> Int? {
     // In markup only an attribute's value is a string.
     if markup, index == 0 || code[index - 1] != ascii("=") {
+      return nil
+    }
+
+    // A quote right after a value is an operator, such as a transpose (`A'`).
+    if attachedMarks, code[index] == ascii("'"), follows(code, at: index, enders: quoteEnders) {
       return nil
     }
 
@@ -416,6 +431,19 @@ private enum Scan {
     }
 
     return min(index, code.count)
+  }
+
+  private static let quoteEnders: Set<UInt16> = [ascii(")"), ascii("]"), ascii(".")]
+  private static let hashEnders: Set<UInt16> = [ascii(")"), ascii("]"), ascii("{"), ascii("$")]
+
+  /// `(?<=[\p{L}\p{N}_<enders>])`: whether the mark at `index` follows a value.
+  private static func follows(_ code: [UInt16], at index: Int, enders: Set<UInt16>) -> Bool {
+    guard let (before, _) = scalar(code, before: index) else {
+      return false
+    }
+
+    return isLetter(before) || isNumber(before) || before == "_"
+      || (before.isASCII && enders.contains(UInt16(before.value)))
   }
 
   /// `'(?:\\.|[^'\\\n])'`

@@ -31,10 +31,15 @@ const CSS_WORD = sticky(/[\p{L}_-][\p{L}\p{N}_-]*/uy);
 const HYPHENATED_WORD = sticky(/[\p{L}_][\p{L}\p{N}_]*(?:-[\p{L}\p{N}_]+)*/uy);
 const MARKUP_TAG = sticky(/(?<=<\/?)[A-Za-z][\w:.-]*/uy);
 const matchSingleQuotedChar = sticky(/'(?:\\.|[^'\\\n])'/uy);
+/** A quote right after a value is an operator, such as a transpose (`A'`), not a string's start. */
+const attachedQuote = sticky(/(?<=[\p{L}\p{N}_)\].])'/uy);
+/** A `#` inside a word or a variable (`$#`, `${#name}`, `$#items`) is part of it, not a comment. */
+const attachedHash = sticky(/(?<=[\p{L}\p{N}_)\]${])#/uy);
 const MAX_SINGLE_CODE_UNIT = 65_535;
 const LINE_TERMINATOR = /[\n\r\u2028\u2029]/u;
 
 const KNOWN_REQUIREMENTS = new Set([
+  "attachedMarks",
   "cDirective",
   "css",
   "hyphenatedWords",
@@ -78,6 +83,10 @@ function commentRule(profile: SyntaxProfile, required: ReadonlySet<string>): Rul
       const line = profile.lineComments.find((open) => code.startsWith(open, index));
 
       if (!line || (required.has("php") && line === "#" && code[index + 1] === "[")) {
+        return;
+      }
+
+      if (required.has("attachedMarks") && line === "#" && attachedHash({ code, index })) {
         return;
       }
 
@@ -151,6 +160,10 @@ function stringRule(profile: SyntaxProfile, required: ReadonlySet<string>): Rule
     kind: "string",
     match: ({ code, index }) => {
       if (required.has("markup") && code[index - 1] !== "=") {
+        return;
+      }
+
+      if (required.has("attachedMarks") && attachedQuote({ code, index })) {
         return;
       }
 

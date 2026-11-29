@@ -522,5 +522,114 @@
         { "kind": "string", "end": 65536 }
       ]
     ]
+  },
+  {
+    "id": "haskell-primes",
+    "language": "haskell",
+    "code": "total' = foldl' (+) 0 xs -- sum\nmain = print (total', 'x')",
+    "lines": [
+      [
+        { "kind": "plain", "end": 20 },
+        { "kind": "number", "end": 21 },
+        { "kind": "plain", "end": 25 },
+        { "kind": "comment", "end": 31 }
+      ],
+      [
+        { "kind": "plain", "end": 7 },
+        { "kind": "builtin", "end": 12 },
+        { "kind": "plain", "end": 22 },
+        { "kind": "string", "end": 25 },
+        { "kind": "plain", "end": 26 }
+      ]
+    ]
+  },
+  {
+    "id": "fsharp-type-variables",
+    "language": "fsharp",
+    "code": "let id (x: 'a) : 'a = x // same\nlet c = 'z'",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 24 },
+        { "kind": "comment", "end": 31 }
+      ],
+      [
+        { "kind": "keyword", "end": 3 },
+        { "kind": "plain", "end": 8 },
+        { "kind": "string", "end": 11 }
+      ]
+    ]
+  },
+  {
+    "id": "octave-transpose",
+    "language": "octave",
+    "code": "B = A' * x'; % flip\ndisp('done') # end",
+    "lines": [
+      [
+        { "kind": "plain", "end": 13 },
+        { "kind": "comment", "end": 19 }
+      ],
+      [
+        { "kind": "builtin", "end": 4 },
+        { "kind": "plain", "end": 5 },
+        { "kind": "string", "end": 11 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "comment", "end": 18 }
+      ]
+    ]
+  },
+  {
+    "id": "julia-adjoint",
+    "language": "julia",
+    "code": "y = A' * x' # flip\nc = 'q'; s = \"hi\"",
+    "lines": [
+      [
+        { "kind": "plain", "end": 12 },
+        { "kind": "comment", "end": 18 }
+      ],
+      [
+        { "kind": "plain", "end": 4 },
+        { "kind": "string", "end": 7 },
+        { "kind": "plain", "end": 13 },
+        { "kind": "string", "end": 17 }
+      ]
+    ]
+  },
+  {
+    "id": "bash-counts",
+    "language": "bash",
+    "code": "echo $# ${#name} # count\necho 'hi' \"$1\"",
+    "lines": [
+      [
+        { "kind": "builtin", "end": 4 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "comment", "end": 24 }
+      ],
+      [
+        { "kind": "builtin", "end": 4 },
+        { "kind": "plain", "end": 5 },
+        { "kind": "string", "end": 9 },
+        { "kind": "plain", "end": 10 },
+        { "kind": "string", "end": 14 }
+      ]
+    ]
+  },
+  {
+    "id": "perl-last-index",
+    "language": "perl",
+    "code": "my $n = $#items; # last\nprint 'ok';",
+    "lines": [
+      [
+        { "kind": "keyword", "end": 2 },
+        { "kind": "plain", "end": 17 },
+        { "kind": "comment", "end": 23 }
+      ],
+      [
+        { "kind": "builtin", "end": 5 },
+        { "kind": "plain", "end": 6 },
+        { "kind": "string", "end": 10 },
+        { "kind": "plain", "end": 11 }
+      ]
+    ]
   }
 ]

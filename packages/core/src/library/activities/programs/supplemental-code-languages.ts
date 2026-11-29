@@ -26,6 +26,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       keywords:
         "if then else elif fi for in do done while until case esac function local export readonly return break continue",
       lineComments: ["#"],
+      requires: ["attachedMarks"],
       strings: [QUOTED[0], string("'"), string("`", { escape: "backslash", multiline: true })],
     }),
   },
@@ -130,6 +131,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       builtins: "Array List Option Seq Some None printf printfn",
       keywords:
         "and as assert do else false for fun function if in let match module mutable namespace new of open rec return then true try type use when while with yield",
+      requires: ["singleQuotedChar"],
     }),
   },
   haskell: {
@@ -144,6 +146,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       keywords:
         "case class data deriving do else if import in instance let module newtype of then type where",
       lineComments: ["--"],
+      requires: ["singleQuotedChar"],
       strings: QUOTED,
     }),
   },
@@ -158,6 +161,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       keywords:
         "begin break catch const continue do else elseif end export false finally for function global if import let local macro module mutable quote return struct true try using while",
       lineComments: ["#"],
+      requires: ["attachedMarks"],
       strings: [string('"""', { multiline: true }), ...QUOTED],
     }),
   },
@@ -204,6 +208,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       keywords:
         "break case catch continue do else elseif end endfor endfunction endif for function global if otherwise persistent return switch try until while",
       lineComments: ["%", "#"],
+      requires: ["attachedMarks"],
       strings: QUOTED,
     }),
   },
@@ -236,6 +241,7 @@ export const SUPPLEMENTAL_CODE_LANGUAGES = {
       keywords:
         "continue do else elsif for foreach given if last local my next no our package redo require return state sub unless until use when while",
       lineComments: ["#"],
+      requires: ["attachedMarks"],
       strings: QUOTED,
     }),
   },
