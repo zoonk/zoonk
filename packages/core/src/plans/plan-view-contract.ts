@@ -20,6 +20,7 @@ import { type PlanStatus } from "../preparation/plan-status";
 import { type WeeklyStudyTime } from "../progress/weekly-study-time-contract";
 import { type WeekDay } from "../sessions/daily-goal";
 import { type NotPlannedReason } from "../view-models/syllabus/syllabus-contract";
+import { type DeepenCard } from "./deepen-card-contract";
 import { type MockFundingView } from "./mock-funding-contract";
 import { type PlanNumbers } from "./numbers-contract";
 import { type LearnerPlanOperation, type PlanOperation } from "./plan-contract";
@@ -54,6 +55,7 @@ export type PlanChangeView = {
     measure: "exam" | "goal";
   } | null;
   days: number | null;
+  deepen?: DeepenCard;
   effect: PlanEffect | null;
   examDocument: ExamDocument;
   id: string;

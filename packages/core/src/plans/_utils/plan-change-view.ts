@@ -58,6 +58,7 @@ export function toPlanChangeView({
     canUndo: canUndoChange({ change, planVersion }),
     createdAt: change.createdAt.toISOString(),
     days: payload.days,
+    ...(payload.deepen && { deepen: payload.deepen }),
     effect: payload.effect,
     examDocument: getExamDocument(goal),
     id: change.id,
