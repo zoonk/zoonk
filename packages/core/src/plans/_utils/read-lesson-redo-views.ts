@@ -22,6 +22,10 @@ export async function readLessonRedoViews({ goal, items, state, today }: PlanCon
   const [first] = pending.map((redo) => redo.from).toSorted();
   const start = first && first > toIsoDate(today) ? fromIsoDate(first) : today;
 
+  const writingMinutes = new Map(
+    settings.writingSchedule?.map(({ date, minutes }) => [date, minutes]),
+  );
+
   const mocks = new Set(
     items.flatMap((item) =>
       item.kind === "mock" && item.scheduledFor ? [toIsoDate(item.scheduledFor)] : [],
@@ -35,14 +39,19 @@ export async function readLessonRedoViews({ goal, items, state, today }: PlanCon
 
       yield {
         day,
-        minutes: getGoalDayMinutes({ date, goal, planSettings: settings }),
-        replacesDay: isMockOnlyDay({
-          goal,
-          hasMock: mocks.has(day),
-          items,
-          planSettings: settings,
-          today: date,
-        }),
+        shape: {
+          events: [],
+          minutes: getGoalDayMinutes({ date, goal, planSettings: settings }),
+          open: !isMockOnlyDay({
+            goal,
+            hasMock: mocks.has(day),
+            items,
+            planSettings: settings,
+            today: date,
+          }),
+          share: 1,
+          writtenMinutes: writingMinutes.get(day),
+        },
       };
 
       if (goal.targetDate && date >= goal.targetDate && !settings.fullCourse) {

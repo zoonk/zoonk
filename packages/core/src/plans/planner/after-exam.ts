@@ -5,7 +5,13 @@ import { reserveLessonRedoTime } from "./lesson-redo-time";
 import { type FundedMocks, type MockFunding, fundMocks } from "./mock-funding";
 import { type MockClock, type MockResolution } from "./mock-identity";
 import { withMockSchedule } from "./moved-events";
-import { type StudyCalendar, addDays, getWeeklyEventWeekday, toIsoDate } from "./plan-calendar";
+import {
+  type StudyCalendar,
+  addDays,
+  getWeeklyEventWeekday,
+  listPlanDays,
+  toIsoDate,
+} from "./plan-calendar";
 import { createLearnDays } from "./plan-days";
 import { type PlanSettings } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
@@ -14,7 +20,6 @@ import {
   type PlanDay,
   type ScheduledEvent,
   type ScheduledUnit,
-  listPlanDays,
   scheduleUnits,
 } from "./schedule-units";
 import { type SkillMinutes, hasCompleteSkillCoverage } from "./skill-minutes";

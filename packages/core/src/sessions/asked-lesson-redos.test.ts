@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  layOutPlanFixture,
+  planChangeFixture,
+  planItemFixture,
+} from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
@@ -21,12 +27,19 @@ const STUDY_DAY = "2026-09-30";
 const MISSED_DAY = "2026-09-29";
 const TIME_ZONE = "UTC";
 
-async function setup(dailyMinutes = 45) {
+async function setup({
+  dailyMinutes = 45,
+  examBlueprintId,
+}: { dailyMinutes?: number; examBlueprintId?: string } = {}) {
   const { lesson, user } = await setupPlayableLesson({ steps: ["summary"] });
 
   const { goal, plan } = await sessionGoalFixture({
     challengesDone: true,
-    goal: { createdAt: daysAgo(7), dailyMinutes },
+    goal: {
+      createdAt: daysAgo(7),
+      dailyMinutes,
+      ...(examBlueprintId && { examBlueprintId, kind: "exam", targetDate: new Date("2026-11-01") }),
+    },
     userId: user.id,
   });
 
@@ -70,7 +83,7 @@ async function setup(dailyMinutes = 45) {
 }
 
 async function setupTwoMissedRedos(dailyMinutes: number) {
-  const fixture = await setup(dailyMinutes);
+  const fixture = await setup({ dailyMinutes });
   const { lesson } = await playableLessonFixture({ steps: ["summary"] });
   const { plan, redo } = fixture;
   const second = { ...redo, id: randomUUID(), lessonId: lesson.id };
@@ -335,6 +348,60 @@ describe("requested lesson redos", () => {
     await expect(todayRedos(STUDY_DAY)).resolves.toStrictEqual([]);
     vi.setSystemTime(daysAgo(-1));
     await expect(todayRedos(next)).resolves.toMatchObject([{ payload: { lessonRedoId: redo.id } }]);
+  });
+
+  it("keeps only writing on a full day and moves the redo to the next day", async () => {
+    const blueprint = await examBlueprintFixture({ structure: CGU });
+
+    const { goal, plan, open, redo } = await setup({
+      dailyMinutes: 20,
+      examBlueprintId: blueprint.id,
+    });
+
+    await layOutPlanFixture(plan.id);
+
+    const row = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const next = "2026-10-01";
+
+    await prisma.plan.update({
+      data: {
+        settings: {
+          ...parsePlanSettings(row.settings),
+          writingSchedule: [
+            {
+              date: STUDY_DAY,
+              minutes: 20,
+              tasks: [{ minutes: 20, taskKey: "short", title: "Short question", unit: "answer" }],
+            },
+          ],
+        },
+      },
+      where: { id: plan.id },
+    });
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: {
+        pendingRedos: expect.arrayContaining([
+          expect.objectContaining({ date: next, id: redo.id }),
+        ]),
+      },
+      status: "ready",
+    });
+
+    const sessionId = await open(STUDY_DAY);
+
+    await expect(
+      prisma.studySessionBlock.findMany({
+        select: { estimatedMinutes: true, kind: true },
+        where: { sessionId },
+      }),
+    ).resolves.toStrictEqual([{ estimatedMinutes: 20, kind: "produce" }]);
+
+    vi.setSystemTime(daysAgo(-1));
+
+    await expect(redoBlocks(await open(next))).resolves.toMatchObject([
+      { payload: { lessonRedoId: redo.id } },
+    ]);
   });
 
   it("keeps its completed redo when restoring the plan", async () => {

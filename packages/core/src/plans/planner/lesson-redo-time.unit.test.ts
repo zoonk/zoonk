@@ -74,4 +74,32 @@ describe(reserveLessonRedoTime, () => {
 
     expect(result.days.map(getLessonCapacity)).toStrictEqual([15, 20]);
   });
+
+  it("places a redo on the first day with lesson time left after writing and a checkpoint", () => {
+    const settings = addLessonRedos(parsePlanSettings({}), [REDO]);
+
+    const checkpoint = {
+      key: "checkpoint",
+      kind: "checkpoint" as const,
+      minutes: 6,
+      replacesDay: false,
+      title: "Checkpoint",
+    };
+
+    const result = reserveLessonRedoTime({
+      days: [
+        { date: fromIsoDate(REDO.from), shape: { ...STUDY, writtenMinutes: 20 } },
+        {
+          date: fromIsoDate("2026-10-02"),
+          shape: { ...STUDY, events: [checkpoint], writtenMinutes: 10 },
+        },
+        { date: fromIsoDate("2026-10-03"), shape: { ...STUDY, writtenMinutes: 15 } },
+      ],
+      settings,
+    });
+
+    expect(result.days.map(getLessonCapacity)).toStrictEqual([0, 4, 0]);
+    expect(result.dates.get(REDO.id)).toBe("2026-10-03");
+    expect(result.unscheduled).toStrictEqual([]);
+  });
 });

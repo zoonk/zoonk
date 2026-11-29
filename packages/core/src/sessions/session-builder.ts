@@ -1,6 +1,10 @@
 import { type StudyFreshStart, type StudySessionBlock } from "@zoonk/db";
 import { type ChallengeReachItem } from "../checkpoints/_utils/challenge-reach";
-import { type PlannedProduce, toProduceBlock } from "../exams/essays/produce-block";
+import {
+  type PlannedProduce,
+  getProduceMinutes,
+  toProduceBlock,
+} from "../exams/essays/produce-block";
 import { MINUTES_PER_REVIEW, REVIEW_SHARE_OF_DAY } from "../learner/review-load";
 import { type AskedRedos, getAskedRedoBlocks } from "./_utils/asked-redo-blocks";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
@@ -211,12 +215,7 @@ function buildDayBlocks(day: SessionBuildInput) {
   };
 
   const available = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
-
-  const redos = getAskedRedoBlocks({
-    askedRedos: input.askedRedos,
-    minutes: available,
-    replacesDay: input.mockReplacesDay,
-  });
+  const redos = getAskedRedoBlocks({ input, minutes: available });
 
   const redoMinutes = redos.reduce((sum, redo) => sum + redo.estimatedMinutes, 0);
   const dayBudget = Math.max(0, available - redoMinutes);
@@ -241,7 +240,7 @@ function buildDayBlocks(day: SessionBuildInput) {
 }
 
 function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
-  const produceMinutes = input.produces.reduce((sum, block) => sum + block.minutes, 0);
+  const produceMinutes = getProduceMinutes(input.produces);
   const budget = dayBudget - produceMinutes;
 
   if (budget < MIN_BLOCK_MINUTES) {

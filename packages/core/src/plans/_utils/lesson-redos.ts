@@ -1,6 +1,7 @@
 import { toMinutes } from "../../sessions/block-minutes";
 import { type ExistingPlanItem } from "../planner/plan-items";
 import { type LessonRedo, type PlanSettings } from "../planner/plan-state";
+import { type LessonCapacityShape, getLessonCapacity } from "../planner/schedule-units";
 
 export function readLessonRedos(
   settings: Pick<PlanSettings, "lessonRedos">,
@@ -37,7 +38,7 @@ export function removeLessonRedos(
   return kept.length > 0 ? { ...rest, lessonRedos: kept } : rest;
 }
 
-type RedoDay = { day: string; minutes: number; replacesDay?: boolean };
+type RedoDay = { day: string; shape: LessonCapacityShape };
 
 export function listLessonRedoDates({
   days,
@@ -70,12 +71,14 @@ export function listLessonRedoDates({
     settings.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
   );
 
-  for (const { day, minutes, replacesDay } of days) {
+  for (const { day, shape } of days) {
     if (dates.size === pending.length) {
       break;
     }
 
-    if (minutes > 0 && !replacesDay && !tests.has(day)) {
+    const minutes = getLessonCapacity({ shape });
+
+    if (minutes > 0 && !tests.has(day)) {
       const done = completed.get(day) ?? [];
       const used = new Set(done.map(({ lessonId }) => lessonId));
 

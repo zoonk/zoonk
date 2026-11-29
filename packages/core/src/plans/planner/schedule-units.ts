@@ -2,7 +2,6 @@ import { once } from "@zoonk/utils/once";
 import { findDayIndex, findDayIndexFrom } from "./day-index";
 import { type StudyPortion, getUnitStudy } from "./interval-study-minutes";
 import { findLargestCount, makeRoomForOutcomes } from "./outcome-room";
-import { addDays } from "./plan-calendar";
 import { PLAN_EPSILON } from "./plan-precision";
 import { type QueueUnit } from "./plan-units";
 import { type PlacedBoss, keepDayOverrun, placeBoss, withKeptLessons } from "./whole-boss";
@@ -30,6 +29,10 @@ export type DayShape = {
   writtenMinutes?: number;
 };
 
+export type LessonCapacityShape = Omit<DayShape, "events" | "phase" | "kept"> & {
+  events: readonly Pick<FixedEvent, "beside" | "minutes" | "replacesDay">[];
+};
+
 export type ScheduledUnit = QueueUnit & {
   beside?: boolean;
   date: Date;
@@ -44,22 +47,7 @@ type PlacedUnit = { beside?: boolean; dayIndex: number; start: number; unit: Que
 
 export type PlanDay = { date: Date; shape: DayShape };
 
-export function listPlanDays({
-  describeDay,
-  horizonDays,
-  start,
-}: {
-  describeDay: (date: Date) => DayShape;
-  horizonDays: number;
-  start: Date;
-}): PlanDay[] {
-  return Array.from({ length: Math.max(0, horizonDays) }, (_, offset) => {
-    const date = addDays(start, offset);
-    return { date, shape: describeDay(date) };
-  });
-}
-
-export function getLessonCapacity({ shape }: PlanDay): number {
+export function getLessonCapacity({ shape }: { shape: LessonCapacityShape }): number {
   if (!shape.open || shape.events.some((event) => event.replacesDay)) {
     return 0;
   }

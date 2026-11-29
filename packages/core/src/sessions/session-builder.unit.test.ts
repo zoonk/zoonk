@@ -913,6 +913,46 @@ describe("filling ordinary study days", () => {
     expect(result.blocks).toMatchObject([{ estimatedMinutes: 105, kind: "produce" }]);
   });
 
+  it.each([
+    { dailyMinutes: 20, kinds: ["produce"] },
+    { dailyMinutes: 25, kinds: ["learn", "produce"] },
+  ])(
+    "keeps the writing task on a $dailyMinutes-minute day with a pending redo",
+    ({ dailyMinutes, kinds }) => {
+      const day = "2026-09-30";
+
+      const result = buildSessionBlocks({
+        ...empty,
+        askedRedos: {
+          day,
+          entries: [
+            {
+              block: {
+                canDo: null,
+                estimatedMinutes: 5,
+                kind: "learn",
+                lessonId: "redo-lesson",
+                payload: toBlockPayload({ lessonRedoId: "redo", returning: "asked" }),
+              },
+              from: day,
+              id: "redo",
+              lessonId: "redo-lesson",
+              minutes: 5,
+              status: "pending",
+            },
+          ],
+          items: [],
+          writingSchedule: undefined,
+        },
+        dailyMinutes,
+        produces: [{ minutes: 20, taskKey: "essay-1", title: "Essay", unit: "answer" }],
+      });
+
+      expect(result.blocks.map(({ kind }) => kind)).toStrictEqual(kinds);
+      expect(result.plannedMinutes).toBe(dailyMinutes);
+    },
+  );
+
   it("puts lessons before practice on a class test's only day, which shares its short mock", () => {
     const result = buildSessionBlocks({
       ...empty,

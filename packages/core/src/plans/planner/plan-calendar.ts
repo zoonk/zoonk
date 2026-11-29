@@ -1,6 +1,7 @@
 import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { DAYS_PER_WEEK, type LightWeek, type PlanSettings } from "./plan-state";
+import { type DayShape, type PlanDay } from "./schedule-units";
 import { getWeekShape, isWeekend } from "./week-shape";
 
 const ISO_DATE_LENGTH = 10;
@@ -19,6 +20,21 @@ export type StudyCalendar = {
 /** Dates are UTC-midnight labels of learner-local days, as `@db.Date` columns store them. */
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * MS_PER_DAY);
+}
+
+export function listPlanDays({
+  describeDay,
+  horizonDays,
+  start,
+}: {
+  describeDay: (date: Date) => DayShape;
+  horizonDays: number;
+  start: Date;
+}): PlanDay[] {
+  return Array.from({ length: Math.max(0, horizonDays) }, (_, offset) => {
+    const date = addDays(start, offset);
+    return { date, shape: describeDay(date) };
+  });
 }
 
 export function daysBetween(from: Date, to: Date): number {

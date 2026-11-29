@@ -12,6 +12,7 @@ import {
   daysBetween,
   fromIsoDate,
   getWeeklyEventWeekday,
+  listPlanDays,
   toIsoDate,
 } from "./plan-calendar";
 import { createExamDays, createLearnDays } from "./plan-days";
@@ -20,7 +21,7 @@ import { findExamWindow, getKeptExamWindows } from "./plan-phases";
 import { type PlanSettings } from "./plan-state";
 import { DEFAULT_LESSON_MINUTES, type QueueUnit } from "./plan-units";
 import { findPromisedLesson, listPromisedLessonMinutes } from "./promised-minutes";
-import { type FixedEvent, type PlanDay, listPlanDays } from "./schedule-units";
+import { type FixedEvent, type PlanDay } from "./schedule-units";
 import { getTaughtDay } from "./whole-boss";
 import { allocateWriting } from "./writing-allocation";
 
@@ -232,6 +233,7 @@ export function listFundedPlanDays({
   return {
     ...funded,
     days: redos.days,
+    redoDates: redos.dates,
     teachingMinutes: allocation?.teachingMinutes,
     unscheduledRedos: redos.unscheduled,
     writingRequirement: allocation?.writingRequirement,

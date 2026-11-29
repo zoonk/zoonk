@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { type DeepenCard } from "../deepen-card-contract";
 import { type DeepenTopicOperation } from "../plan-contract";
-import { listPlannerRedoDates } from "../planner/lesson-redo-time";
 import { toIsoDate } from "../planner/plan-calendar";
 import { getItemKey } from "../planner/plan-items";
 import { getLessonKey, getSkillKey } from "../planner/plan-units";
@@ -54,12 +53,9 @@ function getRedoDay({
   operation: DeepenTopicOperation;
   target: Date | null;
 }) {
-  const dates = listPlannerRedoDates({
-    days: computed.built.planDays.filter(({ date }) => isBeforeExam({ date, target })),
-    settings: computed.state.settings,
-  });
+  const date = computed.built.redoDates.get(operation.requestId);
 
-  return dates.get(operation.requestId);
+  return date && (!target || date <= toIsoDate(target)) ? date : undefined;
 }
 
 function toIncoming({

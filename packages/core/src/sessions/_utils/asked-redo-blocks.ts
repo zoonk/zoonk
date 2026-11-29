@@ -1,7 +1,9 @@
+import { isPhaseChallenge } from "../../checkpoints/_utils/challenge-reach";
+import { getProduceMinutes } from "../../exams/essays/produce-block";
 import { listLessonRedoDates } from "../../plans/_utils/lesson-redos";
 import { type ExistingPlanItem } from "../../plans/planner/plan-items";
 import { type LessonRedo, type PlanSettings } from "../../plans/planner/plan-state";
-import { type PlannedBlock } from "../session-builder";
+import { type PlannedBlock, type SessionBuildInput } from "../session-builder";
 
 export type AskedRedos = {
   day: string;
@@ -11,13 +13,11 @@ export type AskedRedos = {
 };
 
 export function getAskedRedoBlocks({
-  askedRedos,
+  input: { askedRedos, checkpoints, mockReplacesDay, produces },
   minutes,
-  replacesDay,
 }: {
-  askedRedos: AskedRedos | undefined;
+  input: Pick<SessionBuildInput, "askedRedos" | "checkpoints" | "mockReplacesDay" | "produces">;
   minutes: number;
-  replacesDay?: boolean;
 }): PlannedBlock[] {
   if (!askedRedos) {
     return [];
@@ -25,8 +25,18 @@ export function getAskedRedoBlocks({
 
   const { day, entries, items, writingSchedule } = askedRedos;
 
+  const shape = {
+    events: checkpoints
+      .filter((checkpoint) => !isPhaseChallenge(checkpoint))
+      .map(({ minutes: cost }) => ({ minutes: cost, replacesDay: false })),
+    minutes,
+    open: !mockReplacesDay,
+    share: 1,
+    writtenMinutes: getProduceMinutes(produces),
+  };
+
   const dates = listLessonRedoDates({
-    days: [{ day, minutes, replacesDay }],
+    days: [{ day, shape }],
     items,
     settings: { lessonRedos: entries, writingSchedule },
   });
