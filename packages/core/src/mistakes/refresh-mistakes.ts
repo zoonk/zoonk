@@ -19,7 +19,12 @@ import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { type RecordedMistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
 import { matchesMistakeSource } from "./mistake-source-snapshot";
 
-type ScreenContent = { content: unknown; id: string; variants: ReadonlyMap<string, unknown> };
+type ScreenContent = {
+  content: unknown;
+  id: string;
+  pictures: unknown;
+  variants: ReadonlyMap<string, unknown>;
+};
 
 export type FixedScreen = { after: ScreenContent; before: ScreenContent; kind: StepKind };
 export type FixedItem = { after: ChoiceItem; before: ChoiceItem };
@@ -109,8 +114,11 @@ async function refreshLessonMistake({
   const moved = { ...shown, id: screen.after.id };
   const stepId = screen.after.id;
 
+  // The copy holds the picture the learner saw, so a fix that redraws it leaves the whole copy as missed.
   const content =
-    "content" in shown && CONTENT_KINDS.has(shown.kind)
+    "content" in shown &&
+    CONTENT_KINDS.has(shown.kind) &&
+    sameJson(screen.before.pictures, screen.after.pictures)
       ? correctedContent({ screen, shown: shown.content })
       : null;
 

@@ -57,6 +57,8 @@ const SCREEN_SELECT = {
   content: true,
   id: true,
   kind: true,
+  mediaAssetId: true,
+  optionPictures: { orderBy: { optionId: "asc" }, select: { mediaAssetId: true, optionId: true } },
   variants: { select: { content: true, key: true } },
 } as const;
 
@@ -64,6 +66,8 @@ type ScreenRow = {
   content: unknown;
   id: string;
   kind: StepKind;
+  mediaAssetId: string | null;
+  optionPictures: { mediaAssetId: string; optionId: string }[];
   variants: { content: unknown; key: string }[];
 };
 
@@ -74,10 +78,11 @@ function readItems(tx: TransactionClient, ids: readonly string[]) {
   });
 }
 
-function toScreenContent({ content, id, variants }: ScreenRow) {
+function toScreenContent({ content, id, mediaAssetId, optionPictures, variants }: ScreenRow) {
   return {
     content,
     id,
+    pictures: { mediaAssetId, optionPictures },
     variants: new Map(variants.map((variant) => [variant.key, variant.content])),
   };
 }

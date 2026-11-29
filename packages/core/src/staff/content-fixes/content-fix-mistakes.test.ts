@@ -12,6 +12,7 @@ import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
+import { refreshFixedMistakes } from "../../mistakes/refresh-mistakes";
 import {
   approve,
   proposeFix,
@@ -402,6 +403,41 @@ describe("an open mistake after staff correct its question", () => {
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({
       snapshot: { replay: { lesson: { step: { content: { prompt }, id: activity.id } } } },
+      status: "open",
+    });
+  });
+
+  it("keeps the copy the learner missed when the fix also redraws the screen's picture", async () => {
+    const { check, mistake } = await missedCheck();
+    const pictures = { mediaAssetId: null, optionPictures: [] };
+
+    await prisma.$transaction((tx) =>
+      refreshFixedMistakes(tx, {
+        items: [],
+        screens: [
+          {
+            after: {
+              content: { ...question, context: program },
+              id: check.id,
+              pictures: { ...pictures, mediaAssetId: crypto.randomUUID() },
+              variants: new Map(),
+            },
+            before: {
+              content: { ...question, context: inlineProgram },
+              id: check.id,
+              pictures,
+              variants: new Map(),
+            },
+            kind: "check",
+          },
+        ],
+      }),
+    );
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ).resolves.toMatchObject({
+      snapshot: { replay: { lesson: { step: { content: { context: inlineProgram } } } } },
       status: "open",
     });
   });
