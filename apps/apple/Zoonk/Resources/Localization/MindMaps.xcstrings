@@ -752,6 +752,29 @@
         }
       }
     },
+    "%lld maps" : {
+      "comment" : "Number of maps in a study review",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld maps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld on the way. You can leave while they're made." : {
       "comment" : "How many chapter maps are being made now",
       "localizations" : {
@@ -1925,6 +1948,9 @@
         }
       }
     },
+    "Finish review" : {
+      "comment" : "Completes the map review"
+    },
     "It couldn't be made this time." : {
       "comment" : "A map that failed",
       "localizations" : {
@@ -2160,6 +2186,9 @@
           }
         }
       }
+    },
+    "Map %lld of %lld" : {
+      "comment" : "VoiceOver reads the current map and the number of maps in a review"
     },
     "Map" : {
       "comment" : "Shows a map as its picture",
@@ -4406,6 +4435,9 @@
           }
         }
       }
+    },
+    "We couldn't finish the review. Try again." : {
+      "comment" : "Completing a map review failed"
     },
     "We couldn't reach the server." : {
       "comment" : "A map that failed to load",

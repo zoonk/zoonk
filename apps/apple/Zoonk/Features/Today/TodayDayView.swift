@@ -606,6 +606,8 @@ extension AppRouter {
     switch destination {
     case .questionBlock(let blockID):
       playback.play(blockID: blockID)
+    case .mindMapReview:
+      playback.show(blockID: nil)
     case .today:
       return showRoot(of: .today)
     case .changed:
@@ -640,6 +642,8 @@ extension StudyDestination {
       .lesson(lessonId: lessonID, sessionId: sessionID, opening: opening, activated: true)
     case .lesson(let lessonID, let sessionID):
       .lesson(lessonId: lessonID, sessionId: sessionID)
+    case .mindMapReview(let review):
+      .mindMapReview(review)
     case .mock(let blockID, let sessionID):
       .mock(blockId: blockID, sessionId: sessionID)
     case .mistakesPractice(let blockID):

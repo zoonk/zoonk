@@ -749,12 +749,13 @@ final class MindMapsStoreTests: XCTestCase {
     let positions = MindMapPositions(defaults: defaults)
     let place = MindMapPosition(chapterId: "c2", key: MindMapKey(kind: .lesson, targetId: "l3"))
 
-    positions.save(place, userId: "ana", goalId: "goal", tab: .lessons)
+    positions.save(place, userId: "ana", goalId: "goal", source: .library(.lessons))
 
-    XCTAssertEqual(positions.position(userId: "ana", goalId: "goal", tab: .lessons), place)
-    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", tab: .saved))
-    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", tab: .lessons))
-    XCTAssertNil(positions.position(userId: "ana", goalId: "other", tab: .lessons))
+    XCTAssertEqual(
+      positions.position(userId: "ana", goalId: "goal", source: .library(.lessons)), place)
+    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", source: .library(.saved)))
+    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", source: .library(.lessons)))
+    XCTAssertNil(positions.position(userId: "ana", goalId: "other", source: .library(.lessons)))
   }
 
   func testARowOnlyRefusalCantEraseThePagesStop() async {

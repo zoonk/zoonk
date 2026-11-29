@@ -153,9 +153,9 @@ struct TodaySessionSection: View {
     let row = BlockRow(
       block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
 
-    if let lessonId = block.lessonToReopen {
+    if let route = reopen(block) {
       Button {
-        router.open(.lesson(lessonId: lessonId))
+        router.open(route)
       } label: {
         row
       }
@@ -164,6 +164,16 @@ struct TodaySessionSection: View {
     } else {
       row
     }
+  }
+
+  private func reopen(_ block: StudyBlock) -> AppRoute? {
+    if block.status == .completed, let sessionId = session.id,
+      let review = MindMapReview(block: block, goalId: view.goal.id, sessionId: sessionId)
+    {
+      return .mindMapReview(review)
+    }
+
+    return block.lessonToReopen.map { .lesson(lessonId: $0) }
   }
 
   private func countsTowardMission(_ block: StudyBlock) -> Bool {
@@ -473,13 +483,15 @@ struct BlockRow: View {
   }
 
   private var shownLine: String? {
-    block.isFinished ? nil : line
+    block.isFinished && block.maps == nil ? nil : line
   }
 
   /// Main's `RowLines`: on Today's list, the subject on a day of several subjects, or optional
   /// study, finished rows included.
   private var subjectLine: String? {
-    guard let view, !showsDetail, view.session.showsSubjects || block.subjectExtra != nil else {
+    guard block.maps == nil, let view, !showsDetail,
+      view.session.showsSubjects || block.subjectExtra != nil
+    else {
       return nil
     }
 
@@ -559,6 +571,19 @@ struct BlockRow: View {
       Text("Skipped", tableName: "Today", comment: "A skipped block")
     case .active, .pending:
       isNext ? Text("Next", tableName: "Today", comment: "The day's next block") : Text("")
+    }
+  }
+}
+
+struct MindMapReviewOfferTitle: View {
+  let count: Int
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(MindMapReviewCopy.title)
+      Text(MindMapReviewCopy.count(count))
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
     }
   }
 }

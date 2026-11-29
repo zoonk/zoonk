@@ -143,20 +143,20 @@ final class MindMapsStore {
   }
 
   /// Where this learner last was in the goal's tab, on this device.
-  func position(goalId: String, tab: GoalMindMaps.Tab) -> MindMapPosition? {
+  func position(goalId: String, source: MindMapDeckSource) -> MindMapPosition? {
     guard let userId = cache.session.account?.user.id else {
       return nil
     }
 
-    return positions.position(userId: userId, goalId: goalId, tab: tab)
+    return positions.position(userId: userId, goalId: goalId, source: source)
   }
 
-  func remember(_ position: MindMapPosition?, goalId: String, tab: GoalMindMaps.Tab) {
+  func remember(_ position: MindMapPosition?, goalId: String, source: MindMapDeckSource) {
     guard let userId = cache.session.account?.user.id else {
       return
     }
 
-    positions.save(position, userId: userId, goalId: goalId, tab: tab)
+    positions.save(position, userId: userId, goalId: goalId, source: source)
   }
 
   /// Starts every chapter map one tap can start; what it couldn't start shows in the list read

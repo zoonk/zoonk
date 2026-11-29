@@ -2,6 +2,16 @@ import Foundation
 
 // Mirrors main's `use-block-copy.ts`, `mission-copy.tsx` and `plan-status-label.tsx`.
 
+enum MindMapReviewCopy {
+  static var title: String { String(localized: "Mind maps", table: "MindMaps") }
+
+  static func count(_ count: Int) -> String {
+    String(
+      localized: "\(count) maps", table: "MindMaps", locale: .appLanguage,
+      comment: "Number of maps in a study review")
+  }
+}
+
 /// What names a study block (main's `BlockCopyInput`), so Today's row and the block's own page
 /// read one name.
 protocol NamedBlock {
@@ -132,6 +142,8 @@ extension NamedBlock {
 
 extension StudyBlock: NamedBlock {
   var remedialTitle: String? {
+    if maps != nil { return MindMapReviewCopy.title }
+
     if isAlreadyFixed {
       return String(localized: MistakePracticeScope.alreadyFixed)
     }
@@ -262,6 +274,8 @@ extension StudyBlock {
 
   /// The row's line where the block is told on its own, as "Up next" does.
   var detail: String? {
+    if let maps { return MindMapReviewCopy.count(maps.count) }
+
     if isAlreadyFixed {
       return nil
     }
@@ -325,6 +339,8 @@ extension StudyBlock {
   /// Main's `useStepLabel`: the row's line under its subject on Today's list, what a challenge,
   /// practice or review is, or why remedial work is in the day.
   var label: String? {
+    if maps != nil { return detail }
+
     // A refused start is the one thing to know before tapping it, even while lessons come first.
     if case .tomorrow = writingAvailability {
       return writingLine

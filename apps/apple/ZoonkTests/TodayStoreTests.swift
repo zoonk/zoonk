@@ -457,6 +457,44 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(targets, ["ref:1"])
   }
 
+  func testMapReviewOpensTheFrozenDeckInsteadOfItsPreview() async throws {
+    let preview = try block(
+      position: 0, kind: "review", maps: [.init(chapterId: "preview", lessonId: nil)])
+    let frozen = try block(
+      position: 0, kind: "review", id: "b1", status: "active",
+      maps: [.init(chapterId: "frozen", lessonId: "lesson")])
+    let view = try today(session: day(blocks: [preview], nextPosition: 0))
+    let api = StudyAPIStub(
+      opened: OpenedStudyDay(
+        opening: try opening(#"{"blockId":"b1","kind":"session","sessionId":"s1"}"#),
+        sessionId: "s1"),
+      session: try day(blocks: [frozen], nextPosition: 0, id: "s1"))
+    let store = TodayStore(api: api, cache: signedInCache())
+
+    XCTAssertFalse(view.session.waitsForStart(preview))
+    let reference = String(decoding: try JSONEncoder().encode(DayBlockRef(preview)), as: UTF8.self)
+    XCTAssertTrue(reference.contains(#""mapReview":true"#))
+
+    let destination = await store.open(preview, as: .next, in: view).destination
+    let review = try XCTUnwrap(MindMapReview(block: frozen, goalId: "g1", sessionId: "s1"))
+    XCTAssertEqual(destination, .mindMapReview(review))
+  }
+
+  func testExtraMapReviewUsesTheAlreadyStartedBlock() async throws {
+    let view = try today(session: day(blocks: [], nextPosition: nil, id: "s1", state: "done"))
+    let extra = try block(
+      position: 3, kind: "review", id: "extra", status: "active",
+      maps: [.init(chapterId: "map", lessonId: nil)])
+    let api = StudyAPIStub(extraBlock: extra)
+    let store = TodayStore(api: api, cache: signedInCache())
+
+    let destination = await store.addExtraTime(in: view).destination
+    let review = try XCTUnwrap(MindMapReview(block: extra, goalId: "g1", sessionId: "s1"))
+    XCTAssertEqual(destination, .mindMapReview(review))
+    let openings = await api.openedBlocks
+    XCTAssertTrue(openings.isEmpty)
+  }
+
   func testExtraTimeAddsABlockAndOpensIt() async throws {
     let view = try today(session: day(blocks: [], nextPosition: nil, id: "s1", state: "done"))
     let api = StudyAPIStub(
@@ -992,14 +1030,22 @@ private func json(_ value: String?) -> String {
 
 private func blockJSON(
   position: Int, kind: String, status: String, id: String?, lessonID: String?,
-  planItemID: String?, checkpoint: String?, lesson: StudyBlock.Lesson? = nil
+  planItemID: String?, checkpoint: String?, lesson: StudyBlock.Lesson? = nil,
+  maps: [MindMapReference]? = nil
 ) -> String {
   let lessonJSON = lesson.map {
     #"{"setAside":\#($0.setAside),"status":"\#($0.status.rawValue)"}"#
   }
 
+  let mapRefs = maps.map { references in
+    "["
+      + references.map {
+        #"{"chapterId":"\#($0.chapterId)","lessonId":\#(json($0.lessonId))}"#
+      }.joined(separator: ",") + "]"
+  }
+
   return """
-    {"answered":0,"lesson":\(lessonJSON ?? "null"),"areaId":null,"brainPower":0,"canDo":null,"areas": [], "topics": [], "canTestOut":false,"capsules":[],
+    {"maps":\(mapRefs ?? "null"),"answered":0,"lesson":\(lessonJSON ?? "null"),"areaId":null,"brainPower":0,"canDo":null,"areas": [], "topics": [], "canTestOut":false,"capsules":[],
     "chapterId":null,"checkpoint":\(checkpoint ?? "null"),"estimatedBrainPower":5,
     "estimatedMinutes":5,"extra":false,"fullReview":false,"kind":"\(kind)",
     "lessonId":\(json(lessonID)),"mistakesOnly":false,"netScored":false,"opensInPlayer":false,"oftenTested":false,
@@ -1012,13 +1058,14 @@ private func blockJSON(
 
 private func block(
   position: Int, kind: String = "practice", id: String? = nil, lessonID: String? = nil,
-  planItemID: String? = nil, checkpoint: String? = nil, lesson: LessonStatus? = nil
+  planItemID: String? = nil, checkpoint: String? = nil, lesson: LessonStatus? = nil,
+  status: String = "pending", maps: [MindMapReference]? = nil
 ) throws -> StudyBlock {
   try decode(
     blockJSON(
-      position: position, kind: kind, status: "pending", id: id, lessonID: lessonID,
+      position: position, kind: kind, status: status, id: id, lessonID: lessonID,
       planItemID: planItemID, checkpoint: checkpoint,
-      lesson: lesson.map { StudyBlock.Lesson(status: $0, setAside: false) }))
+      lesson: lesson.map { StudyBlock.Lesson(status: $0, setAside: false) }, maps: maps))
 }
 
 private func dayJSON(
@@ -1028,8 +1075,8 @@ private func dayJSON(
   let blockList = blocks.map {
     blockJSON(
       position: $0.position, kind: $0.kind.rawValue,
-      status: $0.status == .completed ? "completed" : "pending", id: $0.id, lessonID: $0.lessonId,
-      planItemID: $0.planItemId, checkpoint: nil, lesson: $0.lesson)
+      status: $0.status.rawValue, id: $0.id, lessonID: $0.lessonId,
+      planItemID: $0.planItemId, checkpoint: nil, lesson: $0.lesson, maps: $0.maps)
   }
 
   return """

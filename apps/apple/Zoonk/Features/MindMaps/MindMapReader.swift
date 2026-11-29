@@ -9,24 +9,37 @@ struct MindMapReader: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(AppRouter.self) private var router
   @Environment(MindMapsStore.self) private var store
+  @Environment(PracticeStore.self) private var practice
+  @Environment(StudySessionStore.self) private var sessions
 
   let goalId: String
-  let tab: GoalMindMaps.Tab
+  let source: MindMapDeckSource
   let start: MindMapPosition?
 
-  @State private var maps: GoalMindMaps?
+  @State private var openedDeck: (maps: GoalMindMaps, cards: [MindMapCard])?
   @State private var current: MindMapCard?
   @State private var zoomed: ZoomedMap?
+  @State private var isFinishing = false
+  @State private var finishFailed = false
   /// Kept from map to map, so a learner who reads the text keeps reading it.
   @State private var shown = ChapterMapPage.Shown.map
+
+  private var review: MindMapReview? {
+    guard case .review(let review) = source else { return nil }
+    return review
+  }
+
+  private var activeReview: MindMapReview? {
+    review?.canFinish == true ? review : nil
+  }
 
   var body: some View {
     let list = store.list(goalId: goalId)
 
     NavigationStack {
       Group {
-        if let maps {
-          deck(maps)
+        if let openedDeck {
+          deck(openedDeck.maps, cards: openedDeck.cards)
         } else if case .failed = list.state {
           MindMapUnreachable { Task { await list.refresh() } }
         } else {
@@ -35,16 +48,14 @@ struct MindMapReader: View {
       }
       .loads(list, refreshable: false)
       .onChange(of: list.value, initial: true) { _, value in
-        if maps == nil, let value {
+        if openedDeck == nil, let value {
           open(value)
         }
       }
       .mindMapSaveVisit()
       .toolbarTitleDisplayMode(.inline)
       .taskClose {
-        Button(role: .close) {
-          dismiss()
-        } label: {
+        Button(role: .close, action: close) {
           Label {
             Text("Close", tableName: "MindMaps", comment: "Closes the full-screen mind map")
           } icon: {
@@ -61,15 +72,14 @@ struct MindMapReader: View {
   }
 
   private func open(_ value: GoalMindMaps) {
-    maps = value
-    current = MindMapDeck.start(
-      in: MindMapDeck.cards(tab: tab, maps: value),
-      at: start ?? store.position(goalId: goalId, tab: tab))
+    let cards = MindMapDeck.cards(source: source, maps: value)
+    openedDeck = (value, cards)
+    let saved = review?.canFinish == false ? nil : store.position(goalId: goalId, source: source)
+    current = MindMapDeck.start(in: cards, at: start ?? saved)
   }
 
   @ViewBuilder
-  private func deck(_ maps: GoalMindMaps) -> some View {
-    let cards = MindMapDeck.cards(tab: tab, maps: maps)
+  private func deck(_ maps: GoalMindMaps, cards: [MindMapCard]) -> some View {
     let index = current.flatMap { cards.firstIndex(of: $0) } ?? 0
 
     if cards.isEmpty {
@@ -83,6 +93,11 @@ struct MindMapReader: View {
         }
       }
       .lonePage()
+      .bottomBar(note: finishFailure) {
+        if review != nil {
+          doneButton
+        }
+      }
     } else {
       let title = title(current, maps: maps)
       let save = current.flatMap { saveTarget($0, maps: maps) }
@@ -110,8 +125,8 @@ struct MindMapReader: View {
       // The chapter of the map shown and the next one, read ahead.
       .loads(lessonResources(cards, around: index), refreshable: false)
       .onChange(of: current, initial: true) { _, card in
-        if let card {
-          store.remember(MindMapPosition(card), goalId: goalId, tab: tab)
+        if let card, review?.canFinish != false {
+          store.remember(MindMapPosition(card), goalId: goalId, source: source)
         }
       }
       .onKeyPress(.rightArrow) {
@@ -122,9 +137,18 @@ struct MindMapReader: View {
         move(to: cards[index + 1])
         return .handled
       }
-      .bottomBar {
+      .bottomBar(note: finishFailure) {
         actionBar(cards, index: index)
       }
+      .taskProgressBar(
+        review.map { _ in
+          Meter(value: Double(index + 1), total: Double(cards.count), height: 4)
+            .accessibilityLabel(
+              Text(
+                "Map \(index + 1) of \(cards.count)", tableName: "MindMaps",
+                comment: "VoiceOver reads the current map and the number of maps in a review"))
+        }
+      )
       .taskTitle(Text(title))
       .announcesStatus(title)
       .taskAction(isShown: save != nil) {
@@ -142,10 +166,6 @@ struct MindMapReader: View {
   }
 
   private func lessonResources(_ cards: [MindMapCard], around index: Int) -> [any CachedResource] {
-    guard tab != .chapters else {
-      return []
-    }
-
     var chapters: [String] = []
 
     for card in cards[index...] where !chapters.contains(card.chapterId) {
@@ -215,6 +235,19 @@ struct MindMapReader: View {
 
   @ViewBuilder
   private func menuItems(_ cards: [MindMapCard]) -> some View {
+    if let review = activeReview {
+      Button {
+        finish(review)
+      } label: {
+        Label {
+          Text("Finish review", tableName: "MindMaps", comment: "Completes the map review")
+        } icon: {
+          Image(systemName: "checkmark.circle")
+        }
+      }
+      .disabled(isFinishing)
+    }
+
     Button {
       move(to: cards.first)
     } label: {
@@ -268,21 +301,78 @@ struct MindMapReader: View {
       }
       .disabled(index == 0)
 
-      BusyButton(isBusy: false) {
-        if isLast {
-          dismiss()
-        } else {
+      if isLast {
+        doneButton
+      } else {
+        Button {
           move(to: cards[index + 1])
-        }
-      } label: {
-        if isLast {
-          Text("Done", tableName: "MindMaps", comment: "Closes the reader after the last map")
-        } else {
+        } label: {
           Text("Next", tableName: "MindMaps", comment: "Goes to the deck's next map")
         }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  private var doneButton: some View {
+    BusyButton(isBusy: isFinishing) {
+      if let review = activeReview {
+        finish(review)
+      } else {
+        close()
+      }
+    } label: {
+      Text("Done", tableName: "MindMaps", comment: "Closes the reader after the last map")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+  }
+
+  private func close() {
+    if review != nil {
+      router.showRoot(of: .today)
+    } else {
+      dismiss()
+    }
+  }
+
+  private var finishFailure: BarNote? {
+    finishFailed
+      ? BarNote(
+        LocalizedStringResource(
+          "We couldn't finish the review. Try again.", table: "MindMaps",
+          comment: "Completing a map review failed"))
+      : nil
+  }
+
+  private func finish(_ review: MindMapReview) {
+    guard !isFinishing else { return }
+    isFinishing = true
+    finishFailed = false
+
+    Task {
+      defer { isFinishing = false }
+
+      let result = await practice.write(.finished, onPurpose: true) { identity in
+        let completion = try await practice.api.finishStudyBlock(
+          token: identity.bearerToken, sessionId: review.sessionId, blockId: review.blockId)
+        return try StudyJSON.recode(completion, as: BlockMoment.self)
+      }
+
+      switch result {
+      case .done(let moment):
+        store.remember(nil, goalId: goalId, source: source)
+        sessions.apply(moment, sessionID: review.sessionId)
+        if router.tasks.last == .mindMapReview(review) {
+          router.playback.finish(moment)
+          dismiss()
+        }
+      case .refused, .failed:
+        finishFailed = true
+      case .obsolete:
+        break
+      }
     }
   }
 

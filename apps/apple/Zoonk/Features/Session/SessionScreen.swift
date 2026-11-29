@@ -59,7 +59,7 @@ struct SessionScreen: View {
             if let summarySessionID {
               SessionSummaryView(sessionID: summarySessionID, stopped: false, isExplicit: true)
                 .loads(store.session(id: summarySessionID), refreshable: false)
-            } else if let sessionID = today.sessionID {
+            } else if let sessionID = playback.moment?.sessionId ?? today.sessionID {
               SessionContent(sessionID: sessionID)
             } else if let view = today.day, view.session.nextBlock != nil {
               // A day not opened yet shows its next step as Today read it; Start opens the day.

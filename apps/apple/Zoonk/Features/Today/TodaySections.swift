@@ -90,21 +90,28 @@ struct TodayMoreSection: View {
             Button(action: addTime) {
               Label {
                 VStack(alignment: .leading, spacing: 2) {
-                  view.studiedToday
-                    ? Text(
+                  if let maps = view.session.extraTime.maps {
+                    MindMapReviewOfferTitle(count: maps)
+                  } else if view.studiedToday {
+                    Text(
                       "Practice \(view.session.extraTime.minutes) more min", tableName: "Today",
                       comment: "Adds study time once the day is done; the number is minutes")
-                    : Text(
+                  } else {
+                    Text(
                       "Practice \(view.session.extraTime.minutes) min", tableName: "Today",
                       comment: "Adds practice on a day with nothing new; the number is minutes")
+                  }
 
                   if failed == .keepLearning {
                     saveFailure
                   }
                 }
               } icon: {
-                Image(systemName: ActionIcon.play.rawValue)
-                  .coveredBySpinner(busy == .keepLearning)
+                Image(
+                  systemName: view.session.extraTime.maps == nil
+                    ? ActionIcon.play.rawValue : LearnKind.mindMap.systemImage
+                )
+                .coveredBySpinner(busy == .keepLearning)
               }
             }
             .disabled(busy != nil && busy != .keepLearning)

@@ -272,10 +272,12 @@ struct SessionSummaryView: View {
 
   /// One small button in the column, the same piece Today's extra time uses.
   private func extraTimeButton(_ extraTime: StudyDay.ExtraTime) -> some View {
-    BusyButton(isBusy: isBusy) {
+    BusyButton(isBusy: isBusy, icon: extraTime.maps == nil ? nil : .mindMap) {
       keepLearning()
     } label: {
-      if extraTime.lessons.isEmpty {
+      if let maps = extraTime.maps {
+        MindMapReviewOfferTitle(count: maps)
+      } else if extraTime.lessons.isEmpty {
         Text(
           "Practice \(extraTime.minutes) more min", tableName: "Session",
           comment: "Adds practice once the day is done; the number is minutes")
@@ -332,7 +334,8 @@ struct SessionSummaryView: View {
     action.run {
       var outcome: SummaryAction? = nil
 
-      let result = await today.addExtraTime(sessionID: sessionID)
+      let result = await today.addExtraTime(
+        sessionID: sessionID, goalID: store.session(id: sessionID).value?.goalId)
       guard !Task.isCancelled else { return nil }
 
       switch result {
