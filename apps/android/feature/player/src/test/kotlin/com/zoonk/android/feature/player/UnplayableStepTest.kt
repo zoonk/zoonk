@@ -44,10 +44,16 @@ class UnplayableStepTest {
 
     @After fun reset() = Dispatchers.resetMain()
 
-    @Test fun aCodeRunnerInALanguageTheAppLacksIsPassedAndNamedAtCompletion() =
+    @Test fun aCodeRunnerInALanguageTheAppLacksAndAKindItDoesntKnowArePassedAndNamedAtCompletion() =
         runTest(dispatcher) {
             val lesson =
-                playable(listOf(explanationStep("first"), ApiJson.decodeFromString<PlayableLibraryStep>(GO_RUNNER).toLessonStep(1)))
+                playable(
+                    listOf(
+                        explanationStep("first"),
+                        ApiJson.decodeFromString<PlayableLibraryStep>(GO_RUNNER).toLessonStep(1),
+                        ApiJson.decodeFromString<PlayableLibraryStep>(FUTURE_KIND).toLessonStep(2),
+                    ),
+                )
             val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
             val cache = AppCache(sessions, backgroundScope)
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
@@ -67,10 +73,12 @@ class UnplayableStepTest {
                 ).also { it.open(lesson) }
             advanceUntilIdle()
 
-            player.dispatch(LessonAction.Continue)
-            val shown = requireNotNull(player.state.value)
-            assertEquals(StepContent.Unsupported(GO_RUNNER_ID), shown.currentStep?.content)
-            assertEquals(PrimaryLabel.Continue, shown.screen().primary?.label)
+            for (id in listOf(GO_RUNNER_ID, FUTURE_KIND_ID)) {
+                player.dispatch(LessonAction.Continue)
+                val shown = requireNotNull(player.state.value)
+                assertEquals(StepContent.Unsupported(id), shown.currentStep?.content)
+                assertEquals(PrimaryLabel.Continue, shown.screen().primary?.label)
+            }
 
             player.dispatch(LessonAction.Continue)
             advanceUntilIdle()
@@ -78,7 +86,7 @@ class UnplayableStepTest {
             val finished = requireNotNull(player.state.value)
             assertEquals(LessonPhase.Completed, finished.phase)
             assertEquals(CompletionStatus.Saved, finished.completion?.status)
-            assertEquals(listOf(listOf(GO_RUNNER_ID)), api.unplayableSent)
+            assertEquals(listOf(listOf(GO_RUNNER_ID, FUTURE_KIND_ID)), api.unplayableSent)
         }
 }
 
@@ -91,3 +99,7 @@ private val GO_RUNNER =
      "fields":{"language":"go","editableLines":[1],"expectedOutput":"1","mistakes":[],
      "starterCode":"fmt.Println(0)","solution":"fmt.Println(1)"}}}
     """.trimIndent()
+
+private const val FUTURE_KIND_ID = "00000000-0000-4000-8000-000000000003"
+
+private val FUTURE_KIND = """{"id":"$FUTURE_KIND_ID","position":2,"kind":"futureQuestion","content":{}}"""

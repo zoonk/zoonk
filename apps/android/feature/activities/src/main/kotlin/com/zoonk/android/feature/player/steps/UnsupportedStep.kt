@@ -23,8 +23,8 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.OutlinedButton
 
 /**
- * What a lesson screen says in place of its content (a refused run, a screen the app can't show): a mark, a title and at most
- * one line, its way on in the bar.
+ * Main's `TaskStopMessage`: what a lesson screen says in place of its content (a refused run, a screen the app can't show), start
+ * aligned at the column's top: a mark, the title in `text-title` and at most one line in the body's size, its way on in the bar.
  */
 @Composable
 fun LessonMessage(
@@ -33,11 +33,11 @@ fun LessonMessage(
     description: String?,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
+            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+            description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }
@@ -52,7 +52,7 @@ internal fun UnsupportedStepView() {
     )
 }
 
-/** Opens Zoonk's store listing, beside Continue in the bar of a screen the app can't show. */
+/** Opens Zoonk's store listing: the second action in the bar of a screen the app can't show, and beside Done in practice. */
 @Composable
 fun UpdateAppButton(modifier: Modifier = Modifier) {
     val context = LocalContext.current

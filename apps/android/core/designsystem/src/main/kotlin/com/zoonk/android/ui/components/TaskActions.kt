@@ -243,6 +243,6 @@ internal val TASK_MARGIN = 16.dp
 private val MAIN_ACTION_WIDTH = 160.dp
 
 /** Whether a bar [width] wide has room for its main action at its end at its own width: wider than any phone's or book page's bar (about 400dp), narrower than a tablet's page in a spread. */
-internal fun isRoomyBar(width: Dp): Boolean = width >= ROOMY_BAR_WIDTH
+fun isRoomyBar(width: Dp): Boolean = width >= ROOMY_BAR_WIDTH
 
 private val ROOMY_BAR_WIDTH = 480.dp

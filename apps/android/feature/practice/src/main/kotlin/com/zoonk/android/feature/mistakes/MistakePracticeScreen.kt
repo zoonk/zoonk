@@ -31,6 +31,7 @@ import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.SessionEndActions
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.LessonMessage
@@ -307,6 +308,7 @@ private fun AlreadyFixed(
 ) {
     RunFinished(
         title = stringResource(R.string.mistakes_practice_already_fixed),
+        headerTitle = stringResource(R.string.mistakes_practice_title),
         action = stringResource(R.string.mistakes_practice_done),
         saving = state.finishing,
         onClose = viewModel::leave,
@@ -340,8 +342,14 @@ private fun NeedsUpdate(
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
     val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
 
+    val one = state.read.leftOut == 1
+    val title = if (one) R.string.mistakes_practice_unsupported_title_one else R.string.mistakes_practice_unsupported_title
+    val description =
+        if (one) R.string.mistakes_practice_unsupported_description_one else R.string.mistakes_practice_unsupported_description
+
     TaskScaffold(
         onClose = viewModel::leave,
+        title = { LessonTitle(stringResource(R.string.mistakes_practice_title)) },
         bottomBar = {
             TaskActionBar {
                 if (state.unsaved) {
@@ -361,11 +369,11 @@ private fun NeedsUpdate(
             LessonColumnBeforeFold {
                 LessonMessage(
                     R.drawable.ic_mobile_arrow_down,
-                    stringResource(R.string.mistakes_practice_unsupported_title),
-                    stringResource(R.string.mistakes_practice_unsupported_description),
+                    stringResource(title),
+                    stringResource(description),
                 )
                 unsavedLine(state, first = R.string.mistakes_practice_not_marked)?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -426,6 +434,7 @@ private fun DoneActions(
 internal fun NothingToPractice(onClose: () -> Unit) {
     RunFinished(
         title = stringResource(R.string.mistakes_nothing_title),
+        headerTitle = stringResource(R.string.mistakes_practice_title),
         action = stringResource(R.string.navigation_back),
         saving = false,
         onClose = onClose,
