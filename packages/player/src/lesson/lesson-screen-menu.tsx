@@ -1,6 +1,7 @@
 "use client";
 
 import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/_components/task-header";
+import { StudyBlockSkipItem, useStudyBlockSkip } from "@zoonk/learn/session/study-block-skip-menu";
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -78,6 +79,7 @@ export function LessonScreenMenu() {
   const { lesson, slots } = useLessonPlayerConfig();
   const { actions, screen, state } = useLessonPlayer();
   const canSkipWriting = useCanSkipWriting();
+  const skip = useStudyBlockSkip();
   const isDone = state.phase === "completed";
   const mapSheet = useMapSheet(isDone);
   const asideShown = useTaskAsideShown();
@@ -133,6 +135,13 @@ export function LessonScreenMenu() {
         )}
 
         {reportItem}
+
+        {skip && !isDone && (
+          <>
+            <DropdownMenuSeparator />
+            <StudyBlockSkipItem onSelect={skip} />
+          </>
+        )}
       </TaskHeaderMenu>
 
       {lesson.summary && (

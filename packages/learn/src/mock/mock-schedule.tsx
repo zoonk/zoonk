@@ -9,23 +9,28 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ListGroup, ListRowButton, ListRowContent, ListRowTitle } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { SheetHeader } from "../_components/sheet-header";
+import { TaskHeaderMenu } from "../_components/task-header";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useMockSchedule } from "../learn-context";
 
 export function MockSchedule({
   disabled = false,
   planItemId,
+  menuLabel,
 }: {
   disabled?: boolean;
   planItemId: string;
+  menuLabel?: string;
 }) {
   const t = useExtracted();
   const format = useFormatIsoDate();
@@ -95,27 +100,39 @@ export function MockSchedule({
     </ListRowButton>
   ));
 
+  function changeOpen(next: boolean) {
+    if (saving) {
+      return;
+    }
+
+    setOpen(next);
+
+    if (next) {
+      void read();
+    }
+  }
+
   return (
-    <Drawer
-      open={open}
-      onOpenChange={(next) => {
-        if (saving) {
-          return;
-        }
-
-        setOpen(next);
-
-        if (next) {
-          void read();
-        }
-      }}
-    >
-      <DrawerTrigger
-        disabled={disabled}
-        render={<Button className="relative z-1 self-start" size="sm" variant="link" />}
-      >
-        {t("Change schedule")}
-      </DrawerTrigger>
+    <Drawer open={open} onOpenChange={changeOpen}>
+      {menuLabel ? (
+        <TaskHeaderMenu label={menuLabel}>
+          <DropdownMenuItem
+            aria-haspopup="dialog"
+            disabled={disabled}
+            onClick={() => changeOpen(true)}
+          >
+            <CalendarClockIcon aria-hidden="true" />
+            {t("Change schedule")}
+          </DropdownMenuItem>
+        </TaskHeaderMenu>
+      ) : (
+        <DrawerTrigger
+          disabled={disabled}
+          render={<Button className="relative z-1 self-start" size="sm" variant="link" />}
+        >
+          {t("Change schedule")}
+        </DrawerTrigger>
+      )}
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>{t("Change mock exam date")}</DrawerTitle>

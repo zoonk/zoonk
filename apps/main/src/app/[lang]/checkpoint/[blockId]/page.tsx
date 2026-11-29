@@ -2,8 +2,10 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { withQuery } from "@/lib/with-query";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
@@ -12,6 +14,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { connection } from "next/server";
@@ -48,10 +51,11 @@ async function CheckpointContent({ params, searchParams }: Props) {
   const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
 
   // Its read is cached for the learner's browser, so a link's prefetch draws the call.
-  const [call, buddy, session] = await Promise.all([
+  const [call, buddy, session, skip] = await Promise.all([
     openLanguageCheckpointCall(blockId),
     getLearnerBuddy(),
     getSession(),
+    readStudyBlockSkip(isUuid(blockId) ? blockId : null, (block) => block.kind === "checkpoint"),
   ]);
 
   if (call.status === "earlierFirst") {
@@ -65,12 +69,14 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "notStarted" && session) {
     return (
       <MainLearnProvider>
-        <CheckpointCallPreviewClient
-          blockId={blockId}
-          buddy={buddy}
-          intro={call.intro}
-          userId={session.user.id}
-        />
+        <TaskStudyBlockSkip offer={skip}>
+          <CheckpointCallPreviewClient
+            blockId={blockId}
+            buddy={buddy}
+            intro={call.intro}
+            userId={session.user.id}
+          />
+        </TaskStudyBlockSkip>
       </MainLearnProvider>
     );
   }
@@ -78,7 +84,9 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "preparing") {
     return (
       <MainLearnProvider>
-        <CheckpointCallClient blockId={blockId} unitTitle={call.unitTitle} />
+        <TaskStudyBlockSkip offer={skip}>
+          <CheckpointCallClient blockId={blockId} unitTitle={call.unitTitle} />
+        </TaskStudyBlockSkip>
       </MainLearnProvider>
     );
   }
@@ -124,13 +132,15 @@ async function CheckpointContent({ params, searchParams }: Props) {
 
   return (
     <MainLearnProvider>
-      <DrawnMath content={checkpoint}>
-        <CheckpointClient
-          buddy={buddy}
-          checkpoint={checkpoint}
-          continueHref={sessionReturn.continueHref}
-        />
-      </DrawnMath>
+      <TaskStudyBlockSkip offer={skip}>
+        <DrawnMath content={checkpoint}>
+          <CheckpointClient
+            buddy={buddy}
+            checkpoint={checkpoint}
+            continueHref={sessionReturn.continueHref}
+          />
+        </DrawnMath>
+      </TaskStudyBlockSkip>
     </MainLearnProvider>
   );
 }

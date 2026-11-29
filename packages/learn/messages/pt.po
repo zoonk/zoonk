@@ -12662,6 +12662,22 @@ msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
 msgstr "{completed, plural, =0 {# de {total} concluídos} one {# de {total} concluído} other {# de {total} concluídos}}"
 
+#: src/session/study-block-skip-menu.tsx
+msgctxt "yqUuSv"
+msgid "Put back today"
+msgstr ""
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "Yrca1c"
+msgid "Skip for today"
+msgstr ""
+
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-block-row.tsx
+msgctxt "YCz8Z2"
+msgid "More options for {title}"
+msgstr ""
+
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
 msgid "See mistakes"
@@ -13625,6 +13641,11 @@ msgstr "Bom ter você de volta. Hoje tem pouco para estudar, então fica fácil 
 msgctxt "Viq1rs"
 msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} em {days, plural, one {# dia} other {# dias}}"
+
+#: src/today/today-heading.tsx
+msgctxt "q-oJR2"
+msgid "Nothing else planned today"
+msgstr ""
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

@@ -16,6 +16,7 @@ import { StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskActions } from "../_components/task-layout";
 import { useFormatDuration } from "../_utils/time-format";
 import { useFinishTask } from "../essay/use-finish-essay";
+import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { useWritingTaskTitle } from "./writing-header";
 import { type TomorrowTask } from "./writing-types";
@@ -73,6 +74,7 @@ export function WritingRefused({
           </TaskMainButton>
         </TaskActions>
       }
+      headerEnd={<TaskStudyBlockSkipMenu />}
       headerTitle={null}
     >
       <div className="flex flex-col gap-8">

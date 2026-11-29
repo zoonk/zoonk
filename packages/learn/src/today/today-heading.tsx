@@ -10,7 +10,7 @@ import { LearnLink } from "../learn-link";
 import { useShortDayRange } from "../plan/use-short-plan";
 import { useTodayScreen } from "./today-context";
 import { DayTime } from "./today-day-progress";
-import { useWelcomeBack } from "./use-today-copy";
+import { useAllBlocksSkipped, useWelcomeBack } from "./use-today-copy";
 
 function FitToTimeLeft() {
   const t = useExtracted();
@@ -85,12 +85,13 @@ function TodayLine() {
 
 export function TodayHeading({ className }: { className?: string }) {
   const t = useExtracted();
+  const allSkipped = useAllBlocksSkipped();
 
   return (
     <PageHeader className={className}>
       <PageHeaderContent className="w-full">
         <div className={cn(TITLE_ROW_CLASS, "items-baseline")}>
-          <PageTitle>{t("Today")}</PageTitle>
+          <PageTitle>{allSkipped ? t("Nothing else planned today") : t("Today")}</PageTitle>
           <DayTime className="text-2xl" />
         </div>
 

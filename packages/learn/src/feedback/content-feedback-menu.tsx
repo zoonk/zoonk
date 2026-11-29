@@ -7,10 +7,12 @@ import { useContentFeedback } from "./feedback-context";
 import { ReportProblemItem } from "./report-problem-item";
 
 export function ContentFeedbackMenu({
+  children,
   label,
   screen,
   target,
 }: {
+  children?: React.ReactNode;
   label: string;
   screen: string;
   target: FeedbackTarget;
@@ -21,15 +23,16 @@ export function ContentFeedbackMenu({
 
   useEffect(() => () => setMenuOpen?.({ menuId, open: false }), [menuId, setMenuOpen]);
 
-  if (!feedback) {
+  if (!feedback && !children) {
     return null;
   }
 
-  const onOpenChange = (open: boolean) => feedback.setMenuOpen({ menuId, open });
+  const onOpenChange = (open: boolean) => feedback?.setMenuOpen({ menuId, open });
 
   return (
     <TaskHeaderMenu className="w-60" label={label} onOpenChange={onOpenChange}>
-      <ReportProblemItem screen={screen} target={target} />
+      {feedback && <ReportProblemItem screen={screen} target={target} />}
+      {children}
     </TaskHeaderMenu>
   );
 }

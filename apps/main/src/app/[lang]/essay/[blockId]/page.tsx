@@ -2,11 +2,14 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
+import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -82,7 +85,11 @@ async function getUnadmittedWriting(blockId: string) {
 
 async function EssayContent({ params }: Pick<Props, "params">) {
   const { blockId } = await params;
-  const result = await getEssay({ blockId });
+
+  const [result, skip] = await Promise.all([
+    getEssay({ blockId }),
+    readStudyBlockSkip(isUuid(blockId) ? blockId : null, (block) => block.kind === "produce"),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/${blockId}`} />;
@@ -93,7 +100,9 @@ async function EssayContent({ params }: Pick<Props, "params">) {
   if (unadmitted) {
     return (
       <MainLearnProvider>
-        <WritingStartClient blockId={blockId} {...unadmitted} />
+        <TaskStudyBlockSkip offer={skip}>
+          <WritingStartClient blockId={blockId} {...unadmitted} />
+        </TaskStudyBlockSkip>
       </MainLearnProvider>
     );
   }
@@ -108,9 +117,11 @@ async function EssayContent({ params }: Pick<Props, "params">) {
 
   return (
     <MainLearnProvider>
-      <DrawnMath content={result.essay}>
-        <EssayClient essay={result.essay} />
-      </DrawnMath>
+      <TaskStudyBlockSkip offer={skip}>
+        <DrawnMath content={result.essay}>
+          <EssayClient essay={result.essay} />
+        </DrawnMath>
+      </TaskStudyBlockSkip>
     </MainLearnProvider>
   );
 }

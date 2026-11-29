@@ -175,14 +175,18 @@ function LessonPlayerVisit({
                 : `/session?session=${destination.sessionId}`,
             );
           } else if (destination.kind === "lesson") {
-            router.replace(`/learn/${destination.lessonId}?session=${destination.sessionId}`);
+            router.replace(
+              `/learn/${destination.lessonId}?session=${destination.sessionId}&block=${destination.blockId}`,
+            );
           } else if (
             destination.kind === "unwrittenLesson" ||
             destination.kind === "preparingLesson"
           ) {
             router.replace(`/session?block=${destination.blockId}`);
           } else if (destination.kind === "challenge") {
-            router.replace(`/challenge/${destination.planItemId}?session=${destination.sessionId}`);
+            router.replace(
+              `/challenge/${destination.planItemId}?session=${destination.sessionId}&block=${destination.blockId}`,
+            );
           } else if (destination.kind === "checkpoint" || destination.kind === "mock") {
             router.replace(
               destination.kind === "mock"

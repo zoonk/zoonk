@@ -8,7 +8,13 @@ import { LearnLink } from "../learn-link";
 import { usePastDateText } from "../plan/plan-status-label";
 import { useTodayScreen } from "./today-context";
 import { TodayStatusClause, TodayStatusLine, TodayStatusSentence } from "./today-status-line";
-import { useDayState, useHasNextBlock, useTodayPastDate, useUpNextLessons } from "./use-today-copy";
+import {
+  useAllBlocksSkipped,
+  useDayState,
+  useHasNextBlock,
+  useTodayPastDate,
+  useUpNextLessons,
+} from "./use-today-copy";
 
 function DoneStatus({ className }: { className?: string }) {
   const t = useExtracted();
@@ -82,6 +88,12 @@ export function TodayDayStatus({ className }: { className?: string }) {
   const state = useDayState();
   const pastDate = useTodayPastDate();
   const { today } = useTodayScreen();
+
+  const allSkipped = useAllBlocksSkipped();
+
+  if (allSkipped) {
+    return null;
+  }
 
   if (pastDate) {
     return <PastDateStatus className={className} lessons={pastDate.lessons} />;

@@ -35,6 +35,7 @@ import { SessionHeader } from "./session-header";
 import { useSessionQueueAside } from "./session-queue";
 import { getSessionQueue } from "./session-queue-rows";
 import { type DayStep, type LessonReadiness } from "./session-types";
+import { NamedStudyBlockSkipMenu } from "./study-block-skip-menu";
 import { useBlockDetail, useBlockTitle } from "./use-block-copy";
 import { useLessonReadiness } from "./use-lesson-readiness";
 import { useSessionAction } from "./use-session-action";
@@ -43,6 +44,7 @@ import { useSessionAction } from "./use-session-action";
 export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
 
 export type NextStopActions = {
+  skip?: (block: DayStep) => Promise<void>;
   refresh: () => void;
   readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
   start: (step: DayStep) => Promise<boolean>;
@@ -276,6 +278,7 @@ export function NextStop({
         <SessionHeader
           exitHref={exitHref}
           lessonsComing={lessonsComing}
+          menu={<NamedStudyBlockSkipMenu block={block} onSelect={tap ? undefined : actions.skip} />}
           queue={rows}
           sessionBar={sessionBar}
         />

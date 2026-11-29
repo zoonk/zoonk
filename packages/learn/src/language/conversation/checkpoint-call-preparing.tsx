@@ -7,6 +7,7 @@ import {
 import { useExtracted } from "next-intl";
 import { TaskActions } from "../../_components/task-layout";
 import { WritingWait } from "../../generation/writing-wait";
+import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
 import { CallStartNote } from "./call-limit-message";
 import { useConversationTitle } from "./conversation-labels";
@@ -27,7 +28,7 @@ export function CheckpointCallPreparing({
 
   if (call.writing) {
     return (
-      <TaskFrame exitHref={exitHref} headerTitle={title}>
+      <TaskFrame exitHref={exitHref} headerEnd={<TaskStudyBlockSkipMenu />} headerTitle={title}>
         <WritingWait kind="conversationCall" writing={call.writing}>
           <GenerationTimelineTitle>{t("Getting your call ready")}</GenerationTimelineTitle>
           <GenerationTimelineDescription>
@@ -48,6 +49,7 @@ export function CheckpointCallPreparing({
           </TaskMainButton>
         </TaskActions>
       }
+      headerEnd={<TaskStudyBlockSkipMenu disabled={call.isStarting} />}
       headerTitle={title}
     >
       <header className="flex flex-col gap-2">

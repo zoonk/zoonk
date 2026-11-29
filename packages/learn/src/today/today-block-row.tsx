@@ -13,6 +13,7 @@ import { MockSchedule } from "../mock/mock-schedule";
 import { isAlreadyFixed } from "../session/block-kind";
 import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
+import { NamedStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { useBlockTitle, useRemedialLine } from "../session/use-block-copy";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
@@ -185,6 +186,21 @@ function ExtraTag() {
   );
 }
 
+function BlockOptions({ block }: { block: DayStep }) {
+  const t = useExtracted();
+  const title = useBlockTitle();
+  const { actions } = useTodayScreen();
+  const label = t("More options for {title}", { title: title(block) });
+  const schedule = block.checkpoint?.mock && block.status === "pending" && block.planItemId;
+  const setSkipped = actions.setBlockSkipped;
+
+  if (schedule) {
+    return <MockSchedule menuLabel={label} planItemId={schedule} />;
+  }
+
+  return <NamedStudyBlockSkipMenu block={block} onSelect={setSkipped} />;
+}
+
 /**
  * A finished row shows no minutes: they were the plan's estimate, and "✓ Reviews 8 min" above "2
  * min studied" read as time studied.
@@ -222,9 +238,6 @@ export function BlockRow({
           <RowTarget block={block} isNext={isNext} lessonAgainId={lessonAgainId} opens={opens} />
 
           <RowLines block={block} isNext={isNext} showSubject={showSubject} />
-          {block.checkpoint?.mock && block.status === "pending" && block.planItemId && (
-            <MockSchedule planItemId={block.planItemId} />
-          )}
         </div>
 
         {(block.extra || !finished) && (
@@ -240,6 +253,10 @@ export function BlockRow({
             {!finished && !isAlreadyFixed(block) && <RowTime minutes={block.estimatedMinutes} />}
           </span>
         )}
+      </div>
+
+      <div className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9">
+        <BlockOptions block={block} />
       </div>
     </li>
   );

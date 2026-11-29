@@ -22,6 +22,11 @@ import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
 import { type MomentCeremony } from "../session/moment-ceremony";
 import { QuestionBlockHeader } from "../session/question-block/question-block-header";
+import {
+  StudyBlockSkipItem,
+  TaskStudyBlockSkipMenu,
+  useStudyBlockSkip,
+} from "../session/study-block-skip-menu";
 import { type LessonHref } from "./drill/drill-types";
 import {
   type PracticeEntry,
@@ -75,25 +80,29 @@ function QuestionMenu({ run }: { run: Run }) {
   const { phase } = run.state;
   const timed = run.step?.entry.drill.timeLimitSeconds !== null;
 
-  if (
-    !run.step ||
-    phase.kind === "idea" ||
-    isOver(phase.kind) ||
-    (timed && phase.kind !== "feedback")
-  ) {
+  const skip = useStudyBlockSkip();
+  const label = t("Question options");
+
+  if (!run.step || isOver(phase.kind)) {
     return null;
+  }
+
+  if (phase.kind === "idea" || (timed && phase.kind !== "feedback")) {
+    return <TaskStudyBlockSkipMenu label={label} />;
   }
 
   return (
     <ContentFeedbackMenu
-      label={t("Question options")}
+      label={label}
       screen="mistake-practice"
       target={
         run.step.lesson
           ? { contentId: run.step.lesson.step.id, contentKind: "step" }
           : { contentId: run.step.question?.itemId ?? "", contentKind: "item" }
       }
-    />
+    >
+      {skip && <StudyBlockSkipItem onSelect={skip} />}
+    </ContentFeedbackMenu>
   );
 }
 

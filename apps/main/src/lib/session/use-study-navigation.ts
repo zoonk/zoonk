@@ -218,9 +218,13 @@ export function useGoToStudyDestination({ refresh }: { refresh?: () => void } = 
       }
 
       if (destination.kind === "lesson") {
-        router.push(`/learn/${destination.lessonId}?session=${destination.sessionId}`);
+        router.push(
+          `/learn/${destination.lessonId}?session=${destination.sessionId}&block=${destination.blockId}`,
+        );
       } else if (destination.kind === "challenge") {
-        router.push(`/challenge/${destination.planItemId}?session=${destination.sessionId}`);
+        router.push(
+          `/challenge/${destination.planItemId}?session=${destination.sessionId}&block=${destination.blockId}`,
+        );
       } else if (destination.kind === "checkpoint") {
         router.push(`/checkpoint/${destination.blockId}?session=${destination.sessionId}`);
       } else if (destination.kind === "mock") {
@@ -228,7 +232,9 @@ export function useGoToStudyDestination({ refresh }: { refresh?: () => void } = 
       } else if (destination.kind === "mistakesPractice") {
         router.push(`/mistakes/practice?blockId=${destination.blockId}`);
       } else if (destination.kind === "pattern") {
-        router.push(`/pattern/${destination.patternId}?session=${destination.sessionId}`);
+        router.push(
+          `/pattern/${destination.patternId}?session=${destination.sessionId}&block=${destination.blockId}`,
+        );
       } else if (destination.kind === "essay") {
         // Opening a written question is its start: the tap admits the grading or starts the question's writing.
         const blockId = destination.blockId;

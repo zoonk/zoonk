@@ -54,7 +54,7 @@ function SessionQueue({ next }: { next: DayStep | null }) {
   const subjects = new Set(blocks.map((block) => block.subject ?? block.subjectExtra));
   const showSubject = [...subjects].filter(Boolean).length > 1;
   const { after, before, done } = splitTodayQueue({ blocks, nextPosition: next?.position ?? null });
-  const foldsDone = done.length > DONE_ROWS;
+  const foldsDone = done.length > DONE_ROWS || done.some((block) => block.skip === "putBack");
   const doneLabel = useDoneFoldLabel(done);
 
   // Activity keeps state while Today hides, so every visit starts folded.

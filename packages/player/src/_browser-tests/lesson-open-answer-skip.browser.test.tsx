@@ -1,8 +1,11 @@
+import { StudyBlockSkipContext } from "@zoonk/learn/session/study-block-skip-menu";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { render } from "../_test-utils/render";
 import {
   buildAdapters,
+  lessonPlayerElement,
   renderLessonPlayer,
   runAnswer,
   startedRun,
@@ -50,6 +53,29 @@ async function skipWritingToday() {
 }
 
 describe("open answer skip", () => {
+  it("keeps the activity skip separate from skipping writing questions", async () => {
+    const lesson = buildLesson([explanationStep()]);
+    const adapters = buildAdapters(lesson);
+    const skip = vi.fn(() => Promise.resolve());
+
+    render(
+      <StudyBlockSkipContext value={skip}>
+        {lessonPlayerElement({ adapters, lesson })}
+      </StudyBlockSkipContext>,
+    );
+
+    await openScreenOptions();
+
+    await expect
+      .element(page.getByRole("menuitem", { exact: true, name: SKIP_WRITING }))
+      .toBeVisible();
+
+    await page.getByRole("menuitem", { exact: true, name: "Skip for today" }).click();
+    expect(skip).toHaveBeenCalledOnce();
+    expect(adapters.completeLesson).not.toHaveBeenCalled();
+    await expect.element(page.getByRole("textbox")).toBeVisible();
+  });
+
   it("explains first while the explanation is ahead, then shows a good answer without grading", async () => {
     const first = explanationStep();
     const last = explanationStep();

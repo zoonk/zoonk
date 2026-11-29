@@ -19,10 +19,12 @@ import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { type TapStep } from "@/lib/session/day-entry";
 import { getStudyLessonHref } from "@/lib/session/lesson-opening";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
+import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useDayTaps } from "@/lib/session/use-day-taps";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
+import { useSetStudyBlockSkipped } from "@/lib/session/use-study-block-skip";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
@@ -213,6 +215,8 @@ export function TodayClient({
   const startTestOut = useStartTestOut();
   const sessionHref = getSessionHref({ goalId, limit: null });
 
+  const setSkipped = useSetStudyBlockSkipped("today");
+
   useFollowTimeZone(goalId);
 
   const decidePlanChange = useDecidePlanChange(today);
@@ -287,6 +291,8 @@ export function TodayClient({
         refresh: refreshOnPlanChange,
         reread: refresh,
         savedLessonsHref: "/saved-lessons",
+        setBlockSkipped: (block) =>
+          setSkipped(toStudyBlockSkip(block, { goalId, localDate: today.session.localDate })),
         startTestOut: (chapterId) =>
           startTestOut({ chapterId, fromSession: true, goalId: today.goal.id }),
         studyEverythingHref: "/plan?focus=everything",
