@@ -165,6 +165,9 @@
   "player_turn_back_on": "15c4c3fb952b165e2b481342edfc1d6e04b2a86f657202a2ee6895f3d815bb60",
   "player_unchecked_compare": "0bfe5624bad4fbe94f558d73c678a9302ac9aea43d0c996e04b2ad8dfc2a9400",
   "player_unchecked_updated": "b8d5cec5d35c66705b66c37f91dfb90aa2dc878183cd4c261dcb8185325a79f7",
+  "player_unsupported_description": "ba3e4ee6698e7eb45899e17034258d11d69cad844cf284dcfd983695ff208be9",
+  "player_unsupported_title": "970ae6f689371e20dba9d5915a4073f9bd6af0ae6c52c862a1e4b6ce99030213",
+  "player_update_app": "5628b85483db77e3213b091e31e962dbfcf37303c190b29edb61e10eecc61d99",
   "player_verdict_almost": "c2f9494c4261da5dcbb17f9182bd2df6263cf2b493934d4385d1aa062d6299e9",
   "player_verdict_correct": "3b18dcacc22a7fca60ebc67fdfc4003b0439827208dafd3cd53766035422657d",
   "player_verdict_guess": "a2883dfcd42122ead2739a5cde444120817bc556793779686900b8fddb839a59",
@@ -387,6 +390,12 @@
     <string name="player_challenge_practice">직접 해 보기</string>
     <string name="player_done">완료</string>
     <string name="player_drawing_picture">그림을 그리고 있어요…</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">이 화면을 보려면 최신 Zoonk가 필요해요</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">앱을 업데이트해 진행하거나 이 화면 없이 계속할 수 있어요. 이 화면은 점수에 반영되지 않아요.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">업데이트</string>
     <string name="player_start_failed_title">이 레슨을 열지 못했어요</string>
     <string name="player_start_failed_description">지금까지 한 내용은 모두 남아 있어요.</string>
     <string name="player_slow_down_title">잠깐 쉬어 가세요</string>

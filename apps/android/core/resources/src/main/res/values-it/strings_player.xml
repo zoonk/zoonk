@@ -165,6 +165,9 @@
   "player_turn_back_on": "840c7511bd4c83e25a3f583f03b04fdc97ab57dc8af46a56e901beb6ddc46ee5",
   "player_unchecked_compare": "8c70dc7bbd19cf00ab06f4bb8113c89f674b0dc692272600a38bb921222040b5",
   "player_unchecked_updated": "0b9d46b6e8375beabd2952fab6b10a0360a20204826b4684113e6515dd76012f",
+  "player_unsupported_description": "81d704588b8fb2e4d307b2bd325ca0a48a74e2cadc4bb81aa1223566a3a41a41",
+  "player_unsupported_title": "c425ca6e220ffd58ff2c2c2641ed25f9136d0cec4339f93cfe06666f797be016",
+  "player_update_app": "0f1ac7e6f304a7f3ac2f10f4526f43bcee11fa4b429e54486aed8fd6fee62adc",
   "player_verdict_almost": "3aadb766daeb6e520d9207c241d22b569cae1268b02713d2e07c6bde1b6517b4",
   "player_verdict_correct": "3175725cc321b9e85d24cb991122d0fcac0d16d81e6a989d3e3eeac65a97c76d",
   "player_verdict_guess": "a066c0e985b29692672a0635bedbcf7a50b166426653297f99c8e5a52ec7e085",
@@ -393,6 +396,12 @@
     <string name="player_challenge_practice">Provaci tu</string>
     <string name="player_done">Concludi</string>
     <string name="player_drawing_picture">Stiamo disegnando l’immagine…</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">Questa schermata richiede l’ultima versione di Zoonk</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Aggiorna l’app per visualizzarla oppure continua senza. Non verrà conteggiata a tuo sfavore.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Aggiorna</string>
     <string name="player_start_failed_title">Non siamo riusciti ad aprire questa lezione</string>
     <string name="player_start_failed_description">Non hai perso nulla di quello che hai fatto.</string>
     <string name="player_slow_down_title">Fai una breve pausa</string>

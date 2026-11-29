@@ -24,6 +24,10 @@
   "mistakes_practice_not_saved": "e3191249f3b065bc7338d28ddafce9cbd3f842c5277fb9f2399108a63d1a59c9",
   "mistakes_practice_title": "37b0b4f3c940210dfec9f98fef3a3f9887a1f7412e62c74161f26edfb627835a",
   "mistakes_practice_topic": "e916e5c5a0eabdb2c99098456594e9a20a1cf8d047f14e63c29181f58d727da5",
+  "mistakes_practice_unsupported_description": "40350acd5037e2886161b3e5ea2e0c67f73783f887733e687d2b429f31bb5bf4",
+  "mistakes_practice_unsupported_description_one": "99bb7a5e9418faeffe16952f8f0d691fb83990841f4bed601ccacb2323931251",
+  "mistakes_practice_unsupported_title": "58d754b650e285722bef78a49a5838195645bc376b454b064ba97424e6c9b494",
+  "mistakes_practice_unsupported_title_one": "12e811c5332b2c87afc3635628276d098e0d53532b68568cda25ffa40c1cce3b",
   "mistakes_show_more": "1bbf067f3904e72e52deee339ed8cee6edb550ab76ac93bde1baed01175334b7",
   "mistakes_tab_fixed": "4acfc7cacde8862796dc0b9cc3731a58d756d4a5b5a5d970173de6e8f5ade37f",
   "mistakes_tab_open": "6c6fdd6b252f936f5dbe7fcbc3a5cbbbcb066fc0d91e6f63b954b63c5c88c398"
@@ -64,6 +68,14 @@
     <string name="mistakes_practice_again">Tekrar çalış</string>
     <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Tamam</string>
+    <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title_one">Bu hata için Zoonk’un en güncel sürümü gerekiyor</string>
+    <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description_one">Pratik yapmak için uygulamayı güncelle.</string>
+    <!-- Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title">Bu hatalar için Zoonk’un en güncel sürümü gerekiyor</string>
+    <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description">Bunlarla pratik yapmak için uygulamayı güncelle.</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
     <string name="mistakes_practice_not_saved">Yanlışlarını gözden geçirme çalışman henüz kaydedilmedi</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->

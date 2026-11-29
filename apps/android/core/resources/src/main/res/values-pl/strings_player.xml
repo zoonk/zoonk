@@ -165,6 +165,9 @@
   "player_turn_back_on": "3d5de146c6d7677bd9c7e856f3c6af30ac37ee52f1dbaae467b37db7c5dea2cc",
   "player_unchecked_compare": "0adcd07e2376ef1ecaf6b06818a4cfe8708d72585dab62e4cd4a9be66bde3def",
   "player_unchecked_updated": "a5efce2b7a0e53b019f5a7af31652073ba2ba1d7cf5b260a60d85e4ec38d6b3f",
+  "player_unsupported_description": "066b5109d988a71667d030183d2b35ccc350e9994f991d042f24b4fd69504c46",
+  "player_unsupported_title": "13f5a9c519ccc958530ed7655a657ae4d29cf5ed4121d618d762f8e0e0a78244",
+  "player_update_app": "0be3e36d89024ced817bda56730a39d35f2497e10a86076e3237128d321f4c59",
   "player_verdict_almost": "eeae5ea66b026cef88f1f26b20119e37b5e4d8ef6ac45aca286fb5771d39a0cd",
   "player_verdict_correct": "a30ec852d1d88b5d9c0772fae77ba079a57207dc05e42307952061e6aff5c953",
   "player_verdict_guess": "5c19d574bd509e7c6c2f8c1082582abbcb84edc913063f423c64a99cfa66ddb6",
@@ -396,6 +399,12 @@
     <string name="player_challenge_practice">Spróbuj samodzielnie</string>
     <string name="player_done">Zakończ</string>
     <string name="player_drawing_picture">Rysujemy obrazek…</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">Ten ekran wymaga najnowszej wersji Zoonka</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Zaktualizuj aplikację, aby go wykonać, albo przejdź dalej bez niego. Nie wpłynie to na twój wynik.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Aktualizuj</string>
     <string name="player_start_failed_title">Nie udało nam się otworzyć tej lekcji</string>
     <string name="player_start_failed_description">Twoje postępy nie przepadły.</string>
     <string name="player_slow_down_title">Zrób krótką przerwę</string>

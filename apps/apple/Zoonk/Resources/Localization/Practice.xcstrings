@@ -11752,6 +11752,65 @@
         }
       }
     },
+    "These mistakes need the latest Zoonk" : {
+      "comment" : "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Fehler brauchst du die aktuelle Version von Zoonk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos errores requieren la versión más reciente de Zoonk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces erreurs nécessitent la dernière version de Zoonk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi errori richiedono l’ultima versione di Zoonk"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのミスには最新のZoonkが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 오답들을 연습하려면 최신 Zoonk가 필요해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te błędy wymagają najnowszej wersji Zoonka"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes erros precisam da versão mais recente do Zoonk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hatalar için Zoonk’un en güncel sürümü gerekiyor"
+          }
+        }
+      }
+    },
     "This call needs a subscription" : {
       "comment" : "A challenge call's gate",
       "localizations" : {
@@ -11925,6 +11984,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yüklenemedi"
+          }
+        }
+      }
+    },
+    "This mistake needs the latest Zoonk" : {
+      "comment" : "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diesen Fehler brauchst du die aktuelle Version von Zoonk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este error requiere la versión más reciente de Zoonk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette erreur nécessite la dernière version de Zoonk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo errore richiede l’ultima versione di Zoonk"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このミスには最新のZoonkが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 오답을 연습하려면 최신 Zoonk가 필요해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten błąd wymaga najnowszej wersji Zoonka"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este erro precisa da versão mais recente do Zoonk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hata için Zoonk’un en güncel sürümü gerekiyor"
           }
         }
       }
@@ -12816,6 +12934,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri al"
+          }
+        }
+      }
+    },
+    "Update the app to practice it." : {
+      "comment" : "Under \"This mistake needs the latest Zoonk\", above Update and Done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die App, um diesen Fehler zu üben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza la app para practicarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets l’application à jour pour la corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna l’app per esercitarti su questo errore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習するには、アプリを更新してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 업데이트하면 연습할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj aplikację, aby go ćwiczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o app para praticar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratik yapmak için uygulamayı güncelle."
+          }
+        }
+      }
+    },
+    "Update the app to practice them." : {
+      "comment" : "Under \"These mistakes need the latest Zoonk\", above Update and Done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die App, um diese Fehler zu üben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza la app para practicarlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets l’application à jour pour les corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna l’app per esercitarti su questi errori."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習するには、アプリを更新してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 업데이트하면 연습할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj aplikację, aby je ćwiczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o app para praticar esses erros."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunlarla pratik yapmak için uygulamayı güncelle."
           }
         }
       }
@@ -15468,18 +15704,6 @@
           }
         }
       }
-    },
-    "These mistakes need the latest Zoonk" : {
-      "comment" : "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
-    },
-    "This mistake needs the latest Zoonk" : {
-      "comment" : "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
-    },
-    "Update the app to practice it." : {
-      "comment" : "Under \"This mistake needs the latest Zoonk\", above Update and Done."
-    },
-    "Update the app to practice them." : {
-      "comment" : "Under \"These mistakes need the latest Zoonk\", above Update and Done."
     }
   },
   "version" : "1.0"

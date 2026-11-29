@@ -11096,6 +11096,65 @@
         }
       }
     },
+    "This screen needs the latest Zoonk" : {
+      "comment" : "A lesson screen this version of the app can't show, because it was added after the installed version came out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Seite brauchst du die aktuelle Version von Zoonk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta pantalla requiere la versión más reciente de Zoonk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet écran nécessite la dernière version de Zoonk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa schermata richiede l’ultima versione di Zoonk"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画面には最新のZoonkが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 화면을 보려면 최신 Zoonk가 필요해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten ekran wymaga najnowszej wersji Zoonka"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tela precisa da versão mais recente do Zoonk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ekran için Zoonk’un en güncel sürümü gerekiyor"
+          }
+        }
+      }
+    },
     "To improve" : {
       "comment" : "Above what to improve after a challenge",
       "localizations" : {
@@ -11505,6 +11564,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En önemli noktaların altını çiziyoruz…"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "comment" : "Button that opens the app's store page to install the latest version.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncelle"
+          }
+        }
+      }
+    },
+    "Update the app to do it, or continue without it. It won't count against you." : {
+      "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die App, um diese Seite zu nutzen, oder mach ohne sie weiter. Das wird dir nicht angerechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza la app para hacerlo o continúa sin esta pantalla. No contará en tu contra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets l’application à jour pour continuer, ou passe cet écran. Ça ne comptera pas contre toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna l’app per visualizzarla oppure continua senza. Non verrà conteggiata a tuo sfavore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを更新して進むか、この画面を飛ばして続けられます。この画面は学習の評価に影響しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 업데이트해 진행하거나 이 화면 없이 계속할 수 있어요. 이 화면은 점수에 반영되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj aplikację, aby go wykonać, albo przejdź dalej bez niego. Nie wpłynie to na twój wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o app para ver esta tela ou continue sem ela. Isso não vai contar contra você."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu yapmak için uygulamayı güncelle ya da bu ekran olmadan devam et. Bu, ilerlemeni etkilemez."
           }
         }
       }
@@ -14097,15 +14274,6 @@
           }
         }
       }
-    },
-    "This screen needs the latest Zoonk" : {
-      "comment" : "A lesson screen this version of the app can't show, because it was added after the installed version came out."
-    },
-    "Update" : {
-      "comment" : "Button that opens the app's store page to install the latest version."
-    },
-    "Update the app to do it, or continue without it. It won't count against you." : {
-      "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."
     }
   },
   "version" : "1.0"

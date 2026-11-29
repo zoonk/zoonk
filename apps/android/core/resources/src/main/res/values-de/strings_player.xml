@@ -165,6 +165,9 @@
   "player_turn_back_on": "b309ba6cf38335f32201042a965519195676036dfb9856c7f685a7b615b11fd0",
   "player_unchecked_compare": "6420751de5094b9bedae34f8603b1adb76095cc5d9f4ebbf8f14775efdfe4410",
   "player_unchecked_updated": "a726a2753a07c9396583d8766dc55164c6c73ee2d6b111d1effcb4d220038236",
+  "player_unsupported_description": "45f8ef13560e149180e88a279a5ce88e0add32bce4742c26ba9696404b93cec8",
+  "player_unsupported_title": "0ba837158046ba63c68e09042c2ad455c9741833957b0b38b94bff7cd1ef3fe9",
+  "player_update_app": "892ecb243f1160d9dff2bbb945915cd4fff74155a83e67eb87cb66db56e5c877",
   "player_verdict_almost": "998ad7e176ee97c8f2ce2ee289800811bed33b34c66b1f8921633a99c148a2ea",
   "player_verdict_correct": "cba29979f802f9f987512f442f0e46af173e1094c0d00ffb95368c9a4db4b97e",
   "player_verdict_guess": "bd72a22a62a938aeac56f3356e6cc06a9f5807bd3cd22b18a14f38df697fa95b",
@@ -390,6 +393,12 @@
     <string name="player_challenge_practice">Probier es selbst</string>
     <string name="player_done">Fertig</string>
     <string name="player_drawing_picture">Wir zeichnen das Bild…</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">Für diese Seite brauchst du die aktuelle Version von Zoonk</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Aktualisiere die App, um diese Seite zu nutzen, oder mach ohne sie weiter. Das wird dir nicht angerechnet.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Aktualisieren</string>
     <string name="player_start_failed_title">Wir konnten diese Lektion nicht öffnen</string>
     <string name="player_start_failed_description">Nichts ist verloren gegangen.</string>
     <string name="player_slow_down_title">Mach eine kurze Pause</string>
