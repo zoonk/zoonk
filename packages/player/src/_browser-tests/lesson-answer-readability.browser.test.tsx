@@ -42,7 +42,7 @@ function wordBoxes(answer: Element) {
 
 const MISS = "Em apenas um dos átomos";
 
-/** Misses, so the right answer is the option that shows a tag. */
+/** Misses, so Check marks the other option as the right answer. */
 async function checkAMiss() {
   await page.getByRole("radio", { name: MISS }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
