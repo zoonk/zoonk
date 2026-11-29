@@ -335,7 +335,7 @@ struct PlanPhaseLabel: View {
       .typeWeight(.medium, legibility: legibilityWeight)
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
-    ListRow(title, description: description) {
+    ListRow(title, description: description, stackedLeadingSpacing: 4) {
       StatusMark(status: next ? .next : phase.mark)
     } trailing: {
       end?.when
