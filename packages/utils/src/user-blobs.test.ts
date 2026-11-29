@@ -38,9 +38,15 @@ describe(getSourceUploadPathname, () => {
 
     expect(first).toMatch(new RegExp(String.raw`^sources/${USER_ID}/[\da-f-]{36}$`, "u"));
 
-    expect(getSourceUploadPathname({ fileName: "archive.사진", userId: USER_ID })).toMatch(
-      /[\da-f]$/u,
-    );
+    expect(
+      ["archive.사진", "notes.ſ", "kelvin.\u212A"].map((fileName) =>
+        getSourceUploadPathname({ fileName, userId: USER_ID }),
+      ),
+    ).toStrictEqual([
+      expect.stringMatching(/[\da-f]$/u),
+      expect.stringMatching(/[\da-f]$/u),
+      expect.stringMatching(/[\da-f]$/u),
+    ]);
 
     expect(first).not.toBe(second);
   });

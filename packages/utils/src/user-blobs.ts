@@ -11,7 +11,7 @@ export function getSourceUploadFolder(userId: string): string {
   return getUserFolder({ folder: "sources", userId });
 }
 
-const FILE_EXTENSION = /\.[\da-z]{1,10}$/iu;
+const FILE_EXTENSION = /\.[\dA-Za-z]{1,10}$/u;
 
 /**
  * The file's name stays out of the path: Blob's SDK misreads a path that isn't ASCII when it signs an

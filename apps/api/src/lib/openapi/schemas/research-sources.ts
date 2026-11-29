@@ -119,12 +119,11 @@ export const createUploadRequestSchema = z
       fileName: z
         .string()
         .trim()
-        .min(1)
         .max(MAX_FILE_NAME_LENGTH)
         .nullish()
         .meta({
           description:
-            "The file's name on the learner's device. Titles the source when `title` is empty.",
+            "The file's name on the learner's device. Titles the source when `title` is empty; an empty name is ignored.",
         }),
       kind: z.literal("file"),
       pathname: z.string().min(1).meta({ description: "The uploaded blob's pathname" }),
