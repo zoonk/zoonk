@@ -62,6 +62,7 @@ import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
+import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillCountdown
 import com.zoonk.android.feature.questions.DrillIdeas
@@ -466,7 +467,10 @@ internal fun AnswerActions(
     val done = phase is RunPhase.Checked || answeredElsewhere
 
     if (!done && run.stage == DrillStage.Ideas) {
-        TaskActions { width -> DrillStartButton(onStart = controls::startDrill, modifier = width) }
+        TaskActions { width ->
+            DrillStartButton(onStart = controls::startDrill, modifier = width)
+            ask()
+        }
         return
     }
 
@@ -532,7 +536,6 @@ private fun AlreadyAnsweredText() {
     )
 }
 
-/** The tutor on a question; not on a placement question, nor on a timed one before its answer, as main. */
 @Composable
 internal fun RunAskButton(
     question: Question,
@@ -541,15 +544,30 @@ internal fun RunAskButton(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val checked = run.phase as? RunPhase.Checked
-    if (!question.tutorAvailable || question.placement || (question.drill?.timeLimitSeconds != null && checked == null)) return
-
-    TutorAskButton(
-        TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId),
-        app,
-        navigator,
-    )
+    runTutorScope(question, run, blockId)?.let { TutorAskButton(it, app, navigator) }
 }
+
+/**
+ * What the buddy on a run's question is about, as main: the lesson behind a drill's screen of ideas, then the question.
+ * None on a placement question, nor on a timed one before its answer.
+ */
+internal fun runTutorScope(
+    question: Question,
+    run: QuestionRun,
+    blockId: String?,
+): TutorScope? {
+    val checked = run.phase as? RunPhase.Checked
+    return when {
+        !question.tutorAvailable || question.placement -> null
+        run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
+        question.drill?.timeLimitSeconds != null && checked == null -> null
+        else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
+    }
+}
+
+/** A content gap's screen of ideas asks about their lesson, in that lesson's own conversation. */
+internal val Drill.ideasTutorScope: TutorScope?
+    get() = lesson?.let { TutorScope.Lesson(it.id) }
 
 /** A timed drill's clock never waits on a menu, so its question is reported once answered. */
 internal fun runReportTarget(

@@ -6,8 +6,10 @@ import com.zoonk.android.feature.questions.AnsweredMark
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
+import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.ui.components.TaskSegment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class QuestionRunTest {
@@ -49,6 +51,20 @@ class QuestionRunTest {
 
         val second = run.start().answered(Answer.Choice(0), AnswerFeedback(isCorrect = true)).next(questions)
         assertEquals(DrillStage.Open, second.stage)
+    }
+
+    @Test
+    fun aMistakesIdeasAskTheBuddyAboutTheirLessonThenTheQuestionAsksAboutItself() {
+        val reteach = Drill(Drill.Kind.Reteach, Drill.Lesson("l", "Cells", listOf("ATP")))
+        val gap = question("1", drill = reteach, mistakeId = "m")
+        val run = QuestionRun.begin(listOf(gap))
+
+        assertEquals(TutorScope.Lesson("l", stepIds = emptyList()), runTutorScope(gap, run, blockId = null))
+        assertEquals(
+            TutorScope.Item("1", blockId = null, answered = false, mistakeId = "m"),
+            runTutorScope(gap, run.start(), blockId = null),
+        )
+        assertNull(runTutorScope(gap.copy(tutorAvailable = false), run, blockId = null))
     }
 
     @Test

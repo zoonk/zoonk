@@ -77,7 +77,7 @@ fun drillLine(drill: Drill): String? =
 
 /**
  * A content gap's lesson ideas, on a screen of their own before its questions (main's idea screen);
- * the host puts [DrillStartButton] in its action bar.
+ * the host puts [DrillStartButton] in its action bar, the buddy's ask about the lesson beside it.
  */
 @Composable
 fun DrillIdeas(
