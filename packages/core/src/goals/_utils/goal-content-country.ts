@@ -91,7 +91,8 @@ function resolveExamCountry({
   };
 }
 
-async function readStoredUnderstanding({
+/** The goal as the onboarding card the learner confirmed read it, kept on the server. */
+export async function readStoredUnderstanding({
   draft,
   tx,
   userId,

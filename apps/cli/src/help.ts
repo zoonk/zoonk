@@ -32,6 +32,12 @@ Exam goal repair
                                            missing, from the learner's own words, as their answer
                                            would. --apply saves it; a learner's answer stays.
 
+Goal breadth repair
+  staff repair-goal-breadth <goalId> --breadth <bounded|field> [--apply]
+                                           Preview reading an active learn goal as one bounded
+                                           thing or a whole field. --apply saves it and rebuilds
+                                           the plan from what the goal asks; finished lessons stay.
+
 Shared clip audit
   staff audit-clips <words|sentences> [--after <cursor>] [--limit <n>] [--voiced-before <ISO date>]
                                            Listen for added speech or sounds in one page of clips.

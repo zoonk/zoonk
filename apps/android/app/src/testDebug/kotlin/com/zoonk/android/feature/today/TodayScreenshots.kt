@@ -597,9 +597,7 @@ class TodayScreenshots {
                                 "insight" to
                                     fixture(
                                         "memory-insight",
-                                        "kind" to "scheduleIdea",
-                                        "message" to "You get more right in the evening. Studying around 7 PM could help.",
-                                        "studyTime" to "7:00 PM",
+                                        "message" to "You miss the last questions of a session more often. Try a short break before them.",
                                     ),
                             ),
                     ),

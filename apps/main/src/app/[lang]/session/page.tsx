@@ -5,7 +5,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getTutorViewer } from "@/lib/learn/tutor-viewer";
+import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
@@ -214,7 +214,7 @@ async function SavedDayView({
   if (active) {
     const [detail, tutor] = await Promise.all([
       getStudyBlock({ blockId: active.id, sessionId: session.id }),
-      getTutorViewer(),
+      getQuestionTutorViewer(),
     ]);
 
     if (detail.status !== "ready") {

@@ -137,23 +137,19 @@ struct MistakeLessonQuestionView: View {
         }
       }
     } actions: {
-      if !showsIdea, grade == nil, failures > 0 {
-        PracticeSaveError(
-          failures: failures, onReport: { showsSaveReport = true },
-          retry: { Task { await send(retry: true) } })
-      }
+      if showsIdea {
+        DrillIdeaActions(ask: entry.drill.lesson.map(PracticeAskTarget.lesson)) {
+          showsIdea = false
+          shownAt = .now
+        }
+      } else {
+        if grade == nil, failures > 0 {
+          PracticeSaveError(
+            failures: failures, onReport: { showsSaveReport = true },
+            retry: { Task { await send(retry: true) } })
+        }
 
-      PracticeActionRow {
-        if showsIdea {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Start the questions", table: "Practice",
-              comment: "Starts a content-gap drill's questions after its idea.")
-          ) {
-            showsIdea = false
-            shownAt = .now
-          }
-        } else {
+        PracticeActionRow {
           if grade == nil {
             QuestionDontKnowButton(
               title: entry.drill.kind == .noGuessing
@@ -208,16 +204,17 @@ struct MistakeLessonQuestionView: View {
             }
             .practiceFocus(.check)
           }
-        }
-        if !showsIdea && entry.tutorAvailable {
-          TutorAskButton(
-            scope: .step(
-              lessonId: replay.lessonId, stepId: replay.step.id,
-              stepNumber: replay.step.position + 1,
-              answer: tutorAnswer,
-              suggestions: [], mistakeId: entry.mistakeId)
-          )
-          .tutorAskIcon()
+          if entry.tutorAvailable {
+            TutorAskButton(
+              scope: .step(
+                lessonId: replay.lessonId, stepId: replay.step.id,
+                stepNumber: replay.step.position + 1,
+                answer: tutorAnswer,
+                suggestions: [], mistakeId: entry.mistakeId),
+              quote: entry.missedQuestion
+            )
+            .tutorAskIcon()
+          }
         }
       }
     }

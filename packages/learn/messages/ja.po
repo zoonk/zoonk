@@ -1647,7 +1647,6 @@ msgstr "ズー"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -13629,27 +13628,10 @@ msgid "Keep it"
 msgstr "このままにする"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "予定を変更する"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "学習する時刻を変更しました。"
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "学習する時刻はそのままです。"
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

@@ -3,6 +3,7 @@ import { auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
+import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
@@ -25,6 +26,7 @@ type Options = {
   after?: string;
   apply?: boolean;
   batch?: string;
+  breadth?: string;
   check?: boolean;
   choice?: string;
   country?: string;
@@ -80,6 +82,10 @@ const COMMANDS = new Map<string, CommandSpec>([
   [
     "staff repair-exam-goal",
     { arguments: 1, build: examGoalRepairCommand, options: ["apply", "choice", "country"] },
+  ],
+  [
+    "staff repair-goal-breadth",
+    { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   [
     "staff audit-clips",
@@ -267,6 +273,7 @@ function parseCommandLine(argv: string[]) {
         api: { type: "string" },
         apply: { type: "boolean" },
         batch: { type: "string" },
+        breadth: { type: "string" },
         check: { type: "boolean" },
         choice: { type: "string" },
         country: { type: "string" },

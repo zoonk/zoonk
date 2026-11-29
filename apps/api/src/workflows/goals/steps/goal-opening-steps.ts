@@ -98,7 +98,7 @@ export async function saveOpeningChapterStep({
 
     const band = await getCourseBandContext({ courseId: course.id, level: skill.level });
 
-    const saved = await saveOutlineChapter({
+    await saveOutlineChapter({
       analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
       chapter,
       courseId: course.id,
@@ -111,7 +111,8 @@ export async function saveOpeningChapterStep({
       workflowRunId,
     });
 
-    return saved.lessonIds[0] ?? null;
+    // The chapter can resolve to one the course already has, whose first lesson may teach another skill.
+    return findOpeningLesson({ courseId: course.id, skillId: skill.id, userId });
   });
 }
 

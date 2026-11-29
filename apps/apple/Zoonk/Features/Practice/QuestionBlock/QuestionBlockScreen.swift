@@ -384,7 +384,7 @@ struct QuestionBlockView: View {
       PracticeActionRow {
         PracticeMainButton(title: continueTitle) { Task { await run.next() } }
           .practiceFocus(.next)
-        ask(answered: true)
+        ask
       }
     case .answering, .checking, .answerFailed:
       if case .answerFailed = phase {
@@ -394,11 +394,7 @@ struct QuestionBlockView: View {
       }
 
       if run.drillStage == .idea {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Start the questions", table: "Practice",
-            comment: "Starts a content-gap drill's questions after its idea.")
-        ) { run.startDrill() }
+        DrillIdeaActions(ask: run.askTarget) { run.startDrill() }
       } else {
         answerButtons(phase: phase)
       }
@@ -460,17 +456,14 @@ struct QuestionBlockView: View {
         .practiceFocus(.check)
       }
 
-      ask(answered: false)
+      ask
     }
   }
 
   @ViewBuilder
-  private func ask(answered: Bool) -> some View {
-    if let askButton = hooks.askButton, let question = run.question, !question.placement {
-      askButton(
-        PracticeAskTarget(
-          itemId: question.itemId, question: question.question, blockId: run.detail.block.id,
-          answered: answered))
+  private var ask: some View {
+    if let target = run.askTarget, let askButton = hooks.askButton {
+      askButton(target)
     }
   }
 

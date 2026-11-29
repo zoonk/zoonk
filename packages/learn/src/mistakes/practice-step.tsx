@@ -99,7 +99,12 @@ export function PracticeStepActions({
   const sound = usePlacedSound();
 
   if (phase.kind === "idea") {
-    return <DrillStartButton onStart={run.start} />;
+    return (
+      <>
+        <DrillStartButton onStart={run.start} />
+        {ask}
+      </>
+    );
   }
 
   return (

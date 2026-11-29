@@ -10,6 +10,7 @@ const TODAY = "2026-09-26";
 
 function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal {
   return {
+    breadth: null,
     classTest: false,
     contentCountry: null,
     countryDependent: false,
@@ -201,6 +202,24 @@ describe(normalizeGoalUnderstanding, () => {
       studyTime: "21:30",
       studyTimeNote: "At night, after school",
     });
+  });
+
+  it("keeps how much a learn goal asks for, and no other goal's", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({ breadth: "bounded", kind: "learn" }),
+          rawGoal({ breadth: "bounded", examName: "ENEM", kind: "exam", title: "Pass the ENEM" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result.route === "goals" && result.goals.map((goal) => goal.breadth)).toStrictEqual([
+      "bounded",
+      undefined,
+    ]);
   });
 
   it("writes the course an exam's learner aims for with a capital, as a name stands alone", () => {

@@ -72,7 +72,6 @@ async function setup() {
       lessonFocus: "Turning fractions into percentages",
       message: MESSAGE,
       skill: 1,
-      studyTime: null,
     },
     provenance: PROVENANCE,
   } as Awaited<ReturnType<typeof generateMemoryInsight>>);
@@ -98,7 +97,7 @@ describe("plan-change insights", () => {
 
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        kinds: ["tip", "planChange", "scheduleIdea"],
+        kinds: ["tip", "planChange"],
         skills: [
           {
             chapter: null,
@@ -180,7 +179,7 @@ describe("plan-change insights", () => {
     await endSession({ goalId: goal.id, userId: user.id });
 
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ kinds: ["tip", "scheduleIdea"], skills: [] }),
+      expect.objectContaining({ kinds: ["tip"], skills: [] }),
     );
 
     const insight = await prisma.memoryInsight.findFirstOrThrow({ where: { userId: user.id } });

@@ -1,5 +1,7 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import {
   type SkillGraphProblem,
   findSkillGraphProblems,
@@ -21,6 +23,7 @@ export type SkillGraphOutput = SkillGraphResult["data"] &
 
 type GraphCheck =
   | Exclude<SkillGraphProblem["code"], "emDash" | "markdown" | "placeholder">
+  | "lateOutcome"
   | "uncoveredTopic"
   | "writing";
 
@@ -35,11 +38,16 @@ const CHECKS: readonly GraphCheck[] = [
   "writing",
 ];
 
+/** Only a bounded goal's graph marks supporting skills and answers its ask in phase 1. */
+const BOUNDED_CHECKS: readonly GraphCheck[] = ["lateOutcome", "orphanSupport"];
+
 const CHECK_CRITERIA: Record<GraphCheck, string> = {
   cycle: "orderAndPrerequisites",
   deepChain: "orderAndPrerequisites",
+  lateOutcome: "orderAndPrerequisites",
   nearDuplicate: "noFiller",
   offNoticeFirst: "goalFit",
+  orphanSupport: "noFiller",
   repeatedPhaseName: "noFiller",
   textbookChain: "orderAndPrerequisites",
   uncoveredTopic: "coverage",
@@ -247,6 +255,84 @@ function checkCourses({
   ];
 }
 
+const ASK_WITHIN_LESSONS = 20;
+
+function isAskSkill({
+  skill,
+  terms,
+}: {
+  skill: SkillGraphOutput["skills"][number];
+  terms: readonly string[][];
+}): boolean {
+  const text = normalizeString(`${skill.name} ${skill.description}`);
+  return terms.every((group) => group.some((term) => text.includes(normalizeString(term))));
+}
+
+function checkAsk({
+  ask,
+  graph,
+}: {
+  ask: NonNullable<SkillGraphExpected["ask"]>;
+  graph: SkillGraphOutput;
+}): ExpectedCheck {
+  const askAt = graph.skills.findIndex((skill) => isAskSkill({ skill, terms: ask.terms }));
+  const within = ask.withinLessons ?? ASK_WITHIN_LESSONS;
+
+  if (askAt === -1) {
+    return { criterion: "orderAndPrerequisites", problem: "No skill names what the goal asks." };
+  }
+
+  const lessonsBefore = graph.skills
+    .slice(0, askAt)
+    .reduce((total, skill) => total + skill.estimatedLessons, 0);
+
+  return {
+    criterion: "orderAndPrerequisites",
+    problem:
+      lessonsBefore > within
+        ? `What the goal asks first appears after ${lessonsBefore} lessons (skill ${askAt + 1}, "${graph.skills[askAt]?.name}"); expected within ${within}.`
+        : null,
+  };
+}
+
+/** A narrow goal's learner reaches what they asked in their first sessions, in a path its size. */
+function checkNarrowShape({
+  expected,
+  graph,
+}: {
+  expected: SkillGraphExpected;
+  graph: SkillGraphOutput;
+}): ExpectedCheck[] {
+  const { ask, maxHours, minHours } = expected;
+  const hours = graph.estimatedHours;
+
+  return [
+    ...(ask ? [checkAsk({ ask, graph })] : []),
+    ...(maxHours === undefined
+      ? []
+      : [
+          {
+            criterion: "granularity",
+            problem:
+              hours > maxHours
+                ? `${hours} hours for a narrow goal; expected at most ${maxHours}.`
+                : null,
+          },
+        ]),
+    ...(minHours === undefined
+      ? []
+      : [
+          {
+            criterion: "granularity",
+            problem:
+              hours < minHours
+                ? `${hours} hours for a broad goal; expected at least ${minHours}.`
+                : null,
+          },
+        ]),
+  ];
+}
+
 /** The learner's first lesson already teaches the first skill, so the graph starts with it as given. */
 function checkFirstSkill({
   graph,
@@ -290,7 +376,13 @@ function checkExpected({
   const section = expected?.writtenOptionSection;
 
   const checks = [
-    ...(expected ? [...checkReuse({ expected, graph }), ...checkCourses({ expected, graph })] : []),
+    ...(expected
+      ? [
+          ...checkReuse({ expected, graph }),
+          ...checkCourses({ expected, graph }),
+          ...checkNarrowShape({ expected, graph }),
+        ]
+      : []),
     ...checkFirstSkill({ graph, input }),
     ...(outline && section ? checkWrittenOptions({ graph, outline, section }) : []),
     ...(outline ? checkDomainShares({ graph, outline }) : []),
@@ -309,6 +401,8 @@ function checkGraph({
   output: string;
 }): CodeCheckResult {
   const graph = JSON.parse(output) as SkillGraphOutput;
+  const bounded = buildsBoundedPath(input);
+  const checks = bounded ? [...CHECKS, ...BOUNDED_CHECKS] : CHECKS;
 
   const problems = [
     ...findSkillGraphProblems({
@@ -325,9 +419,12 @@ function checkGraph({
       )
     : [];
 
+  const late = bounded ? findLateOutcome(graph.skills) : null;
+
   const failing = new Set([
     ...problems.map((problem) => toCheck(problem.code)),
     ...(uncovered.length > 0 ? ["uncoveredTopic" as const] : []),
+    ...(late ? ["lateOutcome" as const] : []),
   ]);
 
   const cases = checkExpected({ expected, graph, input });
@@ -340,13 +437,14 @@ function checkGraph({
       ]),
     ],
     judgedOutput: output,
-    passed: CHECKS.length + cases.total - failing.size - cases.failures.length,
+    passed: checks.length + cases.total - failing.size - cases.failures.length,
     problems: [
       ...problems.map((problem) => problem.problem),
       ...uncovered,
+      ...(late ? [late] : []),
       ...cases.failures.flatMap((check) => check.problem ?? []),
     ],
-    total: CHECKS.length + cases.total,
+    total: checks.length + cases.total,
   };
 }
 

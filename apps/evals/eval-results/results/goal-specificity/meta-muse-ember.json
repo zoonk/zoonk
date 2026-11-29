@@ -3582,6 +3582,174 @@
           "language": "en"
         }
       }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "generalKeywords": [
+            "diabetes"
+          ],
+          "personalKeywords": [
+            "riverside"
+          ],
+          "privateCourse": false,
+          "requiredKeywords": [
+            "diabetes",
+            "kidney"
+          ]
+        },
+        "id": "en-bounded-question-keeps-its-condition-1",
+        "userInput": {
+          "goal": "Manage type 2 diabetes in my patients who also have chronic kidney disease at Riverside Clinic",
+          "language": "en"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "generalKeywords": [
+            "anemia"
+          ],
+          "personalKeywords": [],
+          "privateCourse": false,
+          "requiredKeywords": [
+            "anemia",
+            "insuficiência cardíaca"
+          ]
+        },
+        "id": "pt-bounded-question-keeps-its-condition-1",
+        "userInput": {
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca no hospital onde trabalho",
+          "language": "pt"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "generalKeywords": [
+            "menor"
+          ],
+          "personalKeywords": [
+            "alcoy"
+          ],
+          "privateCourse": false,
+          "requiredKeywords": [
+            "menor",
+            "trastorno mental"
+          ]
+        },
+        "id": "es-bounded-question-keeps-its-condition-1",
+        "userInput": {
+          "goal": "Responsabilidad penal de un menor de edad con un trastorno mental, para mi trabajo en el juzgado de Alcoy",
+          "language": "es"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "generalKeywords": [
+            "reichsbürger"
+          ],
+          "noPersonalDetails": true,
+          "personalKeywords": [],
+          "privateCourse": false,
+          "requiredKeywords": [
+            "reichsbürger"
+          ]
+        },
+        "id": "de-bounded-term-stays-the-term-1",
+        "userInput": {
+          "goal": "Reichsbürger",
+          "language": "de"
+        }
+      }
     }
   ],
   "taskId": "goal-specificity"

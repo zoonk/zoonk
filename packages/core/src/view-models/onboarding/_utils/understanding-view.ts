@@ -158,6 +158,7 @@ async function toGoalView({
   const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
 
   return {
+    ...(goal.breadth && { breadth: goal.breadth }),
     contentCountry: goal.countryDependent
       ? toContentCountryView({
           code: contentCountry,
