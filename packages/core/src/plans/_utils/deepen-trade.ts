@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { type DeepenCard } from "../deepen-card-contract";
 import { type DeepenTopicOperation } from "../plan-contract";
+import { listPlannerRedoDates } from "../planner/lesson-redo-time";
 import { toIsoDate } from "../planner/plan-calendar";
 import { getItemKey } from "../planner/plan-items";
 import { getLessonKey, getSkillKey } from "../planner/plan-units";
 import { type DeepeningDonor, describeDeepeningDonors } from "./deepen-donors";
-import { listLessonRedoDates, readLessonRedos } from "./lesson-redos";
+import { readLessonRedos } from "./lesson-redos";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { type ComputedPlan } from "./replan";
 
@@ -56,20 +57,11 @@ function getRedoDay({
 }) {
   const redos = readLessonRedos(computed.state.settings);
 
-  const tests = new Set(
-    computed.built.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
-  );
+  const dates = listPlannerRedoDates({
+    days: computed.built.planDays.filter(({ date }) => isBeforeExam({ date, target })),
+    settings: computed.state.settings,
+  });
 
-  const days = computed.built.planDays.flatMap(({ date, shape }) =>
-    isBeforeExam({ date, target }) &&
-    shape.minutes > 0 &&
-    !tests.has(toIsoDate(date)) &&
-    !shape.events.some((event) => event.replacesDay)
-      ? [toIsoDate(date)]
-      : [],
-  );
-
-  const dates = listLessonRedoDates({ days, redos });
   const day = dates.get(operation.requestId);
 
   const capacity = computed.built.planDays.find(({ date }) => toIsoDate(date) === day)?.shape

@@ -31,6 +31,7 @@ describe(normalizePlanEdit, () => {
       input: {
         ...input,
         openProposal: { area: "Mathematics", objective: "Ratios", status: "declined" },
+        request: "Make room in natural sciences",
       },
       raw: {
         changes: [
@@ -46,6 +47,53 @@ describe(normalizePlanEdit, () => {
 
     expect(result.operations).toStrictEqual([
       { kind: "deepenTopic", objective: null, payFrom: ["Natural sciences"], revise: true },
+    ]);
+  });
+
+  it.each([
+    { areas: [] },
+    { areas: ["Mathematics", "unknown"] },
+    { areas: ["Natural sciences", "Língua Portuguesa"] },
+  ])("does not restrict donors to areas the learner did not name (%j)", ({ areas }) => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: { area: "Mathematics", objective: "Ratios", status: "declined" },
+        request: "Take it from the other areas",
+      },
+      raw: {
+        changes: [change({ areas, kind: "reviseDeepening" })],
+        summary: "Take it from other areas",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { kind: "deepenTopic", objective: null, revise: true },
+    ]);
+  });
+
+  it("lets the plan choose donors when a learner broadens a previously restricted trade", () => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: {
+          area: "Mathematics",
+          objective: "Ratios",
+          payFrom: ["Natural sciences"],
+          status: "declined",
+        },
+        request: "Take it from any other area.",
+      },
+      raw: {
+        changes: [change({ areas: [], kind: "reviseDeepening" })],
+        summary: "Take it from any other area",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { clearDonorRestriction: true, kind: "deepenTopic", objective: null, revise: true },
     ]);
   });
 

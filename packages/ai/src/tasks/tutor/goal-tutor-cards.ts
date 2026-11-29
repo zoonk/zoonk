@@ -59,7 +59,13 @@ export type GoalTutorPlanChangeResult =
   | { keptArea: string | null; leftOut: string[]; status: "deepening" }
   | { leftOut?: string[]; reason: string; status: "notPossible" }
   /** The plan already works that way, or the change wouldn't move anything in it. */
-  | { leftOut: string[]; minutes?: number; reason?: string; status: "unchanged" }
+  | {
+      leftOut: string[];
+      minutes?: number;
+      plannedTopic?: { date: string | null; title: string };
+      reason?: string;
+      status: "unchanged";
+    }
   | { status: "notReady" | "notUnderstood" };
 
 export type ProposeGoalPlanChange = (request: string) => Promise<GoalTutorPlanChangeResult>;

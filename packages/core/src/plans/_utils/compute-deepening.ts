@@ -5,8 +5,7 @@ import { type DeepenTopicOperation } from "../plan-contract";
 import { getSkillArea } from "../planner/graph-areas";
 import { getItemKey } from "../planner/plan-items";
 import { applyPlanOperations } from "../planner/plan-operations";
-import { type PlanState } from "../planner/plan-state";
-import { DEFAULT_LESSON_MINUTES } from "../planner/plan-units";
+import { DEFAULT_LESSON_MINUTES, getLessonKey } from "../planner/plan-units";
 import { computeChange } from "./compute-change";
 import { type DeepeningDonor, listDeepeningDonors } from "./deepen-donors";
 import { loadDeepenAnchor, loadDeepenAnchors } from "./deepen-library";
@@ -14,28 +13,6 @@ import { type DeepenRequest, getItemsForPreview, verifyDeepening } from "./deepe
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { type ComputedChange, computePlan } from "./replan";
 import { getChangePlanning } from "./steered-areas";
-
-function withDonors({
-  donors,
-  operation,
-  state,
-}: {
-  donors: readonly DeepeningDonor[];
-  operation: DeepenTopicOperation;
-  state: PlanState;
-}): PlanState {
-  const donorLessonIds = donors.map((donor) => donor.lessonId);
-
-  return {
-    ...state,
-    settings: {
-      ...state.settings,
-      deepenings: state.settings.deepenings?.map((entry) =>
-        entry.id === operation.requestId ? { ...entry, donorLessonIds } : entry,
-      ),
-    },
-  };
-}
 
 async function tryDeepening({
   donors,
@@ -66,17 +43,20 @@ async function tryDeepening({
     return null;
   }
 
-  const state = withDonors({ donors, operation, state: result.state });
+  const donorKeys = new Set(donors.map(({ lessonId }) => getLessonKey(lessonId)));
 
   const change = await computeChange({
     baseline,
     context,
     deepeningKeep: new Set(
-      context.items.filter((item) => item.status !== "skipped").map((item) => getItemKey(item)),
+      context.items
+        .filter((item) => item.status !== "skipped")
+        .map((item) => getItemKey(item))
+        .filter((key) => !donorKeys.has(key)),
     ),
     openedKeys: [...opened],
     operations,
-    state,
+    state: result.state,
   });
 
   const trade = verifyDeepening({ computed: change.computed, donors, operation, request });
@@ -192,10 +172,12 @@ export async function computeDeepening({
   allowShrink = true,
   context,
   operation,
+  suggestMinutes,
 }: {
   allowShrink?: boolean;
   context: PlanContext;
   operation: DeepenTopicOperation;
+  suggestMinutes?: boolean;
 }): Promise<ComputedChange> {
   const { graph } = context.state;
   const skill = graph.skills.find((entry) => entry.skillId === operation.skillId);
@@ -270,6 +252,10 @@ export async function computeDeepening({
     if (funded) {
       return funded;
     }
+  }
+
+  if (!suggestMinutes) {
+    return unchanged;
   }
 
   const suggestedMinutes = await findMinimumMinutes({ operation: available, request });

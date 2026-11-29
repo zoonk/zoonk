@@ -2,7 +2,6 @@ import "server-only";
 import { type LessonGetPayload, prisma, sql } from "@zoonk/db";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { toStems } from "../../library/exams/topic-key";
 import { LESSON_DOCUMENT } from "../../library/identity/_utils/search-documents";
 import {
   findRankedIds,
@@ -102,10 +101,9 @@ function matchesSkill({
   skillId: string;
   skillName: string;
 }) {
-  const stems = new Set(toStems(skillName));
-
   return row.skills.some(
-    ({ skill }) => skill.id === skillId || toStems(skill.name).some((stem) => stems.has(stem)),
+    ({ skill }) =>
+      skill.id === skillId || matchesObjective({ objective: skillName, text: skill.name }),
   );
 }
 

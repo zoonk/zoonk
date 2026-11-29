@@ -10,6 +10,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { loadLessonSpecInputs } from "../library/curriculum/lesson-spec-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { parsePlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { changeGoalPlan } from "../plans/change-goal-plan";
@@ -181,13 +182,22 @@ describe("deepening the topic in a lesson thread", () => {
 
   it("replaces only the same thread's card and keeps its exam area's lessons", async () => {
     const { goal, library, plan, skill, thread, user } = await setup(22);
-    const relatedSkill = await skillFixture({ name: `${skill.name} avançado` });
 
-    const [wrong, right] = await Promise.all([
+    const [relatedSkill, unrelatedSkill] = await Promise.all([
+      skillFixture({ name: `${skill.name} avançado` }),
+      skillFixture({ name: `${skill.name.split(" ")[0]} direito financeiro` }),
+    ]);
+
+    const [wrong, right, unrelated] = await Promise.all([
       extraLesson({ skillId: skill.skillId, title: "Árvores binárias", userId: user.id }),
       extraLesson({
         skillId: relatedSkill.id,
         title: "Aplicações de pilhas e filas",
+        userId: user.id,
+      }),
+      extraLesson({
+        skillId: unrelatedSkill.id,
+        title: "Pilhas e filas de precatórios",
         userId: user.id,
       }),
     ]);
@@ -239,6 +249,7 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [wrong.id] });
+    expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [unrelated.id] });
     await expect(readTarget()).resolves.toStrictEqual(before);
 
     const otherThread = await prisma.lessonQuestionThread.create({
@@ -278,7 +289,7 @@ describe("deepening the topic in a lesson thread", () => {
       input: { status: "declined", timeZone: "UTC" },
     });
 
-    mockDeepening([LAW, OTHER]);
+    mockDeepening([]);
 
     const revised = await proposeTutorPlanChange(
       await asking({ goalId: goal.id, request: REFINE, threadId: thread.id }),
@@ -299,10 +310,8 @@ describe("deepening the topic in a lesson thread", () => {
 
     expect(revised.replaced).toStrictEqual([first.change.id]);
 
-    expect(revised.change.operations[0]).toMatchObject({
-      kind: "deepenTopic",
-      payFrom: [LAW, OTHER],
-    });
+    expect(revised.change.operations[0]).toMatchObject({ kind: "deepenTopic" });
+    expect(revised.change.operations[0]).not.toHaveProperty("payFrom");
 
     expect(nameTopicSkills).not.toHaveBeenCalled();
     expect(revised.change.deepen?.donors.length).toBeGreaterThan(0);
@@ -338,7 +347,7 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(stored.settings).lessonRedos).toMatchObject([
-      { changeId: revised.change.id, lessonId: expect.any(String), status: "pending" },
+      { id: revised.change.id, lessonId: expect.any(String), status: "pending" },
     ]);
 
     await expect(
@@ -355,6 +364,125 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     expect(parsePlanSettings(restored.settings).lessonRedos ?? []).toStrictEqual([]);
+  });
+
+  it("brings donor lessons back when the learner adds study time", async () => {
+    const { goal, plan, skill, thread, user } = await setup(22);
+    await extraLesson({ skillId: skill.skillId, title: `Aplicações de ${TITLE}`, userId: user.id });
+    mockPlanWords([{ kind: "deepenTopic", objective: null, payFrom: [LAW, OTHER], revise: false }]);
+
+    const proposal = await proposeTutorPlanChange(
+      await asking({
+        goalId: goal.id,
+        request: `${ASK} Tira de ${LAW} e ${OTHER}.`,
+        threadId: thread.id,
+      }),
+    );
+
+    if (proposal.status !== "proposed") {
+      throw new Error(`Expected a funded deepening, got ${proposal.status}`);
+    }
+
+    const [operation] = proposal.change.operations;
+
+    if (operation?.kind !== "deepenTopic" || !operation.donorLessonIds?.length) {
+      throw new Error("The fixture must trade at least one lesson");
+    }
+
+    const donorsOnPlan = () =>
+      prisma.planItem.count({
+        where: { lessonId: { in: operation.donorLessonIds }, planId: plan.id, status: "todo" },
+      });
+
+    await expect(
+      decidePlanChange({
+        changeId: proposal.change.id,
+        goalId: goal.id,
+        input: { quote: proposal.change.quote, status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" } });
+
+    await expect(donorsOnPlan()).resolves.toBe(0);
+
+    await expect(
+      changeGoalPlan({
+        goalId: goal.id,
+        input: { operations: [{ kind: "setDailyMinutes", minutes: 240 }], timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(donorsOnPlan()).resolves.toBe(operation.donorLessonIds.length);
+  });
+
+  it("reports the other requests when a matching topic takes the proposal", async () => {
+    const { goal, user } = await setup(40);
+
+    const thread = await prisma.lessonQuestionThread.create({
+      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    });
+
+    mockPlanWords([
+      { kind: "setDailyMinutes", minutes: 60 },
+      {
+        kind: "addTopics",
+        startDate: null,
+        topics: [
+          { area: DEVELOPMENT, description: TITLE, name: TITLE },
+          { area: DEVELOPMENT, description: "Directed graphs", name: "Grafos dirigidos" },
+        ],
+      },
+    ]);
+
+    await expect(
+      proposeTutorPlanChange(
+        await asking({
+          goalId: goal.id,
+          request: `60 minutos por dia e mais aulas sobre ${TITLE} e grafos dirigidos`,
+          threadId: thread.id,
+        }),
+      ),
+    ).resolves.toMatchObject({
+      leftOut: ["60 minutes a day", "add lessons on Grafos dirigidos"],
+      status: "proposed",
+    });
+
+    expect(nameTopicSkills).not.toHaveBeenCalled();
+  });
+
+  it("explains when an unwritten topic is already scheduled", async () => {
+    const { anchor, goal, plan, user } = await setup(40, { finished: false });
+
+    const item = await prisma.planItem.findFirstOrThrow({
+      where: { lessonId: anchor.id, planId: plan.id, status: "todo" },
+    });
+
+    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
+
+    const thread = await prisma.lessonQuestionThread.create({
+      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    });
+
+    mockPlanWords([
+      {
+        kind: "addTopics",
+        startDate: null,
+        topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }],
+      },
+    ]);
+
+    await expect(
+      proposeTutorPlanChange(
+        await asking({
+          goalId: goal.id,
+          request: `Quero mais aulas sobre ${TITLE}`,
+          threadId: thread.id,
+        }),
+      ),
+    ).resolves.toMatchObject({
+      plannedTopic: { date: item.scheduledFor?.toISOString().slice(0, 10), title: TITLE },
+      reason: "alreadyIn",
+      status: "unchanged",
+    });
   });
 
   it("clears a waiting card when a plan rebuild finds its anchor unavailable", async () => {
@@ -418,7 +546,15 @@ describe("deepening the topic in a lesson thread", () => {
     ).resolves.toMatchObject({ change: { status: "applied" } });
 
     const lessonId = await prepareDeepeningLesson(input);
-    expect(lessonId).toBeTruthy();
+
+    if (!lessonId) {
+      throw new Error("The approved written lesson must have an ID");
+    }
+
+    await expect(loadLessonSpecInputs(lessonId)).resolves.toMatchObject({
+      prompt: { deepening: { anchor: { title: TITLE }, objective: TITLE } },
+    });
+
     await expect(prepareDeepeningLesson(input)).resolves.toBe(lessonId);
 
     await expect(

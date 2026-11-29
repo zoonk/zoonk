@@ -1,3 +1,4 @@
+import { type ExistingPlanItem } from "../planner/plan-items";
 import { type LessonRedo, type PlanSettings } from "../planner/plan-state";
 
 export function readLessonRedos(
@@ -30,53 +31,60 @@ export function removeLessonRedos(
   }
 
   const { lessonRedos, ...rest } = settings;
-  const kept = lessonRedos.filter((redo) => redo.changeId !== changeId || redo.status === "done");
+  const kept = lessonRedos.filter((redo) => redo.id !== changeId || redo.status === "done");
 
   return kept.length > 0 ? { ...rest, lessonRedos: kept } : rest;
 }
 
-export function getDueLessonRedos({
-  day,
-  redos,
-}: {
-  day: string;
-  redos: readonly LessonRedo[];
-}): LessonRedo[] {
-  const used = new Set(redos.flatMap((redo) => (redo.completedOn === day ? [redo.lessonId] : [])));
-
-  return redos.filter((redo) => {
-    if (redo.status !== "pending" || redo.from > day || used.has(redo.lessonId)) {
-      return false;
-    }
-
-    used.add(redo.lessonId);
-    return true;
-  });
-}
+type RedoDay = { day: string; minutes: number; replacesDay?: boolean };
 
 export function listLessonRedoDates({
   days,
-  redos,
+  items = [],
+  settings,
 }: {
-  days: Iterable<string>;
-  redos: readonly LessonRedo[];
+  days: Iterable<RedoDay>;
+  items?: readonly Pick<ExistingPlanItem, "lessonId" | "status">[];
+  settings: Pick<PlanSettings, "lessonRedos" | "writingSchedule">;
 }): Map<string, string> {
-  let remaining = [...redos];
-  const schedule = new Map<string, string>();
+  const dates = new Map<string, string>();
+  const redos = readLessonRedos(settings);
 
-  for (const day of days) {
-    const due = getDueLessonRedos({ day, redos: remaining });
+  if (redos.length === 0) {
+    return dates;
+  }
 
-    for (const redo of due) {
-      schedule.set(redo.id, day);
+  const upcoming = new Set(
+    items.flatMap(({ lessonId, status }) => (lessonId && status === "todo" ? [lessonId] : [])),
+  );
+
+  const pending = redos.filter((redo) => redo.status === "pending" && !upcoming.has(redo.lessonId));
+
+  const completed = Map.groupBy(
+    redos.filter((redo) => redo.status === "done"),
+    (redo) => redo.completedOn,
+  );
+
+  const tests = new Set(
+    settings.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
+  );
+
+  for (const { day, minutes, replacesDay } of days) {
+    if (dates.size === pending.length) {
+      break;
     }
 
-    remaining = remaining.filter((redo) => !schedule.has(redo.id));
+    if (minutes > 0 && !replacesDay && !tests.has(day)) {
+      const used = new Set(completed.get(day)?.map(({ lessonId }) => lessonId));
 
-    if (remaining.every((redo) => redo.status === "done")) {
-      break;
+      for (const redo of pending) {
+        if (!dates.has(redo.id) && redo.from <= day && !used.has(redo.lessonId)) {
+          dates.set(redo.id, day);
+          used.add(redo.lessonId);
+        }
+      }
     }
   }
 
-  return schedule;
+  return dates;
 }

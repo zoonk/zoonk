@@ -11,7 +11,9 @@ import { decidePlanChange } from "../plans/decide-plan-change";
 import { getGoalPlan } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
+import { loadSessionBuildInput } from "./_utils/load-build-inputs";
 import { openStudyDay } from "./open-study-day";
+import { buildSessionBlocks } from "./session-builder";
 
 const STUDY_DAY = "2026-09-30";
 const MISSED_DAY = "2026-09-29";
@@ -33,13 +35,7 @@ async function setup() {
     status: "applied",
   });
 
-  const redo = {
-    changeId: change.id,
-    from: MISSED_DAY,
-    id: randomUUID(),
-    lessonId: lesson.id,
-    minutes: 4,
-  };
+  const redo = { from: MISSED_DAY, id: change.id, lessonId: lesson.id, minutes: 4 };
 
   const pending = { ...redo, id: randomUUID() };
   const settings = addLessonRedos(parsePlanSettings(plan.settings), [redo, pending]);
@@ -199,7 +195,53 @@ describe("requested lesson redos", () => {
     ).resolves.toMatchObject([{ payload: { lessonRedoId: pending.id } }]);
   });
 
-  it("keeps a completed redo and removes its pending sibling when restoring the plan", async () => {
+  it("keeps the redo date in Plan and Today aligned across a written test", async () => {
+    const { goal, plan, redo, user } = await setup();
+    const row = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const settings = parsePlanSettings(row.settings);
+    const next = "2026-10-01";
+
+    await prisma.plan.update({
+      data: {
+        settings: {
+          ...settings,
+          writingSchedule: [
+            { date: STUDY_DAY, minutes: 20, tasks: [], test: { day: null, title: "Written test" } },
+          ],
+        },
+      },
+      where: { id: plan.id },
+    });
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: {
+        pendingRedos: expect.arrayContaining([
+          { date: next, id: redo.id, lessonId: redo.lessonId, lessonTitle: expect.any(String) },
+        ]),
+      },
+      status: "ready",
+    });
+
+    async function todayRedos(date: string) {
+      const input = await loadSessionBuildInput({
+        goal,
+        localDate: new Date(date),
+        now: new Date(),
+        timeZone: TIME_ZONE,
+        userId: user.id,
+      });
+
+      return buildSessionBlocks(input).blocks.filter(
+        ({ payload }) => payload.returning === "asked",
+      );
+    }
+
+    await expect(todayRedos(STUDY_DAY)).resolves.toStrictEqual([]);
+    vi.setSystemTime(daysAgo(-1));
+    await expect(todayRedos(next)).resolves.toMatchObject([{ payload: { lessonRedoId: redo.id } }]);
+  });
+
+  it("keeps its completed redo when restoring the plan", async () => {
     const { change, goal, plan, read, redo } = await setup();
     const current = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const settings = parsePlanSettings(current.settings);
@@ -208,9 +250,7 @@ describe("requested lesson redos", () => {
       data: {
         settings: {
           ...settings,
-          lessonRedos: readLessonRedos(settings).map((item) =>
-            item.id === redo.id ? { ...item, completedOn: STUDY_DAY, status: "done" } : item,
-          ),
+          lessonRedos: [{ ...redo, completedOn: STUDY_DAY, status: "done" }],
         },
       },
       where: { id: plan.id },

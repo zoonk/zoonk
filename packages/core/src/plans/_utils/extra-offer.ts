@@ -154,6 +154,7 @@ export async function computeCheckedChange(
   request: Parameters<typeof computeChange>[0] & {
     allowDeepeningShrink?: boolean;
     fitOffer?: boolean;
+    suggestDeepeningMinutes?: boolean;
   },
 ) {
   const deepen = request.operations.find((operation) => operation.kind === "deepenTopic");
@@ -163,6 +164,7 @@ export async function computeCheckedChange(
       allowShrink: request.allowDeepeningShrink,
       context: request.context,
       operation: deepen,
+      suggestMinutes: request.suggestDeepeningMinutes,
     });
   }
 

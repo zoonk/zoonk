@@ -301,6 +301,7 @@ export async function proposeChange({
       context,
       operations: result.operations,
       state: result.state,
+      suggestDeepeningMinutes: deepening,
     }),
     findOfficialDate({ context, operations }),
   ]);

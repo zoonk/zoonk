@@ -117,7 +117,7 @@ export async function prepareDeepening({
     kind: "deepenTopic",
     lessonIds: ready.map(({ id }) => id),
     objective,
-    ...(payFrom && { payFrom }),
+    ...(payFrom?.length && { payFrom }),
     redo: finished
       ? {
           from: toIsoDate(addDays(context.today, 1)),
@@ -130,13 +130,15 @@ export async function prepareDeepening({
   };
 }
 
+export type PlannedTopic = { date: string | null; title: string };
+
 export async function matchPlannedTopic({
   context,
   objective,
 }: {
   context: PlanContext;
   objective: string;
-}): Promise<PlanEditLesson | null | undefined> {
+}): Promise<PlanEditLesson | { plannedTopic: PlannedTopic } | undefined> {
   const skills = context.state.graph.skills.filter((skill) =>
     matchesObjective({ objective, text: skill.name }),
   );
@@ -145,7 +147,8 @@ export async function matchPlannedTopic({
 
   const matches = context.items.filter(
     (item) =>
-      item.lessonId &&
+      item.kind === "lesson" &&
+      item.status !== "skipped" &&
       (direct.has(item.skillId ?? "") || matchesObjective({ objective, text: item.titleSnapshot })),
   );
 
@@ -175,5 +178,18 @@ export async function matchPlannedTopic({
     }
   }
 
-  return direct.size > 0 || matches.length > 0 ? null : undefined;
+  const [upcoming] = matches
+    .filter(
+      (item) => item.status === "todo" && item.scheduledFor && item.scheduledFor >= context.today,
+    )
+    .toSorted((a, b) => Number(a.scheduledFor) - Number(b.scheduledFor));
+
+  return direct.size > 0 || matches.length > 0
+    ? {
+        plannedTopic: {
+          date: upcoming?.scheduledFor ? toIsoDate(upcoming.scheduledFor) : null,
+          title: objective,
+        },
+      }
+    : undefined;
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { createLibraryLesson } from "../library/lessons/create-library-lesson";
+import { getDeepeningLessonIdentityKey } from "../library/lessons/deepening-lesson-identity";
 import { findDeepenLessons, loadDeepenAnchor } from "./_utils/deepen-library";
 import { markPlanWrite } from "./_utils/mark-plan-write";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
@@ -11,8 +11,6 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type PlanDeepening } from "./planner/deepening-settings";
 import { DEFAULT_LESSON_MINUTES } from "./planner/plan-units";
-
-const DEEPENING_LESSON_PREFIX = "plan-deepening:";
 
 async function findOrCreateLesson({
   context,
@@ -46,9 +44,10 @@ async function findOrCreateLesson({
     description: entry.objective,
     estimatedMinutes: DEFAULT_LESSON_MINUTES,
     homeChapterId: null,
-    identityKey: scopeIdentityKey({
-      key: `${DEEPENING_LESSON_PREFIX}${entry.id}`,
+    identityKey: getDeepeningLessonIdentityKey({
+      anchorId: anchor.id,
       ownerId: userId,
+      requestId: entry.id,
     }),
     language: anchor.language,
     level: anchor.level,

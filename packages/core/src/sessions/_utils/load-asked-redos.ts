@@ -1,5 +1,5 @@
 import "server-only";
-import { getDueLessonRedos, readLessonRedos } from "../../plans/_utils/lesson-redos";
+import { listLessonRedoDates, readLessonRedos } from "../../plans/_utils/lesson-redos";
 import { loadLessonRedoLessons } from "../../plans/_utils/load-lesson-redo-lessons";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type ExistingPlanItem } from "../../plans/planner/plan-items";
@@ -25,19 +25,17 @@ export async function loadAskedRedos({
 }): Promise<PlannedBlock[]> {
   const redos = readLessonRedos(settings);
 
-  if (redos.length === 0 || dailyMinutes <= 0 || mockReplacesDay) {
+  if (redos.length === 0) {
     return [];
   }
 
-  const pending = new Set(
-    items.flatMap(({ lessonId, status }) => (lessonId && status === "todo" ? [lessonId] : [])),
-  );
-
-  const due = getDueLessonRedos({
-    day: toIsoDate(date),
-    redos: redos.filter((redo) => !pending.has(redo.lessonId)),
+  const dates = listLessonRedoDates({
+    days: [{ day: toIsoDate(date), minutes: dailyMinutes, replacesDay: mockReplacesDay }],
+    items,
+    settings,
   });
 
+  const due = redos.filter((redo) => dates.has(redo.id));
   const rows = await loadLessonRedoLessons(due, userId);
   const lessons = new Map(rows.map((row) => [row.id, row]));
 

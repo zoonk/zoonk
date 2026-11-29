@@ -27,15 +27,14 @@ function markDeepeningUnits({
   }
 
   const pinned = new Set(settings.deepenings.flatMap((entry) => entry.lessonIds));
-  const donors = new Set(settings.deepenings.flatMap((entry) => entry.donorLessonIds));
 
   const kept = units.filter((unit) => {
     if (unit.kind !== "lesson") {
       return true;
     }
 
-    if (unit.lessonId && (pinned.has(unit.lessonId) || donors.has(unit.lessonId))) {
-      return !donors.has(unit.lessonId);
+    if (unit.lessonId && pinned.has(unit.lessonId)) {
+      return true;
     }
 
     return deepeningKeep?.has(unit.key) ?? true;
@@ -114,7 +113,6 @@ export function applyDeepening({
   const settings = operation.redo
     ? addLessonRedos(state.settings, [
         {
-          changeId: operation.requestId,
           from: operation.redo.from < today ? today : operation.redo.from,
           id: operation.requestId,
           lessonId: operation.anchorLessonId,
@@ -132,7 +130,6 @@ export function applyDeepening({
           ...existing,
           {
             anchorLessonId: operation.anchorLessonId,
-            donorLessonIds: [],
             id: operation.requestId,
             lessonIds: operation.lessonIds,
             objective: operation.objective,

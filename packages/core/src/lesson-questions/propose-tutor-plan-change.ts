@@ -8,6 +8,7 @@ import {
   proposeChange,
 } from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
+import { type PlannedTopic } from "../plans/_utils/deepen-request";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
 import { loadPlanAtToken } from "../plans/_utils/plan-token";
@@ -21,7 +22,7 @@ import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
 
-/** leftOut contains learner requests no supported plan operation covered; the buddy must answer them separately. */
+/** Requests the card does not cover, which the buddy answers separately. */
 type LeftOut = { leftOut: string[] };
 
 export type TutorPlanChangeResult =
@@ -34,7 +35,12 @@ export type TutorPlanChangeResult =
       status: "proposed";
     })
   | (LeftOut & { error: PlanOperationError; status: "invalid" })
-  | (LeftOut & { minutes?: number; reason: UnchangedFocusReason; status: "unchanged" })
+  | (LeftOut & {
+      minutes?: number;
+      plannedTopic?: PlannedTopic;
+      reason: UnchangedFocusReason;
+      status: "unchanged";
+    })
   | { status: "notFound" | "notReady" | "notUnderstood" | "unauthorized" };
 
 /** A generation that loses its claim must leave its proposal declined and unseen. */
@@ -116,7 +122,14 @@ async function proposeForGoal({
   const deepening = data.operations.some((operation) => operation.kind === "deepenTopic");
 
   if (!data.understood) {
-    return { status: "notUnderstood" };
+    return data.plannedTopic
+      ? {
+          leftOut: data.leftOut,
+          plannedTopic: data.plannedTopic,
+          reason: "alreadyIn",
+          status: "unchanged",
+        }
+      : { status: "notUnderstood" };
   }
 
   return withPlanRetry(async () => {

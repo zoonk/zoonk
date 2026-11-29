@@ -84,7 +84,6 @@ export const planGraphSchema = z.object({
 });
 
 const lessonRedoSchema = z.object({
-  changeId: z.string(),
   completedOn: isoDateSchema.optional(),
   from: isoDateSchema,
   id: z.string(),

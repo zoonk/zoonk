@@ -1,6 +1,6 @@
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { matchAreas } from "./plan-edit-areas";
+import { matchAreas, matchNamedAreas } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -34,6 +34,7 @@ type PlanEditOperation =
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
   | { kind: "addExamStrategy" }
   | {
+      clearDonorRestriction?: true;
       kind: "deepenTopic";
       lessons?: number;
       objective: string | null;
@@ -91,6 +92,7 @@ type Context = {
   };
   areas: readonly string[];
   goalKind: string;
+  request?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
@@ -257,19 +259,18 @@ function toDeepenOperation({
     return null;
   }
 
-  const payFrom = toAreas({ context, values: change.areas }).filter((area) => area !== target.area);
-  const objective = change.topics?.[0]?.name.trim() || null;
+  const payFrom = matchNamedAreas({ ...context, exclude: target.area, values: change.areas });
 
-  const lessons =
-    typeof change.lessons === "number" && change.lessons > 0
-      ? Math.min(change.lessons, MAX_DEEPENING_LESSONS)
-      : undefined;
+  const lessons = Math.min(change.lessons ?? 0, MAX_DEEPENING_LESSONS);
 
   return {
+    ...(revise &&
+      change.areas?.length === 0 &&
+      context.openProposal?.payFrom?.length && { clearDonorRestriction: true as const }),
     kind: "deepenTopic",
-    ...(lessons !== undefined && { lessons }),
-    objective,
-    ...(change.areas !== null && { payFrom }),
+    ...(lessons > 0 && { lessons }),
+    objective: change.topics?.[0]?.name.trim() || null,
+    ...(payFrom.length > 0 && { payFrom }),
     revise,
   };
 }

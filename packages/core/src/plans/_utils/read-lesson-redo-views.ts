@@ -28,28 +28,22 @@ export async function readLessonRedoViews({ goal, items, state, today }: PlanCon
     ),
   );
 
-  const writingTests = new Set(
-    settings.writingSchedule?.flatMap(({ date, test }) => (test ? [date] : [])),
-  );
-
   function* availableDays() {
     for (let index = 0; index < MAX_PLAN_DAYS; index += 1) {
       const date = addDays(start, index);
-      const label = toIsoDate(date);
+      const day = toIsoDate(date);
 
-      if (
-        getGoalDayMinutes({ date, goal, planSettings: settings }) > 0 &&
-        !writingTests.has(label) &&
-        !isMockOnlyDay({
+      yield {
+        day,
+        minutes: getGoalDayMinutes({ date, goal, planSettings: settings }),
+        replacesDay: isMockOnlyDay({
           goal,
-          hasMock: mocks.has(label),
+          hasMock: mocks.has(day),
           items,
           planSettings: settings,
           today: date,
-        })
-      ) {
-        yield label;
-      }
+        }),
+      };
 
       if (goal.targetDate && date >= goal.targetDate && !settings.fullCourse) {
         break;
@@ -57,7 +51,7 @@ export async function readLessonRedoViews({ goal, items, state, today }: PlanCon
     }
   }
 
-  const dates = listLessonRedoDates({ days: availableDays(), redos });
+  const dates = listLessonRedoDates({ days: availableDays(), items, settings });
 
   return pending.flatMap((redo) => {
     const lessonTitle = lessons.get(redo.lessonId);

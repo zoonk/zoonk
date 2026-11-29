@@ -5,7 +5,7 @@ import { fromIsoDate } from "./plan-calendar";
 import { parsePlanSettings } from "./plan-state";
 import { type PlanDay, getLessonCapacity } from "./schedule-units";
 
-const REDO = { changeId: "change", from: "2026-10-01", id: "redo", lessonId: "lesson", minutes: 5 };
+const REDO = { from: "2026-10-01", id: "redo", lessonId: "lesson", minutes: 5 };
 const STUDY: PlanDay["shape"] = { events: [], minutes: 20, open: true, phase: 0, share: 1 };
 
 describe(reserveLessonRedoTime, () => {
@@ -39,7 +39,10 @@ describe(reserveLessonRedoTime, () => {
     });
 
     const retried = addLessonRedos(settings, [REDO, { ...REDO, id: "next" }]);
-    const undone = removeLessonRedos(retried, { changeId: REDO.changeId });
+
+    const undone = removeLessonRedos(removeLessonRedos(retried, { changeId: REDO.id }), {
+      changeId: "next",
+    });
 
     const result = reserveLessonRedoTime({
       days: [
