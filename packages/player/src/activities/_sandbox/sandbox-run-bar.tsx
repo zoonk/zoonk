@@ -123,8 +123,13 @@ export function SandboxRunBar({
     return (
       <div className="flex flex-col gap-2" role="alert">
         <RunFailure tone="neutral">{problemText}</RunFailure>
-        <Button className="self-start" onClick={onRetry} variant="outline">
-          <RotateCcw aria-hidden="true" />
+        <Button
+          className="self-start"
+          icon={<RotateCcw aria-hidden="true" />}
+          onClick={onRetry}
+          size="lg"
+          variant="outline"
+        >
           {t("Try again")}
         </Button>
       </div>

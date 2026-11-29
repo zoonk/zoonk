@@ -53,11 +53,19 @@ export function GateWords({
 }
 
 /** The one action that leads to paying. `link` is the host's own outside the app's frame. */
-export function SubscribeAction({ href, link: Link }: { href: string; link: GateLink }) {
+export function SubscribeAction({
+  href,
+  link: Link,
+  size = "sm",
+}: {
+  href: string;
+  link: GateLink;
+  size?: "lg" | "sm";
+}) {
   const t = useExtracted();
 
   return (
-    <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={href}>
+    <Link className={buttonVariants({ size, variant: "outline" })} href={href}>
       {t("Subscribe")}
     </Link>
   );

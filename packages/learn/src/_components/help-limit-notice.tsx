@@ -122,6 +122,8 @@ export type CallLimit = {
 type LimitLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
 
 type LimitNoticeProps = {
+  /** `lg` where the way on takes the place of a large action, such as Run, at that action's size. */
+  actionSize?: "lg" | "sm";
   className?: string;
   linkComponent: LimitLink;
   routes: { signUp: string; upgrade: string };
@@ -159,28 +161,30 @@ export function hasWayOn(limit: NoticeLimit): boolean {
 }
 
 function toWayOn({
+  actionSize,
   limit,
   linkComponent,
   routes,
 }: Omit<LimitNoticeProps, "className"> & { limit: NoticeLimit }): ReactNode {
   if (needsAccount(limit)) {
-    return <CreateAccountLink href={routes.signUp} />;
+    return <CreateAccountLink href={routes.signUp} size={actionSize} />;
   }
 
   return subscribingLifts(limit) ? (
-    <SubscribeAction href={routes.upgrade} link={linkComponent} />
+    <SubscribeAction href={routes.upgrade} link={linkComponent} size={actionSize} />
   ) : null;
 }
 
 function LimitNoticeBody({
   action,
+  actionSize,
   className,
   limit,
   linkComponent,
   routes,
   words,
 }: LimitNoticeProps & { action?: ReactNode; limit: NoticeLimit; words: LimitWords }) {
-  const wayOn = words.opened ? null : toWayOn({ limit, linkComponent, routes });
+  const wayOn = words.opened ? null : toWayOn({ actionSize, limit, linkComponent, routes });
 
   return (
     <div className={cn("flex flex-col items-start gap-2", className)}>

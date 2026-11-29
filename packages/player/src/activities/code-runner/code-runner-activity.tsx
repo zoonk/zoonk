@@ -163,7 +163,7 @@ export function CodeRunnerActivity({
 
       {!isChecked && (
         <div aria-live="polite" className="empty:hidden">
-          {limit && <LessonHelpLimitNotice kind="runs" limit={limit} />}
+          {limit && <LessonHelpLimitNotice actionSize="lg" kind="runs" limit={limit} />}
         </div>
       )}
 
