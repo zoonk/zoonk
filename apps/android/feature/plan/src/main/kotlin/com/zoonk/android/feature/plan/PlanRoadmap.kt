@@ -101,7 +101,7 @@ internal fun PlanRoadmap(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val bandsFit = MIN_BAND_WIDTH * phases.size + BAND_GAP * (phases.size - 1) <= maxWidth
-        // A plan with one phase has no phases to set side by side, but its bar still ends on its finish.
+        // A plan with one phase has no phases to set side by side: its bar says when it ends.
         if (phases.size == 1 || maxWidth < FULL_ROADMAP_WIDTH || !bandsFit) {
             RoadmapCompact(page, phases, onOpenPath)
         } else {
@@ -179,46 +179,33 @@ private fun RoadmapCompact(
         modifier = clickable.padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RoadmapMeter(phases, Modifier.weight(1f))
-            CompactFinish(page)
-            // One phase has no place to say under the bar, so the way to its path ends the bar.
-            if (phases.size == 1 && onOpen != null) ListRowChevron()
-        }
-        if (phases.size > 1) CompactLine(phases, position, onOpen)
+        RoadmapMeter(phases, Modifier.fillMaxWidth())
+        CompactLine(page, phases, position, onOpen)
     }
 }
 
-/** Main's `CompactFinish`: where the bar ends, as the full timeline's axis ends: the flag and the goal's date, or open. */
-@Composable
-private fun CompactFinish(page: PlanPageState) {
-    val finish = page.finish ?: return
-    val words = planDate(finish.date, page.today, finish.estimate, finish.month, finish.year)
-    val label = stringResource(page.finishLabel())
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Row(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "$label, ${words.spoken}" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(14.dp * glyphScale()), tint = color)
-        Text(words.text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
-    }
-}
-
+/** Main's line under the bar: "Phase 1 of 4" and that phase's end. One phase is the whole plan: no place to name, and its end is the plan's finish. */
 @Composable
 private fun CompactLine(
+    page: PlanPageState,
     phases: List<PlanPhase>,
     position: RoadmapPosition?,
     onOpen: (() -> Unit)?,
 ) {
+    val only = phases.singleOrNull()
+    val end = if (only == null) position?.end else phaseEnd(page, only).takeUnless { page.isPaused }
+    val shown = if (only == null) position != null || onOpen != null else end != null || onOpen != null
+    if (!shown) return
+
     val done = phases.count { it.state == PlanPhase.State.DONE }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (position != null) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+    ) {
+        if (only == null && position != null) {
             PositionLine(position, Modifier.weight(1f))
-            position.end?.let { PhaseEndLine(it) }
-        } else if (onOpen != null) {
+        } else if (only == null) {
             Text(
                 text = pluralStringResource(R.plurals.plan_phases_done, phases.size, done, phases.size),
                 modifier = Modifier.weight(1f),
@@ -226,6 +213,7 @@ private fun CompactLine(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        end?.let { PhaseEndLine(it) }
         if (onOpen != null) ListRowChevron()
     }
 }
