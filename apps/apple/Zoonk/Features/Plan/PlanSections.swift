@@ -89,8 +89,9 @@ struct PlanRoadmapContent: View {
   let structure: GoalSyllabus?
 
   var body: some View {
-    // A paused plan has no place in time until the learner resumes.
-    if !context.plan.roadPhases.isEmpty, !context.isPaused {
+    // Main's: one phase is the whole plan, so there's nothing to place the learner in, and a
+    // paused plan has no place in time until the learner resumes.
+    if context.plan.roadPhases.count >= 2, !context.isPaused {
       if structure != nil {
         Button {
           context.show(.path)
@@ -127,8 +128,7 @@ struct RoadmapPhaseRow: View {
 
 }
 
-/// Main's phase bar, then the line under it: "Phase 1 of 4", then the phase's end. One phase is the
-/// whole plan, so it has no place to name, and its end is the plan's finish.
+/// Main's phase bar, then the line under it: "Phase 1 of 4", then the phase's end.
 private struct RoadmapCompact: View {
   @Environment(\.legibilityWeight) private var legibilityWeight
 
@@ -137,9 +137,7 @@ private struct RoadmapCompact: View {
 
   var body: some View {
     let phases = context.plan.roadPhases
-    let currentIndex = phases.count > 1 ? phases.firstIndex { $0.state == .current } : nil
-    let phase = phases.count == 1 ? phases.first : currentIndex.map { phases[$0] }
-    let end = context.isPaused ? nil : phase.flatMap { context.plan.phaseEnd($0) }
+    let currentIndex = phases.firstIndex { $0.state == .current }
 
     VStack(alignment: .leading, spacing: 8) {
       MeterParts(
@@ -150,24 +148,22 @@ private struct RoadmapCompact: View {
               ? .currentPhase(phase.lessonShare) : .share(phase.lessonShare))
         }, minimumWidth: 24)
 
-      if currentIndex != nil || end != nil || opens {
-        line(phases: phases, currentIndex: currentIndex, end: end)
-      }
+      line(phases: phases, currentIndex: currentIndex)
     }
     .accessibilityElement(children: .combine)
   }
 
-  private func line(phases: [PlanPhase], currentIndex: Int?, end: PhaseEnd?) -> some View {
+  private func line(phases: [PlanPhase], currentIndex: Int?) -> some View {
     HStack(spacing: 12) {
-      if currentIndex != nil || phases.count == 1 {
+      if let currentIndex {
+        let phase = phases[currentIndex]
+
         // Main's `plan-roadmap`: its value and chevron end on the edge; it has no row's label.
         RowLayout(piece: .planRoadmap) {
         } words: {
-          if let currentIndex {
-            position(number: currentIndex + 1, count: phases.count)
-          }
+          position(number: currentIndex + 1, count: phases.count)
         } value: {
-          if let end {
+          if !context.isPaused, let end = context.plan.phaseEnd(phase) {
             Text(verbatim: end.line)
               .foregroundStyle(.mutedForeground)
               .accessibilityLabel(Text(verbatim: end.spoken))
