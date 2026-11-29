@@ -55,8 +55,16 @@ describe(getPracticeTutorItem, () => {
     });
   });
 
-  it("offers no buddy on the screen of ideas when the mistake's content has none", () => {
+  it("keeps the lesson's buddy on the screen of ideas when the replayed question has none", () => {
     const state = createPracticeState([gapEntry(false)]);
-    expect(getPracticeTutorItem({ state, step: state.steps[0] })).toBeNull();
+    const [step] = state.steps;
+
+    expect(getPracticeTutorItem({ state, step })).toMatchObject({
+      lesson: { id: LESSON.id, step: null },
+    });
+
+    expect(
+      getPracticeTutorItem({ state: practiceReducer(state, { type: "start" }), step }),
+    ).toBeNull();
   });
 });

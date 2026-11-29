@@ -84,7 +84,7 @@ function ItemTutor({
       const { step } = lesson;
 
       if (!step) {
-        return { kind: "lesson" };
+        return { kind: "lesson", lessonId: lesson.id };
       }
 
       const where = { mistakeId: step.mistakeId, step: { id: step.id }, stepIndex: item.position };

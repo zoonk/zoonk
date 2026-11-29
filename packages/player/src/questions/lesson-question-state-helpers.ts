@@ -168,6 +168,10 @@ export function isSameDraftContext({
     return current.itemId === next.itemId;
   }
 
+  if (current.kind === "lesson" && next.kind === "lesson") {
+    return current.lessonId === next.lessonId;
+  }
+
   return true;
 }
 

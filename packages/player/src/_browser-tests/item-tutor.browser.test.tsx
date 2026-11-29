@@ -104,7 +104,12 @@ function earlierDayTurns(api: ReturnType<typeof stubTutorApi>) {
   ];
 }
 
-function IdeaScreen({ lessonId }: { lessonId: string }) {
+const FIRST_LESSON = crypto.randomUUID();
+const SECOND_LESSON = crypto.randomUUID();
+
+/** A run whose drills each open on their lesson's ideas, in one mounted tutor. */
+function IdeaScreens() {
+  const [lessonId, setLessonId] = useState(FIRST_LESSON);
   const root = getTaskAsideRootProps();
 
   const item: TutorItem = {
@@ -113,13 +118,17 @@ function IdeaScreen({ lessonId }: { lessonId: string }) {
     itemId: lessonId,
     lesson: { id: lessonId, step: null },
     missed: false,
-    position: 0,
-    text: "Even and odd numbers",
+    position: lessonId === FIRST_LESSON ? 0 : 1,
+    text: lessonId === FIRST_LESSON ? "Even and odd numbers" : "Prime numbers",
   };
 
   return TUTOR.wrap(
     item,
     <div className={root.className} data-aside={root["data-aside"]}>
+      <button onClick={() => setLessonId(SECOND_LESSON)} type="button">
+        Next drill
+      </button>
+
       <TaskAside label="About this question" meta={TUTOR.asideMeta(null)}>
         {TUTOR.aside}
       </TaskAside>
@@ -130,8 +139,7 @@ function IdeaScreen({ lessonId }: { lessonId: string }) {
 describe("the buddy beside a run of questions", () => {
   it("talks about the lesson on the screen of ideas before a drill's questions", async () => {
     const api = stubTutorApi({});
-    const lessonId = crypto.randomUUID();
-    render(<IdeaScreen lessonId={lessonId} />);
+    render(<IdeaScreens />);
 
     await expect
       .element(runAside().getByRole("textbox", { name: "Ask Pip about this screen" }))
@@ -144,6 +152,28 @@ describe("the buddy beside a run of questions", () => {
     expect(api.inputs).toMatchObject([
       { context: { kind: "lesson", stepIds: [] }, suggestion: "simpler" },
     ]);
+  });
+
+  it("opens the next drill's lesson fresh, without the last lesson's conversation", async () => {
+    stubTutorApi({});
+    render(<IdeaScreens />);
+
+    await askFromAside("Why do even numbers end in 0, 2, 4, 6 or 8?");
+    await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
+
+    await page.getByRole("button", { name: "Next drill" }).click();
+
+    await expect.element(dockedConversation()).not.toBeInTheDocument();
+
+    await expect
+      .element(runAside().getByRole("button", { name: /question/u }))
+      .not.toBeInTheDocument();
+
+    await expect.element(composer()).toHaveValue("");
+
+    await expect
+      .element(runAside().getByRole("button", { name: "Explain it more simply" }))
+      .toBeVisible();
   });
 
   it("answers a question typed in the aside before the question is checked", async () => {

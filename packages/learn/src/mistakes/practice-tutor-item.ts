@@ -10,12 +10,16 @@ export function getPracticeTutorItem({
 }: Pick<Run, "state" | "step">): TutorItem | null {
   const { phase } = state;
 
-  if (!step || phase.kind === "ending" || phase.kind === "ended" || !step.entry.tutorAvailable) {
+  if (!step || phase.kind === "ending" || phase.kind === "ended") {
     return null;
   }
 
   if (phase.kind === "idea") {
     return getIdeaTutorItem({ drill: step.entry.drill, position: state.index });
+  }
+
+  if (!step.entry.tutorAvailable) {
+    return null;
   }
 
   const answered = phase.kind === "feedback" && phase.feedback.lessonResult?.checked !== false;
