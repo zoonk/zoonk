@@ -192,7 +192,6 @@ struct MindMapPosition: Codable, Equatable, Hashable, Sendable {
   }
 }
 
-/// Where each learner last was in each deck, on this device only.
 struct MindMapPositions {
   let defaults: UserDefaults
 

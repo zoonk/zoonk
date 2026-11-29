@@ -259,12 +259,6 @@ struct TodaySessionAction: View {
       }
     }
 
-    if session.nextBlock == nil, session.extraTime.available, let count = session.extraTime.maps {
-      return TodayMainAction(
-        kind: .reviewMaps(count: count), isBusy: busy == .keepLearning,
-        failed: failed == .keepLearning, action: keepLearning)
-    }
-
     if !view.upNextLessons.isEmpty, session.nextBlock == nil {
       return TodayMainAction(
         kind: .keepLearning, isBusy: busy == .keepLearning,
@@ -316,7 +310,9 @@ struct TodaySessionAction: View {
       }
 
       return TodayMainAction(
-        kind: .practice(minutes: session.extraTime.minutes), isBusy: busy == .keepLearning,
+        kind: session.extraTime.maps.map { .reviewMaps(count: $0) }
+          ?? .practice(minutes: session.extraTime.minutes),
+        isBusy: busy == .keepLearning,
         failed: failed == .keepLearning, action: keepLearning)
     case .waiting, .unrecognized:
       return nil
@@ -776,7 +772,7 @@ struct TodayDayStatus: View {
           localized: "You're done for today.", table: "Today", comment: "Day done")
       clause = nil
       // The summary has its link here while the main action is another.
-      if keepLearning || session.nextBlock != nil || session.extraTime.maps != nil {
+      if keepLearning || session.nextBlock != nil {
         link = session.id.map { .summary(sessionID: $0) }
       }
     case .waiting where listHolds, .prepare where listHolds:
