@@ -15,6 +15,12 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.segments, [.right, .current, .ahead])
   }
 
+  func testAClockSetBackMidQuestionSendsNoNegativeTime() {
+    let sent = SentAnswer(answer: .choice(0), sender: .check, measuredMs: -5000, failed: nil)
+
+    XCTAssertEqual(sent.durationMs, 0)
+  }
+
   func testFullyAnsweredBlockWaitsForFinish() {
     let state = QuestionBlockState(questions: [
       makeQuestion("a", answered: .init(blank: false, isCorrect: false))
