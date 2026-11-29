@@ -52,6 +52,7 @@ export type CaptureElement = {
   baseline?: number | NotMeasured;
   capTop?: number | NotMeasured;
   capBottom?: number | NotMeasured;
+  fontSize?: number;
   /**
    * The box `capTop` and `capBottom` bound: the face's capitals, or for a script with none
    * (Japanese, Korean) its ideographic face, read from a full-frame glyph in the same fonts.

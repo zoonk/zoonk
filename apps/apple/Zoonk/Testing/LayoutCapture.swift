@@ -1294,6 +1294,7 @@
       let font = style.uiFont(record.dynamicTypeSize, legibility: record.legibility)
       let drawn = LayoutRuns.shared.lines(of: id)
       element["baseline"] = Self.round(baseline)
+      element["fontSize"] = Self.round(font.pointSize)
       element["type"] = style.layoutName
 
       if LayoutFaces.drewOnly(font, drawn) {
@@ -1359,7 +1360,10 @@
     private mutating func systemEnds(
       rowsByCell: [String: [Row]], cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
-      cells.cells.compactMap { cell in
+      let glyphLimit = UIFontMetrics(forTextStyle: .body).scaledValue(
+        for: 24, compatibleWith: window.traitCollection)
+
+      return cells.cells.compactMap { cell in
         guard let rows = rowsByCell[cellKey(cell)], !rows.isEmpty else { return nil }
 
         let contentEnd = records.filter {
@@ -1371,17 +1375,17 @@
 
         guard let contentEnd else { return nil }
 
-        let room = CGRect(
-          x: contentEnd + 1, y: cell.frame.minY + 1, width: cell.contentEnd - contentEnd + 1,
-          height: cell.frame.height - 2)
-        let read = LayoutSystemEnd.read(
-          room: room, shown: picture.shows(cell.frame, host: cell.view),
-          ink: picture.ink(in: room),
-          rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
-
         let row =
           rows.first { $0.frame.minY <= cell.frame.midY && cell.frame.midY <= $0.frame.maxY }
           ?? rows[0]
+        let room = CGRect(
+          x: contentEnd + 1, y: row.frame.minY, width: cell.contentEnd - contentEnd + 1,
+          height: row.frame.height)
+        let read = LayoutSystemEnd.read(
+          room: room, shown: picture.shows(cell.frame, host: cell.view),
+          ink: picture.ink(in: room), glyphLimit: glyphLimit,
+          rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
+
         var element: [String: Any] = [
           "id": "\(row.id).system", "piece": LayoutPiece.listGroup.rawValue, "part": "end",
           "group": row.group, "row": row.id,
@@ -1474,15 +1478,17 @@
     case mirrored
 
     /// `shown`: the whole row is on screen.
-    static func read(room: CGRect, shown: Bool, ink: CGRect?, rightToLeft: Bool = false)
-      -> LayoutSystemEnd
-    {
+    static func read(
+      room: CGRect, shown: Bool, ink: CGRect?, glyphLimit: CGFloat, rightToLeft: Bool = false
+    ) -> LayoutSystemEnd {
       guard !rightToLeft else { return .mirrored }
       guard shown else { return .unreadable(clipped: true) }
       // A scroll indicator's sliver isn't an accessory.
       guard room.width > 1, let ink, ink.width >= 3 else { return .none }
       // Larger than one glyph: the accessory runs into something else.
-      guard ink.width <= 24, ink.height <= 24 else { return .unreadable(clipped: false) }
+      guard ink.width <= glyphLimit, ink.height <= glyphLimit else {
+        return .unreadable(clipped: false)
+      }
       return .glyph(ink)
     }
   }
