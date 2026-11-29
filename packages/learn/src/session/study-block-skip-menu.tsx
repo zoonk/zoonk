@@ -37,7 +37,7 @@ export function StudyBlockSkipItem({
       }
     >
       {putBack ? <CalendarPlusIcon aria-hidden="true" /> : <CalendarMinusIcon aria-hidden="true" />}
-      {putBack ? t("Put back today") : t("Skip for today")}
+      {putBack ? t("Put back today") : t("Skip this for today")}
     </DropdownMenuItem>
   );
 }
@@ -67,9 +67,11 @@ export function TaskStudyBlockSkipMenu({
 export function NamedStudyBlockSkipMenu({
   block,
   onSelect,
+  row = false,
 }: {
   block: DayStep;
   onSelect: ((block: DayStep) => Promise<void>) | undefined;
+  row?: boolean;
 }) {
   const t = useExtracted();
   const title = useBlockTitle();
@@ -79,7 +81,7 @@ export function NamedStudyBlockSkipMenu({
   }
 
   return (
-    <TaskHeaderMenu label={t("More options for {title}", { title: title(block) })}>
+    <TaskHeaderMenu label={t("More options for {title}", { title: title(block) })} row={row}>
       <StudyBlockSkipItem onSelect={() => onSelect(block)} putBack={block.skip === "putBack"} />
     </TaskHeaderMenu>
   );

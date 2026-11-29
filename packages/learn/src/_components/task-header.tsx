@@ -110,17 +110,20 @@ function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | true {
 
 /**
  * The bare "…" that ends a task's header, a bar or a line. `label` names the menu when it isn't
- * about the screen.
+ * about the screen. In a list's `row` it stays quiet beside the row's own words: a smaller, muted
+ * glyph that inks on hover and focus, on the same target.
  */
 export function TaskHeaderMenu({
   children,
   label,
   onOpenChange,
+  row = false,
   ...content
 }: Pick<React.ComponentProps<typeof DropdownMenuContent>, "className" | "finalFocus"> & {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
+  row?: boolean;
 }) {
   const t = useExtracted();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -129,7 +132,18 @@ export function TaskHeaderMenu({
     <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         ref={trigger}
-        render={<Button className="shrink-0" edge="end" size="icon-bar" variant="ghost" />}
+        render={
+          <Button
+            className={cn(
+              "shrink-0",
+              row &&
+                "text-muted-foreground focus-visible:text-foreground [--icon-size:--spacing(4)]",
+            )}
+            edge="end"
+            size="icon-bar"
+            variant="ghost"
+          />
+        }
       >
         <EllipsisIcon aria-hidden="true" />
         <span className="sr-only">{label ?? t("Screen options")}</span>

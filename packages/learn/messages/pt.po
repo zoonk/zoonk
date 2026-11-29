@@ -12668,9 +12668,9 @@ msgid "Put back today"
 msgstr "Colocar de volta hoje"
 
 #: src/session/study-block-skip-menu.tsx
-msgctxt "Yrca1c"
-msgid "Skip for today"
-msgstr "Pular por hoje"
+msgctxt "kLd4Aa"
+msgid "Skip this for today"
+msgstr ""
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx

@@ -14,6 +14,20 @@ export function DoneMark({ className }: { className?: string }) {
   );
 }
 
+/** A block the learner skipped: a hollow ring where its kind's mark was. */
+export function SkippedMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "ring-muted-foreground/50 size-2 shrink-0 rounded-full ring-[1.5px] ring-inset",
+        className,
+      )}
+      data-slot="skipped-mark"
+    />
+  );
+}
+
 export function StatusMark({
   className,
   label,

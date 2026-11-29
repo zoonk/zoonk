@@ -265,7 +265,6 @@ export function JourneyChapters({
         <li>
           <FoldRow
             controls={listId}
-            done={false}
             label={showMoreLabel}
             onToggle={() => setShowAll((open) => !open)}
             open={showAll}

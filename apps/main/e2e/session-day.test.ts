@@ -346,7 +346,7 @@ test.describe("Today's session", () => {
     ).resolves.toMatchObject({ startedAt: null, status: "pending" });
 
     await page.getByRole("button", { name: "More options for Practice" }).click();
-    await expect(page.getByRole("menuitem", { name: "Skip for today" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Skip this for today" })).toBeVisible();
     await page.keyboard.press("Escape");
 
     await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();

@@ -12668,9 +12668,9 @@ msgid "Put back today"
 msgstr "오늘 일정에 다시 추가"
 
 #: src/session/study-block-skip-menu.tsx
-msgctxt "Yrca1c"
-msgid "Skip for today"
-msgstr "오늘은 건너뛰기"
+msgctxt "kLd4Aa"
+msgid "Skip this for today"
+msgstr ""
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx

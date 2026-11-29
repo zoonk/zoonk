@@ -186,7 +186,13 @@ function ExtraTag() {
   );
 }
 
-function BlockOptions({ block }: { block: DayStep }) {
+function BlockOptions({
+  block,
+  onSkipChange,
+}: {
+  block: DayStep;
+  onSkipChange?: (block: DayStep) => void;
+}) {
   const t = useExtracted();
   const title = useBlockTitle();
   const { actions } = useTodayScreen();
@@ -198,7 +204,19 @@ function BlockOptions({ block }: { block: DayStep }) {
     return <MockSchedule menuLabel={label} planItemId={schedule} />;
   }
 
-  return <NamedStudyBlockSkipMenu block={block} onSelect={setSkipped} />;
+  return (
+    <NamedStudyBlockSkipMenu
+      block={block}
+      onSelect={
+        setSkipped &&
+        ((step) => {
+          onSkipChange?.(step);
+          return setSkipped(step);
+        })
+      }
+      row
+    />
+  );
 }
 
 /**
@@ -208,11 +226,14 @@ function BlockOptions({ block }: { block: DayStep }) {
 export function BlockRow({
   block,
   isNext,
+  onSkipChange,
   opens = true,
   showSubject,
 }: {
   block: DayStep;
   isNext: boolean;
+  /** Called as the learner skips the row or puts it back, before the day reads again. */
+  onSkipChange?: (block: DayStep) => void;
   opens?: boolean;
   showSubject: boolean;
 }) {
@@ -227,6 +248,7 @@ export function BlockRow({
         getRowClass({ isNext }),
         lessonAgainId && "[@media(hover:hover)]:has-[a:hover]:before:bg-muted/70",
       )}
+      data-position={block.position}
       data-slot={isNext ? "today-next" : undefined}
     >
       <span className={ROW_MARK_CLASS}>
@@ -255,8 +277,11 @@ export function BlockRow({
         )}
       </div>
 
-      <div className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9">
-        <BlockOptions block={block} />
+      <div
+        className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9"
+        data-slot="today-row-options"
+      >
+        <BlockOptions block={block} onSkipChange={onSkipChange} />
       </div>
     </li>
   );

@@ -201,7 +201,6 @@ function RestBySubject({
       </div>
       <FoldRow
         controls={listId}
-        done={false}
         label={
           open
             ? t("Show fewer chapters")

@@ -115,7 +115,7 @@ export function MockSchedule({
   return (
     <Drawer open={open} onOpenChange={changeOpen}>
       {menuLabel ? (
-        <TaskHeaderMenu label={menuLabel}>
+        <TaskHeaderMenu label={menuLabel} row>
           <DropdownMenuItem
             aria-haspopup="dialog"
             disabled={disabled}

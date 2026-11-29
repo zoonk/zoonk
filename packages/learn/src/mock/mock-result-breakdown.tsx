@@ -79,7 +79,6 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
       {hidden > 0 && (
         <FoldRow
           controls={listId}
-          done={false}
           label={
             open
               ? t("Show less")

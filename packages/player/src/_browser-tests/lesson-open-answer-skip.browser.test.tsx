@@ -70,7 +70,7 @@ describe("open answer skip", () => {
       .element(page.getByRole("menuitem", { exact: true, name: SKIP_WRITING }))
       .toBeVisible();
 
-    await page.getByRole("menuitem", { exact: true, name: "Skip for today" }).click();
+    await page.getByRole("menuitem", { exact: true, name: "Skip this for today" }).click();
     expect(skip).toHaveBeenCalledOnce();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
     await expect.element(page.getByRole("textbox")).toBeVisible();

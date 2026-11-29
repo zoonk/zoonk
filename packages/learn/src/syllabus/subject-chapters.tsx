@@ -198,7 +198,6 @@ export function SubjectChapters({
           <li>
             <FoldRow
               controls={listId}
-              done={false}
               label={t("{count, plural, one {# more chapter} other {# more chapters}}", {
                 count: hidden,
               })}

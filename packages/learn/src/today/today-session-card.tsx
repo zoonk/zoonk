@@ -38,6 +38,45 @@ function useDoneFoldLabel(done: readonly DayStep[]): string {
   return completed === 0 ? skippedLabel : [doneLabel, skippedLabel].join(FACT_SEPARATOR);
 }
 
+/**
+ * A skip moves its row into the folded done rows and a put-back moves it out, taking the focused
+ * "…" with it: once the day reads again, focus goes to the fold row or to the restored row's "…".
+ */
+function useFocusAfterSkip({
+  blocks,
+  fold,
+  list,
+}: {
+  blocks: readonly DayStep[];
+  fold: React.RefObject<HTMLButtonElement | null>;
+  list: React.RefObject<HTMLOListElement | null>;
+}) {
+  const pending = useRef<{ position: number; skipped: boolean } | null>(null);
+
+  useEffect(() => {
+    const want = pending.current;
+    const block = want && blocks.find((step) => step.position === want.position);
+
+    if (!want || !block || (block.status === "skipped") !== want.skipped) {
+      return;
+    }
+
+    pending.current = null;
+
+    const target = want.skipped
+      ? fold.current
+      : list.current?.querySelector<HTMLElement>(
+          `[data-position="${want.position}"] [data-slot=today-row-options] button`,
+        );
+
+    target?.focus();
+  }, [blocks, fold, list]);
+
+  return (block: DayStep) => {
+    pending.current = { position: block.position, skipped: block.skip === "offer" };
+  };
+}
+
 function SessionQueue({ next }: { next: DayStep | null }) {
   const t = useExtracted();
   const { today } = useTodayScreen();
@@ -45,7 +84,9 @@ function SessionQueue({ next }: { next: DayStep | null }) {
   const [doneOpen, setDoneOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
+  const doneFoldRef = useRef<HTMLButtonElement>(null);
   const revealFrom = useRef<number | null>(null);
+  const onSkipChange = useFocusAfterSkip({ blocks, fold: doneFoldRef, list: listRef });
   const opens = next !== null;
   const subjects = new Set(blocks.map((block) => block.subject ?? block.subjectExtra));
   const showSubject = [...subjects].filter(Boolean).length > 1;
@@ -89,30 +130,46 @@ function SessionQueue({ next }: { next: DayStep | null }) {
       {foldsDone && (
         <FoldRow
           controls={SESSION_LIST_ID}
-          done={done.some((block) => block.status === "completed")}
           label={doneLabel}
+          mark={done.some((block) => block.status === "completed") ? "done" : "skipped"}
           onToggle={() => setDoneOpen((open) => !open)}
           open={doneOpen}
+          ref={doneFoldRef}
         />
       )}
 
       <ol className="flex flex-col" id={SESSION_LIST_ID} ref={listRef}>
         {(!foldsDone || doneOpen) &&
           done.map((block) => (
-            <BlockRow block={block} isNext={false} key={block.position} showSubject={showSubject} />
+            <BlockRow
+              block={block}
+              isNext={false}
+              key={block.position}
+              onSkipChange={onSkipChange}
+              showSubject={showSubject}
+            />
           ))}
 
         {before.map((block) => (
-          <BlockRow block={block} isNext={false} key={block.position} showSubject={showSubject} />
+          <BlockRow
+            block={block}
+            isNext={false}
+            key={block.position}
+            onSkipChange={onSkipChange}
+            showSubject={showSubject}
+          />
         ))}
 
-        {next && <BlockRow block={next} isNext showSubject={showSubject} />}
+        {next && (
+          <BlockRow block={next} isNext onSkipChange={onSkipChange} showSubject={showSubject} />
+        )}
 
         {(moreOpen ? after : after.slice(0, folded.shown)).map((block) => (
           <BlockRow
             block={block}
             isNext={false}
             key={block.position}
+            onSkipChange={onSkipChange}
             opens={opens}
             showSubject={showSubject}
           />
@@ -124,7 +181,6 @@ function SessionQueue({ next }: { next: DayStep | null }) {
       {folded.folds && (
         <FoldRow
           controls={SESSION_LIST_ID}
-          done={false}
           label={moreOpen ? t("Show less") : moreLabel}
           onToggle={toggleMore}
           open={moreOpen}
