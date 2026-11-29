@@ -50,6 +50,10 @@ function boss(position: number, phaseIndex: number, status: "done" | "todo", day
   };
 }
 
+function testedOut(item: ExistingPlanItem): ExistingPlanItem {
+  return { ...item, status: "testedOut" };
+}
+
 describe(buildPhaseViews, () => {
   const items = [lesson(0, 0), lesson(1, 0), lesson(2, 0), lesson(3, 1)];
 
@@ -383,8 +387,6 @@ describe(buildPhaseViews, () => {
   });
 
   it("shows no challenge the learner tested out of, in a later phase too", () => {
-    const testedOut = (item: ExistingPlanItem) => ({ ...item, status: "testedOut" as const });
-
     const views = buildPhaseViews({
       chapterTitles: new Map(),
       currentPhase: 1,
