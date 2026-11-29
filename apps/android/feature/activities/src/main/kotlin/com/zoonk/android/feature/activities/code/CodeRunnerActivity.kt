@@ -383,7 +383,7 @@ private fun CodePanel(
                     CodeLine(number, digits, tone = tone, spoken = if (isLocked) spoken.line(line, number) else null, style = style) {
                         CodeLineField(
                             state = editors.getValue(number),
-                            scanner = scanner,
+                            tokens = highlightedLines.getOrElse(index) { emptyList() },
                             label = stringResource(R.string.activities_code_line_yours, number),
                             readOnly = isLocked,
                             wraps = wraps,

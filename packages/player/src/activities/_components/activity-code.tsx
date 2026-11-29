@@ -7,7 +7,7 @@ import {
   codeIndent,
   wrapIndent,
 } from "@zoonk/learn/code/code-listing";
-import { codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
+import { type CodeToken, codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -17,14 +17,18 @@ import { ACTIVITY_FIELD_CLASS } from "./activity-canvas";
 const FIELD_RESET =
   "col-start-1 row-start-1 m-0 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre text-transparent caret-foreground outline-none selection:bg-viz-accent-soft placeholder:text-muted-foreground";
 
+/**
+ * `tokens` are the line's colors as the whole program reads them, so a comment or string that
+ * opened on an earlier line colors it too.
+ */
 export function ActivityCodeLineInput({
-  language,
   onChange,
+  tokens,
   value,
   ...props
 }: Omit<React.ComponentProps<"textarea">, "onChange" | "value"> & {
-  language: string;
   onChange: (value: string) => void;
+  tokens: readonly CodeToken[];
   value: string;
 }) {
   const kept = useKeptTyping({ value });
@@ -37,7 +41,7 @@ export function ActivityCodeLineInput({
         className="col-start-1 row-start-1 wrap-anywhere whitespace-pre-wrap"
         style={hang}
       >
-        <CodeTokens field tokens={highlightCode(value, language)[0] ?? []} />
+        <CodeTokens field tokens={tokens} />
       </span>
 
       {/* Reaches a 44 px tap target into the rows around it, so its own row keeps one line height. */}

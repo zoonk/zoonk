@@ -2,14 +2,16 @@ import SwiftUI
 import UIKit
 
 /// Main's `ActivityCodeLineInput`: one line of a program the learner edits, in the program's colors
-/// as they type. It wraps as a read-only line does: between words, every row starting at its
-/// indentation drawn at the code's step (`CodeIndent`), its leading spaces narrowed to that step.
+/// as they type. `tokens` are the line's colors as the whole program reads them, so a comment or
+/// string that opened on an earlier line colors it too. It wraps as a read-only line does: between
+/// words, every row starting at its indentation drawn at the code's step (`CodeIndent`), its
+/// leading spaces narrowed to that step.
 /// SwiftUI's field can do neither, so this is UIKit's. Return runs `onSubmit`, and a paste keeps to
 /// the line. Disabled, it stays a field that can't change, so nothing around it moves.
 struct CodeLineField: UIViewRepresentable {
   @Binding var text: String
   @Binding var isEditing: Bool
-  let language: String?
+  let tokens: [CodeHighlight.Token]
   let label: String
   var deepest = 0
   let onSubmit: () -> Void
@@ -84,7 +86,7 @@ struct CodeLineField: UIViewRepresentable {
     var parent: CodeLineField
     var style: Style?
     var isEditing = false
-    private var shown: (text: String, style: Style?, width: CGFloat)?
+    private var shown: (text: String, colors: [Run], style: Style?, width: CGFloat)?
     private lazy var measure = CodeLineTextView()
 
     init(_ parent: CodeLineField) {
@@ -104,14 +106,16 @@ struct CodeLineField: UIViewRepresentable {
     func show(_ text: String, in field: UITextView) {
       let width = field.bounds.width > 0 ? field.bounds.width : .greatestFiniteMagnitude
 
+      let colors = runs(of: text)
+
       guard let style,
-        shown?.text.isSameProgram(as: text) != true || shown?.style != style
-          || shown?.width != width
+        shown?.text.isSameProgram(as: text) != true || shown?.colors != colors
+          || shown?.style != style || shown?.width != width
       else {
         return
       }
 
-      shown = (text, style, width)
+      shown = (text, colors, style, width)
 
       if field.text?.isSameProgram(as: text) != true {
         field.text = text
@@ -162,15 +166,8 @@ struct CodeLineField: UIViewRepresentable {
       paragraph.tabStops = []
       paragraph.headIndent = CodeIndent.rows(indent: indent, step: step, column: column)
 
-      var runs: [(NSRange, UIColor, Bool)] = []
-      var location = 0
-
-      for token in CodeHighlight.lines(of: text, language: parent.language).first ?? [] {
-        let length = (token.text as NSString).length
-        if let color = token.kind.uiColor {
-          runs.append((NSRange(location: location, length: length), color, token.kind == .comment))
-        }
-        location += length
+      let runs = runs(of: text).compactMap { run in
+        run.kind.uiColor.map { (run.range, $0, run.kind == .comment) }
       }
 
       return (
@@ -179,6 +176,27 @@ struct CodeLineField: UIViewRepresentable {
           .foregroundColor: UIColor(resource: .foreground),
         ], runs, step - column
       )
+    }
+
+    /// The program's colors for this line, while they spell the field's text: as the learner types,
+    /// the field changes before the program colors it again.
+    private func runs(of text: String) -> [Run] {
+      guard text.isSameProgram(as: parent.tokens.map(\.text).joined()) else {
+        return []
+      }
+
+      var location = 0
+
+      return parent.tokens.map { token in
+        let length = (token.text as NSString).length
+        defer { location += length }
+        return Run(range: NSRange(location: location, length: length), kind: token.kind)
+      }
+    }
+
+    struct Run: Equatable {
+      let range: NSRange
+      let kind: CodeHighlight.Kind
     }
 
     func textView(
@@ -197,9 +215,9 @@ struct CodeLineField: UIViewRepresentable {
       return false
     }
 
+    /// The screen colors the edited program and hands this line's colors back, which restyles it.
     func textViewDidChange(_ field: UITextView) {
       parent.text = field.text
-      show(field.text, in: field)
     }
 
     func textViewDidBeginEditing(_ field: UITextView) {

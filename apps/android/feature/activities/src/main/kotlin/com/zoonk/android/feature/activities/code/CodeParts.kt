@@ -82,10 +82,12 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
 import com.zoonk.android.ui.code.CodeScanner
+import com.zoonk.android.ui.code.CodeToken
 import com.zoonk.android.ui.code.DrawnIndent
 import com.zoonk.android.ui.code.codeColors
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
+import com.zoonk.android.ui.code.codeLineText
 import com.zoonk.android.ui.code.hanging
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberWrapHang
@@ -108,19 +110,40 @@ val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson
 
 val LocalCodeRuns = staticCompositionLocalOf<CodeRuns> { error("The lesson screen provides the code runs") }
 
+private fun TextFieldBuffer.addCodeStyles(
+    lines: List<List<CodeToken>>,
+    colors: CodeColors,
+) {
+    var offset = 0
+    lines.forEach { tokens ->
+        val line = styledCodeLine(tokens, colors, field = true)
+        line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
+        offset += line.length + 1
+    }
+}
+
+/** An editor's whole text, colored as it reads. */
 private data class Highlighting(
     private val scanner: CodeScanner,
     private val colors: CodeColors,
-    private val indent: DrawnIndent = DrawnIndent.None,
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
-        var offset = 0
+        addCodeStyles(highlightCode(asCharSequence().toString(), scanner), colors)
+    }
+}
+
+/**
+ * One line of a program in the colors the whole program gives it, while they spell the field's text: as the learner
+ * types, the field changes before the program colors it again.
+ */
+private data class LineHighlighting(
+    private val tokens: List<CodeToken>,
+    private val colors: CodeColors,
+    private val indent: DrawnIndent,
+) : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
         val text = asCharSequence().toString()
-        highlightCode(text, scanner).forEach { tokens ->
-            val line = styledCodeLine(tokens, colors, field = true)
-            line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
-            offset += line.length + 1
-        }
+        if (codeLineText(tokens) == text) addCodeStyles(listOf(tokens), colors)
         indent.spacing?.let { spacing ->
             addStyle(spacing, 0, text.takeWhile { it == ' ' || it == '\t' }.length)
         }
@@ -158,12 +181,13 @@ private val OneLine =
 /**
  * Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. Where the listing [wraps], the
  * line wraps with it: its extra rows hang at its indentation, never past a third of its width, each marked with an arrow
- * under its number, as the lines around it are.
+ * under its number, as the lines around it are. [tokens] are the line's colors as the whole program reads them, so a
+ * comment or string that opened on an earlier line colors it too.
  */
 @Composable
 internal fun CodeLineField(
     state: TextFieldState,
-    scanner: CodeScanner,
+    tokens: List<CodeToken>,
     label: String,
     readOnly: Boolean,
     wraps: Boolean,
@@ -198,7 +222,7 @@ internal fun CodeLineField(
         lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         onKeyboardAction = { onSubmit() },
         onTextLayout = { result -> rows = result },
-        outputTransformation = Highlighting(scanner, codeColors(), drawn),
+        outputTransformation = LineHighlighting(tokens, codeColors(), drawn),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorator = { field ->
             Box(contentAlignment = Alignment.CenterStart) {

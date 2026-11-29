@@ -334,7 +334,7 @@ private struct CodeRunnerCanvas: View {
                     editingLine = nil
                   }
                 }),
-              language: fields.language,
+              tokens: colored.indices.contains(index) ? colored[index] : [],
               label: String(
                 localized: "Line \(number), yours to edit", table: "ActivitiesCode",
                 locale: .appLanguage, comment: "VoiceOver: a line of a program the learner edits"),

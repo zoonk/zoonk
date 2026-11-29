@@ -131,6 +131,12 @@ async function expectWrappedLoop() {
 
 const lineFour = () => page.getByRole("textbox", { name: "Line 4, yours to edit" });
 
+function returnColor() {
+  return [...document.querySelectorAll('[data-slot="activity-code-line-input"] > span span')].find(
+    (span) => span.textContent?.includes("return"),
+  )?.className;
+}
+
 function column(): number {
   const line = document.querySelectorAll('[data-slot="code-line"]')[1];
   const probe = document.createElement("span");
@@ -412,6 +418,24 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(runButton()).toBeEnabled();
     await runButton().click();
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+  });
+
+  it("colors the line to edit as the program reads it, inside a comment opened above it", async () => {
+    const commented = {
+      ...javaRunner,
+      fields: {
+        ...javaRunner.fields,
+        starterCode:
+          'public class Main {\n    /* The old way:\n    return total;\n    */\n    public static void main(String[] args) {\n        System.out.println("Hello");\n    }\n}',
+      },
+    };
+
+    openJava(async () => printed("Hello\n"), commented);
+    await expect.element(lineThree()).toHaveValue("    return total;");
+    expect(returnColor()).toContain("italic");
+
+    await lineThree().fill("    return total; } */");
+    await expect.poll(returnColor).toContain("italic");
   });
 
   describe("on a phone, where lines wrap", () => {

@@ -133,7 +133,6 @@ export function CodeRunnerActivity({
                 {canEdit ? (
                   <ActivityCodeLineInput
                     aria-label={t("Line {number}, yours to edit", { number: String(number) })}
-                    language={language}
                     onChange={(value) => edit(number, value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
@@ -141,6 +140,7 @@ export function CodeRunnerActivity({
                         handleRun();
                       }
                     }}
+                    tokens={highlighted[index] ?? []}
                     value={line}
                   />
                 ) : (
