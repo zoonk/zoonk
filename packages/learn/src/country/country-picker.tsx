@@ -247,9 +247,8 @@ export function CountryPicker({
 
   return (
     <Drawer onOpenChange={changeOpen} open={open}>
-      {/* On a phone it rises over the keyboard and gives up that much height, so every row can scroll into view. */}
       <DrawerPopup
-        className="h-[calc(80dvh-var(--drawer-keyboard-inset,0px))] pb-4 max-sm:mb-(--drawer-keyboard-inset) sm:h-auto"
+        className="h-[80dvh] pb-4 sm:h-auto"
         finalFocus={finalFocus}
         initialFocus={() =>
           globalThis.matchMedia("(pointer: fine)").matches ? inputRef.current : popupRef.current
