@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 import { usePlanScreen } from "../plan/plan-context";
 import { useFormatPlanDate } from "../plan/plan-date-text";
 import { useShortDays } from "../plan/use-short-plan";
-import { getPhaseEnd } from "./phase-dates";
+import { type DatePrecision, getPhaseEnd } from "./phase-dates";
 
 /** A phase's end from the shared rule (`getPhaseEnd`), a short plan's days already said. */
 export function usePhaseEnd() {
@@ -25,16 +25,16 @@ export function usePhaseEnd() {
   };
 }
 
-/** "Ends Dec 12", or "Ends ~Dec 12" where the date is shown as an estimate. */
+/** "Ends Dec 12", "Ends ~Dec 12", "Ends ~Jan" or "Ends ~2031": a day, a month and a year take their own words. */
 function useEndsWords() {
   const t = useExtracted();
 
-  return (date: string) =>
+  return (date: string, dateKind: DatePrecision) =>
     t({
       description:
-        'When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it\'s an estimate.',
-      message: "Ends {date}",
-      values: { date },
+        'When a phase of the plan ends, under the plan\'s phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.',
+      message: "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}",
+      values: { date, dateKind },
     });
 }
 
@@ -70,7 +70,7 @@ export function usePhaseEndSpoken() {
             "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}",
           values: { date, dateKind: end.precision },
         })
-      : endsWords(date);
+      : endsWords(date, end.precision);
   };
 }
 
@@ -130,7 +130,7 @@ export function PhaseWhen({
       )}
       data-slot="phase-when"
     >
-      <span aria-hidden="true">{labelled ? endsWords(shownDate) : shownDate}</span>
+      <span aria-hidden="true">{labelled ? endsWords(shownDate, end.precision) : shownDate}</span>
       <span className="sr-only">{phaseEndSpoken(phase)}</span>
     </span>
   );

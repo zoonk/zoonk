@@ -5019,11 +5019,11 @@ msgctxt "yYQBka"
 msgid "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {{done, number} / # ders} other {{done, number} / # ders}}"
 
-#. When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it's an estimate.
+#. When a phase of the plan ends, under the plan's phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.
 #: src/journey/phase-when.tsx
-msgctxt "JQlKi_"
-msgid "Ends {date}"
-msgstr "{date} tarihinde biter"
+msgctxt "6t40Z0"
+msgid "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}"
+msgstr "{dateKind, select, month {{date} ayında biter} year {{date} yılında biter} other {{date} tarihinde biter}}"
 
 #: src/journey/phase-when.tsx
 msgctxt "e81JkE"
