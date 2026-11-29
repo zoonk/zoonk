@@ -3518,6 +3518,7 @@ msgctxt "RW_YMt"
 msgid "Worked example"
 msgstr "풀이 예시"
 
+#. Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.
 #: src/lesson/tutor/tutor-quote.tsx
 #: src/questions/item-tutor.tsx
 msgctxt "NvBay_"

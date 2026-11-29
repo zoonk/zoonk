@@ -100,7 +100,7 @@
   "tutor_plan_change_not_now": "8531c18de7444e8153e3aeb1e84ab68afb90c6f1ab96a20ad738bf0df87860c1",
   "tutor_plan_change_replaced": "2fbdade2cc3f97222c434a032dd9a6bf4e08ac34aeaeac765d0c8303ee4f1bba",
   "tutor_plan_change_undo": "9810ed8ce2901317b8c35ae38c9b48035c97102bbba384a29b9925513a79f06c",
-  "tutor_quote": "a1f620d5751a4c0e819f236e7c2e9a22900a30abe3fc409a1112fb46d31785a4",
+  "tutor_quote": "296b71ef367165d53cc6f3e933a43d68d6fe09e536ad4aecd304fef6995d60f1",
   "tutor_quote_answer": "22f6db2d88486df58558cf666056a3bbd7f01a74d88fc99617852f32b0bc60b0",
   "tutor_retry_last_question": "ab872d47f1d3b3a6358106559da0e6375e0a448ca615bc6612b393d085038c6f",
   "tutor_send": "22d07350c3547f2f75b63bce6c0e412d706dd4a8f34d2d93628a008401a31c65",
@@ -151,7 +151,8 @@
     <string name="tutor_description_module">Pose des questions sur ce module</string>
     <string name="tutor_description_item">Pose une question sur cette question</string>
     <string name="tutor_close">Fermer les questions</string>
-    <string name="tutor_quote">À propos de « %1$s »</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
+    <string name="tutor_quote">À propos de « %1$s »</string>
     <string name="tutor_quote_answer">À propos de ta réponse à « %1$s »</string>
     <string name="tutor_about_answer">À propos de ta réponse</string>
     <string name="tutor_about_chapter">À propos de ce chapitre</string>

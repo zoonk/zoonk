@@ -151,6 +151,7 @@
     <string name="tutor_description_module">이 모듈에 대해 질문하기</string>
     <string name="tutor_description_item">이 문제에 대해 질문해 보세요</string>
     <string name="tutor_close">질문 창 닫기</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">“%1$s”에 대해</string>
     <string name="tutor_quote_answer">“%1$s”에 답한 내용에 대해</string>
     <string name="tutor_about_answer">내 답에 대해</string>

@@ -151,6 +151,7 @@
     <string name="tutor_description_module">Fai domande su questo modulo</string>
     <string name="tutor_description_item">Fai una domanda su questo quesito</string>
     <string name="tutor_close">Chiudi il pannello delle domande</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">Su “%1$s”</string>
     <string name="tutor_quote_answer">Sulla tua risposta a “%1$s”</string>
     <string name="tutor_about_answer">Sulla tua risposta</string>

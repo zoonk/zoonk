@@ -100,7 +100,7 @@
   "tutor_plan_change_not_now": "29609686a2510298da97f7e4d3e5580bced1b2abd4ae3c6b9b2766b09060eb4f",
   "tutor_plan_change_replaced": "558ff3178a66eff4615059116ff9dd2b10de5711da7f37a7d6b1644d98f12fc9",
   "tutor_plan_change_undo": "3079f4d8bae83930133bf4ac3e96d4fd44ac94fe02bac1cecb02898976466bf6",
-  "tutor_quote": "9a4ab001ae5bedf75c5e64bf5d50a73a8208949a08a0fac34d6083ff36d1355c",
+  "tutor_quote": "cfa0a4ebe89eed4d261536688b860aab1d0780aaebe1b812dee6c6b5ade91fbe",
   "tutor_quote_answer": "0a70807744ef2b385261d44358545e63bc491f548ec0eb067a6ffe21c64c32e7",
   "tutor_retry_last_question": "c9e42ce9fdb1a4fedc006436da8c3d3af0904c49c0a09f8c25ebffc2a720e442",
   "tutor_send": "2047d1407c0c50eb5c855d6f16b251f1dab26dad1aea15a7eba9229814c9825e",
@@ -151,7 +151,8 @@
     <string name="tutor_description_module">Zadaj pytania o ten moduł</string>
     <string name="tutor_description_item">Zapytaj o to pytanie</string>
     <string name="tutor_close">Zamknij panel pytań</string>
-    <string name="tutor_quote">O pytaniu „%1$s”</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
+    <string name="tutor_quote">O „%1$s”</string>
     <string name="tutor_quote_answer">O twojej odpowiedzi na pytanie „%1$s”</string>
     <string name="tutor_about_answer">O twojej odpowiedzi</string>
     <string name="tutor_about_chapter">O tym rozdziale</string>

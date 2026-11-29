@@ -24,7 +24,12 @@ function ItemQuote({ item }: { item: TutorItem }) {
     >
       {item.answered
         ? t.rich("About your answer to “<question></question>”", { question })
-        : t.rich("About “<question></question>”", { question })}
+        : t.rich({
+            description:
+              "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.",
+            message: "About “<question></question>”",
+            values: { question },
+          })}
     </p>
   );
 }

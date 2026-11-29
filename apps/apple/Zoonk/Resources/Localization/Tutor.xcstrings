@@ -475,7 +475,7 @@
       }
     },
     "About “%@”" : {
-      "comment" : "The practice question the panel is about",
+      "comment" : "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -492,7 +492,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de « %@ »"
+            "value" : "À propos de « %@ »"
           }
         },
         "it" : {
@@ -1005,7 +1005,6 @@
       }
     },
     "About your answer to “%@”" : {
-      "comment" : "The checked practice question the panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1034,19 +1033,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」への回答について"
+            "value" : "「%@」への答えについて"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”에 대한 내 답변"
+            "value" : "“%@”에 답한 내용에 대해"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twojej odpowiedzi na „%@”"
+            "value" : "O twojej odpowiedzi na pytanie „%@”"
           }
         },
         "pt" : {

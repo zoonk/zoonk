@@ -104,15 +104,15 @@ struct TutorPanel: View {
   }
 
   private func quoteLine(_ question: Text) -> Text {
-    if case .item(_, _, true, _) = scope {
-      return Text(
-        "About your answer to “\(question)”", tableName: "Tutor",
-        comment: "The checked practice question the panel is about")
+    if scope.isAboutCheckedAnswer {
+      return Text("About your answer to “\(question)”", tableName: "Tutor")
     }
 
     return Text(
       "About “\(question)”", tableName: "Tutor",
-      comment: "The practice question the panel is about")
+      comment:
+        "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
+    )
   }
 }
 

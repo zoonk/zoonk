@@ -151,6 +151,7 @@
     <string name="tutor_description_module">このモジュールについて質問する</string>
     <string name="tutor_description_item">この問題について質問できます</string>
     <string name="tutor_close">質問パネルを閉じる</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">「%1$s」について</string>
     <string name="tutor_quote_answer">「%1$s」への答えについて</string>
     <string name="tutor_about_answer">回答について</string>

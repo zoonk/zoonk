@@ -151,6 +151,7 @@
     <string name="tutor_description_module">Bu modül hakkında soru sor</string>
     <string name="tutor_description_item">Bu soruyla ilgili soru sor</string>
     <string name="tutor_close">Soruları kapat</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">“%1$s” hakkında</string>
     <string name="tutor_quote_answer">“%1$s” sorusuna verdiğin cevap hakkında</string>
     <string name="tutor_about_answer">Cevabın hakkında</string>
