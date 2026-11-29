@@ -65,16 +65,18 @@ fun AskTutor(
 
 /**
  * Main's "Ask {buddy}" after a task's main action, as on a lesson's screen: the buddy's face in a
- * square, its words as the tooltip, opening the conversation about [scope].
+ * square, its words as the tooltip, opening the conversation about [scope] under its [quote].
  */
 @Composable
 fun TutorAskButton(
     scope: TutorScope,
     app: AppContainer,
     navigator: AppNavigator,
+    lessonSuggestions: List<TutorSuggestion> = emptyList(),
+    quote: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it })
+    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote)
 }
 
 /** The ask button whose conversation the screen also opens from elsewhere, as a lesson's offers do. */
@@ -89,6 +91,7 @@ fun TutorAskButton(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
+    quote: String? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
@@ -105,7 +108,7 @@ fun TutorAskButton(
     }
 
     if (open) {
-        TutorSheet(scope, app, navigator, identity, onDismiss = { onOpenChange(false) }, lessonSuggestions, offer, onOfferTaken)
+        TutorSheet(scope, app, navigator, identity, onDismiss = { onOpenChange(false) }, lessonSuggestions, offer, onOfferTaken, quote)
     }
 }
 

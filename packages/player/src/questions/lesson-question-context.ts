@@ -7,7 +7,7 @@ import {
 type LessonQuestionAnswerInput = Extract<LessonQuestionContextInput, { kind: "answer" }>["answer"];
 
 export type LessonQuestionContext = (
-  | { kind: "lesson" }
+  | { kind: "lesson"; lessonId?: string }
   | { answered: boolean; blockId: string | null; itemId: string; kind: "item" }
   | { kind: Exclude<LessonQuestionScreenKind, "plan"> }
   | { conversationId: string; kind: "plan" }

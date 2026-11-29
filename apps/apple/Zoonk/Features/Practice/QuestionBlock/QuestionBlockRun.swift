@@ -86,6 +86,28 @@ final class QuestionBlockRun {
     return previous?.mistakeId != question.mistakeId
   }
 
+  var askTarget: PracticeAskTarget? {
+    if drillStage == .idea {
+      return drill?.lesson.map(PracticeAskTarget.lesson)
+    }
+
+    let answered: Bool
+    switch state.phase {
+    case .feedback:
+      answered = true
+    case .answering, .checking, .answerFailed:
+      answered = false
+    case .alreadyAnswered, .finishFailed, .finished, .finishReady, .finishing:
+      return nil
+    }
+
+    guard let question, !question.placement else { return nil }
+
+    return .question(
+      itemId: question.itemId, question: question.question, blockId: detail.block.id,
+      answered: answered)
+  }
+
   func submit(_ answer: PracticeAnswer, by sender: AnswerSender = .check) async {
     await send(
       SentAnswer(

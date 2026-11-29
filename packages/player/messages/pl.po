@@ -3518,11 +3518,12 @@ msgctxt "RW_YMt"
 msgid "Worked example"
 msgstr "Przykład z rozwiązaniem"
 
+#. Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.
 #: src/lesson/tutor/tutor-quote.tsx
 #: src/questions/item-tutor.tsx
 msgctxt "NvBay_"
 msgid "About “<question></question>”"
-msgstr "O pytaniu „<question></question>”"
+msgstr "O „<question></question>”"
 
 #: src/lesson/tutor/tutor-quote.tsx
 msgctxt "YXoOph"

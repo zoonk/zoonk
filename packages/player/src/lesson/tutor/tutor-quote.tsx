@@ -46,7 +46,13 @@ export function TutorQuote() {
       className="text-muted-foreground border-input mx-4 mt-3.5 line-clamp-2 border-l-2 pl-2.5 text-xs leading-relaxed"
       data-slot="tutor-quote"
     >
-      {!answerText && t.rich("About “<question></question>”", { question })}
+      {!answerText &&
+        t.rich({
+          description:
+            "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.",
+          message: "About “<question></question>”",
+          values: { question },
+        })}
 
       {answerText &&
         written &&
