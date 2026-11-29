@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   reactCompiler: true,
-  turbopack: { rules: tailwindRules },
+  turbopack: { rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } } },
   typescript: { ignoreBuildErrors: true },
 };
 
