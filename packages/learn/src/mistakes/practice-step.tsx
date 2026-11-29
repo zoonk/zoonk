@@ -241,12 +241,14 @@ function ReplayQuestion({
 }
 
 export function PracticeStepView({
+  ask,
   lessonHref,
   run,
   step,
   trueFalseLabels,
   renderLesson,
 }: {
+  ask: React.ReactNode;
   lessonHref: LessonHref | null;
   run: Run;
   step: Step;
@@ -258,7 +260,7 @@ export function PracticeStepView({
   const { question } = step;
 
   if (phase.kind === "idea") {
-    return <DrillIntro drill={drill} lessonHref={lessonHref} onStart={run.start} />;
+    return <DrillIntro ask={ask} drill={drill} lessonHref={lessonHref} onStart={run.start} />;
   }
 
   const graded = phase.kind === "feedback" ? phase : null;

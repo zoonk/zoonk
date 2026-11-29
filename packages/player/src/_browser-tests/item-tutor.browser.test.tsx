@@ -104,7 +104,45 @@ function earlierDayTurns(api: ReturnType<typeof stubTutorApi>) {
   ];
 }
 
+function IdeaScreen({ lessonId }: { lessonId: string }) {
+  const root = getTaskAsideRootProps();
+
+  const item: TutorItem = {
+    answered: false,
+    blockId: null,
+    itemId: lessonId,
+    lesson: { id: lessonId, step: null },
+    missed: false,
+    position: 0,
+    text: "Even and odd numbers",
+  };
+
+  return TUTOR.wrap(
+    item,
+    <div className={root.className} data-aside={root["data-aside"]}>
+      <TaskAside label="About this question" meta={TUTOR.asideMeta(null)}>
+        {TUTOR.aside}
+      </TaskAside>
+    </div>,
+  );
+}
+
 describe("the buddy beside a run of questions", () => {
+  it("talks about the lesson on the screen of ideas before a drill's questions", async () => {
+    const api = stubTutorApi({});
+    const lessonId = crypto.randomUUID();
+    render(<IdeaScreen lessonId={lessonId} />);
+
+    await expect
+      .element(runAside().getByRole("textbox", { name: "Ask Pip about this screen" }))
+      .toBeVisible();
+
+    await askFromAside("Can you give me an example?");
+
+    await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
+    expect(api.inputs).toMatchObject([{ context: { kind: "lesson", stepIds: [] } }]);
+  });
+
   it("answers a question typed in the aside before the question is checked", async () => {
     const api = stubTutorApi({});
     render(<QuestionRun questions={[EVEN]} />);

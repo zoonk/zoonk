@@ -216,6 +216,7 @@ function PracticeBody({
       {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
       <TaskBody className={cn(run.step.lesson && "pb-6")}>
         <PracticeStepView
+          ask={askButton}
           lessonHref={lessonHref}
           renderLesson={renderLesson}
           run={run}

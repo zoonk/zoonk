@@ -198,6 +198,7 @@ export function useDraftAnswer(index: number, question: StudyQuestion | null) {
 type DraftAnswer = ReturnType<typeof useDraftAnswer>;
 
 export function BlockQuestion({
+  ask,
   blockDrill,
   detail,
   draft,
@@ -205,6 +206,7 @@ export function BlockQuestion({
   question,
   run,
 }: {
+  ask: React.ReactNode;
   blockDrill: BlockDrill;
   detail: StudyBlockDetail;
   draft: DraftAnswer;
@@ -217,7 +219,9 @@ export function BlockQuestion({
   const { drill, stage } = blockDrill;
 
   if (drill && stage === "idea") {
-    return <DrillIntro drill={drill} lessonHref={lessonHref} onStart={blockDrill.start} />;
+    return (
+      <DrillIntro ask={ask} drill={drill} lessonHref={lessonHref} onStart={blockDrill.start} />
+    );
   }
 
   function timeUp() {

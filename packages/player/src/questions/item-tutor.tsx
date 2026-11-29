@@ -43,6 +43,7 @@ function ItemBuddy({
   navigation: LessonQuestionNavigation;
 }) {
   const missed = item?.missed ?? false;
+  const reteaches = item?.lesson?.step === null;
 
   return (
     <TutorBuddyProvider
@@ -50,7 +51,7 @@ function ItemBuddy({
       identity={identity}
       navigation={navigation}
       quote={item && <ItemQuote item={item} />}
-      suggests={missed}
+      suggests={missed || reteaches}
       visit={item ? `${item.position}:${item.itemId}` : ""}
     >
       {children}
@@ -80,14 +81,16 @@ function ItemTutor({
 
   const activeContext = useMemo<LessonQuestionContext>(() => {
     if (lesson) {
-      const where = {
-        mistakeId: lesson.mistakeId,
-        step: { id: lesson.stepId },
-        stepIndex: item.position,
-      };
+      const { step } = lesson;
 
-      return lesson.answer
-        ? { kind: "answer", selectedAnswer: lesson.answer, ...where }
+      if (!step) {
+        return { kind: "lesson" };
+      }
+
+      const where = { mistakeId: step.mistakeId, step: { id: step.id }, stepIndex: item.position };
+
+      return step.answer
+        ? { kind: "answer", selectedAnswer: step.answer, ...where }
         : { kind: "step", ...where };
     }
 
@@ -106,7 +109,7 @@ function ItemTutor({
       host={{
         activeContext,
         canAskQuestions: tutor.canAsk && item !== null,
-        lessonStepIds: lesson ? [lesson.stepId] : [],
+        lessonStepIds: lesson?.step ? [lesson.step.id] : [],
         preload: asideShown,
       }}
       target={target}

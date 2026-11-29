@@ -199,6 +199,7 @@ export function QuestionBlock({
 
         {question && (
           <BlockQuestion
+            ask={askButton}
             blockDrill={blockDrill}
             detail={detail}
             draft={draft}

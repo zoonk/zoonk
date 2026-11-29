@@ -1,4 +1,5 @@
 import { type TutorItem } from "../questions/question-tutor";
+import { getIdeaTutorItem } from "./drill/drill-tutor-item";
 import { type useMistakePractice } from "./use-mistake-practice";
 
 type Run = ReturnType<typeof useMistakePractice>;
@@ -9,12 +10,12 @@ export function getPracticeTutorItem({
 }: Pick<Run, "state" | "step">): TutorItem | null {
   const { phase } = state;
 
-  if (!step || phase.kind === "idea" || phase.kind === "ending" || phase.kind === "ended") {
+  if (!step || phase.kind === "ending" || phase.kind === "ended" || !step.entry.tutorAvailable) {
     return null;
   }
 
-  if (!step.entry.tutorAvailable) {
-    return null;
+  if (phase.kind === "idea") {
+    return getIdeaTutorItem({ drill: step.entry.drill, position: state.index });
   }
 
   const answered = phase.kind === "feedback" && phase.feedback.lessonResult?.checked !== false;
@@ -28,10 +29,8 @@ export function getPracticeTutorItem({
   return {
     ...(step.lesson && {
       lesson: {
-        answer,
         id: step.lesson.lessonId,
-        mistakeId: step.entry.mistakeId,
-        stepId: step.lesson.step.id,
+        step: { answer, id: step.lesson.step.id, mistakeId: step.entry.mistakeId },
       },
     }),
     answered,

@@ -62,11 +62,13 @@ function StartButton({ onStart }: { onStart: () => void }) {
 }
 
 function IdeaScreen({
+  ask,
   drill,
   lesson,
   lessonHref,
   onStart,
 }: {
+  ask: React.ReactNode;
   drill: Drill;
   lesson: DrillLesson;
   lessonHref: LessonHref | null;
@@ -89,8 +91,9 @@ function IdeaScreen({
         </section>
       </div>
 
-      <div className="flex flex-col pt-6">
+      <div className="flex items-center gap-2 pt-6">
         <StartButton onStart={onStart} />
+        {ask}
       </div>
     </div>
   );
@@ -128,11 +131,14 @@ function DrillNote({
 
 export function DrillIntro({
   answered = false,
+  ask,
   drill,
   lessonHref,
   onStart,
 }: {
   answered?: boolean;
+  /** The buddy's Ask button, beside Start on the screen of ideas. */
+  ask?: React.ReactNode;
   drill: Drill;
   lessonHref: LessonHref | null;
   onStart?: () => void;
@@ -140,7 +146,15 @@ export function DrillIntro({
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (onStart && lesson && lesson.ideas.length > 0) {
-    return <IdeaScreen drill={drill} lesson={lesson} lessonHref={lessonHref} onStart={onStart} />;
+    return (
+      <IdeaScreen
+        ask={ask}
+        drill={drill}
+        lesson={lesson}
+        lessonHref={lessonHref}
+        onStart={onStart}
+      />
+    );
   }
 
   if (!onStart) {

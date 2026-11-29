@@ -1,3 +1,4 @@
+import { getIdeaTutorItem } from "../../mistakes/drill/drill-tutor-item";
 import { type TutorItem } from "../../questions/question-tutor";
 import { type StudyBlockDetail, type StudyQuestion } from "../session-types";
 import { type useBlockDrill } from "./block-question";
@@ -19,7 +20,11 @@ export function getBlockTutorItem({
   const answered = phase.kind === "feedback";
   const timed = blockDrill.drill !== null && blockDrill.drill.timeLimitSeconds !== null;
 
-  if (!question || question.placement || blockDrill.stage === "idea" || (timed && !answered)) {
+  if (blockDrill.stage === "idea" && blockDrill.drill) {
+    return getIdeaTutorItem({ drill: blockDrill.drill, position: index });
+  }
+
+  if (!question || question.placement || (timed && !answered)) {
     return null;
   }
 
