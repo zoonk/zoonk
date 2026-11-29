@@ -55,7 +55,6 @@ function candidates(area: string, count: number, skills = 3): MockCandidate[] {
   }));
 }
 
-/** A text's questions, one per area, asked together. */
 function textOf(id: string, areas: readonly string[]): MockCandidate[] {
   return areas.map((area, position) => ({
     answered: false,
