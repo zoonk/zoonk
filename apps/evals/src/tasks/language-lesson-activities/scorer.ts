@@ -18,7 +18,7 @@ export const LANGUAGE_LESSON_ACTIVITIES_SCORE_CATEGORIES = defineScoreCategories
     weight: 40,
   },
   {
-    expectations: `The screens build on this lesson as it stands: its words, sentences and tip, at its level, with the polite or informal form its situation calls for. A dialogue has exactly one best reply, answering the other person's last line, and every other reply is wrong there for one reason a learner would fall for. A table practices the tip's own set of endings. The explanation is a takeaway for the next conversation and doesn't repeat the best reply's reason. Score at most 6 for a screen that teaches something the lesson didn't, or a wrong reply that would also be fine to say.`,
+    expectations: `The screens build on this lesson as it stands: its words, sentences and tip, at its level, with the polite or informal form its situation calls for. A dialogue has exactly one best reply, answering the other person's last line, and every other reply is wrong there for one reason a learner would fall for. A table practices the tip's own set of endings; a filled-in row of a form the tip doesn't show, there to make four rows, is fine. The explanation is a takeaway for the next conversation and doesn't repeat the best reply's reason. Score at most 6 for a screen that teaches something the lesson didn't, or a wrong reply that would also be fine to say.`,
     id: "fitsLesson",
     label: "Fits the lesson",
     weight: 40,

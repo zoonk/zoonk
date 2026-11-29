@@ -5,21 +5,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Italian is grammatical and natural, and the Portuguese translations preserve its meaning. “Obrigada” fits the speaker addressed as “signora Rossi”. The reasons and explanation are factually correct.",
+          "reasoning": "The Italian is natural and consistently polite. The Portuguese translations preserve the meanings, including “obrigada” for the speaker addressed as signora Rossi. The reasons and explanation are factually correct.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The evening exchange has one clear best reply. “Bene, grazie” is accessible at A1, and “Lei come sta?” reuses the lesson’s polite question. The farewell is a plausible single-reason distractor, but the morning greeting has two independent faults. The explanation focuses on asking politely rather than on answering and then reciprocating. Omitting the table fits the greeting tip.",
+          "reasoning": "The evening exchange has exactly one best answer to the final question. “Bene, grazie” is a familiar A1 response, and the learner then uses the lesson’s “Come sta?”. The farewell is a convincing single-reason distractor, but the morning greeting has two faults. The explanation covers how to ask the question without distinguishing the learner’s reciprocal question from the one just asked.",
           "score": 8,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese scene, prompt and feedback are concise and natural. The Italian fields contain only Italian.",
+          "reasoning": "The scene, prompt, feedback and translations are concise, natural Portuguese. The dialogue and reply fields contain only Italian.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -37,9 +37,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2073,
-          "outputTokens": 439,
-          "reasoningTokens": 36
+          "inputTokens": 2094,
+          "outputTokens": 499,
+          "reasoningTokens": 50
         }
       },
       "steps": [
@@ -49,12 +49,12 @@
           "score": 10
         },
         {
-          "conclusion": "“Buongiorno, signora” misses the moment twice: it is a morning greeting at night, and it does not answer “Come sta?”. The learner can reject it by noticing the time alone.",
+          "conclusion": "“Buongiorno, signora” misses the moment for two reasons: it is a morning greeting at night, and a greeting does not answer “Come sta?”. The closing explanation repeats the polite-question point from the best reply’s reason rather than explaining the choice to answer first and then return the question.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "The explanation repeats the polite-question point from the best reply’s reason. A more useful takeaway would connect the two parts of the reply: “Quando alguém pergunta como você está, diga como está antes de devolver a pergunta.”",
+          "conclusion": "Use “Buonasera, signora” as the greeting distractor: the time and register would be right, so its only fault would be repeating a greeting when an answer is due. For the takeaway, the learner’s question could be optional: “Depois de dizer como está, você pode devolver a pergunta por cortesia.”",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -119,22 +119,22 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Italian is natural and polite, and the Portuguese translations preserve the meanings. The reasons correctly identify “Buonasera” as unsuitable in the morning and “Arrivederci, a domani” as a farewell.",
+          "reasoning": "The Italian is grammatical and natural, the Portuguese translations preserve each utterance’s meaning, and the reasons correctly identify the polite question, the evening greeting and the farewell.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The vocabulary, formal register and morning setting fit the lesson. Both distractors are well formed, and omitting a table is appropriate. However, the learner never practices answering a greeting that includes a question about their well-being, which is the central interaction requested.",
+          "reasoning": "The vocabulary, polite register and morning setting fit the lesson, and both distractors are inappropriate for distinct reasons. However, the learner practices asking after a greeting rather than answering someone who has greeted them and asked how they are. The explanation adds little beyond the best reply’s reason.",
           "score": 6,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese scene, feedback and meanings are brief and clear, and the Italian fields contain only Italian. “O que pergunta?” is understandable but sounds clipped after the opening sentence.",
-          "score": 8,
+          "reasoning": "The Portuguese scene, prompt, meanings and feedback are concise and natural. The Italian dialogue and reply fields contain only Italian.",
+          "score": 10,
           "label": "Language and style",
           "weight": 20
         },
@@ -151,24 +151,24 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2021,
-          "outputTokens": 445,
-          "reasoningTokens": 0
+          "inputTokens": 2042,
+          "outputTokens": 477,
+          "reasoningTokens": 54
         }
       },
       "steps": [
         {
-          "conclusion": "Senhora Rossi’s last line is just “Buongiorno!” She never asks how the learner is. “Come sta?” is a natural follow-up, but the learner is choosing a question to ask rather than answering hers.",
+          "conclusion": "Senhora Rossi says only “Buongiorno!” She never asks how the learner is. “Come sta?” is a natural follow-up, but it starts a new exchange instead of answering the question the dialogue is meant to practice.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "The prompt asks “O que pergunta?”, yet only one option is a question. A learner can choose it without understanding the exchange. The closing explanation also repeats the politeness point from the best reply’s reason.",
+          "conclusion": "The prompt asks what to ask, and only one option is a question. The learner can therefore choose it without understanding the exchange. The explanation also largely repeats the best reply’s reason about asking politely.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Give Rossi the final line “Buongiorno, come sta?”, then ask “Como você responde?” and offer a familiar A1 answer such as “Bene, grazie.” Use the closing takeaway to distinguish answering the question from returning the greeting.",
+          "conclusion": "Have Rossi give the morning greeting and ask “Come sta?”, then offer a simple A1 answer such as “Bene, grazie.” A neutral prompt like “O que você responde?” would let the dialogue determine the choice.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -233,21 +233,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Spanish forms are grammatical, and the translations preserve their meanings, including “No, gracias.” In context, “No” answers “¿Entiende?”, so the best reply’s reason is accurate. The reason for “No, gracias” is incomplete, not false.",
+          "reasoning": "The Spanish forms are grammatical, the translations match, and the reasons make true claims. In particular, “No” directly answers the stranger’s question, and “¿puede repetir, por favor?” politely requests repetition.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The best reply uses the taught polite request and directly answers the stranger’s question. Neither distractor is an equally suitable response. The main weakness is the setup: no clerk or doctor is identified, and nothing establishes fast speech before the learner asks for slower speech. The closing line restates why the best reply works instead of extending it into a takeaway.",
+          "reasoning": "The best reply answers the final line using the lesson’s polite form. “Sí, entiendo” contradicts the prompt, while “No, gracias” sounds like a refusal. The main fit problems are the underdeveloped fast-speaker setup and an explanation that restates the reason rather than generalizing the pattern.",
           "score": 7,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English scene, prompt, meanings and feedback are short and natural. The Spanish dialogue and reply fields contain only Spanish.",
+          "reasoning": "The English scene, prompt, meanings and feedback are short and natural. The target-language dialogue and reply fields contain only Spanish.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -265,24 +265,24 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2035,
-          "outputTokens": 485,
-          "reasoningTokens": 0
+          "inputTokens": 2056,
+          "outputTokens": 562,
+          "reasoningTokens": 73
         }
       },
       "steps": [
         {
-          "conclusion": "The dialogue does not establish that a clerk or doctor is speaking too fast. The learner asks the stranger to slow down immediately after “Buenos días,” with no indication that the greeting was rushed. The best reply does answer “¿Entiende?”, but the exercise relies on the prompt rather than the exchange to motivate the request.",
+          "conclusion": "The fast-speaker situation is implied rather than established. The stranger is not identified as a clerk or doctor, and nothing says that “Buenos días” was spoken quickly. The learner’s request to slow down is therefore abrupt. The final “¿Entiende?” and the prompt do, however, give the best reply a clear purpose.",
           "kind": "majorErrors",
           "score": 7
         },
         {
-          "conclusion": "The reason for rejecting “No, gracias” misses the useful distinction: it sounds like declining an offer, but the stranger asked about comprehension. The closing explanation also repeats the best reply’s reason rather than giving a reusable takeaway.",
+          "conclusion": "The reason for rejecting “No, gracias” misses what makes it tempting: “No” answers “¿Entiende?”, but the full phrase sounds like declining an offer rather than asking for help. The closing explanation also repeats the best reply’s reason instead of giving a reusable takeaway.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Use the scene to identify a fast-speaking clerk or doctor. Keep the useful “¿Entiende?” cue, and close with the transferable pattern: when asking a stranger to do something, use “¿Puede…?” followed by the verb in its basic form.",
+          "conclusion": "A scene such as “A clerk greets you very quickly” would establish the role and pace without adding Spanish vocabulary. The closing takeaway could highlight the pattern “¿Puede…?” plus a verb in its basic form, which the learner can use for either repeating or slowing down.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -347,21 +347,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Spanish is natural, including the clerk’s formal “¿Qué necesita?”. The translations preserve the meanings, and the explanation correctly describes “puede” followed by an infinitive.",
+          "reasoning": "The Spanish is grammatical and natural in Mexico, including the clerk’s formal “¿Qué necesita?” The translations match, the reasons correctly describe what the replies convey, and the closing rule accurately describes the polite request form.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The clerk is an appropriate stranger, the best reply comes directly from the lesson, and the explanation gives a reusable pattern. However, the dialogue never identifies fast speech as the problem, and the two distractors test the same misunderstanding rather than offering distinct plausible choices.",
-          "score": 7,
+          "reasoning": "The best reply comes directly from the lesson, answers the clerk’s last line, and uses the polite form. The explanation gives a reusable pattern without adding a table. However, the missing speed cue leaves the intended need unstated, and declining the clerk’s help remains a defensible response, triggering the cap for a viable distractor.",
+          "score": 6,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English scene, prompt, meanings, and feedback are brief and clear. The Spanish dialogue and reply fields contain only Spanish.",
+          "reasoning": "The English prompt, meanings, feedback, and takeaway are concise and readable for a beginner. The Spanish dialogue and reply fields contain only Spanish.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -379,26 +379,26 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2004,
-          "outputTokens": 562,
-          "reasoningTokens": 141
+          "inputTokens": 2025,
+          "outputTokens": 645,
+          "reasoningTokens": 175
         }
       },
       "steps": [
         {
-          "conclusion": "Nothing establishes that the clerk speaks too fast. “Perdón, no entiendo” signals a comprehension problem, but “¿Qué necesita?” does not clarify its cause. The polite request works as an answer, but the learner has to guess why slowing down would help.",
+          "conclusion": "Nothing establishes that the clerk is speaking too fast. “Perdón, no entiendo” signals a comprehension problem, but not its cause. The prompt asks what the learner needs without giving them a reason to choose a request about speed.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Both distractors treat “What do you need?” as a yes-or-no question. The learner can eliminate both without recognizing the polite form the lesson teaches.",
+          "conclusion": "Both distractors treat “¿Qué necesita?” like a yes/no offer. “No, gracias” is also a plausible way to decline a store clerk’s help, so it is not unambiguously wrong in the scene as written.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Use the prompt to supply the missing cue: “The clerk is speaking too fast. What do you say?” Replace one generic distractor with a familiar phrase that fits a different moment, such as “Mucho gusto.”",
+          "conclusion": "Say in the scene that the clerk speaks too fast for the learner to follow. Keep “Sí, por favor” as the yes/no mix-up, and replace “No, gracias” with “¿Puedes hablar más despacio, por favor?” so one choice tests the lesson’s stranger-register distinction.",
           "kind": "potentialImprovements",
-          "score": 8
+          "score": 9
         }
       ],
       "testCase": {
@@ -461,22 +461,22 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English is grammatical and natural, and the Portuguese translations preserve each line’s meaning. The reasons correctly distinguish giving one’s origin from giving one’s name or greeting Tom.",
+          "reasoning": "The English lines are natural, and the Portuguese translations preserve their meanings. Each reason correctly identifies what its reply communicates, and the closing explanation states the origin pattern accurately.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Only “I'm from Brazil” answers Tom’s final question. Both distractors are phrases the learner just studied, each suited to a different moment. The explanation adds a reusable pattern rather than repeating why the answer fits.",
+          "reasoning": "Only “I'm from Brazil” answers Tom’s final question. The two distractors are intact lesson phrases for different moments: giving a name and acknowledging an introduction. The explanation adds a reusable construction rather than repeating why the answer fits.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese is concise and easy to follow, and the English fields contain only English. The scene is understandable, though its wording leaves a slight ambiguity about the kind of meeting.",
-          "score": 9,
+          "reasoning": "The prompt, meanings and feedback are concise and clear in Portuguese, and the English fields contain only English. The one clarity issue is the scene’s potentially romantic use of “primeiro encontro.”",
+          "score": 8,
           "label": "Language and style",
           "weight": 20
         },
@@ -493,9 +493,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1996,
-          "outputTokens": 388,
-          "reasoningTokens": 63
+          "inputTokens": 2017,
+          "outputTokens": 406,
+          "reasoningTokens": 62
         }
       },
       "steps": [
@@ -505,12 +505,12 @@
           "score": 10
         },
         {
-          "conclusion": "None",
+          "conclusion": "The scene’s “um primeiro encontro com Tom” can suggest a first date in Portuguese. The exchange itself reads as a neutral introduction.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9
         },
         {
-          "conclusion": "The scene could say “Você acaba de conhecer Tom.” This keeps the first-meeting context without the possible dating connotation of “um primeiro encontro.”",
+          "conclusion": "Use “Você conhece Tom nos Estados Unidos” to set the scene without the possible romantic reading.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -575,21 +575,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English is natural, and the Portuguese translations preserve each line’s meaning. The reasons correctly distinguish giving one’s origin from giving one’s name or saying how one feels.",
+          "reasoning": "The English is natural, and the Portuguese translations preserve the distinction between origin, name and well-being. Each reason correctly identifies what its reply communicates.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Only “I'm from Brazil” answers Tom’s final question. Each distractor is a plausible A1 answer to a different question. The explanation builds on the best reply’s reason by giving the reusable pattern “I'm from” plus a country or city, exactly as taught in the tip.",
+          "reasoning": "Only “I'm from Brazil” answers Tom's final question. The distractors plausibly answer two different introductory questions without relying on grammar mistakes. The closing explanation turns the lesson tip into a reusable pattern rather than repeating why Brazil answers this particular question.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese prompt, translations and feedback are concise and conversational, and the English fields contain only English. The scene is clear enough for the task, though “evento” would be more neutral than “encontro.”",
+          "reasoning": "The Portuguese is concise and natural, and the English dialogue and reply fields contain only target-language text. The prompt could be slightly leaner because it restates Tom's translated question.",
           "score": 9,
           "label": "Language and style",
           "weight": 20
@@ -607,9 +607,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1994,
-          "outputTokens": 470,
-          "reasoningTokens": 118
+          "inputTokens": 2015,
+          "outputTokens": 460,
+          "reasoningTokens": 132
         }
       },
       "steps": [
@@ -624,7 +624,7 @@
           "score": 10
         },
         {
-          "conclusion": "For a more neutral scene, “Você conhece Tom em um evento nos Estados Unidos” would avoid the possible romantic reading of “encontro.” This does not affect the reply choice.",
+          "conclusion": "The prompt could simply ask “Como você responde a Tom?” The final question already has a Portuguese translation, so the learner does not need a second paraphrase.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -689,21 +689,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Italian is natural, including the follow-up “E domenica?” The Portuguese translations preserve the weather, tense and day in each reply, and the reasons correctly identify which day each reply describes.",
+          "reasoning": "The Italian forms are grammatical and natural, and the Portuguese translations preserve both the weather conditions and the time references. The reasons correctly distinguish Sunday from Saturday and Monday.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The first question establishes past weather as the topic, so “Domenica c'era il sole” uniquely answers the friend's final line using the taught imperfect. Both distractors are lesson phrases that answer for another day. The explanation teaches when to reuse the sunny-weather phrase rather than restating why Sunday is the right day. Omitting a table fits the tip. The only opportunity is to vary what the distractors test.",
+          "reasoning": "The opening weather question makes “E domenica?” clear: only “Domenica c'era il sole” describes Sunday's weather. All replies come from the lesson. The explanation gives a reusable application of the best reply rather than repeating its reason, and there is no unnecessary table. The distractors are valid but test the same distinction.",
           "score": 9,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The scene, prompt, reasons and takeaway are concise, natural Portuguese. The prompt makes the Sunday reference clear without giving away the weather, and the Italian dialogue and reply fields contain only Italian.",
+          "reasoning": "The Portuguese prompt, translations, reasons and takeaway are concise and natural. The dialogue and reply texts stay entirely in Italian.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -721,9 +721,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2092,
-          "outputTokens": 419,
-          "reasoningTokens": 33
+          "inputTokens": 2113,
+          "outputTokens": 392,
+          "reasoningTokens": 39
         }
       },
       "steps": [
@@ -738,7 +738,7 @@
           "score": 10
         },
         {
-          "conclusion": "Both distractors test recognition of the day. Replacing one with a familiar present-weather reply such as “Oggi piove” would also test whether the learner notices that the friend is asking about the past.",
+          "conclusion": "Both distractors test recognition of the day. For more variety, one could answer a question about the outing rather than the weather, using familiar A2 language. That would test whether the learner follows the topic as well as the day.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -802,21 +802,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Italian forms are grammatical and natural, and the Portuguese translations preserve their meanings. The Saturday rationale correctly identifies yesterday as Sunday. The last rationale is accurate about what the reply explicitly names—last week rather than yesterday specifically—but imprecise about why that matters.",
+          "reasoning": "The Italian is grammatical and natural, and the translations preserve the meanings. The last reason correctly identifies the reply's focus as last week, though it could state more precisely that the reply doesn't single out yesterday.",
           "score": 8,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The friend asks about yesterday in the final line, and the best reply answers with two imperfect forms from the lesson. The closing takeaway generalizes that choice without repeating the reply's reason, and there is appropriately no table. The last-week reply, however, can also convey an answer about yesterday in this Monday scene, so it is not an unequivocal distractor.",
-          "score": 6,
+          "reasoning": "The friend's final question elicits a direct answer using two imperfect forms from the lesson. The closing tip generalizes that choice without introducing new material, and there is no table. The Saturday distractor clearly misses the day; the week-wide distractor is less decisive because its time span includes Sunday.",
+          "score": 8,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese prompt, scene, meanings and feedback are concise and natural. The Italian fields contain only Italian.",
+          "reasoning": "The Portuguese prompt, meanings, reasons and takeaway are short and idiomatic. The Italian fields contain only Italian.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -834,24 +834,24 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2073,
-          "outputTokens": 924,
-          "reasoningTokens": 444
+          "inputTokens": 2094,
+          "outputTokens": 589,
+          "reasoningTokens": 197
         }
       },
       "steps": [
         {
-          "conclusion": "The Monday setting makes “La settimana scorsa c'era il sole” ambiguous as a wrong reply. Yesterday was Sunday, part of last week, so the friend could understand the broader statement as an indirect answer about Sunday. “Pioveva e faceva freddo” is the most direct reply, but the exercise needs alternatives that are clearly wrong in context.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 7
+          "score": 10
         },
         {
-          "conclusion": "The reason for rejecting the last reply identifies a difference in specificity but presents it as a contrast between dates. The reply does not single out yesterday; that is different from describing a period that excludes yesterday.",
+          "conclusion": "The last distractor is less clear-cut than the Saturday reply. On Monday, yesterday was part of last week. The problem with “La settimana scorsa c'era il sole” is that it doesn't describe Sunday specifically, not that it refers to a wholly different period.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Replace the last option with “Oggi c'è il sole” (“Hoje faz sol”). It uses familiar weather language but clearly answers how the weather is today, without relying on the learner to resolve overlapping dates.",
+          "conclusion": "Replace the week-wide reply with “Oggi c'è il sole” (“Hoje faz sol”). It tests a familiar, distinct confusion: describing today's weather instead of yesterday's.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -915,22 +915,22 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "Every model and answer form is correct for its pronoun, including lernst and spielst for du. The dialogue translations match the German, and the reasons correctly distinguish a personal answer about soccer from a statement about learning German or about the other person.",
+          "reasoning": "Every conjugation matches its pronoun, including the filled-in informal form. The dialogue translations preserve the intended subjects and meanings, and both distractor reasons correctly explain why the reply misses the question.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The du row explicitly models an ending the tip does not teach, triggering the cap of 6 even though the row is not blank. The actual blanks target only taught forms. The dialogue uses polite Sie consistently, has one best reply to the final question, and closes with a reusable statement pattern rather than repeating why soccer answers the question.",
-          "score": 6,
+          "reasoning": "The blanks test exactly the taught ich, wir and polite Sie forms. Their longest matching choices are e, en and en; the filled-in spielst reveals neither ending. The final question uses polite Sie and familiar A1 language. Only “Ich spiele Fußball” answers it about the learner, and the closing explanation gives a reusable statement pattern rather than repeating why soccer answers the question.",
+          "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English prompts, meanings and feedback are short and clear. The German lines, replies, row labels and forms contain no English intrusions.",
-          "score": 10,
+          "reasoning": "The English guidance is clear and natural, and the German fields contain only German. The dialogue prompt could be shorter because it restates the translated question.",
+          "score": 9,
           "label": "Language and style",
           "weight": 20
         },
@@ -947,16 +947,16 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2391,
-          "outputTokens": 455,
-          "reasoningTokens": 36
+          "inputTokens": 2412,
+          "outputTokens": 428,
+          "reasoningTokens": 64
         }
       },
       "steps": [
         {
-          "conclusion": "The table goes beyond the tip’s endings, -e and -en. The filled du row teaches -st, and the choices include both st and t. The du forms are correct German, but showing them as a model still teaches material outside this lesson.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
           "conclusion": "None",
@@ -964,9 +964,9 @@
           "score": 10
         },
         {
-          "conclusion": "Keep the ich, wir and polite Sie rows blank for spielen, and offer only e and en. This preserves the useful contrast: wir and polite Sie take the same ending, while ich takes a different one.",
+          "conclusion": "The dialogue prompt could simply ask “How do you answer?” The existing line translation already supports comprehension; repeating “what you play” in the prompt makes the choice easier without adding context.",
           "kind": "potentialImprovements",
-          "score": 8
+          "score": 9
         }
       ],
       "testCase": {
@@ -1034,22 +1034,22 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "Every model and answer is correctly conjugated for its pronoun. The dialogue translations match their German lines, and both distractor reasons accurately identify what the reply says instead of answering the question.",
+          "reasoning": "Every conjugation is correct for its pronoun. The translations match the German in context, and both distractor reasons are true: one reply names a sport rather than a subject of study, and the other describes the person asking.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The untaught `du` and `er` forms trigger the cap of 6 even though they are not blanked. The three blanks themselves work: each tests a taught ending, and no filled-in form of `spielen` reveals either ending. The dialogue has one clear best reply, and its explanation adds a reusable statement-building rule.",
+          "reasoning": "The blanks correctly test only -e and -en, each is the longest matching choice, and neither filled-in answer reveals either ending. However, showing both du and er exceeds the allowance for one extra row and triggers the cap for teaching material outside the tip. The dialogue fits: only Ich lerne Deutsch answers Was lernen Sie?, and the explanation gives a reusable verb-ending rule rather than repeating the reason.",
           "score": 6,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English scene, prompts, meanings and feedback are brief and natural. German forms are clearly distinguished from the English instructional text, and the target-language fields contain only German.",
-          "score": 10,
+          "reasoning": "The English prompts, meanings and feedback are concise and natural, and the German fields contain only German. Consistent final punctuation would polish the dialogue replies.",
+          "score": 9,
           "label": "Language and style",
           "weight": 20
         },
@@ -1066,26 +1066,26 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2424,
-          "outputTokens": 534,
-          "reasoningTokens": 90
+          "inputTokens": 2445,
+          "outputTokens": 479,
+          "reasoningTokens": 33
         }
       },
       "steps": [
         {
-          "conclusion": "The table adds filled-in `du` and `er` rows, introducing `-st` and `-t` even though the tip teaches only `-e` for `ich` and `-en` for `wir` and polite `Sie`. The conjugations are correct, but the table teaches beyond the lesson.",
+          "conclusion": "The table goes beyond the tip by showing both du (-st) and er (-t). One filled-in row outside the tip is allowed to make four rows; the second makes a five-row table and introduces another ending unnecessarily.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "The `et` choice is not modeled in any row and has no role in distinguishing the taught endings. The answer choices could be limited to `e` and `en`.",
+          "conclusion": "The three dialogue replies lack final periods, unlike the punctuated dialogue lines. This is a small presentation inconsistency, not a grammar or meaning error.",
           "kind": "minorErrors",
-          "score": 8
+          "score": 9
         },
         {
-          "conclusion": "The dialogue could start directly with `Was lernen Sie?` so the learner reaches the relevant exchange without the greeting pair.",
+          "conclusion": "Keep ich, wir and polite Sie blank and retain at most one extra filled-in row. The unused et choice could also be removed to keep attention on the patterns learners can see.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -1153,21 +1153,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "All four argentino forms match their rows. The Spanish dialogue and English translations agree, and each reply's reason correctly identifies whose nationality it describes.",
+          "reasoning": "The Spanish and translations are accurate. “Soy mexicana” is a natural answer to the country-of-origin question, and the reasons correctly distinguish whom each reply describes. All four Argentine forms match their rows; “a” and “as” are the longest matching choices for the two blanks.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The table transfers all four modeled endings correctly: “a” and “as” are the longest matching choices for the blanks, and neither ending is supplied in a filled argentino row. The extra “es” is outside this pattern. The polite A1 question has one fitting reply, and the closing explanation generalizes the use of “soy.” The dialogue could connect more directly to the gender ending by identifying the speaker.",
+          "reasoning": "The table transfers the tip’s four endings to another -o nationality without revealing either tested ending in a filled row. The polite dialogue has one responsive choice, and each distractor names a plausible but wrong referent. The main limitation is that the English prompt supplies the message to translate rather than letting the learner decide what to say from the situation.",
           "score": 8,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English scene, prompts, reasons, and explanations are concise and natural. The Spanish labels and dialogue contain no stray English.",
+          "reasoning": "The English scene, prompts, meanings and feedback are concise and natural. The Spanish row labels have separate English glosses, and the target-language fields contain only Spanish.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1185,9 +1185,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2467,
-          "outputTokens": 486,
-          "reasoningTokens": 88
+          "inputTokens": 2488,
+          "outputTokens": 525,
+          "reasoningTokens": 80
         }
       },
       "steps": [
@@ -1197,14 +1197,14 @@
           "score": 10
         },
         {
-          "conclusion": "The table includes “es” as an ending choice even though no row of the mexicano → argentino pattern uses it. This adds a distractor without making either blank ambiguous.",
+          "conclusion": "“How do you say you’re Mexican?” makes the dialogue feel like a translation question. It also leaves the speaker’s gender unstated, so the learner can choose “Soy mexicana” by recognizing “soy” without considering whether “mexicana” fits the speaker.",
           "kind": "minorErrors",
-          "score": 9
+          "score": 8
         },
         {
-          "conclusion": "A brief cue that the learner is speaking as a woman would make the choice of “mexicana” meaningful as well as the choice of “soy.” As written, the learner can select the best reply by checking only who is being described.",
+          "conclusion": "Identify the learner’s role in the scene, then ask “What do you say?” That lets the final Spanish question cue the reply and gives the feminine ending a reason. A brief mention of someone from Argentina would also connect the table’s practice word to the encounter.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -1276,21 +1276,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Spanish lines are grammatical, their translations match, and the reply reasons are true. All four forms of both mexicano and argentino agree with their row labels.",
-          "score": 10,
+          "reasoning": "All four pairs in the table are correct, the dialogue translations match the Spanish, and the reasons correctly identify whom each reply describes or asks about. A nationality is a natural answer to the origin question here, though the closing explanation could distinguish nationality from place of origin more precisely.",
+          "score": 8,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "The table transfers exactly the taught -o, -a, -os and -as pattern. Each blank has a unique longest matching choice, and the filled argentino row reveals none of the blank endings. The polite origin question is accessible at A1, and only “Soy mexicana” answers it about the speaker. The main weakness is that the two ellas distractors test nearly the same decision.",
+          "reasoning": "Argentino follows the modelo mexicano in every row. The filled -o row reveals none of the three blank endings, and -a, -os and -as are each the longest matching choice. The dialogue has one responsive option, and the polite question is suitable for A1. Its main missed opportunity is giving the learner a reason to choose the feminine ending, which is the lesson's focus.",
           "score": 8,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The English prompts, meanings, reasons and takeaways are short and clear. The Spanish fields contain Spanish only, and the English row labels make the group distinctions easy to follow.",
+          "reasoning": "The English instructions, meanings and feedback are brief and easy to follow. Spanish labels and dialogue stay in Spanish, and the reply translations contain no explanatory asides.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1308,9 +1308,9 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2467,
-          "outputTokens": 548,
-          "reasoningTokens": 131
+          "inputTokens": 2488,
+          "outputTokens": 516,
+          "reasoningTokens": 76
         }
       },
       "steps": [
@@ -1320,12 +1320,12 @@
           "score": 10
         },
         {
-          "conclusion": "The dialogue has one clear best reply, but two distractors are statement and question versions of “Ellas son canadienses.” Both can be ruled out just by spotting “ellas,” so the second adds little practice.",
+          "conclusion": "“Soy mexicana” is a natural answer for a woman, but the scene never establishes that the learner is answering as one. The explanation also says “where you're from” when “your nationality” would be more precise.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "One way to make the dialogue reinforce the endings table is to identify the speaker as a woman in the scene. The closing takeaway could then connect “soy” to speaking about yourself and “-a” to the choice of “mexicana.”",
+          "conclusion": "Give the learner a role, such as a Mexican woman meeting someone for the first time. Then the closing tip can explain why she uses mexicana rather than mexicano. Keeping just one of the two replies about Canadian women would also make the choices less repetitive.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -1399,21 +1399,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "Neither screen is required, and the result introduces no incorrect German forms, translations or explanations.",
+          "reasoning": "Neither screen is expected, and the result introduces no incorrect form, translation, or explanation.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Omitting both screens matches the listening goal. A written dialogue would reveal whether the learner should hear “schon” or “schön,” and the tip teaches vowel contrasts rather than a pattern of endings.",
+          "reasoning": "Both screens are correctly omitted. Written dialogue would reveal which word the learner should identify by ear, and the tip teaches vowel contrasts rather than a pattern of endings.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "With neither screen called for, there is no learner-facing text to revise and no language mixing.",
+          "reasoning": "With neither screen called for, no learner-facing text is needed. There is no awkward wording or language mixing.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1431,8 +1431,8 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1577,
-          "outputTokens": 260,
+          "inputTokens": 1598,
+          "outputTokens": 218,
           "reasoningTokens": 0
         }
       },
@@ -1519,21 +1519,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "Both screens are absent as expected, so there is no incorrect German form, translation, or explanation.",
+          "reasoning": "Neither screen introduces a German form, translation, or explanation, so there is no accuracy error.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Omitting both screens is the right choice: a written dialogue would reveal the word the learner should distinguish by ear, and the vowel tip provides no set of endings to practice in a table.",
+          "reasoning": "Omitting both screens is the expected choice. A written dialogue would reveal which word the learner should distinguish by ear, and the tip teaches vowel contrasts rather than a pattern of endings.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "No learner-facing text is needed when neither screen applies, and the result adds none.",
+          "reasoning": "With neither screen warranted, no learner-facing text is needed. There is no unnecessary wording or mixing of languages.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1551,8 +1551,8 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1577,
-          "outputTokens": 257,
+          "inputTokens": 1598,
+          "outputTokens": 223,
           "reasoningTokens": 0
         }
       },
@@ -1639,21 +1639,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The result introduces no incorrect forms, translations or explanations.",
+          "reasoning": "Neither screen is required, and the result introduces no incorrect form, translation, or explanation.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Both omissions are appropriate: the learner reads public signs rather than taking part in a conversation, and the tip teaches a fixed sentence pattern rather than a set of endings.",
+          "reasoning": "Both null values are appropriate: the learner reads signs rather than participating in a conversation, and the tip teaches a fixed sentence pattern rather than a set of endings.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "Neither screen calls for learner-facing text, and the result adds no unnecessary or mixed-language wording.",
+          "reasoning": "With neither screen appropriate, no learner-facing text is needed. The result adds no unnecessary wording or mixed-language content.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1671,8 +1671,8 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1609,
-          "outputTokens": 209,
+          "inputTokens": 1630,
+          "outputTokens": 219,
           "reasoningTokens": 0
         }
       },
@@ -1759,21 +1759,21 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "Neither screen is expected, and the result introduces no incorrect forms, translations, or explanations.",
+          "reasoning": "Neither screen was expected, and neither introduces an incorrect form, translation, or explanation.",
           "score": 10,
           "label": "Accuracy",
           "weight": 40
         },
         {
           "categoryId": "fitsLesson",
-          "reasoning": "Both omissions are appropriate: the learner interprets signs rather than participating in a conversation, and the tip teaches a fixed sentence pattern rather than a set of endings.",
+          "reasoning": "Leaving the dialogue out fits the learner’s role: they read public signs rather than speak to someone. Leaving the table out also fits the tip, which teaches a fixed sentence pattern rather than a set of endings.",
           "score": 10,
           "label": "Fits the lesson",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "With neither screen warranted, no learner-facing text is needed. The result adds none.",
+          "reasoning": "With both screens correctly omitted, no learner-facing text is needed and there is no language mismatch.",
           "score": 10,
           "label": "Language and style",
           "weight": 20
@@ -1791,8 +1791,8 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1609,
-          "outputTokens": 183,
+          "inputTokens": 1630,
+          "outputTokens": 260,
           "reasoningTokens": 0
         }
       },
