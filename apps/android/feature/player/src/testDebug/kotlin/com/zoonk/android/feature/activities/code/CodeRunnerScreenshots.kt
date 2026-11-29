@@ -262,6 +262,7 @@ class CodeRunnerScreenshots {
             if (scene.updates != null) {
                 // Through its action, not a touch: a touch's ripple would still be drawn when the frame is copied.
                 compose.onNodeWithText("Run").performSemanticsAction(SemanticsActions.OnClick)
+                compose.waitForIdle()
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
                 compose.waitForIdle()
             }
