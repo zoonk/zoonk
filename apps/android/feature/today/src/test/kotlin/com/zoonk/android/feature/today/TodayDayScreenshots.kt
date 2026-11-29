@@ -712,6 +712,7 @@ class TodayDayScreenshots {
                                 put("phase", 2)
                                 put("rematch", false)
                                 put("mock", true)
+                                put("call", false)
                                 put(
                                     "mockIdentity",
                                     buildJsonObject {
@@ -737,6 +738,7 @@ class TodayDayScreenshots {
             put("phase", 2)
             put("rematch", false)
             put("mock", false)
+            put("call", false)
             put("passMark", 7)
             put("timeLimitMinutes", null as Int?)
         }

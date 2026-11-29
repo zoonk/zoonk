@@ -6,17 +6,23 @@
     <string name="challenge_writing_title">Getting your challenge ready</string>
     <string name="challenge_writing_detail">It starts here when it\'s ready.</string>
 
-    <!-- %1$s is the challenge's name, like "Phase 2 challenge". -->
-    <string name="challenge_rematch">New try · %1$s</string>
-    <string name="challenge_trickster_recordings">Questions on recordings from this phase, played as in the exam, with no hints.</string>
-    <plurals name="challenge_trickster_recording_count">
-        <item quantity="one">Questions on %d recording from this phase, played as in the exam, with no hints.</item>
-        <item quantity="other">Questions on %d recordings from this phase, each played as in the exam, with no hints.</item>
+    <!-- Title of a Trickster duel's intro. -->
+    <string name="challenge_beat_trickster">Beat the Trickster</string>
+    <!-- What a listening Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_recordings">Questions on recordings, played as in the exam.</string>
+    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_recordings_sized">
+        <item quantity="one">%1$d question on a recording, played as in the exam. Get %2$s right to win.</item>
+        <item quantity="other">%1$d questions on recordings, played as in the exam. Get %2$s right to win.</item>
     </plurals>
-    <string name="challenge_trickster_mixed">Mixed questions from this phase, with no hints.</string>
-    <string name="challenge_trickster_rule">You\'ll see right or wrong after each answer, and why at the end, with the traps he set. If he wins, you get a rematch the next day.</string>
-    <string name="challenge_weekly_detail">Questions from what you studied this week, with no hints.</string>
-    <string name="challenge_weekly_rule">You\'ll see right or wrong after each answer, and why at the end.</string>
+    <!-- What a Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_learned">Questions on what you just learned.</string>
+    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_learned_sized">
+        <item quantity="one">%1$d question on what you just learned. Get %2$s right to win.</item>
+        <item quantity="other">%1$d questions on what you just learned. Get %2$s right to win.</item>
+    </plurals>
+    <string name="challenge_weekly_detail">Questions on what you studied this week.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>

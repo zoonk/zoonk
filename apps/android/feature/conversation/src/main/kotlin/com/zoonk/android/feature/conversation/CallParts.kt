@@ -64,6 +64,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ExamSpeakingTask
+import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.LanguageConversationIntroObjectivesInner
@@ -161,22 +162,39 @@ internal fun Modifier.callItem(): Modifier = widthIn(max = CALL_COLUMN).fillMaxW
 
 @Composable
 internal fun conversationTitle(conversation: LanguageConversation): String =
-    callTitle(conversation.exam, conversation.examTask, conversation.kind == LanguageConversation.Kind.CHECKPOINT)
+    callTitle(
+        conversation.exam,
+        conversation.examTask,
+        conversation.kind == LanguageConversation.Kind.CHECKPOINT,
+        conversation.challenge == LanguageConversation.Challenge.WEEKLY,
+    )
 
 @Composable
 internal fun conversationTitle(intro: LanguageConversationIntro): String =
-    callTitle(intro.exam, intro.examTask, intro.kind == LanguageConversationIntro.Kind.CHECKPOINT)
+    callTitle(
+        intro.exam,
+        intro.examTask,
+        intro.kind == LanguageConversationIntro.Kind.CHECKPOINT,
+        intro.challenge == LanguageConversationIntro.Challenge.WEEKLY,
+    )
+
+/** A checkpoint call's title before it's written, from the plan challenge it is. */
+@Composable
+internal fun checkpointCallTitle(challenge: LanguageCheckpointCallPreparing.Challenge): String =
+    callTitle(exam = null, examTask = null, checkpoint = true, weekly = challenge == LanguageCheckpointCallPreparing.Challenge.WEEKLY)
 
 @Composable
 private fun callTitle(
     exam: SpeakingMockExam?,
     examTask: ExamSpeakingTask?,
     checkpoint: Boolean,
+    weekly: Boolean,
 ): String =
     when {
         exam == SpeakingMockExam.IELTS -> stringResource(R.string.conversation_ielts_mock)
         exam == SpeakingMockExam.TOEFL -> stringResource(R.string.conversation_toefl_mock)
         examTask != null -> examTask.title
+        weekly -> stringResource(R.string.checkpoint_weekly)
         checkpoint -> stringResource(R.string.conversation_unit_challenge)
         else -> stringResource(R.string.conversation_practice_call)
     }
