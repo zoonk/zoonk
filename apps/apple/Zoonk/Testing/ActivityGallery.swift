@@ -256,7 +256,8 @@
           renderer.canvas(
             ActivityCanvasContext(
               template: content.template, payload: content.payload, check: nil, phase: .explore,
-              answer: nil, setAnswer: { _ in }, complete: { _ in }, baseMap: content.baseMap))
+              answer: nil, setAnswer: { _ in }, complete: { _ in }, baseMap: content.baseMap,
+              codeLanguage: content.codeLanguage))
         }
       } else {
         ActivityStepView(

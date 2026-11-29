@@ -1,7 +1,8 @@
 import Foundation
 
 /// Main's `highlightCode`. It only needs to look right for the short programs lessons show, so it
-/// scans tokens without parsing the language.
+/// scans tokens without parsing the language, driven by the language's syntax profile from core's
+/// catalog (`CodeLanguages`).
 enum CodeHighlight {
   enum Kind: Equatable {
     case builtin, comment, keyword, number, plain, string
@@ -14,109 +15,81 @@ enum CodeHighlight {
 
   /// The program's lines, each as its colored runs, with every character kept as written; a comment
   /// or string that spans lines colors its part on each. `language` is a fence's name for it, such
-  /// as `py`, or nil when it has none.
+  /// as `py`, or nil when it has none. A name the catalog doesn't know colors only what reads the
+  /// same in most languages.
+  @MainActor
   static func lines(of code: String, language: String?) -> [[Token]] {
-    let key = "\(language ?? "")\n\(code)" as NSString
+    lines(of: code, scanner: CodeLanguages.shared.scanner(named: language))
+  }
+
+  static func lines(of code: String, scanner: CodeScanner) -> [[Token]] {
+    let key = CacheKey(scanner: scanner, code: code)
 
     if let cached = cache.object(forKey: key) {
       return cached.lines
     }
 
-    let lines = split(tokens(of: code, in: CodeSyntax.named(language)))
+    let units = Array(code.utf16)
+    let lines = split(scanner.tokens(in: units), of: units)
     cache.setObject(Lines(lines), forKey: key)
     return lines
   }
 
-  private static func tokens(of code: String, in language: CodeSyntax) -> [Token] {
-    var tokens: [Token] = []
-    var index = code.startIndex
-
-    while index < code.endIndex {
-      let token = token(in: code, at: index, language: language)
-
-      if tokens.last?.kind == token.kind {
-        tokens[tokens.count - 1].text += token.text
-      } else {
-        tokens.append(token)
-      }
-
-      index = code.index(index, offsetBy: token.text.count)
-    }
-
-    return tokens
-  }
-
-  private static func token(in code: String, at index: String.Index, language: CodeSyntax)
-    -> Token
-  {
-    let rest = code[index...]
-
-    if let space = match(space, in: rest) {
-      return Token(kind: .plain, text: space)
-    }
-
-    let before = index > code.startIndex ? code[code.index(before: index)] : nil
-    let twoBefore =
-      index > code.index(after: code.startIndex) ? code[code.index(index, offsetBy: -2)] : nil
-
-    for rule in language.rules where rule.follows(before, twoBefore) {
-      if let text = match(rule.pattern, in: rest) {
-        return Token(
-          kind: rule.kind ?? wordKind(text, after: before, in: language), text: text)
-      }
-    }
-
-    return Token(kind: .plain, text: String(rest.prefix(1)))
-  }
-
-  private static func match(_ pattern: Regex<Substring>, in code: Substring) -> String? {
-    guard let found = try? pattern.prefixMatch(in: code), !found.output.isEmpty else {
-      return nil
-    }
-
-    return String(found.output)
-  }
-
-  /// A name after a dot is a property (`console.log`, `user.type`), never a keyword.
-  private static func wordKind(_ word: String, after before: Character?, in language: CodeSyntax)
-    -> Kind
-  {
-    let name = language.ignoresCase ? word.lowercased() : word
-
-    if before == "." {
-      return .plain
-    }
-
-    return language.keywords.contains(name)
-      ? .keyword : language.builtins.contains(name) ? .builtin : .plain
-  }
-
-  private static func split(_ tokens: [Token]) -> [[Token]] {
+  private static func split(_ tokens: [CodeScanner.Run], of units: [UInt16]) -> [[Token]] {
     var lines: [[Token]] = [[]]
 
     for token in tokens {
-      for (index, part) in token.text.split(separator: "\n", omittingEmptySubsequences: false)
-        .enumerated()
-      {
-        if index > 0 {
-          lines.append([])
+      var start = token.start
+
+      for index in token.start..<token.end where units[index] == CodeScanner.newline {
+        if index > start {
+          lines[lines.count - 1].append(Token(kind: token.kind, text: text(units, start, index)))
         }
 
-        if !part.isEmpty {
-          lines[lines.count - 1].append(Token(kind: token.kind, text: String(part)))
-        }
+        lines.append([])
+        start = index + 1
+      }
+
+      if token.end > start {
+        lines[lines.count - 1].append(Token(kind: token.kind, text: text(units, start, token.end)))
       }
     }
 
     return lines
   }
 
-  // Regex isn't Sendable, but this is built once and never mutated: matching only reads it.
-  nonisolated(unsafe) private static let space = /\s+/
+  private static func text(_ units: [UInt16], _ start: Int, _ end: Int) -> String {
+    String(decoding: units[start..<end], as: UTF16.self)
+  }
 
   /// Lessons show the same few programs on every visit, and a screen draws them again whenever it
-  /// changes.
-  nonisolated(unsafe) private static let cache = NSCache<NSString, Lines>()
+  /// changes. A catalog refresh compiles new scanners, so their programs color again.
+  nonisolated(unsafe) private static let cache = NSCache<CacheKey, Lines>()
+
+  private final class CacheKey: NSObject {
+    let scanner: UUID
+    let code: String
+
+    init(scanner: CodeScanner, code: String) {
+      self.scanner = scanner.id
+      self.code = code
+    }
+
+    override var hash: Int {
+      var hasher = Hasher()
+      hasher.combine(scanner)
+      hasher.combine(code)
+      return hasher.finalize()
+    }
+
+    override func isEqual(_ object: Any?) -> Bool {
+      guard let other = object as? CacheKey else {
+        return false
+      }
+
+      return scanner == other.scanner && code == other.code
+    }
+  }
 
   private final class Lines {
     let lines: [[Token]]
@@ -127,278 +100,743 @@ enum CodeHighlight {
   }
 }
 
-/// Main's `code-languages`: the languages lessons write, under the names writers put after a
-/// fence's backticks.
-struct CodeSyntax {
-  struct Rule {
-    /// Nil for a word, looked up in the language's keywords and built-ins.
-    let kind: CodeHighlight.Kind?
-    let pattern: Regex<Substring>
-    /// Main's lookbehind: whether the rule applies after these characters, the nearest first.
-    var follows: (Character?, Character?) -> Bool = { _, _ in true }
+/// Main's `syntax-scanner`: one language's coloring, compiled from its syntax profile. It reads the
+/// program as UTF-16, as JavaScript does, so its tokens end where main's do
+/// (`packages/learn/src/code/fixtures/syntax-golden.json`).
+final class CodeScanner: Sendable {
+  struct Run: Equatable {
+    let kind: CodeHighlight.Kind
+    let start: Int
+    var end: Int
   }
 
-  var keywords: Set<String> = []
-  var builtins: Set<String> = []
-  var ignoresCase = false
-  let rules: [Rule]
-
-  static func named(_ name: String?) -> CodeSyntax {
-    byName[name?.lowercased() ?? ""] ?? unknown
+  /// What a rule colors; a word is looked up in the language's keywords and built-ins.
+  private enum Color: Sendable {
+    case kind(CodeHighlight.Kind)
+    case word
   }
 
-  // Regex isn't Sendable, but these are built once and never mutated: matching only reads them.
-  nonisolated(unsafe) private static let number =
-    /0x[0-9a-f]+|[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?/.ignoresCase()
-  nonisolated(unsafe) private static let word = /[$\p{L}_][\p{L}\p{N}_$]*/
-  nonisolated(unsafe) private static let slashComment = #/\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/#
-  /// A string the learner hasn't closed yet still colors to the line's end, as an editor does.
-  nonisolated(unsafe) private static let quoted = #/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/#
+  private enum Match: Sendable {
+    case comment(CommentSyntax)
+    case string([StringOpening], markup: Bool, singleQuotedChar: Bool)
+    case cDirective, phpTag, markupTag, cssAtRule
+    case number, cssNumber
+    case word, cssWord, hyphenatedWord
+    case fallbackComment, fallbackString
+  }
 
-  nonisolated(unsafe) private static let javascriptRules: [Rule] = [
-    Rule(kind: .comment, pattern: slashComment),
-    Rule(
-      kind: .string, pattern: #/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/#),
-    Rule(kind: .number, pattern: number),
-    Rule(kind: nil, pattern: word),
+  private struct Rule: Sendable {
+    let color: Color
+    let match: Match
+  }
+
+  /// A profile's comment markers as UTF-16, block comments longest first.
+  fileprivate struct CommentSyntax: Sendable {
+    let blocks: [(open: [UInt16], close: [UInt16])]
+    let lines: [[UInt16]]
+    /// PHP's `#[` starts an attribute.
+    let php: Bool
+  }
+
+  fileprivate struct StringOpening: Sendable {
+    let form: CodeLanguageCatalog.SyntaxProfile.StringForm
+    let text: [UInt16]
+    let isPrefixed: Bool
+  }
+
+  /// The scanner behaviors this build knows. A profile that requires any other colors plain.
+  static let knownRequirements: Set<String> = [
+    "cDirective", "css", "hyphenatedWords", "markup", "php", "plain", "singleQuotedChar",
   ]
 
-  /// C-like languages with a string in either quote (a `char` in Java and C).
-  nonisolated(unsafe) private static let cLikeRules: [Rule] = [
-    Rule(kind: .comment, pattern: slashComment),
-    Rule(kind: .string, pattern: quoted),
-    Rule(kind: .number, pattern: number),
-    Rule(kind: nil, pattern: word),
-  ]
+  static let newline = ascii("\n")
 
-  private static let javascriptKeywords =
-    "async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield"
+  /// Keys the colored programs `CodeHighlight` keeps, so a catalog refresh's scanners never reuse
+  /// another's.
+  let id = UUID()
+  private let keywords: Set<String>
+  private let builtins: Set<String>
+  private let ignoresCase: Bool
+  private let rules: [Rule]
 
-  private static let javascriptBuiltins =
-    "Array Boolean Date Error JSON Map Math Number Object Promise Set String console document fetch parseFloat parseInt setInterval setTimeout window"
+  private init(keywords: Set<String>, builtins: Set<String>, ignoresCase: Bool, rules: [Rule]) {
+    self.keywords = keywords
+    self.builtins = builtins
+    self.ignoresCase = ignoresCase
+    self.rules = rules
+  }
 
-  nonisolated(unsafe) private static let languages: [(names: [String], language: CodeSyntax)] =
-    [
-      (
-        ["javascript", "js", "jsx", "mjs", "cjs", "node"],
-        CodeSyntax(
-          keywords: words(javascriptKeywords), builtins: words(javascriptBuiltins),
-          rules: javascriptRules)
-      ),
-      (
-        ["typescript", "ts", "tsx", "mts", "cts"],
-        CodeSyntax(
-          keywords: words(
-            javascriptKeywords
-              + " abstract as declare enum implements interface keyof namespace private protected public readonly satisfies type"
-          ),
-          builtins: words(
-            javascriptBuiltins
-              + " Partial Readonly Record any boolean never number object string unknown"),
-          rules: javascriptRules)
-      ),
-      (
-        ["python", "py", "python3", "py3"],
-        CodeSyntax(
-          keywords: words(
-            "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield"
-          ),
-          builtins: words(
-            "abs bool dict enumerate float input int len list map max min open print range reversed round self set sorted str sum tuple type zip"
-          ),
-          rules: [
-            Rule(kind: .comment, pattern: /#[^\n]*/),
-            Rule(
-              kind: .string,
-              pattern:
-                #/[bfr]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)/#
-                .ignoresCase()),
-            Rule(kind: .number, pattern: number),
-            Rule(kind: nil, pattern: word),
-          ])
-      ),
-      (
-        ["sql", "postgres", "postgresql", "mysql", "sqlite", "mariadb"],
-        CodeSyntax(
-          keywords: words(
-            "all alter and as asc between by case create cross delete desc distinct drop else end exists false foreign from full group having in index inner insert into is join key left like limit not null offset on or order outer primary references right select set table then true union update values view when where with"
-          ),
-          builtins: words(
-            "abs acos acosh asin asinh atan atan2 atanh avg ceil ceiling coalesce cos cosh count degrees exp floor length ln log log10 log2 lower max min mod now pi pow power radians round sign sin sinh sqrt substr sum tan tanh trunc upper"
-          ),
-          ignoresCase: true,
-          rules: [
-            Rule(kind: .comment, pattern: #/--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/#),
-            Rule(kind: .string, pattern: /'(?:''|[^'])*'?/),
-            Rule(kind: .number, pattern: number),
-            Rule(kind: nil, pattern: word),
-          ])
-      ),
-      (
-        ["java"],
-        CodeSyntax(
-          keywords: words(
-            "abstract boolean break byte case catch char class continue default do double else enum extends false final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws true try var void while"
-          ),
-          builtins: words("ArrayList HashMap Integer List Map Math Object Scanner String System"),
-          rules: cLikeRules)
-      ),
-      (
-        // C and C++ in one: a C program rarely names anything after a C++ keyword.
-        ["c", "h", "cpp", "c++", "cc", "cxx", "hpp"],
-        CodeSyntax(
-          keywords: words(
-            "auto bool break case catch char class const continue default delete do double else enum extern false float for if int long namespace new nullptr private protected public return short signed sizeof static struct switch template this throw true try typedef union unsigned using virtual void while"
-          ),
-          builtins: words("NULL cin cout endl free malloc printf puts scanf std strlen"),
-          rules: [cLikeRules[0], Rule(kind: .keyword, pattern: /#[ \t]*[a-z]+/)]
-            + cLikeRules.dropFirst())
-      ),
-      (
-        ["csharp", "cs", "c#"],
-        CodeSyntax(
-          keywords: words(
-            "abstract as async await base bool break byte case catch char class const continue decimal default do double else enum false finally float for foreach if in int interface internal is long namespace new null object out override params private protected public readonly record ref return sealed short static string struct switch this throw true try uint ulong using var virtual void while"
-          ),
-          builtins: words("Console Convert DateTime Dictionary Exception List Math String"),
-          rules: [
-            cLikeRules[0],
-            Rule(kind: .string, pattern: #/[$@]{0,2}"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/#),
-          ] + cLikeRules.dropFirst(2))
-      ),
-      (
-        ["go", "golang"],
-        CodeSyntax(
-          keywords: words(
-            "break case chan const continue default defer else fallthrough false for func go goto if import interface iota map nil package range return select struct switch true type var"
-          ),
-          builtins: words(
-            "append bool byte cap close copy delete error float64 fmt int int64 len make math new panic recover rune sort strconv string strings"
-          ),
-          rules: [
-            cLikeRules[0],
-            Rule(kind: .string, pattern: #/"(?:\\.|[^"\\\n])*"?|`[^`]*`?|'(?:\\.|[^'\\\n])*'?/#),
-          ] + cLikeRules.dropFirst(2))
-      ),
-      (
-        ["rust", "rs"],
-        CodeSyntax(
-          keywords: words(
-            "as break const continue crate dyn else enum false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while"
-          ),
-          builtins: words(
-            "Box Err HashMap None Ok Option Result Some String Vec bool char eprintln f32 f64 format i32 i64 isize panic print println str u32 u64 u8 usize vec"
-          ),
-          rules: [
-            cLikeRules[0],
-            // A quote opens a char only when it closes one character later; otherwise it's a
-            // lifetime (`'a`).
-            Rule(kind: .string, pattern: #/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])'/#),
-          ] + cLikeRules.dropFirst(2))
-      ),
-      (
-        ["swift"],
-        CodeSyntax(
-          keywords: words(
-            "as break case catch class continue default defer do else enum extension false for func guard if import in init inout internal is let nil private protocol public repeat return self Self static struct switch throw throws true try var where while"
-          ),
-          builtins: words(
-            "Array Bool Character Dictionary Double Float Int Set String abs max min print"),
-          rules: [
-            cLikeRules[0],
-            Rule(kind: .string, pattern: #/"""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"?/#),
-          ] + cLikeRules.dropFirst(2))
-      ),
-      (
-        ["kotlin", "kt", "kts"],
-        CodeSyntax(
-          keywords: words(
-            "as break class companion continue data do else enum false for fun if import in interface internal is null object open override package private protected public return sealed super this throw true try val var when while"
-          ),
-          builtins: words(
-            "Any Array Boolean Char Double Int List Long Map MutableList Set String Unit arrayOf listOf mapOf mutableListOf print println setOf"
-          ),
-          rules: [
-            cLikeRules[0],
-            Rule(
-              kind: .string,
-              pattern: #/"""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/#),
-          ] + cLikeRules.dropFirst(2))
-      ),
-      (
-        ["php"],
-        CodeSyntax(
-          keywords: words(
-            "abstract and array as break case catch class const continue default do echo else elseif empty extends false final finally fn for foreach function global if implements instanceof interface isset match namespace new null or print private protected public readonly require return static switch throw trait true try unset use while yield"
-          ),
-          builtins: words(
-            "array_filter array_map count explode implode in_array json_encode printf sprintf str_repeat strlen strtolower strtoupper var_dump"
-          ),
-          rules: [
-            // `#[` starts an attribute, not a comment.
-            Rule(kind: .comment, pattern: #/\/\/[^\n]*|#(?!\[)[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/#),
-            Rule(kind: .keyword, pattern: /<\?php|\?>/),
-          ] + cLikeRules.dropFirst())
-      ),
-      (
-        ["ruby", "rb"],
-        CodeSyntax(
-          keywords: words(
-            "alias and begin break case class def do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield"
-          ),
-          builtins: words(
-            "Array Float Hash Integer String attr_accessor attr_reader lambda p print proc puts raise require"
-          ),
-          rules: [Rule(kind: .comment, pattern: /#[^\n]*/)] + cLikeRules.dropFirst())
-      ),
-      (
-        ["html", "htm", "xml", "svg"],
-        CodeSyntax(rules: [
-          Rule(kind: .comment, pattern: /<!--[\s\S]*?(?:-->|$)/),
-          Rule(kind: .keyword, pattern: /[A-Za-z][A-Za-z0-9_:.-]*/) { before, twoBefore in
-            before == "<" || (before == "/" && twoBefore == "<")
-          },
-          Rule(kind: .string, pattern: /"[^"\n]*"?|'[^'\n]*'?/) { before, _ in before == "=" },
-          Rule(kind: nil, pattern: word),
-        ])
-      ),
-      (
-        ["css", "scss", "less"],
-        CodeSyntax(rules: [
-          Rule(kind: .comment, pattern: #/\/\*[\s\S]*?(?:\*\/|$)/#),
-          Rule(kind: .string, pattern: quoted),
-          Rule(kind: .keyword, pattern: /@[A-Za-z0-9_-]+/),
-          Rule(
-            kind: .number,
-            pattern: /-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:%|[a-z]+)?/.ignoresCase()),
-          Rule(kind: nil, pattern: /[\p{L}_-][\p{L}\p{N}_-]*/),
-        ])
-      ),
-      // Program output and other text shown as written, with nothing colored.
-      (["text", "txt", "plaintext", "plain", "output", "console", "log"], CodeSyntax(rules: [])),
-    ]
+  /// Nothing colored: program output, or a profile that needs a behavior this build doesn't know.
+  static let plain = CodeScanner(keywords: [], builtins: [], ignoresCase: false, rules: [])
 
   /// A language we don't know, or a fence with none: only what reads the same in most languages. A
   /// comment needs its marker at a word's start and a space after `#` or `--` (`#include`, `x--`
   /// and a URL's `//` stay plain), and a quote right after a letter is an apostrophe, not a string.
-  nonisolated(unsafe) private static let unknown = CodeSyntax(rules: [
-    Rule(kind: .comment, pattern: #/\/\/[^\n]*/#) { before, _ in before != ":" },
-    Rule(kind: .comment, pattern: #/\/\*[\s\S]*?(?:\*\/|$)/#),
-    Rule(kind: .comment, pattern: /(?:#|--)(?=[ \t])[^\n]*/) { before, _ in
-      before?.isWhitespace ?? true
-    },
-    Rule(kind: .string, pattern: #/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/#) { before, _ in
-      !(before?.isLetter ?? false) && !(before?.isNumber ?? false)
-    },
-    Rule(kind: .number, pattern: number),
-    Rule(kind: nil, pattern: word),
-  ])
+  static let fallback = CodeScanner(
+    keywords: [], builtins: [], ignoresCase: false,
+    rules: [
+      Rule(color: .kind(.comment), match: .fallbackComment),
+      Rule(color: .kind(.string), match: .fallbackString),
+      Rule(color: .kind(.number), match: .number),
+      Rule(color: .word, match: .word),
+    ])
 
-  nonisolated(unsafe) private static let byName: [String: CodeSyntax] = Dictionary(
-    languages.flatMap { entry in entry.names.map { ($0, entry.language) } },
-    uniquingKeysWith: { first, _ in first })
+  /// Main's `compileProfile`.
+  static func compile(_ profile: CodeLanguageCatalog.SyntaxProfile) -> CodeScanner {
+    let required = Set(profile.requires)
 
-  private static func words(_ list: String) -> Set<String> {
-    Set(list.split(separator: " ").map(String.init))
+    guard !required.contains("plain"), required.isSubset(of: knownRequirements) else {
+      return plain
+    }
+
+    let css = required.contains("css")
+    let markup = required.contains("markup")
+    let openings = profile.strings.flatMap { form in
+      [StringOpening(form: form, text: Array(form.open.utf16), isPrefixed: false)]
+        + (form.prefixes ?? []).map { prefix in
+          StringOpening(
+            form: form, text: Array((prefix.lowercased() + form.open).utf16), isPrefixed: true)
+        }
+    }
+    // Longest first, keeping the profile's order among equals, as main's stable sort does.
+    let sortedOpenings = openings.enumerated()
+      .sorted { ($0.element.text.count, -$0.offset) > ($1.element.text.count, -$1.offset) }
+      .map(\.element)
+
+    let comments = CommentSyntax(
+      blocks: profile.blockComments.enumerated()
+        .sorted {
+          ($0.element.open.utf16.count, -$0.offset) > ($1.element.open.utf16.count, -$1.offset)
+        }
+        .map { (Array($0.element.open.utf16), Array($0.element.close.utf16)) },
+      lines: profile.lineComments.map { Array($0.utf16) }, php: required.contains("php"))
+    var rules = [Rule(color: .kind(.comment), match: .comment(comments))]
+
+    if required.contains("cDirective") {
+      rules.append(Rule(color: .kind(.keyword), match: .cDirective))
+    }
+
+    if required.contains("php") {
+      rules.append(Rule(color: .kind(.keyword), match: .phpTag))
+    }
+
+    if markup {
+      rules.append(Rule(color: .kind(.keyword), match: .markupTag))
+    }
+
+    rules.append(
+      Rule(
+        color: .kind(.string),
+        match: .string(
+          sortedOpenings, markup: markup,
+          singleQuotedChar: required.contains("singleQuotedChar"))))
+
+    if css {
+      rules.append(Rule(color: .kind(.keyword), match: .cssAtRule))
+    }
+
+    if !markup {
+      rules.append(Rule(color: .kind(.number), match: css ? .cssNumber : .number))
+    }
+
+    rules.append(
+      Rule(
+        color: .word,
+        match: css ? .cssWord : required.contains("hyphenatedWords") ? .hyphenatedWord : .word))
+
+    return CodeScanner(
+      keywords: Set(profile.keywords), builtins: Set(profile.builtins),
+      ignoresCase: profile.ignoreCase, rules: rules)
   }
+
+  /// Main's `tokenize`: runs of one color, with neighbors of the same color joined.
+  func tokens(in code: [UInt16]) -> [Run] {
+    var runs: [Run] = []
+    var index = 0
+
+    while index < code.count {
+      let (kind, end) = token(in: code, at: index)
+
+      if runs.last?.kind == kind {
+        runs[runs.count - 1].end = end
+      } else {
+        runs.append(Run(kind: kind, start: index, end: end))
+      }
+
+      index = end
+    }
+
+    return runs
+  }
+
+  private func token(in code: [UInt16], at index: Int) -> (CodeHighlight.Kind, Int) {
+    let space = Scan.whileMatching(code, from: index, Scan.isSpace)
+
+    if space > index {
+      return (.plain, space)
+    }
+
+    for rule in rules {
+      if let end = Self.match(rule.match, in: code, at: index), end > index {
+        switch rule.color {
+        case .kind(let kind): return (kind, end)
+        case .word: return (wordKind(code, from: index, to: end), end)
+        }
+      }
+    }
+
+    return (.plain, index + 1)
+  }
+
+  /// A name after a dot is a property (`console.log`, `user.type`), never a keyword.
+  private func wordKind(_ code: [UInt16], from start: Int, to end: Int) -> CodeHighlight.Kind {
+    if start > 0, code[start - 1] == ascii(".") {
+      return .plain
+    }
+
+    let word = String(decoding: code[start..<end], as: UTF16.self)
+    let name = ignoresCase ? word.lowercased() : word
+
+    if keywords.contains(name) {
+      return .keyword
+    }
+
+    return builtins.contains(name) ? .builtin : .plain
+  }
+
+  private static func match(_ match: Match, in code: [UInt16], at index: Int) -> Int? {
+    switch match {
+    case .comment(let syntax): Scan.comment(code, at: index, syntax: syntax)
+    case .string(let openings, let markup, let singleQuotedChar):
+      Scan.string(
+        code, at: index, openings: openings, markup: markup, singleQuotedChar: singleQuotedChar)
+    case .cDirective: Scan.cDirective(code, at: index)
+    case .phpTag: Scan.phpTag(code, at: index)
+    case .markupTag: Scan.markupTag(code, at: index)
+    case .cssAtRule: Scan.cssAtRule(code, at: index)
+    case .number: Scan.number(code, at: index)
+    case .cssNumber: Scan.cssNumber(code, at: index)
+    case .word: Scan.word(code, at: index)
+    case .cssWord: Scan.cssWord(code, at: index)
+    case .hyphenatedWord: Scan.hyphenatedWord(code, at: index)
+    case .fallbackComment: Scan.fallbackComment(code, at: index)
+    case .fallbackString: Scan.fallbackString(code, at: index)
+    }
+  }
+}
+
+/// Main's scanner patterns, matched by hand over UTF-16 units. Each returns where its match ends, or
+/// nil. Character classes follow JavaScript's `u`-flag regular expressions: `\d` and `\w` are ASCII,
+/// `\p{L}` and `\p{N}` read whole code points, and `.` stops at a line terminator.
+private enum Scan {
+  static let backslash = ascii("\\")
+  private static let hash = Array("#".utf16)
+  private static let phpOpen = Array("<?php".utf16)
+  private static let phpClose = Array("?>".utf16)
+  private static let slashes = Array("//".utf16)
+  private static let blockOpen = Array("/*".utf16)
+  private static let blockClose = Array("*/".utf16)
+  private static let dashes = Array("--".utf16)
+
+  // MARK: Comments and strings from the profile
+
+  static func comment(_ code: [UInt16], at index: Int, syntax: CodeScanner.CommentSyntax) -> Int? {
+    if let block = syntax.blocks.first(where: { starts(code, with: $0.open, at: index) }) {
+      return find(block.close, in: code, from: index + block.open.count).map {
+        $0 + block.close.count
+      } ?? code.count
+    }
+
+    guard let line = syntax.lines.first(where: { starts(code, with: $0, at: index) }) else {
+      return nil
+    }
+
+    if syntax.php, line == hash, index + 1 < code.count, code[index + 1] == ascii("[") {
+      return nil
+    }
+
+    return find([CodeScanner.newline], in: code, from: index) ?? code.count
+  }
+
+  static func string(
+    _ code: [UInt16], at index: Int, openings: [CodeScanner.StringOpening], markup: Bool,
+    singleQuotedChar: Bool
+  ) -> Int? {
+    // In markup only an attribute's value is a string.
+    if markup, index == 0 || code[index - 1] != ascii("=") {
+      return nil
+    }
+
+    // A quote opens a char only when it closes one character later; otherwise it's a lifetime
+    // (`'a`) or a type variable.
+    if singleQuotedChar, code[index] == ascii("'") {
+      return singleQuoted(code, at: index)
+    }
+
+    guard
+      let opening = openings.first(where: { opening in
+        opening.isPrefixed
+          ? lowercased(code, from: index, count: opening.text.count) == opening.text
+          : starts(code, with: opening.text, at: index)
+      })
+    else {
+      return nil
+    }
+
+    return stringEnd(code, from: index + opening.text.count, form: opening.form)
+  }
+
+  /// Main's `stringEnd`: a string the learner hasn't closed yet colors to its line's end, or to the
+  /// program's end when it may span lines.
+  private static func stringEnd(
+    _ code: [UInt16], from start: Int, form: CodeLanguageCatalog.SyntaxProfile.StringForm
+  ) -> Int {
+    let close = Array(form.close.utf16)
+    let multiline = form.multiline ?? false
+
+    if multiline, (form.escape ?? "").isEmpty {
+      return find(close, in: code, from: start).map { $0 + close.count } ?? code.count
+    }
+
+    var index = start
+
+    while index < code.count {
+      if starts(code, with: close, at: index) {
+        let next = index + close.count
+
+        guard form.escape == "double", starts(code, with: close, at: next) else {
+          return next
+        }
+
+        index = next + close.count
+      } else if form.escape == "backslash", code[index] == backslash {
+        guard index + 1 < code.count, !isLineTerminator(code[index + 1]) else {
+          return index
+        }
+
+        index += 1 + codePointLength(code, at: index + 1)
+      } else if !multiline, code[index] == CodeScanner.newline {
+        return index
+      } else {
+        index += 1
+      }
+    }
+
+    return min(index, code.count)
+  }
+
+  /// `'(?:\\.|[^'\\\n])'`
+  private static func singleQuoted(_ code: [UInt16], at index: Int) -> Int? {
+    var cursor = index + 1
+
+    guard cursor < code.count else {
+      return nil
+    }
+
+    if code[cursor] == backslash {
+      guard cursor + 1 < code.count, !isLineTerminator(code[cursor + 1]) else {
+        return nil
+      }
+
+      cursor += 1 + codePointLength(code, at: cursor + 1)
+    } else if code[cursor] == ascii("'") || code[cursor] == CodeScanner.newline {
+      return nil
+    } else {
+      cursor += codePointLength(code, at: cursor)
+    }
+
+    return cursor < code.count && code[cursor] == ascii("'") ? cursor + 1 : nil
+  }
+
+  // MARK: Special rules
+
+  /// `#[ \t]*[a-z]+`
+  static func cDirective(_ code: [UInt16], at index: Int) -> Int? {
+    guard code[index] == ascii("#") else {
+      return nil
+    }
+
+    let afterSpace = whileMatching(code, from: index + 1) { $0 == 0x20 || $0 == 0x09 }
+    let end = whileMatching(code, from: afterSpace) { (0x61...0x7A).contains($0) }
+    return end > afterSpace ? end : nil
+  }
+
+  /// `<\?php|\?>`
+  static func phpTag(_ code: [UInt16], at index: Int) -> Int? {
+    if starts(code, with: phpOpen, at: index) {
+      return index + phpOpen.count
+    }
+
+    return starts(code, with: phpClose, at: index) ? index + phpClose.count : nil
+  }
+
+  /// `(?<=<\/?)[A-Za-z][\w:.-]*`
+  static func markupTag(_ code: [UInt16], at index: Int) -> Int? {
+    let opens =
+      (index >= 1 && code[index - 1] == ascii("<"))
+      || (index >= 2 && code[index - 1] == ascii("/")
+        && code[index - 2] == ascii("<"))
+
+    guard opens, isASCIILetter(code[index]) else {
+      return nil
+    }
+
+    return whileMatching(code, from: index + 1) {
+      isASCIIWord($0) || $0 == ascii(":") || $0 == ascii(".")
+        || $0 == ascii("-")
+    }
+  }
+
+  /// `@[\w-]+`
+  static func cssAtRule(_ code: [UInt16], at index: Int) -> Int? {
+    guard code[index] == ascii("@") else {
+      return nil
+    }
+
+    let end = whileMatching(code, from: index + 1) { isASCIIWord($0) || $0 == ascii("-") }
+    return end > index + 1 ? end : nil
+  }
+
+  // MARK: Numbers and words
+
+  /// `0x[\da-f]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?`, ignoring case.
+  static func number(_ code: [UInt16], at index: Int) -> Int? {
+    if code[index] == ascii("0"), index + 1 < code.count,
+      code[index + 1] | 0x20 == ascii("x")
+    {
+      let end = whileMatching(code, from: index + 2, isHexDigit)
+
+      if end > index + 2 {
+        return end
+      }
+    }
+
+    var end = whileMatching(code, from: index, isDigit)
+
+    guard end > index else {
+      return nil
+    }
+
+    if end < code.count, code[end] == ascii(".") {
+      let fraction = whileMatching(code, from: end + 1, isDigit)
+
+      if fraction > end + 1 {
+        end = fraction
+      }
+    }
+
+    if end < code.count, code[end] | 0x20 == ascii("e") {
+      var exponent = end + 1
+
+      if exponent < code.count,
+        code[exponent] == ascii("+") || code[exponent] == ascii("-")
+      {
+        exponent += 1
+      }
+
+      let digits = whileMatching(code, from: exponent, isDigit)
+
+      if digits > exponent {
+        end = digits
+      }
+    }
+
+    return end
+  }
+
+  /// `-?(?:\d+(?:\.\d+)?|\.\d+)(?:%|[a-z]+)?`, ignoring case.
+  static func cssNumber(_ code: [UInt16], at index: Int) -> Int? {
+    var start = index
+
+    if code[start] == ascii("-") {
+      start += 1
+    }
+
+    var end = whileMatching(code, from: start, isDigit)
+
+    if end > start {
+      if end < code.count, code[end] == ascii(".") {
+        let fraction = whileMatching(code, from: end + 1, isDigit)
+
+        if fraction > end + 1 {
+          end = fraction
+        }
+      }
+    } else {
+      guard start < code.count, code[start] == ascii(".") else {
+        return nil
+      }
+
+      end = whileMatching(code, from: start + 1, isDigit)
+
+      guard end > start + 1 else {
+        return nil
+      }
+    }
+
+    if end < code.count, code[end] == ascii("%") {
+      return end + 1
+    }
+
+    return whileMatching(code, from: end, isCaseFoldedASCIILetter)
+  }
+
+  /// `[$\p{L}_][\p{L}\p{N}_$]*`
+  static func word(_ code: [UInt16], at index: Int) -> Int? {
+    word(
+      code, at: index, first: { $0 == "$" || $0 == "_" || isLetter($0) },
+      rest: { $0 == "$" || $0 == "_" || isLetter($0) || isNumber($0) })
+  }
+
+  /// `[\p{L}_-][\p{L}\p{N}_-]*`
+  static func cssWord(_ code: [UInt16], at index: Int) -> Int? {
+    word(
+      code, at: index, first: { $0 == "-" || $0 == "_" || isLetter($0) },
+      rest: { $0 == "-" || $0 == "_" || isLetter($0) || isNumber($0) })
+  }
+
+  /// `[\p{L}_][\p{L}\p{N}_]*(?:-[\p{L}\p{N}_]+)*`
+  static func hyphenatedWord(_ code: [UInt16], at index: Int) -> Int? {
+    let part: (Unicode.Scalar) -> Bool = { $0 == "_" || isLetter($0) || isNumber($0) }
+
+    guard var end = word(code, at: index, first: { $0 == "_" || isLetter($0) }, rest: part) else {
+      return nil
+    }
+
+    while end < code.count, code[end] == ascii("-") {
+      let next = scalars(code, from: end + 1, while: part)
+
+      guard next > end + 1 else {
+        break
+      }
+
+      end = next
+    }
+
+    return end
+  }
+
+  private static func word(
+    _ code: [UInt16], at index: Int, first: (Unicode.Scalar) -> Bool,
+    rest: (Unicode.Scalar) -> Bool
+  ) -> Int? {
+    guard let (scalar, length) = scalar(code, at: index), first(scalar) else {
+      return nil
+    }
+
+    return scalars(code, from: index + length, while: rest)
+  }
+
+  // MARK: The fallback for a name the catalog doesn't know
+
+  /// `(?<!:)\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|(?<!\S)(?:#|--)(?=[ \t])[^\n]*`
+  static func fallbackComment(_ code: [UInt16], at index: Int) -> Int? {
+    let toLineEnd = { (from: Int) in
+      find([CodeScanner.newline], in: code, from: from) ?? code.count
+    }
+
+    if starts(code, with: slashes, at: index),
+      index == 0 || code[index - 1] != ascii(":")
+    {
+      return toLineEnd(index)
+    }
+
+    if starts(code, with: blockOpen, at: index) {
+      return find(blockClose, in: code, from: index + 2).map { $0 + 2 } ?? code.count
+    }
+
+    guard index == 0 || isSpace(code[index - 1]) else {
+      return nil
+    }
+
+    let marker =
+      code[index] == ascii("#")
+      ? 1 : starts(code, with: dashes, at: index) ? 2 : 0
+
+    guard marker > 0, index + marker < code.count,
+      code[index + marker] == 0x20 || code[index + marker] == 0x09
+    else {
+      return nil
+    }
+
+    return toLineEnd(index)
+  }
+
+  /// `(?<![\p{L}\p{N}])(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')`: only a closed string.
+  static func fallbackString(_ code: [UInt16], at index: Int) -> Int? {
+    let quote = code[index]
+
+    guard quote == ascii("\"") || quote == ascii("'") else {
+      return nil
+    }
+
+    if let (before, _) = scalar(code, before: index), isLetter(before) || isNumber(before) {
+      return nil
+    }
+
+    var cursor = index + 1
+
+    while cursor < code.count {
+      let unit = code[cursor]
+
+      if unit == quote {
+        return cursor + 1
+      }
+
+      if unit == CodeScanner.newline {
+        return nil
+      }
+
+      if unit == backslash {
+        guard cursor + 1 < code.count, !isLineTerminator(code[cursor + 1]) else {
+          return nil
+        }
+
+        cursor += 1 + codePointLength(code, at: cursor + 1)
+      } else {
+        cursor += 1
+      }
+    }
+
+    return nil
+  }
+
+  // MARK: Units and code points
+
+  static func whileMatching(_ code: [UInt16], from start: Int, _ test: (UInt16) -> Bool) -> Int {
+    var index = start
+
+    while index < code.count, test(code[index]) {
+      index += 1
+    }
+
+    return index
+  }
+
+  private static func scalars(
+    _ code: [UInt16], from start: Int, while test: (Unicode.Scalar) -> Bool
+  ) -> Int {
+    var index = start
+
+    while let (scalar, length) = scalar(code, at: index), test(scalar) {
+      index += length
+    }
+
+    return index
+  }
+
+  /// The code point at `index`; a lone surrogate is one, as in JavaScript.
+  private static func scalar(_ code: [UInt16], at index: Int) -> (Unicode.Scalar, Int)? {
+    guard index < code.count else {
+      return nil
+    }
+
+    let unit = code[index]
+
+    if UTF16.isLeadSurrogate(unit), index + 1 < code.count, UTF16.isTrailSurrogate(code[index + 1])
+    {
+      return (UTF16.decode(UTF16.EncodedScalar([unit, code[index + 1]])), 2)
+    }
+
+    return (Unicode.Scalar(unit) ?? "\u{FFFD}", 1)
+  }
+
+  private static func scalar(_ code: [UInt16], before index: Int) -> (Unicode.Scalar, Int)? {
+    guard index > 0 else {
+      return nil
+    }
+
+    if index >= 2, UTF16.isTrailSurrogate(code[index - 1]), UTF16.isLeadSurrogate(code[index - 2]) {
+      return scalar(code, at: index - 2)
+    }
+
+    return scalar(code, at: index - 1)
+  }
+
+  private static func codePointLength(_ code: [UInt16], at index: Int) -> Int {
+    scalar(code, at: index)?.1 ?? 1
+  }
+
+  static func starts(_ code: [UInt16], with prefix: [UInt16], at index: Int) -> Bool {
+    guard !prefix.isEmpty, index + prefix.count <= code.count else {
+      return prefix.isEmpty
+    }
+
+    for offset in prefix.indices where code[index + offset] != prefix[offset] {
+      return false
+    }
+
+    return true
+  }
+
+  static func find(_ needle: [UInt16], in code: [UInt16], from start: Int) -> Int? {
+    guard !needle.isEmpty, start <= code.count - needle.count else {
+      return needle.isEmpty ? min(start, code.count) : nil
+    }
+
+    for index in start...(code.count - needle.count) where starts(code, with: needle, at: index) {
+      return index
+    }
+
+    return nil
+  }
+
+  private static func lowercased(_ code: [UInt16], from start: Int, count: Int) -> [UInt16] {
+    let end = min(start + count, code.count)
+    return Array(String(decoding: code[start..<end], as: UTF16.self).lowercased().utf16)
+  }
+
+  /// JavaScript's `\s`.
+  static func isSpace(_ unit: UInt16) -> Bool {
+    switch unit {
+    case 0x09...0x0D, 0x20, 0xA0, 0x1680, 0x2000...0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000,
+      0xFEFF:
+      true
+    default: false
+    }
+  }
+
+  private static func isLineTerminator(_ unit: UInt16) -> Bool {
+    unit == 0x0A || unit == 0x0D || unit == 0x2028 || unit == 0x2029
+  }
+
+  private static func isDigit(_ unit: UInt16) -> Bool {
+    (0x30...0x39).contains(unit)
+  }
+
+  private static func isHexDigit(_ unit: UInt16) -> Bool {
+    isDigit(unit) || (0x61...0x66).contains(unit | 0x20)
+  }
+
+  private static func isASCIILetter(_ unit: UInt16) -> Bool {
+    (0x61...0x7A).contains(unit | 0x20)
+  }
+
+  private static func isASCIIWord(_ unit: UInt16) -> Bool {
+    isASCIILetter(unit) || isDigit(unit) || unit == ascii("_")
+  }
+
+  /// `[a-z]` under the `iu` flags, which also matches the long s and the Kelvin sign.
+  private static func isCaseFoldedASCIILetter(_ unit: UInt16) -> Bool {
+    isASCIILetter(unit) || unit == 0x017F || unit == 0x212A
+  }
+
+  private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+    switch scalar.properties.generalCategory {
+    case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: true
+    default: false
+    }
+  }
+
+  private static func isNumber(_ scalar: Unicode.Scalar) -> Bool {
+    switch scalar.properties.generalCategory {
+    case .decimalNumber, .letterNumber, .otherNumber: true
+    default: false
+    }
+  }
+}
+
+/// The UTF-16 unit of an ASCII character.
+private func ascii(_ character: Unicode.Scalar) -> UInt16 {
+  UInt16(character.value)
 }

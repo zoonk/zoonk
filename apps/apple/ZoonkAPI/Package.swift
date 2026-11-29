@@ -17,6 +17,7 @@ let package = Package(
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "HTTPTypes", package: "swift-http-types"),
       ],
+      resources: [.copy("code-languages.json")],
       plugins: [.plugin(name: "GenerateAPIClient")]
     ),
     .executableTarget(name: "GenerateSplitSources"),

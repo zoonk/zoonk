@@ -34,6 +34,7 @@ struct CodeRunAPITests {
   private func run(
     _ responses: [CodeRunResponse],
     code: String = "class Main {}",
+    language: String = "java",
     keepWaiting: @escaping @MainActor @Sendable () -> Bool = {
       true
     }
@@ -41,7 +42,7 @@ struct CodeRunAPITests {
     let transport = CodeRunTransport(responses)
     let phases = Mutex<[CodeRunPhase]>([])
     let request = CodeRuns.Request(
-      code: code, language: .java, id: Self.requestID,
+      code: code, language: language, id: Self.requestID,
       phase: { phase in phases.withLock { $0.append(phase) } }, keepWaiting: keepWaiting)
 
     let outcome = try await api(transport).run(request, token: "learner-token")
@@ -56,6 +57,12 @@ struct CodeRunAPITests {
     #expect(
       requests.map { [$0.code, $0.language, $0.requestId] }
         == [["class Main {}", "java", Self.requestID]])
+  }
+
+  /// A language added to core after this build shipped runs on our servers under the step's name.
+  @Test func aLanguageThisBuildHasNeverSeenRunsOnOurServersUnderItsName() async throws {
+    let requests = try await run([.events(Self.fixture)], language: "new-lang").2
+    #expect(requests.map(\.language) == ["new-lang"])
   }
 
   @Test func aReplayBringsOnlyTheResult() async throws {
@@ -215,7 +222,7 @@ struct CodeRunAPITests {
   }
 
   @Test func aProgramTooLongToRunIsNeverSentAndTheServersRefusalReadsTheSame() async throws {
-    let longest = String(repeating: "\u{E9}", count: CodeLanguage.maxCodeBytes / 2)
+    let longest = String(repeating: "\u{E9}", count: CodeRunAPI.maxCodeBytes / 2)
     #expect(try await run([.events(Self.fixture)], code: longest).2.count == 1)
 
     let (outcome, _, requests) = try await run([.events(Self.fixture)], code: longest + "a")
@@ -238,26 +245,56 @@ struct CodeRunAPITests {
         == .object(["kind": .string("output"), "output": .string("hi\n")]))
   }
 
-  @Test func everyLanguageNamesItsFileAndRunsWhereCoreRunsIt() throws {
+  /// The device runs only what this build ships an interpreter for, and gives it core's time.
+  @Test func theDeviceRunsTheLanguagesCoreRunsOnTheDeviceInCoresTime() throws {
     let registry = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()
       .appending(
         path: "../../../packages/core/src/library/activities/programs/program-languages.ts")
     let source = try String(contentsOf: registry, encoding: .utf8)
     let entries = source.matches(
-      of: #/  (\w+): \{[\s\S]*?fileName: "([^"]+)",\s*name: "([^"]+)",\s*runs: "(\w+)"/#)
+      of:
+        #/\n  (\w+): \{\n(?:    .*\n)*?    runs: "device",\n(?:    .*\n)*?    timeLimitMs: (\d+),\n  \},/#
+    )
 
-    #expect(entries.count == 12)
-
-    let maxBytes = try #require(source.firstMatch(of: #/MAX_CODE_BYTES = ([\d_]+);/#))
-    #expect(Int(maxBytes.1.replacing("_", with: "")) == CodeLanguage.maxCodeBytes)
+    #expect(entries.map { String($0.1) }.sorted() == ["javascript", "python"])
 
     for entry in entries {
-      let language = try #require(CodeLanguage(rawValue: String(entry.1)))
-      #expect(language.defaultFileName == entry.2)
-      #expect(language.runtimeName == entry.3)
-      #expect(language.runsOnDevice == (entry.4 == "device"))
+      let interpreter = try #require(DeviceInterpreter(rawValue: String(entry.1)))
+      #expect(interpreter.timeLimitSeconds * 1000 == Int(entry.2))
     }
+
+    let maxBytes = try #require(source.firstMatch(of: #/MAX_CODE_BYTES = ([\d_]+);/#))
+    #expect(Int(maxBytes.1.replacing("_", with: "")) == CodeRunAPI.maxCodeBytes)
+  }
+
+  @MainActor
+  @Test func theServerDecidesWhereAProgramRunsAndTheBuildOnlyRunsWhatItShips() {
+    let catalog = CodeLanguages(catalog: .bundled)
+    let newLanguage = CodeRunnerLanguage(
+      id: "new-lang",
+      descriptor: CodeLanguageDescriptor(name: "NewLang", fileName: "main.nl", runsOnDevice: false),
+      catalog: catalog)
+
+    #expect(newLanguage.name == "NewLang")
+    #expect(newLanguage.fileName == "main.nl")
+    #expect(newLanguage.interpreter == nil)
+
+    // An older server sends no descriptor: the catalog names the language.
+    let java = CodeRunnerLanguage(id: "java", descriptor: nil, catalog: catalog)
+    #expect(java.name == "Java")
+    #expect(java.interpreter == nil)
+    #expect(
+      CodeRunnerLanguage(id: "python", descriptor: nil, catalog: catalog).interpreter == .python)
+    #expect(
+      CodeRunnerLanguage(id: "new-lang", descriptor: nil, catalog: catalog).name == "new-lang")
+
+    // A device language this build has no interpreter for, or one the server moved to its own.
+    let device = CodeLanguageDescriptor(name: "Lua", fileName: "main.lua", runsOnDevice: true)
+    #expect(CodeRunnerLanguage(id: "lua", descriptor: device, catalog: catalog).interpreter == nil)
+    let moved = CodeLanguageDescriptor(name: "Python", fileName: "main.py", runsOnDevice: false)
+    #expect(
+      CodeRunnerLanguage(id: "python", descriptor: moved, catalog: catalog).interpreter == nil)
   }
 }
 

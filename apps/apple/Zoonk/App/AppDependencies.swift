@@ -37,6 +37,8 @@ struct AppDependencies {
       api: AccountAPI(clients: clients),
       credentialStore: SessionCredentialStore(),
       googleAuthentication: GoogleAuthenticationClient())
+    let codeLanguageAPI = CodeLanguageAPI(clients: clients)
+    CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 
     return AppDependencies(
       clients: clients,

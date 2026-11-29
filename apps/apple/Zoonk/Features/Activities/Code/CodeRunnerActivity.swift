@@ -18,7 +18,7 @@ struct CodeRunnerFields: Decodable, Sendable {
   let editableLines: [Int]
   let expectedOutput: String
   let fileName: String?
-  let language: CodeLanguage
+  let language: String
   let mistakes: [Mistake]
   let solution: String
   let starterCode: String
@@ -70,6 +70,7 @@ private enum CodeRunIssue: Equatable {
 private struct CodeRunnerCanvas: View {
   let context: ActivityCanvasContext
   let fields: CodeRunnerFields
+  let language: CodeRunnerLanguage
 
   @Environment(\.codeRuns) private var codeRuns
   /// Nil for a language that runs on our servers.
@@ -95,14 +96,13 @@ private struct CodeRunnerCanvas: View {
   init(context: ActivityCanvasContext, fields: CodeRunnerFields) {
     self.context = context
     self.fields = fields
-    _runner = State(
-      initialValue: fields.language.runsOnDevice
-        ? CodeProgramRunner(language: fields.language) : nil
-    )
+    let language = CodeRunnerLanguage(id: fields.language, descriptor: context.codeLanguage)
+    self.language = language
+    _runner = State(initialValue: language.interpreter.map { CodeProgramRunner(interpreter: $0) })
     _run = ActivityState(
       wrappedValue: context.answer?.output.map { CodeProgramRun(stop: .done, output: $0) }, "run")
     // JavaScript needs no download, so there's nothing to wait for.
-    _runtime = State(initialValue: fields.language == .python ? .loading : .ready)
+    _runtime = State(initialValue: language.interpreter == .python ? .loading : .ready)
   }
 
   private var isChecked: Bool {
@@ -149,7 +149,7 @@ private struct CodeRunnerCanvas: View {
     switch issue {
     case .offline:
       LocalizedStringResource(
-        "Running \(fields.language.runtimeName) code needs a connection.", table: "ActivitiesCode")
+        "Running \(language.name) code needs a connection.", table: "ActivitiesCode")
     case .unavailable:
       LocalizedStringResource("We couldn't run your code.", table: "ActivitiesCode")
     case .refused, .tooLong, nil:
@@ -172,7 +172,7 @@ private struct CodeRunnerCanvas: View {
 
     return switch runPhase {
     case .starting:
-      String(localized: "Getting \(fields.language.runtimeName) ready…", table: "ActivitiesCode")
+      String(localized: "Getting \(language.name) ready…", table: "ActivitiesCode")
     case .compiling:
       String(localized: "Compiling your code…", table: "ActivitiesCode")
     case .running:
@@ -190,7 +190,7 @@ private struct CodeRunnerCanvas: View {
 
       CodeRunnerOutput(
         run: run, expectedOutput: isExploring ? nil : fields.expectedOutput,
-        language: fields.language, isStale: isStale, matches: matches, mistake: mistake)
+        language: language, isStale: isStale, matches: matches, mistake: mistake)
 
       if !isChecked {
         runControls(refusal: isRefusalLifted ? nil : refusal)
@@ -209,7 +209,7 @@ private struct CodeRunnerCanvas: View {
       }
     }
     .task(id: runtimeAttempt) {
-      guard fields.language == .python else {
+      guard language.interpreter == .python else {
         return
       }
 
@@ -245,7 +245,7 @@ private struct CodeRunnerCanvas: View {
 
       if limit?.hasWayOn != true {
         CodeRunBar(
-          runtimeName: fields.language.runtimeName, status: runFailure == nil ? runtime : .failed,
+          runtimeName: language.name, status: runFailure == nil ? runtime : .failed,
           hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
           canRun: limit == nil,
           run: { startRun() },
@@ -278,7 +278,7 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var fileName: some View {
-    Text(verbatim: fields.fileName ?? fields.language.defaultFileName)
+    Text(verbatim: fields.fileName ?? language.fileName ?? language.name)
       .typeStyle(.data)
   }
 
@@ -303,8 +303,7 @@ private struct CodeRunnerCanvas: View {
   private var program: some View {
     let digits = String(lines.count).count
     let errorLine = isStale ? nil : run?.errorLine
-    let colored = CodeHighlight.lines(
-      of: lines.joined(separator: "\n"), language: fields.language.rawValue)
+    let colored = CodeHighlight.lines(of: lines.joined(separator: "\n"), language: fields.language)
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
 
     return CodeFrame {
@@ -333,7 +332,7 @@ private struct CodeRunnerCanvas: View {
                     editingLine = nil
                   }
                 }),
-              language: fields.language.rawValue,
+              language: fields.language,
               label: String(
                 localized: "Line \(number), yours to edit", table: "ActivitiesCode",
                 locale: .appLanguage, comment: "VoiceOver: a line of a program the learner edits"),
@@ -428,7 +427,7 @@ private struct CodeRunnerCanvas: View {
 
     let outcome = await codeRuns.run(
       CodeRuns.Request(
-        code: code, language: fields.language, id: requests.id(for: code),
+        code: code, language: language.id, id: requests.id(for: code),
         phase: { phase in
           if activeRun == id {
             runPhase = phase
@@ -453,7 +452,7 @@ private struct CodeRunnerCanvas: View {
     run = result
     editorRun.show(ran: program, current: code)
     // A worker a timeout ended reloads Pyodide on the next run, which can fail offline.
-    if result.stop == .unavailable, fields.language == .python {
+    if result.stop == .unavailable, language.interpreter == .python {
       runtime = .failed
     }
     settle()
@@ -465,7 +464,7 @@ private struct CodeRunnerOutput: View {
   let run: CodeProgramRun?
   /// Nil when there's no output to reach, as when the program is explored.
   let expectedOutput: String?
-  let language: CodeLanguage
+  let language: CodeRunnerLanguage
   let isStale: Bool
   let matches: Bool
   let mistake: String?
@@ -618,14 +617,16 @@ private struct CodeRunnerOutput: View {
         localized: "Line \(line): \(error)", table: "ActivitiesCode",
         locale: .appLanguage, comment: "A program's error and the line it happened on")
     // Our servers stop a program's build and its run at different limits, so a time can't be named.
-    case .timeout where !language.runsOnDevice:
-      return AttributedString(
-        localized: "Stopped because it took too long. Is there a loop that never ends?",
-        table: "ActivitiesCode")
     case .timeout:
+      guard let interpreter = language.interpreter else {
+        return AttributedString(
+          localized: "Stopped because it took too long. Is there a loop that never ends?",
+          table: "ActivitiesCode")
+      }
+
       return AttributedString(
         localized:
-          "Stopped after \(language.timeLimitSeconds) seconds. Is there a loop that never ends?",
+          "Stopped after \(interpreter.timeLimitSeconds) seconds. Is there a loop that never ends?",
         table: "ActivitiesCode", locale: .appLanguage, comment: "A program ran out of time")
     case .tooMuchOutput:
       return AttributedString(

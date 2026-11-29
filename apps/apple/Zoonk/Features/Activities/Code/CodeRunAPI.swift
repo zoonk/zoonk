@@ -16,7 +16,7 @@ enum CodeRunOutcome: Equatable, Sendable {
   case unavailable
   /// We took the run but failed before its result, so it may have run.
   case unanswered
-  /// Longer than our servers run (`CodeLanguage.maxCodeBytes`).
+  /// Longer than our servers run (`CodeRunAPI.maxCodeBytes`).
   case tooLong
 
   /// Our servers' answer to the request. Anything else may have run and spent the learner's
@@ -61,11 +61,13 @@ struct CodeRunRequests {
   }
 }
 
-/// Runs a program in a language the device can't run (`CodeLanguage.runsOnDevice`) on our servers.
+/// Runs a program in a language the device can't run (`CodeRunnerLanguage.interpreter`) on our
+/// servers.
 struct CodeRuns: Sendable {
   struct Request: Sendable {
     let code: String
-    let language: CodeLanguage
+    /// Core's id for it, as the step names it.
+    let language: String
     /// The same for a run sent again, so the server runs and spends it once.
     let id: String
     let phase: @MainActor @Sendable (CodeRunPhase) -> Void
@@ -108,6 +110,9 @@ extension CodeRunOutcome {
 }
 
 struct CodeRunAPI: Sendable {
+  /// Core's `MAX_CODE_BYTES`: the longest program, in UTF-8 bytes, our servers run.
+  static let maxCodeBytes = 65_536
+
   private let clients: APIClientFactory
   private let askAgainAfter: Duration
 
@@ -122,19 +127,12 @@ struct CodeRunAPI: Sendable {
   /// too. A connection that fails or closes before the result throws `APIError.network`, and a
   /// server error `APIError.unavailable`: either may come after the program ran.
   func run(_ request: CodeRuns.Request, token: String?) async throws -> CodeRunOutcome {
-    guard request.code.utf8.count <= CodeLanguage.maxCodeBytes else {
+    guard request.code.utf8.count <= Self.maxCodeBytes else {
       return .tooLong
     }
 
-    guard
-      let language = Operations.RunCode.Input.Body.JsonPayload.LanguagePayload(
-        rawValue: request.language.rawValue)
-    else {
-      return .unavailable
-    }
-
     let body = Operations.RunCode.Input.Body.JsonPayload(
-      code: request.code, language: language, requestId: request.id)
+      code: request.code, language: request.language, requestId: request.id)
 
     while true {
       if let outcome = try await send(body, token: token, phase: request.phase) {

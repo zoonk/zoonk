@@ -21,10 +21,10 @@ struct CodeProgramRun: Equatable, Sendable {
 final class CodeProgramRunner {
   private let page: CodeSandboxPage
 
-  init(language: CodeLanguage, timeLimit: TimeInterval? = nil) {
+  init(interpreter: DeviceInterpreter, timeLimit: TimeInterval? = nil) {
     page = CodeSandboxPage(
       html: CodeWorkerSources.page(
-        language, timeLimit: timeLimit ?? TimeInterval(language.timeLimitSeconds)))
+        interpreter, timeLimit: timeLimit ?? TimeInterval(interpreter.timeLimitSeconds)))
   }
 
   /// False when the runtime didn't load, like when offline.

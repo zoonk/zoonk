@@ -19,16 +19,34 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
-  @Test func aCodeRunnerWithAnUnknownLanguageCannotEnterTheLessonQueue() throws {
-    let step = try checkCodeStep(language: "python")
+  /// Core's catalog grows without an app release, so a language this build has never seen still
+  /// plays, with what the server says about it.
+  @Test func aCodeRunnerInALanguageThisBuildHasNeverSeenPlaysWithTheServersDescriptor() throws {
+    let step = try checkCodeStep(
+      language: "new-lang",
+      descriptor: #","codeLanguage":{"name":"NewLang","fileName":"main.nl","runsOnDevice":false}"#)
     #expect(!ActivityRendererRegistry.app.isUnplayable(step))
-    let unknown = try checkCodeStep(language: "futureLanguage")
-    #expect(ActivityRendererRegistry.app.isUnplayable(unknown))
+
+    guard case .activity(let content) = step.content else {
+      Issue.record("Not an activity")
+      return
+    }
+
+    #expect(
+      content.codeLanguage
+        == CodeLanguageDescriptor(name: "NewLang", fileName: "main.nl", runsOnDevice: false))
+
+    let reencoded = try JSONDecoder().decode(
+      LessonStep.self, from: JSONEncoder().encode(step))
+    #expect(reencoded == step)
+
+    // An older server sends no descriptor, and the step still plays.
+    #expect(!ActivityRendererRegistry.app.isUnplayable(try checkCodeStep(language: "python")))
   }
 
-  private func checkCodeStep(language: String) throws -> LessonStep {
+  private func checkCodeStep(language: String, descriptor: String = "") throws -> LessonStep {
     let json = """
-      {"id":"exercise","position":1,"kind":"activity","content":{"template":"codeRunner","prompt":"Run",
+      {"id":"exercise","position":1,"kind":"activity"\(descriptor),"content":{"template":"codeRunner","prompt":"Run",
        "check":{"kind":"interaction","explanation":"Output"},"fields":{"language":"\(language)",
        "editableLines":[1],"expectedOutput":"1","mistakes":[],"starterCode":"print(0)","solution":"print(1)"}}}
       """
