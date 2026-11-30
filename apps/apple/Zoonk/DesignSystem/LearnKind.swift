@@ -37,7 +37,7 @@ enum LearnKind {
     case .conversation: "bubble.left.and.bubble.right"
     case .essay: "pencil.line"
     case .lesson: "book"
-    case .mindMap: "point.3.connected.trianglepath.dotted"
+    case .mindMap: ActionIcon.mindMap.rawValue
     case .mistakes: "square.and.pencil"
     case .mock: "timer"
     case .practice: "dumbbell"

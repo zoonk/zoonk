@@ -9,22 +9,25 @@ function readSkippedWritingStepIds(run: LearningEvent): string[] {
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
 }
 
-/** Skipped writing can identify the opened version when no recorded answer does. */
+/** Skipped writing and screens the app couldn't show identify the opened version when no recorded answer does. */
 export async function loadPlayedLesson({
   lessonId,
   run,
   skippedWritingStepIds: inputSkippedWritingStepIds,
+  unplayableStepIds = [],
   userId,
 }: {
   lessonId: string;
   run: LearningEvent;
   skippedWritingStepIds?: string[];
+  unplayableStepIds?: string[];
   userId: string;
 }) {
   const skippedWritingStepIds = run.endedAt
     ? readSkippedWritingStepIds(run)
     : [...new Set(inputSkippedWritingStepIds)];
 
+  const excusedStepIds = [...skippedWritingStepIds, ...(run.endedAt ? [] : unplayableStepIds)];
   const progress = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const sittings = progress.length > 0 ? progress : [run];
   const since = sittings[0]?.startedAt;
@@ -38,8 +41,8 @@ export async function loadPlayedLesson({
       until: run.endedAt ?? undefined,
       userId,
     })) ??
-    (skippedWritingStepIds.length > 0
-      ? await findOpenedVersion({ lessonId, stepIds: skippedWritingStepIds, userId })
+    (excusedStepIds.length > 0
+      ? await findOpenedVersion({ lessonId, stepIds: excusedStepIds, userId })
       : null);
 
   // An excused first answer leaves no attempt to identify the version the learner opened.

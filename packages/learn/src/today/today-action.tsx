@@ -10,6 +10,7 @@ import { usePendingSender } from "../_utils/use-pending-sender";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { type WaitState } from "../_utils/wait-state";
 import { useLearnRoutes } from "../learn-context";
+import { useMoreMapsLabel } from "../session/extra-time-button";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/goal-switcher";
 import { TodayBar } from "./today-bar";
@@ -178,6 +179,7 @@ function SaveAction({
 
 function PracticeTime() {
   const t = useExtracted();
+  const moreMapsLabel = useMoreMapsLabel();
   const { actions, today } = useTodayScreen();
   const { extraTime } = today.session;
 
@@ -187,7 +189,9 @@ function PracticeTime() {
 
   return (
     <SaveAction action={actions.addExtraTime}>
-      {t("Practice {minutes} min", { minutes: String(extraTime.minutes) })}
+      {extraTime.maps
+        ? moreMapsLabel(extraTime.maps)
+        : t("Practice {minutes} min", { minutes: String(extraTime.minutes) })}
     </SaveAction>
   );
 }

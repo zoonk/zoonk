@@ -34,6 +34,14 @@
     <string name="mistakes_practice_again">Practice again</string>
     <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Done</string>
+    <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title_one">This mistake needs the latest Zoonk</string>
+    <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description_one">Update the app to practice it.</string>
+    <!-- Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title">These mistakes need the latest Zoonk</string>
+    <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description">Update the app to practice them.</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
     <string name="mistakes_practice_not_saved">Your practice isn\'t saved yet</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->

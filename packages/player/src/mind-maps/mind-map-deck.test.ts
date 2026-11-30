@@ -5,9 +5,12 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   type LessonMindMap,
+  buildMapReviewDeck,
   buildMindMapDeck,
   findDeckStart,
   findLessonMap,
+  findOpenSlide,
+  listOpenSlides,
 } from "./mind-map-deck";
 
 const OUTLINE = { branches: [], centralIdea: "Idea", comparison: null, summary: "Sum", title: "T" };
@@ -108,6 +111,33 @@ describe(buildMindMapDeck, () => {
   });
 });
 
+describe(buildMapReviewDeck, () => {
+  it("keeps the block's order and leaves out maps that no longer open", () => {
+    const deck = buildMapReviewDeck({
+      mindMaps: mindMaps({
+        chapters: [chapter("a"), chapter("b"), chapter("c", { outline: null, status: "drawing" })],
+        lessonGroups: [{ chapterId: "a", count: 1, lessonIds: ["l1"] }],
+      }),
+      refs: [
+        { chapterId: "b", lessonId: null },
+        { chapterId: "a", lessonId: "l1" },
+        { chapterId: "a", lessonId: "rewritten" },
+        { chapterId: "c", lessonId: null },
+        { chapterId: "gone", lessonId: null },
+        { chapterId: "a", lessonId: null },
+      ],
+    });
+
+    expect(
+      deck.map((slide) => [slide.chapterId, slide.kind === "lesson" ? slide.lessonId : null]),
+    ).toStrictEqual([
+      ["b", null],
+      ["a", "l1"],
+      ["a", null],
+    ]);
+  });
+});
+
 describe(findLessonMap, () => {
   const deck = buildMindMapDeck({
     mindMaps: mindMaps({
@@ -152,5 +182,50 @@ describe(findDeckStart, () => {
   it("opens on the first map without a place, or with one the deck doesn't hold", () => {
     expect(findDeckStart({ deck, place: null })).toBe(0);
     expect(findDeckStart({ deck, place: { chapterId: "z" } })).toBe(0);
+  });
+});
+
+describe(listOpenSlides, () => {
+  const deck = buildMapReviewDeck({
+    mindMaps: mindMaps({
+      chapters: [chapter("a"), chapter("b"), chapter("c")],
+      lessonGroups: [
+        { chapterId: "a", count: 2, lessonIds: ["l1", "l2"] },
+        { chapterId: "b", count: 1, lessonIds: ["l3"] },
+        { chapterId: "c", count: 1, lessonIds: ["l4"] },
+      ],
+    }),
+    refs: [
+      { chapterId: "a", lessonId: null },
+      { chapterId: "a", lessonId: "l1" },
+      { chapterId: "a", lessonId: "l2" },
+      { chapterId: "b", lessonId: "l3" },
+      { chapterId: "c", lessonId: "l4" },
+    ],
+  });
+
+  it("drops lesson maps confirmed gone and keeps those loading or that failed to load", () => {
+    const lessons = new Map<string, LessonMindMap[] | "failed" | "gone">([
+      ["a", [lesson("l1")]],
+      ["b", "gone"],
+      ["c", "failed"],
+    ]);
+
+    const open = listOpenSlides({ deck, lessons: Object.fromEntries(lessons) });
+
+    expect(open).toStrictEqual([0, 1, 4]);
+  });
+
+  it("keeps every slide while nothing has loaded", () => {
+    expect(listOpenSlides({ deck, lessons: {} })).toStrictEqual([0, 1, 2, 3, 4]);
+  });
+});
+
+describe(findOpenSlide, () => {
+  it("moves past a slide that left the deck, or back from the end, or finds none", () => {
+    expect(findOpenSlide({ index: 1, open: [0, 1, 4] })).toBe(1);
+    expect(findOpenSlide({ index: 2, open: [0, 1, 4] })).toBe(4);
+    expect(findOpenSlide({ index: 3, open: [0, 1] })).toBe(1);
+    expect(findOpenSlide({ index: 0, open: [] })).toBeNull();
   });
 });

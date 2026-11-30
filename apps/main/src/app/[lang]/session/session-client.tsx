@@ -49,8 +49,7 @@ import { SessionSummary, type SummaryGoalKind } from "@zoonk/learn/session/summa
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
-
-const EXIT_HREF = "/today";
+import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
   detail,
@@ -118,7 +117,7 @@ export function SessionBlockClient({
         <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
       )}
       detail={detail}
-      exitHref={EXIT_HREF}
+      exitHref={SESSION_EXIT_HREF}
       key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
       lessonHref={lessonHref}
       tutor={questionTutor}
@@ -237,7 +236,7 @@ export function SessionNextStopClient({
       alternative={tapped ? null : alternative}
       block={drawn}
       blocks={day.blocks}
-      exitHref={EXIT_HREF}
+      exitHref={SESSION_EXIT_HREF}
       generationId={tapped ? null : generationId}
       lesson={tapped ? "ready" : lesson}
       lessonKind={lessonKind}
@@ -295,7 +294,7 @@ export function SessionSummaryClient({
           }
 
           if (result.answer === "unavailable" || (!result.answer && !requested)) {
-            router.replace(EXIT_HREF);
+            router.replace(SESSION_EXIT_HREF);
             return "left";
           }
 
@@ -303,7 +302,7 @@ export function SessionSummaryClient({
         },
       }}
       buddy={buddy}
-      exitHref={EXIT_HREF}
+      exitHref={SESSION_EXIT_HREF}
       goalKind={goalKind}
       mistakesHref="/mistakes"
       reminderActions={reminderActions}

@@ -1,4 +1,5 @@
 import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { isUuid } from "@zoonk/utils/uuid";
 
 export function toMindMapSrc(url: string): string {
   return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url });
@@ -44,6 +45,36 @@ export function buildSubjectMindMapsHref({
 
 /** The map a deck opens on: a chapter's map, or one of its lesson maps. */
 export type MindMapPlace = { chapterId: string; lessonId?: string | null };
+
+function firstValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export function readMindMapPlace(
+  query: Record<string, string | string[] | undefined>,
+): MindMapPlace | null {
+  const chapterId = firstValue(query.at);
+  const lessonId = firstValue(query.lesson);
+
+  if (!chapterId || !isUuid(chapterId)) {
+    return null;
+  }
+
+  return { chapterId, lessonId: lessonId && isUuid(lessonId) ? lessonId : null };
+}
+
+export function withMindMapPlace({ address, place }: { address: URL; place: MindMapPlace }): URL {
+  const next = new URL(address);
+  next.searchParams.set("at", place.chapterId);
+
+  if (place.lessonId) {
+    next.searchParams.set("lesson", place.lessonId);
+  } else {
+    next.searchParams.delete("lesson");
+  }
+
+  return next;
+}
 
 export function buildStudyHref({
   place,

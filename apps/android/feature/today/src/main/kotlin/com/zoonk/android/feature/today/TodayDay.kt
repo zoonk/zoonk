@@ -52,6 +52,7 @@ import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.WaitState
+import com.zoonk.android.feature.session.mapReviewOffer
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.navigation.AppNavigator
@@ -59,6 +60,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -262,8 +264,7 @@ fun TodayDay(
 
                     if (!beside) {
                         item(key = "aside", contentType = "aside") {
-                            // Main pulls the notice up under the day's action; the docked action leaves the queue right above it.
-                            TodayAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 24.dp))
+                            TodayAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 12.dp))
                         }
                     }
                     barNoteInPage(noteRoom, Modifier.pageItem())
@@ -408,10 +409,14 @@ private fun TodayAction(
                         currentLocale(),
                     )
                 ActionButton(
-                    stringResource(R.string.today_practice_minutes, minutes),
+                    model.day.extraTime.maps
+                        ?.let { mapReviewOffer(it) } ?: stringResource(R.string.today_practice_minutes, minutes),
                     busy,
                     buttonModifier,
                     waiting,
+                    leadingIcon =
+                        model.day.extraTime.maps
+                            ?.let { { ButtonIcon(R.drawable.ic_lan) } },
                     onClick = actions.keepLearning,
                 )
             }
@@ -476,6 +481,7 @@ private fun ActionButton(
     busy: Boolean,
     modifier: Modifier,
     waiting: Boolean = false,
+    leadingIcon: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     Button(
@@ -484,6 +490,7 @@ private fun ActionButton(
         modifier = modifier,
         enabled = !waiting,
         focusableWhenDisabled = waiting,
+        leadingIcon = leadingIcon,
     ) { Text(label) }
 }
 

@@ -12,6 +12,7 @@
   "mindmaps_chapter_finished": "585286dd586e53cef5b0ef447e3f09bce94a08ad43af468189f1751690114eee",
   "mindmaps_chapter_map": "d3b9a3717e10688d8d38d9309eb3b9994f9eab4bf5d5c94b996bac789b9ce9ae",
   "mindmaps_chapter_number": "c5cc22be9a5cb6fcbb06499c047a87f7dac8cc9d5e982ce13f95cea9c4d67e6c",
+  "mindmaps_count": "2d6a09adf096ceb24bbc34644a8817f9813e077a3919f56e4ef33775cef31b40",
   "mindmaps_create": "03191730764d64d8b6a55a0688d1329343d34b7435d02efb7e37a15f5919c385",
   "mindmaps_create_all": "5ffa65390045d120111c95785eb1acedf660f1c164c8aa185e7b04ec79eee8b2",
   "mindmaps_create_spoken": "ca96a4020ef46f6f29ff2eca9e73ba5ceb0c797b662d80225a9454127ee5ef91",
@@ -22,6 +23,7 @@
   "mindmaps_empty": "bd61da6acb4d5eb23bfaa4b3ab0fdd740424e18efc67c3cf194a4a4f8042e8f3",
   "mindmaps_empty_stopped": "1fe8df166e6a3f033615795a35795eb8fa4575454b4830b889ca45e3b68314dd",
   "mindmaps_failed": "292f458295f824ff1bf48df0f01e304a7ec450d6b281e84feda205e843980f40",
+  "mindmaps_finish_review": "0b825e2b6734d9b6a7adcd072a57b3066f921969bf046f4b83d788c1e9eb0e25",
   "mindmaps_fit": "13ce7ea637bbd0381a39ca82b622679f58a53abfb0c3e68542dd559d79e512ca",
   "mindmaps_in_short": "510935e0b38e3a3470604c09f491aaa500aa08dad6b824f8660861ff1b97a43a",
   "mindmaps_lesson_map": "5bb30d0f45ecfde2b8e0f03f070e7671246641fbaf58a83675ef2e4e0b52df30",
@@ -45,6 +47,9 @@
   "mindmaps_remove": "9d85b1552e2be2eecbab1dfee4d1f260aaaf4485abe734084081006be37f6956",
   "mindmaps_remove_map_failed": "bd885d9191be0be131cb7eeaa70d97284d8517c95ca8c9ab99ff1d671ac8b3f4",
   "mindmaps_remove_spoken": "32ef42f7fdc03b64f0a365cff21dd3d7cbe44d0c02d7be0bf1f73474e165951e",
+  "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
+  "mindmaps_review_offer": "a9863aaebaccf672f9e7d47ca6afbc826bffd9f75323f1de07da1560afc7a250",
+  "mindmaps_review_progress": "34c39f4e40db7365b857eb7724cb47cd64eefa7c9038d408d0559a6d07909a39",
   "mindmaps_row_description": "1a17dd7ecf16e28c7b84a140b687fd8fa171bb72b9753a8e3c85f4667422002f",
   "mindmaps_row_description_finish": "33bba190b67b3bec6061869bb3e51752874de4fddbb1ce4d618a2d10e8d6c87e",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
@@ -81,6 +86,17 @@
 }
 -->
 <resources>
+    <plurals name="mindmaps_count">
+        <item quantity="one">%d zihin haritası</item>
+        <item quantity="other">%d zihin haritası</item>
+    </plurals>
+    <plurals name="mindmaps_review_offer">
+        <item quantity="one">%d zihin haritasını gözden geçir</item>
+        <item quantity="other">%d zihin haritasını gözden geçir</item>
+    </plurals>
+    <string name="mindmaps_review_progress">%2$d zihin haritası arasından %1$d. harita</string>
+    <string name="mindmaps_review_empty">Burada henüz çalışabileceğin bir harita yok.</string>
+    <string name="mindmaps_finish_review">Tekrarı tamamla</string>
     <plurals name="mindmaps_chapter_count">
         <item quantity="one">%d ünite</item>
         <item quantity="other">%d ünite</item>

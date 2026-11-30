@@ -3,6 +3,7 @@ import { examError } from "@/lib/exam-errors";
 import { signUpRequiredError } from "@/lib/lesson-player-errors";
 import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { showsMapReview } from "@/lib/study-client-features";
 import { studySessionError } from "@/lib/study-session-errors";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
 import { startStudyBlock } from "@zoonk/core/sessions/start-study-block";
@@ -17,7 +18,11 @@ async function createStart(
     readPathParams(context, studyBlockPathParamsSchema),
   ]);
 
-  const result = await startStudyBlock({ ...path, input: body });
+  const result = await startStudyBlock({
+    ...path,
+    input: body,
+    showsMapReview: showsMapReview(request),
+  });
 
   if (result.status === "preparing") {
     return NextResponse.json({ status: result.status }, { status: 202 });

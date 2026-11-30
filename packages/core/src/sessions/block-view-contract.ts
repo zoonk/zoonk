@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingAvailabilitySchema, writingTaskSchema } from "../exams/essays/writing-contract";
 import { checkpointRefSchema, dayBlockRefSchema, dayBlockScreenSchema } from "./day-block";
+import { studyMapRefSchema } from "./map-review-contract";
 
 const idSchema = uuidSchema();
 
@@ -96,6 +97,12 @@ export const studyBlockSchema = z
         "Saved generation state of the lesson this block teaches. Null when there is no lesson or the response does not read lesson state.",
       ),
     lessonId: idSchema.nullable(),
+    maps: z
+      .array(studyMapRefSchema)
+      .nullable()
+      .describe(
+        "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+      ),
     mistakesOnly: z
       .boolean()
       .meta({

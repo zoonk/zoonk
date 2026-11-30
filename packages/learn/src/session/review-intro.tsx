@@ -65,7 +65,7 @@ export function useReviewLine({
   const t = useExtracted();
   const isNew = useIsNewToReviews(goalId);
 
-  if (block.kind !== "review") {
+  if (block.kind !== "review" || block.maps) {
     return detail;
   }
 

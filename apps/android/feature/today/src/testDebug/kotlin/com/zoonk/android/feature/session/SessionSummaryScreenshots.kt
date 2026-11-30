@@ -99,6 +99,43 @@ class SessionSummaryScreenshots {
     @Config(qualifiers = "w707dp-h823dp-xhdpi")
     fun smallBook() = capture("small-book", fold = true)
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun mockEve() {
+        val summary =
+            earned.copy(
+                accuracy = 22.0 / 31,
+                belt = null,
+                bestStreak = 3,
+                brainPower = 200,
+                extraTime = earned.extraTime.copy(maps = 8),
+                questions = 31,
+                minutes = 0,
+                correct = 22,
+                fullMeal = false,
+                mistakesSaved = 0,
+                missions = emptyList(),
+                netScore = null,
+                skillsMoved = emptyList(),
+                tomorrow = null,
+            )
+        compose.setContent {
+            ZoonkTheme {
+                SessionSummary(
+                    summary = summary,
+                    facts = SummaryFacts(stopped = false, goalKind = TodayGoal.Kind.EXAM, bonus = 0, guest = false),
+                    buddy = BuddyLook(),
+                    buddyName = "Zu",
+                    busy = null,
+                    failed = null,
+                    actions = SummaryActions({}, {}, {}, {}, {}),
+                )
+            }
+        }
+        val name = "summary-mock-eve"
+        write(name, compose.onRoot().captureRender(scenario = name).asAndroidBitmap())
+    }
+
     private fun capture(
         name: String,
         fold: Boolean = false,

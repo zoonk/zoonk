@@ -2,7 +2,6 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
-import { getMock } from "../exams/mocks/get-mock";
 import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
@@ -21,27 +20,6 @@ async function seedPedro(state: "day-done" | "rest-day" | "onboarding-level") {
 }
 
 describe("a persona's copy in a named scenario state", () => {
-  it("opens an active mock with questions from the exam's reserve", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
-      copyKey: crypto.randomUUID(),
-      email: `mock-${crypto.randomUUID()}@zoonk.test`,
-      persona: "exam",
-      state: "mock-in-progress",
-    });
-
-    const sitting = await prisma.mockExam.findFirstOrThrow({ where: { goalId, status: "active" } });
-
-    mockSession(userId);
-    const view = await getMock(sitting.blockId ?? "");
-
-    expect(view.status === "ready" && view.mock.status).toBe("running");
-    expect(view.status === "ready" ? view.mock.questions : 0).toBeGreaterThan(0);
-
-    await expect(
-      prisma.mockItemUse.count({ where: { mockExamId: sitting.id } }),
-    ).resolves.toBeGreaterThan(0);
-  });
-
   it("opens the schedule question while an empty plan is being built", async () => {
     const { goalId, userId } = await seedPersonaCopy({
       copyKey: crypto.randomUUID(),

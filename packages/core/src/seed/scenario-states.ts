@@ -15,7 +15,6 @@ export const SCENARIO_STATES = [
   "onboarding-level",
   "plan-building",
   "lesson-writing",
-  "mock-in-progress",
   "day-done",
   "rest-day",
   "lessons-used-up",

@@ -104,8 +104,6 @@
   "player_next_step_failed": "45ef95312b0c194767275264e2fefd174f68f672b45594bc11e60018471e0fed",
   "player_not_found_description": "f34568552d68bf59dc1a5cc7a82629907bb6a4bf49bbcaf3ad8b47837fe4138f",
   "player_not_found_title": "57f0c9e20822870ac89202a3fce3674217d2ab538e16bf80756b0053d69c2e30",
-  "player_not_in_app_description": "278306a0d3f533c0c585443747d842b96936bf9ac34da689096977e03a88d6d9",
-  "player_not_in_app_title": "109416d983034ec6263c8c4bd5b68e97a87e3c49af5cc58852a328d0579313a5",
   "player_not_written_title": "d52434d8d16d7918d2c69c43a295017f58e1dba824a5a46c7fd52695a915a775",
   "player_nothing_left_description": "0649459528f81de8216dffa1cf5213cc8b918b583b160a97ee4b55a333cbb58d",
   "player_nothing_left_title": "fd32ce4ef8e238ef043c566e6459d9d581ae99da3d0563771bba77d14da3793a",
@@ -167,6 +165,9 @@
   "player_turn_back_on": "3bb30a17412e0890710d91b5eb415eb367cdda8db17e375b3fbf86edf0484c70",
   "player_unchecked_compare": "55d0ffe34802061ad1e2b5859d17637dda1efd0f3d9a7cb8d326a2337e6967a4",
   "player_unchecked_updated": "964afc97988dd5da43dc0a9272e3a7e43624bdb69dec31376a0877ba59402f65",
+  "player_unsupported_description": "47d85ef237d47a40a3306cf2a707838ec64ccdb20857d2daaf50f29ed50f046d",
+  "player_unsupported_title": "afea9d71f2ec65ba2da7e8b8a5a9af875c030d4fe3b34a091b9e9630637d7f9e",
+  "player_update_app": "dccd272f3e6a33ab1a99c95ae68a8a27353fa0b67a1f4fd5db02ffef19fdce1a",
   "player_verdict_almost": "4e32ff3ce698ca330886142f6a6b537abf4546c2815e5606ab25d5787a0ba034",
   "player_verdict_correct": "148c54946ba5ca11d15b947f63937764d7bfb526ec6132ee84faa81bd6569316",
   "player_verdict_guess": "283580bfcbc0de59a6f09c60936e05990fa066b42a458c26ca25a61f94d7d488",
@@ -395,8 +396,12 @@
     <string name="player_challenge_practice">Pruébalo por tu cuenta</string>
     <string name="player_done">Listo</string>
     <string name="player_drawing_picture">Dibujando la imagen…</string>
-    <string name="player_not_in_app_title">Esta lección aún no está en la app</string>
-    <string name="player_not_in_app_description">Tiene pantallas que la app aún no puede mostrar. Puedes hacerla en zoonk.com.</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">Esta pantalla requiere la versión más reciente de Zoonk</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Actualiza la app para hacerlo o continúa sin esta pantalla. No contará en tu contra.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Actualizar</string>
     <string name="player_start_failed_title">No pudimos abrir esta lección</string>
     <string name="player_start_failed_description">No se perdió nada de lo que hiciste.</string>
     <string name="player_slow_down_title">Descansa un momento</string>

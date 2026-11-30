@@ -7,11 +7,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.focustest.FocusTestStore
+import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.SessionMove
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
@@ -28,6 +30,7 @@ import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.FocusTestControlsInput
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +45,15 @@ data class BlockQuestions(
     val detail: StudyBlockDetail,
     val questions: List<Question>,
 )
+
+/** What a map review's finish owes the visit that asked for it. */
+internal sealed interface MapReviewFinish {
+    data object Failed : MapReviewFinish
+
+    data class Done(
+        val completion: StudyBlockCompletion,
+    ) : MapReviewFinish
+}
 
 /**
  * Plays one block: checks each answer, then finishes the block from the learner's last tap. The
@@ -67,6 +79,13 @@ class QuestionBlockViewModel(
     val closed: StateFlow<Boolean> = closing.asStateFlow()
 
     private var closeWhenFinished = false
+    private var keepingMapPlace: Job? = null
+    private val mapReviewSave = MutableStateFlow(false)
+    internal val mapReviewSaving: StateFlow<Boolean> = mapReviewSave.asStateFlow()
+    private var mapReviewFinished = false
+    internal val mapReviewFinish = visit.outcome<MapReviewFinish>()
+
+    internal val sessionId get() = key.sessionId
 
     private val sessionMover = SessionMover(steps, key.sessionId, viewModelScope)
     val sessionMove: StateFlow<SessionMove> = sessionMover.move
@@ -142,16 +161,58 @@ class QuestionBlockViewModel(
     }
 
     /** From Finish on a fully answered block, or Try again after finishing failed. */
-    fun finish() {
-        if (finishing?.isActive == true) return
-        run.update { it?.finishing() }
+    fun finish() = finishBlock()
+
+    internal fun keepMapReviewPlace(
+        handle: DraftHandle<MapPlace>,
+        place: MapPlace,
+    ) {
+        if (mapReviewSave.value || mapReviewFinished) return
+        val previous = keepingMapPlace
+        keepingMapPlace =
+            viewModelScope.launch {
+                previous?.join()
+                handle.save(place)
+            }
+    }
+
+    internal fun finishMapReview(place: DraftHandle<MapPlace>) = finishBlock(place)
+
+    private fun finishBlock(place: DraftHandle<MapPlace>? = null) {
+        val map = place != null
+        if (finishing?.isActive == true || mapReviewFinished) return
+        val started = visit.number
+        if (map) {
+            mapReviewSave.value = true
+            mapReviewFinish.clear()
+        } else {
+            run.update { it?.finishing() }
+        }
         finishing =
             viewModelScope.launch {
+                if (map) keepingMapPlace?.join()
                 when (val result = store.finish(key)) {
-                    is MutationResult.Done -> run.update { it?.finished(result.value) }
-                    is MutationResult.Failed -> run.update { it?.failed(RunPhase.FinishFailed) }
-                    MutationResult.Obsolete -> Unit
+                    is MutationResult.Done -> {
+                        if (place != null) {
+                            place.remove()
+                            mapReviewFinished = true
+                            mapReviewFinish.send(started, MapReviewFinish.Done(result.value))
+                        } else {
+                            run.update { it?.finished(result.value) }
+                        }
+                    }
+
+                    is MutationResult.Failed -> {
+                        if (map) {
+                            mapReviewFinish.send(started, MapReviewFinish.Failed)
+                        } else {
+                            run.update { it?.failed(RunPhase.FinishFailed) }
+                        }
+                    }
+
+                    MutationResult.Obsolete -> {}
                 }
+                if (map) mapReviewSave.value = false
                 if (closeWhenFinished) closing.value = true
             }
     }

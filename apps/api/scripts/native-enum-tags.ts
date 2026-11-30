@@ -118,7 +118,7 @@ function leaves(variant: unknown, resolve: Resolve): Branch[] {
     for (const key of branch.required.filter((item): item is string => typeof item === "string")) {
       const field = resolve(branch.properties[key]);
 
-      if (field && stringValues(field).length > 0) {
+      if (field) {
         fields.set(key, field);
       }
     }
@@ -141,6 +141,21 @@ function reserveSiblingTags(groups: Map<Node, Group>, resolve: Resolve) {
       }
     }
   }
+}
+
+function plainType(field: Node | undefined) {
+  return field && !("enum" in field) && ["integer", "number", "string"].includes(String(field.type))
+    ? JSON.stringify([field.type, field.format])
+    : undefined;
+}
+
+/** Fields every variant requires with one plain type, such as an id, so a client can still name an unknown variant. */
+function sharedPlainFields(fields: Branch[]) {
+  return [...(fields[0] ?? [])].filter(
+    ([key, field]) =>
+      plainType(field) !== undefined &&
+      fields.every((branch) => plainType(branch.get(key)) === plainType(field)),
+  );
 }
 
 function appendFallback(group: Group, tags: Set<Node>) {
@@ -173,9 +188,15 @@ function appendFallback(group: Group, tags: Set<Node>) {
     }
   }
 
+  const required = Object.keys(properties);
+
+  for (const [key, field] of sharedPlainFields(fields)) {
+    properties[key] = field;
+  }
+
   delete node.discriminator;
 
-  variants.push({ properties, required: Object.keys(properties), type: "object" });
+  variants.push({ properties, required, type: "object" });
   return fallback;
 }
 

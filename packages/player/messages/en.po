@@ -3569,6 +3569,11 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "You picked <strong>{answer}</strong> on “<question></question>”"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
+msgctxt "Pu0pPx"
+msgid "Finish review"
+msgstr "Finish review"
+
+#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "Start from the first map"
@@ -3607,6 +3612,11 @@ msgstr "Previous map"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Next"
+
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "kBuYqz"
+msgid "Map {current, number} of {total, number}"
+msgstr "Map {current, number} of {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "Vxnu0A"

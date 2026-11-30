@@ -295,9 +295,7 @@ final class LessonPlayerStore {
 
     do {
       let revision = lessonResource.revision
-      if !refresh, identity != nil, case .ready(let cached) = lessonResource.value,
-        !cached.steps.contains(where: isUnplayable)
-      {
+      if !refresh, identity != nil, case .ready(let cached) = lessonResource.value {
         showLesson(cached)
         if activated { beginStart() }
       }
@@ -333,7 +331,6 @@ final class LessonPlayerStore {
           return
         }
         if screen != .playing || (!activated && self.lesson != lesson) {
-          guard !lesson.steps.contains(where: isUnplayable) else { throw APIError.unavailable }
           showLesson(lesson)
         }
         if activated {
@@ -355,7 +352,7 @@ final class LessonPlayerStore {
     self.lesson = lesson
     heldForRun = []
     var state = LessonPlayerState(
-      lessonId: lesson.id, steps: lesson.steps, hasMap: lesson.summary != nil)
+      lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     state.resume(from: lesson.resume)
     leaveOutSpeaking(&state, opening: true)
@@ -613,8 +610,8 @@ final class LessonPlayerStore {
     exampleLines[stepId] = line
   }
 
-  /// Required interactions need a renderer before a run can start.
-  var isUnplayable: (LessonStep) -> Bool = ActivityRendererRegistry.app.isUnplayable
+  /// A screen this build can't play is passed with Continue and sent with the lesson's completion.
+  var playable: (LessonStep) -> LessonStep = ActivityRendererRegistry.app.playable
 
   /// A listening sentence that is its own answer can't be read instead without giving the answer
   /// away, so while the learner can't listen it's left out too, as core leaves out one with no sound.
@@ -1125,10 +1122,12 @@ final class LessonPlayerStore {
     let lessonId = lessonId
     let studySessionId = studySessionId
     let skippedWritingStepIds = state?.skippedWritingStepIds ?? []
+    let unplayableStepIds = state?.unplayableStepIds ?? []
 
     let completed = await write(invalidating: [.userProgress, .learnerModel]) { token in
       try await api.completeLesson(
-        id: lessonId, runId: runId, skippedWritingStepIds: skippedWritingStepIds, token: token)
+        id: lessonId, runId: runId, skippedWritingStepIds: skippedWritingStepIds,
+        unplayableStepIds: unplayableStepIds, token: token)
     }
 
     switch completed {
@@ -1158,11 +1157,9 @@ final class LessonPlayerStore {
       if case .done(.success(let run)) = restarted, run.runId == runId {
         startClock(run)
         let steps: [LessonStep] =
-          if case .ready(let lesson) = lessonResource.value { lesson.steps } else { [] }
-        guard !steps.contains(where: isUnplayable) else {
-          state?.completionFailed()
-          return
-        }
+          if case .ready(let lesson) = lessonResource.value { lesson.steps.map(playable) } else {
+            []
+          }
         state?.resync(answers: run.answers, optionalStepIds: run.optionalStepIds, lesson: steps)
       } else if case .obsolete = restarted {
         return

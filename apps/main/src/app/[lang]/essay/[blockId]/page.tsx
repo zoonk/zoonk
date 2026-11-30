@@ -48,7 +48,7 @@ function EssaySkeleton() {
  * dropped by a re-read of the exam's notice.
  */
 async function getUnadmittedWriting(blockId: string) {
-  const day = await getSessionPageView({ blockId });
+  const day = await getSessionPageView({ blockId, showsMapReview: true });
 
   if (day.status !== "ready") {
     return null;

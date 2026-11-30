@@ -44,6 +44,8 @@ struct LessonStepView: View {
       }
     case .summary(let content):
       if part == .screen { SummaryStepView(content: content) }
+    case .unsupported:
+      if part == .screen { UnsupportedStepMessage() }
     }
   }
 

@@ -9,6 +9,7 @@ import { loadRebuildMissionFacts, rebuildMissions } from "../missions/rebuild-mi
 import { getKeptBlocks, hasSameBlocks, hasSameContent } from "./day-block-content";
 import { getGoalDayMinutes } from "./day-minutes";
 import { loadDayPlan } from "./day-plan";
+import { isExamTomorrow } from "./exam-tomorrow";
 import { withSessionAppendLock } from "./extra-blocks";
 import { loadSessionBuildInput } from "./load-build-inputs";
 import { oweStartedDaySettlements } from "./owe-started-day-settlements";
@@ -101,7 +102,13 @@ async function replaceNotStartedBlocks({
       })
     : context.goal.dailyMinutes;
 
-  const kept = getKeptBlocks(session.blocks, selection?.state, minutes > 0);
+  const kept = getKeptBlocks(
+    session.blocks,
+    selection?.state,
+    minutes > 0,
+    minutes > 0 && isExamTomorrow({ day: session.localDate, goal: day.goal }),
+  );
+
   const keptIds = new Set(kept.map((block) => block.id));
   const replaced = session.blocks.filter((block) => !keptIds.has(block.id));
 

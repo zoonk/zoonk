@@ -9,9 +9,18 @@ import { type StudyBlockView } from "./session-view";
 type BlockToOpen = {
   block: Pick<
     StudyBlockView,
-    "checkpoint" | "id" | "kind" | "lessonId" | "patternId" | "planItemId" | "screen" | "status"
+    | "checkpoint"
+    | "id"
+    | "kind"
+    | "lessonId"
+    | "maps"
+    | "patternId"
+    | "planItemId"
+    | "screen"
+    | "status"
   >;
   goalId: string | null;
+  showsMapReview?: boolean;
   sessionId: string;
   timeZone: string | undefined;
   /** From the capability that authorized the session. */
@@ -152,7 +161,11 @@ function toStartedOpening({ block, sessionId }: BlockToOpen): StudyBlockOpening 
  * allowance. If its former lesson was deleted, the goal can ask for its lessons again.
  */
 export async function openSessionBlock(toOpen: BlockToOpen): Promise<OpenStudyBlockResult> {
-  const { block, goalId, sessionId, timeZone, userId } = toOpen;
+  const { block, goalId, sessionId, showsMapReview, timeZone, userId } = toOpen;
+
+  if (showsMapReview && block.maps && block.status === "completed") {
+    return openingResult(toStartedOpening(toOpen));
+  }
 
   if (block.kind === "learn" && block.screen !== "lesson") {
     if (!block.lessonId) {
@@ -176,6 +189,12 @@ export async function openSessionBlock(toOpen: BlockToOpen): Promise<OpenStudyBl
     return opened;
   }
 
-  const started = await startStudyBlock({ blockId: block.id, input: { timeZone }, sessionId });
+  const started = await startStudyBlock({
+    blockId: block.id,
+    input: { timeZone },
+    sessionId,
+    showsMapReview,
+  });
+
   return afterStart({ opening: toStartedOpening(toOpen), sessionId, started });
 }

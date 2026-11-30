@@ -493,13 +493,6 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["lesson.updateMany"],
     },
   ],
-  "seed/add-seeded-mock.ts": [
-    {
-      verdict: "covered",
-      why: "seed tooling: a persona copy's mock-only reserve, written just before its sitting starts",
-      writes: ["item.createMany"],
-    },
-  ],
   "seed/create-seeded-lesson-wait.ts": [
     {
       verdict: "covered",

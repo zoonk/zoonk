@@ -7,10 +7,12 @@ import { type StudyBlockView, type StudySessionView } from "./session-view";
 export function findOpenDayTarget({
   session,
   shownDate,
+  showsMapReview = false,
   target,
 }: {
   session: StudySessionView;
   shownDate: string;
+  showsMapReview?: boolean;
   target?: OpenDayTarget;
 }): { target: StudyBlockView | null; targetStatus: DayTargetStatus | null } {
   if (shownDate !== toIsoDate(session.localDate)) {
@@ -22,7 +24,9 @@ export function findOpenDayTarget({
   }
 
   const resolved =
-    target.kind === "ref" ? resolveDayBlock({ blocks: session.blocks, ref: target.ref }) : null;
+    target.kind === "ref"
+      ? resolveDayBlock({ blocks: session.blocks, ref: target.ref, showsMapReview })
+      : null;
 
   const next = session.blocks.find((candidate) => candidate.id === session.nextBlockId);
   const picked = resolved?.status === "resolved" ? resolved.block : undefined;
@@ -34,7 +38,7 @@ export function findOpenDayTarget({
 
   if (
     target.kind === "next" &&
-    ((target.shown && !isSameDayWork(target.shown, toDayBlockRef(block))) ||
+    ((target.shown && !isSameDayWork(target.shown, toDayBlockRef(block), showsMapReview)) ||
       (!target.shown && block.checkpoint?.mock))
   ) {
     return { target: null, targetStatus: "changed" };

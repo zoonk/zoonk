@@ -1190,6 +1190,73 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertFalse(store.hasUnsavedAnswers)
   }
 
+  /// A screen this build can't play, such as an activity drawn by a canvas added after it or a step
+  /// kind it doesn't know (answered on the web, in an answer this build can't read either), opens as
+  /// one the learner passes, and the finish names it so the server completes the lesson without it.
+  func testScreensThisBuildCantPlayArePassedAndNamedWhenTheLessonFinishes() async throws {
+    let transport = HeldAnswersTransport(
+      runAnswers: #"""
+        [{"stepId":"future","isCorrect":true,"answeredAt":"2026-11-07T08:00:00.000Z",
+          "answer":{"kind":"futureKind","picked":[1,2]},
+          "result":{"answerText":null,"checked":true,"correctAnswer":null,"corrections":[],
+           "expected":null,"feedback":null,"isCorrect":true,"keyPoints":null,
+           "savedMistake":false,"score":null,"spelling":null}}]
+        """#)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let lesson = try checkLesson(
+      ["one", "canvas", "future"], code: ["canvas"], codeTemplate: "futureCanvas",
+      unknown: ["future"])
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
+    let store = player(
+      cache: cache, content: content, transport: transport, defaults: try temporaryDefaults())
+    await store.load()
+
+    XCTAssertEqual(store.screen, .playing)
+    store.select(.check(optionId: "right"))
+    await store.check()
+    store.continueLesson()
+
+    for id in ["canvas", "future"] {
+      XCTAssertEqual(store.state?.currentStep?.id, id)
+      XCTAssertEqual(store.state?.currentStep?.kind, .unsupported)
+      store.continueLesson()
+    }
+
+    await waitUntil { store.state?.completion?.status == .saved }
+    let unplayable = await transport.unplayableSent
+    XCTAssertEqual(unplayable, [["canvas", "future"]])
+  }
+
+  /// A value added to a kind of screen this build knows, such as a new hook variant, makes only
+  /// that screen one the learner passes; it keeps its place and the rest of the lesson opens.
+  func testANewValueInsideAKnownScreenLeavesOnlyThatScreenUnplayable() async throws {
+    let api = LessonPlayerAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!,
+        transport: JSONTransport(
+          body: #"""
+            {"status": "ready", "tutorSuggestions": [], "lesson": {
+              "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
+              "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null,
+              "chapter": null, "level": "beginner", "skills": [], "summary": null,
+              "targetLanguage": null, "steps": [
+                {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0,
+                 "skillId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59", "kind": "hook",
+                 "content": {"variant": "poll", "text": "Which do you use most?"}},
+                {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a52", "position": 1,
+                 "kind": "explanation", "content": {"title": null, "text": "Sums add up."}}]}}
+            """#)))
+
+    guard case .ready(let lesson) = try await api.getLesson(id: "lesson", token: "token") else {
+      return XCTFail("Expected a ready lesson")
+    }
+
+    XCTAssertEqual(lesson.steps.map(\.kind), [.unsupported, .explanation])
+    XCTAssertEqual(lesson.steps.map(\.position), [0, 1])
+    XCTAssertEqual(lesson.steps.first?.id, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51")
+    XCTAssertEqual(lesson.steps.first?.skillId, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59")
+  }
+
   func testAFinishThatFailedTriesAgainWhenTheLearnerComesBack() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(
@@ -1452,7 +1519,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
 }
 
 private func checkLesson(
-  _ ids: [String], spoken: Set<String> = [], explanations: Set<String> = [], code: Set<String> = []
+  _ ids: [String], spoken: Set<String> = [], explanations: Set<String> = [], code: Set<String> = [],
+  codeTemplate: String = "codeRunner", unknown: Set<String> = []
 ) throws -> PlayableLesson {
   let check = """
     "kind": "check", "content": {"question": "Capital of France?", "basis": null, "options": [
@@ -1467,15 +1535,18 @@ private func checkLesson(
     "kind": "explanation", "content": {"title": null, "text": "Paris is the capital."}
     """
   let codeStep = #"""
-    "kind":"activity","content":{"template":"codeRunner","prompt":"Fix it","check":{"kind":"interaction","explanation":"Why"},"fields":{"editableLines":[1],"expectedOutput":"1","language":"python","mistakes":[],"solution":"print(1)","starterCode":"print(0)"}}
+    "kind":"activity","content":{"template":"\#(codeTemplate)","prompt":"Fix it","check":{"kind":"interaction","explanation":"Why"},"fields":{"editableLines":[1],"expectedOutput":"1","language":"python","mistakes":[],"solution":"print(1)","starterCode":"print(0)"}}
     """#
+  let unknownStep = """
+    "kind": "futureKind", "content": {"prompt": "Something this build has never seen"}
+    """
   let steps = try ids.enumerated().map { index, id in
     try JSONDecoder().decode(
       LessonStep.self,
       from: Data(
         """
         {"id": "\(id)", "position": \(index), "pictureWaitStartedAt": 0,
-         \(code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
+         \(unknown.contains(id) ? unknownStep : code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
         """.utf8))
   }
 
@@ -1658,6 +1729,8 @@ private actor HeldAnswersTransport: ClientTransport {
   private var heldCheckGate: TestContinuation<Void>?
   private(set) var requests: [String] = []
   private(set) var isHoldingCheck = false
+  /// Each finish's `unplayableStepIds`.
+  private(set) var unplayableSent: [[String]] = []
 
   init(runAnswers: String) {
     self.runAnswers = runAnswers
@@ -1743,6 +1816,10 @@ private actor HeldAnswersTransport: ClientTransport {
       )
     case "createLibraryLessonCompletion":
       requests.append("complete")
+      let input = try JSONDecoder().decode(
+        CompletionInput.self,
+        from: try await Data(collecting: try XCTUnwrap(body), upTo: 1 << 20))
+      unplayableSent.append(input.unplayableStepIds ?? [])
       return (
         HTTPResponse(status: .ok, headerFields: headerFields), HTTPBody(sessionLessonCompletion)
       )
@@ -1759,6 +1836,10 @@ private actor HeldAnswersTransport: ClientTransport {
 
     let answer: Answer
     let attemptId: String
+  }
+
+  private struct CompletionInput: Decodable {
+    let unplayableStepIds: [String]?
   }
 }
 

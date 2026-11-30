@@ -1,6 +1,13 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  layOutPlanFixture,
+  planFixture,
+  planItemFixture,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -10,7 +17,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
+import { SESSION_NOW, SESSION_TODAY, sessionGoalFixture } from "./_test-utils/session-goal";
 import { getSessionPageView } from "./get-session-page-view";
 import { openStudyDay } from "./open-study-day";
 
@@ -21,6 +28,90 @@ describe("the learner opens a study day", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("starts a map review saved by a capable client when an older client drops its flag", async () => {
+    const [user, chapter] = await Promise.all([userFixture(), libraryChapterFixture()]);
+
+    const { goal, lessons, plan } = await sessionGoalFixture({
+      goal: { createdAt: new Date("2026-09-01"), kind: "exam", targetDate: new Date("2026-10-01") },
+      lessons: 1,
+      userId: user.id,
+    });
+
+    await Promise.all([
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lessons[0]!.id, position: 0 }),
+      planItemFixture({
+        kind: "review",
+        planId: plan.id,
+        position: 1,
+        scheduledFor: SESSION_TODAY,
+      }),
+      prisma.planItem.updateMany({
+        data: { chapterId: chapter.id, status: "done" },
+        where: { kind: "lesson", planId: plan.id },
+      }),
+      prisma.chapterMindMap.create({
+        data: {
+          chapterId: chapter.id,
+          language: "en",
+          status: "completed",
+          structure: {
+            branches: ["Atom", "Nucleus", "Electron"].map((title) => ({
+              drawing: title,
+              explanation: `What ${title} means`,
+              points: [title],
+              title,
+            })),
+            centralIdea: "Matter is made of atoms",
+            comparison: null,
+            summary: "Atoms have a nucleus and electrons",
+            title: "Atoms",
+          },
+        },
+      }),
+    ]);
+
+    await layOutPlanFixture(plan.id);
+    mockSession(user.id);
+
+    const input = { goalId: goal.id, shownDate: "2026-09-30", timeZone: "UTC" };
+    const saved = await openStudyDay({ ...input, showsMapReview: true });
+    const seen = await getSessionPageView(input);
+
+    if (saved.status !== "opened" || seen.status !== "ready") {
+      throw new Error(`Expected the saved light eve, got ${saved.status} and ${seen.status}`);
+    }
+
+    expect(saved.created).toBe(true);
+    const map = seen.session.blocks.find((block) => block.id === seen.session.nextBlockId);
+    expect(map?.maps).toStrictEqual([{ chapterId: chapter.id, lessonId: null }]);
+
+    if (!map || !seen.next) {
+      throw new Error("Expected the saved map review as the next step");
+    }
+
+    const {
+      flags: { mapReview, ...flags },
+      ...ref
+    } = seen.next.ref;
+
+    expect(mapReview).toBe(true);
+    const target = { kind: "next", shown: { ...ref, flags } } as const;
+
+    await expect(openStudyDay({ ...input, showsMapReview: true, target })).resolves.toMatchObject({
+      opening: null,
+      targetStatus: "changed",
+    });
+
+    await expect(openStudyDay({ ...input, target })).resolves.toMatchObject({
+      opening: { blockId: map.id, kind: "session", sessionId: saved.sessionId },
+      targetStatus: "next",
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({ status: "active" });
+  });
 
   it("never fixes an empty day in place while its actual plan is not ready", async () => {
     const user = await userFixture();

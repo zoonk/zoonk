@@ -130,6 +130,7 @@ export async function loadStudySessionView({
   readDayProgress,
   readLessonStates,
   session: storedSession,
+  showsMapReview,
   timeZone,
   userId,
   weekDate = storedSession.localDate,
@@ -140,6 +141,7 @@ export async function loadStudySessionView({
   readDayProgress?: DayProgressReader;
   readLessonStates?: LessonStatesReader;
   session: StudySessionRow;
+  showsMapReview?: boolean;
   timeZone: string;
   userId: string;
   /** Today may show the request's week while the carried session retains yesterday's local day. */
@@ -238,7 +240,7 @@ export async function loadStudySessionView({
   });
 
   const [extraTime, catchUp] = await Promise.all([
-    withExtraStudyCheck({ day: view, session, userId }),
+    withExtraStudyCheck({ day: view, session, showsMapReview, timeZone, userId }),
     loadCatchUpView({
       blocks: session.blocks,
       dailyMinutes: session.goal?.dailyMinutes ?? 0,

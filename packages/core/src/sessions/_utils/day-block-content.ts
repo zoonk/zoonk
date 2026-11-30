@@ -4,6 +4,7 @@ import { planWritingScope } from "../../plans/planner/plan-writing-scope";
 import {
   getBlockItemIds,
   hasWritingProgress,
+  isMapReview,
   isRemedialPractice,
   readBlockPayload,
 } from "../block-payload";
@@ -25,6 +26,7 @@ function getContent({
     block.payload.patternId,
     block.payload.returning,
     block.payload.lessonRedoId,
+    JSON.stringify(block.payload.maps),
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
     block.payload.writing?.unit,
@@ -91,6 +93,7 @@ export function getKeptBlocks(
   blocks: readonly StudySessionBlock[],
   plan: Pick<PlanState, "graph" | "settings"> | undefined,
   keepRemedial: boolean,
+  keepMapReview: boolean,
 ): StudySessionBlock[] {
   const keptSkills = plan?.settings.skippedAreas.length
     ? planWritingScope({
@@ -117,6 +120,7 @@ export function getKeptBlocks(
     return (
       block.status !== "pending" ||
       extra ||
+      (keepMapReview && isMapReview(payload)) ||
       (keepRemedial && (isRemedialPractice(payload) || payload.returning !== null)) ||
       hasWritingProgress(payload) ||
       (writingLessonId !== undefined &&

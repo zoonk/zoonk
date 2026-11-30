@@ -15,6 +15,7 @@ import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.OpenStudyDayRequest
 import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyBlockMapsInner
 import com.zoonk.api.models.StudyBlockOpeningTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -76,6 +77,34 @@ class StudyOpenerTest {
 
             assertEquals(MutationResult.Done(AppRoute.QuestionBlock(SESSION.toString(), blockId(0).toString())), result)
             assertEquals(listOf(target("block", "blockId" to blockId(0).toString())), api.targets.map(::sent))
+        }
+
+    @Test
+    fun aMapReviewOpensDirectlyAndNamesTheUnstartedDaysMapBlock() =
+        runTest {
+            val api = FakeStudyApi()
+            val opened = decodeFixture<OpenedStudyDay>("opened-study-day").sessionId
+            api.dayOpening = opening("session", "blockId" to blockId(0).toString(), "sessionId" to opened.toString())
+            val review =
+                step(0, kind = StudyBlock.Kind.REVIEW, screen = StudyBlock.Screen.SESSION, lessonId = null)
+                    .copy(id = null, maps = listOf(StudyBlockMapsInner(GOAL, null)))
+            val preview = day(listOf(review), saved = false)
+
+            val result = opener(api).openRow(preview, review, GOAL, next = true)
+            val request = ApiRequestJson.encodeToJsonElement(OpenStudyDayRequest.serializer(), api.opened.single()).jsonObject
+
+            assertEquals(
+                JsonPrimitive(true),
+                request["target"]
+                    ?.jsonObject
+                    ?.get("shown")
+                    ?.jsonObject
+                    ?.get("flags")
+                    ?.jsonObject
+                    ?.get("mapReview"),
+            )
+            assertEquals(emptyList<StudyBlockOpeningTarget>(), api.targets)
+            assertEquals(MutationResult.Done(AppRoute.QuestionBlock(opened.toString(), blockId(0).toString())), result)
         }
 
     @Test

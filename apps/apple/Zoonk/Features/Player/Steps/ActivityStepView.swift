@@ -91,8 +91,6 @@ struct ActivityStepView: View {
     Group {
       if let renderer = activityRenderers.renderer(for: content.template) {
         renderer.canvas(canvasContext)
-      } else {
-        ActivityFallbackCanvas(context: canvasContext)
       }
 
       ActivityDataNote(data: content.data)

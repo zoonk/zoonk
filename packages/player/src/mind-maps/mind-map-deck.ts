@@ -6,6 +6,7 @@ import {
   type MindMapOutline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import { type MindMapPlace, type MindMapTab } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { type StudyBlock } from "@zoonk/learn/session/session-types";
 
 export type LessonMindMap = ChapterLessonMapsView["lessons"][number];
 
@@ -26,6 +27,8 @@ export type LessonSlide = {
 };
 
 export type DeckSlide = ChapterSlide | LessonSlide;
+
+type MapRef = NonNullable<StudyBlock["maps"]>[number];
 
 function toChapterSlide(chapter: GoalMindMapView): ChapterSlide[] {
   if (chapter.status !== "ready" || !chapter.outline) {
@@ -95,6 +98,34 @@ export function buildMindMapDeck({
     : mindMaps.chapters.flatMap((chapter) => toChapterSlide(chapter));
 }
 
+export function buildMapReviewDeck({
+  mindMaps,
+  refs,
+}: {
+  mindMaps: GoalMindMapsView;
+  refs: readonly MapRef[];
+}): DeckSlide[] {
+  return refs.flatMap((ref): DeckSlide[] => {
+    const chapter = mindMaps.chapters.find((candidate) => candidate.chapterId === ref.chapterId);
+
+    if (!chapter) {
+      return [];
+    }
+
+    if (ref.lessonId === null) {
+      return toChapterSlide(chapter);
+    }
+
+    const group = mindMaps.lessonGroups.find(
+      (candidate) => candidate.chapterId === chapter.chapterId,
+    );
+
+    return group?.lessonIds.includes(ref.lessonId)
+      ? [toLessonSlide({ chapter, lessonId: ref.lessonId })]
+      : [];
+  });
+}
+
 /** Null when the chapter no longer has that map, such as a lesson rewritten since the deck opened. */
 export function findLessonMap({
   lessons,
@@ -104,6 +135,34 @@ export function findLessonMap({
   slide: LessonSlide;
 }): LessonMindMap | null {
   return lessons.find((lesson) => lesson.lessonId === slide.lessonId) ?? null;
+}
+
+export function listOpenSlides({
+  deck,
+  lessons,
+}: {
+  deck: readonly DeckSlide[];
+  lessons: Readonly<Record<string, readonly LessonMindMap[] | "failed" | "gone">>;
+}): number[] {
+  return deck.flatMap((slide, index) => {
+    const chapter = slide.kind === "lesson" ? lessons[slide.chapterId] : undefined;
+
+    if (slide.kind === "chapter" || chapter === undefined || chapter === "failed") {
+      return [index];
+    }
+
+    return chapter !== "gone" && findLessonMap({ lessons: chapter, slide }) ? [index] : [];
+  });
+}
+
+export function findOpenSlide({
+  index,
+  open,
+}: {
+  index: number;
+  open: readonly number[];
+}): number | null {
+  return open.find((candidate) => candidate >= index) ?? open.at(-1) ?? null;
 }
 
 function isAt({ place, slide }: { place: MindMapPlace; slide: DeckSlide }): boolean {

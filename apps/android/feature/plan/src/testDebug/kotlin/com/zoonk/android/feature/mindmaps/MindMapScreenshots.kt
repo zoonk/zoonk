@@ -20,8 +20,12 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -129,6 +133,30 @@ class MindMapScreenshots {
     @Test
     @Config(qualifiers = "w707dp-h823dp-xhdpi")
     fun galaxyFoldBesideTheRail() = capture("galaxy-fold-rail", fold = true, rail = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun mapReviewMenu() {
+        val lesson = chapterLessonMaps().lessons[1].copy(saved = true)
+        val chapterId = mapChapter(3)
+        val slot = DeckSlot.Lesson(chapterId, lesson.lessonId.toString())
+        compose.setContent {
+            ZoonkTheme {
+                MindMapStudy(
+                    deck = listOf(slot, DeckSlot.Chapter(chapterId)),
+                    start = 0,
+                    slide = { Slide.Lesson(UUID.fromString(chapterId), lesson) },
+                    saves = emptyMap(),
+                    actions = STUDY_ACTIONS.copy(finish = {}),
+                    showsProgress = true,
+                )
+            }
+        }
+        write("map-review-reader", compose.onRoot().captureRender(scenario = "map-review-reader").asAndroidBitmap())
+        compose.onNodeWithContentDescription("More options").performSemanticsAction(SemanticsActions.OnClick)
+        val name = "map-review-menu"
+        write(name, compose.onNode(isPopup()).captureRender(scenario = name).asAndroidBitmap())
+    }
 
     private fun capture(
         name: String,

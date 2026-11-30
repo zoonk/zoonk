@@ -10221,7 +10221,7 @@
     },
     "/library/lessons/{lessonId}/completions": {
       "post": {
-        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
+        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
         "operationId": "createLibraryLessonCompletion",
         "security": [
           {
@@ -25520,6 +25520,15 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -25677,6 +25686,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -25912,6 +25925,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -26209,6 +26226,17 @@
         "tags": [
           "Study sessions"
         ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -26320,6 +26348,15 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
@@ -26600,7 +26637,7 @@
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
       "post": {
-        "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. When the block ends the session, the server prepares what comes next; ask for nothing after it.",
+        "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
         "operationId": "createStudyBlockCompletion",
         "security": [
           {
@@ -26638,6 +26675,15 @@
             },
             "required": true,
             "description": "Study session block ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -26726,7 +26772,7 @@
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
       "post": {
-        "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a block prepares the session's next lessons on the server; ask for nothing after it.",
+        "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a mind map review with the map-review feature token freezes its deck. Other starts prepare the session's next lessons on the server.",
         "operationId": "createStudyBlockStart",
         "security": [
           {
@@ -26764,6 +26810,15 @@
             },
             "required": true,
             "description": "Study session block ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -26978,7 +27033,7 @@
     },
     "/study-sessions/{sessionId}/extra-blocks": {
       "post": {
-        "description": "On a scheduled mock day, adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
+        "description": "After the work on an exam eve is done, the map-review feature token can add and start the offered mind map review once per session. On a scheduled mock day, the ordinary offer adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
         "operationId": "createStudyExtraBlock",
         "security": [
           {
@@ -27004,6 +27059,15 @@
             },
             "required": true,
             "description": "Study session ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -27118,6 +27182,15 @@
             },
             "required": true,
             "description": "Study session ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -27132,7 +27205,7 @@
         },
         "responses": {
           "200": {
-            "description": "What changed in the session",
+            "description": "Session changes",
             "content": {
               "application/json": {
                 "schema": {
@@ -27221,11 +27294,20 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
           "200": {
-            "description": "What changed in the session",
+            "description": "Session changes",
             "content": {
               "application/json": {
                 "schema": {
@@ -27521,6 +27603,15 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The goal follows it first: a goal without a timezone stores it, and a learner who moved takes it while nothing was done yet in the goal's day. The day is then read in the goal's timezone"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
@@ -30200,6 +30291,16 @@
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
             "type": "string"
+          },
+          "unplayableStepIds": {
+            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         },
         "required": [
@@ -30371,6 +30472,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -30606,6 +30711,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -33550,6 +33659,16 @@
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
             "type": "string"
+          },
+          "unplayableMistakeIds": {
+            "description": "In a practice block, mistakes this app version can't show, left out of the run. The block counts them as served so it can finish; they stay open and aren't answers",
+            "maxItems": 1200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         },
         "required": [
@@ -42049,6 +42168,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -42350,6 +42473,10 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "title": {
+                "type": "string",
+                "description": "Aim for 120 characters or fewer."
               }
             },
             "required": [
@@ -46404,6 +46531,11 @@
                           ],
                           "type": "string",
                           "x-zoonk-unknown-tag": true
+                        },
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         }
                       },
                       "required": [
@@ -49669,6 +49801,18 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -58233,6 +58377,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "runs": {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 10000
                               }
                             },
                             "required": [
@@ -60930,6 +61079,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
                               }
                             },
                             "required": [
@@ -63244,6 +63398,16 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "solution": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "task": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
                               }
                             },
                             "required": [
@@ -69080,6 +69244,11 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
                       }
                     },
                     "required": [
@@ -69928,6 +70097,15 @@
                                   ],
                                   "type": "string",
                                   "x-zoonk-unknown-tag": true
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
+                                },
+                                "source": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
                                 }
                               },
                               "required": [
@@ -70750,6 +70928,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -72448,6 +72630,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "runs": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 10000
                                   }
                                 },
                                 "required": [
@@ -73639,6 +73826,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 40 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -74698,6 +74890,16 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "solution": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -76069,6 +76271,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -76757,6 +76963,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -77097,6 +77307,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -80561,6 +80775,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -81338,6 +81562,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -81958,6 +82186,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -85147,6 +85379,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -85228,6 +85470,23 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skillId": {
+                "nullable": true,
+                "description": "The skill the screen teaches or checks, when it has its own",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -85902,6 +86161,11 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "goalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -86553,6 +86817,34 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "maps": {
+            "nullable": true,
+            "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chapterId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "The chapter the mind map is filed under."
+                },
+                "lessonId": {
+                  "nullable": true,
+                  "description": "The lesson's id, or null for a chapter map.",
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "chapterId",
+                "lessonId"
+              ],
+              "additionalProperties": false
+            }
+          },
           "mistakesOnly": {
             "type": "boolean",
             "description": "A practice block that only fixes the learner's mistakes (their drills, no practice questions), unlike mixed practice"
@@ -86788,6 +87080,7 @@
           "kind",
           "lesson",
           "lessonId",
+          "maps",
           "mistakesOnly",
           "netScored",
           "oftenTested",
@@ -91902,6 +92195,26 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "context": {
+                "nullable": true,
+                "description": "A situation shown before the question",
+                "type": "string"
+              },
+              "itemId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Answer with this item ID"
+              },
+              "skillId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Skill ID"
+              },
+              "question": {
+                "type": "string"
               }
             },
             "required": [
@@ -96941,6 +97254,11 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -100400,6 +100718,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -104984,6 +105306,14 @@
             },
             "description": "The next lessons in plan order. On a mock day, up to three lessons are available to study one at a time; empty when it adds practice instead (every lesson is done), when it isn't available, and on a day with lessons of its own still to come (`lessonsComing`, `lessonsToPrepare`, `emptyDay`) or with nothing new"
           },
+          "maps": {
+            "nullable": true,
+            "description": "The number of mind maps in the exam-eve extra study offer. Null for other offers and when extra time is unavailable.",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "minutes": {
             "type": "integer",
             "minimum": 0,
@@ -105003,6 +105333,7 @@
         "required": [
           "available",
           "lessons",
+          "maps",
           "minutes",
           "reason"
         ],
@@ -105371,6 +105702,34 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "maps": {
+                  "nullable": true,
+                  "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chapterId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "The chapter the mind map is filed under."
+                      },
+                      "lessonId": {
+                        "nullable": true,
+                        "description": "The lesson's id, or null for a chapter map.",
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "required": [
+                      "chapterId",
+                      "lessonId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "mistakesOnly": {
                   "type": "boolean",
                   "description": "A practice block that only fixes the learner's mistakes (their drills, no practice questions), unlike mixed practice"
@@ -105605,6 +105964,7 @@
                 "kind",
                 "lesson",
                 "lessonId",
+                "maps",
                 "mistakesOnly",
                 "netScored",
                 "oftenTested",
@@ -105878,6 +106238,10 @@
                                   "type": "boolean"
                                 },
                                 "fullReview": {
+                                  "type": "boolean"
+                                },
+                                "mapReview": {
+                                  "description": "True when this reference identifies an exam-eve mind map review.",
                                   "type": "boolean"
                                 },
                                 "mistakesOnly": {
@@ -110510,6 +110874,12 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Preparation, from 0 to 1"
                   }
                 },
                 "required": [
@@ -112685,6 +113055,13 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "ignoredFrom": {
+                "nullable": true,
+                "description": "UTF-16 offset where text exceeds the line limit",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [

@@ -310,6 +310,16 @@ class LessonPlayerScreenshots {
                         ),
                     )
                 },
+            "unsupported" to {
+                played(
+                    listOf(
+                        explanationStep("idea"),
+                        LessonStep("future", null, StepContent.Unsupported("future"), position = 1),
+                        summaryStep("end"),
+                    ),
+                    LessonAction.Continue,
+                )
+            },
             "not-found" to { at(LessonAction.RunRefused(LessonRefusal.NotFound)) },
             "finish-ready" to { LessonPlayerState.initial(LESSON_ID, emptyList(), now = 0) },
             "completed" to { completed(COMPLETION) },

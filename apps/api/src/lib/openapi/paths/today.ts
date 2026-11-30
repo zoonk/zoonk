@@ -4,6 +4,7 @@ import {
   acknowledgedTodayPlanChangeSchema,
 } from "@zoonk/core/plans/today-change-contract";
 import { todayStudySessionInputSchema } from "@zoonk/core/sessions/contract";
+import { studyClientFeaturesParams } from "../../study-client-features";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
 import { suggestedGoalPathParamsSchema } from "../schemas/paths";
@@ -51,7 +52,7 @@ export const todayPaths = {
       description:
         "Today, the screen learners open every day, for a goal (the active goal by default): the goal and its countdown, the status line (plan status and preparation), the saved day or an unopened preview without persisted IDs (status unstarted), the week, the week's checkpoint, and at most one insight. With `timeZone`, the read uses the device's local day without changing the goal or planning. Start follows the device zone and settles the plan. No study session is created or changed: the learner opens the day through POST /v1/goals/{goalId}/study-sessions.",
       operationId: "getToday",
-      requestParams: { query: todayStudySessionInputSchema },
+      requestParams: { query: todayStudySessionInputSchema, ...studyClientFeaturesParams },
       responses: {
         "200": {
           content: { "application/json": { schema: todayResponseSchema } },

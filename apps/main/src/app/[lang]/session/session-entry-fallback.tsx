@@ -8,8 +8,7 @@ import { useStudyNavigation } from "@/lib/session/use-study-navigation";
 import { NextStop } from "@zoonk/learn/session/next-stop";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { useCallback } from "react";
-
-const EXIT_HREF = "/today";
+import { SESSION_EXIT_HREF } from "./session-exit";
 
 /** Only for the identity, page and day the tap was made for. It applies nothing; the screen's content does. */
 function HeldStep({ entry }: { entry: DayEntry }) {
@@ -26,7 +25,7 @@ function HeldStep({ entry }: { entry: DayEntry }) {
   });
 
   if (!held) {
-    return <SessionShell exitHref={EXIT_HREF} />;
+    return <SessionShell exitHref={SESSION_EXIT_HREF} />;
   }
 
   return (
@@ -40,7 +39,7 @@ function HeldStep({ entry }: { entry: DayEntry }) {
       alternative={null}
       block={held.step}
       blocks={shown.day.blocks}
-      exitHref={EXIT_HREF}
+      exitHref={SESSION_EXIT_HREF}
       generationId={null}
       lesson="ready"
       lessonsComing={shown.day.lessonsComing}
@@ -54,5 +53,5 @@ function HeldStep({ entry }: { entry: DayEntry }) {
 
 export function SessionEntryFallback() {
   const entry = useDayEntry();
-  return entry ? <HeldStep entry={entry} /> : <SessionShell exitHref={EXIT_HREF} />;
+  return entry ? <HeldStep entry={entry} /> : <SessionShell exitHref={SESSION_EXIT_HREF} />;
 }
