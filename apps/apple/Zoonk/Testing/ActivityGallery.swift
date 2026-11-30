@@ -7,7 +7,8 @@
   /// `ZOONK_ACTIVITY_GALLERY`. `ZOONK_ACTIVITY_GALLERY_OPEN` opens one screen at launch; with
   /// `ZOONK_ACTIVITY_GALLERY_ANSWER` (a `LessonStepAnswer`) it starts answered and checked, and
   /// with `ZOONK_ACTIVITY_GALLERY_EXPLORE` it starts explored. `ZOONK_ACTIVITY_GALLERY_CODE_RUN`
-  /// answers a run on our servers (`GalleryCodeRun`). Each is also a launch argument.
+  /// answers a run on our servers (`GalleryCodeRun`). `ZOONK_ACTIVITY_GALLERY_CORRECT` supplies
+  /// a verdict for an interaction checked on the server. Each is also a launch argument.
   struct ActivityGalleryLaunch: ViewModifier {
     private let steps: [LessonStep]? = {
       guard ProcessInfo.processInfo.arguments.contains("--activity-gallery"),
@@ -297,7 +298,16 @@
       guard let answer else { return }
       let grade = LessonGrading.grade(
         answer, step: step, gradeActivity: activityRenderers.renderer(for: content.template)?.grade)
-      result = grade.map { LessonStepResult($0) }
+      if let grade {
+        result = LessonStepResult(grade)
+      } else if case .activity = answer,
+        case .interaction(let explanation) = content.check,
+        let isCorrect = debugLaunchValue("ZOONK_ACTIVITY_GALLERY_CORRECT").flatMap(Bool.init)
+      {
+        result = LessonStepResult(
+          LocalGrade(
+            isCorrect: isCorrect, answerText: nil, correctAnswer: nil, feedback: explanation))
+      }
     }
   }
 #endif
