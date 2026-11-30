@@ -13,6 +13,7 @@ struct PatternTesterCanvas: View {
   @ActivityState("hintsShown") private var hintsShown = 0
   @State private var regexOutcome: PatternRegexPreview.Outcome?
   @State private var regexPreview = PatternRegexPreview()
+  @ScaledMetric(relativeTo: .callout) private var regexLineHeight = 23.0
 
   init(context: ActivityCanvasContext, fields: PatternTesterFields) {
     self.context = context
@@ -47,12 +48,12 @@ struct PatternTesterCanvas: View {
     let reading = formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
     let results =
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
-    let status = feedback(reading: reading, results: results)
+    let status = reading.map { isEmpty ? .empty : formulaFeedback($0, results: results) }
     let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
     let allPass =
       regexResults.map {
         $0.shouldMatch.allSatisfy(\.passes) && $0.shouldNotMatch.allSatisfy(\.passes)
-      } ?? status.allPass
+      } ?? status?.allPass ?? false
     let reveals = isChecked && !allPass
 
     ChartsCanvas {
@@ -76,7 +77,9 @@ struct PatternTesterCanvas: View {
       }
 
       VStack(alignment: .leading, spacing: 8) {
-        statusLine(status)
+        if let formula, let status {
+          statusLine(status, formula: formula)
+        }
 
         examples(formulaResults: results, regexResults: regexResults)
       }
@@ -106,7 +109,7 @@ struct PatternTesterCanvas: View {
         }
       }
     }
-    .announcesStatus(status.line)
+    .announcesStatus(status?.line)
     .task(id: pattern) {
       guard case .regex(let regex) = fields else {
         return
@@ -147,6 +150,8 @@ struct PatternTesterCanvas: View {
       .keyboardType(.asciiCapable)
       .disabled(isChecked)
       .focused($isFocused)
+      // SwiftUI gives an empty field a shorter intrinsic line at large text sizes.
+      .frame(minHeight: isRegex ? regexLineHeight : nil)
 
       if isRegex {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
@@ -271,7 +276,8 @@ struct PatternTesterCanvas: View {
         sampleList(
           Text(
             "Should match", tableName: "ActivitiesCharts", comment: "Examples a regex should match"),
-          samples: regex.shouldMatch, results: regexResults?.shouldMatch, shouldMatch: true)
+          samples: regex.shouldMatch, results: regexResults?.shouldMatch, shouldMatch: true,
+          problem: regexProblem)
         sampleList(
           Text(
             "Should not match", tableName: "ActivitiesCharts",
@@ -284,24 +290,20 @@ struct PatternTesterCanvas: View {
   }
 
   private func sampleList(
-    _ title: Text, samples: [String], results: [PatternSampleResult]?, shouldMatch: Bool
+    _ title: Text, samples: [String], results: [PatternSampleResult]?, shouldMatch: Bool,
+    problem: RegexProblem? = nil
   ) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         title.typeStyle(.body.weight(.medium))
-          .frame(maxWidth: .infinity, alignment: .leading)
+          .fixedSize(horizontal: false, vertical: true)
+          .layoutPriority(1)
 
-        // Keeps the count's room before results arrive, so the title never rewraps.
-        let passing = results?.filter(\.passes).count ?? samples.count
-
-        Text(
-          "\(passing) of \(samples.count) pass", tableName: "ActivitiesCharts"
+        sampleListNote(
+          passing: results?.filter(\.passes).count, total: samples.count, problem: problem,
+          canShowProblem: shouldMatch
         )
-        .typeStyle(.meta.weight(passing == samples.count ? .regular : .medium))
-        .monospacedDigit()
-        .foregroundStyle(passing == samples.count ? Color.mutedForeground : .destructiveText)
-        .opacity(results == nil ? 0 : 1)
-        .accessibilityHidden(results == nil)
+        .frame(maxWidth: .infinity, alignment: .trailing)
       }
 
       VStack(alignment: .leading, spacing: 8) {
@@ -312,6 +314,60 @@ struct PatternTesterCanvas: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(title)
+  }
+
+  private enum RegexProblem: CaseIterable {
+    case unfinished
+    case unsafe
+
+    var message: String {
+      switch self {
+      case .unfinished: String(localized: "Finish the pattern", table: "ActivitiesCharts")
+      case .unsafe: String(localized: "Don't repeat a repeating group", table: "ActivitiesCharts")
+      }
+    }
+  }
+
+  private var regexProblem: RegexProblem? {
+    guard !pattern.isEmpty else { return nil }
+
+    switch regexOutcome {
+    case .unfinished: return .unfinished
+    case .unsafe: return .unsafe
+    default: return nil
+    }
+  }
+
+  private func sampleListNote(
+    passing: Int?, total: Int, problem: RegexProblem?, canShowProblem: Bool
+  ) -> some View {
+    let allPass = (passing ?? total) == total
+    let showsCount = passing != nil && problem == nil
+    let count = Text("\(passing ?? total) of \(total) pass", tableName: "ActivitiesCharts")
+
+    // Keep the heading and samples in place when a note wraps at larger text sizes.
+    return ZStack(alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)) {
+      count
+        .typeStyle(.meta.weight(allPass ? .regular : .medium))
+        .monospacedDigit()
+        .foregroundStyle(allPass ? Color.mutedForeground : .destructiveText)
+        .opacity(showsCount ? 1 : 0)
+
+      if canShowProblem {
+        ForEach(RegexProblem.allCases, id: \.self) { candidate in
+          Text(verbatim: candidate.message)
+            .typeStyle(.meta.weight(candidate == .unsafe ? .medium : .regular))
+            .foregroundStyle(candidate == .unsafe ? Color.destructiveText : .mutedForeground)
+            .opacity(candidate == problem ? 1 : 0)
+        }
+      }
+    }
+    .multilineTextAlignment(.trailing)
+    .fixedSize(horizontal: false, vertical: true)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(problem.map { Text(verbatim: $0.message) } ?? count)
+    .accessibilityHidden(!showsCount && problem == nil)
+    .announcesStatus(problem?.message)
   }
 
   /// Main's `SampleRow`: once tested, a passing row takes the right answer's ring and tint and a
@@ -526,7 +582,7 @@ struct PatternTesterCanvas: View {
   }
 
   private struct Feedback {
-    var line: String?
+    var line: String
     var color: Color = .mutedForeground
     var allPass = false
 
@@ -543,23 +599,9 @@ struct PatternTesterCanvas: View {
     static var empty: Feedback {
       Feedback(line: String(localized: "Results show as you type.", table: "ActivitiesCharts"))
     }
-
-    static var unfinishedPattern: Feedback {
-      Feedback(
-        line: String(
-          localized: "Finish the pattern to see your results.", table: "ActivitiesCharts"))
-    }
-
-    static var unsafePattern: Feedback {
-      Feedback(
-        line: String(
-          localized: "Don't repeat a group that already repeats.", table: "ActivitiesCharts"),
-        color: .destructiveText)
-    }
   }
 
-  private var statusCandidates: [Feedback] {
-    guard let formula else { return [.unfinishedPattern, .unsafePattern] }
+  private func statusCandidates(_ formula: PatternTesterFields.Formula) -> [Feedback] {
     let total = formula.examples.count
 
     return [
@@ -572,9 +614,9 @@ struct PatternTesterCanvas: View {
     ]
   }
 
-  private func statusLine(_ status: Feedback) -> some View {
+  private func statusLine(_ status: Feedback, formula: PatternTesterFields.Formula) -> some View {
     ZStack(alignment: .topLeading) {
-      ForEach(statusCandidates.compactMap(\.line), id: \.self) { line in
+      ForEach(statusCandidates(formula).map(\.line), id: \.self) { line in
         Text(verbatim: line)
           .fixedSize(horizontal: false, vertical: true)
           .hidden()
@@ -583,28 +625,10 @@ struct PatternTesterCanvas: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .overlay(alignment: .topLeading) {
-      if let line = status.line {
-        Text(verbatim: line)
-          .foregroundStyle(status.color)
-      }
+      Text(verbatim: status.line)
+        .foregroundStyle(status.color)
     }
     .typeStyle(.body)
-  }
-
-  private func feedback(
-    reading: PatternFormula.Reading?, results: [PatternFormula.Result]?
-  ) -> Feedback {
-    if let reading {
-      return isEmpty ? .empty : formulaFeedback(reading, results: results)
-    }
-
-    if pattern.isEmpty { return Feedback(line: nil) }
-
-    switch regexOutcome {
-    case .unfinished: return .unfinishedPattern
-    case .unsafe: return .unsafePattern
-    default: return Feedback(line: nil)
-    }
   }
 
   private func formulaFeedback(

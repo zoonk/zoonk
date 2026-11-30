@@ -67,12 +67,16 @@ struct CodeActivityRunnerTests {
       Issue.record("Expected a valid but unsafe pattern")
       return
     }
-    for pattern in ["(", "(\\d+)+[", #"\q"#] {
+    for pattern in [#"(\d"#, "(\\d+)+[", #"\q"#] {
       guard case .unfinished = await preview.test(pattern, regex: regex) else {
         Issue.record("Expected a pattern JavaScript cannot compile with the u flag: \(pattern)")
         return
       }
     }
+
+    let zipOnly = try #require(await preview.test(#"^\d{5}$"#, regex: regex).results)
+    #expect(zipOnly.shouldMatch.map(\.passes) == [true, false])
+    #expect(zipOnly.shouldNotMatch.allSatisfy { $0.passes })
 
     let results = try #require(await preview.test("\\d{5}", regex: regex).results)
     #expect(results.shouldMatch.map(\.match) == [0..<5, 0..<5])
