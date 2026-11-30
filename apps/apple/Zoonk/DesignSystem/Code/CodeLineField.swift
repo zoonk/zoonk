@@ -5,7 +5,7 @@ import UIKit
 /// as they type. `tokens` are the line's colors as the whole program reads them, so a comment or
 /// string that opened on an earlier line colors it too. It wraps as a read-only line does: between
 /// words, every row starting at its indentation drawn at the code's step (`CodeIndent`), its
-/// leading spaces narrowed to that step.
+/// leading spaces narrowed to that step and never wrapped apart from its code (`CodeLineTextView`).
 /// SwiftUI's field can do neither, so this is UIKit's. Return runs `onSubmit`, and a paste keeps to
 /// the line. Disabled, it stays a field that can't change, so nothing around it moves.
 struct CodeLineField: UIViewRepresentable {
@@ -232,12 +232,21 @@ struct CodeLineField: UIViewRepresentable {
   }
 }
 
-final class CodeLineTextView: UITextView {
+/// Main's `gluedIndent`: a line never wraps between its indentation and its code, so its first row
+/// keeps the start of its first word, which breaks inside itself when it can't fit.
+final class CodeLineTextView: UITextView, NSLayoutManagerDelegate {
   var widthChanged: (() -> Void)?
   private var laidOutWidth: CGFloat = 0
 
   init() {
-    super.init(frame: .zero, textContainer: nil)
+    let storage = NSTextStorage()
+    let layout = NSLayoutManager()
+    let container = NSTextContainer(size: .zero)
+    container.widthTracksTextView = true
+    layout.addTextContainer(container)
+    storage.addLayoutManager(layout)
+    super.init(frame: .zero, textContainer: container)
+    layout.delegate = self
     backgroundColor = .clear
     isScrollEnabled = false
     textContainerInset = .zero
@@ -249,6 +258,13 @@ final class CodeLineTextView: UITextView {
   @available(*, unavailable)
   required init?(coder: NSCoder) {
     fatalError("init(coder:) has not been implemented")
+  }
+
+  func layoutManager(
+    _ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt charIndex: Int
+  ) -> Bool {
+    let indent = textStorage.string.utf16.prefix { $0 == 0x20 || $0 == 0x09 }.count
+    return charIndex > indent
   }
 
   override func layoutSubviews() {

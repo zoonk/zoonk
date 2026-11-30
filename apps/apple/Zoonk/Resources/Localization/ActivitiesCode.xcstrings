@@ -1143,60 +1143,61 @@
         }
       }
     },
-    "Compiling your code…" : {
+    "Compiling…" : {
+      "comment" : "In a code exercise's output box while the program is being compiled.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Code wird kompiliert…"
+            "value" : "Wird kompiliert…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compilando tu código…"
+            "value" : "Compilando…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compilation de ton code…"
+            "value" : "Compilation…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo compilando il tuo codice…"
+            "value" : "Compilazione in corso…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードをコンパイルしています…"
+            "value" : "コンパイルしています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코드를 컴파일하고 있어요…"
+            "value" : "컴파일하고 있어요…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kompilujemy twój kod…"
+            "value" : "Kompilowanie…"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compilando seu código…"
+            "value" : "Compilando…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kodunu derliyoruz…"
+            "value" : "Derleniyor…"
           }
         }
       }
@@ -1549,64 +1550,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beklenen sonuç, bu sırayla"
-          }
-        }
-      }
-    },
-    "Getting %@ ready…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ wird vorbereitet…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando %@…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préparation de %@…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando %@…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を準備しています…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@을(를) 준비하고 있어요…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy %@…"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando %@…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için hazırlık yapıyoruz…"
           }
         }
       }
@@ -2381,60 +2324,61 @@
         }
       }
     },
-    "Running your code…" : {
+    "Running…" : {
+      "comment" : "In a code exercise's output box while the program runs.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Code wird ausgeführt…"
+            "value" : "Wird ausgeführt…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ejecutando tu código…"
+            "value" : "Ejecutando…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exécution de ton code…"
+            "value" : "Exécution…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo eseguendo il tuo codice…"
+            "value" : "In esecuzione…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードを実行しています…"
+            "value" : "実行しています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코드를 실행하고 있어요…"
+            "value" : "실행하고 있어요…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchamiamy twój kod…"
+            "value" : "Program działa…"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Executando seu código…"
+            "value" : "Executando…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kodunu çalıştırıyoruz…"
+            "value" : "Çalışıyor…"
           }
         }
       }
@@ -2552,6 +2496,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baştan başla"
+          }
+        }
+      }
+    },
+    "Starting…" : {
+      "comment" : "In a code exercise's output box while the program is being started.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gestartet…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrage…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvio in corso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작하고 있어요…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamianie…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciando…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlatılıyor…"
           }
         }
       }

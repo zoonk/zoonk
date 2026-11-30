@@ -70,15 +70,22 @@ extension CodeRunPhase {
     runtime == .loading ? .starting : .running
   }
 
-  /// What a run is doing, shown where its result will appear once it has taken a moment.
-  func line(runtimeName: String) -> String {
+  /// What a run is doing, shown where its result will appear once it has taken a moment, in words
+  /// short enough for half a phone's width at any text size.
+  var line: String {
     switch self {
     case .starting:
-      String(localized: "Getting \(runtimeName) ready…", table: "ActivitiesCode")
+      String(
+        localized: "Starting…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program is being started.")
     case .compiling:
-      String(localized: "Compiling your code…", table: "ActivitiesCode")
+      String(
+        localized: "Compiling…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program is being compiled.")
     case .running:
-      String(localized: "Running your code…", table: "ActivitiesCode")
+      String(
+        localized: "Running…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program runs.")
     }
   }
 
@@ -102,8 +109,9 @@ struct CodeRunBar: View {
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
 
+  /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
   var body: some View {
-    HStack(spacing: 8) {
+    FlowLayout(spacing: 8) {
       if status == .failed {
         Button(action: retry) {
           Label {

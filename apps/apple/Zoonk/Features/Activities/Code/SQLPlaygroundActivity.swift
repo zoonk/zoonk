@@ -260,7 +260,7 @@ private struct SQLPlaygroundCanvas: View {
       return nil
     }
 
-    return CodeRunPhase.onDevice(runtime).line(runtimeName: Self.runtimeName)
+    return CodeRunPhase.onDevice(runtime).line
   }
 
   private var editorLabel: Text {

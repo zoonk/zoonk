@@ -182,7 +182,7 @@ private struct CodeRunnerCanvas: View {
       return nil
     }
 
-    return (runner == nil ? runPhase : .onDevice(runtime)).line(runtimeName: language.name)
+    return (runner == nil ? runPhase : .onDevice(runtime)).line
   }
 
   var body: some View {
@@ -199,8 +199,8 @@ private struct CodeRunnerCanvas: View {
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
-        language: language, isStale: isStale, matches: matches, mistake: mistake,
-        status: phaseLine, problem: problem)
+        language: language, isStale: isStale, isRunning: activeRun != nil, matches: matches,
+        mistake: mistake, status: phaseLine, problem: problem)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -477,37 +477,36 @@ private struct CodeRunnerOutput: View {
   let expectedOutput: String?
   let language: CodeRunnerLanguage
   let isStale: Bool
+  /// A run answers the note that the code changed, which comes back only if the code changes again.
+  let isRunning: Bool
   let matches: Bool
   let mistake: String?
   /// What a run is doing, in the last output's place and room until the new one comes.
   let status: String?
   let problem: RunProblem?
 
+  /// Main's `@3xs`: the cells sit side by side while each half has room for its words, at any text
+  /// size, and stack when not.
+  @ScaledMetric(relativeTo: .body) private var sideBySide: CGFloat = 256
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .top, spacing: 0) {
-        cell(status: status) {
-          Text("Output", tableName: "ActivitiesCode")
-        } content: {
-          printed
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: 0) {
+          cells
         }
-        .opacity(isStale && run != nil ? 0.6 : 1)
+        .frame(
+          minWidth: expectedOutput == nil ? 0 : sideBySide,
+          idealWidth: expectedOutput == nil ? 0 : sideBySide, maxWidth: .infinity)
 
-        if let expectedOutput {
-          Divider()
-
-          cell {
-            Text(
-              "Expected", tableName: "ActivitiesCode", comment: "The output a program should print")
-          } content: {
-            outputText(expectedOutput)
-          }
+        VStack(alignment: .leading, spacing: 0) {
+          cells
         }
       }
       .fixedSize(horizontal: false, vertical: true)
       .activityBox()
 
-      if run != nil, isStale {
+      if run != nil, isStale, !isRunning {
         ActivityCaption(
           Text(
             "You changed the code. Run it again to see the new output.",
@@ -544,6 +543,28 @@ private struct CodeRunnerOutput: View {
     }
     .announcesStatus(status)
     .announcesStatus(outputAnnouncement)
+  }
+
+  /// A divider between them runs down beside a row and across under a stacked cell.
+  @ViewBuilder
+  private var cells: some View {
+    cell(status: status) {
+      Text("Output", tableName: "ActivitiesCode")
+    } content: {
+      printed
+    }
+    .opacity(isStale && run != nil ? 0.6 : 1)
+
+    if let expectedOutput {
+      Divider()
+
+      cell {
+        Text(
+          "Expected", tableName: "ActivitiesCode", comment: "The output a program should print")
+      } content: {
+        outputText(expectedOutput)
+      }
+    }
   }
 
   private var outputAnnouncement: String? {

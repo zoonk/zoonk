@@ -60,4 +60,29 @@ struct CodeLineFieldTests {
 
     #expect(color(of: "return", in: view) == UIColor(resource: .vizAccentText))
   }
+
+  /// As main's: a wrapped line's first row holds its indentation and the start of its first word,
+  /// which breaks inside itself when it can't fit, never the indentation alone.
+  @Test func keepsTheIndentationAndFirstWordOnTheFirstRow() {
+    let text = #"        System.out.println("Hello, Java");"#
+    let line = field(text, tokens: [CodeHighlight.Token(kind: .plain, text: text)])
+    let coordinator = line.makeCoordinator()
+    let font = UIFont.monospacedSystemFont(ofSize: 15, weight: .regular)
+    let column = ("0" as NSString).size(withAttributes: [.font: font]).width
+    let view = CodeLineTextView()
+    view.frame = CGRect(x: 0, y: 0, width: column * 24, height: 400)
+    coordinator.parent = line
+    coordinator.style = .init(font: font, rowGap: 0)
+    coordinator.show(text, in: view)
+
+    let layout = view.layoutManager
+    layout.ensureLayout(for: view.textContainer)
+    var glyphs = NSRange()
+    layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: &glyphs)
+    let firstRow = (view.text as NSString).substring(
+      with: layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil))
+
+    #expect(layout.numberOfGlyphs > glyphs.length, "the line wraps")
+    #expect(!firstRow.trimmingCharacters(in: .whitespaces).isEmpty)
+  }
 }
