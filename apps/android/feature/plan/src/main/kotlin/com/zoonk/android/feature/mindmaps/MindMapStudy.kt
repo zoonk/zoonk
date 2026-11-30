@@ -32,6 +32,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -59,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -66,15 +68,16 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
-import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
@@ -92,6 +95,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.LessonMindMap
 import com.zoonk.api.models.SavedMindMapKind
+import com.zoonk.api.models.StudyBlockMapsInner
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -115,13 +119,68 @@ fun MindMapStudyScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val close: () -> Unit = { navigator.closeTask() }
-
     val goalId = remember(route.goalId) { runCatching { UUID.fromString(route.goalId) }.getOrNull() }
-
-    val host = mindMapsHost(app)
     val tab = StudyTab.of(route.tab)
-    if (host == null || tab == null || goalId == null) {
+    if (tab == null || goalId == null) {
+        TaskNotFound(navigator)
+        return
+    }
+    MindMapReader(
+        goalId = goalId,
+        placeKey = studyPlaceKey(goalId, tab),
+        start = MapPlace.of(route.start),
+        deckOf = { it.deck(tab) },
+        app = app,
+        navigator = navigator,
+        close = navigator::closeTask,
+    )
+}
+
+@Composable
+fun MindMapReviewScreen(
+    goalId: UUID,
+    blockId: UUID,
+    refs: List<StudyBlockMapsInner>,
+    app: AppContainer,
+    navigator: AppNavigator,
+    close: () -> Unit,
+    finish: ((DraftHandle<MapPlace>) -> Unit)?,
+    keepPlace: (DraftHandle<MapPlace>, MapPlace) -> Unit,
+    finishing: Boolean,
+    finishFailed: Boolean,
+) {
+    MindMapReader(
+        goalId = goalId,
+        placeKey = "mind-maps-review:$goalId:$blockId",
+        deckOf = { it.reviewDeck(refs) },
+        app = app,
+        navigator = navigator,
+        close = close,
+        showsProgress = true,
+        finishReview = finish,
+        keepReviewPlace = keepPlace,
+        finishing = finishing,
+        finishFailed = finishFailed,
+    )
+}
+
+@Composable
+private fun MindMapReader(
+    goalId: UUID,
+    placeKey: String,
+    deckOf: (GoalMindMaps) -> List<DeckSlot>,
+    app: AppContainer,
+    navigator: AppNavigator,
+    close: () -> Unit,
+    start: MapPlace? = null,
+    showsProgress: Boolean = false,
+    finishReview: ((DraftHandle<MapPlace>) -> Unit)? = null,
+    keepReviewPlace: ((DraftHandle<MapPlace>, MapPlace) -> Unit)? = null,
+    finishing: Boolean = false,
+    finishFailed: Boolean = false,
+) {
+    val host = mindMapsHost(app)
+    if (host == null) {
         TaskNotFound(navigator)
         return
     }
@@ -131,19 +190,22 @@ fun MindMapStudyScreen(
     val store = host.store
     val list by store.list[goalId].collectShown()
     val handle =
-        remember(host.session, goalId, tab) { app.drafts.open(host.session, studyPlaceKey(goalId, tab), MapPlace.serializer()) }
+        remember(host.session, placeKey) { app.drafts.open(host.session, placeKey, MapPlace.serializer()) }
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
+    var unavailable by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     val opening = remember(saved) { saved?.let { ApiJson.decodeFromString(StudyOpening.serializer(), it) } }
     val maps = list.value
     val scope = rememberCoroutineScope()
+    val finish = finishReview?.let { { it(handle) } }
+    val resumesPlace = !showsProgress || finish != null
 
     if (opening == null || maps == null) {
         if (opening == null && maps != null) {
             LaunchedEffect(Unit) {
-                val place = MapPlace.of(route.start) ?: handle.value.first()
-                val deck = maps.deck(tab)
-                val start = place?.let { deck.indexOfPlace(it) } ?: 0
-                saved = ApiJson.encodeToString(StudyOpening.serializer(), StudyOpening(deck, start))
+                val place = start ?: if (resumesPlace) handle.value.first() else null
+                val deck = deckOf(maps)
+                val index = place?.let { deck.indexOfPlace(it) } ?: 0
+                saved = ApiJson.encodeToString(StudyOpening.serializer(), StudyOpening(deck, index))
             }
         }
         when (val state = list) {
@@ -171,8 +233,13 @@ fun MindMapStudyScreen(
         return
     }
 
-    if (opening.deck.isEmpty()) {
-        TaskNotFound(navigator)
+    val deck = remember(opening, unavailable) { opening.deck.filterNot { it.key in unavailable } }
+    if (deck.isEmpty()) {
+        if (showsProgress) {
+            EmptyMapReview(close, finish ?: close, finishing, finishFailed)
+        } else {
+            TaskNotFound(navigator)
+        }
         return
     }
 
@@ -180,21 +247,67 @@ fun MindMapStudyScreen(
 
     CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
         MindMapStudy(
-            deck = opening.deck,
+            deck = deck,
             start = opening.start,
             slide = { slot -> slideOf(slot, maps, goalId, app) },
             saves = saves,
+            showsProgress = showsProgress,
+            finishing = finishing,
+            finishFailed = finishFailed,
             actions =
                 StudyActions(
                     close = close,
+                    finish = finish,
                     save = viewModel::save,
                     navigate = navigator::open,
                     zoom = { chapterId -> navigator.open(AppRoute.MindMap(goalId.toString(), chapterId.toString())) },
-                    settled = { slot -> scope.launch { handle.save(slot.place) } },
+                    settled = { slot ->
+                        if (resumesPlace) {
+                            if (keepReviewPlace == null) scope.launch { handle.save(slot.place) } else keepReviewPlace(handle, slot.place)
+                        }
+                    },
+                    remove = if (showsProgress) { slot -> unavailable = unavailable + slot.key } else null,
                 ),
         )
     }
 }
+
+@Composable
+private fun EmptyMapReview(
+    close: () -> Unit,
+    finish: () -> Unit,
+    finishing: Boolean,
+    finishFailed: Boolean,
+) {
+    TaskScaffold(
+        onClose = close,
+        lonePage = true,
+        title = { LessonTitle(stringResource(R.string.navigation_mind_maps)) },
+        actions = { TaskBlockMenu(LocalStudyBlockSkip.current, label = stringResource(R.string.mindmaps_options)) },
+        note = reviewSaveNote(finishFailed),
+        bottomBar = {
+            TaskActionBar {
+                TaskActions { main ->
+                    Button(onClick = finish, modifier = main, busy = finishing) {
+                        Text(stringResource(R.string.mindmaps_done))
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            SlideMessage(stringResource(R.string.mindmaps_review_empty))
+        }
+    }
+}
+
+@Composable
+private fun reviewSaveNote(failed: Boolean): (@Composable () -> Unit)? =
+    if (failed) {
+        { Text(stringResource(R.string.today_save_failed), color = MaterialTheme.colorScheme.error) }
+    } else {
+        null
+    }
 
 /** What a slide shows once its map is read, and its [title]: the map's, or its chapter's while the map can't show. */
 internal sealed interface Slide {
@@ -260,6 +373,7 @@ private fun slideOf(
     return when {
         lesson != null -> Slide.Lesson(chapterId, lesson)
         lessons != null -> Slide.Gone(chapterTitle)
+        read == LoadState.Failed(ApiError.NotFound) -> Slide.Gone(chapterTitle)
         read is LoadState.Failed -> Slide.Failed(chapterTitle) { scope.launch { resource.refresh() } }
         read == LoadState.Empty -> Slide.Gone(chapterTitle)
         else -> Slide.Loading(chapterTitle)
@@ -289,6 +403,8 @@ internal data class StudyActions(
     val navigate: (AppRoute) -> Unit,
     val zoom: (chapterId: UUID) -> Unit,
     val settled: (DeckSlot) -> Unit = {},
+    val finish: (() -> Unit)? = null,
+    val remove: ((DeckSlot) -> Unit)? = null,
 )
 
 /**
@@ -304,11 +420,19 @@ internal fun MindMapStudy(
     slide: @Composable (DeckSlot) -> Slide,
     saves: Map<MindMapTarget, Boolean>,
     actions: StudyActions,
+    showsProgress: Boolean = false,
+    finishing: Boolean = false,
+    finishFailed: Boolean = false,
 ) {
     val pager = rememberPagerState(initialPage = start.coerceIn(0, deck.lastIndex)) { deck.size }
     val scope = rememberCoroutineScope()
-    val page = pager.currentPage
-    val current = slide(deck[page])
+    val page = pager.currentPage.coerceAtMost(deck.lastIndex)
+    val slot = deck[page]
+    val current = key(slot.key) { slide(slot) }
+    val remove = actions.remove
+    LaunchedEffect(slot, current is Slide.Gone) {
+        if (current is Slide.Gone) remove?.invoke(slot)
+    }
     val target = current.target
     val saved = target?.let { saves[it] } ?: current.serverSaved
     val last = page == deck.lastIndex
@@ -317,8 +441,8 @@ internal fun MindMapStudy(
     val goTo = { index: Int -> scope.launch { pager.animateScrollToPage(index.coerceIn(0, deck.lastIndex)) } }
     val previous = { goTo(page - 1) }
     val next = {
-        if (current.canAdvance) {
-            if (last) actions.close() else goTo(page + 1)
+        if (current.canAdvance && !finishing) {
+            if (last) (actions.finish ?: actions.close)() else goTo(page + 1)
         }
     }
     val toggleSave = { target?.let { actions.save(it, !saved) } }
@@ -326,7 +450,8 @@ internal fun MindMapStudy(
     // Kept from map to map, so a learner who reads the text keeps reading it.
     var asText by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { actions.settled(deck[it]) } }
+    val onSettled by rememberUpdatedState(actions.settled)
+    LaunchedEffect(pager, deck) { snapshotFlow { pager.settledPage }.collect { deck.getOrNull(it)?.let(onSettled) } }
 
     SpreadScreen {
         TaskScaffold(
@@ -347,13 +472,21 @@ internal fun MindMapStudy(
             title = { current.title?.let { LessonTitle(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } },
             actions = {
                 if (target != null) MapBookmark(saved, onToggle = { toggleSave() })
-                StudyMenu(current, first = page == 0, onFirst = { goTo(0) }, actions.navigate)
+                StudyMenu(
+                    current,
+                    first = page == 0,
+                    onFirst = { goTo(0) },
+                    navigate = actions.navigate,
+                    finish = actions.finish,
+                    finishing = finishing,
+                )
             },
+            note = reviewSaveNote(finishFailed),
             bottomBar = {
                 TaskActionBar {
                     TaskActions(
                         back = {
-                            OutlinedIconButton(onClick = { previous() }, enabled = page > 0) {
+                            OutlinedIconButton(onClick = { previous() }, enabled = page > 0 && !finishing) {
                                 Icon(
                                     painterResource(R.drawable.ic_chevron_left),
                                     contentDescription = stringResource(R.string.mindmaps_previous),
@@ -363,7 +496,8 @@ internal fun MindMapStudy(
                     ) { main ->
                         Button(
                             onClick = { next() },
-                            enabled = current.canAdvance,
+                            enabled = current.canAdvance && !finishing,
+                            busy = last && finishing,
                             modifier = main,
                         ) { Text(stringResource(if (last) R.string.mindmaps_done else R.string.mindmaps_next)) }
                     }
@@ -371,13 +505,27 @@ internal fun MindMapStudy(
             },
         ) { padding ->
             KeyFocus()
-            HorizontalPager(
-                state = pager,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                beyondViewportPageCount = 1,
-                key = { deck[it].key },
-            ) { index ->
-                SlideView(slide(deck[index]), asText, { asText = it }, actions.zoom)
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                if (showsProgress) {
+                    BeforeFold { pane ->
+                        Box(pane.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Meter(
+                                share = (page + 1f) / deck.size,
+                                modifier = Modifier.taskColumn().padding(vertical = 4.dp),
+                                contentDescription = stringResource(R.string.mindmaps_review_progress, page + 1, deck.size),
+                            )
+                        }
+                    }
+                }
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    beyondViewportPageCount = 1,
+                    userScrollEnabled = !finishing,
+                    key = { deck[it].key },
+                ) { index ->
+                    SlideView(slide(deck[index]), asText, { asText = it }, actions.zoom)
+                }
             }
         }
     }
@@ -396,24 +544,39 @@ private fun StudyMenu(
     first: Boolean,
     onFirst: () -> Unit,
     navigate: (AppRoute) -> Unit,
+    finish: (() -> Unit)?,
+    finishing: Boolean,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.mindmaps_options))
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+    TaskBlockMenu(
+        LocalStudyBlockSkip.current,
+        label = stringResource(R.string.mindmaps_options),
+        other = { close ->
+            finish?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.mindmaps_finish_review)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_check_circle), contentDescription = null) },
+                    enabled = !finishing,
+                    onClick = {
+                        close()
+                        it()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.mindmaps_start_from_first)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_restart_alt), contentDescription = null) },
                 enabled = !first,
                 onClick = {
-                    open = false
+                    close()
                     onFirst()
                 },
             )
             chapterOf(slide)?.let { chapterId ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mindmaps_open_chapter)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_format_list_numbered), contentDescription = null) },
                     onClick = {
-                        open = false
+                        close()
                         navigate(AppRoute.Chapter(chapterId.toString()))
                     },
                 )
@@ -421,14 +584,15 @@ private fun StudyMenu(
             if (slide is Slide.Lesson) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mindmaps_open_lesson)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) },
                     onClick = {
-                        open = false
+                        close()
                         navigate(AppRoute.Lesson(slide.lesson.lessonId.toString()))
                     },
                 )
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -616,4 +780,4 @@ private fun LessonSlide(content: StepContent.Map) {
     }
 }
 
-internal val Slide.canAdvance: Boolean get() = this is Slide.Chapter || this is Slide.Lesson
+internal val Slide.canAdvance: Boolean get() = this is Slide.Chapter || this is Slide.Lesson || this is Slide.Gone

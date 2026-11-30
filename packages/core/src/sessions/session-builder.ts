@@ -8,6 +8,7 @@ import {
 import { type AskedRedos, getAskedRedoBlocks } from "./_utils/asked-redo-blocks";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
 import { fillRemainingLessonTime, getWritingMinutes } from "./_utils/fill-session-time";
+import { reserveMapReview } from "./_utils/map-review-block";
 import { fundSessionChallenges } from "./_utils/phase-challenge-day";
 import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-block";
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
@@ -26,6 +27,7 @@ import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION } from "./block-minute
 import { type BlockCapsule, type BlockCheckpoint, type BlockPayload } from "./block-payload";
 import { getSessionDayMinutes } from "./fresh-start";
 import { countFullReviewQuestions } from "./full-review";
+import { type StudyMapRef } from "./map-review-contract";
 
 export type PlannedLesson = {
   drill?: PlannedProduce;
@@ -79,6 +81,8 @@ export type SessionBuildInput = {
   freshStart: StudyFreshStart | null;
   lessons: PlannedLesson[];
   fillLessons?: PlannedLesson[];
+  /** The eve's maps still to plan; empty when the day already holds its map review. */
+  maps?: StudyMapRef[];
   mockReplacesDay?: boolean;
   /** An exam where a wrong answer cancels a right one: mixed practice is scored net. */
   netScored: boolean;
@@ -116,7 +120,7 @@ export function buildSessionBlocks(day: SessionBuildInput): {
   plannedMinutes: number;
   remedialGeneration?: ReturnType<typeof fundRemedialBlocks>["remedialGeneration"];
 } {
-  const opening = reserveCourseOpeningLesson(day);
+  const opening = reserveMapReview(day) ?? reserveCourseOpeningLesson(day);
 
   if (!opening) {
     return buildDayBlocks(day);

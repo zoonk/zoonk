@@ -30,6 +30,10 @@ val DayStep.learnKind: LearnKind
         val checkpoint = checkpointFacts
 
         return when {
+            maps != null -> {
+                LearnKind.MindMap
+            }
+
             checkpoint?.mock == true -> {
                 LearnKind.Mock
             }
@@ -97,6 +101,10 @@ fun blockTitle(step: DayStep): String {
     val checkpoint = step.checkpointFacts
 
     return when {
+        step.maps != null -> {
+            stringResource(R.string.navigation_mind_maps)
+        }
+
         checkpoint != null -> {
             when {
                 checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
@@ -163,7 +171,14 @@ private fun practiceTitle(step: DayStep): String {
 }
 
 @Composable
+fun mapCount(count: Int): String = pluralStringResource(R.plurals.mindmaps_count, count, count)
+
+@Composable
+fun mapReviewOffer(count: Long): String = pluralStringResource(R.plurals.mindmaps_review_offer, count.toInt(), count)
+
+@Composable
 fun blockDetail(step: DayStep): String? {
+    step.maps?.let { return mapCount(it.size) }
     val count = step.questions.toInt()
     if (step.alreadyFixed) return null
     remedialLine(step)?.let { return it }

@@ -88,12 +88,14 @@ async function findSavedSkipTarget({
 export async function findTargetSession({
   now,
   maySave,
+  showsMapReview,
   target,
   timeZone: requestedTimeZone,
   userId,
 }: {
   now: Date;
   maySave: boolean;
+  showsMapReview?: boolean;
   target: Target;
   timeZone: string | undefined;
   userId: string;
@@ -162,6 +164,7 @@ export async function findTargetSession({
       return Boolean(block && !readBlockPayload(block).checkpoint?.mock);
     },
     now,
+    showsMapReview,
     timeZone,
     userId,
   });

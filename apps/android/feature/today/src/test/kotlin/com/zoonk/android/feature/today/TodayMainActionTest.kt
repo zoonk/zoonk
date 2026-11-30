@@ -18,7 +18,7 @@ class TodayMainActionTest {
     private fun action(
         state: StudySession.State,
         steps: List<DayStep> = finished,
-        extraTime: StudyExtraTime = StudyExtraTime(available = false, lessons = emptyList(), minutes = 10, reason = null),
+        extraTime: StudyExtraTime = StudyExtraTime(available = false, lessons = emptyList(), maps = null, minutes = 10, reason = null),
     ): TodayMainAction? {
         val day = day(steps).copy(state = state, extraTime = extraTime)
         return TodayDayModel(TodayRead.Day(decodeFixture<Today>("today"), day), writingStalled = false).action
@@ -34,7 +34,7 @@ class TodayMainActionTest {
     @Test
     fun aDoneDayWithNothingNextKeepsLearning() {
         val lessons = listOf(StudyExtraTimeLessonsInner(minutes = 6, title = "Meiosis"))
-        val more = StudyExtraTime(available = true, lessons = lessons, minutes = 10, reason = null)
+        val more = StudyExtraTime(available = true, lessons = lessons, maps = null, minutes = 10, reason = null)
 
         assertEquals(TodayMainAction.KeepLearning, action(StudySession.State.DONE, extraTime = more))
         assertEquals(TodayMainAction.Summary, action(StudySession.State.DONE))

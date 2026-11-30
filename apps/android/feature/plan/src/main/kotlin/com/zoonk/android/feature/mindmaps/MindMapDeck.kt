@@ -4,6 +4,7 @@ import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.SavedMindMap
 import com.zoonk.api.models.SavedMindMapKind
+import com.zoonk.api.models.StudyBlockMapsInner
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -89,6 +90,21 @@ fun GoalMindMaps.deck(tab: StudyTab): List<DeckSlot> =
             }
         }
     }
+
+internal fun GoalMindMaps.reviewDeck(refs: List<StudyBlockMapsInner>): List<DeckSlot> {
+    val readyChapters = chapters.filter { it.opens }.map { it.chapterId }.toSet()
+    val lessonsByChapter = lessonGroups.associate { it.chapterId to it.lessonIds.toSet() }
+
+    return refs.mapNotNull { ref ->
+        val chapterId = ref.chapterId.toString()
+        val lessonId = ref.lessonId
+        if (lessonId == null) {
+            DeckSlot.Chapter(chapterId).takeIf { ref.chapterId in readyChapters }
+        } else {
+            DeckSlot.Lesson(chapterId, lessonId.toString()).takeIf { lessonId in lessonsByChapter[ref.chapterId].orEmpty() }
+        }
+    }
+}
 
 /** The deck a saved map's row opens it in: Saved, or its kind's once the learner removed it there, since Saved no longer holds it. */
 fun SavedMindMap.deckTab(saved: Boolean): StudyTab =

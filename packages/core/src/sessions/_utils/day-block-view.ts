@@ -262,6 +262,7 @@ export function toDayBlockView({
     kind: block.kind,
     lesson: null,
     lessonId: block.lessonId,
+    maps: payload.maps,
     mistakesOnly:
       block.kind === "practice" && payload.drills.length > 0 && payload.itemIds.length === 0,
     ...(payload.mockPreparationReview && { mockPreparationReview: true }),

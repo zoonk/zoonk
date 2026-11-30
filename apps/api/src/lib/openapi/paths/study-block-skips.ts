@@ -2,6 +2,7 @@ import {
   setStudyBlockSkippedBodySchema,
   studyBlockSkipResultSchema,
 } from "@zoonk/core/sessions/set-study-block-skipped-contract";
+import { studyClientFeaturesParams } from "../../study-client-features";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
   jsonResponse,
@@ -21,7 +22,7 @@ export const studyBlockSkipPaths = {
         content: { "application/json": { schema: setStudyBlockSkippedBodySchema } },
         required: true,
       },
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, ...studyClientFeaturesParams },
       responses: {
         "200": jsonResponse(studyBlockSkipResultSchema, "The outcome of the requested skip change"),
         "400": validationErrorResponse,

@@ -13,6 +13,7 @@ import {
   getBlockItemIds,
   hasWritingProgress,
   isLearnerSkipped,
+  isMapReview,
   readBlockPayload,
 } from "../block-payload";
 import { lockSessionQueue } from "./session-queue-lock";
@@ -103,7 +104,9 @@ function isHeldBy({
   return since.some(
     (started) =>
       (block.lessonId !== null && started.lessonId === block.lessonId) ||
-      (block.kind === "review" && started.kind === "review") ||
+      (block.kind === "review" &&
+        started.kind === "review" &&
+        isMapReview(readBlockPayload(block)) === isMapReview(readBlockPayload(started))) ||
       (block.kind === "practice" && sharesQuestion({ block, started })) ||
       (block.kind === "checkpoint" &&
         started.kind === "checkpoint" &&

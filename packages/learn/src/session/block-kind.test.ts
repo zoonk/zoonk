@@ -4,7 +4,7 @@ import { type StudyBlock } from "./session-types";
 
 type BlockFields = Pick<
   StudyBlock,
-  "checkpoint" | "kind" | "mistakesOnly" | "patternId" | "screen"
+  "checkpoint" | "kind" | "maps" | "mistakesOnly" | "patternId" | "screen"
 >;
 
 function checkpoint(mock: boolean): NonNullable<StudyBlock["checkpoint"]> {
@@ -25,6 +25,7 @@ function block(fields: Partial<BlockFields>): BlockFields {
   return {
     checkpoint: null,
     kind: "practice",
+    maps: null,
     mistakesOnly: false,
     patternId: null,
     screen: "session",
@@ -55,6 +56,11 @@ describe(getBlockKind, () => {
     );
 
     expect(getBlockKind(block({ checkpoint: checkpoint(true), kind: "checkpoint" }))).toBe("mock");
+  });
+
+  it("marks a review of mind maps as the maps' kind", () => {
+    const maps = [{ chapterId: "0195c1f0-0000-7000-8000-000000000001", lessonId: null }];
+    expect(getBlockKind(block({ kind: "review", maps }))).toBe("mindMap");
   });
 });
 

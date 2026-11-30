@@ -66,7 +66,17 @@ export async function finishEmptyBlock({
     }
   }
 
+  return finishNeutralMoment({ block, session, timeZone, userId });
+}
+
+export async function finishNeutralMoment({
+  block,
+  session,
+  timeZone,
+  userId,
+}: Parameters<typeof finishEmptyBlock>[0]): Promise<FinishStudyBlockResult> {
   const settled = await settleSessionDay({
+    blockId: block.id,
     rewardMissions: false,
     sessionId: session.id,
     timeZone,

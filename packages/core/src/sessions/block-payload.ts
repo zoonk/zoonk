@@ -7,6 +7,7 @@ import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { CAPSULE_FORMATS } from "./capsules";
 import { mockIdentitySchema, returningLessonSchema } from "./day-block";
+import { studyMapRefSchema } from "./map-review-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
 
 const capsuleSchema = z.object({
@@ -75,6 +76,7 @@ const blockPayloadSchema = z.object({
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
   lessonRedoId: z.string().optional(),
+  maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })
@@ -159,6 +161,10 @@ export function isCallCheckpoint({
   }
 
   return checkpoint.kind === "weekly" ? checkpoint.call === true : goalKind === "language";
+}
+
+export function isMapReview(payload: Pick<BlockPayload, "maps">): boolean {
+  return payload.maps !== null;
 }
 
 export function isRemedialPractice({

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { loadGoalSkillIds } from "../../learner/_utils/goal-skill-graph";
@@ -23,9 +23,9 @@ import { type DayBlockInput } from "./day-block-view";
 import { loadExamStructure } from "./exam-structure";
 import { loadPlanLessons } from "./load-plan-lessons";
 import { loadPracticeItems } from "./load-practice";
+import { planExtraMapReview } from "./plan-extra-map-review";
 import { getPlanTopics, getPracticeLabels } from "./practice-blocks";
 import { lockSessionQueue } from "./session-queue-lock";
-import { type StudyBlockView, toStudyBlockView } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";
 
 type ExtraDay = Pick<StudySessionRow, "endedAt" | "goal" | "goalId"> & {
@@ -205,14 +205,27 @@ export async function planExtraBlocks({
   readSkillIds,
   preview = false,
   session,
+  showsMapReview,
+  timeZone,
+  tx,
   userId,
 }: {
   minutes: number;
   readSkillIds: () => Promise<string[]>;
   preview?: boolean;
-  session: ExtraDay;
+  session: ExtraDay & Pick<StudySessionRow, "localDate">;
+  showsMapReview?: boolean;
+  timeZone: string;
+  tx?: TransactionClient;
   userId: string;
 }): Promise<ExtraBlocks | null> {
+  const map =
+    showsMapReview && (await planExtraMapReview({ minutes, preview, session, timeZone, tx }));
+
+  if (map) {
+    return [map];
+  }
+
   const mockDay = session.blocks.some(isScheduledMock);
   const mockLessonLimit = preview ? 3 : 1;
   const lessonLimit = mockDay ? mockLessonLimit : undefined;
@@ -237,12 +250,16 @@ export async function withExtraStudyCheck({
   day,
   readSkillIds,
   session,
+  showsMapReview,
+  timeZone,
   userId,
 }: {
   day: UpNextDay & { extraTime: ExtraTime };
   /** A GET passes its request-cached goal plan; without it, the skills are read fresh. */
   readSkillIds?: () => Promise<string[]>;
-  session: ExtraDay;
+  session: ExtraDay & Pick<StudySessionRow, "localDate">;
+  showsMapReview?: boolean;
+  timeZone: string;
   userId: string;
 }): Promise<ExtraTime> {
   const { extraTime } = day;
@@ -258,11 +275,19 @@ export async function withExtraStudyCheck({
     preview: true,
     readSkillIds: readSkillIds ?? (async () => (goalId ? loadGoalSkillIds(goalId) : [])),
     session,
+    showsMapReview,
+    timeZone,
     userId,
   });
 
   if (!planned) {
-    return { available: false, lessons: [], minutes: 0, reason: "nothingToStudy" };
+    return { available: false, lessons: [], maps: null, minutes: 0, reason: "nothingToStudy" };
+  }
+
+  const [first] = planned;
+
+  if (first.payload.maps) {
+    return { ...extraTime, maps: first.payload.maps.length, minutes: first.estimatedMinutes };
   }
 
   const lessons = listsUpNext(day)
@@ -304,41 +329,5 @@ export async function withSessionAppendLock<TResult>({
     }
 
     return run({ session: locked, transaction });
-  });
-}
-
-/** Call inside withSessionAppendLock; appends in order and returns the first new block. */
-export async function appendExtraBlocks({
-  planned,
-  session,
-  transaction,
-}: {
-  planned: ExtraBlocks;
-  session: StudySessionRow;
-  transaction: TransactionClient;
-}): Promise<StudyBlockView> {
-  const start = Math.max(-1, ...session.blocks.map((block) => block.position)) + 1;
-
-  const blocks: StudySessionBlock[] = await transaction.studySessionBlock.createManyAndReturn({
-    data: planned.map((block, index) => ({
-      ...block,
-      position: start + index,
-      sessionId: session.id,
-    })),
-  });
-
-  await transaction.studySession.update({ data: { status: "active" }, where: { id: session.id } });
-
-  const first = blocks.find((block) => block.position === start);
-
-  if (!first) {
-    throw new Error("The first bonus block wasn't saved.");
-  }
-
-  return toStudyBlockView({
-    answeredItemIds: new Set(),
-    block: first,
-    blocks: [...session.blocks, ...blocks],
-    goalKind: session.goal?.kind ?? null,
   });
 }

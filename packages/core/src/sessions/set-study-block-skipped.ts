@@ -132,7 +132,7 @@ function matchesGoal({
 }
 
 export async function setStudyBlockSkipped(
-  input: SetStudyBlockSkippedInput,
+  input: SetStudyBlockSkippedInput & { showsMapReview?: boolean },
 ): Promise<SetStudyBlockSkippedResult> {
   const actor = await getSession();
 
@@ -146,6 +146,7 @@ export async function setStudyBlockSkipped(
   const found = await findTargetSession({
     maySave: skipped && skipRevision === null,
     now: new Date(),
+    showsMapReview: input.showsMapReview,
     target,
     timeZone: input.timeZone,
     userId,

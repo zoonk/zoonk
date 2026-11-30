@@ -3,9 +3,7 @@ package com.zoonk.android.feature.today
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -38,8 +36,11 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.mock.ChangeMockSchedule
 import com.zoonk.android.feature.plan.shortDayRange
 import com.zoonk.android.feature.session.FreshStart
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dottedUnderline
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -248,39 +249,37 @@ internal fun TodayStatusLine(
 ) {
     Column(modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         HorizontalDivider()
-        Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            when {
-                leading != null -> {
-                    leading()
-                }
-
-                icon != null -> {
-                    Icon(
-                        painterResource(icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(
-                text =
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(sentence) }
-                        if (clause != null) {
-                            append(spaceAfterSentence(sentence))
-                            withStyle(SpanStyle(color = muted)) { append(clause) }
-                        }
-                        if (link != null) {
-                            append(spaceAfterSentence(clause ?: sentence))
-                            append(link)
-                        }
-                    },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        ListRow(
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            leading =
+                leading ?: icon?.let { symbol ->
+                    {
+                        Icon(
+                            painterResource(symbol),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            headline = {
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    text =
+                        buildAnnotatedString {
+                            append(sentence)
+                            if (clause != null) {
+                                append(spaceAfterSentence(sentence))
+                                withStyle(SpanStyle(color = muted, fontWeight = FontWeight.Normal)) { append(clause) }
+                            }
+                            if (link != null) {
+                                append(spaceAfterSentence(clause ?: sentence))
+                                append(link)
+                            }
+                        },
+                )
+            },
+        )
         HorizontalDivider()
     }
 }

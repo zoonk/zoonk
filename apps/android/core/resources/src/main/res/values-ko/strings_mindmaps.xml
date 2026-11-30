@@ -12,6 +12,7 @@
   "mindmaps_chapter_finished": "616586994a6641aa6234a1919f26b68184b85cb1191796f5555ade1f5e88fed2",
   "mindmaps_chapter_map": "0a753ebf5f719fddae2b9c455595b253d20274b2d26a0351e40aaf63a396e36a",
   "mindmaps_chapter_number": "2c1f1d51fb44844abd6c1929f9d3de3d0c4adc686b4e8d6c1bbd3a8b4ae1cf8d",
+  "mindmaps_count": "35070cc2fcb058d6048da506466afbddcf76726db85f8a2d874b452b59f62c38",
   "mindmaps_create": "6baf318ab485765ffcc73d97ae957b469f353903a0b83e3b544631c789cf82d8",
   "mindmaps_create_all": "1f9b9464d49d3c6e6b9a0aa4822c20828b07c4de2d2d8359b2a2da3431dd55ff",
   "mindmaps_create_spoken": "c642b459c7b94fcc16a1c8ff69bb388cc5a6cb9874db97e0d0a342aaafd5695d",
@@ -22,6 +23,7 @@
   "mindmaps_empty": "63d13c6402503777be0c6590d4540da32221df82516ab57f3b319a895a17a755",
   "mindmaps_empty_stopped": "0170b838e3319d705ad7796db236e5ba39ab639e0913c8bc556e7a1816c7128b",
   "mindmaps_failed": "e4e62367b44859ec28dbb8a5421b1af5df5f6bd71ebef78244365bc178e8b8e2",
+  "mindmaps_finish_review": "a0f0e951bddc8e7b6ce5249090cc770313c364446bc60236de70b044eb6625bc",
   "mindmaps_fit": "5b0cbb0433980cf81aa01c5f3a46bab5e334ed604db7154eaf6eab0e17518ad6",
   "mindmaps_in_short": "f4ec32fee0f215d1d091d939873ba11c4d5c343440cfdcb6ed6fbee8fe7ee184",
   "mindmaps_lesson_map": "753240e94f4b610f1b961667775a9c73f49b5e8ecccf789e636eafa62cdd6712",
@@ -45,6 +47,9 @@
   "mindmaps_remove": "128dc00cde1dbfca579da4fbec5845ddaa405edb4c77d123d51e4adaea76ddf7",
   "mindmaps_remove_map_failed": "1fee5b127d17042442187e6dd0368c4d2f6af03479ddafbc6a7eac4e185408ca",
   "mindmaps_remove_spoken": "f5b3ab142863422f8fd552e2c406094aa87bd87ed9bf47b6482d64a116f5b022",
+  "mindmaps_review_empty": "65c45635855707556a9731947b78598631d6352073f9b638e37a09f8468586b9",
+  "mindmaps_review_offer": "8301dad6729f050181884470a8b0310910662cbedbd33f7137fa4526c1d8478c",
+  "mindmaps_review_progress": "51e521bd581881b3b48f76a0b7335f421afbebcdafc38f9aef67dfc7718fa054",
   "mindmaps_row_description": "25529b780bc3479bb62b203f86b3b2f38e696d7fcfc27f11f3a1e750a1548c71",
   "mindmaps_row_description_finish": "0897dc2d122fba2df44ca5dc966adef4f68b54d8d80e393deb5c124900534cf3",
   "mindmaps_row_title": "ea5cdbe5619dc623adc6a0a0ebd68f71a88c59d770b1733e5dd5257ea47599ba",
@@ -81,6 +86,15 @@
 }
 -->
 <resources>
+    <plurals name="mindmaps_count">
+        <item quantity="other">%d개 마인드맵</item>
+    </plurals>
+    <plurals name="mindmaps_review_offer">
+        <item quantity="other">마인드맵 %d개 복습하기</item>
+    </plurals>
+    <string name="mindmaps_review_progress">전체 %2$d개 중 %1$d번째 마인드맵</string>
+    <string name="mindmaps_review_empty">여기에는 아직 학습할 마인드맵이 없어요.</string>
+    <string name="mindmaps_finish_review">복습 끝내기</string>
     <plurals name="mindmaps_chapter_count">
         <item quantity="other">챕터 %d개</item>
     </plurals>

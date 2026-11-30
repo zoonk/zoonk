@@ -28,6 +28,7 @@ function detail(select: OptionSelect): Detail {
       kind: "practice",
       lesson: null,
       lessonId: null,
+      maps: null,
       mistakesOnly: false,
       netScored: false,
       oftenTested: false,

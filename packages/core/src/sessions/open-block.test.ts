@@ -1,6 +1,7 @@
 import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   studySessionBlockFixture,
@@ -20,6 +21,7 @@ import { endLessonsAsk } from "../lookahead/lessons-ask";
 import { SESSION_NOW, SESSION_TODAY, sessionGoalFixture } from "./_test-utils/session-goal";
 import { loadDayStandInCourseIds } from "./_utils/outlining-stand-ins";
 import { claimStudySessionSummaryVisit } from "./claim-study-session-summary-visit";
+import { toDayBlockRef } from "./day-block";
 import { getStudySession } from "./get-study-session";
 import { openStudyBlock } from "./open-block";
 import { openStudyDay } from "./open-study-day";
@@ -71,6 +73,76 @@ describe("the learner opens a study block", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("opens the tapped review by its position when an older client drops the map flag", async () => {
+    const [{ plan, session }, chapter] = await Promise.all([
+      goalDaySession(),
+      libraryChapterFixture(),
+    ]);
+
+    const item = await planItemFixture({ kind: "review", planId: plan.id });
+    const refPayload = { planItemId: item.id, planItemKey: "review:exam-eve" };
+
+    const [map, review] = await Promise.all([
+      studySessionBlockFixture({
+        kind: "review",
+        payload: { ...refPayload, maps: [{ chapterId: chapter.id, lessonId: null }] },
+        position: 0,
+        sessionId: session.id,
+      }),
+      studySessionBlockFixture({
+        kind: "review",
+        payload: refPayload,
+        position: 1,
+        sessionId: session.id,
+      }),
+    ]);
+
+    const input = { goalId: session.goalId!, shownDate: "2026-09-30", timeZone: "UTC" };
+
+    const seen = await getStudySession({
+      input: { timeZone: input.timeZone },
+      sessionId: session.id,
+    });
+
+    if (seen.status !== "ready") {
+      throw new Error("Expected the saved review rows");
+    }
+
+    const mapRow = seen.session.blocks.find((block) => block.id === map.id)!;
+    const mapRef = toDayBlockRef(mapRow);
+
+    const {
+      flags: { mapReview, ...flags },
+      ...ref
+    } = mapRef;
+
+    expect(mapReview).toBe(true);
+    const legacyRef = { ...ref, flags };
+    const reviewRow = seen.session.blocks.find((block) => block.id === review.id)!;
+    expect(toDayBlockRef(reviewRow)).toStrictEqual({ ...legacyRef, position: review.position });
+
+    await expect(
+      openStudyDay({ ...input, target: { kind: "ref", ref: legacyRef } }),
+    ).resolves.toMatchObject({
+      opening: { blockId: map.id, kind: "session", sessionId: session.id },
+      targetStatus: "resolved",
+    });
+
+    await expect(
+      openStudyDay({ ...input, target: { kind: "ref", ref: toDayBlockRef(reviewRow) } }),
+    ).resolves.toMatchObject({
+      opening: { blockId: review.id, kind: "session", sessionId: session.id },
+      targetStatus: "resolved",
+    });
+
+    await expect(
+      openStudyDay({ ...input, showsMapReview: true, target: { kind: "ref", ref: mapRef } }),
+    ).resolves.toMatchObject({
+      opening: { blockId: map.id, kind: "session", sessionId: session.id },
+      targetStatus: "resolved",
+    });
+  });
 
   it("starts a written lesson in the player and prepares what comes next", async () => {
     const [{ session }, lesson] = await Promise.all([

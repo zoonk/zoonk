@@ -9,6 +9,7 @@ import {
   openStudyBlockInputSchema,
   studyBlockOpeningSchema,
 } from "@zoonk/core/sessions/open-block-contract";
+import { studyClientFeaturesParams } from "../../study-client-features";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { preparingMockResponseSchema } from "../schemas/mocks";
 import { openStudyDayBodySchema, openedStudyDayResponseSchema } from "../schemas/open-study-day";
@@ -49,10 +50,18 @@ const timeZoneBody = {
   required: true,
 } as const;
 
-const sessionSummaryResponse = jsonResponse(
-  studySessionSummaryResponseSchema,
-  "What changed in the session",
-);
+const sessionWriteParams = {
+  path: studySessionPathParamsSchema,
+  ...studyClientFeaturesParams,
+} as const;
+
+const sessionReadParams = {
+  path: studySessionPathParamsSchema,
+  query: studySessionTimeZoneInputSchema,
+  ...studyClientFeaturesParams,
+} as const;
+
+const sessionSummaryResponse = jsonResponse(studySessionSummaryResponseSchema, "Session changes");
 
 export const studySessionPaths = {
   "/goals/{goalId}/study-sessions": {
@@ -64,7 +73,7 @@ export const studySessionPaths = {
         content: { "application/json": { schema: openStudyDayBodySchema } },
         required: true,
       },
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, ...studyClientFeaturesParams },
       responses: {
         "200": jsonResponse(openedStudyDayResponseSchema, "The existing authoritative day"),
         "201": jsonResponse(openedStudyDayResponseSchema, "The newly opened day"),
@@ -104,6 +113,7 @@ export const studySessionPaths = {
         content: { "application/json": { schema: openStudyBlockInputSchema } },
         required: true,
       },
+      requestParams: studyClientFeaturesParams,
       responses: {
         "200": jsonResponse(studyBlockOpeningSchema, "Where the block opens"),
         ...readErrors,
@@ -121,7 +131,7 @@ export const studySessionPaths = {
     get: {
       description: "One of the learner's study sessions with its blocks, missions and progress.",
       operationId: "getStudySession",
-      requestParams: { path: studySessionPathParamsSchema, query: studySessionTimeZoneInputSchema },
+      requestParams: sessionReadParams,
       responses: { "200": jsonResponse(studySessionResponseSchema, "The session"), ...readErrors },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a study session",
@@ -175,10 +185,10 @@ export const studySessionPaths = {
   "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
     post: {
       description:
-        "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. When the block ends the session, the server prepares what comes next; ask for nothing after it.",
+        "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
       operationId: "createStudyBlockCompletion",
       requestBody: timeZoneBody,
-      requestParams: { path: studyBlockPathParamsSchema },
+      requestParams: { path: studyBlockPathParamsSchema, ...studyClientFeaturesParams },
       responses: {
         "200": jsonResponse(studyBlockCompletionSchema, "The block's completion moment"),
         ...readErrors,
@@ -199,13 +209,13 @@ export const studySessionPaths = {
   "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
     post: {
       description:
-        "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a block prepares the session's next lessons on the server; ask for nothing after it.",
+        "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a mind map review with the map-review feature token freezes its deck. Other starts prepare the session's next lessons on the server.",
       operationId: "createStudyBlockStart",
       requestBody: {
         content: { "application/json": { schema: studyBlockStartInputSchema } },
         required: true,
       },
-      requestParams: { path: studyBlockPathParamsSchema },
+      requestParams: { path: studyBlockPathParamsSchema, ...studyClientFeaturesParams },
       responses: {
         "200": jsonResponse(startedStudyBlockResponseSchema, "The started block"),
         "202": jsonResponse(
@@ -247,10 +257,10 @@ export const studySessionPaths = {
   "/study-sessions/{sessionId}/extra-blocks": {
     post: {
       description:
-        "On a scheduled mock day, adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
+        "After the work on an exam eve is done, the map-review feature token can add and start the offered mind map review once per session. On a scheduled mock day, the ordinary offer adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
       operationId: "createStudyExtraBlock",
       requestBody: timeZoneBody,
-      requestParams: { path: studySessionPathParamsSchema },
+      requestParams: sessionWriteParams,
       responses: {
         "201": jsonResponse(studyBlockSchema, "The first block added, where the learner goes on"),
         ...readErrors,
@@ -274,7 +284,7 @@ export const studySessionPaths = {
         '"Stop for today": what was done counts (a partial day is a day studied) and the summary of what changed so far comes back. Nothing is skipped: the rest of the session stays as it is, so it can be picked up later the same day (`finished` stays true after the first finish; otherwise it is false until every block is done). The first stop prepares what comes next on the server; ask for nothing after it.',
       operationId: "createStudySessionStop",
       requestBody: timeZoneBody,
-      requestParams: { path: studySessionPathParamsSchema },
+      requestParams: sessionWriteParams,
       responses: { "200": sessionSummaryResponse, ...readErrors },
       security: AUTHENTICATED_SECURITY,
       summary: "Stop for today",
@@ -286,7 +296,7 @@ export const studySessionPaths = {
       description:
         "What changed in the session: time, questions and accuracy, the best streak, Brain Power, the best Hyperdrive, Energy, belt stripes, preparation, skills that moved and new cards, mistakes saved, when things come back, capsules sealed, what the buddy ate, tomorrow's lesson and at most one ceremony. A completed session's summary stays as the session ended, whatever is played later.",
       operationId: "getStudySessionSummary",
-      requestParams: { path: studySessionPathParamsSchema, query: studySessionTimeZoneInputSchema },
+      requestParams: sessionReadParams,
       responses: { "200": sessionSummaryResponse, ...readErrors },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a study session's summary",

@@ -4,60 +4,36 @@ import { QuestionBack } from "@zoonk/learn/_components/question-actions";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { TaskHeaderTitle } from "@zoonk/learn/_components/task-header";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
-import { type MindMapTab, buildStudyHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SaveMindMap } from "@zoonk/learn/mind-maps/mind-map-actions";
-import { keepMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
 import { type MindMapSave, MindMapSaveButton } from "@zoonk/learn/mind-maps/mind-map-save-button";
 import {
   type SavedMapTarget,
   toSavedMapKey,
   useMindMapSaves,
 } from "@zoonk/learn/mind-maps/use-mind-map-saves";
+import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { type ScreenTurn } from "../components/screen-turn";
+import { useRef, useState } from "react";
 import { useSwipeNavigation } from "../lesson/use-swipe-navigation";
+import { type MindMapDeckSource, useDeckTurns, useKeptPlace } from "./deck-place";
 import { type DeckSlide, type LessonMindMap, findLessonMap } from "./mind-map-deck";
-import { type MindMapReaderHrefs, MindMapReaderMenu } from "./mind-map-reader-menu";
+import {
+  type MapReviewFinish,
+  type MindMapReaderHrefs,
+  MindMapReaderMenu,
+} from "./mind-map-reader-menu";
 import {
   ChapterMapSlide,
   type ChapterMapView,
   LessonMapSlide,
   SlideFrame,
 } from "./mind-map-slides";
-import { type ChapterLessons, type LoadLessonMaps, useChapterLessons } from "./use-chapter-lessons";
+import { type ChapterLessons, type LoadLessonMaps } from "./use-chapter-lessons";
 
 export type MindMapReaderActions = { lessonMaps: LoadLessonMaps; save: SaveMindMap };
-
-/**
- * Keeps where the learner is: in the address for a reload, and for the next time they study. On
- * the last map the deck is finished, so the next time starts from the first.
- */
-function useKeptPlace({
-  chapterId,
-  goalId,
-  isLast,
-  lessonId,
-  view,
-}: {
-  chapterId: string;
-  goalId: string;
-  isLast: boolean;
-  lessonId: string | null;
-  view: MindMapTab;
-}) {
-  useEffect(() => {
-    const place = { chapterId, lessonId };
-    const address = new URL(globalThis.location.href);
-    address.search = buildStudyHref({ place, study: "", view });
-
-    keepMindMapPlace({ goalId, view }, isLast ? null : place);
-    globalThis.history.replaceState(null, "", address);
-  }, [chapterId, goalId, isLast, lessonId, view]);
-}
 
 /** A lesson slide whose chapter is loading, failed or gone has only its chapter's title to show. */
 function getSlideTitle({ lesson, slide }: { lesson: LessonMindMap | null; slide: DeckSlide }) {
@@ -68,7 +44,29 @@ function getSlideTitle({ lesson, slide }: { lesson: LessonMindMap | null; slide:
   return lesson?.title ?? slide.chapterTitle;
 }
 
-function EmptyDeck({ exit }: { exit: string }) {
+function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | null }) {
+  const t = useExtracted();
+
+  return finish ? (
+    <TaskMainButton busy={finish.busy} onClick={finish.run}>
+      {t("Done")}
+    </TaskMainButton>
+  ) : (
+    <TaskMainLink href={exit} toApp>
+      {t("Done")}
+    </TaskMainLink>
+  );
+}
+
+function EmptyDeck({
+  exit,
+  finish,
+  footerNote,
+}: {
+  exit: string;
+  finish: MapReviewFinish | null;
+  footerNote?: React.ReactNode;
+}) {
   const t = useExtracted();
 
   return (
@@ -77,11 +75,11 @@ function EmptyDeck({ exit }: { exit: string }) {
       exitToApp
       footer={
         <TaskActions>
-          <TaskMainLink href={exit} toApp>
-            {t("Done")}
-          </TaskMainLink>
+          <DeckDone exit={exit} finish={finish} />
         </TaskActions>
       }
+      footerNote={footerNote}
+      headerEnd={<TaskStudyBlockSkipMenu disabled={finish?.busy} />}
       headerTitle={<TaskHeaderTitle title={t("Mind maps")} />}
     >
       <p className="text-muted-foreground text-sm" data-slot="mind-map-reader-empty">
@@ -91,29 +89,31 @@ function EmptyDeck({ exit }: { exit: string }) {
   );
 }
 
-type ReaderPlace = { index: number; turn: ScreenTurn | null };
+const PERCENT = 100;
 
 function Reader({
   actions,
   deck,
-  goalId,
+  finish = null,
+  footerNote,
   hrefs,
   lessons: loaded,
   saved,
   slide,
+  source,
   start,
-  view,
 }: MindMapReaderProps & { slide: DeckSlide }) {
   const t = useExtracted();
   const body = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<ReaderPlace>({ index: start, turn: null });
   // Kept from map to map while the learner studies, so one who reads the text keeps reading it.
   const [mapView, setMapView] = useState<ChapterMapView>("map");
-  const chapters = useChapterLessons({ deck, index: at.index, load: actions.lessonMaps, loaded });
-
   const saves = useMindMapSaves({ save: actions.save });
+  const review = source.kind === "review";
 
-  const shown = deck[at.index] ?? slide;
+  const { chapters, count, index, isFirst, isLast, next, position, previous, restart, turn } =
+    useDeckTurns({ deck, load: actions.lessonMaps, loaded, review, start });
+
+  const shown = (index === null ? undefined : deck[index]) ?? slide;
   const chapterLessons = shown.kind === "lesson" ? chapters.lessons[shown.chapterId] : undefined;
 
   const lesson =
@@ -122,8 +122,6 @@ function Reader({
       : null;
 
   const lessonId = shown.kind === "lesson" ? shown.lessonId : null;
-  const isFirst = at.index === 0;
-  const isLast = at.index === deck.length - 1;
   const title = getSlideTitle({ lesson, slide: shown });
 
   const target: SavedMapTarget | null =
@@ -140,23 +138,15 @@ function Reader({
     saved: saves.isSaved(savedState),
   };
 
-  const turnTo = (index: number, turn: ScreenTurn) => {
-    if (index < 0 || index >= deck.length || index === at.index) {
-      return false;
-    }
-
-    setAt({ index, turn });
-    return true;
-  };
-
-  const next = () => turnTo(at.index + 1, "forward");
-  const previous = () => turnTo(at.index - 1, "back");
-
-  useKeptPlace({ chapterId: shown.chapterId, goalId, isLast, lessonId, view });
+  useKeptPlace({ chapterId: shown.chapterId, isLast, lessonId, source });
   useSwipeNavigation({ onBack: previous, onForward: next, ref: body });
   useShortcut("next", () => next() && undefined);
   useShortcut("previous", () => previous() && undefined);
   useShortcut("save", () => (save ? save.onToggle() : false));
+
+  if (index === null) {
+    return <EmptyDeck exit={hrefs.exit} finish={finish} footerNote={footerNote} />;
+  }
 
   return (
     <TaskFrame
@@ -168,14 +158,13 @@ function Reader({
           <QuestionBack disabled={isFirst} label={t("Previous map")} onClick={previous} />
 
           {isLast ? (
-            <TaskMainLink href={hrefs.exit} toApp>
-              {t("Done")}
-            </TaskMainLink>
+            <DeckDone exit={hrefs.exit} finish={finish} />
           ) : (
             <TaskMainButton onClick={next}>{t("Next")}</TaskMainButton>
           )}
         </TaskActions>
       }
+      footerNote={footerNote}
       headerEnd={
         <>
           {save && (
@@ -194,7 +183,8 @@ function Reader({
             hrefs={hrefs}
             isFirst={isFirst}
             lessonId={lessonId}
-            onRestart={() => turnTo(0, "back")}
+            onFinish={finish}
+            onRestart={restart}
           />
         </>
       }
@@ -204,13 +194,24 @@ function Reader({
           <StatusRegion className="sr-only">{title}</StatusRegion>
         </>
       }
+      progress={
+        review
+          ? {
+              label: t("Map {current, number} of {total, number}", {
+                current: position + 1,
+                total: count,
+              }),
+              value: ((position + 1) / count) * PERCENT,
+            }
+          : undefined
+      }
     >
       <div
         className="min-h-0 flex-1 overflow-x-clip overflow-y-auto"
         data-slot="mind-map-reader"
         ref={body}
       >
-        <SlideFrame key={`${at.index}`} turn={at.turn}>
+        <SlideFrame key={`${index}`} turn={turn}>
           {shown.kind === "chapter" && save ? (
             <ChapterMapSlide
               onViewChange={(changed) => {
@@ -238,14 +239,15 @@ type MindMapReaderProps = {
   actions: MindMapReaderActions;
   /** Frozen when the deck opens: what the server sends later doesn't reorder it under the learner. */
   deck: readonly DeckSlide[];
-  goalId: string;
+  finish?: MapReviewFinish | null;
+  footerNote?: React.ReactNode;
   hrefs: MindMapReaderHrefs;
   /** The lesson maps the server already read, by chapter: those of the map the deck opens on. */
   lessons: ChapterLessons;
   /** Unlike the deck, follows each copy the server sends, so a newer one corrects an older one's. */
   saved: readonly SavedMapTarget[];
+  source: MindMapDeckSource;
   start: number;
-  view: MindMapTab;
 };
 
 export function MindMapReader(props: MindMapReaderProps) {
@@ -255,6 +257,10 @@ export function MindMapReader(props: MindMapReaderProps) {
   return slide ? (
     <Reader {...props} deck={deck} slide={slide} start={deck[start] ? start : 0} />
   ) : (
-    <EmptyDeck exit={props.hrefs.exit} />
+    <EmptyDeck
+      exit={props.hrefs.exit}
+      finish={props.finish ?? null}
+      footerNote={props.footerNote}
+    />
   );
 }

@@ -15,7 +15,12 @@ import { readScheduledAnswers } from "./scheduled-answers";
 import { readActiveSubscription } from "./subscription";
 
 /** GET-only, after ownership authorization; Today and its readers share the unbuilt day's selection and blocks. */
-export async function readPlannedDay(userId: string, goalId: string, timeZone: string) {
+export async function readPlannedDay(
+  userId: string,
+  goalId: string,
+  timeZone: string,
+  showsMapReview = false,
+) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId));
@@ -46,6 +51,7 @@ export async function readPlannedDay(userId: string, goalId: string, timeZone: s
     readSubscription: readActiveSubscription,
     readWritingAnswers: readScheduledAnswers,
     selection,
+    showsMapReview,
     timeZone,
     userId,
   });

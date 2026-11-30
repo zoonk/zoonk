@@ -22,6 +22,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.BlockFinished
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.feature.session.blockId
+import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.studyBlocks
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -266,6 +267,7 @@ class QuestionBlockScreenshots {
         name: String,
         fold: Boolean = false,
         dark: Boolean = false,
+        mapReview: Boolean = false,
         direction: LayoutDirection = LayoutDirection.Ltr,
         day: Array<Pair<String, Any?>> = emptyArray(),
     ) {
@@ -297,10 +299,11 @@ class QuestionBlockScreenshots {
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     BlockFinished(
                         completion,
-                        review = false,
+                        review = mapReview,
                         AppContainer.preview(rule.activity),
                         viewModel,
                         onClose = {},
+                        showsReadouts = !mapReview,
                     )
                 }
             }
@@ -313,6 +316,32 @@ class QuestionBlockScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneDone() = showDone("phone-block-done")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun mapReviewDone() =
+        showDone(
+            "map-review-done",
+            mapReview = true,
+            day =
+                arrayOf(
+                    "blocks" to studyBlocks(REVIEW to COMPLETED, LEARN to PENDING, LEARN to PENDING, LEARN to PENDING),
+                    "missions" to JsonArray(emptyList()),
+                    "completedMissions" to JsonArray(emptyList()),
+                    "fullMeal" to JsonObject(mapOf("bonus" to JsonPrimitive(0), "paid" to JsonPrimitive(false))),
+                    "reached" to fixture("study-block-completion")["reached"],
+                    "dayProgress" to
+                        JsonObject(
+                            mapOf(
+                                "catchUp" to kotlinx.serialization.json.JsonNull,
+                                "lead" to JsonPrimitive("done"),
+                                "lessonsComing" to JsonPrimitive(false),
+                                "percent" to JsonPrimitive(25),
+                            ),
+                        ),
+                    "sessionBar" to JsonObject(mapOf("completed" to JsonPrimitive(1), "total" to JsonPrimitive(4))),
+                ),
+        )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -369,7 +398,7 @@ class QuestionBlockScreenshots {
     fun tabletDone() = showDone("tablet-block-done")
 
     private fun write(name: String) {
-        val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
+        val bitmap = rule.onRoot().captureRender(scenario = name).asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
     }

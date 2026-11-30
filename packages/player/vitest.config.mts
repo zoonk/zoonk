@@ -153,6 +153,7 @@ export default defineConfig({
       "@streamdown/mermaid",
       "@zoonk/learn > katex",
       "@zoonk/ui > @base-ui/react/alert-dialog",
+      "@zoonk/ui > @base-ui/react/tabs",
       "rehype-katex",
       "streamdown",
     ],

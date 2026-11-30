@@ -25512,6 +25512,15 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -25606,6 +25615,15 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -25760,6 +25778,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -25990,6 +26012,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -26285,6 +26311,17 @@
         "tags": [
           "Study sessions"
         ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -26396,6 +26433,15 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
@@ -26676,7 +26722,7 @@
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
       "post": {
-        "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. When the block ends the session, the server prepares what comes next; ask for nothing after it.",
+        "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
         "operationId": "createStudyBlockCompletion",
         "security": [
           {
@@ -26714,6 +26760,15 @@
             },
             "required": true,
             "description": "Study session block ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -26802,7 +26857,7 @@
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
       "post": {
-        "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a block prepares the session's next lessons on the server; ask for nothing after it.",
+        "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a mind map review with the map-review feature token freezes its deck. Other starts prepare the session's next lessons on the server.",
         "operationId": "createStudyBlockStart",
         "security": [
           {
@@ -26840,6 +26895,15 @@
             },
             "required": true,
             "description": "Study session block ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -27055,7 +27119,7 @@
     },
     "/study-sessions/{sessionId}/extra-blocks": {
       "post": {
-        "description": "On a scheduled mock day, adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
+        "description": "After the work on an exam eve is done, the map-review feature token can add and start the offered mind map review once per session. On a scheduled mock day, the ordinary offer adds the first of up to three upcoming lessons without changing the mock. After other sessions, or on a day the plan gives no time: the plan's next lessons, about ten minutes of them (`extraTime.lessons` lists them beforehand), studied a day early. With every lesson done, a bonus block of mixed practice instead, again with each call, with capped Brain Power.",
         "operationId": "createStudyExtraBlock",
         "security": [
           {
@@ -27081,6 +27145,15 @@
             },
             "required": true,
             "description": "Study session ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -27195,6 +27268,15 @@
             },
             "required": true,
             "description": "Study session ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "requestBody": {
@@ -27209,7 +27291,7 @@
         },
         "responses": {
           "200": {
-            "description": "What changed in the session",
+            "description": "Session changes",
             "content": {
               "application/json": {
                 "schema": {
@@ -27298,11 +27380,20 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
           "200": {
-            "description": "What changed in the session",
+            "description": "Session changes",
             "content": {
               "application/json": {
                 "schema": {
@@ -27598,6 +27689,15 @@
               "type": "string"
             },
             "description": "The device's IANA timezone. The goal follows it first: a goal without a timezone stores it, and a learner who moved takes it while nothing was done yet in the goal's day. The day is then read in the goal's timezone"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
           }
         ],
         "responses": {
@@ -30417,6 +30517,10 @@
                                   "fullReview": {
                                     "type": "boolean"
                                   },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
+                                    "type": "boolean"
+                                  },
                                   "mistakesOnly": {
                                     "type": "boolean"
                                   },
@@ -30645,6 +30749,10 @@
                                     "type": "boolean"
                                   },
                                   "fullReview": {
+                                    "type": "boolean"
+                                  },
+                                  "mapReview": {
+                                    "description": "True when this reference identifies an exam-eve mind map review.",
                                     "type": "boolean"
                                   },
                                   "mistakesOnly": {
@@ -35835,6 +35943,10 @@
                     "type": "boolean"
                   },
                   "fullReview": {
+                    "type": "boolean"
+                  },
+                  "mapReview": {
+                    "description": "True when this reference identifies an exam-eve mind map review.",
                     "type": "boolean"
                   },
                   "mistakesOnly": {
@@ -86766,6 +86878,34 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "maps": {
+            "nullable": true,
+            "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chapterId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "The chapter the mind map is filed under."
+                },
+                "lessonId": {
+                  "nullable": true,
+                  "description": "The lesson's id, or null for a chapter map.",
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "chapterId",
+                "lessonId"
+              ],
+              "additionalProperties": false
+            }
+          },
           "mistakesOnly": {
             "type": "boolean",
             "description": "A practice block that only fixes the learner's mistakes (their drills, no practice questions), unlike mixed practice"
@@ -87021,6 +87161,7 @@
           "kind",
           "lesson",
           "lessonId",
+          "maps",
           "mistakesOnly",
           "netScored",
           "oftenTested",
@@ -105377,6 +105518,14 @@
             },
             "description": "The next lessons in plan order. On a mock day, up to three lessons are available to study one at a time; empty when it adds practice instead (every lesson is done), when it isn't available, and on a day with lessons of its own still to come (`lessonsComing`, `lessonsToPrepare`, `emptyDay`) or with nothing new"
           },
+          "maps": {
+            "nullable": true,
+            "description": "The number of mind maps in the exam-eve extra study offer. Null for other offers and when extra time is unavailable.",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "minutes": {
             "type": "integer",
             "minimum": 0,
@@ -105397,6 +105546,7 @@
         "required": [
           "available",
           "lessons",
+          "maps",
           "minutes",
           "reason"
         ],
@@ -105770,6 +105920,34 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "maps": {
+                  "nullable": true,
+                  "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chapterId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "The chapter the mind map is filed under."
+                      },
+                      "lessonId": {
+                        "nullable": true,
+                        "description": "The lesson's id, or null for a chapter map.",
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "required": [
+                      "chapterId",
+                      "lessonId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "mistakesOnly": {
                   "type": "boolean",
                   "description": "A practice block that only fixes the learner's mistakes (their drills, no practice questions), unlike mixed practice"
@@ -106024,6 +106202,7 @@
                 "kind",
                 "lesson",
                 "lessonId",
+                "maps",
                 "mistakesOnly",
                 "netScored",
                 "oftenTested",
@@ -106303,6 +106482,10 @@
                                   "type": "boolean"
                                 },
                                 "fullReview": {
+                                  "type": "boolean"
+                                },
+                                "mapReview": {
+                                  "description": "True when this reference identifies an exam-eve mind map review.",
                                   "type": "boolean"
                                 },
                                 "mistakesOnly": {

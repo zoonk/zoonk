@@ -54,7 +54,7 @@ internal fun rememberReviewStarts(): ReviewStarts {
 }
 
 private val DayStep.hasCapsules: Boolean
-    get() = kind == StudyBlock.Kind.REVIEW && capsules.isNotEmpty()
+    get() = kind == StudyBlock.Kind.REVIEW && maps == null && capsules.isNotEmpty()
 
 @Composable
 internal fun reviewLine(
@@ -62,7 +62,7 @@ internal fun reviewLine(
     isEarly: Boolean,
 ): String? =
     when {
-        step.kind != StudyBlock.Kind.REVIEW -> blockDetail(step)
+        step.kind != StudyBlock.Kind.REVIEW || step.maps != null -> blockDetail(step)
         !step.hasCapsules -> stringResource(R.string.session_review_intro_first_week)
         isEarly -> stringResource(R.string.session_review_intro_early)
         else -> blockDetail(step)

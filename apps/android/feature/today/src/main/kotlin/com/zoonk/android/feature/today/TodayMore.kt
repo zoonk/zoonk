@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.ExtraTimeButton
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -34,7 +36,9 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.isMediumLayout
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.StudySessionCatchUpLater
 import com.zoonk.api.models.TodayWeeklyChallenge
 import kotlinx.datetime.toJavaLocalDate
 
@@ -64,9 +68,16 @@ internal fun TodayMore(
         }
 
         StudySession.State.DONE, StudySession.State.REST, StudySession.State.UNDERWAY -> {
+            val offersTime = model.state != StudySession.State.UNDERWAY && model.day.extraTime.available
+            val catchUp =
+                model.day.catchUp?.later?.takeIf {
+                    model.state != StudySession.State.REST && it.offered && it.lessons > 0 && !model.welcomesBack
+                }
+            if (!offersTime && catchUp == null) return
+
             Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (model.state != StudySession.State.UNDERWAY) MoreTime(model, viewModel, actions)
-                if (model.state != StudySession.State.REST) CatchUpLater(model, viewModel)
+                if (offersTime) MoreTime(model, viewModel, actions)
+                if (catchUp != null) CatchUpLater(catchUp, model, viewModel)
             }
         }
 
@@ -81,20 +92,22 @@ private fun MoreTime(
     actions: TodayActionHandlers,
 ) {
     val extraTime = model.day.extraTime
-    if (!extraTime.available) return
-
-    val minutes = formatNumber(extraTime.minutes.toDouble(), currentLocale())
-    val label = if (model.today.studiedToday) R.string.today_study_more_minutes else R.string.today_practice_minutes
-
-    OutlinedButton(
-        busy = viewModel.pending == TodayTap.KeepLearning,
+    val medium = isMediumLayout()
+    ExtraTimeButton(
+        extra = extraTime,
         onClick = actions.keepLearning,
+        busy = viewModel.pending == TodayTap.KeepLearning,
         enabled = viewModel.pending == null,
-        leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-    ) {
-        Text(stringResource(label, minutes))
-    }
-    if (viewModel.failed == TodayTap.KeepLearning) Failure(stringResource(R.string.today_save_failed))
+        failed = viewModel.failed == TodayTap.KeepLearning,
+        modifier = if (medium) Modifier else Modifier.fillMaxWidth(),
+        size = if (medium) ButtonSize.Small else ButtonSize.Medium,
+        label =
+            if (model.today.studiedToday) {
+                null
+            } else {
+                stringResource(R.string.today_practice_minutes, formatNumber(extraTime.minutes.toDouble(), currentLocale()))
+            },
+    )
 }
 
 /**
@@ -103,13 +116,11 @@ private fun MoreTime(
  */
 @Composable
 private fun CatchUpLater(
+    later: StudySessionCatchUpLater,
     model: TodayDayModel,
     viewModel: TodayViewModel,
 ) {
-    val later = model.day.catchUp?.later ?: return
     val lessons = later.lessons.toInt()
-
-    if (!later.offered || lessons == 0 || model.welcomesBack) return
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),

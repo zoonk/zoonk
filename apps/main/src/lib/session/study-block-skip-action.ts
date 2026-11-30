@@ -25,5 +25,8 @@ const inputSchema = setStudyBlockSkippedBodySchema
 
 export async function setStudyBlockSkippedAction(input: SetStudyBlockSkippedInput) {
   const parsed = inputSchema.safeParse(input);
-  return parsed.success ? setStudyBlockSkipped(parsed.data) : { status: "notSkippable" as const };
+
+  return parsed.success
+    ? setStudyBlockSkipped({ ...parsed.data, showsMapReview: true })
+    : { status: "notSkippable" as const };
 }

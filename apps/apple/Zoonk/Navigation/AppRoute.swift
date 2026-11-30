@@ -54,6 +54,7 @@ enum AppRoute: Hashable, Identifiable {
   /// The Mind maps page's reader: a goal's tab of maps one per screen, from `start` or this device's
   /// place.
   case mindMapStudy(goalId: String, tab: GoalMindMaps.Tab, start: MindMapPosition? = nil)
+  case mindMapReview(MindMapReview)
   case pronunciation(goalId: String? = nil)
   case conversation(conversationId: String)
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a

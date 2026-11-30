@@ -68,7 +68,6 @@ function StudyVisit({ deck, goalId, lessons, saved, start, view }: StudyProps) {
     <MindMapReader
       actions={actions}
       deck={deck}
-      goalId={goalId}
       hrefs={{
         chapter: "/content/chapters",
         exit: buildMindMapsHref({ page: "/mind-maps", tab: view }),
@@ -76,8 +75,8 @@ function StudyVisit({ deck, goalId, lessons, saved, start, view }: StudyProps) {
       }}
       lessons={lessons}
       saved={saved}
+      source={{ goalId, kind: "library", view }}
       start={start}
-      view={view}
     />
   );
 }

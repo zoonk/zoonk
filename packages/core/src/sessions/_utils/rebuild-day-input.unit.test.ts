@@ -67,6 +67,10 @@ const isRemedial = (block: PlannedBlock) =>
   block.payload.patternId !== null ||
   block.payload.returning !== null;
 
+const isMapReview = (block: PlannedBlock) => block.payload.maps !== null;
+
+const isQuestionReview = (block: PlannedBlock) => block.kind === "review" && !isMapReview(block);
+
 const newLessons = (blocks: readonly PlannedBlock[]) =>
   blocks
     .filter((block) => block.kind === "learn" && !isRemedial(block))
@@ -182,6 +186,43 @@ describe("an open day refreshed with a whole answer due (buildRemainingDay)", ()
 
     expect(essayBlocks(keptDay(0).blocks)).toMatchObject([
       { estimatedMinutes: 45, kind: "produce" },
+    ]);
+  });
+});
+
+describe("an exam eve's map review, kept while the day is rebuilt (refreshDaySession)", () => {
+  it("rebuilds the pending question review beside it, and plans no second map review", () => {
+    const input: SessionBuildInput = {
+      ...baseInput,
+      maps: [
+        { chapterId: "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01", lessonId: null },
+        { chapterId: "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02", lessonId: null },
+      ],
+      reviewPlanItemId: "review-day",
+    };
+
+    const opened = buildSessionBlocks(input);
+
+    const blocks = opened.blocks.map((block, index) => ({
+      ...block,
+      id: String(index),
+      status: "pending" as const,
+    }));
+
+    expect(blocks.filter((block) => isMapReview(block))).toHaveLength(1);
+    expect(blocks.filter((block) => isQuestionReview(block))).toHaveLength(1);
+
+    const rebuilt = buildRemainingDay({
+      dated: false,
+      input: { ...input, dailyMinutes: 30 },
+      kept: blocks.filter((block) => isMapReview(block)),
+      session: { blocks, plannedMinutes: opened.plannedMinutes },
+    });
+
+    expect(rebuilt.blocks.filter((block) => isMapReview(block))).toStrictEqual([]);
+
+    expect(rebuilt.blocks.filter((block) => isQuestionReview(block))).toMatchObject([
+      { payload: { planItemId: "review-day" } },
     ]);
   });
 });

@@ -84,6 +84,7 @@ export function SummaryExtraTime() {
     <ExtraTimeButton
       action={actions.addExtraTime}
       label={extraTime.lessons.length > 0 ? t("Keep learning") : undefined}
+      maps={extraTime.maps}
       minutes={extraTime.minutes}
     />
   );

@@ -215,10 +215,11 @@ private val SkipNoun.label: Int
 fun TaskBlockMenu(
     action: StudyBlockSkipAction,
     step: DayStep? = null,
+    label: String? = null,
     other: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
     if (action.skip == null && other == null) return
-    val description = if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
+    val description = label ?: if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
     StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)
         val skip = action.skip

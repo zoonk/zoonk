@@ -86,7 +86,7 @@ struct SessionScreen: View {
             if let summarySessionID {
               SessionSummaryView(sessionID: summarySessionID, stopped: false, isExplicit: true)
                 .loads(store.session(id: summarySessionID), refreshable: false)
-            } else if let sessionID = today.sessionID {
+            } else if let sessionID = playback.moment?.sessionId ?? today.sessionID {
               SessionContent(sessionID: sessionID)
             } else if let view = today.day, view.session.nextBlock != nil {
               // A day not opened yet shows its next step as Today read it; Start opens the day.
@@ -267,6 +267,11 @@ private struct NextStopView: View {
     router.playback.nextBlock(in: day)
   }
 
+  private var isMapReviewMoment: Bool {
+    guard let moment else { return false }
+    return moment.blocks.contains { $0.id == moment.blockId && $0.maps != nil }
+  }
+
   var body: some View {
     // The session never opens the lesson on its own: moving on only takes the card away. It says
     // the lesson is ready itself.
@@ -380,11 +385,13 @@ private struct NextStopView: View {
 
   @ViewBuilder
   private var upNext: some View {
-    if let next {
+    if let next, !isMapReviewMoment {
+      let showsReviewIntro = next.kind == .review && next.maps == nil
+
       Section {
         UpNextTitle(
           block: next,
-          line: next.kind == .review && !next.capsules.isEmpty
+          line: showsReviewIntro && !next.capsules.isEmpty
             && ReviewIntro.isEarly(goalID: goalID)
             ? ReviewIntro.earlyLine : next.detail)
 
@@ -392,7 +399,7 @@ private struct NextStopView: View {
           lessonLine
         }
 
-        if next.kind == .review {
+        if showsReviewIntro {
           ReviewIntro(block: next, isOpen: $isReviewIntroOpen)
         }
       } header: {
@@ -516,7 +523,7 @@ private struct NextStopView: View {
     table: "Session", comment: "A lesson its quality checks set aside")
 
   private var continueTitle: Text {
-    next?.status == .active
+    isMapReviewMoment || next?.status == .active
       ? Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       : Text(
         "Start", tableName: "Session", comment: "Opens the session's next block, not begun yet")

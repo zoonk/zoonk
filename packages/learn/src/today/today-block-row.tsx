@@ -9,12 +9,11 @@ import { TestOutStartLink } from "../_components/test-out-start-link";
 import { TITLE_ROW_CLASS, TRUNCATED_TITLE_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
 import { type MissionView } from "../missions/mission-links";
-import { MockSchedule } from "../mock/mock-schedule";
 import { isAlreadyFixed } from "../session/block-kind";
 import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
-import { NamedStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { useBlockTitle, useRemedialLine } from "../session/use-block-copy";
+import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
 import { getLessonAgainId, isFinished } from "./today-queue";
@@ -81,9 +80,28 @@ function useCountsTowardMission() {
     );
 }
 
-function RowName({ block, isNext }: { block: DayStep; isNext: boolean }) {
+function useRowStatus(status: DayStep["status"]): string {
   const t = useExtracted();
-  const title = useBlockTitle();
+
+  if (status === "completed") {
+    return t(", done");
+  }
+
+  return status === "skipped" ? t(", skipped") : "";
+}
+
+function RowName({
+  block,
+  isNext,
+  status,
+  title,
+}: {
+  block: DayStep;
+  isNext: boolean;
+  status: string;
+  title: string;
+}) {
+  const t = useExtracted();
   const countsTowardMission = useCountsTowardMission()(block);
 
   return (
@@ -94,9 +112,8 @@ function RowName({ block, isNext }: { block: DayStep; isNext: boolean }) {
       )}
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
-      {title(block)}
-      {block.status === "completed" && <span className="sr-only">{t(", done")}</span>}
-      {block.status === "skipped" && <span className="sr-only">{t(", skipped")}</span>}
+      {title}
+      {status && <span className="sr-only">{status}</span>}
       {countsTowardMission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
   );
@@ -130,7 +147,7 @@ function RowLines({
       {(showSubject || block.subjectExtra) && subject && (
         <span className={ROW_LINE_CLASS}>{subject}</span>
       )}
-      {!isFinished(block) && line && <span className={lineClass}>{line}</span>}
+      {(block.maps || !isFinished(block)) && line && <span className={lineClass}>{line}</span>}
 
       {isNext && block.canTestOut && block.chapterId && (
         <TestOutStartLink compact onStart={() => actions.startTestOut(block.chapterId ?? "")} />
@@ -150,22 +167,27 @@ function RowTarget({
   lessonAgainId: string | null;
   opens: boolean;
 }) {
-  const name = <RowName block={block} isNext={isNext} />;
+  const title = useBlockTitle()(block);
+  const status = useRowStatus(block.status);
+  const label = `${title}${status}`;
+  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
 
   if (lessonAgainId) {
     return (
-      <LessonAgainLink block={block} lessonId={lessonAgainId}>
+      <LessonAgainLink label={label} lessonId={lessonAgainId}>
         {name}
       </LessonAgainLink>
     );
   }
 
-  if (isFinished(block) || block.waitReason || block.preparing || !opens) {
+  const readsAgain = block.status === "completed" && Boolean(block.maps);
+
+  if ((isFinished(block) && !readsAgain) || block.waitReason || block.preparing || !opens) {
     return name;
   }
 
   return (
-    <RowOpen block={block} isNext={isNext}>
+    <RowOpen block={block} isNext={isNext} label={label}>
       {name}
     </RowOpen>
   );
@@ -183,39 +205,6 @@ function ExtraTag() {
         message: "Extra",
       })}
     </Badge>
-  );
-}
-
-function BlockOptions({
-  block,
-  onSkipChange,
-}: {
-  block: DayStep;
-  onSkipChange?: (block: DayStep) => void;
-}) {
-  const t = useExtracted();
-  const title = useBlockTitle();
-  const { actions } = useTodayScreen();
-  const label = t("More options for {title}", { title: title(block) });
-  const schedule = block.checkpoint?.mock && block.status === "pending" && block.planItemId;
-  const setSkipped = actions.setBlockSkipped;
-
-  if (schedule) {
-    return <MockSchedule menuLabel={label} planItemId={schedule} />;
-  }
-
-  return (
-    <NamedStudyBlockSkipMenu
-      block={block}
-      onSelect={
-        setSkipped &&
-        ((step) => {
-          onSkipChange?.(step);
-          return setSkipped(step);
-        })
-      }
-      row
-    />
   );
 }
 
@@ -281,7 +270,7 @@ export function BlockRow({
         className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9"
         data-slot="today-row-options"
       >
-        <BlockOptions block={block} onSkipChange={onSkipChange} />
+        <TodayBlockOptions block={block} onSkipChange={onSkipChange} />
       </div>
     </li>
   );

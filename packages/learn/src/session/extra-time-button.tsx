@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { PlayIcon } from "lucide-react";
+import { NetworkIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeSaveError } from "../_components/save-error";
 import { useSessionAction } from "./use-session-action";
@@ -12,6 +12,18 @@ const SIZE_CLASS = {
   small: "self-start",
 } as const;
 
+export function useMoreMapsLabel() {
+  const t = useExtracted();
+
+  return (count: number): string =>
+    t({
+      description:
+        "A button after the day's study, the day before an exam: it opens that many mind maps to review.",
+      message: "{count, plural, one {Review # mind map} other {Review # mind maps}}",
+      values: { count },
+    });
+}
+
 /**
  * More study after the day's list, on Today and on the day's summary. Core offers it only while
  * something is left to practice or learn, so a failure here is a connection problem worth retrying.
@@ -19,28 +31,34 @@ const SIZE_CLASS = {
 export function ExtraTimeButton({
   action,
   label,
+  maps = null,
   minutes,
   size = "small",
 }: {
   action: () => Promise<boolean>;
   label?: string;
+  maps?: number | null;
   minutes: number;
   size?: keyof typeof SIZE_CLASS;
 }) {
   const t = useExtracted();
+  const moreMapsLabel = useMoreMapsLabel();
   const { failed, isPending, run } = useSessionAction({ action });
+  const Icon = maps ? NetworkIcon : PlayIcon;
 
   return (
     <>
       <Button
         busy={isPending}
         className={SIZE_CLASS[size]}
-        icon={<PlayIcon aria-hidden="true" />}
+        icon={<Icon aria-hidden="true" />}
         size="sm"
         onClick={run}
         variant="outline"
       >
-        {label ?? t("Practice {minutes} more min", { minutes: String(minutes) })}
+        {maps
+          ? moreMapsLabel(maps)
+          : (label ?? t("Practice {minutes} more min", { minutes: String(minutes) }))}
       </Button>
 
       {failed && <ChangeSaveError />}

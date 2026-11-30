@@ -4946,7 +4946,6 @@ msgstr "、現在地"
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
 #: src/today/today-block-row.tsx
-#: src/today/today-row-open.tsx
 msgctxt "9G_42V"
 msgid ", done"
 msgstr "、完了"
@@ -5125,8 +5124,10 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "保存したレッスン"
 
+#. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/session/use-block-copy.ts
 #: src/syllabus/subject-chapters.tsx
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
@@ -12446,6 +12447,12 @@ msgctxt "8i8j-M"
 msgid "We couldn't stop for today. Try again."
 msgstr "今日の学習を終了できませんでした。もう一度試してください。"
 
+#. A button after the day's study, the day before an exam: it opens that many mind maps to review.
+#: src/session/extra-time-button.tsx
+msgctxt "o583aV"
+msgid "{count, plural, one {Review # mind map} other {Review # mind maps}}"
+msgstr "{count, plural, other {マインドマップを#個復習する}}"
+
 #: src/session/extra-time-button.tsx
 msgctxt "dWsizD"
 msgid "Practice {minutes} more min"
@@ -12871,6 +12878,12 @@ msgstr "今日の獲得報酬"
 msgctxt "HS4tNy"
 msgid "A live call"
 msgstr "リアルタイムの音声会話"
+
+#. Under "Mind maps", a study step: how many mind maps the learner reviews.
+#: src/session/use-block-copy.ts
+msgctxt "eIczPA"
+msgid "{count, plural, one {# map} other {# maps}}"
+msgstr "{count, plural, other {#個のマインドマップ}}"
 
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts

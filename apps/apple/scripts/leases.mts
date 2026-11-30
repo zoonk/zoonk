@@ -6,7 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { listCrashReports } from "../../../scripts/dev/crash-reports.mts";
 import { openExclusiveLock, tryExclusiveLock } from "../../../scripts/dev/exclusive-lock.mts";
 import { type QueueTurn, waitForTurn } from "../../../scripts/dev/queue.mts";
-import { deviceClaims } from "./device-claims.mts";
+import { DEVICE_CLAIM_HELP, deviceClaims } from "./device-claims.mts";
 import { joinWaitLine } from "./simulator-wait-line.mts";
 import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
 
@@ -133,7 +133,11 @@ function waitDetails({
       : [];
   });
 
-  return `${booted.length}/${getMaxBootedSimulators()} simulators booted${owners.length > 0 ? `\n  ${owners.join("\n  ")}` : ""}.`;
+  const help = [...relevant.keys()].some((udid) => claims.has(udid))
+    ? `\n  ${DEVICE_CLAIM_HELP}`
+    : "";
+
+  return `${booted.length}/${getMaxBootedSimulators()} simulators booted${owners.length > 0 ? `\n  ${owners.join("\n  ")}` : ""}.${help}`;
 }
 
 function reserveDevice({

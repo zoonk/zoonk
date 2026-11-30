@@ -1,6 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { showsMapReview } from "@/lib/study-client-features";
 import { studySessionError } from "@/lib/study-session-errors";
 import { setStudyBlockSkipped } from "@zoonk/core/sessions/set-study-block-skipped";
 import { setStudyBlockSkippedBodySchema } from "@zoonk/core/sessions/set-study-block-skipped-contract";
@@ -18,6 +19,7 @@ async function setBlockSkipped(
   const { shownDate, skipRevision, skipped, target, timeZone } = body;
 
   const result = await setStudyBlockSkipped({
+    showsMapReview: showsMapReview(request),
     skipRevision,
     skipped,
     target: { ...target, goalId, shownDate },

@@ -85,7 +85,7 @@ fun day(
         freshStart = null,
         examAccess = StudySessionExamAccess(includesMockExams = true),
         examTomorrow = false,
-        extraTime = StudyExtraTime(available = false, lessons = emptyList(), minutes = 10, reason = null),
+        extraTime = StudyExtraTime(available = false, lessons = emptyList(), maps = null, minutes = 10, reason = null),
         catchUp = null,
         lessonsComing = false,
         lessonsToPrepare = false,

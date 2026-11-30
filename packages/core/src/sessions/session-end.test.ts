@@ -458,7 +458,7 @@ describe("ending a session", () => {
 
     vi.setSystemTime(SESSION_NOW.getTime() + MS_PER_DAY);
 
-    const dayOver = { available: false, lessons: [], minutes: 10, reason: "dayOver" };
+    const dayOver = { available: false, lessons: [], maps: null, minutes: 10, reason: "dayOver" };
 
     const [view, summary] = await Promise.all([
       getStudySession({ input: {}, sessionId: session.id }),
@@ -503,7 +503,13 @@ describe("ending a session", () => {
       prisma.studySessionBlock.updateMany({ data: { status: "completed" }, where: { sessionId } }),
     ]);
 
-    const nothingLeft = { available: false, lessons: [], minutes: 0, reason: "nothingToStudy" };
+    const nothingLeft = {
+      available: false,
+      lessons: [],
+      maps: null,
+      minutes: 0,
+      reason: "nothingToStudy",
+    };
 
     const [summary, view] = await Promise.all([
       getStudySessionSummary({ input: {}, sessionId }),
@@ -529,6 +535,7 @@ describe("ending a session", () => {
     expect(summary.status === "ready" && summary.summary.extraTime).toStrictEqual({
       available: false,
       lessons: [],
+      maps: null,
       minutes: 0,
       reason: "nothingToStudy",
     });

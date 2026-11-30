@@ -54,6 +54,7 @@ function waitsForStart({
 
   return (
     !isSessionScreen(origin) &&
+    !block?.maps &&
     block?.kind !== "learn" &&
     block?.status !== "active" &&
     (step.blockId !== null || step.position === day.nextPosition)

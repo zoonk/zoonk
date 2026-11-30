@@ -58,7 +58,7 @@ fun apiHttpClient(configure: OkHttpClient.Builder.() -> Unit = {}): OkHttpClient
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
-        .addInterceptor(AcceptLanguage)
+        .addInterceptor(ClientHeaders)
         .apply(configure)
         .build()
 
@@ -66,7 +66,7 @@ fun apiHttpClient(configure: OkHttpClient.Builder.() -> Unit = {}): OkHttpClient
  * The locale the app shows, so the API answers in its language rather than one related to a device language
  * Zoonk lacks. Where a request has no IP country (local runs), the API reads the country from its region.
  */
-private val AcceptLanguage =
+private val ClientHeaders =
     Interceptor { chain ->
         val locales = LocaleListCompat.getDefault()
         val shown = shownLocale(List(locales.size()) { locales[it]!! })
@@ -74,6 +74,7 @@ private val AcceptLanguage =
             chain
                 .request()
                 .newBuilder()
+                .header("Zoonk-Client-Features", "map-review")
                 .header("Accept-Language", listOf(shown.language, shown.country).filter(String::isNotEmpty).joinToString("-"))
                 .build(),
         )

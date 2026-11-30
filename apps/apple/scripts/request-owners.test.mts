@@ -43,6 +43,8 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: restoring":
     "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
+  "Features/MindMaps/MindMapReader.swift: finishing":
+    "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: startingOver": "Goal setup's steps have no split.",

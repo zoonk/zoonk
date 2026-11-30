@@ -30,12 +30,14 @@ import { getBlueprintWritingTasks } from "./writing-block-tasks";
 export async function readSavedDayView({
   blueprint,
   session,
+  showsMapReview,
   timeZone,
   userId,
   weekDate,
 }: {
   blueprint?: ExamBlueprint | null;
   session: StudySessionRow;
+  showsMapReview?: boolean;
   timeZone: string;
   userId: string;
   weekDate?: Date;
@@ -50,6 +52,7 @@ export async function readSavedDayView({
       readDayProgress: readDayMissionProgress,
       readLessonStates,
       session,
+      showsMapReview,
       timeZone,
       userId,
       weekDate,

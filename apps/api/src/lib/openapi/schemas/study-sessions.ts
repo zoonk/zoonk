@@ -86,6 +86,13 @@ export const extraTimeSchema = z
         description:
           "The next lessons in plan order. On a mock day, up to three lessons are available to study one at a time; empty when it adds practice instead (every lesson is done), when it isn't available, and on a day with lessons of its own still to come (`lessonsComing`, `lessonsToPrepare`, `emptyDay`) or with nothing new",
       }),
+    maps: z
+      .int()
+      .positive()
+      .nullable()
+      .describe(
+        "The number of mind maps in the exam-eve extra study offer. Null for other offers and when extra time is unavailable.",
+      ),
     minutes: z.number().int().min(0),
     reason: z
       .enum(["dayOver", "nothingToStudy", "sessionNotFinished"])
