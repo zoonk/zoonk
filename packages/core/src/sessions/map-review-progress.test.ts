@@ -45,7 +45,9 @@ describe("finishing a mind map review", () => {
     });
 
     await expect(
-      prisma.learningEvent.findFirstOrThrow({ where: { lessonKind: "mapReview", userId: user.id } }),
+      prisma.learningEvent.findFirstOrThrow({
+        where: { lessonKind: "mapReview", userId: user.id },
+      }),
     ).resolves.toMatchObject({ endedAt: expect.any(Date), kind: "review" });
   });
 });
