@@ -41,6 +41,7 @@ struct StudySkipRequest: Encodable, Equatable, Sendable {
   let skipped: Bool
   let skipRevision: String?
   let timeZone: String
+  let noun: StudySkipNoun
 
   init?(_ block: StudyBlock, on day: StudyDay, goalID: String, timeZone: String) {
     guard let skip = block.skip else { return nil }
@@ -51,6 +52,7 @@ struct StudySkipRequest: Encodable, Equatable, Sendable {
     skipped = skip == .offer
     skipRevision = block.skipRevision
     self.timeZone = timeZone
+    noun = StudySkipNoun(block)
   }
 
   private enum CodingKeys: String, CodingKey {

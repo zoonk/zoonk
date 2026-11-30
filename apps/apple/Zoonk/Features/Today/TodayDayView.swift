@@ -157,7 +157,7 @@ struct TodayDayView: View {
       VStack(alignment: .leading, spacing: 6) {
         PageHeader(
           view.hasOnlySkippedBlocks
-            ? Text("Nothing else planned today", tableName: "Today")
+            ? Text("Nothing left for today", tableName: "Today")
             : Text("Today", tableName: "Today", comment: "Today tab's title"),
           supporting: dayLine
         ) {

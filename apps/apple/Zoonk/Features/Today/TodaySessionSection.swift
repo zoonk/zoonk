@@ -182,7 +182,7 @@ struct TodaySessionSection: View {
 
       if let skip = block.skip {
         rowMenu(block) {
-          StudySkipButton(skipped: skip == .offer) {
+          StudySkipButton(noun: StudySkipNoun(block), putBack: skip == .putBack) {
             pendingSkip = PendingSkip(position: block.position, skipped: skip == .offer)
             setSkipped(block)
           }

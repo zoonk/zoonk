@@ -4,25 +4,76 @@ func studyBlockOptionsLabel(_ block: StudyBlock) -> Text {
   Text("More options for \(block.displayTitle)", tableName: "Today")
 }
 
+/// What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this"
+/// never reads as one question.
+enum StudySkipNoun: Equatable, Sendable {
+  case call, challenge, lesson, practice, review, writing
+
+  init(_ block: StudyBlock) {
+    if block.isCall {
+      self = .call
+    } else if block.challenge != nil {
+      self = .challenge
+    } else if block.fullReview {
+      self = .review
+    } else {
+      self =
+        switch block.kind {
+        case .checkpoint: .challenge
+        case .learn: .lesson
+        case .practice: .practice
+        case .produce: .writing
+        case .review: .review
+        }
+    }
+  }
+}
+
 struct StudySkipButton: View {
-  let skipped: Bool
+  let noun: StudySkipNoun
+  var putBack = false
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
-      if skipped {
-        Label {
-          Text("Skip this for today", tableName: "Today")
-        } icon: {
-          Image(systemName: "calendar.badge.minus")
-        }
-      } else {
+      if putBack {
         Label {
           Text("Put back today", tableName: "Today")
         } icon: {
           Image(systemName: "calendar.badge.plus")
         }
+      } else {
+        Label {
+          skipLabel
+        } icon: {
+          Image(systemName: "calendar.badge.minus")
+        }
       }
+    }
+  }
+
+  private var skipLabel: Text {
+    switch noun {
+    case .call:
+      Text("Skip this call for today", tableName: "Today")
+    case .challenge:
+      Text("Skip this challenge for today", tableName: "Today")
+    case .lesson:
+      Text("Skip this lesson for today", tableName: "Today")
+    case .practice:
+      Text(
+        "Skip this practice for today", tableName: "Today",
+        comment: "A menu item that takes a practice block off today's study plan.")
+    case .review:
+      Text(
+        "Skip this review for today", tableName: "Today",
+        comment: "A menu item that takes a review block off today's study plan.")
+    case .writing:
+      Text(
+        "Skip this writing for today", tableName: "Today",
+        comment:
+          "A menu item that takes a writing exercise, or an exam's written answer, off today's study plan."
+      )
     }
   }
 }
@@ -87,7 +138,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
 
         if let skip {
           Section {
-            StudySkipButton(skipped: true) { submit(skip, session: session) }
+            StudySkipButton(noun: skip.noun) { submit(skip, session: session) }
               .disabled(action.isRunning)
           }
         }
