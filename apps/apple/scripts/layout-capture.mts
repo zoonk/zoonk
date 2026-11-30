@@ -1,5 +1,5 @@
 /**
- * Asks a Debug build running with `-ZOONK_LAYOUT_CAPTURE 1` for a capture of what's on screen. The
+ * Asks a Debug build with layout capture enabled for a capture of what's on screen. The
  * app draws its window once, measures that frame and returns it as the picture, so the picture and
  * the capture are one frame of one build. Adds the capture to a capture folder's `alignment.json`
  * and the picture's item to its `capture.json`. One process writes a folder at a time: two saves
@@ -11,18 +11,18 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { carryReads } from "../../../scripts/pr/carry.mts";
 import { type CaptureItem } from "../../../scripts/pr/media.mts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
-import { readCommand } from "./simulators.mts";
-
-const BUNDLE_ID = "com.zoonk.dev";
-const WAIT_MS = 15_000;
-const POLL_MS = 200;
+import {
+  enableLayoutCapture,
+  relaunchCommand,
+  requestCapture,
+} from "./layout-capture-requests.mts";
 
 export type Capture = {
   version: 1 | 2;
@@ -62,47 +62,6 @@ export function mergeCapture(captures: Capture[], capture: Capture): Capture[] {
   return [...captures.filter((existing) => existing !== same), capture];
 }
 
-async function appFolder(udid: string): Promise<string> {
-  const container = readCommand({
-    arguments: ["simctl", "get_app_container", udid, BUNDLE_ID, "data"],
-    command: "xcrun",
-  }).trim();
-
-  const folder = path.join(container, "Documents", "layout-capture");
-  await mkdir(folder, { recursive: true });
-  return folder;
-}
-
-/** The app checks for a request a few times a second and writes its answer whole. */
-async function answerOf(answer: string, deadline: number): Promise<unknown> {
-  const written = existsSync(answer) ? await stat(answer) : null;
-
-  if (written && written.size > 0) {
-    return JSON.parse(await readFile(answer, "utf8"));
-  }
-
-  if (Date.now() > deadline) {
-    throw new Error(
-      "The app didn't answer. Is a Debug build running with -ZOONK_LAYOUT_CAPTURE 1, and on screen?",
-    );
-  }
-
-  await new Promise((resolve) => {
-    setTimeout(resolve, POLL_MS);
-  });
-
-  return answerOf(answer, deadline);
-}
-
-async function requestCapture(folder: string, scenario: string, screen: string): Promise<unknown> {
-  const answer = path.join(folder, `${scenario}.json`);
-  await rm(answer, { force: true });
-  await rm(path.join(folder, `${scenario}.png`), { force: true });
-  await writeFile(path.join(folder, "request.json"), JSON.stringify({ scenario, screen }));
-
-  return answerOf(answer, Date.now() + WAIT_MS);
-}
-
 const sha256 = async (file: string) =>
   createHash("sha256")
     .update(await readFile(file))
@@ -111,6 +70,7 @@ const sha256 = async (file: string) =>
 async function main() {
   const { values } = parseArgs({
     options: {
+      enable: { type: "boolean" },
       out: { type: "string" },
       scenario: { type: "string" },
       screen: { type: "string" },
@@ -119,16 +79,32 @@ async function main() {
     },
   });
 
-  const { out, scenario, side, udid } = values;
+  const { enable, out, scenario, side, udid } = values;
+
+  if (udid && enable) {
+    await enableLayoutCapture(udid);
+
+    process.stdout.write(
+      `Layout capture enabled for future Debug launches. Relaunch: ${relaunchCommand(udid)}\n`,
+    );
+
+    return;
+  }
 
   if (!udid || !scenario || !out || (side !== "before" && side !== "after")) {
     throw new Error(
-      "Usage: layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>]",
+      "Usage: layout-capture.mts --udid <simulator> --enable\n       layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>]",
     );
   }
 
-  const folder = await appFolder(udid);
-  const answered = await requestCapture(folder, scenario, values.screen ?? scenario);
+  const folder = await enableLayoutCapture(udid);
+
+  const answered = await requestCapture({
+    folder,
+    scenario,
+    screen: values.screen ?? scenario,
+    udid,
+  });
 
   if (isJsonObject(answered) && typeof answered.error === "string") {
     throw new Error(`The app couldn't capture the screen: ${answered.error}`);

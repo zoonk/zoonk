@@ -4,14 +4,13 @@
   import Synchronization
   import UIKit
 
-  /// `ZOONK_LAYOUT_CAPTURE=1` (also a launch argument, `-ZOONK_LAYOUT_CAPTURE 1`) has the shared
-  /// pieces report what they laid out, and writes a capture of the screen whenever
-  /// `scripts/layout-capture.mts` asks: each part's frame in points, a text's first baseline, its
-  /// capitals and type role, each action's look, and the build the app came from. The web
-  /// checker reads it as it reads the web's. Without it,
-  /// every report is a no-op.
   enum LayoutCapture {
-    static let isOn = debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
+    static let folder = URL.documentsDirectory.appending(
+      path: "layout-capture", directoryHint: .isDirectory)
+
+    static let isOn =
+      debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
+      || FileManager.default.fileExists(atPath: folder.appending(path: "on").path)
   }
 
   // MARK: - What the pieces report
@@ -485,10 +484,6 @@
   enum LayoutCaptureRequests {
     private static var isStarted = false
 
-    static var folder: URL {
-      URL.documentsDirectory.appending(path: "layout-capture", directoryHint: .isDirectory)
-    }
-
     static func start() {
       guard !isStarted else { return }
       isStarted = true
@@ -507,6 +502,7 @@
     }
 
     private static func answer() {
+      let folder = LayoutCapture.folder
       let requestURL = folder.appending(path: "request.json")
 
       guard let data = try? Data(contentsOf: requestURL),
