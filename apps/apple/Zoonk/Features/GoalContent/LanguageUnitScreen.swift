@@ -562,10 +562,10 @@ struct LanguageUnitContent: View {
     }
   }
 
-  /// Where the unit sits, then the plan's lessons and their time; the lesson list counts how many
-  /// are done.
+  /// Where the unit sits, then all its lessons and their time; the lesson list counts how many of
+  /// the plan's are done.
   private var facts: [String] {
-    let lessons = planLessons(unit.lessons)
+    let lessons = unit.lessons
     let minutes = lessons.reduce(0) { $0 + $1.minutes }
 
     return [

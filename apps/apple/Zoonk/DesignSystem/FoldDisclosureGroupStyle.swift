@@ -3,7 +3,8 @@ import SwiftUI
 /// Every `DisclosureGroup` ends its label with the app's fold `DisclosureChevron`, down and turned
 /// up while open, where the system's points forward in the ink tint, heavier than a
 /// `NavigationLink` row's.
-/// What it opens follows indented, as the system's does; in a list, as rows of their own.
+/// What it opens follows indented, as the system's does; in a list, as rows of their own, whose
+/// hairlines start at the indent under a row with a mark.
 struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
   var opensUnderLabel = false
 
@@ -59,10 +60,13 @@ private struct Fold: View {
         : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
 
     if configuration.isExpanded {
+      let separatorStart = opensUnderLabel ? contentIndent : 0
+
       // A style's content gets the system's style back, so a fold inside one keeps this one.
       configuration.content
         .disclosureGroupStyle(.fold)
         .padding(.leading, contentIndent)
+        .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)
         .layoutNest()
     }

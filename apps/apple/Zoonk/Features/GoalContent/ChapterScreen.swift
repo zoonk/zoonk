@@ -234,10 +234,9 @@ private struct ChapterContent: View {
     }
   }
 
-  /// Where the chapter sits, then the plan's lessons and their time; the lesson list counts how
-  /// many are done.
+  /// Where the chapter sits, then all its lessons and their time; the lesson list counts how many
+  /// of the plan's are done.
   private var facts: [String] {
-    let lessons = planLessons(lessons)
     let minutes = lessons.reduce(0) { $0 + $1.minutes }
     let place = String(
       localized: "Chapter \(chapter.chapter.position)", table: "Plan",

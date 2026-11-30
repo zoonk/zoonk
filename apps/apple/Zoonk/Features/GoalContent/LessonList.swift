@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The lessons a unit or chapter page counts, as main's `getPlanLessons`: the ones the learner's
-/// plan holds (set aside included), or all of them when it holds none.
+/// The lessons a unit's or chapter's list counts done of, as main's `getPlanLessons`: the ones the
+/// learner's plan holds (set aside included), or all of them when it holds none.
 func planLessons(_ lessons: [GoalChapter.Lesson]) -> [GoalChapter.Lesson] {
   let planned = lessons.filter { $0.plan != .notPlanned }
   return planned.isEmpty ? lessons : planned
@@ -60,7 +60,6 @@ struct LessonListParts: Equatable {
 /// folding iPhone Duo doesn't close it; nil until the learner turns it, so it follows the lessons.
 struct LessonListSection: View {
   @Environment(AppRouter.self) private var router
-  @ScaledMetric(relativeTo: .body) private var markSize = 14.0
 
   let lessons: [GoalChapter.Lesson]
   /// Whether the next lesson stands out as the learner's place, as on main.
@@ -71,22 +70,17 @@ struct LessonListSection: View {
     let parts = LessonListParts(lessons)
 
     Section {
-      rows(parts.listed, upNext: upNext)
+      rows(parts.listed, upNext: upNext, endsList: !parts.leftOut.isEmpty)
 
       if !parts.leftOut.isEmpty {
         DisclosureGroup(
           isExpanded: Binding(
             get: { showsLeftOut ?? parts.opensLeftOut }, set: { showsLeftOut = $0 })
         ) {
-          rows(parts.leftOut, upNext: false)
+          rows(parts.leftOut, upNext: false, startsUnderLabel: true)
         } label: {
           ListRow(Text("Not in your plan", tableName: "Plan")) {
-            // Main's lucide ListPlus.
-            Image(systemName: "text.badge.plus")
-              .resizable()
-              .scaledToFit()
-              .frame(width: markSize, height: markSize)
-              .accessibilityHidden(true)
+            KindMark(kind: .lesson)
           } trailing: {
             Text(parts.leftOut.count, format: .number)
           }
@@ -104,7 +98,10 @@ struct LessonListSection: View {
     }
   }
 
-  private func rows(_ rows: [LessonListParts.Numbered], upNext: Bool) -> some View {
+  private func rows(
+    _ rows: [LessonListParts.Numbered], upNext: Bool, endsList: Bool = false,
+    startsUnderLabel: Bool = false
+  ) -> some View {
     let highest = rows.last?.number
 
     return ForEach(rows) { row in
@@ -116,6 +113,11 @@ struct LessonListSection: View {
         LessonRow(lesson: row.lesson, number: row.number, highestNumber: highest, isNext: isNext)
       }
       .currentRow(isNext)
+      .listRowSeparator(
+        endsList && row.id == rows.last?.id ? .hidden : .automatic, edges: .bottom
+      )
+      .listRowSeparator(
+        startsUnderLabel && row.id == rows.first?.id ? .hidden : .automatic, edges: .top)
     }
   }
 
@@ -132,7 +134,7 @@ struct LessonListSection: View {
 }
 
 /// Main's lesson list row: numbered in the chapter or unit, its minutes at the trailing edge, or
-/// "Not scheduled" for a lesson the plan set aside.
+/// "Anytime" for a lesson the plan set aside.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
   let number: Int
@@ -149,9 +151,10 @@ struct LessonRow: View {
     } trailing: {
       if lesson.plan == .setAside && lesson.state != .done {
         Text(
-          "Not scheduled", tableName: "Plan",
+          "Anytime", tableName: "Plan",
           comment:
-            "On a lesson the learner's plan still counts but gave no day, so Today won't bring it")
+            "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it"
+        )
       } else if lesson.minutes > 0 {
         Text(planDurationText(minutes: Double(lesson.minutes)))
       }
