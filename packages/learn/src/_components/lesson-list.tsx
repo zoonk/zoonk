@@ -67,8 +67,8 @@ function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
       <ListRowTrailing>
         {t({
           description:
-            "On a lesson the learner's plan still counts but gave no day, so Today won't bring it",
-          message: "Not scheduled",
+            "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it",
+          message: "Anytime",
         })}
       </ListRowTrailing>
     );

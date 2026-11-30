@@ -542,11 +542,11 @@ msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "Daha sonra"
 
-#. On a lesson the learner's plan still counts but gave no day, so Today won't bring it
+#. On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it
 #: src/_components/lesson-list.tsx
-msgctxt "pyXjlj"
-msgid "Not scheduled"
-msgstr "Gün belirlenmedi"
+msgctxt "AwhX1o"
+msgid "Anytime"
+msgstr "İstediğin zaman"
 
 #: src/_components/lesson-list.tsx
 #: src/journey/phase-details.tsx
