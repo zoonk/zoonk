@@ -91,7 +91,7 @@ export function TodayHeading({ className }: { className?: string }) {
     <PageHeader className={className}>
       <PageHeaderContent className="w-full">
         <div className={cn(TITLE_ROW_CLASS, "items-baseline")}>
-          <PageTitle>{allSkipped ? t("Nothing else planned today") : t("Today")}</PageTitle>
+          <PageTitle>{allSkipped ? t("Nothing left for today") : t("Today")}</PageTitle>
           <DayTime className="text-2xl" />
         </div>
 

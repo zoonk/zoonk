@@ -12663,14 +12663,42 @@ msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other 
 msgstr "{completed, plural, =0 {# / {total} tamamlandı} other {# / {total} tamamlandı}}"
 
 #: src/session/study-block-skip-menu.tsx
+msgctxt "zvA5Hp"
+msgid "Skip this call for today"
+msgstr "Bugünlük bu sohbeti atla"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "ktrmLR"
+msgid "Skip this challenge for today"
+msgstr "Bu meydan okumayı bugünlük atla"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "hghk9p"
+msgid "Skip this lesson for today"
+msgstr "Bu dersi bugünlük atla"
+
+#. A menu item that takes a practice block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mQr-Qz"
+msgid "Skip this practice for today"
+msgstr "Bu çalışmayı bugünlük atla"
+
+#. A menu item that takes a review block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mTTGVX"
+msgid "Skip this review for today"
+msgstr "Bu tekrarı bugünlük atla"
+
+#. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "QHZcVg"
+msgid "Skip this writing for today"
+msgstr "Bu yazma çalışmasını bugünlük atla"
+
+#: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "Bugün için plana geri ekle"
-
-#: src/session/study-block-skip-menu.tsx
-msgctxt "kLd4Aa"
-msgid "Skip this for today"
-msgstr "Bugünlük atla"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13643,9 +13671,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} için {days, plural, other {# gün}} kaldı"
 
 #: src/today/today-heading.tsx
-msgctxt "q-oJR2"
-msgid "Nothing else planned today"
-msgstr "Bugün için başka plan yok"
+msgctxt "F6jPp9"
+msgid "Nothing left for today"
+msgstr "Bugün için yapılacak bir şey kalmadı"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

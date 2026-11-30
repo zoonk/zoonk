@@ -106,6 +106,7 @@ export function SessionBlockClient({
 
   return (
     <TaskStudyBlockSkip
+      block={detail.block}
       offer={toStudyBlockSkip(detail.block, { goalId: goal.id, localDate: session.localDate })}
     >
       <QuestionBlock

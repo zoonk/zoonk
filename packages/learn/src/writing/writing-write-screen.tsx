@@ -131,6 +131,7 @@ export function WriteScreen({
           {skip && status !== "pending" && (
             <TaskHeaderMenu>
               <StudyBlockSkipItem
+                noun={skip.noun}
                 onSelect={async () => {
                   if (skipping) {
                     return;
@@ -140,7 +141,7 @@ export function WriteScreen({
                   draft.lock(true);
 
                   try {
-                    await skip(draft.flush);
+                    await skip.skip(draft.flush);
                   } finally {
                     draft.lock(false);
                     setSkipping(false);

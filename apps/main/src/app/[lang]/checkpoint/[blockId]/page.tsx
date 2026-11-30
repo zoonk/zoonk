@@ -69,7 +69,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "notStarted" && session) {
     return (
       <MainLearnProvider>
-        <TaskStudyBlockSkip offer={skip}>
+        <TaskStudyBlockSkip noun="call" offer={skip}>
           <CheckpointCallPreviewClient
             blockId={blockId}
             buddy={buddy}
@@ -84,7 +84,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "preparing") {
     return (
       <MainLearnProvider>
-        <TaskStudyBlockSkip offer={skip}>
+        <TaskStudyBlockSkip noun="call" offer={skip}>
           <CheckpointCallClient blockId={blockId} unitTitle={call.unitTitle} />
         </TaskStudyBlockSkip>
       </MainLearnProvider>

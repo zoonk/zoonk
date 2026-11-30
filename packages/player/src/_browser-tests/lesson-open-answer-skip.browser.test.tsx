@@ -59,7 +59,7 @@ describe("open answer skip", () => {
     const skip = vi.fn(() => Promise.resolve());
 
     render(
-      <StudyBlockSkipContext value={skip}>
+      <StudyBlockSkipContext value={{ noun: "lesson", skip }}>
         {lessonPlayerElement({ adapters, lesson })}
       </StudyBlockSkipContext>,
     );
@@ -70,7 +70,7 @@ describe("open answer skip", () => {
       .element(page.getByRole("menuitem", { exact: true, name: SKIP_WRITING }))
       .toBeVisible();
 
-    await page.getByRole("menuitem", { exact: true, name: "Skip this for today" }).click();
+    await page.getByRole("menuitem", { exact: true, name: "Skip this lesson for today" }).click();
     expect(skip).toHaveBeenCalledOnce();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
     await expect.element(page.getByRole("textbox")).toBeVisible();

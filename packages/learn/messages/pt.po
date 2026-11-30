@@ -12663,14 +12663,42 @@ msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other 
 msgstr "{completed, plural, =0 {# de {total} concluídos} one {# de {total} concluído} other {# de {total} concluídos}}"
 
 #: src/session/study-block-skip-menu.tsx
+msgctxt "zvA5Hp"
+msgid "Skip this call for today"
+msgstr "Pular esta conversa por hoje"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "ktrmLR"
+msgid "Skip this challenge for today"
+msgstr "Pular este desafio por hoje"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "hghk9p"
+msgid "Skip this lesson for today"
+msgstr "Pular esta aula por hoje"
+
+#. A menu item that takes a practice block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mQr-Qz"
+msgid "Skip this practice for today"
+msgstr "Pular esta prática por hoje"
+
+#. A menu item that takes a review block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mTTGVX"
+msgid "Skip this review for today"
+msgstr "Pular esta revisão por hoje"
+
+#. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "QHZcVg"
+msgid "Skip this writing for today"
+msgstr "Pular esta atividade de escrita por hoje"
+
+#: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "Incluir de novo hoje"
-
-#: src/session/study-block-skip-menu.tsx
-msgctxt "kLd4Aa"
-msgid "Skip this for today"
-msgstr "Pular por hoje"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13643,9 +13671,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} em {days, plural, one {# dia} other {# dias}}"
 
 #: src/today/today-heading.tsx
-msgctxt "q-oJR2"
-msgid "Nothing else planned today"
-msgstr "Nada mais planejado para hoje"
+msgctxt "F6jPp9"
+msgid "Nothing left for today"
+msgstr "Nada mais para hoje"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

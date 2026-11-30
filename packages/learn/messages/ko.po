@@ -12663,14 +12663,42 @@ msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other 
 msgstr "{completed, plural, =0 {#/{total} 완료} other {#/{total} 완료}}"
 
 #: src/session/study-block-skip-menu.tsx
+msgctxt "zvA5Hp"
+msgid "Skip this call for today"
+msgstr "오늘 대화 건너뛰기"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "ktrmLR"
+msgid "Skip this challenge for today"
+msgstr "오늘 챌린지 건너뛰기"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "hghk9p"
+msgid "Skip this lesson for today"
+msgstr "오늘 레슨 건너뛰기"
+
+#. A menu item that takes a practice block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mQr-Qz"
+msgid "Skip this practice for today"
+msgstr "오늘 연습 건너뛰기"
+
+#. A menu item that takes a review block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mTTGVX"
+msgid "Skip this review for today"
+msgstr "오늘 복습 건너뛰기"
+
+#. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "QHZcVg"
+msgid "Skip this writing for today"
+msgstr "오늘 쓰기 건너뛰기"
+
+#: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "오늘 다시 넣기"
-
-#: src/session/study-block-skip-menu.tsx
-msgctxt "kLd4Aa"
-msgid "Skip this for today"
-msgstr "오늘은 건너뛰기"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13643,9 +13671,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam}까지 {days, plural, other {#일}}"
 
 #: src/today/today-heading.tsx
-msgctxt "q-oJR2"
-msgid "Nothing else planned today"
-msgstr "오늘은 더 이상 계획된 항목이 없어요"
+msgctxt "F6jPp9"
+msgid "Nothing left for today"
+msgstr "오늘 남은 학습 없음"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

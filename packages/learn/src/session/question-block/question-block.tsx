@@ -13,11 +13,7 @@ import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { type MomentCeremony } from "../moment-ceremony";
 import { SessionFrame } from "../session-frame";
 import { type StudyBlock, type StudyBlockDetail } from "../session-types";
-import {
-  StudyBlockSkipItem,
-  TaskStudyBlockSkipMenu,
-  useStudyBlockSkip,
-} from "../study-block-skip-menu";
+import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
 import { StudyMoment } from "../study-moment";
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
@@ -126,7 +122,6 @@ function getVoteTarget({
 function BlockMenu({ target }: { target: ReturnType<typeof getVoteTarget> }) {
   const t = useExtracted();
 
-  const skip = useStudyBlockSkip();
   const label = t("Question options");
 
   if (!target) {
@@ -135,7 +130,7 @@ function BlockMenu({ target }: { target: ReturnType<typeof getVoteTarget> }) {
 
   return (
     <ContentFeedbackMenu label={label} screen="question-block" target={target}>
-      {skip && <StudyBlockSkipItem onSelect={skip} />}
+      <TaskStudyBlockSkipItem />
     </ContentFeedbackMenu>
   );
 }

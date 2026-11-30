@@ -22,11 +22,7 @@ import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
 import { type MomentCeremony } from "../session/moment-ceremony";
 import { QuestionBlockHeader } from "../session/question-block/question-block-header";
-import {
-  StudyBlockSkipItem,
-  TaskStudyBlockSkipMenu,
-  useStudyBlockSkip,
-} from "../session/study-block-skip-menu";
+import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { type LessonHref } from "./drill/drill-types";
 import {
   type PracticeEntry,
@@ -80,7 +76,6 @@ function QuestionMenu({ run }: { run: Run }) {
   const { phase } = run.state;
   const timed = run.step?.entry.drill.timeLimitSeconds !== null;
 
-  const skip = useStudyBlockSkip();
   const label = t("Question options");
 
   if (!run.step || isOver(phase.kind)) {
@@ -101,7 +96,7 @@ function QuestionMenu({ run }: { run: Run }) {
           : { contentId: run.step.question?.itemId ?? "", contentKind: "item" }
       }
     >
-      {skip && <StudyBlockSkipItem onSelect={skip} />}
+      <TaskStudyBlockSkipItem />
     </ContentFeedbackMenu>
   );
 }

@@ -12663,14 +12663,42 @@ msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other 
 msgstr "{completed, plural, =0 {# von {total} erledigt} other {# von {total} abgeschlossen}}"
 
 #: src/session/study-block-skip-menu.tsx
+msgctxt "zvA5Hp"
+msgid "Skip this call for today"
+msgstr "Dieses Gespräch heute überspringen"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "ktrmLR"
+msgid "Skip this challenge for today"
+msgstr "Diese Herausforderung heute überspringen"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "hghk9p"
+msgid "Skip this lesson for today"
+msgstr "Diese Lektion heute überspringen"
+
+#. A menu item that takes a practice block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mQr-Qz"
+msgid "Skip this practice for today"
+msgstr "Diese Übung heute überspringen"
+
+#. A menu item that takes a review block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mTTGVX"
+msgid "Skip this review for today"
+msgstr "Diese Wiederholung heute überspringen"
+
+#. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "QHZcVg"
+msgid "Skip this writing for today"
+msgstr "Diese Schreibaufgabe heute überspringen"
+
+#: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "Heute wieder einplanen"
-
-#: src/session/study-block-skip-menu.tsx
-msgctxt "kLd4Aa"
-msgid "Skip this for today"
-msgstr "Für heute überspringen"
 
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-block-row.tsx
@@ -13643,9 +13671,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} in {days, plural, one {# Tag} other {# Tagen}}"
 
 #: src/today/today-heading.tsx
-msgctxt "q-oJR2"
-msgid "Nothing else planned today"
-msgstr "Für heute ist nichts Weiteres geplant"
+msgctxt "F6jPp9"
+msgid "Nothing left for today"
+msgstr "Für heute ist nichts mehr übrig"
 
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"

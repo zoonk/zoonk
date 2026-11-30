@@ -103,7 +103,7 @@ test.describe("Today's mistakes", () => {
     const start = page.getByRole("button", { exact: true, name: "Fix 1 mistake" });
 
     await options.click();
-    await page.getByRole("menuitem", { name: "Skip this for today" }).click();
+    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
     await expect(fold).toBeFocused();
     await expect(start).toHaveCount(0);
 
@@ -117,7 +117,7 @@ test.describe("Today's mistakes", () => {
     await start.click();
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
     await page.getByRole("button", { name: "Question options" }).click();
-    await page.getByRole("menuitem", { name: "Skip this for today" }).click();
+    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
     await expect(page).toHaveURL(/\/today$/u);
     await expect(fold).toBeVisible();
 

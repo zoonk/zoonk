@@ -16,7 +16,7 @@ import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { usePracticeVerb } from "../../conversation/tutor-offer-card";
 import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
 import {
-  StudyBlockSkipItem,
+  TaskStudyBlockSkipItem,
   TaskStudyBlockSkipMenu,
   useStudyBlockSkip,
 } from "../../session/study-block-skip-menu";
@@ -104,7 +104,7 @@ function RuleMenu({ pattern }: { pattern: MistakePatternView }) {
           <BookOpenIcon aria-hidden="true" />
           {t("See the rule")}
         </DropdownMenuItem>
-        {skip && <StudyBlockSkipItem onSelect={skip} />}
+        <TaskStudyBlockSkipItem />
       </TaskHeaderMenu>
 
       <Drawer onOpenChange={setOpen} open={open}>
