@@ -9,11 +9,11 @@ import { TestOutStartLink } from "../_components/test-out-start-link";
 import { TITLE_ROW_CLASS, TRUNCATED_TITLE_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
 import { type MissionView } from "../missions/mission-links";
-import { MockSchedule } from "../mock/mock-schedule";
 import { isAlreadyFixed } from "../session/block-kind";
 import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
 import { useBlockTitle, useRemedialLine } from "../session/use-block-copy";
+import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
 import { getLessonAgainId, isFinished } from "./today-queue";
@@ -215,11 +215,14 @@ function ExtraTag() {
 export function BlockRow({
   block,
   isNext,
+  onSkipChange,
   opens = true,
   showSubject,
 }: {
   block: DayStep;
   isNext: boolean;
+  /** Called as the learner skips the row or puts it back, before the day reads again. */
+  onSkipChange?: (block: DayStep) => void;
   opens?: boolean;
   showSubject: boolean;
 }) {
@@ -234,6 +237,7 @@ export function BlockRow({
         getRowClass({ isNext }),
         lessonAgainId && "[@media(hover:hover)]:has-[a:hover]:before:bg-muted/70",
       )}
+      data-position={block.position}
       data-slot={isNext ? "today-next" : undefined}
     >
       <span className={ROW_MARK_CLASS}>
@@ -245,9 +249,6 @@ export function BlockRow({
           <RowTarget block={block} isNext={isNext} lessonAgainId={lessonAgainId} opens={opens} />
 
           <RowLines block={block} isNext={isNext} showSubject={showSubject} />
-          {block.checkpoint?.mock && block.status === "pending" && block.planItemId && (
-            <MockSchedule planItemId={block.planItemId} />
-          )}
         </div>
 
         {(block.extra || !finished) && (
@@ -263,6 +264,13 @@ export function BlockRow({
             {!finished && !isAlreadyFixed(block) && <RowTime minutes={block.estimatedMinutes} />}
           </span>
         )}
+      </div>
+
+      <div
+        className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9"
+        data-slot="today-row-options"
+      >
+        <TodayBlockOptions block={block} onSkipChange={onSkipChange} />
       </div>
     </li>
   );

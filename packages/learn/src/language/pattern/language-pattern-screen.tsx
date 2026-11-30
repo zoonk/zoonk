@@ -15,6 +15,11 @@ import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { usePracticeVerb } from "../../conversation/tutor-offer-card";
 import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
+import {
+  TaskStudyBlockSkipItem,
+  TaskStudyBlockSkipMenu,
+  useStudyBlockSkip,
+} from "../../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame";
 import { PatternDrillQuestion, PatternDrillResult } from "./pattern-drill";
 import { PatternIntro, PatternRule, PatternSlip, TyposNote } from "./pattern-intro";
@@ -86,14 +91,20 @@ function TyposPattern({
 function RuleMenu({ pattern }: { pattern: MistakePatternView }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
+  const skip = useStudyBlockSkip();
 
   return (
-    <div className="with-aside:hidden">
+    <div className={skip ? undefined : "with-aside:hidden"}>
       <TaskHeaderMenu>
-        <DropdownMenuItem aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <DropdownMenuItem
+          className="with-aside:hidden"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           <BookOpenIcon aria-hidden="true" />
           {t("See the rule")}
         </DropdownMenuItem>
+        <TaskStudyBlockSkipItem />
       </TaskHeaderMenu>
 
       <Drawer onOpenChange={setOpen} open={open}>
@@ -169,6 +180,7 @@ export function LanguagePatternScreen({
             <TaskMainButton onClick={drill.start}>{practice}</TaskMainButton>
           </TaskActions>
         }
+        headerEnd={<TaskStudyBlockSkipMenu />}
         headerTitle={<TaskHeaderTitle title={t("Mistake pattern")} />}
       >
         <PatternIntro pattern={pattern} />

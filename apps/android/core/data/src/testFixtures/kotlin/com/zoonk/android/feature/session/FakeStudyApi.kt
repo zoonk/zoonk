@@ -10,6 +10,8 @@ import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyBlockOpeningTarget
+import com.zoonk.api.models.StudyBlockSkipInput
+import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import kotlinx.coroutines.CompletableDeferred
@@ -24,6 +26,8 @@ fun opening(
 
 class FakeStudyApi : StudyApi {
     val opened = mutableListOf<OpenStudyDayRequest>()
+    val skips = mutableListOf<Pair<UUID, StudyBlockSkipInput>>()
+    var skipResult: StudyBlockSkipResult? = null
     val targets = mutableListOf<StudyBlockOpeningTarget>()
     val added = mutableListOf<UUID>()
     val written = mutableListOf<String>()
@@ -49,6 +53,15 @@ class FakeStudyApi : StudyApi {
     var generation = LessonGeneration(generationId = "run-1", status = LessonGeneration.Status.GENERATING)
     var session: StudySession = decodeFixture("study-session")
     var studySummary: StudySessionSummary = decodeFixture("study-session-summary")
+
+    override suspend fun setBlockSkipped(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: StudyBlockSkipInput,
+    ): StudyBlockSkipResult {
+        skips += goalId to body
+        return requireNotNull(skipResult)
+    }
 
     override suspend fun startWriting(
         session: AuthenticatedSession,

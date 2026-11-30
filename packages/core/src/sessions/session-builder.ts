@@ -161,14 +161,9 @@ function buildDayBlocks(day: SessionBuildInput) {
   }
 
   const rest = buildMixedDay(input, dayBudget);
+  const plannedMinutes = redoMinutes + rest.plannedMinutes;
 
-  return redos.length > 0
-    ? {
-        ...rest,
-        blocks: [...redos, ...rest.blocks],
-        plannedMinutes: redoMinutes + rest.plannedMinutes,
-      }
-    : rest;
+  return redos.length > 0 ? { ...rest, blocks: [...redos, ...rest.blocks], plannedMinutes } : rest;
 }
 
 function buildMixedDay(input: SessionBuildInput, dayBudget: number) {

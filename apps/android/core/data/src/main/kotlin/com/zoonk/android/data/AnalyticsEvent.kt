@@ -115,6 +115,12 @@ sealed class AnalyticsEvent(
 
     data object TodayViewed : AnalyticsEvent("Today Viewed")
 
+    data class StudyBlockSkip(
+        val kind: String,
+        val surface: String,
+        val skipped: Boolean,
+    ) : AnalyticsEvent(if (skipped) "Study Block Skipped" else "Study Block Put Back", mapOf("block_kind" to kind, "surface" to surface))
+
     data object LogbookViewed : AnalyticsEvent("Logbook Viewed")
 
     /** [insightId] tells insights apart; main sends only their kind. */

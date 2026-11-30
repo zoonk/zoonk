@@ -5,6 +5,8 @@ import SwiftUI
 struct PatternScreen: View {
   let patternId: String
   var inDay = false
+  var sessionId: String?
+  var blockId: String?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -40,6 +42,10 @@ struct PatternScreen: View {
           content(pattern)
         }
       }
+      .studySkipOptions(
+        inDay && finished == nil && !isSaving
+          ? blockId.map { .task(.block($0), sessionID: sessionId) } : nil
+      )
       .navigationBarTitleDisplayMode(.inline)
       .taskClose {
         PracticeCloseButton { close() }

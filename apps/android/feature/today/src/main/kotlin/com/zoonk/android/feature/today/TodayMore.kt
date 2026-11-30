@@ -5,15 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,7 +59,7 @@ internal fun TodayMore(
                 ChallengeLink(model, actions)
                 LinkRow(
                     text = stringResource(R.string.today_practice_with_buddy, buddyName),
-                    leading = { MarkIcon(R.drawable.ic_forum, size = 16.dp) },
+                    leading = { MarkIcon(R.drawable.ic_chat_bubble, size = 16.dp) },
                 ) { actions.navigate(AppRoute.Buddy()) }
             }
         }
@@ -162,25 +159,21 @@ private fun ChallengeLink(
         text = stringResource(if (mock) R.string.today_see_day_mock else R.string.today_see_day_challenge, weekday),
         leading = { KindDot(if (mock) LearnKind.Mock else LearnKind.Challenge) },
     ) { actions.navigate(AppRoute.Challenge(planItemId.toString(), model.day.sessionId?.toString())) }
+    HorizontalDivider()
 }
 
 @Composable
 private fun LinkRow(
     text: String,
     leading: @Composable () -> Unit,
-    trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    Column {
-        ListRow(
-            headline = { Text(text) },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            onClick = onClick,
-            leading = leading,
-            meta = trailing,
-        )
-        HorizontalDivider()
-    }
+    ListRow(
+        headline = { Text(text) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = onClick,
+        leading = leading,
+    )
 }
 
 @Composable

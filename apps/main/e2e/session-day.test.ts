@@ -345,6 +345,14 @@ test.describe("Today's session", () => {
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: practice.id } }),
     ).resolves.toMatchObject({ startedAt: null, status: "pending" });
 
+    await page.getByRole("button", { name: "More options for Practice" }).click();
+
+    await expect(
+      page.getByRole("menuitem", { name: "Skip this practice for today" }),
+    ).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
     await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
     await expect(page.getByRole("heading", { name: /^Practice one/u })).toBeVisible();
     await page.context().close();

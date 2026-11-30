@@ -26,11 +26,12 @@ enum AppRoute: Hashable, Identifiable {
   /// course or chapter), where main asks its first question.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false)
+    opening: LessonOpening? = nil, activated: Bool = false, blockId: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   /// `inDay`: opened from its row on Today, so it ends by going on into the day.
-  case pattern(patternId: String, inDay: Bool = false)
+  case pattern(
+    patternId: String, inDay: Bool = false, sessionId: String? = nil, blockId: String? = nil)
   /// `resultId` opens a test-out already sent, as it was recorded.
   case testOut(chapterId: String, resultId: String? = nil)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
@@ -41,7 +42,7 @@ enum AppRoute: Hashable, Identifiable {
   /// A language course's level test and its level test-outs; `testOutFirst` picks the test-out,
   /// as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
-  case challenge(planItemId: String, sessionId: String? = nil)
+  case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)
   /// `start`: what opening it answered, from the tap that opened it.
   case essay(blockId: String, start: WritingStart? = nil)

@@ -2,8 +2,10 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
+import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { withQuery } from "@/lib/with-query";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
@@ -70,13 +72,20 @@ async function ChallengeContent({ params, searchParams }: Props) {
     });
   }
 
+  const skip = await readStudyBlockSkip(
+    challenge.blockId,
+    (block) => block.planItemId === planItemId,
+  );
+
   return (
     <MainLearnProvider>
-      <ChallengeClient
-        challenge={challenge}
-        moved={movedBy ? { changeId: movedBy, effect: result.moved ?? null } : null}
-        sessionId={sessionId}
-      />
+      <TaskStudyBlockSkip offer={skip}>
+        <ChallengeClient
+          challenge={challenge}
+          moved={movedBy ? { changeId: movedBy, effect: result.moved ?? null } : null}
+          sessionId={sessionId}
+        />
+      </TaskStudyBlockSkip>
     </MainLearnProvider>
   );
 }

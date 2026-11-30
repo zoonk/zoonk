@@ -280,6 +280,11 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
     case skipped
   }
 
+  enum Skip: String, OmittableAPIContent, Sendable {
+    case offer
+    case putBack
+  }
+
   enum WaitReason: String, UnknownAPIValue, Sendable {
     case unrecognized
     case challenge
@@ -375,6 +380,8 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
   let reinforcement: Bool
   let returning: Returning?
   let screen: Screen
+  let skip: Skip?
+  let skipRevision: String?
   var status: Status
   let subject: String?
   /// Set on a lesson of the exam's optional study, such as its strategy, which the row names
@@ -503,8 +510,8 @@ struct StudyWeek: Decodable, Equatable, Sendable {
 }
 
 /// Core's `DayBlockRef`: opening the day with it resolves only to that same work.
-struct DayBlockRef: Encodable, Equatable, Sendable {
-  struct Flags: Encodable, Equatable, Sendable {
+struct DayBlockRef: Encodable, Hashable, Sendable {
+  struct Flags: Encodable, Hashable, Sendable {
     let extra: Bool
     let fullReview: Bool
     let mapReview: Bool
@@ -540,7 +547,7 @@ struct DayBlockRef: Encodable, Equatable, Sendable {
 
   /// A mock carries its identity; any other checkpoint has none at all, and its phase is null when
   /// it has none.
-  struct Checkpoint: Encodable, Equatable, Sendable {
+  struct Checkpoint: Encodable, Hashable, Sendable {
     let kind: String
     let mock: Bool
     let mockIdentity: StudyBlock.Checkpoint.MockIdentity?

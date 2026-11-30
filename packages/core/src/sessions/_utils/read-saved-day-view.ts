@@ -9,7 +9,7 @@ import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { readBlockPayload } from "../block-payload";
 import { toDayBlockRef } from "../day-block";
-import { getNextBlock } from "../day-blocks";
+import { getNextBlock, hasOnlySkippedBlocks } from "../day-blocks";
 import { withDayState } from "../day-state";
 import { type DayView, type UnstartedDayView } from "../day-view";
 import { getExtraTime } from "../extra-time";
@@ -83,15 +83,7 @@ export async function readSavedDayView({
   const refill: { blocks: DayBlockInput[]; plannedMinutes: number } | null =
     entitlement ??
     (review && {
-      blocks: [
-        ...session.blocks,
-        {
-          ...review,
-          brainPower: 0,
-          position: Math.max(-1, ...session.blocks.map((block) => block.position)) + 1,
-          status: "pending" as const,
-        },
-      ],
+      blocks: [...session.blocks, review],
       plannedMinutes: session.plannedMinutes + review.estimatedMinutes,
     });
 
@@ -143,6 +135,7 @@ export async function readSavedDayView({
         block,
         blockedTestOutChapters,
         blocks: refill.blocks,
+        dayOpen: !session.endedAt && session.goal?.status === "active",
         goalKind: session.goal?.kind ?? null,
         ...subjects.get(block.position),
         writingTasks,
@@ -191,5 +184,6 @@ export async function readSavedDayView({
       status: "unstarted",
     },
     session.endedAt,
+    hasOnlySkippedBlocks(refill.blocks),
   );
 }

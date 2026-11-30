@@ -74,13 +74,15 @@ struct TodayMoreSection: View {
             Button {
               router.select(.buddy)
             } label: {
-              Label {
+              ListRow(
                 Text(
                   "Practice with \(learner.buddyDisplayName)", tableName: "Today",
                   comment: "Opens the buddy's quiz")
-              } icon: {
+              ) {
                 Image(systemName: "bubble.left")
+                  .accessibilityHidden(true)
               }
+              .disclosureChevron()
             }
             .tint(.primary)
           }

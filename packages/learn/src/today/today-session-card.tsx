@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type DayStep } from "../session/session-types";
@@ -22,24 +23,58 @@ function useDoneFoldLabel(done: readonly DayStep[]): string {
   const skipped = done.filter((block) => block.status === "skipped").length;
   const completed = done.length - skipped;
 
+  const doneLabel = t("{count, plural, one {# done} other {# done}}", { count: completed });
+
   if (skipped === 0) {
-    return t("{count, plural, one {# done} other {# done}}", { count: completed });
+    return doneLabel;
   }
 
-  if (completed === 0) {
-    return t({
-      description: "Counts blocks of today's study session the learner skipped.",
-      message: "{count, plural, one {# skipped} other {# skipped}}",
-      values: { count: skipped },
-    });
-  }
-
-  return t({
-    description: "Counts blocks of today's study session the learner finished and skipped.",
-    message:
-      "{completed, plural, one {# done} other {# done}} · {skipped, plural, one {# skipped} other {# skipped}}",
-    values: { completed, skipped },
+  const skippedLabel = t({
+    description: "Folded skipped blocks",
+    message: "{count, plural, one {# skipped} other {# skipped}}",
+    values: { count: skipped },
   });
+
+  return completed === 0 ? skippedLabel : [doneLabel, skippedLabel].join(FACT_SEPARATOR);
+}
+
+/**
+ * A skip moves its row into the folded done rows and a put-back moves it out, taking the focused
+ * "…" with it: once the day reads again, focus goes to the fold row or to the restored row's "…".
+ */
+function useFocusAfterSkip({
+  blocks,
+  fold,
+  list,
+}: {
+  blocks: readonly DayStep[];
+  fold: React.RefObject<HTMLButtonElement | null>;
+  list: React.RefObject<HTMLOListElement | null>;
+}) {
+  const pending = useRef<{ position: number; skipped: boolean } | null>(null);
+
+  useEffect(() => {
+    const want = pending.current;
+    const block = want && blocks.find((step) => step.position === want.position);
+
+    if (!want || !block || (block.status === "skipped") !== want.skipped) {
+      return;
+    }
+
+    pending.current = null;
+
+    const target = want.skipped
+      ? fold.current
+      : list.current?.querySelector<HTMLElement>(
+          `[data-position="${want.position}"] [data-slot=today-row-options] button`,
+        );
+
+    target?.focus();
+  }, [blocks, fold, list]);
+
+  return (block: DayStep) => {
+    pending.current = { position: block.position, skipped: block.skip === "offer" };
+  };
 }
 
 function SessionQueue({ next }: { next: DayStep | null }) {
@@ -49,12 +84,14 @@ function SessionQueue({ next }: { next: DayStep | null }) {
   const [doneOpen, setDoneOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
+  const doneFoldRef = useRef<HTMLButtonElement>(null);
   const revealFrom = useRef<number | null>(null);
+  const onSkipChange = useFocusAfterSkip({ blocks, fold: doneFoldRef, list: listRef });
   const opens = next !== null;
   const subjects = new Set(blocks.map((block) => block.subject ?? block.subjectExtra));
   const showSubject = [...subjects].filter(Boolean).length > 1;
   const { after, before, done } = splitTodayQueue({ blocks, nextPosition: next?.position ?? null });
-  const foldsDone = done.length > DONE_ROWS;
+  const foldsDone = done.length > DONE_ROWS || done.some((block) => block.skip === "putBack");
   const doneLabel = useDoneFoldLabel(done);
 
   // Activity keeps state while Today hides, so every visit starts folded.
@@ -93,30 +130,46 @@ function SessionQueue({ next }: { next: DayStep | null }) {
       {foldsDone && (
         <FoldRow
           controls={SESSION_LIST_ID}
-          done
           label={doneLabel}
+          mark={done.some((block) => block.status === "completed") ? "done" : "skipped"}
           onToggle={() => setDoneOpen((open) => !open)}
           open={doneOpen}
+          ref={doneFoldRef}
         />
       )}
 
       <ol className="flex flex-col" id={SESSION_LIST_ID} ref={listRef}>
         {(!foldsDone || doneOpen) &&
           done.map((block) => (
-            <BlockRow block={block} isNext={false} key={block.position} showSubject={showSubject} />
+            <BlockRow
+              block={block}
+              isNext={false}
+              key={block.position}
+              onSkipChange={onSkipChange}
+              showSubject={showSubject}
+            />
           ))}
 
         {before.map((block) => (
-          <BlockRow block={block} isNext={false} key={block.position} showSubject={showSubject} />
+          <BlockRow
+            block={block}
+            isNext={false}
+            key={block.position}
+            onSkipChange={onSkipChange}
+            showSubject={showSubject}
+          />
         ))}
 
-        {next && <BlockRow block={next} isNext showSubject={showSubject} />}
+        {next && (
+          <BlockRow block={next} isNext onSkipChange={onSkipChange} showSubject={showSubject} />
+        )}
 
         {(moreOpen ? after : after.slice(0, folded.shown)).map((block) => (
           <BlockRow
             block={block}
             isNext={false}
             key={block.position}
+            onSkipChange={onSkipChange}
             opens={opens}
             showSubject={showSubject}
           />
@@ -128,7 +181,6 @@ function SessionQueue({ next }: { next: DayStep | null }) {
       {folded.folds && (
         <FoldRow
           controls={SESSION_LIST_ID}
-          done={false}
           label={moreOpen ? t("Show less") : moreLabel}
           onToggle={toggleMore}
           open={moreOpen}

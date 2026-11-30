@@ -18,6 +18,33 @@ struct SessionScreen: View {
     return view.goal.id
   }
 
+  private var skipSource: StudySkipSource? {
+    let playback = router.playback
+    let sessionID = today.sessionID
+    let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
+    guard summarySessionID == nil, !isStopped,
+      playback.moment?.sessionCompleted != true
+    else { return nil }
+
+    let stored = sessionID.map { store.session(id: $0) }
+    let held = today.freshDay
+    let day: StudyDay? =
+      switch stored?.state {
+      case .loaded: stored?.freshValue
+      case .idle, .loading, nil:
+        playback.moment == nil
+          ? held.flatMap { $0.session.id == sessionID ? $0.session : nil } : nil
+      default: nil
+      }
+    guard let day, let goalID = day.goalId ?? held?.goal.id,
+      let block = playback.nextBlock(in: day), block.skip == .offer,
+      let request = StudySkipRequest(
+        block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
+    else { return nil }
+
+    return .next(request, sessionID: sessionID, label: studyBlockOptionsLabel(block))
+  }
+
   var body: some View {
     let playback = router.playback
 
@@ -86,6 +113,7 @@ struct SessionScreen: View {
               .lonePage()
             }
           }
+          .studySkipOptions(skipSource)
           .navigationTitle(
             Text("Today", tableName: "Session", comment: "Session's title: today's study")
           )
@@ -236,8 +264,7 @@ private struct NextStopView: View {
 
   /// The step a tap on another screen asked for, until it's done; else the day's next.
   private var next: StudyBlock? {
-    day.blocks.first { $0.id != nil && $0.id == router.playback.shownBlockID && !$0.isFinished }
-      ?? day.nextBlock
+    router.playback.nextBlock(in: day)
   }
 
   private var isMapReviewMoment: Bool {
@@ -423,7 +450,7 @@ private struct NextStopView: View {
       .buttonStyle(.mainAction)
     } else {
       // Main's `canStop`: a day with nothing done has nothing to stop.
-      if let sessionID, day.blocks.contains(where: \.isFinished) {
+      if let sessionID, day.sessionBar.completed > 0 {
         BusyButton(isBusy: isStopping, icon: .stop) {
           stop(sessionID: sessionID)
         } label: {

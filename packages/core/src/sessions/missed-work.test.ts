@@ -19,6 +19,7 @@ import { settleSessionDay } from "./_utils/settle-session-day";
 import { readBlockPayload } from "./block-payload";
 import { catchUpToday } from "./catch-up-today";
 import { getSessionDayMinutes } from "./fresh-start";
+import { setStudyBlockSkipped } from "./set-study-block-skipped";
 
 function setToday(isoDate: string) {
   const instant = new Date(`${isoDate}T12:00:00Z`);
@@ -221,6 +222,30 @@ describe("work an earlier day left", () => {
     expect(tuesday.plannedMinutes).toBeLessThanOrEqual(goal.dailyMinutes + 5);
     const todo = await todoLessons(plan.id);
     expect(todo.length).toBeGreaterThan(0);
+  });
+
+  it("brings a learner-skipped lesson back on the next study day", async () => {
+    const user = await learner();
+    const { goal, plan } = await examGoal(user.id);
+
+    const monday = await openToday(goal.id);
+    const skipped = monday.blocks.find((block) => block.kind === "learn");
+    expect(skipped).toBeDefined();
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: skipped!.id, kind: "block" },
+        timeZone: "UTC",
+      }),
+    ).resolves.toStrictEqual({ sessionId: monday.id, status: "applied" });
+
+    await expect(todoLessons(plan.id)).resolves.toContain(skipped!.lessonId);
+
+    setToday("2020-09-29");
+    const tuesday = await openToday(goal.id);
+    expect(lessonIds(tuesday)[0]).toBe(skipped!.lessonId);
   });
 
   it("carries two missed days, the first day's lessons first", async () => {

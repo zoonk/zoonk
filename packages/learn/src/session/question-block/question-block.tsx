@@ -13,6 +13,7 @@ import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { type MomentCeremony } from "../moment-ceremony";
 import { SessionFrame } from "../session-frame";
 import { type StudyBlock, type StudyBlockDetail } from "../session-types";
+import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
 import { StudyMoment } from "../study-moment";
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
@@ -108,12 +109,16 @@ type VoteTarget = { contentId: string; contentKind: "item" } | null;
 function BlockMenu({ target }: { target: VoteTarget }) {
   const t = useExtracted();
 
+  const label = t("Question options");
+
   if (!target) {
-    return null;
+    return <TaskStudyBlockSkipMenu label={label} />;
   }
 
   return (
-    <ContentFeedbackMenu label={t("Question options")} screen="question-block" target={target} />
+    <ContentFeedbackMenu label={label} screen="question-block" target={target}>
+      <TaskStudyBlockSkipItem />
+    </ContentFeedbackMenu>
   );
 }
 

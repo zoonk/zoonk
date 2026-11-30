@@ -91,6 +91,39 @@ async function createPatternDay() {
 }
 
 test.describe("Today's mistakes", () => {
+  test("can skip today's notebook block, put it back after reload, and skip it from practice", async ({
+    browser,
+  }) => {
+    const { user } = await createMistakesDay();
+    const page = await openAs(browser, user);
+    await page.goto("/today");
+
+    const options = page.getByRole("button", { name: "More options for Fix 1 mistake" });
+    const fold = page.getByRole("button", { name: "1 done · 1 skipped" });
+    const start = page.getByRole("button", { exact: true, name: "Fix 1 mistake" });
+
+    await options.click();
+    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
+    await expect(fold).toBeFocused();
+    await expect(start).toHaveCount(0);
+
+    await page.reload();
+    await fold.click();
+    await options.click();
+    await page.getByRole("menuitem", { name: "Put back today" }).click();
+    await expect(start).toBeVisible();
+    await expect(options).toBeFocused();
+
+    await start.click();
+    await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
+    await page.getByRole("button", { name: "Question options" }).click();
+    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
+    await expect(page).toHaveURL(/\/today$/u);
+    await expect(fold).toBeVisible();
+
+    await page.context().close();
+  });
+
   test("a day's mistakes row opens their practice and goes on to the day's next stop with the row done", async ({
     browser,
   }) => {
@@ -104,7 +137,7 @@ test.describe("Today's mistakes", () => {
     const returningRow = page.getByRole("listitem").filter({ hasText: "Percent off, again" });
     await expect(returningRow.getByText("Once more: this one's been tricky")).toBeVisible();
 
-    await mistakesRow.getByRole("button", { name: "Fix 1 mistake" }).click();
+    await mistakesRow.getByRole("button", { exact: true, name: "Fix 1 mistake" }).click();
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
     await page.getByRole("radio", { name: "Right answer" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();

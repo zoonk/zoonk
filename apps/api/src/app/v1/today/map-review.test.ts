@@ -1,6 +1,7 @@
 import { openedStudyDayResponseSchema } from "@/lib/openapi/schemas/open-study-day";
 import { todayResponseSchema } from "@/lib/openapi/schemas/today";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
+import { toDayBlockRef } from "@zoonk/core/sessions/day-block";
 import { prisma } from "@zoonk/db";
 import { goalFixture, layOutPlanFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -15,11 +16,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { NextRequest } from "next/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { mockSession } from "../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as decideChange } from "../goals/[goalId]/plan/changes/[changeId]/route";
 import { PATCH as editGoal } from "../goals/[goalId]/route";
+import { POST as setSkipped } from "../goals/[goalId]/study-sessions/block-skips/route";
 import { POST as openDay } from "../goals/[goalId]/study-sessions/route";
 import { POST as finish } from "../study-sessions/[sessionId]/blocks/[blockId]/completions/route";
 import { POST as start } from "../study-sessions/[sessionId]/blocks/[blockId]/starts/route";
@@ -138,6 +140,70 @@ describe("exam eve mind map review", () => {
     const legacy = await today(goal.id, false);
     expect(legacy.session.blocks.every((block) => block.maps === null)).toBe(true);
     expect(legacy.session.examTomorrow).toBe(true);
+  });
+
+  it("skips the previewed map review and gives its time back when put back", async () => {
+    const { goal, refs } = await setupEve();
+    const preview = await today(goal.id);
+    const map = preview.session.blocks.find((block) => block.maps !== null)!;
+    const path = `/goals/${goal.id}/study-sessions/block-skips`;
+    const context = { params: Promise.resolve({ goalId: goal.id }) };
+
+    expect(map).toMatchObject({ maps: refs, skip: "offer", skipRevision: null });
+
+    const skipped = await setSkipped(
+      request(path, {
+        body: {
+          shownDate: SHOWN_DATE,
+          skipRevision: map.skipRevision,
+          skipped: true,
+          target: { kind: "ref", ref: toDayBlockRef(map) },
+          timeZone: "UTC",
+        },
+      }),
+      context,
+    );
+
+    expect(skipped.status).toBe(200);
+    await expect(skipped.json()).resolves.toMatchObject({ status: "applied" });
+
+    const day = await today(goal.id);
+    assert(day.session.status !== "unstarted");
+
+    const hidden = day.session.blocks.find((block) => block.maps !== null)!;
+    expect(hidden).toMatchObject({ maps: refs, skip: "putBack", status: "skipped" });
+    expect(day.session.nextPosition).not.toBe(hidden.position);
+
+    expect(day.session.minutes.planned).toBe(
+      preview.session.minutes.planned - map.estimatedMinutes,
+    );
+
+    const putBack = await setSkipped(
+      request(path, {
+        body: {
+          shownDate: SHOWN_DATE,
+          skipRevision: hidden.skipRevision,
+          skipped: false,
+          target: { blockId: hidden.id, kind: "block" },
+          timeZone: "UTC",
+        },
+      }),
+      context,
+    );
+
+    expect(putBack.status).toBe(200);
+    await expect(putBack.json()).resolves.toMatchObject({ status: "applied" });
+
+    const restored = await today(goal.id);
+
+    expect(restored.session.blocks.find((block) => block.maps !== null)).toMatchObject({
+      id: hidden.id,
+      maps: refs,
+      skip: "offer",
+      status: "pending",
+    });
+
+    expect(restored.session.minutes.planned).toBe(preview.session.minutes.planned);
   });
 
   it("opens the planned review and freezes the latest deck once", async () => {

@@ -153,7 +153,7 @@ describe("the learner opens a study block", () => {
     const block = await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
 
     await expect(tap(block)).resolves.toStrictEqual({
-      opening: { kind: "lesson", lessonId: lesson.id, sessionId: session.id },
+      opening: { blockId: block.id, kind: "lesson", lessonId: lesson.id, sessionId: session.id },
       status: "ready",
     });
 
@@ -422,7 +422,12 @@ describe("the learner opens a study block", () => {
     });
 
     await expect(mission(block)).resolves.toStrictEqual({
-      opening: { kind: "challenge", planItemId: planItem.id, sessionId: session.id },
+      opening: {
+        blockId: block.id,
+        kind: "challenge",
+        planItemId: planItem.id,
+        sessionId: session.id,
+      },
       status: "ready",
     });
   });

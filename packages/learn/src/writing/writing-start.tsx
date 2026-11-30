@@ -13,6 +13,7 @@ import { FollowedRun } from "../generation/generation-follower";
 import { type GenerationRun, hasStopped } from "../generation/generation-run";
 import { IndeterminateWait } from "../generation/indeterminate-wait";
 import { useLearnAnalytics } from "../learn-context";
+import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { useWritingTaskTitle } from "./writing-header";
 import { WritingRefused } from "./writing-refused";
@@ -263,6 +264,7 @@ export function WritingStartScreen({
                 </TaskActions>
               )
             }
+            headerEnd={<TaskStudyBlockSkipMenu disabled={asking} />}
             headerTitle={headerTitle}
           >
             <WritingPromptWait run={run} unit={unit} />
@@ -276,6 +278,7 @@ export function WritingStartScreen({
     <TaskFrame
       exitHref={hrefs.exit}
       footer={<StartAction asking={asking} onAsk={() => void ask()} state={state} />}
+      headerEnd={<TaskStudyBlockSkipMenu disabled={asking} />}
       headerTitle={headerTitle}
     >
       <StartMessage state={state} task={task} />

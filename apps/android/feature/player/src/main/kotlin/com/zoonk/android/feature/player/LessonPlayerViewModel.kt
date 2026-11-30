@@ -244,6 +244,8 @@ class LessonPlayerViewModel(
     private val runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
+    val blockSessionId: String? get() = studySessionId
+
     private val mutableEnding = MutableStateFlow(LessonEnding(inSession = studySessionId != null))
     private var sessionMover =
         sessionSteps?.let { steps ->

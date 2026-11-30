@@ -5,9 +5,10 @@ import { settleWithin } from "@zoonk/utils/timeout";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";
-import { TaskHeaderTitle } from "../_components/task-header";
+import { TaskHeaderMenu, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
+import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState } from "./use-writing-draft";
@@ -34,10 +35,12 @@ export function WriteScreen({
   rewrite: boolean;
 }) {
   const t = useExtracted();
+  const [skipping, setSkipping] = useState(false);
+  const skip = useStudyBlockSkip();
   const [status, setStatus] = useState<EssayStatus>("idle");
   const label = useHeaderLabel(essay.writing);
   const fits = draft.text.length <= MAX_ESSAY_CHARACTERS;
-  const canSend = draft.text.trim().length > 0 && fits && status !== "pending";
+  const canSend = draft.text.trim().length > 0 && fits && status !== "pending" && !skipping;
 
   const fail = () => {
     draft.lock(false);
@@ -116,14 +119,38 @@ export function WriteScreen({
         </>
       }
       headerEnd={
-        <span className="flex lg:hidden">
-          <DetailsDrawer label={t("Question")} title={essay.writing.title} trigger="bar">
-            <div className="flex flex-col gap-8">
-              {question}
-              <WritingCriteriaSection writing={essay.writing} />
-            </div>
-          </DetailsDrawer>
-        </span>
+        <>
+          <span className="flex lg:hidden">
+            <DetailsDrawer label={t("Question")} title={essay.writing.title} trigger="bar">
+              <div className="flex flex-col gap-8">
+                {question}
+                <WritingCriteriaSection writing={essay.writing} />
+              </div>
+            </DetailsDrawer>
+          </span>
+          {skip && status !== "pending" && (
+            <TaskHeaderMenu>
+              <StudyBlockSkipItem
+                noun={skip.noun}
+                onSelect={async () => {
+                  if (skipping) {
+                    return;
+                  }
+
+                  setSkipping(true);
+                  draft.lock(true);
+
+                  try {
+                    await skip.skip(draft.flush);
+                  } finally {
+                    draft.lock(false);
+                    setSkipping(false);
+                  }
+                }}
+              />
+            </TaskHeaderMenu>
+          )}
+        </>
       }
       headerTitle={<TaskHeaderTitle title={label} />}
     >
@@ -135,7 +162,7 @@ export function WriteScreen({
         <WritingEditor
           label={rewrite ? t("Rewrite what needs work") : t("Your answer")}
           onChange={draft.write}
-          readOnly={status === "pending"}
+          readOnly={status === "pending" || skipping}
           text={draft.text}
           writing={essay.writing}
         />

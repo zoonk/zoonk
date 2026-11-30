@@ -60,7 +60,7 @@ struct MistakePracticeScreen: View {
       )
       .navigationBarTitleDisplayMode(.inline)
       .taskClose { closeButton }
-      .questionOptions(reportTarget)
+      .questionOptions(reportTarget, skip: skipSource)
     }
     .task(
       id:
@@ -73,6 +73,13 @@ struct MistakePracticeScreen: View {
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true
     )
     .onDisappear { again.leave() }
+  }
+
+  private var skipSource: StudySkipSource? {
+    switch state.phase {
+    case .ending, .ended: nil
+    default: isFinishing ? nil : scope.blockId.map { .task(.block($0)) }
+    }
   }
 
   /// Main's `QuestionMenu`: the question or lesson screen in view.

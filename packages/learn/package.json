@@ -226,6 +226,7 @@
     "./session/question-block/question-block": "./src/session/question-block/question-block.tsx",
     "./session/session-shell": "./src/session/session-shell.tsx",
     "./session/session-types": "./src/session/session-types.ts",
+    "./session/study-block-skip-menu": "./src/session/study-block-skip-menu.tsx",
     "./session/study-moment": "./src/session/study-moment.tsx",
     "./session/summary/session-summary": "./src/session/summary/session-summary.tsx",
     "./session/use-lesson-readiness": "./src/session/use-lesson-readiness.ts",

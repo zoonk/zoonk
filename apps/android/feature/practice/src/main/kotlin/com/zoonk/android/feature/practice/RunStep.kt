@@ -56,7 +56,8 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.feature.feedback.FeedbackTarget
-import com.zoonk.android.feature.feedback.ReportProblemMenu
+import com.zoonk.android.feature.feedback.ReportProblemItem
+import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepPart
@@ -81,6 +82,8 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isLongText
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.tutor.ScreenHelp
 import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorAskButton
@@ -190,6 +193,9 @@ internal fun RunFrame(
         }
     }
 
+    val feedback = report?.let { rememberReportProblem(app, it) }
+    val skip = LocalStudyBlockSkip.current
+
     SpreadScreen {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
@@ -224,7 +230,7 @@ internal fun RunFrame(
                         }
                     },
                 title = { LessonTitle(title) },
-                actions = { report?.let { ReportProblemMenu(app, it) } },
+                actions = { TaskBlockMenu(skip, other = feedback?.let { sheet -> { close -> ReportProblemItem(sheet, close) } }) },
                 closeLabel = closeLabel,
                 bottomBar =
                     actions?.let {

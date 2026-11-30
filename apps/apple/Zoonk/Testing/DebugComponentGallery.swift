@@ -1139,6 +1139,7 @@
         StatusMark(status: .done)
         StatusMark(status: .next)
         StatusMark(status: .skipped)
+        StatusMark(status: .skippedBlock)
         StatusMark(status: .todo)
         KindMark(kind: .lesson)
         KindMark(kind: .review)

@@ -9,7 +9,21 @@ struct TodayDisclosures {
 }
 
 struct TodaySessionSection: View {
+  /// Where VoiceOver lands once a skip or a put-back moves a row: the fold now holding it, or the
+  /// restored row's "…".
+  private enum SkipFocus: Hashable {
+    case doneFold
+    case options(position: Int)
+  }
+
+  private struct PendingSkip: Equatable {
+    let position: Int
+    let skipped: Bool
+  }
+
   @Environment(AppRouter.self) private var router
+  @AccessibilityFocusState private var skipFocus: SkipFocus?
+  @State private var pendingSkip: PendingSkip?
 
   let view: TodayView
   let busy: TodayDayView.Tap?
@@ -18,6 +32,7 @@ struct TodaySessionSection: View {
   @Binding var disclosures: TodayDisclosures
   let open: (StudyBlock, Bool) -> Void
   let prepare: () -> Void
+  let setSkipped: (StudyBlock) -> Void
 
   static let moreFold = "TodaySessionSection.moreFold"
 
@@ -38,7 +53,24 @@ struct TodaySessionSection: View {
     }
     // Main's status line closes the day's list with a hairline, and opens a day with no list.
     .listSectionSeparator(
-      status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom)
+      status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom
+    )
+    .onChange(of: skippedPositions) { _, skipped in
+      guard let pending = pendingSkip, skipped.contains(pending.position) == pending.skipped
+      else { return }
+
+      pendingSkip = nil
+      skipFocus = pending.skipped ? .doneFold : .options(position: pending.position)
+    }
+    .onChange(of: failed) { _, failure in
+      if let pendingSkip, failure == .skip(pendingSkip.position) {
+        self.pendingSkip = nil
+      }
+    }
+  }
+
+  private var skippedPositions: [Int] {
+    session.blocks.filter { $0.status == .skipped }.map(\.position)
   }
 
   @ViewBuilder
@@ -46,7 +78,7 @@ struct TodaySessionSection: View {
     let next = session.nextBlock
     let done = session.blocks.filter(\.isFinished)
     let (before, upcoming) = session.queue(next: next)
-    let foldsDone = done.count > doneRows
+    let foldsDone = done.count > doneRows || done.contains { $0.skip == .putBack }
     let coming = session.comingLessons
     let upcomingCount = upcoming.count + (coming == nil ? 0 : 1)
     let foldedShown = StudyDay.shownUpcomingRows(upcomingCount)
@@ -55,7 +87,11 @@ struct TodaySessionSection: View {
     if foldsDone {
       DayFoldRow(
         isOpen: $disclosures.showsDone, isDone: true, count: done.count,
-        skipped: done.filter { $0.status == .skipped }.count)
+        skipped: done.filter { $0.status == .skipped }.count
+      )
+      // Main's fold row sits above the list, with no hairline between it and the rows it opens.
+      .listRowSeparator(.hidden, edges: .bottom)
+      .accessibilityFocused($skipFocus, equals: .doneFold)
     }
 
     if !foldsDone || disclosures.showsDone {
@@ -91,9 +127,10 @@ struct TodaySessionSection: View {
 
     ForEach(Array(upcoming.prefix(shownUpcoming)), id: \.position) { block in
       if next == nil {
-        BlockRow(
-          block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
-        scheduleLink(block)
+        rowWithOptions(block) {
+          BlockRow(
+            block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+        }
       } else {
         blockButton(block, isNext: false)
       }
@@ -126,26 +163,70 @@ struct TodaySessionSection: View {
       tagsExtra: true, isBusy: busy == .block(block.position),
       failed: failed == .block(block.position))
 
-    if block.screen != .unknown && block.waitReason == nil && !block.preparing {
-      Button {
-        open(block, false)
-      } label: {
+    rowWithOptions(block) {
+      if block.screen != .unknown && block.waitReason == nil && !block.preparing {
+        Button {
+          open(block, false)
+        } label: {
+          row.contentShape(.rect)
+        }
+        .tint(.primary)
+        .disabled(busy != nil && busy != .block(block.position))
+        .accessibilityBusy(busy == .block(block.position))
+      } else {
         row
       }
-      .tint(.primary)
-      .disabled(busy != nil && busy != .block(block.position))
-      .accessibilityBusy(busy == .block(block.position))
-    } else {
-      row
     }
-    scheduleLink(block)
   }
 
-  @ViewBuilder
-  private func scheduleLink(_ block: StudyBlock) -> some View {
-    if block.checkpoint?.mock == true, block.status == .pending, let itemId = block.planItemId {
-      MockScheduleLink(planItemId: itemId, today: view.session.localDate).disabled(busy != nil)
+  private func rowWithOptions<Row: View>(_ block: StudyBlock, @ViewBuilder row: () -> Row)
+    -> some View
+  {
+    VStack(alignment: .blockTitle, spacing: 2) {
+      HStack(spacing: 6) {
+        row()
+
+        if let skip = block.skip {
+          rowMenu(block) {
+            StudySkipButton(noun: StudySkipNoun(block), putBack: skip == .putBack) {
+              pendingSkip = PendingSkip(position: block.position, skipped: skip == .offer)
+              setSkipped(block)
+            }
+          }
+          .accessibilityFocused($skipFocus, equals: .options(position: block.position))
+        } else if block.checkpoint?.mock == true, block.status == .pending,
+          let itemId = block.planItemId
+        {
+          rowMenu(block) {
+            MockScheduleLink(planItemId: itemId, today: session.localDate)
+          }
+        } else if !block.isFinished {
+          Color.clear.frame(width: 44).accessibilityHidden(true)
+        }
+      }
+
+      if failed == .skip(block.position) {
+        FailureLine(message: TodayMainAction.saveFailure)
+          .typeStyle(.note)
+      }
     }
+    .buttonStyle(.borderless)
+  }
+
+  /// Main's row "…": the glyph ends on the row's trailing edge, and its 44pt target reaches into
+  /// the row's padding instead of setting the row's height.
+  private func rowMenu<Actions: View>(_ block: StudyBlock, @ViewBuilder actions: () -> Actions)
+    -> some View
+  {
+    Menu(content: actions) {
+      Image(systemName: "ellipsis")
+        .foregroundStyle(.mutedForeground)
+        .frame(width: 44, height: 44, alignment: .trailing)
+        .contentShape(.rect)
+        .padding(.vertical, -12)
+    }
+    .accessibilityLabel(studyBlockOptionsLabel(block))
+    .disabled(busy != nil)
   }
 
   @ViewBuilder
@@ -153,16 +234,18 @@ struct TodaySessionSection: View {
     let row = BlockRow(
       block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
 
-    if let route = reopen(block) {
-      Button {
-        router.open(route)
-      } label: {
+    rowWithOptions(block) {
+      if let route = reopen(block) {
+        Button {
+          router.open(route)
+        } label: {
+          row.contentShape(.rect)
+        }
+        .tint(.primary)
+        .disabled(busy != nil)
+      } else {
         row
       }
-      .tint(.primary)
-      .disabled(busy != nil)
-    } else {
-      row
     }
   }
 
@@ -557,7 +640,7 @@ struct BlockRow: View {
     case .completed:
       StatusMark(status: .done)
     case .skipped:
-      StatusMark(status: .skipped)
+      StatusMark(status: .skippedBlock)
     case .active, .pending:
       KindMark(kind: block.learnKind)
         .frame(minWidth: 20)
@@ -661,13 +744,16 @@ struct DayFoldRow: View {
       isOpen.toggle()
     } label: {
       HStack(spacing: 12) {
-        Image(systemName: onlySkipped ? "forward.fill" : isDone ? "checkmark" : "ellipsis")
-          .imageScale(onlySkipped ? .small : .medium)
-          .foregroundStyle(
-            isDone && !onlySkipped ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground)
-          )
-          .frame(minWidth: 20)
-          .accessibilityHidden(true)
+        if onlySkipped {
+          StatusMark(status: .skippedBlock)
+        } else if isDone {
+          Image(systemName: "checkmark")
+            .foregroundStyle(.success)
+            .frame(minWidth: 20)
+            .accessibilityHidden(true)
+        } else {
+          chevron.frame(minWidth: 20)
+        }
 
         HStack(spacing: 6) {
           Group {
@@ -681,10 +767,9 @@ struct DayFoldRow: View {
           }
           .typeStyle(.rowTitle)
 
-          Image(systemName: "chevron.down")
-            .rotationEffect(.degrees(isOpen ? 180 : 0))
-            .typeStyle(.note)
-            .accessibilityHidden(true)
+          if isDone {
+            chevron
+          }
         }
 
         Spacer()
@@ -693,6 +778,13 @@ struct DayFoldRow: View {
       .layoutRow(.listGroup)
     }
     .tint(.primary)
+  }
+
+  private var chevron: some View {
+    Image(systemName: "chevron.down")
+      .rotationEffect(.degrees(isOpen ? 180 : 0))
+      .typeStyle(.note)
+      .accessibilityHidden(true)
   }
 
   private var foldTitle: Text? {
@@ -739,6 +831,8 @@ struct TodayDayStatus: View {
   private var link: Link?
 
   init?(view: TodayView, writingStalled: Bool) {
+    guard !view.hasOnlySkippedBlocks else { return nil }
+
     self.view = view
     let session = view.session
 

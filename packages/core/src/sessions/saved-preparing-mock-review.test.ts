@@ -23,6 +23,7 @@ import { getSessionPageView } from "./get-session-page-view";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { openStudyBlock } from "./open-block";
 import { openStudyDay } from "./open-study-day";
+import { setStudyBlockSkipped } from "./set-study-block-skipped";
 
 async function savedDay(upcomingLessons = 0) {
   const [user, blueprint] = await Promise.all([
@@ -113,6 +114,58 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("skips a previewed review once while its saved mock is preparing", async () => {
+    const { goal, mock, reserve, session } = await savedDay();
+    await prisma.item.update({ data: { retiredAt: SESSION_NOW }, where: { id: reserve.id } });
+
+    const input = { goalId: goal.id, timeZone: "UTC" };
+    const before = await getSessionPageView(input);
+
+    const preview =
+      before.status === "unstarted" &&
+      before.day.blocks.find((block) => block.position === before.day.nextPosition);
+
+    if (!preview) {
+      throw new Error("Expected a previewed review");
+    }
+
+    expect(preview).toMatchObject({ kind: "review", skip: "offer" });
+    expect(preview).not.toHaveProperty("id");
+
+    const skip = () =>
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: {
+          goalId: goal.id,
+          kind: "ref",
+          ref: toDayBlockRef(preview),
+          shownDate: "2026-09-30",
+        },
+        timeZone: "UTC",
+      });
+
+    const results = await Promise.all([skip(), skip()]);
+
+    expect(results).toContainEqual({ sessionId: session.id, status: "applied" });
+    expect(results).toContainEqual({ status: "unchanged" });
+
+    await expect(
+      prisma.studySessionBlock.findMany({ where: { kind: "review", sessionId: session.id } }),
+    ).resolves.toMatchObject([{ position: preview.position, status: "skipped" }]);
+
+    await expect(getSessionPageView(input)).resolves.toMatchObject({
+      session: {
+        blocks: expect.arrayContaining([
+          expect.objectContaining({ id: mock.id, preparing: true, status: "pending" }),
+          expect.objectContaining({ kind: "review", skip: "putBack", status: "skipped" }),
+        ]),
+        nextBlockId: null,
+      },
+      status: "ready",
+    });
+  });
 
   it("opens one optional lesson while the mock is ready and keeps the mock scheduled", async () => {
     const { goal, lessons, mock, session } = await savedDay(3);

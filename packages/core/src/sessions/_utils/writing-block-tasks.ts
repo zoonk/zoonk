@@ -38,7 +38,10 @@ export async function loadSessionWritingTasks({
 }: {
   blueprint?: ExamBlueprint | null;
   fresh?: boolean;
-  session: Pick<StudySessionRow, "blocks" | "goal">;
+  session: {
+    blocks: StudySessionRow["blocks"];
+    goal: Pick<NonNullable<StudySessionRow["goal"]>, "examBlueprintId"> | null;
+  };
 }) {
   const writingBlocks = session.blocks.flatMap((block) => {
     const { writing } = readBlockPayload(block);

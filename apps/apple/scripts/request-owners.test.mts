@@ -106,6 +106,8 @@ const OWNERS: Record<string, string> = {
     "Preferences, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PrivacyView.swift: saving":
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
+  "Features/Today/StudySkipOptions.swift: action":
+    "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/Today/TodayDayView.swift: examChoice, focusTestDismissal, insightAnswer, suggestedGoalAnswer, tapTask, uploadDismissal, uploadDraft":
     "Today's day, which holds its PaneSplit: the notices and their requests sit in its panes.",
   "Features/Today/TodayScreen.swift: answer": "Today with no goal has no split.",

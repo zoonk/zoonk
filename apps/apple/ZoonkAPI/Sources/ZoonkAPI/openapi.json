@@ -25484,6 +25484,109 @@
         }
       }
     },
+    "/goals/{goalId}/study-sessions/block-skips": {
+      "post": {
+        "description": "Skips a study block for the learner's day or puts it back. A partially answered review, practice or mistake drill is settled. A changed day, block reference or skip revision leaves the block unchanged.",
+        "operationId": "setStudyBlockSkipped",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Skip or put back a study block",
+        "tags": [
+          "Study sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "header",
+            "name": "Zoonk-Client-Features",
+            "schema": {
+              "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews.",
+              "type": "string"
+            },
+            "description": "A comma-separated list of supported client features. The map-review token enables exam-eve mind map reviews."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyBlockSkipInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outcome of the requested skip change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyBlockSkipResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/study-sessions": {
       "post": {
         "description": "Opens the goal and local day the learner saw, saving the selected plan and one real session atomically. Existing days retain their authoritative blocks and IDs. A logical target resolves only to that same work; changed or removed work is never substituted. A startable target then opens as `POST /v1/study-block-openings` opens it (`opening`): follow `opening` and ask for nothing else. The day itself starts no AI work; a target that starts prepares the session's next lessons, as any block start does.",
@@ -35634,6 +35737,311 @@
         "required": [
           "List-Unsubscribe"
         ]
+      },
+      "StudyBlockSkipInput": {
+        "type": "object",
+        "properties": {
+          "shownDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "skipRevision": {
+            "default": null,
+            "description": "The block's skip revision when it was shown.",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "True to skip the block for today, false to put it back."
+          },
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudyBlockSkipTargetBlock"
+              },
+              {
+                "$ref": "#/components/schemas/StudyBlockSkipTargetRef"
+              }
+            ],
+            "type": "object",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "block": "#/components/schemas/StudyBlockSkipTargetBlock",
+                "ref": "#/components/schemas/StudyBlockSkipTargetRef"
+              }
+            }
+          },
+          "timeZone": {
+            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shownDate",
+          "skipped",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipTargetBlock": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "block"
+            ]
+          }
+        },
+        "required": [
+          "blockId",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipTargetRef": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ref"
+            ]
+          },
+          "ref": {
+            "type": "object",
+            "properties": {
+              "areaId": {
+                "nullable": true,
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "chapterId": {
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "checkpoint": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "boss",
+                          "finalBoss",
+                          "weekly"
+                        ]
+                      },
+                      "phase": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "rematch": {
+                        "type": "boolean"
+                      },
+                      "mock": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      },
+                      "mockIdentity": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "fullLength": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "fullLength"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "written": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "phase",
+                      "rematch",
+                      "mock",
+                      "mockIdentity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "boss",
+                          "finalBoss",
+                          "weekly"
+                        ]
+                      },
+                      "phase": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "rematch": {
+                        "type": "boolean"
+                      },
+                      "mock": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "phase",
+                      "rematch",
+                      "mock"
+                    ],
+                    "additionalProperties": false
+                  }
+                ],
+                "type": "object"
+              },
+              "flags": {
+                "type": "object",
+                "properties": {
+                  "extra": {
+                    "type": "boolean"
+                  },
+                  "fullReview": {
+                    "type": "boolean"
+                  },
+                  "mapReview": {
+                    "description": "True when this reference identifies an exam-eve mind map review.",
+                    "type": "boolean"
+                  },
+                  "mistakesOnly": {
+                    "type": "boolean"
+                  },
+                  "mistakesPractice": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "mockPreparationReview": {
+                    "type": "boolean"
+                  },
+                  "refresh": {
+                    "type": "boolean"
+                  },
+                  "reinforcement": {
+                    "type": "boolean"
+                  },
+                  "returning": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "again",
+                      "anotherWay",
+                      "asked",
+                      "missed"
+                    ]
+                  },
+                  "weakest": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "extra",
+                  "fullReview",
+                  "mistakesOnly",
+                  "refresh",
+                  "reinforcement",
+                  "weakest"
+                ],
+                "additionalProperties": false
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "learn",
+                  "review",
+                  "practice",
+                  "produce",
+                  "checkpoint"
+                ]
+              },
+              "lessonId": {
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "patternId": {
+                "default": null,
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "planItemKey": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 120
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "areaId",
+              "chapterId",
+              "checkpoint",
+              "flags",
+              "kind",
+              "lessonId",
+              "planItemKey",
+              "position"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "additionalProperties": false
       },
       "StudyAnswerInput": {
         "type": "object",
@@ -86604,6 +87012,23 @@
             ],
             "description": "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `pattern`: the existing pattern drill identified by patternId. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it"
           },
+          "skip": {
+            "nullable": true,
+            "description": "The available skip action, or null when the block cannot be skipped or put back.",
+            "type": "string",
+            "enum": [
+              "offer",
+              "putBack",
+              "__unknown_api_value__"
+            ]
+          },
+          "skipRevision": {
+            "nullable": true,
+            "description": "The current revision of the block's skip state. Null before the first change.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -86761,6 +87186,8 @@
           "refresh",
           "reinforcement",
           "screen",
+          "skip",
+          "skipRevision",
           "status",
           "subject",
           "title",
@@ -87356,6 +87783,11 @@
       "StudyBlockOpeningLesson": {
         "type": "object",
         "properties": {
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -87375,6 +87807,7 @@
           }
         },
         "required": [
+          "blockId",
           "kind",
           "lessonId",
           "sessionId"
@@ -87600,6 +88033,11 @@
       "StudyBlockOpeningChallenge": {
         "type": "object",
         "properties": {
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -87619,6 +88057,7 @@
           }
         },
         "required": [
+          "blockId",
           "kind",
           "planItemId",
           "sessionId"
@@ -105626,6 +106065,23 @@
                   ],
                   "description": "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `pattern`: the existing pattern drill identified by patternId. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it"
                 },
+                "skip": {
+                  "nullable": true,
+                  "description": "The available skip action, or null when the block cannot be skipped or put back.",
+                  "type": "string",
+                  "enum": [
+                    "offer",
+                    "putBack",
+                    "__unknown_api_value__"
+                  ]
+                },
+                "skipRevision": {
+                  "nullable": true,
+                  "description": "The current revision of the block's skip state. Null before the first change.",
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
                 "status": {
                   "type": "string",
                   "enum": [
@@ -105782,6 +106238,8 @@
                 "refresh",
                 "reinforcement",
                 "screen",
+                "skip",
+                "skipRevision",
                 "status",
                 "subject",
                 "title",
@@ -109191,6 +109649,126 @@
         },
         "required": [
           "emailOn"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyBlockSkipApplied"
+          },
+          {
+            "$ref": "#/components/schemas/StudyBlockSkipSettled"
+          },
+          {
+            "$ref": "#/components/schemas/StudyBlockSkipUnchanged"
+          },
+          {
+            "$ref": "#/components/schemas/StudyBlockSkipChanged"
+          },
+          {
+            "$ref": "#/components/schemas/StudyBlockSkipNotSkippable"
+          },
+          {
+            "properties": {
+              "status": {
+                "enum": [
+                  "applied",
+                  "settled",
+                  "unchanged",
+                  "changed",
+                  "notSkippable",
+                  "__unknown_api_union_tag__"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
+      "StudyBlockSkipApplied": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied"
+            ]
+          }
+        },
+        "required": [
+          "sessionId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipSettled": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "settled"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipUnchanged": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "unchanged"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipChanged": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "changed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSkipNotSkippable": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "notSkippable"
+            ]
+          }
+        },
+        "required": [
+          "status"
         ],
         "additionalProperties": false
       },

@@ -1,7 +1,7 @@
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { KindMark } from "../_components/kind-tile";
-import { DoneMark } from "../_components/status-mark";
+import { DoneMark, SkippedMark } from "../_components/status-mark";
 import { getBlockKind } from "./block-kind";
 import { type DayStep } from "./session-types";
 
@@ -19,15 +19,7 @@ export function BlockMark({
   }
 
   if (block.status === "skipped") {
-    return (
-      <span
-        aria-hidden="true"
-        className={cn(
-          "ring-muted-foreground/50 size-2 shrink-0 rounded-full ring-[1.5px] ring-inset",
-          className,
-        )}
-      />
-    );
+    return <SkippedMark className={className} />;
   }
 
   // The Trickster is a phase's boss: the week's challenge wears its kind's icon.

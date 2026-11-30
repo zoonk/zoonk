@@ -417,6 +417,13 @@ class EssayViewModel(
             }.also { replacingKept = it }
     }
 
+    suspend fun flushDraftBeforeSkip(): Boolean {
+        if (mutableUi.value.send == WritingSend.Pending) return false
+        saveSoon?.cancel()
+        saveLatest()
+        return mutableUi.value.text == savedText && mutableUi.value.conflict == null
+    }
+
     /**
      * Saves what's on screen until the server has it. Typing never cancels a save that's out, so
      * its answer always lands here; a draft from elsewhere stops saving until the learner picks.

@@ -162,6 +162,13 @@ export const studyBlockSchema = z
       description:
         "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `pattern`: the existing pattern drill identified by patternId. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it",
     }),
+    skip: z
+      .enum(["offer", "putBack"])
+      .nullable()
+      .describe("The available skip action, or null when the block cannot be skipped or put back."),
+    skipRevision: idSchema
+      .nullable()
+      .describe("The current revision of the block's skip state. Null before the first change."),
     status: z.enum(StudyBlockStatus),
     subject: z
       .string()

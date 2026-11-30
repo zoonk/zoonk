@@ -1,0 +1,23 @@
+import { toDayBlockRef } from "@zoonk/core/sessions/day-block";
+import { type SetStudyBlockSkippedInput } from "@zoonk/core/sessions/set-study-block-skipped-contract";
+import { type DayStep } from "@zoonk/learn/session/session-types";
+
+export type StudyBlockSkip = Pick<SetStudyBlockSkippedInput, "skipRevision" | "target"> &
+  Pick<DayStep, "kind" | "skip">;
+
+export function toStudyBlockSkip(
+  block: DayStep | (Pick<DayStep, "kind" | "skip" | "skipRevision"> & { id: string }),
+  { goalId, localDate }: { goalId: string; localDate: Date },
+): StudyBlockSkip {
+  const shownDate = localDate.toISOString().slice(0, 10);
+
+  return {
+    kind: block.kind,
+    skip: block.skip,
+    skipRevision: block.skipRevision,
+    target:
+      "id" in block
+        ? { blockId: block.id, goalId, kind: "block", shownDate }
+        : { goalId, kind: "ref", ref: toDayBlockRef(block), shownDate },
+  };
+}

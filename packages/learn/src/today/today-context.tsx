@@ -63,6 +63,7 @@ export type TodayActions = {
   lessonAgainHref: (lessonId: string) => string;
   missionLinks: MissionLinks;
   openBlock: (step: DayStep) => Promise<boolean>;
+  setBlockSkipped?: (step: DayStep) => Promise<void>;
   /** Asks for the day's lessons nobody is outlining yet; resolves once the next read says they're coming. */
   prepareLessons: () => Promise<boolean>;
   mistakesHref: string;

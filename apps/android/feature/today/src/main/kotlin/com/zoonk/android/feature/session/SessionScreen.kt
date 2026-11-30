@@ -65,6 +65,7 @@ import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.feature.warmup.watchTouches
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -130,6 +131,21 @@ fun SessionScreen(
             )
         }
 
+    val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
+    StudyBlockSkipVisit(skips, app.snackbars)
+    ActOn(skips.completed) { id ->
+        val resource = app.studySessions.day[id]
+        val next =
+            resource.state.value.value
+                ?.nextBlockId
+        if (resource.freshState.value !is LoadState.Loaded || next == null) {
+            navigator.showRoot(AppTab.Today)
+        } else if (sessionId != id) {
+            navigator.closeTask()
+            navigator.open(AppRoute.Session(sessionId = id.toString()))
+        }
+    }
+
     VisitOf(viewModel.visit)
     ActOn(viewModel.route) {
         navigator.closeTask()
@@ -138,11 +154,11 @@ fun SessionScreen(
 
     when {
         sessionId != null -> {
-            SavedDay(app, navigator, viewModel, route, sessionId, todayDay)
+            SavedDay(app, navigator, viewModel, route, sessionId, todayDay, skips)
         }
 
         shown != null -> {
-            UnopenedDay(viewModel, shown, { app.today.today.refresh() }, navigator, app.warmUps)
+            UnopenedDay(viewModel, shown, { app.today.today.refresh() }, navigator, app.warmUps, skips)
         }
 
         else -> {
@@ -161,11 +177,12 @@ internal fun UnopenedDay(
     refreshToday: suspend () -> Unit,
     navigator: AppNavigator,
     warmUps: WarmUpStore,
+    skips: StudyBlockSkipViewModel? = null,
 ) {
     val day = read.day
     val step = day.steps.firstOrNull { it.position == day.nextPosition }
     if (step == null) {
-        LaunchedEffect(Unit) { navigator.closeTask() }
+        if (skips?.busy != true && skips?.completed?.value == null) LaunchedEffect(Unit) { navigator.closeTask() }
         return
     }
     NextStop(
@@ -179,6 +196,7 @@ internal fun UnopenedDay(
         onStop = null,
         navigator = navigator,
         warmUps = warmUps,
+        skips = skips,
     )
 }
 
@@ -190,6 +208,7 @@ private fun SavedDay(
     route: AppRoute.Session,
     sessionId: UUID,
     todayDay: TodayRead.Day?,
+    skips: StudyBlockSkipViewModel,
 ) {
     val resource = app.studySessions.day[sessionId]
     val read by resource.collectShown()
@@ -209,7 +228,9 @@ private fun SavedDay(
             val opened = session.opened(route.blockId)
             val step = opened ?: session.blocks.firstOrNull { it.id == session.nextBlockId }
             val summaryOfDoneDay = route.summaryRequested && opened == null && session.state == StudySession.State.DONE
-            if (route.stopped || summaryOfDoneDay || step == null) {
+            if (!route.stopped && !route.summaryRequested && step == null && (skips.busy || skips.completed.value != null)) {
+                SessionLoading(navigator::closeTask)
+            } else if (route.stopped || summaryOfDoneDay || step == null) {
                 SessionSummaryContent(
                     app,
                     navigator,
@@ -236,6 +257,7 @@ private fun SavedDay(
                     onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
                     navigator = navigator,
                     warmUps = app.warmUps,
+                    skips = skips,
                 )
             }
         }
@@ -393,6 +415,7 @@ internal fun NextStop(
     onStop: (() -> Unit)?,
     navigator: AppNavigator,
     warmUps: WarmUpStore,
+    skips: StudyBlockSkipViewModel? = null,
 ) {
     ResultScreen {
         val refused = notWritten?.takeIf { step.isUnwrittenLesson() }
@@ -416,7 +439,7 @@ internal fun NextStop(
         val waitKind = known?.kind ?: GenerationKind.Lesson
         val run by viewModel.run.collectAsStateWithLifecycle()
         val failed = lesson == NextStopLesson.Failed
-        val busy = viewModel.busy != null
+        val busy = viewModel.busy != null || skips?.busy == true
         val ready = lesson == NextStopLesson.Ready && refusal == null
         val hold = rememberReadyHold(ready)
         val warmUpId = viewModel.lesson?.takeIf { it.id == step.lessonId && refusal == null && !hold.over }?.warmUpId
@@ -429,6 +452,7 @@ internal fun NextStop(
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
         val reviewStarts = rememberReviewStarts()
+        val earlyReview = reviewStarts.isEarly(goalId)
         val opening = rememberWaitState(viewModel.busy == SessionAction.Start)
         val instead = alternative?.takeIf { !ready && lesson != NextStopLesson.Unknown && goalId != null }
 
@@ -445,12 +469,28 @@ internal fun NextStop(
         }
         val runWrote = run.status == GenerationRun.Status.Ready && lesson == NextStopLesson.Writing
         LaunchedEffect(runWrote) { if (runWrote) refresh() }
-        val retry = { goalId?.let { viewModel.start(day, step, it) } }
+
+        fun start(
+            target: DayStep,
+            goal: UUID,
+        ) {
+            reviewStarts.note(target, goal)
+            viewModel.start(day, target, goal)
+        }
+        val retry = { goalId?.let { start(step, it) } }
 
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
             title = { Text(stringResource(R.string.navigation_today), maxLines = 1, style = MaterialTheme.typography.titleSmall) },
+            actions = {
+                if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
+                    TaskBlockMenu(
+                        StudyBlockSkipAction(busy, step.skipNoun) { skips.change(goalId, day, step, BlockSkipSurface.NextStop) },
+                        step = step,
+                    )
+                }
+            },
             bottomBar =
                 if ((waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)) || startsFor != null ||
                     instead != null ||
@@ -478,10 +518,7 @@ internal fun NextStop(
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     Button(
                                         busy = viewModel.busy == SessionAction.Start,
-                                        onClick = {
-                                            reviewStarts.note(step, goal)
-                                            viewModel.start(day, step, goal)
-                                        },
+                                        onClick = { start(step, goal) },
                                         modifier = main.focusMoveTarget(startFocus),
                                         enabled = !busy,
                                     ) {
@@ -501,7 +538,7 @@ internal fun NextStop(
                                 instead?.let { other ->
                                     Button(
                                         busy = viewModel.busy == SessionAction.Start,
-                                        onClick = { goalId?.let { viewModel.start(day, other, it) } },
+                                        onClick = { goalId?.let { start(other, it) } },
                                         modifier = main,
                                         enabled = !busy,
                                     ) {
@@ -551,11 +588,11 @@ internal fun NextStop(
                         Column(Modifier.taskColumn(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Eyebrow(stringResource(R.string.session_next_eyebrow))
                             Text(blockTitle(step), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-                            blockDetail(step)?.let {
+                            reviewLine(step, earlyReview)?.let {
                                 Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                             }
                             StepFacts(step)
-                            ReviewIntro(step, reviewStarts.openAtFirst(goalId), Modifier.padding(top = 16.dp))
+                            ReviewIntro(step, Modifier.padding(top = 16.dp))
                             if (written && !hold.holding) {
                                 Text(
                                     stringResource(R.string.session_next_lesson_ready),

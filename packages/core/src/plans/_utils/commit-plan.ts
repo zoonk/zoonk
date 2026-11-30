@@ -34,7 +34,7 @@ export async function commitPlan({
   replacement?: ProposalReplacement;
   change: PlanChangeRecord | null;
   /** Receives the original day in the undo snapshot before updating its blocks. */
-  changeDay?: (tx: TransactionClient) => Promise<void>;
+  changeDay?: (tx: TransactionClient, changeId: string | null) => Promise<void>;
   computed: ComputedPlan;
   context: PlanContext;
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
@@ -99,7 +99,7 @@ export async function commitPlan({
       await savePlanSnapshot({ changeId: undoable, context: snapshotContext, tx });
     }
 
-    await changeDay?.(tx);
+    await changeDay?.(tx, created?.id ?? null);
     return created?.id ?? null;
   });
 

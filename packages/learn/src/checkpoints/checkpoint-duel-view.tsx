@@ -13,6 +13,7 @@ import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { TypedAnswerField } from "../questions/typed-answer-field";
+import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { getCurrentQuestion, getDuelScore } from "./checkpoint-duel-state";
@@ -307,6 +308,7 @@ export function CheckpointDuelView() {
         </QuestionActions>
       }
       footerNote={error}
+      headerEnd={<TaskStudyBlockSkipMenu disabled={score.answered > 0} />}
       headerTitle={<TaskHeaderTitle title={name} />}
       progress={empty ? undefined : progress}
     >

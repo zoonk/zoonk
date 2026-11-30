@@ -8,6 +8,7 @@ import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
 import { getUnservedMistakeIds, readBlockPayload } from "../block-payload";
+import { isStudyBlockSkipDayOpen } from "./block-skip";
 import { loadBlockSubjects } from "./block-subjects";
 import { isCurrentSession } from "./current-session";
 import { loadExtraWritingAvailability } from "./extra-writing-availability";
@@ -109,6 +110,7 @@ export async function loadSessionBlockViews({
         answers,
         blockedTestOutChapters: blockedChapters,
         blocks: session.blocks,
+        dayOpen: isStudyBlockSkipDayOpen({ now, session, timeZone }),
         goalKind: session.goal?.kind ?? null,
         oftenTestedSkillIds,
         pendingMistakeMinutes,

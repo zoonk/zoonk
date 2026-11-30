@@ -1,18 +1,20 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { getCheckpointQuestionCount } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../../library/items/item-image";
 import { parseSessionItem } from "./session-items";
 
 /** Includes previously answered ids; removed bank content cannot hold a block open forever. */
 export async function countAskableQuestions({
+  db = prisma,
   answeredItemIds = [],
   itemIds,
 }: {
+  db?: TransactionClient;
   answeredItemIds?: Iterable<string>;
   itemIds: readonly string[];
 }): Promise<number> {
-  const rows = await prisma.item.findMany({
+  const rows = await db.item.findMany({
     select: {
       ...ITEM_IMAGE_INCLUDE,
       content: true,

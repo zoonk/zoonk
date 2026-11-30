@@ -4,9 +4,11 @@ import { type BeltLevelResult, calculateBeltLevel } from "@zoonk/utils/belt-leve
 import { io } from "next/cache";
 import { loadUnshownCertificates } from "../certificates/_utils/unshown-certificates";
 import { type OwnedCertificateFacts } from "../certificates/certificate-contract";
+import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readGoalPlan } from "../learner/_utils/read-goal-plan";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
+import { readActiveSubscription } from "../learner/facts/subscription";
 import { loadCeremony } from "../milestones/load-ceremony";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { type ReminderOffer } from "../reminders/study-reminder-contract";
@@ -25,7 +27,7 @@ import {
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
 import { loadSessionAnswers } from "./_utils/session-answers";
-import { sumSessionSeconds } from "./_utils/session-ledger";
+import { isUnstudiedSkippedDay, sumSessionSeconds } from "./_utils/session-ledger";
 import {
   type SessionState,
   getMovedSkills,
@@ -158,6 +160,15 @@ export async function getStudySessionSummary({
   await io();
 
   const { session, userId } = owned;
+
+  const visibleBlocks = session.endedAt
+    ? session.blocks
+    : await loadVisiblePhaseBlocks({ ...session, readSubscription: readActiveSubscription });
+
+  if (await isUnstudiedSkippedDay(prisma, { ...session, visibleBlocks })) {
+    return { status: "notFound" };
+  }
+
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
   const snapshot = readSessionSnapshot(session.startSnapshot);
   const current = isCurrentSession({ now: new Date(), session, timeZone });
@@ -187,6 +198,7 @@ export async function getStudySessionSummary({
       blockViews: toStudyBlockViews({
         answers,
         blocks: session.blocks,
+        dayOpen: false,
         goalKind: session.goal?.kind ?? null,
         preparing,
       }),

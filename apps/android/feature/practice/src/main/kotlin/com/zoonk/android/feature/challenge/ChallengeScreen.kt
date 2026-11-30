@@ -52,6 +52,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
 import com.zoonk.android.feature.mock.MockPreparingNote
@@ -60,6 +61,9 @@ import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.plan.lessonsText
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.TaskBlockMenu
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.writing.ChooseOnToday
 import com.zoonk.android.navigation.AppNavigator
@@ -172,7 +176,14 @@ fun ChallengeScreen(
                 RunLoading(navigator::closeTask)
                 return
             }
-            ChallengeView(challenge, ui, viewModel, navigator, route.sessionId) { scheduling = true }
+            val skipId = route.blockId?.toUuidOrNull() ?: blockId
+            val skip =
+                skipId?.takeUnless { challenge.mock }?.let { id ->
+                    studyBlockSkip(app, navigator, route.sessionId?.toUuidOrNull(), select = { it.id == id })
+                }
+            ChallengeView(challenge, ui, viewModel, navigator, route.sessionId, blockSkip = skip ?: StudyBlockSkipAction()) {
+                scheduling = true
+            }
         }
 
         is LoadState.Failed -> {
@@ -209,10 +220,15 @@ internal fun ChallengeView(
     viewModel: ChallengeViewModel,
     navigator: AppNavigator,
     sessionId: String?,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     schedule: (() -> Unit)? = null,
 ) {
     val actions = remember(viewModel, navigator, sessionId, schedule) { ChallengeActions(viewModel, navigator, sessionId, schedule) }
-    if (ui.writing) WritingScreen(viewModel, navigator::closeTask) else IntroScreen(challenge, ui, actions)
+    if (ui.writing) {
+        WritingScreen(viewModel, navigator::closeTask, blockSkip)
+    } else {
+        IntroScreen(challenge, ui, actions, blockSkip)
+    }
 }
 
 private class ChallengeActions(
@@ -240,9 +256,10 @@ private class ChallengeActions(
 private fun WritingScreen(
     viewModel: ChallengeViewModel,
     onClose: () -> Unit,
+    blockSkip: StudyBlockSkipAction,
 ) {
     val run by viewModel.run.collectAsStateWithLifecycle()
-    TaskScaffold(onClose = onClose) { padding ->
+    TaskScaffold(onClose = onClose, actions = { TaskBlockMenu(blockSkip) }) { padding ->
         BeforeFold(Modifier.padding(padding)) { beforeFold ->
             Column(
                 beforeFold
@@ -345,6 +362,7 @@ private fun IntroScreen(
     challenge: Challenge,
     ui: ChallengeUi,
     actions: ChallengeActions,
+    blockSkip: StudyBlockSkipAction,
 ) {
     val aside = asideFor(challenge)
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -355,6 +373,7 @@ private fun IntroScreen(
 
         TaskScaffold(
             onClose = actions::close,
+            actions = { TaskBlockMenu(blockSkip) },
             lonePage = true,
             bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
             note = if (isPreparing(challenge, ui)) ({ PreparingNote(challenge.goalId, actions) }) else null,

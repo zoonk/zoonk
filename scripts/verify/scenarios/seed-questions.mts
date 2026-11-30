@@ -1,6 +1,10 @@
 import { parsePlanGraph } from "../../../packages/core/src/plans/planner/plan-state.ts";
 import { prisma } from "../../../packages/db/src/index.ts";
-import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills.ts";
+import {
+  choiceItemContent,
+  itemFixture,
+  skillFixture,
+} from "../../../packages/testing/src/fixtures/skills.ts";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -129,11 +133,11 @@ export async function seedNumberedPractice({ goal, localDate, userId }: SeedCont
     userId,
   });
 
-  const skill = await skillFixture();
+  const skill = await skillFixture({ name: "Mental arithmetic" });
 
   const items = await Promise.all([
-    itemFixture({ skillId: skill.id }),
-    itemFixture({ skillId: skill.id }),
+    itemFixture({ content: choiceItemContent("What is 12 multiplied by 5?"), skillId: skill.id }),
+    itemFixture({ content: choiceItemContent("What is half of 42?"), skillId: skill.id }),
   ]);
 
   await Promise.all(
@@ -141,7 +145,7 @@ export async function seedNumberedPractice({ goal, localDate, userId }: SeedCont
       studySessionBlockFixture({
         estimatedMinutes: 3,
         kind: "practice",
-        payload: { goalId: goal.id, itemIds: [id] },
+        payload: { goalId: goal.id, itemIds: [id], skillIds: [skill.id] },
         position,
         sessionId: session.id,
       }),

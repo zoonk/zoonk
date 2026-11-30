@@ -71,7 +71,15 @@ class TodayTapTest {
     private val read = TodayRead.Day(decodeFixture<Today>("today"), day())
 
     private fun opensALesson() {
-        api.openings = listOf(opening("lesson", "lessonId" to step(1).lessonId.toString(), "sessionId" to SESSION.toString()))
+        api.openings =
+            listOf(
+                opening(
+                    "lesson",
+                    "blockId" to blockId(1).toString(),
+                    "lessonId" to step(1).lessonId.toString(),
+                    "sessionId" to SESSION.toString(),
+                ),
+            )
     }
 
     /** The route Today owes the visit, which its screen opens and then acknowledges. */

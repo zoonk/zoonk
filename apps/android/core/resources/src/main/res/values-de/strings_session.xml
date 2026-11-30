@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "51394b3fbf9f8feb98b45fbb4c8d6d5335b84888b48314b6341cc4d8327fba46",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
   "session_opening_very_slow": "a52bf4df1ddcbedfed4fa631454db6595d4e078816d2f5fe6b49eb00e38d3871",
-  "session_review_intro_first_week": "700941929601f24413421e173187bac69adcbab4db7299acfc52a48faf7b9faa",
+  "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
+  "session_review_intro_first_week": "18490338f977f17bc3e60d0111820de55776b0b30d69e4143b76282cebd3d785",
   "session_review_intro_forget": "0182efdb85ad55b1ed7576dac2a89102ac3d9f99feb6425273ae1524e2f02ad3",
   "session_review_intro_forget_title": "8a5a900009f4c377a2873bb2984b8daa96ae719fe95c97469369001a246098e8",
   "session_review_intro_short": "1fab07d319ea8b038e35613314ac221e5a16812a64323fd1d39f16d916759aa1",
@@ -231,7 +232,8 @@
     <string name="session_review_intro_short">Wiederholungen stehen am Anfang deiner Lerneinheit und nehmen nur einen kleinen Teil davon ein, auch nach mehreren Tagen Pause.</string>
     <string name="session_review_intro_weakest_title">Deine schwierigsten Themen heute</string>
     <string name="session_review_intro_weakest">Du hast noch alles gut im Gedächtnis. Deshalb übst du, was dir bisher am schwersten gefallen ist.</string>
-    <string name="session_review_intro_first_week">Ein paar kurze Fragen, um zu prüfen, was du schon weißt.</string>
+    <string name="session_review_intro_first_week">Ein kurzer Test, damit dein Plan das überspringt, was du schon weißt.</string>
+    <string name="session_review_intro_early">Fragen zu dem, was du schon gelernt hast, damit du es behältst.</string>
     <string name="session_next_writing_note">Deine Lektion ist meist in wenigen Minuten fertig.</string>
     <string name="session_next_lesson_ready">Deine Lektion ist bereit.</string>
     <string name="session_next_stop">Für heute aufhören</string>

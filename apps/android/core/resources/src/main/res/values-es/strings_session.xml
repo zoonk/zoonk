@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "a60fcdc9124f8bef7d49d43f19d3686b123c68f7044e96066c259717e7d13571",
   "session_opening_slow": "c811d1d79512bddbfcb9454a09369afd262ba7c2e2035cce66902bc5e7c1e4df",
   "session_opening_very_slow": "7233b3958b298253de9f0be30b5be9d201e7c658c4d13b2eac03e2bbb8b1f98c",
-  "session_review_intro_first_week": "63eb240df185ed9bc658c9a2d4eac5716ae573652aa1e6cb1fe098bc016b2307",
+  "session_review_intro_early": "822ecb3faa6f9eb6b2ece8502724720862e9a00b95394b5687c9e3cd53cfd710",
+  "session_review_intro_first_week": "217c8f996e18a6e120df37f03ba27198ffe3d602fe63287d9ef88bfab7fca0ab",
   "session_review_intro_forget": "903b925f3b119981ff4b37f8ec3c03bf5c0d124da9b6570f0a6d2cb0883aa1d7",
   "session_review_intro_forget_title": "d04f8c09131cb7eeb6e345b8e3772892cfcab87a7bd61076db06e571a321b30c",
   "session_review_intro_short": "639da30542ef2a1bc9e210333290cb7c0b5b98182c9e261c13a13a5583aeee2a",
@@ -240,7 +241,8 @@
     <string name="session_review_intro_short">Los repasos van al inicio de tu sesión y ocupan una pequeña parte, incluso si llevas días sin entrar.</string>
     <string name="session_review_intro_weakest_title">Los temas que más te cuestan hoy</string>
     <string name="session_review_intro_weakest">No hay nada que estés a punto de olvidar, así que practicas lo que más te cuesta.</string>
-    <string name="session_review_intro_first_week">Unas preguntas rápidas para comprobar lo que ya sabes.</string>
+    <string name="session_review_intro_first_week">Una prueba corta para que tu plan se salte lo que ya sabes.</string>
+    <string name="session_review_intro_early">Preguntas sobre lo que ya estudiaste para que lo recuerdes.</string>
     <string name="session_next_writing_note">Tu lección suele estar lista en unos minutos.</string>
     <string name="session_next_lesson_ready">Tu lección está lista.</string>
     <string name="session_next_stop">Dejarlo por hoy</string>

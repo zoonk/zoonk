@@ -46,6 +46,7 @@ struct TodayDayView: View {
     case mission(Int)
     case planChange
     case prepare
+    case skip(Int)
     case upNextLesson
   }
 
@@ -155,7 +156,10 @@ struct TodayDayView: View {
     return Section {
       VStack(alignment: .leading, spacing: 6) {
         PageHeader(
-          Text("Today", tableName: "Today", comment: "Today tab's title"), supporting: dayLine
+          view.hasOnlySkippedBlocks
+            ? Text("Nothing left for today", tableName: "Today")
+            : Text("Today", tableName: "Today", comment: "Today tab's title"),
+          supporting: dayLine
         ) {
           if let dayTime {
             if let mockDay = view.mockDay {
@@ -225,7 +229,7 @@ struct TodayDayView: View {
   private var day: some View {
     TodaySessionSection(
       view: view, busy: busy, failed: failed, writingStalled: writingStalled,
-      disclosures: $disclosures, open: open, prepare: prepareLessons)
+      disclosures: $disclosures, open: open, prepare: prepareLessons, setSkipped: setSkipped)
 
     if !view.upNextLessons.isEmpty {
       TodayUpNextSection(view: view, busy: busy, failed: failed) { tap in
@@ -431,6 +435,23 @@ struct TodayDayView: View {
     }
   }
 
+  private func setSkipped(_ block: StudyBlock) {
+    guard
+      let request = StudySkipRequest(
+        block, on: view.session, goalID: view.goal.id, timeZone: TimeZone.current.identifier)
+    else { return }
+
+    perform(.skip(block.position)) {
+      switch await store.setBlockSkipped(request) {
+      case .done(let result):
+        if !Task.isCancelled { request.track(result, surface: .today) }
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
+    }
+  }
+
   private func openMission(_ block: StudyBlock) {
     if view.session.waitsForStart(block) {
       showIntro(of: block)
@@ -632,24 +653,24 @@ extension StudyDestination {
   /// Nil for what the session shows itself.
   fileprivate var step: AppRoute? {
     switch self {
-    case .challenge(let planItemID, let sessionID):
-      .challenge(planItemId: planItemID, sessionId: sessionID)
+    case .challenge(let planItemID, let sessionID, let blockID):
+      .challenge(planItemId: planItemID, sessionId: sessionID, blockId: blockID)
     case .checkpoint(let blockID, let sessionID):
       .checkpoint(blockId: blockID, sessionId: sessionID)
     case .essay(let blockID, let start):
       .essay(blockId: blockID, start: start)
     case .instantLesson(let lessonID, let sessionID, let opening):
       .lesson(lessonId: lessonID, sessionId: sessionID, opening: opening, activated: true)
-    case .lesson(let lessonID, let sessionID):
-      .lesson(lessonId: lessonID, sessionId: sessionID)
+    case .lesson(let lessonID, let sessionID, let blockID):
+      .lesson(lessonId: lessonID, sessionId: sessionID, blockId: blockID)
     case .mindMapReview(let review):
       .mindMapReview(review)
     case .mock(let blockID, let sessionID):
       .mock(blockId: blockID, sessionId: sessionID)
     case .mistakesPractice(let blockID):
       .mistakePractice(.block(blockID))
-    case .pattern(let patternID):
-      .pattern(patternId: patternID, inDay: true)
+    case .pattern(let patternID, let sessionID, let blockID):
+      .pattern(patternId: patternID, inDay: true, sessionId: sessionID, blockId: blockID)
     case .questionBlock, .session, .lessonWait, .today, .changed:
       nil
     }

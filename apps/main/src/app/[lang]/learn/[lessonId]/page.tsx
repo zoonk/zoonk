@@ -1,3 +1,4 @@
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
@@ -9,6 +10,7 @@ import {
   readLessonOrigin,
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
+import { readLessonSkip } from "@/lib/session/read-study-block-skip";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -201,6 +203,8 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const { blockId, firstAnswer, inSession, opening, origin, studySessionId } =
     readPlayerQuery(query);
 
+  const skipRead = readLessonSkip({ blockId, lessonId, opening });
+
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getSession();
 
@@ -240,6 +244,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     tutor,
     [challengeTeam, tutorSuggestions, waiting],
     routing,
+    skip,
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -251,6 +256,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     getTutorViewer(),
     lessonDetailsRead,
     routingRead,
+    skipRead,
   ]);
 
   const isGuest = isGuestLesson({ origin, session, studySessionId });
@@ -263,52 +269,54 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   }
 
   return (
-    <DrawnMath content={played?.lesson}>
-      {result.status === "ready" && isGuest && (
-        <GuestLessonPlayer
-          challengeTeam={challengeTeam}
-          firstAnswer={firstAnswer}
-          fit={fit}
-          learnerId={session?.user.id ?? null}
-          lesson={result.lesson}
-          resume={resume}
-          routing={routing}
-          soundsEnabled={soundsEnabled}
-          studySessionId={null}
-          tutor={tutor}
-        />
-      )}
+    <TaskStudyBlockSkip offer={skip}>
+      <DrawnMath content={played?.lesson}>
+        {result.status === "ready" && isGuest && (
+          <GuestLessonPlayer
+            challengeTeam={challengeTeam}
+            firstAnswer={firstAnswer}
+            fit={fit}
+            learnerId={session?.user.id ?? null}
+            lesson={result.lesson}
+            resume={resume}
+            routing={routing}
+            soundsEnabled={soundsEnabled}
+            studySessionId={null}
+            tutor={tutor}
+          />
+        )}
 
-      {played && !isGuest && (
-        <LessonPlayerClient
-          goalId={goalId}
-          challengeTeam={challengeTeam}
-          firstAnswer={firstAnswer}
-          learnerId={session?.user.id ?? null}
-          lesson={played.lesson}
-          resume={resume}
-          saved={saved}
-          routing={routing}
-          finishedBlockId={finishedBlockId}
-          opening={opening}
-          soundsEnabled={soundsEnabled}
-          studySessionId={studySessionId}
-          tutor={tutor}
-          tutorSuggestions={tutorSuggestions}
-        />
-      )}
+        {played && !isGuest && (
+          <LessonPlayerClient
+            goalId={goalId}
+            challengeTeam={challengeTeam}
+            firstAnswer={firstAnswer}
+            learnerId={session?.user.id ?? null}
+            lesson={played.lesson}
+            resume={resume}
+            saved={saved}
+            routing={routing}
+            finishedBlockId={finishedBlockId}
+            opening={opening}
+            soundsEnabled={soundsEnabled}
+            studySessionId={studySessionId}
+            tutor={tutor}
+            tutorSuggestions={tutorSuggestions}
+          />
+        )}
 
-      {result.status !== "ready" && (
-        <LessonWithoutScreens
-          goalId={goalId}
-          inSession={inSession}
-          initialRequest={readLessonWritingRequest(query)}
-          origin={origin}
-          result={result}
-          waiting={waiting}
-        />
-      )}
-    </DrawnMath>
+        {result.status !== "ready" && (
+          <LessonWithoutScreens
+            goalId={goalId}
+            inSession={inSession}
+            initialRequest={readLessonWritingRequest(query)}
+            origin={origin}
+            result={result}
+            waiting={waiting}
+          />
+        )}
+      </DrawnMath>
+    </TaskStudyBlockSkip>
   );
 }
 

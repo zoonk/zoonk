@@ -33,6 +33,10 @@ struct MindMapReader: View {
     review?.canFinish == true ? review : nil
   }
 
+  private var skipSource: StudySkipSource? {
+    activeReview.map { .task(.block($0.blockId), sessionID: $0.sessionId) }
+  }
+
   var body: some View {
     let list = store.list(goalId: goalId)
 
@@ -95,6 +99,7 @@ struct MindMapReader: View {
       }
       .lonePage()
       .taskTitle(Text(MindMapReviewCopy.title))
+      .studySkipOptions(skipSource)
       .bottomBar(note: finishFailure) {
         if review != nil {
           doneButton
@@ -176,7 +181,8 @@ struct MindMapReader: View {
             .keyboardShortcut("s", modifiers: [])
         }
       }
-      .taskOptions(
+      .studySkipOptions(
+        skipSource, showsOptions: true,
         label: Text("Screen options", tableName: "MindMaps", comment: "The reader's menu")
       ) {
         menuItems(cards)

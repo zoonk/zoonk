@@ -58,8 +58,11 @@ val DayStep.learnKind: LearnKind
         }
     }
 
+internal val DayStep.isCall: Boolean
+    get() = checkpointFacts?.call == true
+
 val DayStep.isWeeklyCall: Boolean
-    get() = checkpointFacts?.let { it.call && it.kind == CheckpointFacts.Kind.Weekly } == true
+    get() = isCall && checkpointFacts?.kind == CheckpointFacts.Kind.Weekly
 
 /** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */
 private val DayStep.fromMistakes: Boolean
@@ -199,7 +202,7 @@ fun blockDetail(step: DayStep): String? {
         }
 
         // A phase's call has no questions to count, and its name says what it is.
-        step.checkpointFacts?.call == true -> {
+        step.isCall -> {
             null
         }
 
@@ -281,7 +284,7 @@ fun BlockMark(step: DayStep) {
 
     when {
         step.status == StudyBlock.Status.COMPLETED -> DoneMark()
-        step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.Skipped)
+        step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
         checkpoint != null && !checkpoint.mock && checkpoint.kind != CheckpointFacts.Kind.Weekly -> Trickster(Modifier.size(markSize()))
         else -> KindMark(step.learnKind)
     }

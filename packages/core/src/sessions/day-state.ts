@@ -17,7 +17,7 @@ type DayStateInput = Pick<StudySessionView, "emptyDay" | "minutes" | "nextPositi
  * session. A started day whose time holds lessons not written yet waits only while someone is
  * outlining them; otherwise it asks, so it never waits on nobody.
  */
-function getDayState(day: DayStateInput): DayState {
+function getDayState(day: DayStateInput, onlySkipped: boolean): DayState {
   if (day.endedAt) {
     return "done";
   }
@@ -50,7 +50,7 @@ function getDayState(day: DayStateInput): DayState {
     return "prepare";
   }
 
-  if (studyDay) {
+  if (studyDay || onlySkipped) {
     return "ahead";
   }
 
@@ -60,6 +60,7 @@ function getDayState(day: DayStateInput): DayState {
 export function withDayState<Day extends DayStateInput>(
   day: Day,
   endedAt?: Date | null,
+  onlySkipped = false,
 ): Day & { state: DayState } {
-  return { ...day, state: getDayState({ ...day, endedAt: endedAt ?? day.endedAt }) };
+  return { ...day, state: getDayState({ ...day, endedAt: endedAt ?? day.endedAt }, onlySkipped) };
 }

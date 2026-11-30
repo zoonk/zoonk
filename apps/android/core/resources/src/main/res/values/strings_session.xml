@@ -134,7 +134,8 @@
     <string name="session_review_intro_short">Reviews open your session and take a small part of it, even after days away.</string>
     <string name="session_review_intro_weakest_title">Your hardest topics today</string>
     <string name="session_review_intro_weakest">Nothing is close to being forgotten, so you practice what\'s been hardest for you.</string>
-    <string name="session_review_intro_first_week">A few quick questions to check what you already know.</string>
+    <string name="session_review_intro_first_week">A short test, so your plan skips what you know.</string>
+    <string name="session_review_intro_early">Questions on what you studied before, so it stays with you.</string>
     <string name="session_next_writing_note">Your lesson is usually ready in a few minutes.</string>
     <string name="session_next_lesson_ready">Your lesson is ready.</string>
     <string name="session_next_stop">Stop for today</string>

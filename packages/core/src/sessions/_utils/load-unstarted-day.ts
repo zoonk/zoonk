@@ -115,7 +115,7 @@ export async function loadUnstartedDayView({
     }),
     withExtraStudyCheck({
       day: fields,
-      session: { blocks, goal, goalId: goal.id, localDate },
+      session: { blocks, endedAt: null, goal, goalId: goal.id, localDate },
       timeZone,
       userId,
     }),

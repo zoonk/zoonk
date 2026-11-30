@@ -68,16 +68,16 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
@@ -283,6 +283,7 @@ private fun EmptyMapReview(
         onClose = close,
         lonePage = true,
         title = { LessonTitle(stringResource(R.string.navigation_mind_maps)) },
+        actions = { TaskBlockMenu(LocalStudyBlockSkip.current, label = stringResource(R.string.mindmaps_options)) },
         note = reviewSaveNote(finishFailed),
         bottomBar = {
             TaskActionBar {
@@ -546,17 +547,17 @@ private fun StudyMenu(
     finish: (() -> Unit)?,
     finishing: Boolean,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.mindmaps_options))
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+    TaskBlockMenu(
+        LocalStudyBlockSkip.current,
+        label = stringResource(R.string.mindmaps_options),
+        other = { close ->
             finish?.let {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mindmaps_finish_review)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_check_circle), contentDescription = null) },
                     enabled = !finishing,
                     onClick = {
-                        open = false
+                        close()
                         it()
                     },
                 )
@@ -566,7 +567,7 @@ private fun StudyMenu(
                 leadingIcon = { Icon(painterResource(R.drawable.ic_restart_alt), contentDescription = null) },
                 enabled = !first,
                 onClick = {
-                    open = false
+                    close()
                     onFirst()
                 },
             )
@@ -575,7 +576,7 @@ private fun StudyMenu(
                     text = { Text(stringResource(R.string.mindmaps_open_chapter)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_format_list_numbered), contentDescription = null) },
                     onClick = {
-                        open = false
+                        close()
                         navigate(AppRoute.Chapter(chapterId.toString()))
                     },
                 )
@@ -585,13 +586,13 @@ private fun StudyMenu(
                     text = { Text(stringResource(R.string.mindmaps_open_lesson)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) },
                     onClick = {
-                        open = false
+                        close()
                         navigate(AppRoute.Lesson(slide.lesson.lessonId.toString()))
                     },
                 )
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

@@ -25,6 +25,8 @@ import {
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
+import { toDayBlockRef } from "../sessions/day-block";
+import { setStudyBlockSkipped } from "../sessions/set-study-block-skipped";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { CHECKPOINT_QUESTIONS } from "./checkpoint-rules";
@@ -310,6 +312,84 @@ describe("the weekly challenge as a call", () => {
     await expect(
       startStudyBlock({ blockId: row.id, input: {}, sessionId: row.sessionId }),
     ).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("skips and restores the week's questions offered in place of a lapsed weekly call", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await bankQuestions(readBlockPayload(row).skillIds);
+    await cancelPlus(user.id);
+
+    const read = () => readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+    const { block } = await read();
+
+    expect(block).toMatchObject({ checkpoint: { call: false }, skip: "offer" });
+
+    if (!block) {
+      throw new Error("Expected the week's questions");
+    }
+
+    const target = {
+      goalId: goal.id,
+      kind: "ref" as const,
+      ref: toDayBlockRef(block),
+      shownDate: SESSION_NOW.toISOString().slice(0, 10),
+    };
+
+    await expect(
+      setStudyBlockSkipped({ skipRevision: null, skipped: true, target, timeZone: "UTC" }),
+    ).resolves.toMatchObject({ sessionId: row.sessionId, status: "applied" });
+
+    const { block: skipped } = await read();
+
+    expect(skipped).toMatchObject({
+      checkpoint: { call: false },
+      id: row.id,
+      skip: "putBack",
+      status: "skipped",
+    });
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: skipped?.skipRevision ?? null,
+        skipped: false,
+        target: { blockId: row.id, goalId: goal.id, kind: "block", shownDate: target.shownDate },
+        timeZone: "UTC",
+      }),
+    ).resolves.toMatchObject({ sessionId: row.sessionId, status: "applied" });
+
+    await expect(read()).resolves.toMatchObject({
+      block: { checkpoint: { call: false }, skip: "offer", status: "pending" },
+    });
+  });
+
+  it("keeps the week's questions when asked to skip a locked call by ID", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await bankQuestions(readBlockPayload(row).skillIds);
+    await cancelPlus(user.id);
+
+    const read = () => readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+    const before = await read();
+
+    expect(before.block).toMatchObject({ checkpoint: { call: false }, skip: "offer" });
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: row.id, kind: "block" },
+        timeZone: "UTC",
+      }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(read()).resolves.toStrictEqual(before);
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: row.id } }),
+    ).resolves.toStrictEqual(row);
   });
 
   it("keeps a started weekly call on Today and its screen once Plus lapses", async () => {

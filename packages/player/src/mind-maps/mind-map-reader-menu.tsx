@@ -2,6 +2,7 @@
 
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { TaskStudyBlockSkipItem } from "@zoonk/learn/session/study-block-skip-menu";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon, CircleCheckIcon, ListIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -28,7 +29,7 @@ export function MindMapReaderMenu({
   const t = useExtracted();
 
   return (
-    <TaskHeaderMenu className="w-64">
+    <TaskHeaderMenu>
       {onFinish && (
         <DropdownMenuItem disabled={onFinish.busy} onClick={onFinish.run}>
           <CircleCheckIcon aria-hidden="true" />
@@ -52,6 +53,7 @@ export function MindMapReaderMenu({
           {t("Open lesson")}
         </DropdownMenuItem>
       )}
+      <TaskStudyBlockSkipItem />
     </TaskHeaderMenu>
   );
 }

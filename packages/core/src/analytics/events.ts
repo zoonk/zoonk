@@ -80,7 +80,14 @@ type OnboardingEvents = {
   };
 };
 
+type StudyBlockSkipProperties = {
+  block_kind: StudyBlockKind;
+  surface: "today" | "nextStop" | "task";
+};
+
 type DailyEvents = {
+  "Study Block Put Back": StudyBlockSkipProperties;
+  "Study Block Skipped": StudyBlockSkipProperties;
   "Block Completed": {
     block_kind: StudyBlockKind;
     position: number;

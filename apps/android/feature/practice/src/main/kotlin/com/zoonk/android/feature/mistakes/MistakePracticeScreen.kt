@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -27,6 +28,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
@@ -52,7 +54,10 @@ import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.missionMomentFacts
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -106,9 +111,12 @@ fun MistakePracticeScreen(
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
     LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
 
-    when (val shown = state) {
-        null -> PracticeRead(viewModel, navigator)
-        else -> PracticeRun(shown, viewModel, app, navigator)
+    val skip = key.blockId?.let { id -> studyBlockSkip(app, navigator, route.sessionId?.toUuidOrNull(), select = { it.id == id }) }
+    CompositionLocalProvider(LocalStudyBlockSkip provides (skip ?: StudyBlockSkipAction())) {
+        when (val shown = state) {
+            null -> PracticeRead(viewModel, navigator)
+            else -> PracticeRun(shown, viewModel, app, navigator)
+        }
     }
 }
 

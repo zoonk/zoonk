@@ -12,6 +12,7 @@ import { sumBlockMinutes } from "../block-minutes";
 import {
   getBlockItemIds,
   hasWritingProgress,
+  isLearnerSkipped,
   isMapReview,
   readBlockPayload,
 } from "../block-payload";
@@ -224,7 +225,12 @@ function planRestore({
     unskipped: blocks.flatMap((block) => {
       const shown = before.get(block.id);
 
-      if (block.status !== "skipped" || !shown || shown.status === "skipped") {
+      if (
+        block.status !== "skipped" ||
+        isLearnerSkipped(block) ||
+        !shown ||
+        shown.status === "skipped"
+      ) {
         return [];
       }
 

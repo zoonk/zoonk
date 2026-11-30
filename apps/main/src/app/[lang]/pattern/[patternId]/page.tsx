@@ -2,9 +2,12 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getMistakePattern } from "@zoonk/core/language/patterns/get-mistake-pattern";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -34,7 +37,14 @@ async function PatternContent({ params, searchParams }: Props) {
   // Opened from a day's block, the drill goes on to the day's next stop as other blocks do.
   const fromDay = typeof query.session === "string";
 
-  const [result, buddy] = await Promise.all([getMistakePattern(patternId), getLearnerBuddy()]);
+  const [result, buddy, skip] = await Promise.all([
+    getMistakePattern(patternId),
+    getLearnerBuddy(),
+    readStudyBlockSkip(
+      fromDay && isUuid(query.block) ? query.block : null,
+      (block) => block.patternId === patternId,
+    ),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/pattern/${patternId}`} />;
@@ -50,11 +60,13 @@ async function PatternContent({ params, searchParams }: Props) {
 
   return (
     <MainLearnProvider>
-      <PatternClient
-        buddy={buddy}
-        continueHref={fromDay ? "/session" : undefined}
-        pattern={result.pattern}
-      />
+      <TaskStudyBlockSkip offer={skip}>
+        <PatternClient
+          buddy={buddy}
+          continueHref={fromDay ? "/session" : undefined}
+          pattern={result.pattern}
+        />
+      </TaskStudyBlockSkip>
     </MainLearnProvider>
   );
 }

@@ -227,6 +227,7 @@ filter:
     - moveWeeklyChallenge
     - openMistakeLesson
     - openStudyBlock
+    - setStudyBlockSkipped
     - openStudyDay
     - practiceMistakePattern
     - previewGoalResume

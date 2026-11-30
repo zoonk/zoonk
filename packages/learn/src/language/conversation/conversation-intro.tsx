@@ -9,6 +9,7 @@ import { Eyebrow } from "../../_components/eyebrow";
 import { PageSectionTitle } from "../../_components/page";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { useFormatDuration } from "../../_utils/time-format";
+import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
@@ -63,6 +64,7 @@ export function CheckpointCallIntro({
     <CallIntro
       conversation={conversation}
       exitHref="/today"
+      menu={<TaskStudyBlockSkipMenu disabled={start === "starting"} />}
       footer={
         <CallIntroFooter
           conversation={conversation}
@@ -128,10 +130,12 @@ function CallIntro({
   conversation,
   exitHref,
   footer,
+  menu,
 }: {
   conversation: LanguageConversationIntro;
   exitHref: string;
   footer: ReactNode;
+  menu?: ReactNode;
 }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -144,6 +148,7 @@ function CallIntro({
       aside={{ label: t("What to get across"), title: t("What to get across") }}
       exitHref={exitHref}
       footer={footer}
+      headerEnd={menu}
       headerTitle={eyebrow}
     >
       <header className="flex flex-col gap-2">

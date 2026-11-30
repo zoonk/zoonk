@@ -10,6 +10,7 @@ import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { EssaySkipButton } from "../essay/essay-skip-button";
 import { useFinishTask } from "../essay/use-finish-essay";
+import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { getNextStep } from "./next-step";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
@@ -122,6 +123,7 @@ function QuestionScreen({
           </TaskMainButton>
         </TaskActions>
       }
+      headerEnd={<TaskStudyBlockSkipMenu beforeSkip={draft.flush} />}
       headerTitle={<TaskHeaderTitle title={label} />}
     >
       <WritingQuestionScreen question={essay} />

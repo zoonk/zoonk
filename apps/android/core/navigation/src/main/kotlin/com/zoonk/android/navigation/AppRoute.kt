@@ -227,6 +227,8 @@ sealed interface AppRoute : NavKey {
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
         val opening: String? = null,
+        val blockId: String? = null,
+        val shownDate: String? = null,
     ) : AppRoute
 
     /**
@@ -246,6 +248,7 @@ sealed interface AppRoute : NavKey {
     data class Pattern(
         val patternId: String,
         val sessionId: String? = null,
+        val blockId: String? = null,
     ) : AppRoute
 
     @Serializable
@@ -278,6 +281,7 @@ sealed interface AppRoute : NavKey {
     data class Challenge(
         val planItemId: String,
         val sessionId: String? = null,
+        val blockId: String? = null,
     ) : AppRoute
 
     @Serializable

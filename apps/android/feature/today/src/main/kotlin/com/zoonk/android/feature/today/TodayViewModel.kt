@@ -214,6 +214,7 @@ class TodayViewModel(
         visits.end()
         doneOpen = false
         moreOpen = false
+        skipFocus = null
         noticeHold = null
         planChangeAnswer = null
         repricedChange = null
@@ -230,6 +231,9 @@ class TodayViewModel(
     /** The queue's folds, opened for this visit only: every visit starts with the day folded. */
     var doneOpen by mutableStateOf(false)
     var moreOpen by mutableStateOf(false)
+
+    /** A skip or a put-back waiting for the day to show it, so focus follows the row's "⋯" to where it went. */
+    var skipFocus by mutableStateOf<SkipFocus?>(null)
 
     /** A plan change answered here, so its card says what the answer did after Today moves on. */
     var planChangeAnswer by mutableStateOf<PlanChangeAnswer?>(null)
@@ -566,4 +570,10 @@ data class ExamChoiceMade(
 data class ExamOverAnswer(
     val goalId: UUID,
     val archive: Boolean,
+)
+
+/** The row at [position] was asked to be [skipped] (or put back) from its "⋯". */
+data class SkipFocus(
+    val position: Long,
+    val skipped: Boolean,
 )

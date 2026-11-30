@@ -1,12 +1,16 @@
 import "server-only";
 import {
+  AnyNull,
   type Attempt,
   type AttemptWhereInput,
   type LearningEvent,
+  type StudySessionBlock,
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
+import { readBlockPayload } from "../../sessions/block-payload";
 
 const MISTAKE_PRACTICE_LEDGER_KIND = "mistakePractice";
 
@@ -60,6 +64,47 @@ export async function loadPracticeAnswers({
   }
 
   return answers;
+}
+
+export async function loadRecordedBlockPractice(
+  tx: TransactionClient,
+  block: StudySessionBlock,
+  userId: string,
+) {
+  const { mistakeIds } = readBlockPayload(block);
+
+  const legacy = block.startedAt
+    ? mistakeIds.map((id): AttemptWhereInput => ({
+        AND: [
+          { answer: { equals: id, path: ["practiceMistakeId"] } },
+          { answer: { equals: AnyNull, path: ["practiceBlockId"] } },
+        ],
+        answeredAt: { gte: block.startedAt ?? undefined },
+      }))
+    : [];
+
+  const attempts = await findAnswers(tx, {
+    OR: [{ answer: { equals: block.id, path: ["practiceBlockId"] } }, ...legacy],
+    studySessionId: null,
+    userId,
+  });
+
+  if (!block.startedAt) {
+    return attempts;
+  }
+
+  const runs = await loadCountedRuns(tx, { since: block.startedAt, userId });
+  const counted = new Set(runs.flatMap((run) => readRunAnswerIds(run)));
+
+  return attempts.filter(
+    (attempt) => counted.has(attempt.id) || readPracticeBlockId(attempt.answer) === block.id,
+  );
+}
+
+function readPracticeBlockId(answer: Attempt["answer"]): string | null {
+  return isJsonObject(answer) && typeof answer.practiceBlockId === "string"
+    ? answer.practiceBlockId
+    : null;
 }
 
 function readRunAnswerIds(event: Pick<LearningEvent, "contentIds">): string[] {

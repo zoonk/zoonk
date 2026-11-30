@@ -99,7 +99,7 @@ async function openChallenge({
   };
 
   const intro: StudyBlockOpening | null = block.planItemId
-    ? { kind: "challenge", planItemId: block.planItemId, sessionId }
+    ? { blockId: block.id, kind: "challenge", planItemId: block.planItemId, sessionId }
     : null;
 
   if (block.status === "active") {
@@ -151,7 +151,7 @@ function toStartedOpening({ block, sessionId }: BlockToOpen): StudyBlockOpening 
   }
 
   return block.kind === "learn" && block.lessonId
-    ? { kind: "lesson", lessonId: block.lessonId, sessionId }
+    ? { blockId: block.id, kind: "lesson", lessonId: block.lessonId, sessionId }
     : { blockId: block.id, kind: "session", sessionId };
 }
 

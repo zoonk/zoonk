@@ -113,6 +113,9 @@ const planChangePayloadSchema = z.object({
   lineSkillIds: z.array(uuidSchema()).optional(),
   livingPlanDay: z.iso.date().optional(),
   mockSchedule: z.object({ from: z.iso.date(), to: z.iso.date().nullable() }).optional(),
+  movedChallengeBlock: z
+    .object({ id: uuidSchema(), skippedAt: z.iso.datetime().nullable() })
+    .optional(),
   noticeId: z.string().nullable().default(null),
   officialDate: z
     .object({ date: z.iso.date(), source: z.string().nullable() })

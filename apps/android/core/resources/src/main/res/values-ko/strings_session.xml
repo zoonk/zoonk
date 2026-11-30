@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "857f93d74c490b92542ddc166293bbfed79ca3e33aeb207b04a88bdbe9abc038",
   "session_opening_slow": "6910940508c5ce305852f8c8f5da24274aef65f6c7e1b122971ad459d22ff19f",
   "session_opening_very_slow": "db62f4bf88f9522ac8b876b8e0216011ec76fe72fedf55ecaf41a4fe72ee77e2",
-  "session_review_intro_first_week": "2de7654d1f7efb1893eeb489203652a67ca9408984d43d73d4f1146d720ed3dd",
+  "session_review_intro_early": "3babae05a3bf2f81b1e24270956d0b6caa2a16cd1cfcb98c097bd051b9e322e6",
+  "session_review_intro_first_week": "f662152c7a6b15362956a7eb86a577e8e3655da847638c537c6c1f66ee8eb1e7",
   "session_review_intro_forget": "ccb7a2ba0ae2603614969d911211431a53a6a6457ed56928724a72e0c7aa64b2",
   "session_review_intro_forget_title": "20dbb9693ed11e86b8aaa5583bd004b5b74077677c6a9c0f5a3d619b469199d6",
   "session_review_intro_short": "2abd16673853c87524f5e6547cc96b56f98ea8a837f4ceece61105f06e74beff",
@@ -222,7 +223,8 @@
     <string name="session_review_intro_short">며칠 쉬었다 와도 학습은 짧은 복습으로 시작해요.</string>
     <string name="session_review_intro_weakest_title">오늘 가장 어려운 주제</string>
     <string name="session_review_intro_weakest">아직 기억이 흐려질 만한 내용이 없어서 가장 어려웠던 내용을 연습해요.</string>
-    <string name="session_review_intro_first_week">짧은 문제 몇 개로 이미 아는 내용을 확인해요.</string>
+    <string name="session_review_intro_first_week">짧은 테스트로 이미 아는 내용은 계획에서 건너뛰어요.</string>
+    <string name="session_review_intro_early">전에 공부한 내용을 잊지 않게 복습하는 문제예요.</string>
     <string name="session_next_writing_note">레슨은 보통 몇 분 안에 준비돼요.</string>
     <string name="session_next_lesson_ready">레슨이 준비됐어요.</string>
     <string name="session_next_stop">오늘 학습 마치기</string>

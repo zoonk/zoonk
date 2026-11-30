@@ -6,6 +6,13 @@
   "mock_schedule_skip": "97bf69115b2bc3a839beae47acd15f519f0bb7eb38e4fe4c21a9b5442820f80f",
   "mock_schedule_skipped": "82098574207de4f05eb60f4f4c5bc9e8cbb235d33461a6665c2b9eacb58a719e",
   "mock_schedule_title": "08880cd7502e3f599a4e24b576ec4ed1f7b798430dd23093f259e23415c21f58",
+  "study_block_put_back": "cd44487ba5a011fa3c8de5f3f7d941ad404ecb9fe00f14cc5d59305ff6bdb7fa",
+  "study_block_skip_call": "f22ec5b6d72f924fd910d77b23064653eb4a17e55cd67bc90f3755995a916832",
+  "study_block_skip_challenge": "4cccbd483b331ba006685863f53719f15fce9d5cd132d83177dbb03d88d88a32",
+  "study_block_skip_lesson": "1b0276f3b780977e59ddc64c3e1a399f1779a34cda3563b539a13ed9084a13c3",
+  "study_block_skip_practice": "8837e0f9939ba72c41542aa0c78b143e8ee64fdee8b45be700e5bacb70c7c37f",
+  "study_block_skip_review": "0050eda7276cd38e1cefe8038bd0f5e2aa92f270a2b6dc6e3bd677764bb93a7e",
+  "study_block_skip_writing": "f468f7ac0979faeedf9a112cc1e3715c186f242f2e9371df7bdcf98f584c8e15",
   "today_add_to_today": "e21ce5ced929be13ad467642633438ce4a22f6ce73186ddac20a956820c832a6",
   "today_adjust_your_plan": "07dbd3872c290beb0bbf86d4b9d165a16650bf53f77352a1b9e9e5dd604f9d69",
   "today_already_know_chapter": "af955ac1705aa070ffe85fa1be9000f669c9eab81fbefdb4609af848655dce0f",
@@ -23,7 +30,7 @@
   "today_continue_mock_detail": "f93f09b107e635ceb7b70790814d61ed91d3e20110785d6a49471d8050d7f13c",
   "today_continue_session": "7fc61d65b7e5710fa6026c51b87a7a6f2a3384438def511339fec5ad01de8283",
   "today_done": "13433041e309c66ecd2d9fd5bb1f222120a6c509b97604bb32ba1a3d9b7c630c",
-  "today_done_count": "49ba7434e17534c087df1507f64f4fbdefc3110fc123fc96c294f5da3a46535d",
+  "today_done_count": "a5a87901868890ffefc7544ea3c23e428ae60a4dd9cd45750b62e1685359ddc6",
   "today_done_day_off": "e25b2db7f9b9395f884f263e83d2d5fa3934a6617116dbf77025bc75da3072fb",
   "today_earlier_lessons": "4b017453b37a6c72db24d3d048f046078ae0eac31fdd4d0e0926e06f580c158f",
   "today_exam_choice_choose": "d9cb2efab69311bd9af3ec9931c30f4ab39f7cdf2072f2bf98a97e6e9ea81086",
@@ -53,6 +60,7 @@
   "today_next_suggestion": "fe5612b8233fda5b7c829ecc806188845a3cf00a581cc07e7a37605a7ec0bfa9",
   "today_not_now": "9512b620d3a0c2a61e204e0ff98ac76544a89c42518897f22b9ca6c73b0ba38b",
   "today_noted": "3f841ee338d5fb3ef3c1f1d38f4f30710c4aca42440911d518be5adde9203ca5",
+  "today_nothing_left": "b93ac24462b5d873341ff9289f5248df20609d0d466f0470fbfbb434b5d7146d",
   "today_nothing_new": "6cbd9f0a663f99aedf51b7bcf294de3878f2449e0f005301777627c29bc976c8",
   "today_notice_exam": "4276446a612d60ded2fb121da245d629a39be05fa203f3b9f3ef3de03ffbec70",
   "today_notice_exam_choice": "287f434fd4ee0a75aa9254af652a43388e958879a04a80a206fe94592aeb7aed",
@@ -102,7 +110,7 @@
   "today_shorter_day": "d7e1af0d8319744a583490018a938f1d2a01360d725384ad812d055ff8b4f023",
   "today_shorter_day_note": "98ae173278227373984d7fcc4c449d1ca500ddceceeb7e0fcce54d5f2d97bcb7",
   "today_show_less": "a5804450d77e3ed4030c8a3527e9edaffff04e8bfa756b050665d163f41eeb29",
-  "today_skipped_count": "59189dc1ade0c53c90b82c9c3e84f455bf1168c3c1783a5c2c6cc4bf5f94d29a",
+  "today_skipped_count": "dfcce0904b207ca9dbc095d8e01fdd642cbe9fe44e948b75644744dee73bb0c4",
   "today_start_session": "0c42b57bcfea28fdaa0863ada6c5bbadf42d938446a1a1083079a53018ff444f",
   "today_step_after_lessons": "f23196b167e030fc0358475e700e9d0fbe4d0d1b7c273a0c92ddd2ea72994862",
   "today_step_being_written": "db3aafd5bfe59d3a372d0df8adda51404ccb526bc10ecf5fe9a88dd6883b20c3",
@@ -110,6 +118,7 @@
   "today_step_done": "90d9d386e7e18b5c6778264cc6c389e26dfd3249b760eccb1e1fdedbc6e983e3",
   "today_step_every_topic": "da3e6173ae801da1955dae47f97b6517d95205f573094fbf0f2fafe7c89a7b66",
   "today_step_extra": "2d0007030951976bd029bb5833f68abb52e86f480cafd081567bbb13ab6aebe8",
+  "today_step_more_options": "0973403ec5001b6a650428102eae5f2ad0773584778f60b69ebfd8f6af1b2ed3",
   "today_step_next": "565ec18b1fea89f3c8e3846f16c35926b4d93874d974a9a584b4a2a312b41228",
   "today_step_often_tested": "a97731e5a441a4c9c97afed54e0ac2aa46da575ca4ac9a39d41e2bc8e6be7764",
   "today_step_open_failed": "5049e930375960e8f1fbf788b5c4565e4ff97ce8c9bb55fa9055c8690dbf7375",
@@ -176,11 +185,11 @@
     <string name="today_steps_done">完了：%1$s/%2$s</string>
     <!-- %d is how many of today's session steps are done. -->
     <plurals name="today_done_count">
-        <item quantity="other">%dステップ完了</item>
+        <item quantity="other">%d件完了</item>
     </plurals>
     <!-- %d is how many of today's session steps the learner skipped; shown alone or after "2 done ·". -->
     <plurals name="today_skipped_count">
-        <item quantity="other">%dステップをスキップ</item>
+        <item quantity="other">%d件スキップ</item>
     </plurals>
     <plurals name="today_more_count">
         <item quantity="other">あと%d件</item>
@@ -366,4 +375,16 @@
     <string name="mock_schedule_skip">この模試をスキップ</string>
     <string name="mock_schedule_skipped">模試をスキップしました</string>
     <string name="mock_schedule_moved">%1$sに移動しました</string>
+    <string name="study_block_skip_call">今日はこの会話練習をスキップ</string>
+    <string name="study_block_skip_challenge">今日はこのチャレンジをスキップ</string>
+    <string name="study_block_skip_lesson">今日はこのレッスンをスキップ</string>
+    <!-- A menu item that takes a practice block off today's study plan. -->
+    <string name="study_block_skip_practice">今日はこの練習をスキップ</string>
+    <!-- A menu item that takes a review block off today's study plan. -->
+    <string name="study_block_skip_review">今日はこの復習をスキップ</string>
+    <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
+    <string name="study_block_skip_writing">今日はこのライティングをスキップ</string>
+    <string name="study_block_put_back">今日の計画に戻す</string>
+    <string name="today_step_more_options">%1$sのその他のオプション</string>
+    <string name="today_nothing_left">今日の学習はもうありません</string>
 </resources>

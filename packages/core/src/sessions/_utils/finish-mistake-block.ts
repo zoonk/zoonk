@@ -4,11 +4,10 @@ import { canStartUsage } from "../../entitlements/_utils/check-usage";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
-import { type BlockPayload, getUnservedMistakeIds, readBlockPayload } from "../block-payload";
+import { type BlockPayload, getUnservedMistakeIds } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { oweDaySettlement } from "../settle-owed-session-day";
 import { completeBlockMoment } from "./block-completion";
-import { pausedBlockTiming } from "./block-timing";
+import { completeDrillBlock } from "./complete-drill-block";
 import { type StudySessionRow } from "./study-session-access";
 
 async function hasSpokenAllowance(): Promise<boolean> {
@@ -54,27 +53,16 @@ export async function finishMistakeBlock({
     }
 
     const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-      const now = new Date();
       const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
 
-      const { count } = await tx.studySessionBlock.updateMany({
-        data: {
-          completedAt: now,
-          payload: {
-            ...readBlockPayload(current),
-            timing: pausedBlockTiming({ block: current, now }),
-          },
-          status: "completed",
-        },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
+      const changed = await completeDrillBlock(tx, {
+        block: current,
+        now: new Date(),
+        timeZone,
+        userId,
       });
 
-      if (count === 0) {
-        return unchanged(current.status === "completed");
-      }
-
-      await oweDaySettlement(tx, { block, timeZone, userId });
-      return true;
+      return changed ? true : unchanged(current.status === "completed");
     });
 
     if (!completed) {

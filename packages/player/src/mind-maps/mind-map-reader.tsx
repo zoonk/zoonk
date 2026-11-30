@@ -11,6 +11,7 @@ import {
   toSavedMapKey,
   useMindMapSaves,
 } from "@zoonk/learn/mind-maps/use-mind-map-saves";
+import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
@@ -78,6 +79,7 @@ function EmptyDeck({
         </TaskActions>
       }
       footerNote={footerNote}
+      headerEnd={<TaskStudyBlockSkipMenu disabled={finish?.busy} />}
       headerTitle={<TaskHeaderTitle title={t("Mind maps")} />}
     >
       <p className="text-muted-foreground text-sm" data-slot="mind-map-reader-empty">

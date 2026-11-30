@@ -42,6 +42,8 @@ function detail(select: OptionSelect): Detail {
       refresh: false,
       reinforcement: false,
       screen: "session",
+      skip: "offer",
+      skipRevision: null,
       status: "active",
       subject: null,
       title: null,

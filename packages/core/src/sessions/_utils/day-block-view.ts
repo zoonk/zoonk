@@ -13,6 +13,7 @@ import { getStoredBlockWait } from "../block-wait";
 import { type BlockOutcome, EMPTY_OUTCOME, estimateBrainPower } from "../brain-power";
 import { getBlockScreen, isOutsidePlanLesson } from "../day-block";
 import { type DayBlockView } from "../day-view";
+import { getBlockSkip, getProtectedBlockAnswer } from "./block-skip";
 import { getPracticeNumber } from "./practice-number";
 
 /** Planned blocks lack database ids until persistence. */
@@ -147,12 +148,45 @@ function getMistakeWork({
   };
 }
 
+function getSkipFields({
+  answeredAttemptIds,
+  answeredItemIds,
+  block,
+  dayOpen,
+  goalKind,
+  itemIds,
+  payload,
+}: {
+  answeredAttemptIds?: ReadonlySet<string>;
+  answeredItemIds: ReadonlySet<string>;
+  block: DayBlockInput;
+  dayOpen: boolean;
+  goalKind: GoalKind | null;
+  itemIds: readonly string[];
+  payload: ReturnType<typeof readBlockPayload>;
+}) {
+  const target = getProtectedBlockAnswer({ kind: block.kind, payload });
+
+  const hasProtectedAnswer =
+    target !== null &&
+    ("attemptId" in target
+      ? (answeredAttemptIds?.has(target.attemptId) ?? false)
+      : target.itemIds.some((id) => answeredItemIds.has(id)));
+
+  return {
+    answered: itemIds.filter((id) => answeredItemIds.has(id)).length,
+    skip: getBlockSkip({ block, dayOpen, goalKind, hasProtectedAnswer, payload }),
+    skipRevision: payload.skipRevision ?? null,
+  };
+}
+
 export function toDayBlockView({
   answeredAttemptIds,
   answeredItemIds,
   block,
   blocks,
   blockedTestOutChapters = NO_SKILLS,
+  dayOpen = true,
   goalKind,
   oftenTestedSkillIds = NO_SKILLS,
   pendingMistakeMinutes,
@@ -168,6 +202,7 @@ export function toDayBlockView({
   /** The whole day, which a block's wait and a practice's number depend on. */
   blocks: readonly DayBlockInput[];
   blockedTestOutChapters?: ReadonlySet<string>;
+  dayOpen?: boolean;
   goalKind: GoalKind | null;
   /** The exam goal's skills its board asks a lot; empty for other goals. */
   oftenTestedSkillIds?: ReadonlySet<string>;
@@ -180,6 +215,17 @@ export function toDayBlockView({
 }): DayBlockView {
   const payload = readBlockPayload(block);
   const itemIds = getBlockItemIds(payload);
+
+  const skip = getSkipFields({
+    answeredAttemptIds,
+    answeredItemIds,
+    block,
+    dayOpen,
+    goalKind,
+    itemIds,
+    payload,
+  });
+
   const teaches = block.kind === "learn" || block.kind === "practice" || block.kind === "produce";
 
   const { estimatedMinutes, mistakeQuestions } = getMistakeWork({
@@ -189,7 +235,7 @@ export function toDayBlockView({
   });
 
   return {
-    answered: itemIds.filter((id) => answeredItemIds.has(id)).length,
+    answered: skip.answered,
     areaId: payload.areaId,
     areas: payload.areas,
     brainPower: block.brainPower,
@@ -238,6 +284,8 @@ export function toDayBlockView({
       mistakesPractice: payload.mistakeIds.length > 0,
       patternId: payload.patternId,
     }),
+    skip: skip.skip,
+    skipRevision: skip.skipRevision,
     status: block.status,
     subject,
     subjectExtra,

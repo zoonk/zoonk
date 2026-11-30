@@ -52,12 +52,13 @@ class StudyOpenerTest {
     fun continueOnASavedDayNamesTheShownStepAndOpensTheLessonTheServerStarted() =
         runTest {
             val api = FakeStudyApi()
-            api.openings = listOf(opening("lesson", "lessonId" to LESSON, "sessionId" to SESSION.toString()))
+            api.openings =
+                listOf(opening("lesson", "blockId" to blockId(0).toString(), "lessonId" to LESSON, "sessionId" to SESSION.toString()))
             val lesson = step(0)
 
             val result = opener(api).open(day(listOf(lesson)), lesson, next = true, goalId = GOAL)
 
-            assertEquals(MutationResult.Done(AppRoute.Lesson(LESSON, SESSION.toString())), result)
+            assertEquals(MutationResult.Done(AppRoute.Lesson(LESSON, SESSION.toString(), blockId = blockId(0).toString())), result)
             assertEquals(
                 listOf(target("next", "expectedBlockId" to blockId(0).toString(), "sessionId" to SESSION.toString())),
                 api.targets.map(::sent),
@@ -126,12 +127,21 @@ class StudyOpenerTest {
         runTest {
             val api = FakeStudyApi()
             api.generation = LessonGeneration(generationId = null, status = LessonGeneration.Status.READY)
-            api.openings = listOf(unwritten(), opening("lesson", "lessonId" to LESSON, "sessionId" to SESSION.toString()))
+            api.openings =
+                listOf(
+                    unwritten(),
+                    opening(
+                        "lesson",
+                        "blockId" to blockId(0).toString(),
+                        "lessonId" to LESSON,
+                        "sessionId" to SESSION.toString(),
+                    ),
+                )
             val lesson = step(0, screen = StudyBlock.Screen.SESSION)
 
             val result = opener(api).open(day(listOf(lesson)), lesson, next = true, goalId = GOAL)
 
-            assertEquals(MutationResult.Done(AppRoute.Lesson(LESSON, SESSION.toString())), result)
+            assertEquals(MutationResult.Done(AppRoute.Lesson(LESSON, SESSION.toString(), blockId = blockId(0).toString())), result)
             assertEquals(target("block", "blockId" to blockId(0).toString()), sent(api.targets.last()))
         }
 
@@ -333,7 +343,7 @@ class StudyOpenerTest {
                 opener(api).open(day, mistakes, next = false, goalId = GOAL),
             )
             assertEquals(
-                MutationResult.Done(AppRoute.Pattern(pattern, SESSION.toString())),
+                MutationResult.Done(AppRoute.Pattern(pattern, SESSION.toString(), blockId = blockId(1).toString())),
                 opener(api).open(day, drill, next = false, goalId = GOAL),
             )
         }

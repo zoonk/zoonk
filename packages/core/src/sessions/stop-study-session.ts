@@ -1,4 +1,7 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
+import { findActiveSubscriptionForUser } from "../auth/subscription";
+import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
@@ -6,6 +9,7 @@ import {
   oweSessionPlanSettlement,
 } from "./_utils/owe-session-plan-settlement";
 import { refreshPlanAroundSession } from "./_utils/refresh-plan";
+import { isUnstudiedSkippedDay } from "./_utils/session-ledger";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { settleSessionDay } from "./_utils/settle-session-day";
 import {
@@ -52,7 +56,20 @@ async function markSessionStop({ session, timeZone, userId }: StopContext) {
       SELECT id FROM study_sessions WHERE id = ${session.id}::uuid FOR NO KEY UPDATE
     `;
 
-    const current = await tx.studySession.findUniqueOrThrow({ where: { id: session.id } });
+    const current = await tx.studySession.findUniqueOrThrow({
+      include: { blocks: true, goal: { select: { kind: true } } },
+      where: { id: session.id },
+    });
+
+    const visibleBlocks = await loadVisiblePhaseBlocks({
+      ...current,
+      readSubscription: (ownerId) =>
+        findActiveSubscriptionForUser({ client: tx, now: new Date(), userId: ownerId }),
+    });
+
+    if (await isUnstudiedSkippedDay(tx, { ...current, visibleBlocks })) {
+      return unchanged(false);
+    }
 
     const [stopped] = await tx.studySession.updateManyAndReturn({
       data: { stoppedAt },
@@ -94,6 +111,13 @@ export async function recordStudySessionStop({
   }
 
   const { session, userId } = owned;
+
+  const visibleBlocks = await loadVisiblePhaseBlocks(session);
+
+  if (await isUnstudiedSkippedDay(prisma, { ...session, visibleBlocks })) {
+    return { status: "notFound" };
+  }
+
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   await settleActiveBlocks({ session, timeZone, userId });

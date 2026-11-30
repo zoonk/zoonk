@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -91,6 +92,9 @@ import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -180,7 +184,11 @@ fun CheckpointScreen(
                     DuelResult(shown, viewModel, app, buddy)
                 }
             } else {
-                DuelPlay(shown, viewModel, app)
+                val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
+                val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
+                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else StudyBlockSkipAction())) {
+                    DuelPlay(shown, viewModel, app)
+                }
             }
         }
     }
@@ -213,7 +221,7 @@ private fun CheckpointRead(
                     (checkpoint.status == Checkpoint.Status.SKIPPED && checkpoint.endedWithoutQuestions != true)
             val elsewhere =
                 when {
-                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId) }
+                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId, route.blockId) }
                     checkpoint.mock -> AppRoute.Mock(route.blockId, route.sessionId)
                     else -> null
                 }

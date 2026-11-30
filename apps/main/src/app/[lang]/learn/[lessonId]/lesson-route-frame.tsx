@@ -15,6 +15,7 @@ import {
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
+import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { WaitTopBarBack } from "@zoonk/learn/wait/wait-screen";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -56,7 +57,9 @@ export function LessonRouteFrame({
 
           <TaskHeaderTitle title={lesson.title} />
 
-          <TaskHeaderSide align="end" />
+          <TaskHeaderSide align="end">
+            <TaskStudyBlockSkipMenu />
+          </TaskHeaderSide>
         </TaskHeaderBar>
       </TaskHeader>
 

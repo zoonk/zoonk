@@ -16,6 +16,7 @@ import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
+import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
 import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
@@ -81,6 +82,17 @@ export async function getStudyBlock({
 }
 
 /** Caller must supply the authorized block snapshot. */
+function getSkipDay(session: Extract<OwnedStudyBlock, { status: "ready" }>["session"], now: Date) {
+  return {
+    dayOpen: isStudyBlockSkipDayOpen({
+      now,
+      session,
+      timeZone: getAnswerTimeZone({ goal: session.goal }),
+    }),
+    goalKind: session.goal?.kind ?? null,
+  };
+}
+
 export async function loadStudyBlock(
   owned: Extract<OwnedStudyBlock, { status: "ready" }>,
 ): Promise<StudyBlockDetail> {
@@ -232,7 +244,7 @@ export async function loadStudyBlock(
         block,
         blockedTestOutChapters,
         blocks: owned.session.blocks,
-        goalKind: owned.session.goal?.kind ?? null,
+        ...getSkipDay(owned.session, now),
         preparing: preparing.has(block.position),
         writingTasks: getBlueprintWritingTasks(blueprint),
       }),

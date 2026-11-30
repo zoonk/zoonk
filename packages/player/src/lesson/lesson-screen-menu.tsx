@@ -2,6 +2,10 @@
 
 import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import {
+  TaskStudyBlockSkipItem,
+  useStudyBlockSkip,
+} from "@zoonk/learn/session/study-block-skip-menu";
+import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -78,6 +82,7 @@ export function LessonScreenMenu() {
   const { lesson, slots } = useLessonPlayerConfig();
   const { actions, screen, state } = useLessonPlayer();
   const canSkipWriting = useCanSkipWriting();
+  const skip = useStudyBlockSkip();
   const isDone = state.phase === "completed";
   const mapSheet = useMapSheet(isDone);
   const asideShown = useTaskAsideShown();
@@ -93,11 +98,7 @@ export function LessonScreenMenu() {
 
   return (
     <>
-      <TaskHeaderMenu
-        onOpenChange={mapSheet.onMenuOpenChange}
-        className="w-64"
-        finalFocus={getLessonFocusTarget}
-      >
+      <TaskHeaderMenu onOpenChange={mapSheet.onMenuOpenChange} finalFocus={getLessonFocusTarget}>
         <DropdownMenuGroup>
           <AiNote />
         </DropdownMenuGroup>
@@ -133,6 +134,13 @@ export function LessonScreenMenu() {
         )}
 
         {reportItem}
+
+        {skip && !isDone && (
+          <>
+            <DropdownMenuSeparator />
+            <TaskStudyBlockSkipItem />
+          </>
+        )}
       </TaskHeaderMenu>
 
       {lesson.summary && (

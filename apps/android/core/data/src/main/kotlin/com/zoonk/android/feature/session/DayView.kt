@@ -147,6 +147,8 @@ data class DayStep(
     val returning: StudyBlock.Returning? = null,
     /** The language pattern a [StudyBlock.Screen.PATTERN] step drills. */
     val patternId: UUID? = null,
+    val skip: StudyBlock.Skip? = null,
+    val skipRevision: UUID? = null,
 ) {
     val isFinished: Boolean
         get() = status == StudyBlock.Status.COMPLETED || status == StudyBlock.Status.SKIPPED
@@ -374,6 +376,8 @@ fun StudyBlock.toDayStep(): DayStep =
         maps = maps,
         returning = returning,
         patternId = patternId,
+        skip = skip,
+        skipRevision = skipRevision,
     )
 
 private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
@@ -419,6 +423,8 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         maps = maps,
         returning = returning?.let { shown -> StudyBlock.Returning.entries.firstOrNull { it.value == shown.value } },
         patternId = patternId,
+        skip = StudyBlock.Skip.entries.firstOrNull { it.value == skip?.value },
+        skipRevision = skipRevision,
     )
 
 fun StudyMission.toDayMission(): DayMission? {

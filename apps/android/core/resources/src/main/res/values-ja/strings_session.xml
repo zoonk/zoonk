@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "7a07a1fa5dc1a7b46fe3e70fa92d9e65d59a8b055dba40a6d7faab0403b55ca1",
   "session_opening_slow": "6061836f7e7b4108249b9b59bb760cff69dacd5ef39f880686d7453defdd3df4",
   "session_opening_very_slow": "887a5727365922affbc611fdb1baccfd1e556d27e05b182beca673ba6b99ac06",
-  "session_review_intro_first_week": "f1d2d657ba189e7aface4f7c8b37560158159a86babb07e367c176275c0a201f",
+  "session_review_intro_early": "6f24e6ffac8006ef098628caba153aa54df5bdbcadef55edb0c608781e8ec540",
+  "session_review_intro_first_week": "9a785eea620d2d37198c102f9f4b4373b9d1f59287f80c0c21d5237f6d26d9a8",
   "session_review_intro_forget": "51bcb7815bc3beb7ffb8bfe77e31c5bfbaee21f8ec17fb55977bb0aeff2bbb87",
   "session_review_intro_forget_title": "a6f6f55c14c7550d70a058a3b67c6a2129e88ea21e8770b83d4098b19006ff20",
   "session_review_intro_short": "7f8fc570747d94e8f22abb5bdf8e7fa64eb2d73a194890cabc9fd65d4244c154",
@@ -222,7 +223,8 @@
     <string name="session_review_intro_short">数日休んだあとも、学習は短い復習から始まります。</string>
     <string name="session_review_intro_weakest_title">今日は特に苦手なトピック</string>
     <string name="session_review_intro_weakest">今は忘れそうな内容がないので、これまで特に苦手だった内容を練習します。</string>
-    <string name="session_review_intro_first_week">短い問題をいくつか解いて、すでに知っていることを確かめます。</string>
+    <string name="session_review_intro_first_week">短いテストで知っている内容を確かめ、学習計画ではスキップします。</string>
+    <string name="session_review_intro_early">以前学んだ内容を忘れないように、問題で復習します。</string>
     <string name="session_next_writing_note">レッスンは通常、数分でできあがります。</string>
     <string name="session_next_lesson_ready">レッスンの準備ができました。</string>
     <string name="session_next_stop">今日はここまでにする</string>

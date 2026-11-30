@@ -9,6 +9,7 @@ import {
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
 import { GenerationWait } from "../generation/generation-wait";
+import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame } from "../shell/task-frame";
 import {
   type ChallengeActions,
@@ -30,7 +31,7 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
   const { hrefs } = useChallengeScreen();
 
   return (
-    <TaskFrame exitHref={hrefs.exit}>
+    <TaskFrame exitHref={hrefs.exit} headerEnd={<TaskStudyBlockSkipMenu />}>
       <GenerationWait kind="challengeQuestions" run={run}>
         <GenerationTimelineTitle>{t("Getting your challenge ready")}</GenerationTimelineTitle>
         <GenerationTimelineDescription>
@@ -47,7 +48,13 @@ function ChallengeIntroScreen() {
   const note = useChallengeFooterNote();
 
   return (
-    <TaskFrame aside={aside} exitHref={hrefs.exit} footer={<ChallengeFooter />} footerNote={note}>
+    <TaskFrame
+      aside={aside}
+      exitHref={hrefs.exit}
+      footer={<ChallengeFooter />}
+      footerNote={note}
+      headerEnd={<TaskStudyBlockSkipMenu />}
+    >
       <ChallengeIntro />
     </TaskFrame>
   );

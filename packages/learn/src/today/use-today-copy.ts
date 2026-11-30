@@ -50,6 +50,13 @@ export function useDayState(): DayState {
   return state === "waiting" && writingStalled ? "prepare" : state;
 }
 
+export function useAllBlocksSkipped(): boolean {
+  const { today } = useTodayScreen();
+  const { blocks, state } = today.session;
+
+  return state === "ahead" && blocks.some((block) => block.skip === "putBack");
+}
+
 type PastDate = Extract<
   NonNullable<NonNullable<TodayView["progress"]>["status"]>,
   { kind: "pastDate" }

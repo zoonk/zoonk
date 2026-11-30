@@ -62,6 +62,7 @@ fun DayStepRow(
     busy: Boolean = false,
     openFailed: Boolean = false,
     below: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
     divider: Boolean = true,
 ) {
     val finished = step.isFinished
@@ -81,6 +82,7 @@ fun DayStepRow(
         divider = divider,
         stateDescription = state,
         leading = { BlockMark(step) },
+        trailing = trailing,
         supporting = {
             if (openFailed) StepOpenFailed()
             StepLines(day, step, examDocument)
@@ -206,6 +208,7 @@ fun DayQueueRow(
     stateDescription: String? = null,
     supporting: (@Composable () -> Unit)? = null,
     meta: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
     headline: @Composable () -> Unit,
 ) {
     Column(modifier) {
@@ -220,6 +223,7 @@ fun DayQueueRow(
             leading = leading,
             supporting = supporting,
             meta = meta,
+            trailing = trailing,
             chevron = false,
         )
         if (!isNext && divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))

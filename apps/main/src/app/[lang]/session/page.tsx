@@ -163,6 +163,7 @@ async function NextStepView({
 }
 
 async function SavedDayView({
+  afterSkip,
   blockId,
   facts,
   next,
@@ -171,6 +172,7 @@ async function SavedDayView({
   session,
   stopped,
 }: {
+  afterSkip: boolean;
   blockId: string | null;
   facts: SessionFacts;
   next: NextStopFacts | null;
@@ -232,6 +234,11 @@ async function SavedDayView({
   const step = opened ?? session.blocks.find((block) => block.id === session.nextBlockId);
 
   if (!step) {
+    if (afterSkip) {
+      const locale = await lang();
+      redirect({ href: "/today", locale });
+    }
+
     return (
       <SessionSummaryView facts={facts} requested={requested} session={session} stopped={false} />
     );
@@ -277,6 +284,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   if (result.status === "ready") {
     return (
       <SavedDayView
+        afterSkip={search.afterSkip === "1"}
         blockId={blockId}
         facts={result}
         next={result.next}

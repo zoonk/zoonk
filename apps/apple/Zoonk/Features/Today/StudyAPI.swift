@@ -20,6 +20,7 @@ protocol StudyAPIClient: Sendable {
     -> StudyBlockOpening
   /// Nil when the session's day is over: more time goes to today's, from Today.
   func addExtraBlock(token: String, sessionID: String, timeZone: String) async throws -> StudyBlock?
+  func setBlockSkipped(token: String, request: StudySkipRequest) async throws -> StudySkipResult
   func catchUp(token: String, sessionID: String, timeZone: String) async throws
   func stop(token: String, sessionID: String, timeZone: String) async throws
   func getSession(token: String, sessionID: String) async throws -> StudyDay
@@ -197,6 +198,25 @@ struct StudyAPI: StudyAPIClient {
         }
 
         return nil
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .notFound:
+        throw APIError.notFound
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func setBlockSkipped(token: String, request: StudySkipRequest) async throws -> StudySkipResult {
+    let json = try JSONEncoder().encode(request)
+
+    return try await clients.perform(token: token, body: json) { client in
+      switch try await client.setStudyBlockSkipped(
+        path: .init(goalId: request.goalID), body: .json(try StudyJSON.recode(request)))
+      {
+      case .ok(let response):
+        return try StudyJSON.recode(try response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:

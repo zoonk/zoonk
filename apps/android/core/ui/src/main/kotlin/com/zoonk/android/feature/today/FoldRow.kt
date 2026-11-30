@@ -23,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.MarkedLine
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.layoutPart
-import com.zoonk.android.ui.components.markSize
 
 /** How many rows follow the next one before "+N more" folds the rest, on Today and the plan's reveal. */
 const val UPCOMING_ROWS = 4
@@ -35,7 +37,12 @@ const val UPCOMING_ROWS = 4
  */
 fun shownUpcomingRows(count: Int): Int = if (count - UPCOMING_ROWS > 1) UPCOMING_ROWS else count
 
-/** Today's fold row: the day's later rows behind one line, also used by the plan's reveal. */
+/**
+ * Today's fold row: the day's later rows behind one line, also used by the plan's reveal. A fold of
+ * finished rows shows what it holds in the mark column (the done mark, or the skipped ring when
+ * nothing in it is done) and its chevron after the words; the fold of later rows puts the chevron
+ * in the mark column, as main's does.
+ */
 @Composable
 fun FoldRow(
     label: String,
@@ -43,8 +50,9 @@ fun FoldRow(
     open: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    skipped: Boolean = false,
 ) {
-    Row(
+    Box(
         modifier =
             modifier
                 .layoutPart(LayoutPart.LIST, LayoutPart.Part.Row)
@@ -57,23 +65,37 @@ fun FoldRow(
                         expand { onToggle().let { true } }
                     }
                 }.heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) { if (done) DoneMark() }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = label,
-                modifier = Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Label),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp).rotate(if (open) 180f else 0f),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        MarkedLine(
+            firstLine = MaterialTheme.typography.titleSmall,
+            mark = {
+                when {
+                    done -> DoneMark()
+                    skipped -> StatusMark(MarkStatus.SkippedBlock)
+                    else -> FoldChevron(open)
+                }
+            },
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = label,
+                    modifier = Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Label),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                if (done || skipped) FoldChevron(open)
+            }
         }
     }
+}
+
+@Composable
+private fun FoldChevron(open: Boolean) {
+    Icon(
+        painter = painterResource(R.drawable.ic_expand_more),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp).rotate(if (open) 180f else 0f),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

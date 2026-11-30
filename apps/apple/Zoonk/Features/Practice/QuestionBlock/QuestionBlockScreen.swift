@@ -188,7 +188,7 @@ struct QuestionBlockView: View {
       followPress(to: phase)
     }
     .announcesStatus(announcement(phase))
-    .questionOptions(reportTarget(phase))
+    .questionOptions(reportTarget(phase), skip: skipSource(phase))
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
@@ -199,6 +199,12 @@ struct QuestionBlockView: View {
     .onDisappear {
       stopping.leave()
     }
+  }
+
+  private func skipSource(_ phase: QuestionBlockPhase) -> StudySkipSource? {
+    if case .finished = phase { return nil }
+    let blockID = run.detail.block.id
+    return .task(.block(blockID), sessionID: sessionId)
   }
 
   /// Main's `BlockMenu`: the question in view.

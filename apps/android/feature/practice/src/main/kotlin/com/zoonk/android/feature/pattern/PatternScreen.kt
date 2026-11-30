@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,6 +45,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
@@ -66,8 +68,12 @@ import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.ReachedFacts
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.missionMomentFacts
+import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -123,9 +129,16 @@ fun PatternScreen(
     LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
     BackHandler(onBack = viewModel::leave)
 
-    when (val drill = state) {
-        null -> PatternRead(viewModel, navigator, onClose = viewModel::leave)
-        else -> PatternContent(drill, viewModel, app) { navigator.open(AppRoute.Subscription) }
+    val skip =
+        route.sessionId?.toUuidOrNull()?.let { sessionId ->
+            val blockId = route.blockId?.toUuidOrNull()
+            studyBlockSkip(app, navigator, sessionId, select = { if (blockId != null) it.id == blockId else it.patternId == patternId })
+        }
+    CompositionLocalProvider(LocalStudyBlockSkip provides (skip ?: StudyBlockSkipAction())) {
+        when (val drill = state) {
+            null -> PatternRead(viewModel, navigator, onClose = viewModel::leave)
+            else -> PatternContent(drill, viewModel, app) { navigator.open(AppRoute.Subscription) }
+        }
     }
 }
 
@@ -184,6 +197,7 @@ private fun TyposPattern(
     RunPage(
         onClose = onClose,
         title = { LessonTitle(stringResource(R.string.pattern_title)) },
+        headerActions = { TaskBlockMenu(LocalStudyBlockSkip.current) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width -> Button(onClick = onClose, modifier = width) { Text(stringResource(R.string.pattern_done)) } }
@@ -204,6 +218,7 @@ private fun PatternIntroPage(
     RunPage(
         onClose = onClose,
         title = { LessonTitle(stringResource(R.string.pattern_title)) },
+        headerActions = { TaskBlockMenu(LocalStudyBlockSkip.current) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->

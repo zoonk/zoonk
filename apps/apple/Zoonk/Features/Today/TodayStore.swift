@@ -2,14 +2,14 @@ import Foundation
 import Observation
 
 enum StudyDestination: Hashable, Sendable {
-  case challenge(planItemID: String, sessionID: String)
+  case challenge(planItemID: String, sessionID: String, blockID: String)
   case checkpoint(blockID: String, sessionID: String)
   case essay(blockID: String, start: WritingStart?)
-  case lesson(lessonID: String, sessionID: String)
+  case lesson(lessonID: String, sessionID: String, blockID: String)
   case mindMapReview(MindMapReview)
   case mock(blockID: String, sessionID: String)
   case mistakesPractice(blockID: String)
-  case pattern(patternID: String)
+  case pattern(patternID: String, sessionID: String, blockID: String)
   case questionBlock(blockID: String)
   case instantLesson(lessonID: String, sessionID: String?, opening: LessonOpening)
   case session
@@ -167,6 +167,11 @@ final class TodayStore {
     return view
   }
 
+  var freshDay: TodayView? {
+    if case .day(let view)? = today.freshValue { return view }
+    return nil
+  }
+
   /// The session the learner's last opening named, while Today still shows the day it showed then
   /// (or still isn't read, as for a mission opened from Buddy); otherwise Today's saved one.
   var sessionID: String? {
@@ -216,7 +221,8 @@ final class TodayStore {
           opening = try LessonOpening(
             Input(
               goalId: shown.goalID, shownDate: shown.localDate,
-              target: .ref(DayBlockRef(block))))
+              target: .ref(DayBlockRef(block))),
+            skipTarget: .ref(DayBlockRef(block), goalID: shown.goalID, shownDate: shown.localDate))
         }
         return .done(.instantLesson(lessonID: lessonID, sessionID: day.id, opening: opening))
       } catch { return .failed(.unavailable) }
@@ -288,6 +294,27 @@ final class TodayStore {
       await cache.mutate(invalidating: [.userSession]) { identity in
         try await api.prepareLessons(token: identity.bearerToken, goalID: goalID)
       }
+    }
+  }
+
+  func setBlockSkipped(_ request: StudySkipRequest) async -> MutationResult<StudySkipResult> {
+    await saves.save { [api, cache, today] in
+      let owner = cache.session.authenticatedSession
+      let result = await cache.mutate(invalidating: [.userProgress, .userSession]) { identity in
+        try await api.setBlockSkipped(token: identity.bearerToken, request: request)
+      }
+
+      switch result {
+      case .done:
+        await today.load()
+      case .failed(.notFound):
+        cache.invalidate([.userSession])
+        await today.load()
+      case .failed, .obsolete:
+        break
+      }
+
+      return cache.session.authenticatedSession == owner ? result : .obsolete
     }
   }
 
@@ -605,7 +632,8 @@ extension StudyDestination {
   init(_ opening: StudyBlockOpening) {
     switch opening {
     case .StudyBlockOpeningLesson(let lesson):
-      self = .lesson(lessonID: lesson.lessonId, sessionID: lesson.sessionId)
+      self = .lesson(
+        lessonID: lesson.lessonId, sessionID: lesson.sessionId, blockID: lesson.blockId)
     case .StudyBlockOpeningUnwrittenLesson:
       self = .session
     case .StudyBlockOpeningPreparingLesson:
@@ -617,13 +645,16 @@ extension StudyDestination {
     case .StudyBlockOpeningMock(let mock):
       self = .mock(blockID: mock.blockId, sessionID: mock.sessionId)
     case .StudyBlockOpeningChallenge(let challenge):
-      self = .challenge(planItemID: challenge.planItemId, sessionID: challenge.sessionId)
+      self = .challenge(
+        planItemID: challenge.planItemId, sessionID: challenge.sessionId, blockID: challenge.blockId
+      )
     case .StudyBlockOpeningSession(let session):
       self = session.blockId.map { .questionBlock(blockID: $0) } ?? .session
     case .StudyBlockOpeningMistakesPractice(let practice):
       self = .mistakesPractice(blockID: practice.blockId)
     case .StudyBlockOpeningPattern(let pattern):
-      self = .pattern(patternID: pattern.patternId)
+      self = .pattern(
+        patternID: pattern.patternId, sessionID: pattern.sessionId, blockID: pattern.blockId)
     case .StudyBlockOpeningToday:
       self = .today
     case .StudyBlockOpeningChanged, .case13:

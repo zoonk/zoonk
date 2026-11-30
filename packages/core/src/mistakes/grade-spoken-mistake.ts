@@ -6,11 +6,7 @@ import {
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
 import { schedulePronunciationReviews } from "../language/pronunciation/schedule-pronunciation-reviews";
-import {
-  findSavedAttempt,
-  getAnswerAttemptId,
-  recordAnswerOnce,
-} from "../learner/_utils/answer-once";
+import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
@@ -30,8 +26,8 @@ import {
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
-import { refuseClosedMistake } from "./_utils/practice-claim";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
+import { recordPracticeAnswer } from "./_utils/record-practice-answer";
 import {
   type RecordingInput,
   recordingGradeSchema,
@@ -262,10 +258,11 @@ async function recordSpokenPractice({
     workedSteps: [],
   };
 
-  const outcome = await recordAnswerOnce({
+  const outcome = await recordPracticeAnswer({
     answer: {
       answer: {
         kind: "spoken",
+        practiceBlockId: input.run?.blockId ?? null,
         practiceFeedback: feedback,
         practiceMistakeId: mistake.id,
         transcript: grade.transcript,
@@ -288,15 +285,14 @@ async function recordSpokenPractice({
         },
       },
       practiceQuestion: { id: step.id, kind: "lesson" },
-      practicedMistakeId: mistake.id,
-      purpose: "learning",
       skillId: mistake.skillId,
       stepId: mistake.stepId,
       targetLanguage: lesson.targetLanguage,
       timeZone,
       userId,
     },
-    refuse: refuseClosedMistake({ mistakeId: mistake.id, userId }),
+    mistakeId: mistake.id,
+    run: input.run,
     withAnswer: evidence
       ? async (transaction, attempt) => {
           if (attempt.evidence === "replay") {

@@ -96,7 +96,12 @@ describe("a chapter test passed in the middle of a lesson", () => {
     expect(shown.status).toBe("ready");
 
     await expect(readSaved()).resolves.toMatchObject({
-      session: { blocks: shown.status === "ready" ? shown.session.blocks : [] },
+      session: {
+        blocks:
+          shown.status === "ready"
+            ? shown.session.blocks.map((block) => ({ ...block, skip: null }))
+            : [],
+      },
       status: "ready",
     });
 

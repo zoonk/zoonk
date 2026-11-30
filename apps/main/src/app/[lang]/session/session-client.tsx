@@ -3,6 +3,7 @@
 import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/session/day-entry-registry";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
+import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
 import {
   claimSummaryVisitAction,
   finishStudyBlockAction,
@@ -25,6 +27,7 @@ import {
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useDayEntry, useDayTap } from "@/lib/session/use-day-entry";
 import { useDayTaps } from "@/lib/session/use-day-taps";
+import { useSetStudyBlockSkipped } from "@/lib/session/use-study-block-skip";
 import {
   getCurrentLocation,
   getSessionHref,
@@ -100,28 +103,33 @@ export function SessionBlockClient({
   };
 
   return (
-    <QuestionBlock
-      actions={{
-        answer: (input) => sendStudyAnswer({ ...ids, ...input }),
-        continueSession: navigation.continueSession,
-        // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
-        finish: () =>
-          noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
-        refresh: () => router.refresh(),
-        skipTestQuestions: goal.kind === "exam" ? skipTestQuestions : undefined,
-        stop: navigation.stop,
-      }}
-      blocks={session.blocks}
-      buddy={tutor.buddy}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
-      )}
-      detail={detail}
-      exitHref={SESSION_EXIT_HREF}
-      key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
-      lessonHref={lessonHref}
-      tutor={questionTutor}
-    />
+    <TaskStudyBlockSkip
+      block={detail.block}
+      offer={toStudyBlockSkip(detail.block, { goalId: goal.id, localDate: session.localDate })}
+    >
+      <QuestionBlock
+        actions={{
+          answer: (input) => sendStudyAnswer({ ...ids, ...input }),
+          continueSession: navigation.continueSession,
+          // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
+          finish: () =>
+            noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
+          refresh: () => router.refresh(),
+          skipTestQuestions: goal.kind === "exam" ? skipTestQuestions : undefined,
+          stop: navigation.stop,
+        }}
+        blocks={session.blocks}
+        buddy={tutor.buddy}
+        renderCeremony={(moments, onClose) => (
+          <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
+        )}
+        detail={detail}
+        exitHref={SESSION_EXIT_HREF}
+        key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
+        lessonHref={lessonHref}
+        tutor={questionTutor}
+      />
+    </TaskStudyBlockSkip>
   );
 }
 
@@ -199,6 +207,7 @@ export function SessionNextStopClient({
   warmUp: WarmUpDeck | null;
 }) {
   const router = useRouter();
+  const skip = useSetStudyBlockSkipped("nextStop");
   const sessionId = day.status === "unstarted" ? null : day.id;
   const navigation = useStudyNavigation(sessionId ?? "");
   const refresh = useCallback(() => router.refresh(), [router]);
@@ -232,7 +241,13 @@ export function SessionNextStopClient({
   return (
     <NextStop
       goalId={goalId}
-      actions={{ readLesson: readLessonReadiness, refresh, start, stop: navigation.stop }}
+      actions={{
+        readLesson: readLessonReadiness,
+        refresh,
+        skip: (block) => skip(toStudyBlockSkip(block, { goalId, localDate: day.localDate })),
+        start,
+        stop: navigation.stop,
+      }}
       alternative={tapped ? null : alternative}
       block={drawn}
       blocks={day.blocks}

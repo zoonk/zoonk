@@ -27,6 +27,7 @@ import { replaceWaitingProposals } from "./replace-waiting-proposals";
 import { type ComputedChange, type PlanChangeRecord, revalidatePlanTags } from "./replan";
 import { type ProposalAnswer, savePlanProposal } from "./save-plan-proposal";
 import { getAskedAreas, getChangePlanning, removesFocusOnly } from "./steered-areas";
+import { moveWeeklyBlock } from "./weekly-move-block";
 
 type Provenance = NonNullable<PlanChangeRecord["provenance"]>;
 
@@ -90,6 +91,7 @@ async function commitEdit({
       reason,
       status: "applied",
     },
+    changeDay: moveWeeklyBlock({ context, operations }),
     computed,
     context,
     extraWrites: async (tx) => {

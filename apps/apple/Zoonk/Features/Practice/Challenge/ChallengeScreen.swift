@@ -5,6 +5,7 @@ import SwiftUI
 struct ChallengeScreen: View {
   let planItemId: String
   var sessionId: String?
+  var blockId: String?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -32,9 +33,10 @@ struct ChallengeScreen: View {
     let effect: PlanEffect?
   }
 
-  init(planItemId: String, sessionId: String? = nil) {
+  init(planItemId: String, sessionId: String? = nil, blockId: String? = nil) {
     self.planItemId = planItemId
     self.sessionId = sessionId
+    self.blockId = blockId
   }
 
   private var itemId: String { currentPlanItemId ?? planItemId }
@@ -61,6 +63,9 @@ struct ChallengeScreen: View {
           }
         }
       }
+      .studySkipOptions(
+        isStarting || isMoving ? nil : blockId.map { .task(.block($0), sessionID: sessionId) }
+      )
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
       .taskClose {

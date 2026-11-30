@@ -11303,7 +11303,7 @@ msgctxt "32u5L7"
 msgid "{count, plural, one {# with one short lesson} other {# with one short lesson}}"
 msgstr "{count, plural, other {#項目はそれぞれ短い1レッスンで学習}}"
 
-#. Counts blocks of today's study session the learner skipped.
+#. Folded skipped blocks
 #: src/plan/use-operation-statement.ts
 #: src/today/today-session-card.tsx
 msgctxt "iykTqr"
@@ -12769,6 +12769,50 @@ msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
 msgstr "{completed, plural, =0 {# / {total} 完了} other {# / {total} 完了}}"
 
+#: src/session/study-block-skip-menu.tsx
+msgctxt "zvA5Hp"
+msgid "Skip this call for today"
+msgstr "今日はこの会話練習をスキップ"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "ktrmLR"
+msgid "Skip this challenge for today"
+msgstr "今日はこのチャレンジをスキップ"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "hghk9p"
+msgid "Skip this lesson for today"
+msgstr "今日はこのレッスンをスキップ"
+
+#. A menu item that takes a practice block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mQr-Qz"
+msgid "Skip this practice for today"
+msgstr "今日はこの練習をスキップ"
+
+#. A menu item that takes a review block off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "mTTGVX"
+msgid "Skip this review for today"
+msgstr "今日はこの復習をスキップ"
+
+#. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "QHZcVg"
+msgid "Skip this writing for today"
+msgstr "今日はこのライティングをスキップ"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "yqUuSv"
+msgid "Put back today"
+msgstr "今日の計画に戻す"
+
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-block-options.tsx
+msgctxt "YCz8Z2"
+msgid "More options for {title}"
+msgstr "{title}のその他のオプション"
+
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
 msgid "See mistakes"
@@ -13750,6 +13794,11 @@ msgctxt "Viq1rs"
 msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam}まであと{days, plural, other {#日}}"
 
+#: src/today/today-heading.tsx
+msgctxt "F6jPp9"
+msgid "Nothing left for today"
+msgstr "今日の学習はもうありません"
+
 #: src/today/today-insight.tsx
 msgctxt "8owE4V"
 msgid "Add it"
@@ -13887,12 +13936,6 @@ msgstr "{answered, number}問に回答済み（{count, plural, other {全#問}}�
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, other {#件完了}}"
-
-#. Counts blocks of today's study session the learner finished and skipped.
-#: src/today/today-session-card.tsx
-msgctxt "DIDXQf"
-msgid "{completed, plural, one {# done} other {# done}} · {skipped, plural, one {# skipped} other {# skipped}}"
-msgstr "{completed, plural, other {#件完了}} · {skipped, plural, other {#件スキップ}}"
 
 #: src/today/today-suggested-goal.tsx
 msgctxt "wF_58q"

@@ -1,10 +1,12 @@
 "use client";
 
 import { SessionCeremony } from "@/components/learn/session-ceremony";
+import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { endDayEntry } from "@/lib/session/day-entry-registry";
+import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
@@ -45,37 +47,42 @@ export function SessionMapReviewClient({
   }, []);
 
   return (
-    <MapReview
-      actions={{
-        ...mindMaps,
-        continueSession: navigation.continueSession,
-        finish: async () => {
-          const answered = await answerHere(
-            noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
-            stayingHere(),
-          );
-
-          if (answered === "left") {
-            return "left";
-          }
-
-          return answered === "failed" ? { status: "failed" } : answered.answer;
-        },
-        stop: navigation.stop,
-      }}
+    <TaskStudyBlockSkip
       block={block}
-      blocks={session.blocks}
-      buddy={buddy}
-      deck={deck}
-      exitHref={SESSION_EXIT_HREF}
-      hrefs={{ chapter: "/content/chapters", exit: SESSION_EXIT_HREF, lesson: "/learn" }}
-      key={block.id}
-      lessons={lessons}
-      place={place}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
-      saved={saved}
-    />
+      offer={toStudyBlockSkip(block, { goalId, localDate: session.localDate })}
+    >
+      <MapReview
+        actions={{
+          ...mindMaps,
+          continueSession: navigation.continueSession,
+          finish: async () => {
+            const answered = await answerHere(
+              noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
+              stayingHere(),
+            );
+
+            if (answered === "left") {
+              return "left";
+            }
+
+            return answered === "failed" ? { status: "failed" } : answered.answer;
+          },
+          stop: navigation.stop,
+        }}
+        block={block}
+        blocks={session.blocks}
+        buddy={buddy}
+        deck={deck}
+        exitHref={SESSION_EXIT_HREF}
+        hrefs={{ chapter: "/content/chapters", exit: SESSION_EXIT_HREF, lesson: "/learn" }}
+        key={block.id}
+        lessons={lessons}
+        place={place}
+        renderCeremony={(moments, onClose) => (
+          <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
+        )}
+        saved={saved}
+      />
+    </TaskStudyBlockSkip>
   );
 }
