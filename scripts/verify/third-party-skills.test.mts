@@ -22,7 +22,7 @@ function folder(files: Record<string, string>): string {
 }
 
 function repository({
-  attributes = `${SKILL}/** -whitespace\n`,
+  attributes = `${SKILL}/** -whitespace linguist-generated=true\n`,
   computedHash,
   files,
   ignored = [SKILL],
@@ -119,7 +119,9 @@ test("fails a third-party skill git's whitespace check doesn't skip", () => {
   );
 
   expect(problems).toStrictEqual([
-    expect.stringContaining(`add "${SKILL}/** -whitespace" to .gitattributes`),
+    expect.stringContaining(
+      `add "${SKILL}/** -whitespace linguist-generated=true" to .gitattributes`,
+    ),
   ]);
 });
 

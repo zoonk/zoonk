@@ -19,6 +19,7 @@ const lockSchema = z.object({
 const formatterSchema = z.object({ ignorePatterns: z.array(z.string()).default([]) });
 
 const EXCLUDED_FILES = new Set(["metadata.json"]);
+const SKILL_ATTRIBUTES = "-whitespace linguist-generated=true";
 const EXCLUDED_DIRECTORIES = new Set([".git", "__pycache__", "__pypackages__"]);
 
 type SkillFile = { content: Buffer; path: string };
@@ -130,8 +131,8 @@ function skillProblems({
   return [
     !ignores.has(folder) &&
       `${folder} comes from ${entry.source}, so the formatter must leave it as upstream ships it: add "${folder}" to ignorePatterns in .oxfmtrc.json.`,
-    !attributes.has(`${folder}/** -whitespace`) &&
-      `${folder} comes from ${entry.source}, so \`git diff --check\` must accept upstream's whitespace: add "${folder}/** -whitespace" to .gitattributes.`,
+    !attributes.has(`${folder}/** ${SKILL_ATTRIBUTES}`) &&
+      `${folder} comes from ${entry.source}, so \`git diff --check\` must accept upstream's whitespace and diffs collapse it as installed code: add "${folder}/** ${SKILL_ATTRIBUTES}" to .gitattributes.`,
     skillFolderHash(join(root, folder)) !== entry.computedHash &&
       `${folder} isn't what ${version} ships (its hash differs from skills-lock.json's computedHash): ${restore}`,
   ].filter((problem) => typeof problem === "string");
