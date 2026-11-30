@@ -25,10 +25,12 @@ struct UnsupportedStepMessage: View {
 }
 
 /// Opens Zoonk's App Store page. `button` draws it in its bar's style with its label, whether it's
-/// finding the page, and the action.
+/// still finding the page after a tap, and the action. The page is found while the button shows, so
+/// a tap that comes first waits for it, and the store never opens after the learner has moved on.
 struct UpdateAppButton<Content: View>: View {
   @Environment(\.openURL) private var openURL
-  @State private var isOpening = false
+  @State private var page: URL?
+  @State private var isWaiting = false
 
   @ViewBuilder let button:
     (_ title: LocalizedStringResource, _ isBusy: Bool, _ open: @escaping () -> Void) -> Content
@@ -38,16 +40,25 @@ struct UpdateAppButton<Content: View>: View {
       LocalizedStringResource(
         "Update", table: "Player",
         comment: "Button that opens the app's store page to install the latest version."),
-      isOpening, open)
+      isWaiting, open
+    )
+    .task {
+      let found = await AppStorePage.url()
+      guard !Task.isCancelled else { return }
+      page = found
+
+      if isWaiting {
+        isWaiting = false
+        openURL(found)
+      }
+    }
   }
 
   private func open() {
-    isOpening = true
-
-    Task {
-      let page = await AppStorePage.url()
-      isOpening = false
+    if let page {
       openURL(page)
+    } else {
+      isWaiting = true
     }
   }
 }
