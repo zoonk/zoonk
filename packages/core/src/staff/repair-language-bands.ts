@@ -7,6 +7,7 @@ import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { loadMissingGraphBands } from "../language/aims/stored-graph-bands";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getStaffActor } from "./get-staff-actor";
 
 export type LanguageBandsRepairResult =
@@ -19,7 +20,8 @@ async function findLanguageGoal({ db, goalId }: { db: TransactionClient; goalId:
     where: { id: goalId, kind: "language", status: "active" },
   });
 
-  if (!goal?.plan) {
+  // A plan with no skills yet is still waiting for its first build, which writes every band.
+  if (!goal?.plan || parsePlanGraph(goal.plan.graph).skills.length === 0) {
     return null;
   }
 
@@ -81,38 +83,41 @@ export async function repairLanguageBands({
     return { missing, status: "preview" };
   }
 
-  const status = await writeLearnerChange<"applied", "notFound" | "owed" | "unchanged">(
-    { goalIds: [goalId], planInputs: true, userId: found.userId },
-    async (tx) => {
-      const current = await findLanguageGoal({ db: tx, goalId });
+  const result = await writeLearnerChange<
+    { missing: CourseLevel[]; status: "applied" },
+    { missing: CourseLevel[]; status: "owed" | "unchanged" } | null
+  >({ goalIds: [goalId], planInputs: true, userId: found.userId }, async (tx) => {
+    const current = await findLanguageGoal({ db: tx, goalId });
 
-      if (!current) {
-        return unchanged("notFound");
-      }
+    if (!current) {
+      return unchanged(null);
+    }
 
-      if (current.missing.length === 0 || current.owed) {
-        return unchanged(current.missing.length === 0 ? "unchanged" : "owed");
-      }
-
-      await oweFollowUps({
-        db: tx,
-        followUps: [{ input: { goalId }, kind: "rebuildGoalCurriculum" }],
-        userId: current.userId,
+    if (current.missing.length === 0 || current.owed) {
+      return unchanged({
+        missing: current.missing,
+        status: current.missing.length === 0 ? "unchanged" : "owed",
       });
+    }
 
-      return "applied";
-    },
-  );
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { goalId }, kind: "rebuildGoalCurriculum" }],
+      userId: current.userId,
+    });
 
-  if (status === "notFound") {
-    return { status };
+    return { missing: current.missing, status: "applied" };
+  });
+
+  if (!result) {
+    return { status: "notFound" };
   }
 
-  audit({ learnerId: found.userId, missing, status });
+  audit({ learnerId: found.userId, ...result });
 
-  if (status === "applied") {
+  if (result.status === "applied") {
     revalidateCacheTags([getGoalsCacheTag(found.userId)]);
   }
 
-  return { missing, status };
+  return result;
 }

@@ -29,7 +29,7 @@ async function repairBands(request: Request) {
   }
 
   if (result.status === "notFound") {
-    return errors.notFound("No active language goal with a plan has this id");
+    return errors.notFound("No active language goal with a written graph has this id");
   }
 
   return NextResponse.json(result);

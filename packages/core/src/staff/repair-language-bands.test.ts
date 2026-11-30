@@ -101,23 +101,25 @@ describe(repairLanguageBands, () => {
     ).resolves.toMatchObject({ status: "done" });
   });
 
-  it("leaves a graph with every band alone, and finds no goal outside active language goals", async () => {
+  it("leaves a graph with every band alone, and finds no goal outside active language goals with a written graph", async () => {
     await signInCli();
 
-    const [complete, learn, paused] = await Promise.all([
+    const [complete, building, learn, paused] = await Promise.all([
       languageGoal({ levels: ["beginner", "intermediate", "advanced"] }),
+      languageGoal({ levels: [] }),
       languageGoal({ kind: "learn" }),
       languageGoal({ status: "paused" }),
     ]);
 
     const results = await Promise.all(
-      [complete, learn, paused].map(({ goal }) =>
+      [complete, building, learn, paused].map(({ goal }) =>
         repairLanguageBands({ apply: true, goalId: goal.id }),
       ),
     );
 
     expect(results).toStrictEqual([
       { missing: [], status: "unchanged" },
+      { status: "notFound" },
       { status: "notFound" },
       { status: "notFound" },
     ]);
