@@ -13,6 +13,7 @@
   "activities_code_expected": "ac13ac2005f7198674b2d0eedf28183b48776dd736c0d030f58cc4cc2da2a758",
   "activities_code_expected_result": "a45094f0d7db4980ba5790d5c4633b5891233760f563966b1b437d7907893d02",
   "activities_code_expected_result_in_order": "76dc77e2b729b4437ef47a7e38ecd7a3378fc6f094016d3889a968ec64577913",
+  "activities_code_finish_pattern": "7e9edaa9698161efbc6fc2547c97156cd72c3d62e3b64ec600b579a606692193",
   "activities_code_formula_alternative": "9705cf893e194608cb0e592b28c0f23aa8f6049a500e4e568c06fb456c27feed",
   "activities_code_formula_examples": "d43ec3558df557795909c3dcd78dbdd33488b2b6a6a828700bd04d5d331e1906",
   "activities_code_formula_open_bracket": "500da7f3a3244818d30e604c1cd56445ea40437f9cda95d4ab9111c454863cb0",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "df2981c932dfe9e29e1a60a6b272c84376df9434c030d69eead2d29f5aa5d08a",
   "activities_code_query_too_many_rows": "7f99af91099c0b5a9f4bddf5e3730296c0b038783d9e794791915fff80ebd69b",
   "activities_code_regex_alternative": "6f4bf1a63278ea14bc58be015899ac411f2405292666aa9b25631dc99e0da3b0",
+  "activities_code_repeating_group": "291d17fb05d4def0598e04ea2f8118208f6def9bf3d302d782dec0e2713a9eed",
   "activities_code_result_no_rows": "195786a284beb5148ba3eacdf3650d938503cbf3b131eda4f2ad1918d7d983ad",
   "activities_code_results_as_you_type": "256ab245655eb318e0f8afe71163019ad1dcaca44565b9c19fefac3b949889da",
   "activities_code_row_extra": "e492b7c3bdb7bb7d94877b5736efe5e6ecd5216c58fb7421e73f6d89e63d2f5d",
@@ -191,6 +193,8 @@
     <string name="activities_code_snippet_parentheses">丸かっこ</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">一致させるテキスト</string>
+    <string name="activities_code_finish_pattern">パターンを完成させてください</string>
+    <string name="activities_code_repeating_group">繰り返しグループを重ねないでください</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">一致させないテキスト</string>
     <!-- An example text the pattern matches, as it should. -->

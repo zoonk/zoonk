@@ -13,6 +13,7 @@
   "activities_code_expected": "2b0dd9386df8acb532999b02e47f5974b2b75741e8d2a5efbe30fd60e1200480",
   "activities_code_expected_result": "4014d98788a0e2b5eb08ac5b25be22ac114400d0db90f35cae4469627f4a6451",
   "activities_code_expected_result_in_order": "eab137d88a4f317113bbf441aaaa966988757cebb47aad95567395d53d0555a9",
+  "activities_code_finish_pattern": "347c88f5314ddcc4b3b34dd83bdf382973b4562bbf96dee025653005acffc454",
   "activities_code_formula_alternative": "12ba6bcc3b20a07ad9f12a887571c7a9eaf6bb4750a2eb5b0a837b37c9c51eb7",
   "activities_code_formula_examples": "7177c646d0558e3503116943ff3e245f4a85b873669d8f764beea144ba820bff",
   "activities_code_formula_open_bracket": "510c94cbac3f9c64e6dd0b5983fcd315ce85677e49b6f0ef245c34a8758b02ca",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "bfacc1e8b40ee0a1927832f6a686bed37f1e15184cc1ed8fb4dfdf7b095cb1b6",
   "activities_code_query_too_many_rows": "9b7afb4d117c0e1723f1048c679eead9d87c0f64b669e2cd6e97c73042ef050c",
   "activities_code_regex_alternative": "729dfb0fa7e7876315ddf7d09b1bc989da3264c0ffa76068dc98203c0a53e34c",
+  "activities_code_repeating_group": "29490b709cc68bca7b332c2a2c4dc9f33d71b54a1e696c34818ceff45bdeb3e6",
   "activities_code_result_no_rows": "ece63917e3ea7bae767db0ba7134242884d3d6d1a71cc96797817ea7d2d7c34f",
   "activities_code_results_as_you_type": "6188208382281efc5eaee21ee418751c092a0d463a487db5b10fcf935a855f44",
   "activities_code_row_extra": "c624d7633200a157005dff1b4ceb5c2898d4c61147af136f18ce6218a083d8b8",
@@ -191,6 +193,8 @@
     <string name="activities_code_snippet_parentheses">괄호</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">일치해야 하는 예시</string>
+    <string name="activities_code_finish_pattern">패턴을 완성하세요</string>
+    <string name="activities_code_repeating_group">반복 그룹을 다시 반복하지 마세요</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">일치하면 안 되는 예시</string>
     <!-- An example text the pattern matches, as it should. -->

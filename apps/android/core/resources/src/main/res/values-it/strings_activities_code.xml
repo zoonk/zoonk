@@ -13,6 +13,7 @@
   "activities_code_expected": "af2006777bdf2cccc8224a3fd93df00acdfd795196ea5e015fe1cffb99e02456",
   "activities_code_expected_result": "450765474d94f51332e2411bc381f874df39883db524b6c959625235b7c6b070",
   "activities_code_expected_result_in_order": "3f59da6074a01c24b3c942b41f160c1df1877719f2f69881b6888c737a5595c1",
+  "activities_code_finish_pattern": "170e95fe8b948287a006cfc6a355b768ea0b561b98467b20c2d959cbe85bb7ab",
   "activities_code_formula_alternative": "d573c5c112e136834432ac61865ca67557b9e85e6cec4e0f1cd14aa81c737950",
   "activities_code_formula_examples": "a20d3d9691e4bc77078fe9d67032bf6ae16bbd6a7acc382a01d67f604e08fbbc",
   "activities_code_formula_open_bracket": "9cee195b417b5bfd7825c2d00ac4ce0368056d4473554568e4461855f19c8641",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "fd43dd6f6f6d9ef3767e13b258554e4b54e1b8b9065cc3f78449476b37ada3f2",
   "activities_code_query_too_many_rows": "513a826112fa7300a5c0d2ae0667d0db25ecd2b1b18e7fa4a76c71a3244713f5",
   "activities_code_regex_alternative": "ed25738b65925fd28b0b07305f4b2c1417233fb1c941e406a0287ee66e0a975f",
+  "activities_code_repeating_group": "8d86213fbb42b2c09f864c1134119f2a9191f243e0247f65710b73939ae2b72e",
   "activities_code_result_no_rows": "621506111c69d786ce756cc2c6c9aa02c04f9368ae357227773116abcb2c004c",
   "activities_code_results_as_you_type": "2215a83902f44ca6a4b7cd96ff87079502fa1914a936b9f6f5e8a21797d83fed",
   "activities_code_row_extra": "b9729467a1d32c7d8b0b706dba1c719305ef8d923d0addd6537bd252ca4978ec",
@@ -195,6 +197,8 @@
     <string name="activities_code_snippet_parentheses">Parentesi</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Deve corrispondere</string>
+    <string name="activities_code_finish_pattern">Completa il pattern</string>
+    <string name="activities_code_repeating_group">Non ripetere un gruppo ripetuto</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Non deve corrispondere</string>
     <!-- An example text the pattern matches, as it should. -->

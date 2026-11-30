@@ -13,6 +13,7 @@
   "activities_code_expected": "0d286e8402d7d52cb9b1b297fe76e516ad37de7b1d082990bd85f1dcb6b89646",
   "activities_code_expected_result": "c39e182a36fed3062bbe052ecddaed123686805296b5e797bd43b1536c0e5a8d",
   "activities_code_expected_result_in_order": "ca8fb06bcfc112f2cc7460f10c6ef90dea95b8d4ff71bc7f2ab90d6ef247f811",
+  "activities_code_finish_pattern": "fafa68c00dd3d0d345f5fb387bf6da48a0445e744d5f96ad6c464b05be38a340",
   "activities_code_formula_alternative": "9efdd3a5e06103f3ea6367b6260a20227eced8e6010ef5d91d1bb6ef62e16c55",
   "activities_code_formula_examples": "bed70832504b5d5388a7174a4f0b7caaceafd2926b5ef094cd6c4ca7f13bb5cf",
   "activities_code_formula_open_bracket": "f17edada8e3e8f6169b1eee275fe521c7dd07ac1111564d3a17c05b9ecb1b833",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "6a4f10b9c8c1d1d2beb84c5ba3efcdc625299a4e6d653932c6fd81f0da8b29cb",
   "activities_code_query_too_many_rows": "f5ef4beb836d3b7f14e7eece880e24e5099897384ca0ce2b39d62520de34c009",
   "activities_code_regex_alternative": "e777ef8d59244ecd3e63ddca75600fd3aed059676693a14f2707ef8fd789a498",
+  "activities_code_repeating_group": "c842d461f462967d21958c9831c312404f4944aaa4a735deded4b37ff3ca3c6c",
   "activities_code_result_no_rows": "0dbb2388fde6f72531294c1ee0c8ac1e542c71f27b6cf20a6548cf7c3f75799b",
   "activities_code_results_as_you_type": "b14dacc93140ef5a709f40a0fe1eb71bfcd4983af26f23ed0450f17389b7f1f8",
   "activities_code_row_extra": "7a4e400118b3b33d527c0edf9129dab85fa0b7a28b3c63a0e1af2fdc8fd6a1a2",
@@ -195,6 +197,8 @@
     <string name="activities_code_snippet_parentheses">Parênteses</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Deve corresponder</string>
+    <string name="activities_code_finish_pattern">Complete o padrão</string>
+    <string name="activities_code_repeating_group">Não repita um grupo que já tem repetição</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Não deve corresponder</string>
     <!-- An example text the pattern matches, as it should. -->

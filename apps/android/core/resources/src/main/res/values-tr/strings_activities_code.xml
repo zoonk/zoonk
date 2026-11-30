@@ -13,6 +13,7 @@
   "activities_code_expected": "38c543b2bcd2e5a8e4cab95b13cf76934b380687d9b04fff5b08e20941b5fa68",
   "activities_code_expected_result": "851d311502fa37eac6eb86c932319d350ddbcbff248c648a2098949be2f9f375",
   "activities_code_expected_result_in_order": "7bf5b88597142b24c4c8ebee3b5b9304313e70a6ec171721968c5989bafe9b34",
+  "activities_code_finish_pattern": "3ed7a9a550b4330ac9295b504cbb63a0a4d0eeb991a75908c05eebef6ceecd40",
   "activities_code_formula_alternative": "b807dc6b2e52ea7343f8dee2e5e1dba4a27769cda071bff9d25274e46e4e725f",
   "activities_code_formula_examples": "2acf1d22e8fd3e095b920a0009ada80f79534f5cfbc59a01da12d1542b758c87",
   "activities_code_formula_open_bracket": "d96914f2b00889241cbff615abb30175529609ca54bb48c4f1799f51b39fc7e4",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "b18367aad55ac5d32cfdfd1d1f43566781380144302aa287f077d6ca7ddf2111",
   "activities_code_query_too_many_rows": "d07c27ceb4dcc7af21ab4ec16f664d075b8c9580727f5ba915692bd7d2f0858f",
   "activities_code_regex_alternative": "ab56ab949d826587281c671455877208736725a1c7d2bc86a5ae1f1871404ba1",
+  "activities_code_repeating_group": "c9b1ab7e3944f5b30df0d6d1355224170636b9de7f41319367e55cd8cb16fe34",
   "activities_code_result_no_rows": "cea6d741f0bfda037df003a49304626c7e4cdc49389e26c7c8913febd603023c",
   "activities_code_results_as_you_type": "f111348c457deac148ba7b36e41fd235bc57cb032d08d2d0244415c310195a97",
   "activities_code_row_extra": "4a4ac6d9d8b713df96d9e6b194fe404dfce76d4512fb512b35e0dee0a500deb6",
@@ -193,6 +195,8 @@
     <string name="activities_code_snippet_parentheses">Parantezler</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Eşleşmeli</string>
+    <string name="activities_code_finish_pattern">Deseni tamamla</string>
+    <string name="activities_code_repeating_group">Tekrarlayan bir grubu tekrar etme</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Eşleşmemeli</string>
     <!-- An example text the pattern matches, as it should. -->

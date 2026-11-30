@@ -13,6 +13,7 @@
   "activities_code_expected": "d8a934d273316c38881808dd848ddd098350ac60a8a56808ee8386d005123d52",
   "activities_code_expected_result": "812724709de6431cd3831bfe59896ad876a30984aef94d58e761fb03dee4c838",
   "activities_code_expected_result_in_order": "e2d5abda41c771f9264931b87bd5a94a6774437e36ad870dbbe33cb11027565f",
+  "activities_code_finish_pattern": "d02bd454f0f09c111f7f1b492609b6cf841a0a69a709259a8952204fccb547b8",
   "activities_code_formula_alternative": "fd853fa0d3e59202308a4b0db6a3d57f1553f9687f398269932fa0c7ce7a2c0c",
   "activities_code_formula_examples": "be2e28b263c38a83deb9a0582d7d660e181eb1765137e5562965779c9d8105b2",
   "activities_code_formula_open_bracket": "d5cf90f219a2db0e39877a1962a302d175714bce5dcd66aaaa634e1f2ba691ea",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "d09908d3783359b6fd9d6fd2fccc802784a0fb07eaa2400ff4a62c1eb54050a4",
   "activities_code_query_too_many_rows": "6cfb4b7afe8c7fabfee4d7ffb4f0068ef0a83bf2581b93478b2c1f53de543ca1",
   "activities_code_regex_alternative": "c38893fb050c2714099cea3c7da91a9cd5d16040aac5aac222081be43ad4e8d6",
+  "activities_code_repeating_group": "9eb93f606ceccd2006123d51f8c9e71770b1fc0d7b5e66d5d0383feb8379f0fc",
   "activities_code_result_no_rows": "3776be106c9219aae9cd44c28a830c72afa7ff5ff9d18a5c440542366ed86fb5",
   "activities_code_results_as_you_type": "df8a0e327dc4e80da4e861163b8f2358a31b49f7012edd2b439e101a082ad960",
   "activities_code_row_extra": "f99829e45ab14d56659706921766b6df517f4c7e879adf907634666d58616ec8",
@@ -193,6 +195,8 @@
     <string name="activities_code_snippet_parentheses">Klammern</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Soll übereinstimmen mit</string>
+    <string name="activities_code_finish_pattern">Vervollständige das Muster</string>
+    <string name="activities_code_repeating_group">Wiederhole keine Gruppe mit Wiederholungen</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Soll nicht übereinstimmen mit</string>
     <!-- An example text the pattern matches, as it should. -->

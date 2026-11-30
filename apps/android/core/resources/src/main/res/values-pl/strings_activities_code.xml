@@ -13,6 +13,7 @@
   "activities_code_expected": "87f22843b9f8305201d2bec308ef84ef6bab0bc39deaf20a31e506141899486f",
   "activities_code_expected_result": "4b6e353b1a859b31e321b22f95672f5f20480a9e0065308ed3a1526ffa701a6c",
   "activities_code_expected_result_in_order": "73298cd705aa96806452e49329425307d04739f50f650066492e4a9e4dd49bf1",
+  "activities_code_finish_pattern": "daff438badb1df8ef40b0f0cacacf3fc879b28b7e75175c1f4c31ef259fe863d",
   "activities_code_formula_alternative": "eaefc653eba0ab0d36605be5df2d61f032cb38ab8930d91d83d1d62430b9b595",
   "activities_code_formula_examples": "f51d60256f8ae6a8d45370987c877e10761fb5b14596075f75fc876fdb555764",
   "activities_code_formula_open_bracket": "362d0ff4c8b4303b59224357048798a4a0bfc3cab5ef572fbe71598b8357f519",
@@ -40,6 +41,7 @@
   "activities_code_query_timeout": "b065755aee8b9ff7a0e793b3f1c1f7685a3bb042ed344b84c72564a903824ef5",
   "activities_code_query_too_many_rows": "0fbe4548ce3207f432f2f0b2476b5ac69ae9064cd58b97f17aca529589ffd8e1",
   "activities_code_regex_alternative": "3e357ceed30b10fd21a3eface33f3d434021b0be8dd8668fec3e24e6346f6139",
+  "activities_code_repeating_group": "a2fb2375eceee6c823ac9cf587cd32b920240f5f2461923bb1b6d6bdb1db0390",
   "activities_code_result_no_rows": "0fb2f8b8be95f23d5602a41a807408fba9e9bc9938aae5784463150237f258ea",
   "activities_code_results_as_you_type": "1517c02a26cd3f1599d609ed6ea47efc836679fa59e5a3d7f575aa55466ff42b",
   "activities_code_row_extra": "fb1f803230c9d2b122c6abd3db6f619afdca7edf65c0b9da1117857e84d51488",
@@ -197,6 +199,8 @@
     <string name="activities_code_snippet_parentheses">Nawiasy</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Powinny pasować</string>
+    <string name="activities_code_finish_pattern">Dokończ wzorzec</string>
+    <string name="activities_code_repeating_group">Nie powtarzaj grupy z kwantyfikatorem</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Nie powinny pasować</string>
     <!-- An example text the pattern matches, as it should. -->
