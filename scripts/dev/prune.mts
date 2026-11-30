@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { RouteStore } from "portless";
 import { getPortlessEnvironment } from "./config.mts";
 import { getPnpmCommand } from "./process.mts";
+import { startProxy } from "./proxy.mts";
 
 export function prunePortless({
   currentDirectory,
@@ -14,20 +14,17 @@ export function prunePortless({
 }): void {
   const pnpm = getPnpmCommand(environment);
 
-  const portless = (...args: string[]) =>
-    execFileSync(pnpm.command, [...pnpm.args, "exec", "portless", ...args], {
-      cwd: currentDirectory,
-      env: environment,
-      stdio: "inherit",
-    });
-
-  portless("prune");
+  execFileSync(pnpm.command, [...pnpm.args, "exec", "portless", "prune"], {
+    cwd: currentDirectory,
+    env: environment,
+    stdio: "inherit",
+  });
 
   const state = new RouteStore(String(environment.PORTLESS_STATE_DIR));
 
-  if (existsSync(state.portFilePath) || state.loadRoutes().some(({ pid }) => pid !== 0)) {
-    const flags = environment.PORTLESS_LAN === "1" ? ["--skip-trust"] : [];
-    portless("proxy", "start", ...flags);
+  // Apps still running need their proxy back; with none left, `pnpm dev` starts it when it's needed.
+  if (state.loadRoutes().some(({ pid }) => pid !== 0)) {
+    startProxy({ currentDirectory, environment });
   }
 }
 
