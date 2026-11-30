@@ -42,11 +42,11 @@
   "gate_start_goal_title": "4002ac385485171eb5179f2389e184bb6aa2c7b6fd057ae4759cd739602eced0",
   "goal_with_variety": "f4f65b9fe207c18c27727bc4e2522753a5873f78e48a31e4f73b79bf4e2f6413",
   "lesson_summaries_title": "8a50eec5e7da82a28df0aca27d5581934afc1ca63c5a4c018e1fe9d46eaee3fd",
+  "lessons_anytime": "4a7256f4539dd71d3de39ec889a3b2d1f63b1c7c2d3becf12628cbf6d394a3ca",
   "lessons_coming_up": "14f09091f3794a1e94b987491fae18c7ab62b07223d0235d292f8b72798a9c7b",
   "lessons_done": "af11cdd4b75385ad98075372f634b6197aaa03975eba5eeb8b7351d405ff31a8",
   "lessons_done_count": "4435697d4fd1b18cb74ebb9c453dacd98c24e012a0cf5adbd12afbe6003ace47",
   "lessons_in_your_plan": "dd0d3273764d9e27ffc56182184a57394c72d9b27eaf8f8482a761dc6b49e494",
-  "lessons_not_scheduled": "92bfc9889b50009da0a00f477e836b0c3aaa3f1e8b757d44e477357404a195f4",
   "lessons_position": "62af0460948077d161311e5f6a298ac8da1cdbd91ceb7aaadc6a71c84de5f9a3",
   "lessons_title": "8c0a2487395797f8648b92c8804d3f7557e6a2bd402628d78b8010fa8850f5d8",
   "lessons_up_next": "cff5f682a8e5e3ad9e8711c7865ae0739b391d9f54c5747de85f81349deca63c",
@@ -152,8 +152,8 @@
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_title">Lekcje</string>
     <string name="lessons_in_your_plan">W twoim planie</string>
-    <!-- On a lesson the learner's plan still counts but gave no day, so Today won't bring it -->
-    <string name="lessons_not_scheduled">Nie zaplanowano</string>
+    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
+    <string name="lessons_anytime">W dowolnym momencie</string>
     <!-- Lessons done of the total: "2 of 6". -->
     <string name="lessons_done_count">%1$s z %2$s</string>
     <!-- A lesson's number in its list: "3." -->

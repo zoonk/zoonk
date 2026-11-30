@@ -254,7 +254,7 @@ internal fun UnitPage(
                 contentPadding = padding,
                 verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
             ) {
-                item(key = "hero") { UnitHero(unit, lessons.planLessons()) }
+                item(key = "hero") { UnitHero(unit, lessons) }
                 if (lessons.isNotEmpty()) item(key = "lessons") { LessonList(lessons, upNext, onOpen = openLesson) }
                 if (unit.unit.objectives.isNotEmpty()) {
                     item(key = "objectives") {

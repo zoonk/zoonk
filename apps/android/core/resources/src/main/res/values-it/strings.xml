@@ -42,11 +42,11 @@
   "gate_start_goal_title": "c89c148383fd02b24158cfbbfd260a15ca6fc443bc7a9b667dd58aa8f764bfa4",
   "goal_with_variety": "36b8befb562fd64c0c0fb7abc720ee9e38fda44b2247a4db5d1593b5352f7eed",
   "lesson_summaries_title": "30974f74285de27bd6ed77f3284255174914c86a4a2b3ffd13de65e0d01e603a",
+  "lessons_anytime": "ba1aae7625b6bc05e49a339e3e4d49e6526f2e33823287c784009a354407bd63",
   "lessons_coming_up": "898b6e93718078615bf413783304eaae9c0b0f18a0688f0443eee2bf83a4fed1",
   "lessons_done": "6bef4ffa0b75e8c5028175995b835db7614bb9d443e79542d4318ec0bcb6db31",
   "lessons_done_count": "3f928fc1dfa4467ba03b1a64468bdd3c3a87398a2041d9ba5b7c4754bc6db5fb",
   "lessons_in_your_plan": "a5368ad78514752df7822597f5f456407f9ce5839b3595177b8d8d554cb0993f",
-  "lessons_not_scheduled": "7ec91915d6edc7541d020a19119ac9c32a4c6f401ec95f8850860e14f1c3992a",
   "lessons_position": "8111af5f608103609e58baabd03497081e8b89abf4ca3131bd9aeef65410126d",
   "lessons_title": "ff6abfc48f2021bb0603727961f75a90b3355c8139d6abd8080b2b0519c05652",
   "lessons_up_next": "c7ba6bc69efe89dd5460b0019b0dad2cd8cf1b46eb7efadf467e00807e03893d",
@@ -152,8 +152,8 @@
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_title">Lezioni</string>
     <string name="lessons_in_your_plan">Nel tuo piano</string>
-    <!-- On a lesson the learner's plan still counts but gave no day, so Today won't bring it -->
-    <string name="lessons_not_scheduled">Non programmata</string>
+    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
+    <string name="lessons_anytime">Quando vuoi</string>
     <!-- Lessons done of the total: "2 of 6". -->
     <string name="lessons_done_count">%1$s di %2$s</string>
     <!-- A lesson's number in its list: "3." -->

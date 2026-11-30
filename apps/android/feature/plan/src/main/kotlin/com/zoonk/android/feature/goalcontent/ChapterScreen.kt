@@ -308,7 +308,7 @@ private fun ChapterLesson.Plan.listed() =
 @Composable
 private fun ChapterHero(chapter: GoalChapter) {
     val locale = currentLocale()
-    val lessons = planLessons(chapter.lessons) { it.plan.listed() }
+    val lessons = chapter.lessons
     val number = formatNumber(chapter.chapter.position.toDouble(), locale)
     val minutes = lessons.sumOf { it.minutes }.toInt()
     val counts =

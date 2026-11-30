@@ -45,13 +45,8 @@ data class ListedLesson(
  */
 enum class LessonPlan { Planned, SetAside, NotPlanned }
 
-/** Main's `getPlanLessons`: the lessons the plan counts, which the page's counts, time and meter describe; all of them when it counts none. */
-fun <T> planLessons(
-    lessons: List<T>,
-    plan: (T) -> LessonPlan,
-): List<T> = lessons.filter { plan(it) != LessonPlan.NotPlanned }.ifEmpty { lessons }
-
-fun List<ListedLesson>.planLessons(): List<ListedLesson> = planLessons(this) { it.plan }
+/** Main's `getPlanLessons`: the lessons the plan counts, which the list's "done of total" and the meter describe; all of them when it counts none. */
+fun List<ListedLesson>.planLessons(): List<ListedLesson> = filter { it.plan != LessonPlan.NotPlanned }.ifEmpty { this }
 
 /**
  * Main's `LessonList`: the plan's lessons, then the ones it leaves out folded under them, each keeping its number in
@@ -90,10 +85,7 @@ fun LessonList(
         )
         Column {
             LessonRows(listed, upNext, onOpen)
-            if (left.isNotEmpty()) {
-                ListDivider()
-                LeftOutLessons(left, onOpen)
-            }
+            if (left.isNotEmpty()) LeftOutLessons(left, onOpen)
         }
     }
 }
@@ -134,7 +126,7 @@ private fun LeftOutLessons(
         headline = { Text(stringResource(R.string.plan_not_in_your_plan)) },
         onClick = { open = !open },
         expanded = open,
-        leading = { MarkIcon(R.drawable.ic_playlist_add) },
+        leading = { MarkIcon(LearnKind.Lesson.icon) },
         meta = { Text(formatNumber(lessons.size.toDouble(), currentLocale())) },
     )
     if (open) {
@@ -182,7 +174,7 @@ private fun LessonRow(
         meta =
             when {
                 lesson.plan == LessonPlan.SetAside && !lesson.done -> {
-                    { Text(stringResource(R.string.lessons_not_scheduled)) }
+                    { Text(stringResource(R.string.lessons_anytime)) }
                 }
 
                 lesson.minutes > 0 -> {

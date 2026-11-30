@@ -26,11 +26,17 @@ class NextLessonTest {
     }
 
     @Test
-    fun aLessonThePlanLeavesOutOrSetsAsideLeadsNowhere() {
-        val chapter = lessons("notPlanned" to "done", "setAside" to "done", "planned" to "upcoming")
+    fun aLessonThePlanLeavesOutLeadsNowhere() {
+        val chapter = lessons("notPlanned" to "done", "planned" to "upcoming")
 
         assertNull(nextPlannedLesson(chapter, id(0)))
-        assertNull(nextPlannedLesson(chapter, id(1)))
+    }
+
+    @Test
+    fun aSetAsideLessonTheFinishMadePlannedLeadsToThePlansNextLesson() {
+        val finished = lessons("planned" to "done", "planned" to "done", "notPlanned" to "upcoming", "planned" to "upcoming")
+
+        assertEquals(id(3), nextPlannedLesson(finished, id(1))?.lessonId?.toString())
     }
 
     @Test
