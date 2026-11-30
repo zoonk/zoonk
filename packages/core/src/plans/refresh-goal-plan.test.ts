@@ -50,6 +50,10 @@ function todoDates(planId: string) {
     .then((items) => items.map((item) => item.scheduledFor?.toISOString().slice(0, 10)));
 }
 
+function countDeferredLessons(graph: unknown): number {
+  return parsePlanGraph(graph).skills.reduce((sum, skill) => sum + (skill.deferredLessons ?? 0), 0);
+}
+
 describe(refreshGoalPlan, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -70,6 +74,44 @@ describe(refreshGoalPlan, () => {
 
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     expect(after.version).toBe(before.version);
+  });
+
+  it("keeps the saved layout when a refresh finds the same deferred lessons", async () => {
+    const [user, library] = await Promise.all([
+      userFixture(),
+      planLibraryFixture({ skills: Array.from({ length: 30 }, () => ({ lessons: 0, size: 200 })) }),
+    ]);
+
+    const { goal, plan } = await unplannedGoalFixture({
+      dailyMinutes: 15,
+      settings: { startDate: "2020-09-28", weekdayMinutes: [0, 15, 15, 15, 15, 15, 0] },
+      userId: user.id,
+    });
+
+    await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
+
+    const where = { id: plan.id };
+    const before = await prisma.plan.update({ data: { summary: {} }, where });
+
+    expect(goal.targetDate).toBeNull();
+    expect(countDeferredLessons(before.graph)).toBeGreaterThan(1);
+
+    expect(before.phases).toStrictEqual(
+      expect.arrayContaining([expect.objectContaining({ startDate: expect.any(String) })]),
+    );
+
+    const refreshed = await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
+
+    await expect(
+      prisma.planChange.findMany({ select: { kind: true }, where: { planId: plan.id } }),
+    ).resolves.toStrictEqual([]);
+
+    expect(refreshed).toStrictEqual({ status: "unchanged" });
+
+    const after = await prisma.plan.findUniqueOrThrow({ where });
+    expect(after.summary).not.toStrictEqual(before.summary);
+    expect(after.version).toBe(before.version);
+    expect(countDeferredLessons(after.graph)).toBe(countDeferredLessons(before.graph));
   });
 
   it("re-flows missed days from today instead of piling them up, and says so once", async () => {

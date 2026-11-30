@@ -53,6 +53,17 @@ class SpokenCode internal constructor(
         }
     }
 
+    fun runnerSummary(
+        language: String,
+        lineCount: Int,
+        expectedOutput: String?,
+    ): String =
+        if (expectedOutput == null) {
+            resources.getQuantityString(R.plurals.activities_code_runner_explore_summary, lineCount, language, lineCount)
+        } else {
+            resources.getQuantityString(R.plurals.activities_code_runner_summary, lineCount, language, lineCount, expectedOutput)
+        }
+
     /** Code the learner presses, such as an answer option: one line reads as written. */
     fun snippet(code: String): String {
         val lines = code.split(Regex("\r?\n"))

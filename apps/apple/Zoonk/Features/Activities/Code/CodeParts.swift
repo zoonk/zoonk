@@ -5,10 +5,99 @@ enum CodeRuntimeStatus {
   case loading, ready, failed
 }
 
-/// Run stays secondary, so the screen's Check stands out. While the runtime loads, Run still works:
-/// the run starts as soon as it's ready.
+/// Main's `RunFailure`: why a run stopped or didn't happen, after the ⊗ mark. `error` is the
+/// learner's program (its error, its loop, its length); `neutral` is ours (the connection, our
+/// servers, a runtime that didn't load), so it isn't drawn as their mistake. The words are ours;
+/// only the program's or compiler's own text takes the code's font (`RunFailure.code`).
+struct RunFailure: View {
+  enum Tone {
+    case error, neutral
+  }
+
+  let message: AttributedString
+  let tone: Tone
+
+  init(_ message: AttributedString, tone: Tone) {
+    self.message = message
+    self.tone = tone
+  }
+
+  init(_ message: LocalizedStringResource, tone: Tone) {
+    self.init(AttributedString(localized: message), tone: tone)
+  }
+
+  static func code(_ text: String) -> AttributedString {
+    var code = AttributedString(text)
+    code.font = TypeStyle.body.monospaced().attributeFont
+    return code
+  }
+
+  var body: some View {
+    Label {
+      Text(message)
+    } icon: {
+      Image(systemName: "xmark.circle")
+    }
+    .typeStyle(.body)
+    .foregroundStyle(tone == .error ? Color.destructiveText : .mutedForeground)
+  }
+}
+
+/// Why a run didn't happen, as the one ⊗ row under Run, with the run's other notes.
+struct RunProblem {
+  let message: LocalizedStringResource
+  let tone: RunFailure.Tone
+
+  static func runtimeFailed(_ runtimeName: String) -> RunProblem {
+    RunProblem(
+      message: LocalizedStringResource(
+        "\(runtimeName) didn't load. Check your connection and try again.",
+        table: "ActivitiesCode", comment: "A code runtime (Python) failed to download"),
+      tone: .neutral)
+  }
+}
+
+extension RunProblem: View {
+  var body: some View {
+    RunFailure(message, tone: tone)
+      .announcesAlert(String(localized: message))
+  }
+}
+
+extension CodeRunPhase {
+  /// A run on this device waits only for its runtime to load.
+  static func onDevice(_ runtime: CodeRuntimeStatus) -> CodeRunPhase {
+    runtime == .loading ? .starting : .running
+  }
+
+  /// What a run is doing, shown where its result will appear once it has taken a moment, in words
+  /// short enough for half a phone's width at any text size.
+  var line: String {
+    switch self {
+    case .starting:
+      String(
+        localized: "Starting…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program is being started.")
+    case .compiling:
+      String(
+        localized: "Compiling…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program is being compiled.")
+    case .running:
+      String(
+        localized: "Running…", table: "ActivitiesCode",
+        comment: "In a code exercise's output box while the program runs.")
+    }
+  }
+
+  /// A warm run answers sooner, so its phases never flash.
+  static let shownAfter = Duration.milliseconds(400)
+}
+
+/// Run stays secondary, so the screen's Check stands out, and comes first, so Start over appearing
+/// after it moves nothing. While the runtime loads, Run still works: the run starts as soon as
+/// it's ready. What a run does and why one didn't happen read under the bar, where its result
+/// appears; a run that didn't happen through no fault of the program's puts Try again in Run's place.
 struct CodeRunBar: View {
-  let runtimeName: String
   let status: CodeRuntimeStatus
   let hasRun: Bool
   /// Exploring, a run can be repeated as it is ("Run again"); a task's run follows an edit.
@@ -20,26 +109,10 @@ struct CodeRunBar: View {
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
 
-  private var loadingLine: String? {
-    guard status == .loading else {
-      return nil
-    }
-
-    return String(
-      localized: "Getting \(runtimeName) ready. This takes a few seconds the first time.",
-      table: "ActivitiesCode", comment: "A code runtime (Python) is downloading")
-  }
-
+  /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
   var body: some View {
-    VStack(alignment: .leading, spacing: status == .failed ? 8 : 6) {
+    FlowLayout(spacing: 8) {
       if status == .failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "\(runtimeName) didn't load. Check your connection and try again.",
-            table: "ActivitiesCode", comment: "A code runtime (Python) failed to download")
-        )
-        .typeStyle(.body)
-
         Button(action: retry) {
           Label {
             Text("Try again", tableName: "ActivitiesCode", comment: "Load a code runtime again")
@@ -49,30 +122,22 @@ struct CodeRunBar: View {
         }
         .buttonStyle(.outline)
       } else {
-        HStack(spacing: 8) {
-          if let reset {
-            Button(action: reset) {
-              Label {
-                Text("Start over", tableName: "ActivitiesCode")
-              } icon: {
-                Image(systemName: "arrow.counterclockwise")
-              }
+        runButton
+
+        if let reset {
+          Button(action: reset) {
+            Label {
+              Text("Start over", tableName: "ActivitiesCode")
+            } icon: {
+              Image(systemName: "arrow.counterclockwise")
             }
-            .buttonStyle(.outline)
-            .disabled(isRunning)
           }
-
-          runButton
-        }
-        .controlSize(.large)
-
-        if let loadingLine {
-          ActivityCaption(Text(loadingLine))
+          .buttonStyle(.outline)
+          .disabled(isRunning)
         }
       }
     }
-    // One stack whatever the status, so the line a retry brings back is read out.
-    .announcesStatus(loadingLine)
+    .controlSize(.large)
   }
 
   private var runButton: some View {

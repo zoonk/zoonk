@@ -8,7 +8,7 @@ import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { getVerbForm } from "../_utils/verb-form";
-import { buildsBoundedPath } from "./_utils/bounded-path";
+import { buildsBoundedPath, getGraphCourseLevel } from "./_utils/bounded-path";
 import { COURSE_LEVELS } from "./_utils/course-levels";
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { type ExamLibrary } from "./_utils/library-skills";
@@ -108,6 +108,8 @@ export type SkillGraphParams = {
   purpose?: "overview" | "deep" | "work" | "careerChange" | "refresh";
   /** A learn goal asks for a whole subject, or one bounded thing whose path starts on what it asks. */
   breadth?: "field" | "bounded";
+  /** A broad learn goal's one level band; the learner continues to the next as a new goal. */
+  courseLevel?: (typeof COURSE_LEVELS)[number];
   ownLevel?: "none" | "basic" | "intermediate" | "advanced";
   context?: string;
   /** The graph's areas and topics are the notice's own, word for word. */
@@ -208,6 +210,7 @@ function formatTargetLanguage(params: SkillGraphParams): string {
 
 function formatGoalInputs(params: SkillGraphParams): string {
   const exam = params.goalKind === "exam";
+  const courseLevel = getGraphCourseLevel(params);
   const blueprint = params.examBlueprint ? `\n${formatExamOutline(params.examBlueprint)}` : "none";
 
   return [
@@ -215,6 +218,7 @@ function formatGoalInputs(params: SkillGraphParams): string {
     `VERB_FORM: ${getVerbForm(params.language)}`,
     `GOAL_KIND: ${params.goalKind}`,
     params.goalKind === "learn" && `PURPOSE: ${params.purpose ?? "none"}`,
+    courseLevel && `COURSE_LEVEL: ${courseLevel}`,
     `OWN_LEVEL: ${params.ownLevel ?? "none given"}`,
     params.goalKind === "language" && `TARGET_LANGUAGE: ${formatTargetLanguage(params)}`,
     params.lessonBudget && `LESSON_BUDGET: ${params.lessonBudget}`,

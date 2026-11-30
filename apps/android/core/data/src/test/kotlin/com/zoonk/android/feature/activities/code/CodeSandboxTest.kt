@@ -40,7 +40,7 @@ class CodeSandboxTest {
     fun `opens one page on the first request and sends to it once it loads`() =
         runTest {
             val sandbox = sandbox()
-            val run = async { sandbox.runProgram("console.log([1, 2])", CodeLanguage.JavaScript) }
+            val run = async { sandbox.runProgram("console.log([1, 2])", SandboxLanguage.JavaScript) }
             runCurrent()
             val page = pages.single()
             assertEquals(emptyList<JsonObject>(), page.sent)
@@ -55,7 +55,7 @@ class CodeSandboxTest {
             page.answer("""{"error":null,"errorOutput":"","output":"[ 1, 2 ]\n","stop":"done"}""")
             assertEquals(ProgramRun(error = null, errorOutput = "", output = "[ 1, 2 ]\n", stop = ProgramStop.Done), run.await())
 
-            val python = async { sandbox.runProgram("print(x)", CodeLanguage.Python) }
+            val python = async { sandbox.runProgram("print(x)", SandboxLanguage.Python) }
             runCurrent()
             page.answer(
                 """{"error":{"line":1,"message":"NameError: name 'x' is not defined"},"errorOutput":"","output":"","stop":"error"}""",
@@ -159,7 +159,7 @@ class CodeSandboxTest {
     fun `reads whether a runtime loaded`() =
         runTest {
             val sandbox = sandbox()
-            val warmUp = async { sandbox.warmUp(CodeLanguage.Python) }
+            val warmUp = async { sandbox.warmUp(SandboxLanguage.Python) }
             runCurrent()
             val page = pages.single().apply { load() }
             runCurrent()
@@ -167,7 +167,7 @@ class CodeSandboxTest {
             page.answer("false")
             assertFalse(warmUp.await())
 
-            val again = async { sandbox.warmUp(CodeLanguage.Python) }
+            val again = async { sandbox.warmUp(SandboxLanguage.Python) }
             runCurrent()
             page.answer("true")
             assertTrue(again.await())
@@ -177,8 +177,8 @@ class CodeSandboxTest {
     fun `answers each request with its own reply when they finish out of order`() =
         runTest {
             val sandbox = sandbox()
-            val slow = async { sandbox.runProgram("slow()", CodeLanguage.JavaScript) }
-            val fast = async { sandbox.runProgram("fast()", CodeLanguage.JavaScript) }
+            val slow = async { sandbox.runProgram("slow()", SandboxLanguage.JavaScript) }
+            val fast = async { sandbox.runProgram("fast()", SandboxLanguage.JavaScript) }
             runCurrent()
             val page = pages.single().apply { load() }
             runCurrent()
@@ -193,7 +193,7 @@ class CodeSandboxTest {
     fun `reads a reply learner code could have bent out of shape, or a page error, as unavailable`() =
         runTest {
             val sandbox = sandbox()
-            val forged = async { sandbox.runProgram("post({type: 'error', line: 'x'})", CodeLanguage.JavaScript) }
+            val forged = async { sandbox.runProgram("post({type: 'error', line: 'x'})", SandboxLanguage.JavaScript) }
             runCurrent()
             val page = pages.single().apply { load() }
             runCurrent()
@@ -211,8 +211,8 @@ class CodeSandboxTest {
         runTest {
             val sandbox = sandbox(hasWebView = false)
 
-            assertFalse(sandbox.warmUp(CodeLanguage.JavaScript))
-            assertEquals(ProgramRun.Unavailable, sandbox.runProgram("1", CodeLanguage.JavaScript))
+            assertFalse(sandbox.warmUp(SandboxLanguage.JavaScript))
+            assertEquals(ProgramRun.Unavailable, sandbox.runProgram("1", SandboxLanguage.JavaScript))
             assertEquals(QueryRun.Unavailable, sandbox.runQuery("SELECT 1", emptyList()))
             assertEquals(RegexTest.Unavailable, sandbox.testRegex("a", listOf("a"), listOf("b")))
         }
@@ -221,7 +221,7 @@ class CodeSandboxTest {
     fun `ends what was running when the page's process ends, and opens a new page next time`() =
         runTest {
             val sandbox = sandbox()
-            val run = async { sandbox.runProgram("while (true) {}", CodeLanguage.JavaScript) }
+            val run = async { sandbox.runProgram("while (true) {}", SandboxLanguage.JavaScript) }
             runCurrent()
             val first = pages.single().apply { load() }
             runCurrent()
@@ -230,7 +230,7 @@ class CodeSandboxTest {
             assertEquals(ProgramRun.Unavailable, run.await())
             assertTrue(first.closed)
 
-            val next = async { sandbox.warmUp(CodeLanguage.JavaScript) }
+            val next = async { sandbox.warmUp(SandboxLanguage.JavaScript) }
             runCurrent()
             pages.last().apply {
                 load()
@@ -245,8 +245,8 @@ class CodeSandboxTest {
     fun `ends every waiting request when the page's process ends, even ones that resume at once`() =
         runTest {
             val sandbox = sandbox()
-            val first = async(Dispatchers.Unconfined) { sandbox.runProgram("first()", CodeLanguage.JavaScript) }
-            val second = async(Dispatchers.Unconfined) { sandbox.runProgram("second()", CodeLanguage.JavaScript) }
+            val first = async(Dispatchers.Unconfined) { sandbox.runProgram("first()", SandboxLanguage.JavaScript) }
+            val second = async(Dispatchers.Unconfined) { sandbox.runProgram("second()", SandboxLanguage.JavaScript) }
             pages.single().apply {
                 load()
                 gone()
@@ -261,7 +261,7 @@ class CodeSandboxTest {
         runTest {
             val sandbox = sandbox()
             val hold = sandbox.hold()
-            val warmUp = async { sandbox.warmUp(CodeLanguage.Python) }
+            val warmUp = async { sandbox.warmUp(SandboxLanguage.Python) }
             runCurrent()
             val page = pages.single().apply { load() }
             runCurrent()
@@ -288,7 +288,7 @@ class CodeSandboxTest {
     fun `drops the reply of a request its caller stopped waiting for`() =
         runTest {
             val sandbox = sandbox()
-            val run = async { sandbox.runProgram("print(1)", CodeLanguage.Python) }
+            val run = async { sandbox.runProgram("print(1)", SandboxLanguage.Python) }
             runCurrent()
             val page = pages.single().apply { load() }
             runCurrent()

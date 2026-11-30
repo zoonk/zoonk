@@ -176,9 +176,42 @@ msgid "Don't play this string"
 msgstr "Nie graj na tej strunie"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "Do uruchomienia kodu w {runtime} potrzebujesz połączenia."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "Nie udało się uruchomić twojego kodu."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "Nie udało się wczytać środowiska: {runtime}. Sprawdź połączenie i spróbuj ponownie."
+
+#. In a code exercise's output box while the program is being started.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "Uruchamianie…"
+
+#. In a code exercise's output box while the program is being compiled.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "Kompilowanie…"
+
+#. In a code exercise's output box while the program runs.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -189,11 +222,6 @@ msgstr "Nie udało się wczytać środowiska: {runtime}. Sprawdź połączenie i
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Spróbuj ponownie"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Zacznij od nowa"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -208,9 +236,9 @@ msgid "Run"
 msgstr "Uruchom"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "Przygotowujemy środowisko: {runtime}. Za pierwszym razem zajmuje to kilka sekund."
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Zacznij od nowa"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -714,14 +742,19 @@ msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Ed
 msgstr "Program w języku {language} ma {count, plural, one {# wiersz} few {# wiersze} other {# wierszy}}. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: {expected}"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "Wiersz {line}: {error}"
+msgctxt "_4sBFi"
+msgid "Stopped because it took too long. Is there a loop that never ends?"
+msgstr "Program został zatrzymany, bo działał zbyt długo. Czy w kodzie jest pętla, która nigdy się nie kończy?"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "Zatrzymano po {seconds} sek. Czy w kodzie jest pętla, która nigdy się nie kończy?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "Linia {line}: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -739,6 +772,11 @@ msgid "Nothing printed"
 msgstr "Nic nie wypisano"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "Błąd"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "Wynik"
@@ -752,11 +790,6 @@ msgstr "Oczekiwany wynik"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "W kodzie są zmiany. Uruchom go ponownie, aby zobaczyć nowy wynik."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "Błąd"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -2446,6 +2479,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Dwa źródła do porównania: {first} i {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "Nie udało się wczytać SQLite. Sprawdź połączenie i spróbuj ponownie."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Zapytanie zwróciło zbyt wiele wierszy. Czy w złączeniu brakuje warunku?"
@@ -2454,11 +2492,6 @@ msgstr "Zapytanie zwróciło zbyt wiele wierszy. Czy w złączeniu brakuje warun
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Wykonywanie zapytania trwało ponad {seconds} sek. i zostało przerwane."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "Nie udało się wczytać SQLite. Sprawdź połączenie i spróbuj ponownie."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

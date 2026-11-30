@@ -1,5 +1,10 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import {
+  activityContentSchema,
+  exploreActivitySchema,
+} from "@zoonk/core/library/activities/activity-templates";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
   numberedCheckContent,
   pictureCheckContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -97,6 +102,35 @@ describe(toAppSteps, () => {
       { ...plain, baseMap: null, picture: null },
       { ...summary, picture: null },
     ]);
+  });
+
+  it("projects code metadata for a server runner and an on-device tracer", async () => {
+    const runner = activityContentFixtures.codeRunner;
+    const tracer = activityContentFixtures.codeTracer;
+
+    const runnerContent = activityContentSchema.parse({
+      ...runner,
+      fields: { ...runner.fields, fileName: "lesson.java", language: "java" },
+    });
+
+    const explore = exploreActivitySchema.parse({
+      fields: tracer.fields,
+      template: tracer.template,
+    });
+
+    const steps = await toAppSteps([
+      { ...mapActivity, content: runnerContent },
+      { ...explanation, content: { ...explanation.content, explore } },
+    ]);
+
+    expect(steps[0]).toMatchObject({
+      codeLanguage: { fileName: "Main.java", name: "Java", runsOnDevice: false },
+      content: { fields: { fileName: "lesson.java" } },
+    });
+
+    expect(steps[1]).toMatchObject({
+      codeLanguage: { fileName: "main.js", name: "JavaScript", runsOnDevice: true },
+    });
   });
 
   it("sends each screen's own picture, required only when its question is about numbered parts", async () => {

@@ -2,16 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function useEditorRun({ isChecked }: { isChecked: boolean }) {
-  const revision = useRef(0);
+/**
+ * One run at a time of the code in an editor. A result counts only for the exact code it ran: next
+ * to other code it's stale and gives no answer, and changing the code back makes it count again.
+ */
+export function useEditorRun<Answer>({
+  isChecked,
+  onAnswerChange,
+}: {
+  isChecked: boolean;
+  onAnswerChange: (answer: Answer | null) => void;
+}) {
+  const runs = useRef(0);
   const active = useRef<number | null>(null);
+  const edited = useRef<string | null>(null);
+
+  const shown = useRef<{ answer: Answer | null; code: string | null }>({
+    answer: null,
+    code: null,
+  });
+
   const [isRunning, setIsRunning] = useState(false);
   const [isStale, setIsStale] = useState(false);
 
   useEffect(
     () => () => {
       active.current = null;
-      revision.current += 1;
       setIsRunning(false);
     },
     [],
@@ -24,9 +40,20 @@ export function useEditorRun({ isChecked }: { isChecked: boolean }) {
     }
   }, [isChecked]);
 
-  function edit() {
-    revision.current += 1;
-    setIsStale(true);
+  function settle() {
+    const current = edited.current === null || edited.current === shown.current.code;
+    setIsStale(!current);
+    onAnswerChange(current ? shown.current.answer : null);
+  }
+
+  function edit(code: string) {
+    edited.current = code;
+    settle();
+  }
+
+  function show(code: string, answer: Answer | null) {
+    shown.current = { answer, code };
+    settle();
   }
 
   function start(): number | null {
@@ -34,26 +61,29 @@ export function useEditorRun({ isChecked }: { isChecked: boolean }) {
       return null;
     }
 
-    active.current = revision.current;
+    runs.current += 1;
+    active.current = runs.current;
     setIsRunning(true);
-    return revision.current;
+    return runs.current;
   }
 
-  function finish(startedRevision: number): "cancelled" | "current" | "stale" {
-    if (active.current !== startedRevision) {
+  function finish(run: number): boolean {
+    if (active.current !== run) {
       if (active.current === null) {
         setIsRunning(false);
       }
 
-      return "cancelled";
+      return false;
     }
 
     active.current = null;
-    const current = revision.current === startedRevision;
     setIsRunning(false);
-    setIsStale(!current);
-    return current ? "current" : "stale";
+    return true;
   }
 
-  return { edit, finish, isRunning, isStale, start };
+  function isActive(run: number): boolean {
+    return active.current === run;
+  }
+
+  return { edit, finish, isActive, isRunning, isStale, show, start };
 }

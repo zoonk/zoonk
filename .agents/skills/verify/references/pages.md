@@ -94,7 +94,7 @@ Each relationship, with its tolerance:
 - Name its parts with `data-slot` as the table's selectors read them; on Apple, `layoutRow` and `layoutPart` ([measuring the Apple app](apple-layout-capture.md)).
 - Declare the piece and the relationships its design holds in `PIECES`. A relationship left out is never measured, so leave one out only with the reason beside it.
 - A part name a platform's capture doesn't write yet goes into `ELEMENT_PARTS` (`alignment-capture.mts`); `alignment-validate.test.mts` fails until every writer and the reader agree.
-- Never loosen a tolerance, drop a relationship or add an exception to pass. An exception in `EXCEPTIONS` (`alignment-exceptions.mts`) names the rule, piece, scenario, configuration and observed maximum. Only the user grants one, except a failure the before capture of the same screen has too, which names the open issue tracking its fix.
+- Never loosen a tolerance, drop a relationship or add an exception to pass. An exception in `EXCEPTIONS` (`alignment-exceptions.mts`) names the rule, piece, scenario (or screen), configuration and observed maximum. A categorical failure names its `words` instead (`maxMeasured: null`). Only the user grants one, except a failure the before capture of the same screen has too, which names the open issue tracking its fix (`issue`), and the fix removes it.
 
 **What it can't see:** a state no run reached ([scenarios](#scenarios) reach them); iframes, shadow roots and what only a pseudo-element draws; a lone box inside a page that stops short of its column; a filled control the kit's button variants didn't draw. A capture with nothing declared in it passes, which proves nothing.
 

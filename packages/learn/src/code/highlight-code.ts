@@ -1,4 +1,4 @@
-import { type CodeLanguageSpec, type CodeTokenKind, findCodeLanguage } from "./code-languages";
+import { type CodeTokenKind, syntaxScanner } from "./syntax-scanner";
 
 export type CodeToken = { kind: CodeTokenKind; text: string };
 
@@ -7,12 +7,7 @@ export function codeLineText(tokens: readonly CodeToken[]): string {
 }
 
 const SPACE = /\s+/uy;
-const PROPERTY_DOT = ".";
-
-function matchAt(pattern: RegExp, code: string, index: number): string | null {
-  pattern.lastIndex = index;
-  return pattern.exec(code)?.[0] || null;
-}
+type Scanner = ReturnType<typeof syntaxScanner>;
 
 /** A name after a dot is a property (`console.log`, `user.type`), never a keyword. */
 function wordKind({
@@ -23,12 +18,12 @@ function wordKind({
 }: {
   code: string;
   index: number;
-  language: CodeLanguageSpec;
+  language: Scanner;
   word: string;
 }): CodeTokenKind {
   const name = language.ignoreCase ? word.toLowerCase() : word;
 
-  if (code[index - 1] === PROPERTY_DOT) {
+  if (code[index - 1] === ".") {
     return "plain";
   }
 
@@ -39,28 +34,31 @@ function wordKind({
   return language.builtins.has(name) ? "builtin" : "plain";
 }
 
-function tokenAt(code: string, index: number, language: CodeLanguageSpec): CodeToken {
-  const space = matchAt(SPACE, code, index);
+function tokenAt(code: string, index: number, language: Scanner): CodeToken {
+  SPACE.lastIndex = index;
+  const space = SPACE.exec(code)?.[0];
 
   if (space) {
     return { kind: "plain", text: space };
   }
 
-  const rule = language.rules
-    .map((item) => ({ kind: item.kind, text: matchAt(item.pattern, code, index) }))
-    .find((item) => item.text !== null);
+  const position = { code, index };
 
-  if (!rule?.text) {
-    return { kind: "plain", text: code.charAt(index) };
+  for (const rule of language.rules) {
+    const text = rule.match(position);
+
+    if (text) {
+      const kind =
+        rule.kind === "word" ? wordKind({ code, index, language, word: text }) : rule.kind;
+
+      return { kind, text };
+    }
   }
 
-  return {
-    kind: rule.kind === "word" ? wordKind({ code, index, language, word: rule.text }) : rule.kind,
-    text: rule.text,
-  };
+  return { kind: "plain", text: code.charAt(index) };
 }
 
-function tokenize(code: string, language: CodeLanguageSpec): CodeToken[] {
+function tokenize(code: string, language: Scanner): CodeToken[] {
   const tokens: CodeToken[] = [];
   const position = { index: 0 };
 
@@ -81,20 +79,23 @@ function tokenize(code: string, language: CodeLanguageSpec): CodeToken[] {
 }
 
 function splitLines(tokens: readonly CodeToken[]): CodeToken[][] {
-  return tokens.reduce<CodeToken[][]>(
-    (lines, token) => {
-      const [first = "", ...rest] = token.text.split("\n");
-      const last = lines.at(-1) ?? [];
-      const current = first ? [...last, { kind: token.kind, text: first }] : last;
+  const position: { line: CodeToken[] } = { line: [] };
+  const lines = [position.line];
 
-      return [
-        ...lines.slice(0, -1),
-        current,
-        ...rest.map((text) => (text ? [{ kind: token.kind, text }] : [])),
-      ];
-    },
-    [[]],
-  );
+  for (const token of tokens) {
+    for (const [index, text] of token.text.split("\n").entries()) {
+      if (index > 0) {
+        position.line = [];
+        lines.push(position.line);
+      }
+
+      if (text) {
+        position.line.push({ kind: token.kind, text });
+      }
+    }
+  }
+
+  return lines;
 }
 
 /**
@@ -104,5 +105,5 @@ function splitLines(tokens: readonly CodeToken[]): CodeToken[][] {
  * null when it has none.
  */
 export function highlightCode(code: string, language: string | null): CodeToken[][] {
-  return splitLines(tokenize(code, findCodeLanguage(language)));
+  return splitLines(tokenize(code, syntaxScanner(language)));
 }

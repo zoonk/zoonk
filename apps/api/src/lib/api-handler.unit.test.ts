@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/nextjs";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { assertTargetDates } from "@zoonk/core/plans/target-date-range";
 import { logError } from "@zoonk/utils/logger";
@@ -8,6 +9,7 @@ import { z } from "zod";
 import { withApiErrorBoundary } from "./api-handler";
 import { readBody, readPathParams } from "./request-input";
 
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
 
@@ -31,7 +33,7 @@ describe(withApiErrorBoundary, () => {
     await expect(response.json()).resolves.toStrictEqual({ value: "accepted" });
   });
 
-  it("logs unexpected failures and returns the standard internal error", async () => {
+  it("logs and reports unexpected failures to Sentry, and returns the standard internal error", async () => {
     const failure = new Error("Database unavailable");
 
     const wrappedHandler = withApiErrorBoundary(async () => {
@@ -42,6 +44,7 @@ describe(withApiErrorBoundary, () => {
 
     expect(unstable_rethrow).toHaveBeenCalledExactlyOnceWith(failure);
     expect(logError).toHaveBeenCalledExactlyOnceWith("[Public API Error]", failure);
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(failure);
     expect(response.status).toBe(500);
 
     await expect(response.json()).resolves.toStrictEqual({
@@ -121,6 +124,7 @@ describe(withApiErrorBoundary, () => {
     });
 
     expect(logError).not.toHaveBeenCalled();
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   it("answers a plan write other writes kept winning as a 409 to send again, not a server error", async () => {

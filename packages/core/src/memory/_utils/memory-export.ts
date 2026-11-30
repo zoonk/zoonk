@@ -30,7 +30,7 @@ export async function loadMemoryExport(userId: string): Promise<MemoryExport> {
       supersededById: fact.supersededById,
     })),
     insights: insights.flatMap(({ createdAt, id, kind, message, status }) =>
-      kind && kind !== "scheduleIdea" && message ? [{ createdAt, id, kind, message, status }] : [],
+      kind && message ? [{ createdAt, id, kind, message, status }] : [],
     ),
   };
 }

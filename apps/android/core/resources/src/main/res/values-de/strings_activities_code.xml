@@ -24,6 +24,9 @@
   "activities_code_pass_count": "035c93235b5718a796b6078d463c86ab990a68d8efee5235df47c26f2d7cc5d3",
   "activities_code_pattern_cant_run": "b41e4c0715a5be504f1b7b377280f3ac2b427fbba343c7420d2a28cf237e2e7a",
   "activities_code_pattern_that_works": "fb9f56a1781edf4d60fba5afed1d45ebf8f1441a0743e1f1c1c8a7d669a48f84",
+  "activities_code_phase_compiling": "110f86b3aaaaaefedc072bc49725bbc494b012ae10a3c021b0fe2ffa674e7825",
+  "activities_code_phase_running": "465115c3a32041d5c565c07842413ec6d80df63d98579a552d42be67d9837670",
+  "activities_code_phase_starting": "587b2a80f5614050f3ab78b6cb6214fb295e4122d0a325343af7f38eef278726",
   "activities_code_predict_ahead": "f18e36bc322ad796e09f55413d1b09df2dfff1eada642953b5335c16cd388876",
   "activities_code_predict_first": "88a1b49fdb99313761c2d538d51253aa53b5db107ea203bf9d49fb1ed08fefaf",
   "activities_code_query": "d4ded41f80ef1fa67fec2b973bb6a4302754df68a62ee8a46b851a6bccc834db",
@@ -35,9 +38,12 @@
   "activities_code_row_missing": "155fb6809e55f91ebc463aee155641412e0ae24a0d7ce15e376a828e39fc5f4f",
   "activities_code_run": "89d1764a30cfdb1a0fd418c350d071dcda2665765f8560de7e27ac5175514486",
   "activities_code_run_again": "6e1b580294f19af115f16a5adfe8083172f19bc855ee2cd005aca153147838fb",
+  "activities_code_run_failed": "b037ca6620fc840d55130e5e9485cc206f762f35cc2487eef1c852de9f245d65",
+  "activities_code_run_offline": "8eef8474bc23b9e31deee2646f887c8970eed98e7eb465547ccd0a20859b1934",
   "activities_code_run_to_see": "a82978082c389b38155a45e91ee88eccf4a7be8b0df73ef0c371bb2aa241e2dc",
+  "activities_code_runner_explore_summary": "14a2cd2e8602b858897e44bd54ae5fb7b374144f0c4c9ef3a3c3b4ea5e0fcbf8",
+  "activities_code_runner_summary": "847fa5b74eced01c5676c60dee7751e21391a3a9867ad8fdabb15f3390ac47b3",
   "activities_code_runtime_failed": "eb78f3c8821e6c8c245a9b6d4cb7040e67ef4993f387692a37ead81ed1791f77",
-  "activities_code_runtime_loading": "3a075fa7c7f92981df10d41cbd33907b3fb8116b85b2af449af0470bd3caa51e",
   "activities_code_sample_doesnt_match": "5259ddd9d356fe47ff309351ceb0d0539433d558da62e0c38391fbace1282eea",
   "activities_code_sample_matched": "92477cbf8ce3bb7471ccdc1407b1e99df6328f1bc2b33d657740c3cb76fdf722",
   "activities_code_sample_matches": "ac9fa70ea5b3b48d41356878a69b654ea96d165b3b02b16492dfaf9551363799",
@@ -76,7 +82,9 @@
   "activities_code_symbols": "81f8cc72215ddf4a476eb99ea21d7b268eb1be2a0f3afb60348e3ecacfc3152f",
   "activities_code_table_named": "1a2201cb78183fc0fc21a04e7f75bb7fe707ff25ec390d9f6cc53f35a549ebd3",
   "activities_code_table_rows": "c57a4a47fb17791b1f465eed0040145e4485070c4c47f998203c959ab390742e",
+  "activities_code_too_long": "09fcbd1480abcec5eaf93d951da601581ca7237874760c88aeac1dada2f5a1c0",
   "activities_code_too_much_output": "2f7f78d34ca0aa348de07f7ecf4716e173d36368ee04c676476d223618c97dd0",
+  "activities_code_took_too_long": "72e987cc8b0908affe1db28317c2f2207f26596f9932a4c39b4dfaecb3706548",
   "activities_code_value_was": "4e2686688c2fd96eadd1e3686e5ea18f1ebd512ea61401a067efb98b8c37a791",
   "activities_code_variables": "67d21837f03ca6dcd1f3ae26a5d5b4d8ebacee69f701303cafa2fed596353b74",
   "activities_code_whole_run": "63e84c137126bd517aaf0e2b13d5d9faf58dd1a034f715ef0152e40ebd450833",
@@ -92,12 +100,19 @@
 -->
 <resources>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Wir bereiten %1$s vor. Das dauert beim ersten Mal ein paar Sekunden.</string>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s wurde nicht geladen. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="activities_code_run">Ausführen</string>
     <string name="activities_code_run_again">Noch einmal ausführen</string>
     <string name="activities_code_start_over">Von vorn beginnen</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">Wird gestartet…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">Wird kompiliert…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">Wird ausgeführt…</string>
+    <string name="activities_code_run_offline">Zum Ausführen von %1$s-Code ist eine Verbindung erforderlich.</string>
+    <string name="activities_code_run_failed">Wir konnten deinen Code nicht ausführen.</string>
+    <string name="activities_code_too_long">Dieses Programm ist zu lang, um ausgeführt zu werden. Kürze es und versuch es noch einmal.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Code</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
@@ -120,6 +135,7 @@
         <item quantity="one">Nach %d Sekunde gestoppt. Gibt es eine Endlosschleife?</item>
         <item quantity="other">Nach %d Sekunden gestoppt. Gibt es eine Endlosschleife?</item>
     </plurals>
+    <string name="activities_code_took_too_long">Gestoppt, weil es zu lange gedauert hat. Gibt es eine Schleife, die nie endet?</string>
     <string name="activities_code_too_much_output">Wurde gestoppt, weil zu viel ausgegeben wurde. Gibt es eine Endlosschleife?</string>
     <!-- Before the feedback for a likely mistake the program's output shows. -->
     <string name="activities_code_not_quite">Fast:</string>
@@ -258,4 +274,12 @@
     <string name="activities_code_you_said_right">Du hast %1$s gesagt, und das stimmt.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Du hast %1$s gesagt; tatsächlich war es %2$s.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">Ein %1$s-Programm mit %2$d Zeile. Führe es aus, um die Ausgabe zu sehen.</item>
+        <item quantity="other">Ein %1$s-Programm mit %2$d Zeilen. Führe es aus, um die Ausgabe zu sehen.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">Ein %1$s-Programm mit %2$d Zeile. Bearbeite deine Zeilen, führe das Programm aus und vergleiche seine Ausgabe mit der erwarteten Ausgabe: %3$s</item>
+        <item quantity="other">Ein %1$s-Programm mit %2$d Zeilen. Bearbeite deine Zeilen, führe das Programm aus und vergleiche seine Ausgabe mit der erwarteten Ausgabe: %3$s</item>
+    </plurals>
 </resources>

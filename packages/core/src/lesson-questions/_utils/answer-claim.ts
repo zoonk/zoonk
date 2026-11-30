@@ -1,6 +1,7 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
+import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
@@ -234,13 +235,11 @@ function getClaimWhere({
 
 /** A question charged when it was asked gets its message back, since no answer is written for it. */
 async function completeWithSharedAnswer({
-  question,
   shared,
   transaction,
   userId,
   where,
 }: {
-  question: { id: string };
   shared: TutorSharedAnswer;
   transaction: TransactionClient;
   userId: string;
@@ -255,11 +254,10 @@ async function completeWithSharedAnswer({
     return { status: "conflict" as const };
   }
 
-  await transaction.usageRecord.deleteMany({
-    where: { kind: "tutorMessage", targetId: question.id, userId },
-  });
+  const { id: targetId } = where;
+  await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
 
-  return { answer: shared.answer, questionId: question.id, status: "shared" as const };
+  return { answer: shared.answer, questionId: targetId, status: "shared" as const };
 }
 
 export async function claimAnswerInTransaction({
@@ -306,7 +304,7 @@ export async function claimAnswerInTransaction({
   const claimWhere = getClaimWhere({ now, question, userId });
 
   if (shared) {
-    return completeWithSharedAnswer({ question, shared, transaction, userId, where: claimWhere });
+    return completeWithSharedAnswer({ shared, transaction, userId, where: claimWhere });
   }
 
   const shareAnswer = sharedKey !== null;

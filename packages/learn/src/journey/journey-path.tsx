@@ -11,7 +11,6 @@ import { DoneMark } from "../_components/status-mark";
 import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { PlanDateText } from "../plan/plan-date-text";
-import { usePhaseName } from "../plan/use-phase-name";
 import { LeftOutTopicsLine } from "../syllabus/left-out-topics";
 import { namesModules } from "../syllabus/names-modules";
 import { ReasonText } from "../syllabus/topic-note";
@@ -25,9 +24,10 @@ import {
   PathRowBody,
   usePhaseMocksLine,
 } from "./journey-phase-events";
+import { PhaseTitleText, usePhaseRowName } from "./path-phase-row";
 import { PhaseDetails } from "./phase-details";
 import { PhaseWhen } from "./phase-when";
-import { useRoadmapFinish } from "./use-roadmap";
+import { useRoadmapFinish, useRoadmapFinishLater } from "./use-roadmap";
 
 type NodeState = PlanPhaseView["state"] | "finish";
 
@@ -65,8 +65,8 @@ const DATE_CLASS = "text-muted-foreground text-right text-xs";
 
 function PhaseTitle({ note, phase }: { note?: string | null; phase: PlanPhaseView }) {
   const t = useExtracted();
-  const { goal, plan } = usePlanScreen();
-  const phaseName = usePhaseName();
+  const { goal } = usePlanScreen();
+  const phaseRowName = usePhaseRowName();
   const lessonsLeft = phase.lessonsTotal - phase.lessonsDone;
 
   return (
@@ -74,7 +74,7 @@ function PhaseTitle({ note, phase }: { note?: string | null; phase: PlanPhaseVie
       <span
         className={cn("text-sm font-medium", phase.state === "done" && "text-muted-foreground")}
       >
-        {phaseName(phase, { mocksRequirePlus: plan.access.mocksRequirePlus })}
+        <PhaseTitleText name={phaseRowName(phase)} />
         {phase.state === "current" && <span className="sr-only">{t(", you are here")}</span>}
         {phase.state === "done" && <span className="sr-only">{t(", done")}</span>}
       </span>
@@ -142,7 +142,7 @@ function CompactPhaseNode({ links, phase }: { links: JourneyPathLinks; phase: Pl
           )}
           {checkpoint && (
             <li>
-              <CheckpointRow checkpoint={checkpoint} links={links} />
+              <CheckpointRow checkpoint={checkpoint} links={links} phase={phase} />
             </li>
           )}
         </ul>
@@ -151,23 +151,31 @@ function CompactPhaseNode({ links, phase }: { links: JourneyPathLinks; phase: Pl
   );
 }
 
-function FinishNode({ continues, examHref }: { continues: boolean; examHref: string | null }) {
+function FinishNode({
+  alignChevron,
+  continues,
+  examHref,
+}: {
+  alignChevron: boolean;
+  continues: boolean;
+  examHref: string | null;
+}) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
   const finish = useRoadmapFinish();
+  const later = useRoadmapFinishLater();
 
   const content = (
     <PathRowBody
       value={
         finish ? (
-          <PlanDateText
-            className={DATE_CLASS}
-            estimate={finish.estimate}
-            isoDate={finish.isoDate}
-            month={finish.month}
-          />
+          <PlanDateText className={DATE_CLASS} {...finish} />
         ) : (
-          goal.kind === "exam" && <span className={DATE_CLASS}>{t("Date to be confirmed")}</span>
+          (goal.kind === "exam" || later) && (
+            <span className={DATE_CLASS}>
+              {goal.kind === "exam" ? t("Date to be confirmed") : t("Later")}
+            </span>
+          )
         )
       }
     >
@@ -193,7 +201,7 @@ function FinishNode({ continues, examHref }: { continues: boolean; examHref: str
         <div className={PATH_ROW_CLASS} data-slot="path-row">
           <PathMarker state="finish" />
           {content}
-          <ListRowChevronSpace />
+          {alignChevron && <ListRowChevronSpace />}
         </div>
       )}
     </li>
@@ -216,7 +224,11 @@ export function JourneyPath({ links }: { links: JourneyPathLinks }) {
       data-slot="journey-path-list"
     >
       {plan.phases.filter((phase) => phase.kind !== "afterExam").map((phase) => toNode(phase))}
-      <FinishNode continues={afterExam.length > 0} examHref={links.exam} />
+      <FinishNode
+        alignChevron={plan.phases.length > 0}
+        continues={afterExam.length > 0}
+        examHref={links.exam}
+      />
       {afterExam.map((phase) => toNode(phase))}
     </ol>
   );

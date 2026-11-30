@@ -10,10 +10,11 @@ import {
   daysBetween,
   fromIsoDate,
   getStudyMinutes,
+  hasStudyTimeAfterWeeklyEvent,
   toIsoDate,
 } from "./plan-calendar";
 import { type ExamWindow, findExamWindow, getDayLearningShare } from "./plan-phases";
-import { type PlanSettings, type PracticeBias } from "./plan-state";
+import { DAYS_PER_WEEK, type PlanSettings, type PracticeBias } from "./plan-state";
 import { getBossKey } from "./plan-units";
 import { type DayShape, type FixedEvent } from "./schedule-units";
 import { getShortExamEvents, isLightDayBefore, isShortExam, mockEvent } from "./short-exam-plan";
@@ -50,8 +51,6 @@ export function getExamDayRules({
   };
 }
 
-const DAY_OF_SECOND_WEEK = 7;
-
 type CalendarInput = { calendar: StudyCalendar; practiceBias: PracticeBias };
 
 function fixedEvent(
@@ -86,9 +85,10 @@ export function createLearnDays({
   planStart?: Date;
   targetDate: Date | null;
 }): (date: Date) => DayShape {
-  const firstCheckpoint = addDays(start, DAY_OF_SECOND_WEEK);
+  const firstCheckpoint = addDays(start, DAYS_PER_WEEK);
   const every = mockMinutes === null ? 1 : getMockWeeks({ calendar, minutes: mockMinutes });
   const weekly = { minutes: mockMinutes ?? checkpointMinutes, mock: mockMinutes !== null };
+  const requiredRoom = targetDate === null && !weekly.mock ? weekly.minutes : 0;
 
   return (date) => {
     const open = targetDate === null || date < targetDate;
@@ -96,6 +96,7 @@ export function createLearnDays({
     const isCheckpointDay =
       date >= firstCheckpoint &&
       date.getUTCDay() === eventWeekday &&
+      hasStudyTimeAfterWeeklyEvent({ calendar, date, minutes: requiredRoom }) &&
       isMockWeek({ date, every, firstMockDay: firstCheckpoint });
 
     return {

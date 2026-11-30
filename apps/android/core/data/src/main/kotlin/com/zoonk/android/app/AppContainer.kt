@@ -40,7 +40,11 @@ import com.zoonk.android.data.shownLocale
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.LiveAccountApi
 import com.zoonk.android.feature.account.PlayIntegrity
+import com.zoonk.android.feature.activities.code.CodeLanguageStore
+import com.zoonk.android.feature.activities.code.CodeRuns
 import com.zoonk.android.feature.activities.code.CodeSandbox
+import com.zoonk.android.feature.activities.code.LiveCodeLanguageApi
+import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.VoiceFiles
@@ -291,6 +295,7 @@ class AppContainer private constructor(
 
     // Activities (L5).
     val codeSandbox = CodeSandbox(context, scope)
+    val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
 
     // Today and the session (lane L3).
     private val timeZone = {
@@ -369,6 +374,7 @@ class AppContainer private constructor(
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
     val countries = CountryStore(LiveCountryApi(api), cache)
+    val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)
 
     // Exams and mocks (L7).
@@ -384,6 +390,7 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        if (preview == null) codeLanguages.refresh()
     }
 
     private data class Preview(

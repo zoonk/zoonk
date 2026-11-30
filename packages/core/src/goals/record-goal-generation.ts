@@ -1,20 +1,24 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { type GoalRebuildFollowUp, isGoalRebuildOwed } from "./goal-rebuild-follow-up";
 
 /**
  * Only the workflow that acquired the run token clears an earlier failure: an HTTP receipt can
- * arrive after it failed.
+ * arrive after it failed. A rebuild's run is followed only while its ask is owed, so a run started
+ * for an ask that was just done or replaced never takes the goal from the run that has it.
  */
 export async function recordGoalGeneration({
   clearFailure = true,
   expectedGenerationId,
+  followUp,
   generationId,
   goalId,
 }: {
   clearFailure?: boolean;
   /** The value observed before HTTP started the run; a newer workflow record wins. */
   expectedGenerationId?: string | null;
+  followUp?: GoalRebuildFollowUp;
   generationId: string;
   goalId: string;
 }): Promise<void> {
@@ -38,7 +42,8 @@ export async function recordGoalGeneration({
         (expectedGenerationId !== undefined &&
           current.generationRunId !== expectedGenerationId &&
           current.generationRunId !== generationId) ||
-        (current.generationRunId === generationId && (!clearFailure || !plan?.buildFailedAt))
+        (current.generationRunId === generationId && (!clearFailure || !plan?.buildFailedAt)) ||
+        (followUp && !(await isGoalRebuildOwed({ db: tx, followUp, goalId })))
       ) {
         return unchanged(null);
       }

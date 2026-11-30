@@ -360,11 +360,16 @@ class FakeOnboardingApi : OnboardingApi {
         }
     }
 
+    val uploadedPathnames = mutableListOf<String>()
+    val attachRequests = mutableListOf<CreateUploadRequest>()
+
     override suspend fun uploadFile(
         session: AuthenticatedSession,
         pathname: String,
         file: PickedFile,
-    ) = Unit
+    ) {
+        uploadedPathnames += pathname
+    }
 
     /** How the upload `attach` returns is read when it's added, and then each time it's read again. */
     var readStatuses = listOf("readable")
@@ -378,6 +383,7 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         request: CreateUploadRequest,
     ): Source {
+        attachRequests += request
         attachGate?.await()
         attachFailure?.let { throw it }
         return uploadSource(UPLOAD_ID, readStatuses.first())

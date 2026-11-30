@@ -92,11 +92,13 @@ struct ChoiceWords: View {
   /// A second line under its detail, such as why the choice can't be taken now.
   var note: Text?
 
+  static let titleStyle = TypeStyle.rowTitle
+
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
       title
         .layoutPart(.label, text: title)
-        .typeStyle(.rowTitle)
+        .typeStyle(Self.titleStyle)
         .foregroundStyle(Color(.foreground))
 
       if let detail {

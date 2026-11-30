@@ -4,7 +4,6 @@ import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { FactSegments } from "../_components/task-meta";
 import { getPhaseWeight } from "../plan/phase-weight";
 import { type JourneyPathLinks } from "./journey-links";
 import { PhaseWhen } from "./phase-when";
@@ -32,7 +31,7 @@ function RoadmapCompact({
           <MeterPart
             as="span"
             className={cn(
-              "relative min-w-6 overflow-hidden",
+              "relative min-w-0 basis-6 overflow-hidden",
               phase.state === "current" && BAND_STATE_CLASS.current,
             )}
             key={phase.index}
@@ -54,12 +53,7 @@ function RoadmapCompact({
           className="flex w-full items-center justify-between gap-2 text-xs"
           data-slot="plan-roadmap-line"
         >
-          <span className="text-muted-foreground min-w-0 text-balance">
-            <FactSegments
-              facts={[position.name]}
-              lead={<span className="text-foreground font-medium">{position.place}</span>}
-            />
-          </span>
+          <span className="min-w-0 font-medium">{position.place}</span>
           <span
             className="text-muted-foreground flex shrink-0 items-center gap-2"
             data-slot="plan-roadmap-when"
@@ -121,12 +115,17 @@ export function PlanRoadmap({
 }) {
   const { phases } = useRoadmapPhases();
 
-  if (phases.length < 2) {
+  if (phases.length === 0) {
     return null;
   }
 
   if (density === "full" && links) {
     return <RoadmapFull className={className} links={links} />;
+  }
+
+  // A phone's bar for one phase would repeat the Progress bar under it, and the path dates its end.
+  if (phases.length < 2) {
+    return null;
   }
 
   return <RoadmapCompact className={className} onOpen={onOpen} />;

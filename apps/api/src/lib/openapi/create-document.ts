@@ -7,6 +7,14 @@ import {
 } from "@zoonk/core/exams/essays/writing-contract";
 import { writtenTestShapeSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
+  codeRunPhaseSchema,
+  codeRunResultSchema,
+} from "@zoonk/core/library/activities/programs/sandbox-contract";
+import {
+  codeRunnerLanguageSchema,
+  codeTracerLanguageSchema,
+} from "@zoonk/core/library/activities/templates/computing";
+import {
   type CreateDocumentOptions,
   type ZodOpenApiOperationObject,
   type ZodOpenApiPathItemObject,
@@ -20,6 +28,8 @@ import { catalogPaths } from "./paths/catalog";
 import { catalogResourcePaths } from "./paths/catalog-resources";
 import { certificatePaths } from "./paths/certificates";
 import { checkpointPaths } from "./paths/checkpoints";
+import { codeLanguagePaths } from "./paths/code-languages";
+import { codeRunPaths } from "./paths/code-runs";
 import { completedLessonPaths } from "./paths/completed-lessons";
 import { contentFixPaths } from "./paths/content-fixes";
 import { contentGenerationPaths } from "./paths/content-generation";
@@ -121,6 +131,8 @@ const paths = withInternalErrorResponses({
   ...catalogResourcePaths,
   ...certificatePaths,
   ...checkpointPaths,
+  ...codeLanguagePaths,
+  ...codeRunPaths,
   ...completedLessonPaths,
   ...contentFixPaths,
   ...staffPaths,
@@ -180,14 +192,19 @@ const paths = withInternalErrorResponses({
   ...writingPracticePaths,
 });
 
-/** OpenAPI 3.0 uses singular `example`, while the canonical 3.1 schemas use JSON Schema's `examples` array. */
-function getDocumentOptions(openapi: ZodOpenApiVersion): CreateDocumentOptions | undefined {
-  if (!openapi.startsWith("3.0.")) {
-    return undefined;
-  }
-
+function getDocumentOptions(openapi: ZodOpenApiVersion): CreateDocumentOptions {
   return {
-    override: ({ jsonSchema }) => {
+    override: ({ jsonSchema, zodSchema }) => {
+      if (zodSchema === codeRunnerLanguageSchema || zodSchema === codeTracerLanguageSchema) {
+        delete jsonSchema.enum;
+        Object.assign(jsonSchema, { type: "string" });
+      }
+
+      // OpenAPI 3.0 uses singular `example`.
+      if (!openapi.startsWith("3.0.")) {
+        return;
+      }
+
       const example = jsonSchema.examples?.[0];
 
       if (example === undefined) {
@@ -213,6 +230,8 @@ export function createOpenAPIDocument({
     {
       components: {
         schemas: {
+          CodeRunPhase: codeRunPhaseSchema,
+          CodeRunResult: codeRunResultSchema,
           SaveWritingDraft: saveWritingDraftSchema,
           WritingAttempt: writingAttemptSchema,
           WritingPromptStep: writingPromptStepSchema,

@@ -3,6 +3,7 @@ package com.zoonk.api
 import com.zoonk.api.apis.AccountApi
 import com.zoonk.api.apis.CertificatesApi
 import com.zoonk.api.apis.ChaptersApi
+import com.zoonk.api.apis.CodeApi
 import com.zoonk.api.apis.ContentGenerationApi
 import com.zoonk.api.apis.CoursesApi
 import com.zoonk.api.apis.ExamsApi
@@ -67,6 +68,7 @@ class ApiServices(
     val account: AccountApi by lazy { retrofit.create() }
     val certificates: CertificatesApi by lazy { retrofit.create() }
     val chapters: ChaptersApi by lazy { retrofit.create() }
+    val code: CodeApi by lazy { retrofit.create() }
     val contentGeneration: ContentGenerationApi by lazy { retrofit.create() }
     val courses: CoursesApi by lazy { retrofit.create() }
     val exams: ExamsApi by lazy { retrofit.create() }

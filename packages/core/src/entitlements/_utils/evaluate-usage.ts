@@ -132,6 +132,10 @@ function getCallLimitChecks({ counts, kind, tier }: UsageClaim): LimitCheck[] {
 }
 
 function findDailySpendLimit(claim: UsageClaim): AllowanceLimit | null {
+  if (claim.kind === "codeRun") {
+    return null;
+  }
+
   const budget = getDailySpendBudgetMicros(claim.tier);
   const spent = claim.counts.spentTodayMicros;
   // A call starts while any budget is left and always runs whole; the budget refuses the next one.

@@ -13,6 +13,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalDraft
 import com.zoonk.api.models.PlanLinkStartInput
@@ -253,6 +254,27 @@ class OnboardingStoreTest {
             assertEquals("plan-1", planId)
             assertEquals(PlanLinkStartInput(studyTime = "07:00", title = "Pass the bar exam"), start)
             assertTrue(api.created.isEmpty())
+        }
+
+    @Test
+    fun fileNamedInAnyLanguageUploadsToAnAsciiPathAndSendsItsName() =
+        runTest {
+            val session = FakeSession(ana)
+            val api = FakeOnboardingApi()
+            val store =
+                OnboardingStore(
+                    api,
+                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+                    session,
+                ) { SignInResult.SignedIn }
+
+            store.attachFile(PickedFile("한국사 프린트.PDF", "application/pdf", 3) { "abc".byteInputStream() }, "ko")
+
+            val pathname = api.uploadedPathnames.single()
+            assertTrue(pathname, Regex("^sources/${ana.accountId}/[0-9a-f-]{36}\\.pdf$").matches(pathname))
+            val request = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestOneOfValue).value
+            assertEquals(pathname, request.pathname)
+            assertEquals("한국사 프린트.PDF", request.fileName)
         }
 
     @Test

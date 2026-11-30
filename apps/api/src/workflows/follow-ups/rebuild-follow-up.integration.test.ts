@@ -646,8 +646,16 @@ describe("a learner's owed rebuild", () => {
           getGoalRebuildAsk(oldAsk),
         );
 
-        await expect(getRun(restartedId).returnValue).rejects.toThrow("no longer owed");
+        await expect(getRun(restartedId).returnValue).resolves.toMatchObject({ status: "ready" });
         expect(generateWholeSkillGraph).not.toHaveBeenCalled();
+
+        await expect(
+          prisma.followUp.findUniqueOrThrow({ where: { id: followUp.id } }),
+        ).resolves.toMatchObject({ failedAt: expect.any(Date), revision: followUp.revision });
+
+        await expect(
+          prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        ).resolves.toMatchObject({ generationRunId: rebuild.runId });
       } finally {
         if ((await initial.status) === "running") {
           await initial.wakeUp({ correlationIds: [initialWait] });
