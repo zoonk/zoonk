@@ -255,13 +255,14 @@ final class StudyAPITests: XCTestCase {
   }
 
   /// A lesson screen this build can't play leaves only its own entry out of the practice: a step
-  /// kind it doesn't know, a code language it lacks, and a new value inside a kind it knows.
+  /// kind it doesn't know, an activity whose canvas it lacks, and a new value inside a kind it knows.
   @MainActor
   func testMistakePracticeLeavesOutOnlyWhatThisBuildCantPlay() async throws {
     let set = try await leftOutPractice([
       try practiceEntry("6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
       try practiceEntry("8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "futureKind", content: [:]),
-      try practiceEntry("9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "activity", content: goCode),
+      try practiceEntry(
+        "9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "activity", content: futureCanvas),
       try practiceEntry("ab4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "hook", content: futureHook),
     ])
 
@@ -310,14 +311,11 @@ final class StudyAPITests: XCTestCase {
     XCTAssertNil(sent[2]["unplayableMistakeIds"])
   }
 
-  private var goCode: [String: Any] {
+  private var futureCanvas: [String: Any] {
     [
-      "template": "codeRunner", "prompt": "Run it",
+      "template": "futureCanvas", "prompt": "Run it",
       "check": ["kind": "interaction", "explanation": "Output"],
-      "fields": [
-        "language": "go", "editableLines": [1], "expectedOutput": "1", "mistakes": [],
-        "starterCode": "fmt.Println(0)", "solution": "fmt.Println(1)",
-      ],
+      "fields": ["cells": [1, 2, 3]],
     ]
   }
 

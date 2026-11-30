@@ -110,7 +110,7 @@ final class UnsupportedStepShots: XCTestCase {
   }
 }
 
-/// A lesson that opens on a code runner in a language this build lacks, and by default a practice
+/// A lesson that opens on an activity drawn by a canvas this build lacks, and by default a practice
 /// whose two mistakes are on screens it can't show.
 private struct UnsupportedStepServer: ClientTransport {
   static let lessonId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
@@ -134,11 +134,10 @@ private struct UnsupportedStepServer: ClientTransport {
     )
   }
 
-  private static let goStep = #"""
-    "kind": "activity", "content": {"template": "codeRunner", "prompt": "Print the sum",
+  private static let futureCanvas = #"""
+    "kind": "activity", "content": {"template": "futureCanvas", "prompt": "Trace the sum",
       "check": {"kind": "interaction", "explanation": "It prints 3"},
-      "fields": {"language": "go", "editableLines": [1], "expectedOutput": "3", "mistakes": [],
-        "starterCode": "fmt.Println(0)", "solution": "fmt.Println(1 + 2)"}}
+      "fields": {"cells": [1, 2, 3]}}
     """#
 
   private static let lesson = #"""
@@ -146,7 +145,7 @@ private struct UnsupportedStepServer: ClientTransport {
       "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers in code",
       "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null, "chapter": null,
       "level": "beginner", "skills": [], "summary": null, "targetLanguage": null, "steps": [
-        {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, \#(goStep)},
+        {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, \#(futureCanvas)},
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a52", "position": 1,
          "kind": "explanation", "content": {"title": null, "text": "Code runs top to bottom."}},
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a53", "position": 2,
@@ -166,7 +165,7 @@ private struct UnsupportedStepServer: ClientTransport {
 
   private static let unplayablePractice = """
     {"trueFalseLabels": "trueFalse", "practice": [
-      \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", step: goStep)),
+      \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", step: futureCanvas)),
       \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a62", step: #""kind": "futureKind", "content": {}"#))]}
     """
 }

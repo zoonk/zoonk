@@ -73,13 +73,13 @@ class UnplayableStepTest {
         ).also { it.open(lesson) }
     }
 
-    @Test fun aCodeRunnerInALanguageTheAppLacksAndAKindItDoesntKnowArePassedAndNamedAtCompletion() =
+    @Test fun anActivityTheAppCantDrawAndAKindItDoesntKnowArePassedAndNamedAtCompletion() =
         runTest(dispatcher) {
             val lesson =
                 playable(
                     listOf(
                         explanationStep("first"),
-                        ApiJson.decodeFromString<PlayableLibraryStep>(GO_RUNNER).toLessonStep(1),
+                        ApiJson.decodeFromString<PlayableLibraryStep>(FUTURE_CANVAS).toLessonStep(1),
                         ApiJson.decodeFromString<PlayableLibraryStep>(FUTURE_KIND).toLessonStep(2),
                     ),
                 )
@@ -87,7 +87,7 @@ class UnplayableStepTest {
             val player = player(api, lesson)
             advanceUntilIdle()
 
-            for (id in listOf(GO_RUNNER_ID, FUTURE_KIND_ID)) {
+            for (id in listOf(FUTURE_CANVAS_ID, FUTURE_KIND_ID)) {
                 player.dispatch(LessonAction.Continue)
                 val shown = requireNotNull(player.state.value)
                 assertEquals(StepContent.Unsupported(id), shown.currentStep?.content)
@@ -100,7 +100,7 @@ class UnplayableStepTest {
             val finished = requireNotNull(player.state.value)
             assertEquals(LessonPhase.Completed, finished.phase)
             assertEquals(CompletionStatus.Saved, finished.completion?.status)
-            assertEquals(listOf(listOf(GO_RUNNER_ID, FUTURE_KIND_ID)), api.unplayableSent)
+            assertEquals(listOf(listOf(FUTURE_CANVAS_ID, FUTURE_KIND_ID)), api.unplayableSent)
         }
 
     @Test fun aRunAnsweredElsewhereWithAnswersTheAppCantReadResumesWithTheirVerdicts() =
@@ -109,7 +109,7 @@ class UnplayableStepTest {
                 playable(
                     listOf(
                         explanationStep("first"),
-                        ApiJson.decodeFromString<PlayableLibraryStep>(GO_RUNNER).toLessonStep(1),
+                        ApiJson.decodeFromString<PlayableLibraryStep>(FUTURE_CANVAS).toLessonStep(1),
                         ApiJson.decodeFromString<PlayableLibraryStep>(FUTURE_KIND).toLessonStep(2),
                         checkStep(CHECK_ID),
                     ),
@@ -117,7 +117,7 @@ class UnplayableStepTest {
             val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
             api.runAnswers =
                 listOf(
-                    runAnswerJson(GO_RUNNER_ID, false, answer = """{"kind":"activity","answer":{"kind":"futureCanvas","cells":[1]}}"""),
+                    runAnswerJson(FUTURE_CANVAS_ID, false, answer = """{"kind":"activity","answer":{"kind":"futureCanvas","cells":[1]}}"""),
                     runAnswerJson(FUTURE_KIND_ID, true, answer = """{"kind":"futureQuestion","value":3}"""),
                     runAnswerJson(CHECK_ID, true, answer = """{"kind":"check","optionId":"right"}"""),
                 ).joinToString(",", "[", "]")
@@ -126,8 +126,8 @@ class UnplayableStepTest {
 
             val resumed = requireNotNull(player.state.value)
             assertTrue(resumed.run is LessonRun.Started)
-            assertEquals(mapOf(GO_RUNNER_ID to false, FUTURE_KIND_ID to true, CHECK_ID to true), resumed.firstVerdicts)
-            assertEquals(false, resumed.results[GO_RUNNER_ID]?.isCorrect)
+            assertEquals(mapOf(FUTURE_CANVAS_ID to false, FUTURE_KIND_ID to true, CHECK_ID to true), resumed.firstVerdicts)
+            assertEquals(false, resumed.results[FUTURE_CANVAS_ID]?.isCorrect)
             assertEquals(true, resumed.results[FUTURE_KIND_ID]?.isCorrect)
             assertEquals(mapOf(CHECK_ID to LessonAnswer.Check("right")), resumed.answers)
         }
@@ -135,14 +135,13 @@ class UnplayableStepTest {
 
 private const val CHECK_ID = "00000000-0000-4000-8000-000000000004"
 
-private const val GO_RUNNER_ID = "00000000-0000-4000-8000-000000000002"
+private const val FUTURE_CANVAS_ID = "00000000-0000-4000-8000-000000000002"
 
-private val GO_RUNNER =
+private val FUTURE_CANVAS =
     """
-    {"id":"$GO_RUNNER_ID","position":1,"imagePending":false,"kind":"activity",
-     "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
-     "fields":{"language":"go","editableLines":[1],"expectedOutput":"1","mistakes":[],
-     "starterCode":"fmt.Println(0)","solution":"fmt.Println(1)"}}}
+    {"id":"$FUTURE_CANVAS_ID","position":1,"imagePending":false,"kind":"activity",
+     "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
+     "fields":{"cells":[1,2,3]}}}
     """.trimIndent()
 
 private const val FUTURE_KIND_ID = "00000000-0000-4000-8000-000000000003"

@@ -1190,7 +1190,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertFalse(store.hasUnsavedAnswers)
   }
 
-  /// A screen this build can't play, such as a code runner in a language added after it or a step
+  /// A screen this build can't play, such as an activity drawn by a canvas added after it or a step
   /// kind it doesn't know (answered on the web, in an answer this build can't read either), opens as
   /// one the learner passes, and the finish names it so the server completes the lesson without it.
   func testScreensThisBuildCantPlayArePassedAndNamedWhenTheLessonFinishes() async throws {
@@ -1204,7 +1204,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
         """#)
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let lesson = try checkLesson(
-      ["one", "go", "future"], code: ["go"], codeLanguage: "go", unknown: ["future"])
+      ["one", "canvas", "future"], code: ["canvas"], codeTemplate: "futureCanvas",
+      unknown: ["future"])
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     let store = player(
       cache: cache, content: content, transport: transport, defaults: try temporaryDefaults())
@@ -1215,7 +1216,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     await store.check()
     store.continueLesson()
 
-    for id in ["go", "future"] {
+    for id in ["canvas", "future"] {
       XCTAssertEqual(store.state?.currentStep?.id, id)
       XCTAssertEqual(store.state?.currentStep?.kind, .unsupported)
       store.continueLesson()
@@ -1223,7 +1224,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     await waitUntil { store.state?.completion?.status == .saved }
     let unplayable = await transport.unplayableSent
-    XCTAssertEqual(unplayable, [["go", "future"]])
+    XCTAssertEqual(unplayable, [["canvas", "future"]])
   }
 
   /// A value added to a kind of screen this build knows, such as a new hook variant, makes only
@@ -1519,7 +1520,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
 private func checkLesson(
   _ ids: [String], spoken: Set<String> = [], explanations: Set<String> = [], code: Set<String> = [],
-  codeLanguage: String = "python", unknown: Set<String> = []
+  codeTemplate: String = "codeRunner", unknown: Set<String> = []
 ) throws -> PlayableLesson {
   let check = """
     "kind": "check", "content": {"question": "Capital of France?", "basis": null, "options": [
@@ -1534,7 +1535,7 @@ private func checkLesson(
     "kind": "explanation", "content": {"title": null, "text": "Paris is the capital."}
     """
   let codeStep = #"""
-    "kind":"activity","content":{"template":"codeRunner","prompt":"Fix it","check":{"kind":"interaction","explanation":"Why"},"fields":{"editableLines":[1],"expectedOutput":"1","language":"\#(codeLanguage)","mistakes":[],"solution":"print(1)","starterCode":"print(0)"}}
+    "kind":"activity","content":{"template":"\#(codeTemplate)","prompt":"Fix it","check":{"kind":"interaction","explanation":"Why"},"fields":{"editableLines":[1],"expectedOutput":"1","language":"python","mistakes":[],"solution":"print(1)","starterCode":"print(0)"}}
     """#
   let unknownStep = """
     "kind": "futureKind", "content": {"prompt": "Something this build has never seen"}

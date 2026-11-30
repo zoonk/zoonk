@@ -55,21 +55,20 @@ internal fun practiceEntry(
 
 internal fun showing(mistakeId: String) = "mistake:$mistakeId:1"
 
-/** A mistake from a lesson screen this app can't show: a code runner in a language the build doesn't list. */
+/** A mistake from a lesson screen this app can't show: an activity drawn by a canvas the build doesn't have. */
 internal fun unplayableLessonEntry(mistakeId: String = UNPLAYABLE_MISTAKE): JsonObject {
     val entry = fixture("mistake-practice-lesson-entry", "mistakeId" to mistakeId, "showing" to showing(mistakeId))
     val lesson = entry.getValue("lesson").jsonObject
-    val runner =
+    val unplayable =
         ApiJson.parseToJsonElement(
             """
             {"id":"6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":null,"citation":null,
              "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,
-             "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
-             "fields":{"language":"go","editableLines":[1],"expectedOutput":"1","mistakes":[],
-             "starterCode":"fmt.Println(0)","solution":"fmt.Println(1)"}}}
+             "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
+             "fields":{"cells":[1,2,3]}}}
             """.trimIndent(),
         )
-    return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to runner))))
+    return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to unplayable))))
 }
 
 internal const val UNPLAYABLE_MISTAKE = "8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
