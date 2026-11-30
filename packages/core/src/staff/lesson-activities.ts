@@ -1,85 +1,268 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  type LessonActivitiesDraft,
-  draftLessonActivities,
-} from "../library/lessons/add-lesson-activities";
+import { type LessonActivitiesJob, readJob } from "./_utils/lesson-activity-job";
+import { getStaffActor } from "./get-staff-actor";
+import { StaffInputError, parseStaffInput } from "./input";
 import { staffRead } from "./read";
 
-/** Each lesson waits on up to four model calls in a row, so a page finishes in one request. */
-const MAX_LESSONS = 5;
+/**
+ * Lessons the platform drafts per rolling 24 hours, across staff. A language lesson costs about
+ * $0.03 and another about $0.25; at worst (every call retried 4 times on the dearest route) one
+ * costs about $2.
+ */
+export const LESSONS_PER_DAY = 1000;
 
-const lessonActivitiesSchema = z.strictObject({
-  lessonIds: z.array(uuidSchema()).min(1).max(MAX_LESSONS),
+/** Lessons drafted at once. The writer and the program sandbox also serve learners. */
+export const LESSON_ACTIVITY_LANES = 24;
+
+const startSchema = z.strictObject({
+  lessonIds: z.array(uuidSchema()).min(1).max(LESSONS_PER_DAY),
 });
 
-type FailedDraft = { lessonId: string; status: "failed"; reason: string };
+const jobSchema = z.strictObject({ jobId: uuidSchema() });
 
-async function draftLesson(lessonId: string): Promise<LessonActivitiesDraft | FailedDraft> {
-  const { data, error } = await safeAsync(() =>
-    draftLessonActivities({ analytics: { contentScope: "shared" }, lessonId }),
-  );
+type ActorFailure = { status: "unauthorized" | "forbidden" | "missingScope" | "error" };
 
-  if (error) {
-    logError("[staff lesson activities]", { error, lessonId });
+export type StartedLessonActivities =
+  | ActorFailure
+  | { status: "invalid"; message: string }
+  /** `started` claimed the lessons, `joined` is the job that already has them. */
+  | { status: "started" | "joined"; job: LessonActivitiesJob }
+  /** Another job is drafting. One runs at a time. */
+  | { status: "busy"; job: LessonActivitiesJob }
+  | { status: "limited"; message: string };
 
-    return {
-      lessonId,
-      reason: "Planning, writing or checking failed. Retry this lesson.",
-      status: "failed",
-    };
-  }
-
-  return data;
+function lessonsKey(lessonIds: readonly string[]): string {
+  return createHash("sha256")
+    .update([...lessonIds].toSorted().join(","))
+    .digest("hex");
 }
 
-const BATCH_REASON =
-  "Lets learners do each lesson's skill in the activity built for it, as lessons written since activities became common do.";
-
-function toFix(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
-  return {
-    changes: [
-      ...(lesson.setPlan
-        ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }]
-        : []),
-      { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
-    ],
-    reason: lesson.reason,
-  };
-}
-
-/** `proposal` is a batch `staff fixes propose` takes as it is; `lessons` says what each lesson got. */
-async function draftPage(lessonIds: readonly string[]) {
-  const drafts = await Promise.all([...new Set(lessonIds)].map((id) => draftLesson(id)));
-  const fixes = drafts.flatMap((draft) => (draft.status === "drafted" ? [toFix(draft)] : []));
-
-  const lessons = drafts.map((draft) => {
-    if (draft.status !== "drafted") {
-      return draft;
-    }
-
-    const { setPlan: _plan, setScreens: _screens, ...summary } = draft;
-    return summary;
+/** What a day's limit refuses, with when the lessons asked for fit again. */
+async function readLimit({
+  db,
+  lessons,
+  since,
+}: {
+  db: TransactionClient;
+  lessons: number;
+  since: Date;
+}): Promise<string | null> {
+  const recent = await db.lessonActivityJob.findMany({
+    orderBy: { createdAt: "asc" },
+    select: { _count: { select: { items: true } }, createdAt: true },
+    where: { createdAt: { gte: since } },
   });
 
-  return {
-    data: { lessons, proposal: fixes.length > 0 ? { fixes, reason: BATCH_REASON } : null },
-    rows: drafts.length,
-  };
+  const claimed = recent.reduce((sum, job) => sum + job._count.items, 0);
+  const over = claimed + lessons - LESSONS_PER_DAY;
+
+  if (over <= 0) {
+    return null;
+  }
+
+  let freed = 0;
+
+  const opens = recent.find((job) => {
+    freed += job._count.items;
+    return freed >= over;
+  });
+
+  const opensAt = new Date((opens?.createdAt.getTime() ?? Date.now()) + MS_PER_DAY);
+
+  return (
+    `Drafting ${lessons} lessons would pass the limit of ${LESSONS_PER_DAY} per 24 hours: ` +
+    `${claimed} already started. ${Math.max(0, LESSONS_PER_DAY - claimed)} can start now; ` +
+    `room for ${lessons} opens at ${opensAt.toISOString()}.`
+  );
+}
+
+type Admission =
+  | { status: "started" | "joined" | "busy"; jobId: string }
+  | { status: "limited"; message: string };
+
+/**
+ * One short transaction, under one lock so two starts take turns: the same staff person's job for
+ * the same lessons is joined while it runs, or while it's recent and nothing in it failed (a lost
+ * answer to the first start); any other running job makes this one wait; otherwise the lessons count
+ * toward the day's limit and the job is claimed, all or nothing.
+ */
+function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: string }) {
+  const key = lessonsKey(lessonIds);
+  const since = new Date(Date.now() - MS_PER_DAY);
+
+  return prisma.$transaction(async (db): Promise<Admission> => {
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('lesson_activity_jobs'))`;
+
+    const same = await db.lessonActivityJob.findFirst({
+      orderBy: { createdAt: "desc" },
+      select: {
+        endedAt: true,
+        id: true,
+        items: { select: { jobId: true }, take: 1, where: { status: "failed" } },
+      },
+      where: { createdAt: { gte: since }, key, proposerId },
+    });
+
+    if (same && (!same.endedAt || same.items.length === 0)) {
+      return { jobId: same.id, status: "joined" };
+    }
+
+    const running = await db.lessonActivityJob.findFirst({
+      select: { id: true },
+      where: { endedAt: null },
+    });
+
+    if (running) {
+      return { jobId: running.id, status: "busy" };
+    }
+
+    const limit = await readLimit({ db, lessons: lessonIds.length, since });
+
+    if (limit) {
+      return { message: limit, status: "limited" };
+    }
+
+    const job = await db.lessonActivityJob.create({
+      data: { key, proposerId },
+      select: { id: true },
+    });
+
+    await db.lessonActivityJobItem.createMany({
+      data: lessonIds.map((lessonId, position) => ({ jobId: job.id, lessonId, position })),
+    });
+
+    return { jobId: job.id, status: "started" };
+  });
+}
+
+function logStart({
+  actorUserId,
+  lessons,
+  outcome,
+  started,
+}: {
+  actorUserId: string | null;
+  lessons: number;
+  outcome: string;
+  started: number;
+}) {
+  logInfo(
+    JSON.stringify({
+      actorUserId,
+      durationMs: Math.round(performance.now() - started),
+      event: "staff.lessonActivities",
+      lessons,
+      outcome,
+    }),
+  );
+}
+
+async function readLessonIds(
+  input: unknown,
+): Promise<{ lessonIds: string[] } | { message: string }> {
+  const { data, error } = await safeAsync(() => parseStaffInput(startSchema, input));
+
+  if (error instanceof StaffInputError) {
+    return { message: error.message };
+  }
+
+  if (error || !data) {
+    throw error;
+  }
+
+  return { lessonIds: [...new Set(data.lessonIds)] };
 }
 
 /**
- * Drafts the activities each named published lesson's skill calls for, as content fixes a staff
- * person proposes. Nothing changes until another staff person approves them.
+ * Starts drafting the activities each named lesson's skill calls for, from a CLI login that can
+ * propose fixes, and returns the job that drafts them; the API runs its lanes. Rerunning the same
+ * lessons joins the job. Nothing changes in the content: a staff person proposes the drafts and
+ * another approves them.
  */
-export function draftStaffLessonActivities({ input }: { input: unknown }) {
-  return staffRead({
+export async function startLessonActivitiesJob(input: unknown): Promise<StartedLessonActivities> {
+  const started = performance.now();
+  const actor = await getStaffActor(STAFF_PROPOSE_SCOPE);
+
+  if (actor.status !== "ready") {
+    logStart({
+      actorUserId: "userId" in actor ? actor.userId : null,
+      lessons: 0,
+      outcome: actor.status,
+      started,
+    });
+
+    return { status: actor.status };
+  }
+
+  const read = await readLessonIds(input);
+
+  if ("message" in read) {
+    logStart({ actorUserId: actor.userId, lessons: 0, outcome: "invalid", started });
+    return { message: read.message, status: "invalid" };
+  }
+
+  const admission = await admit({ lessonIds: read.lessonIds, proposerId: actor.userId });
+  const lessons = read.lessonIds.length;
+  logStart({ actorUserId: actor.userId, lessons, outcome: admission.status, started });
+
+  if (admission.status === "limited") {
+    return admission;
+  }
+
+  const job = await readJob(admission.jobId);
+  return job ? { job, status: admission.status } : { status: "error" };
+}
+
+/** A job's progress; once it ended, why each lesson was skipped or failed. */
+type JobRead = {
+  job: LessonActivitiesJob;
+  skipped: { lessonId: string; reason: string | null }[];
+  failed: { lessonId: string; reason: string | null }[];
+};
+
+export function readLessonActivitiesJob(input: unknown) {
+  return staffRead<JobRead, z.infer<typeof jobSchema>>({
     call: { verb: "lesson-activities" },
     input,
-    run: ({ lessonIds }) => draftPage(lessonIds),
-    schema: lessonActivitiesSchema,
+    run: async ({ jobId }) => {
+      const job = await readJob(jobId);
+
+      if (!job) {
+        return { message: "No drafting job with that id.", rows: 0, status: "notFound" };
+      }
+
+      const unfinished = job.endedAt
+        ? await prisma.lessonActivityJobItem.findMany({
+            orderBy: { position: "asc" },
+            select: { lessonId: true, reason: true, status: true },
+            where: { jobId, status: { in: ["skipped", "failed"] } },
+          })
+        : [];
+
+      return {
+        data: {
+          failed: unfinished.flatMap((item) => withStatus(item, "failed")),
+          job,
+          skipped: unfinished.flatMap((item) => withStatus(item, "skipped")),
+        },
+        rows: job.lessons,
+      };
+    },
+    schema: jobSchema,
   });
+}
+
+function withStatus(
+  { lessonId, reason, status }: { lessonId: string; reason: string | null; status: string },
+  wanted: string,
+) {
+  return status === wanted ? [{ lessonId, reason }] : [];
 }

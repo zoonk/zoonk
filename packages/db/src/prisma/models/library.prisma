@@ -186,18 +186,65 @@ model Lesson {
   @@map("library_lessons")
 }
 
-/// A staff draft of the activities an older lesson's skills call for, claimed before its model calls
-/// start and kept for the plan and screens it was drafted from, so a repeated request replays it.
+/// A staff draft of the activities an older lesson's skills call for, kept for the plan and screens
+/// it was drafted from, so drafting that lesson again replays it without model calls.
 model LessonActivityDraft {
-  lessonId       String   @map("lesson_id") @db.Uuid
-  /// The fingerprint of the lesson's plan and live screens (`readLessonRepairBase`).
+  lessonId       String    @map("lesson_id") @db.Uuid
+  /// The fingerprint of the lesson's plan and live screens (`readLessonRepairBase`), and for a
+  /// language lesson its words and sentences too.
   base           String
-  claimExpiresAt DateTime @map("claim_expires_at")
+  /// Unused.
+  claimExpiresAt DateTime? @map("claim_expires_at") @ignore
   draft          Json?
-  createdAt      DateTime @default(now()) @map("created_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
 
   @@id([lessonId, base], name: "source")
   @@map("lesson_activity_drafts")
+}
+
+enum LessonActivityItemStatus {
+  queued
+  running
+  drafted
+  skipped
+  failed
+}
+
+/// One staff command drafting activities for many older lessons. One runs at a time, and the lessons
+/// it claims count toward the day's drafting limit. The proposer is a plain id: the job outlives it.
+model LessonActivityJob {
+  id         String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  proposerId String                  @map("proposer_id") @db.Uuid
+  /// sha256 of the sorted lesson ids, so the same command finds the job it started.
+  key        String
+  /// Set once no lesson is queued or running.
+  endedAt    DateTime?               @map("ended_at")
+  createdAt  DateTime                @default(now()) @map("created_at")
+  items      LessonActivityJobItem[]
+
+  @@index([proposerId, key, createdAt])
+  @@index([createdAt])
+  @@map("lesson_activity_jobs")
+}
+
+/// A lesson in a drafting job: its place in the staff person's list, and how drafting it ended. A
+/// drafted or skipped outcome is the `LessonActivityDraft` for the lesson and `base`.
+model LessonActivityJobItem {
+  jobId    String                   @map("job_id") @db.Uuid
+  job      LessonActivityJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  lessonId String                   @map("lesson_id") @db.Uuid
+  position Int
+  status   LessonActivityItemStatus @default(queued)
+  /// The lane drafting it while running.
+  lane     Int?
+  reason   String?
+  base     String?
+  /// What its model calls cost, when every one of them was priced.
+  costUsd  Float?                   @map("cost_usd")
+
+  @@id([jobId, lessonId])
+  @@index([jobId, status, position])
+  @@map("lesson_activity_job_items")
 }
 
 model ChapterLesson {

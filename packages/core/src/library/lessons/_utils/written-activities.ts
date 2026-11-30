@@ -47,65 +47,37 @@ export async function checkWrittenActivities({
 
 type CheckedActivity = Awaited<ReturnType<typeof checkWrittenActivities>>[number];
 
+/** The activities with the model that wrote them, so a reviewer from another family reads them. */
+export type WrittenActivity = CheckedActivity & { model: string };
+
 /**
- * Writes the activities, and once more those whose content or programs fail, with what failed.
- * Returns each planned screen with its stored content, or the problems that held it back, and the
- * model that wrote it, so a reviewer from another family reads it.
+ * Writes the planned activities, or rewrites `earlier`'s with what failed them on the model that
+ * wrote them, so one reviewer family reads every kept screen. One model call.
  */
-export async function writeCheckedActivities({
+export async function writeActivities({
+  analytics,
   context,
+  earlier,
   indexes,
   screens,
-  analytics,
 }: {
+  analytics?: Analytics;
   context: ReturnType<typeof toWritingContext>;
+  earlier?: readonly WrittenActivity[];
   indexes: readonly number[];
   screens: readonly PublishedLessonScreen[];
-  analytics?: Analytics;
 }) {
-  const write = (planned: readonly number[], earlier: readonly CheckedActivity[], model?: string) =>
-    writeLessonActivities({
-      ...context,
-      analytics,
-      indexes: planned,
-      model,
-      problems: earlier.flatMap(({ index, problems }) =>
-        problems.map((problem) => ({ problem, screen: index, source: "check" as const })),
-      ),
-      screens,
-      serviceTier: ACTIVITY_SERVICE_TIER,
-    });
-
-  const first = await write(indexes, []);
-
-  const checked = await checkWrittenActivities({
+  const { data, provenance } = await writeLessonActivities({
+    ...context,
+    analytics,
     indexes,
-    language: context.language,
-    written: first.data,
+    model: earlier?.[0]?.model,
+    problems: (earlier ?? []).flatMap(({ index, problems }) =>
+      problems.map((problem) => ({ problem, screen: index, source: "check" as const })),
+    ),
+    screens,
+    serviceTier: ACTIVITY_SERVICE_TIER,
   });
 
-  const firstTry = checked.map((activity) => ({ ...activity, model: first.provenance.model }));
-  const failed = checked.filter(({ problems }) => problems.length > 0);
-
-  if (failed.length === 0) {
-    return firstTry;
-  }
-
-  // The rewrite starts on the first draft's model, so one reviewer family reads every kept screen.
-  const second = await write(
-    failed.map(({ index }) => index),
-    failed,
-    first.provenance.model,
-  );
-
-  const rechecked = await checkWrittenActivities({
-    indexes: failed.map(({ index }) => index),
-    language: context.language,
-    written: second.data,
-  });
-
-  return firstTry.map((activity) => {
-    const again = rechecked.find(({ index }) => index === activity.index);
-    return again ? { ...again, model: second.provenance.model } : activity;
-  });
+  return { costUsd: provenance.costUsd, model: provenance.model, written: data };
 }

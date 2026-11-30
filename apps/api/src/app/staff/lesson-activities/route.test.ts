@@ -1,43 +1,93 @@
+import { randomUUID } from "node:crypto";
+import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { describe, expect, it } from "vitest";
-import { signInStaff, staffRequest } from "../_test-utils/requests";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { start } from "workflow/api";
+import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
+import { staffRequest } from "../_test-utils/requests";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
-import { POST as draft } from "./route";
+import { GET as readJob } from "./[jobId]/route";
+import { POST as startJob } from "./route";
 
-function call(body: unknown) {
-  return draft(staffRequest({ body, path: "/staff/lesson-activities" }));
+async function signIn(scopes = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]) {
+  const user = await userFixture({ role: "admin" });
+  const { accessToken } = await cliTokenFixture({ scopes, user });
+  sendStaffAuthorization(`Bearer ${accessToken}`);
 }
 
-describe("staff lesson activities authority", () => {
-  it("requires the staff role and skips a lesson that isn't written", async () => {
-    const lesson = await libraryLessonFixture({ contentStatus: "pending" });
-    const body = { lessonIds: [lesson.id] };
+function post(body: unknown) {
+  return startJob(staffRequest({ body, path: "/staff/lesson-activities" }));
+}
 
-    sendStaffAuthorization();
-    await expect(call(body)).resolves.toMatchObject({ status: 401 });
+function read(jobId: string) {
+  return readJob(new Request(`http://localhost/staff/lesson-activities/${jobId}`), {
+    params: Promise.resolve({ jobId }),
+  });
+}
 
-    const { user } = await signInStaff();
-    const response = await call(body);
+function startedLanes() {
+  return vi.mocked(start).mock.calls.map(([, args]) => args);
+}
 
-    expect(response.status).toBe(200);
-
-    await expect(response.json()).resolves.toStrictEqual({
-      lessons: [{ lessonId: lesson.id, reason: "Not written yet.", status: "skipped" }],
-      proposal: null,
-    });
-
-    await prisma.user.update({ data: { role: null }, where: { id: user.id } });
-    await expect(call(body)).resolves.toMatchObject({ status: 403 });
+describe("staff lesson activities", () => {
+  beforeEach(() => {
+    vi.mocked(start).mockResolvedValue({ runId: "lane-run" } as never);
   });
 
-  it.each([
-    { lessonIds: [] },
-    { lessonIds: ["not-an-id"] },
-    { lessonIds: Array.from({ length: 6 }, () => crypto.randomUUID()) },
-    { lessonIds: [crypto.randomUUID()], model: "openai/gpt-6.1-sol" },
-  ])("refuses an invalid page of lessons (%j)", async (body) => {
-    await signInStaff();
-    await expect(call(body)).resolves.toMatchObject({ status: 400 });
+  afterEach(async () => {
+    await prisma.lessonActivityJob.updateMany({
+      data: { endedAt: new Date() },
+      where: { endedAt: null },
+    });
+  });
+
+  it("starts one lane per lesson up to the lane count, and a rerun joins the job", async () => {
+    await signIn();
+    const lessonIds = [randomUUID(), randomUUID()];
+
+    const response = await post({ lessonIds });
+    expect(response.status).toBe(202);
+
+    const { job } = (await response.json()) as { job: { id: string } };
+
+    expect(startedLanes()).toStrictEqual([
+      [{ jobId: job.id, lane: 0 }],
+      [{ jobId: job.id, lane: 1 }],
+    ]);
+
+    const again = await post({ lessonIds });
+    expect(again.status).toBe(202);
+    await expect(again.json()).resolves.toMatchObject({ job: { id: job.id }, status: "joined" });
+
+    const busy = await post({ lessonIds: [randomUUID()] });
+    expect(busy.status).toBe(409);
+
+    await expect(busy.json()).resolves.toMatchObject({
+      error: { code: "BUSY", details: { job: { id: job.id } } },
+    });
+
+    const progress = await read(job.id);
+    expect(progress.status).toBe(200);
+
+    await expect(progress.json()).resolves.toMatchObject({
+      failed: [],
+      job: { counts: { queued: 2 }, endedAt: null, id: job.id, lessons: 2 },
+      skipped: [],
+    });
+  });
+
+  it("needs a staff login that can propose, and a valid list of lessons", async () => {
+    sendStaffAuthorization();
+    await expect(post({ lessonIds: [randomUUID()] })).resolves.toMatchObject({ status: 401 });
+
+    await signIn([STAFF_READ_SCOPE]);
+    const readOnly = await post({ lessonIds: [randomUUID()] });
+    expect(readOnly.status).toBe(403);
+    await expect(readOnly.json()).resolves.toMatchObject({ error: { code: "SCOPE_REQUIRED" } });
+
+    await signIn();
+    await expect(post({ lessonIds: ["not-an-id"] })).resolves.toMatchObject({ status: 400 });
+    expect(start).not.toHaveBeenCalled();
   });
 });

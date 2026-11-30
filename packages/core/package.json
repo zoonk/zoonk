@@ -764,6 +764,8 @@
     "./staff/input": "./src/staff/input.ts",
     "./staff/lesson": "./src/staff/lesson.ts",
     "./staff/lesson-activities": "./src/staff/lesson-activities.ts",
+    "./staff/lesson-activity-proposals": "./src/staff/lesson-activity-proposals.ts",
+    "./staff/lesson-activity-runs": "./src/staff/lesson-activity-runs.ts",
     "./staff/lesson-contract": "./src/staff/lesson-contract.ts",
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",

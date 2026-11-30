@@ -115,7 +115,6 @@ const nextConfig: NextConfig = {
       "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
       ...PROGRAM_RUNTIMES,
     ],
-    "/staff/lesson-activities": PROGRAM_RUNTIMES,
   },
   partialPrefetching: true,
   reactCompiler: true,

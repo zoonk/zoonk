@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -145,14 +146,30 @@ describe(parseInvocation, () => {
     });
   });
 
-  it("drafts the activities of the published lessons it names", () => {
-    expect(sentRequest(["staff", "lesson-activities", "lesson-1", "lesson-2"])).toStrictEqual({
-      body: { lessonIds: ["lesson-1", "lesson-2"] },
-      method: "POST",
-      path: "/staff/lesson-activities",
-    });
+  it("drafts the activities of the lessons it names, from the command or a file", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "zoonk-cli-")), "lessons.txt");
+    const [first, second] = [randomUUID(), randomUUID()];
+    writeFileSync(file, `${JSON.stringify([second])}\n`);
 
-    expect(() => sentRequest(["staff", "lesson-activities"])).toThrow();
+    expect(
+      parseInvocation(["staff", "lesson-activities", first, "--ids-file", file, "--out", "drafts"])
+        .command,
+    ).toStrictEqual({ lessonIds: [first, second], name: "lessonActivities", out: "drafts" });
+
+    expect(
+      parseInvocation(["staff", "lesson-activities", "--resume", "job-1", "--out", "drafts"])
+        .command,
+    ).toStrictEqual({ jobId: "job-1", name: "lessonActivities", out: "drafts" });
+  });
+
+  it.each([
+    [["staff", "lesson-activities", "lesson-1"]],
+    [["staff", "lesson-activities", "--out", "drafts"]],
+    [["staff", "lesson-activities", "lesson-1", "--resume", "job-1", "--out", "drafts"]],
+  ])("refuses %j before making a request", (argv) => {
+    expect(() => parseInvocation(argv)).toThrow(
+      expect.objectContaining({ exitCode: EXIT_CODES.usage }),
+    );
   });
 
   it("rejects an unknown clip kind and nonnumeric limit before making a request", () => {

@@ -12,6 +12,7 @@ import {
   UNAUTHORIZED,
   unexpectedResponse,
 } from "./http.ts";
+import { runLessonActivities } from "./lesson-activities.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
 import { type OutputShape, shapeOutput } from "./output.ts";
@@ -57,6 +58,32 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
   );
 }
 
+async function sendJson({
+  file,
+  origin,
+  request,
+}: {
+  file: string;
+  origin: string;
+  request: ApiRequest;
+}): Promise<Record<string, unknown>> {
+  const result = await sendAuthorized({ file, origin, request });
+
+  if (!result.ok) {
+    throw apiError({ origin, result });
+  }
+
+  if (!isJsonObject(result.body)) {
+    throw unexpectedResponse(result);
+  }
+
+  return result.body;
+}
+
+function printJson(body: unknown) {
+  process.stdout.write(`${JSON.stringify(body, null, 2)}\n`);
+}
+
 async function runRequest({
   file,
   note,
@@ -70,24 +97,15 @@ async function runRequest({
   request: ApiRequest;
   shape?: OutputShape;
 }) {
-  const result = await sendAuthorized({ file, origin, request });
-
-  if (!result.ok) {
-    throw apiError({ origin, result });
-  }
-
-  if (!isJsonObject(result.body)) {
-    throw unexpectedResponse(result);
-  }
-
-  process.stdout.write(`${JSON.stringify(shapeOutput({ body: result.body, shape }), null, 2)}\n`);
+  const body = await sendJson({ file, origin, request });
+  printJson(shapeOutput({ body, shape }));
 
   if (request.path === AUDIT_CLIPS_PATH) {
-    checkAuditPage(result.body);
+    checkAuditPage(body);
   }
 
   if (note) {
-    process.stderr.write(`${note(result.body)}\n`);
+    process.stderr.write(`${note(body)}\n`);
   }
 }
 
@@ -110,6 +128,17 @@ async function run(argv: string[]) {
   if (command.name === "login") {
     await logIn({ file, origin, repair: command.repair });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
+    return;
+  }
+
+  if (command.name === "lessonActivities") {
+    printJson(
+      await runLessonActivities({
+        command,
+        send: (request) => sendJson({ file, origin, request }),
+      }),
+    );
+
     return;
   }
 

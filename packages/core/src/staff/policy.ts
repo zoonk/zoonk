@@ -42,6 +42,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
   Lesson: ["identityKey"],
+  LessonActivityJob: ["key"],
   LessonQuestionThread: ["subjectKey"],
   MediaAsset: ["reuseKey"],
   MemoryInsight: ["inputHash"],
