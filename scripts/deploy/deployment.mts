@@ -284,7 +284,14 @@ export async function waitForDeployment({
     return undefined;
   }
 
-  const url = await waitFor({ check: checkDeployment, description: app });
+  // A short poll catches the last app going live sooner. A preview's poll also asks GitHub whether
+  // its PR is open, so it keeps the default to stay inside the token's hourly quota.
+  const url = await waitFor({
+    check: checkDeployment,
+    description: app,
+    ...(target === "preview" ? {} : { intervalMs: 2000 }),
+  });
+
   process.stdout.write(`${app}: ${url}\n`);
 
   if (process.env.GITHUB_STEP_SUMMARY) {

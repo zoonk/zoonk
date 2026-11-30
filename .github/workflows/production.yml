@@ -36,10 +36,21 @@ jobs:
       NEON_ROLE: ${{ vars.NEON_ROLE }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
+      # The release reads only the deploy scripts and the migrations; every workspace manifest
+      # comes along so the frozen lockfile still matches. A blobless fetch skips the other 22,000
+      # files.
       - name: Check out the release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.release.tag_name }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/deploy/
+            /packages/db/
+            /**/package.json
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -49,15 +60,18 @@ jobs:
         with:
           node-version-file: false
           cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          save-cache: false
+          install: false
+      - name: Install the deploy scripts and Prisma
+        run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
+      # Code runner bases are built and checked in that CI run, so nothing after this can fail on
+      # something CI didn't check.
       - name: Require successful CI for the tagged commit
         run: pnpm deploy:require-ci
       - name: Load production database credentials
         run: pnpm deploy:database
       - name: Check every app runs one release and keep open tabs off older ones
         run: pnpm deploy prepare-migration
-      - name: Build code runner bases for the API project
-        run: pnpm --filter @zoonk/core sandbox:build --verify-fork
       - name: Migrate production once
         run: pnpm --filter @zoonk/db db:deploy
       - name: Deploy all production apps concurrently on Turbo machines

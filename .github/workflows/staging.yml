@@ -35,7 +35,17 @@ jobs:
       NEON_ROLE: ${{ vars.NEON_ROLE }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
+      # Only the deploy scripts and migrations, as in a release (see production.yml).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/deploy/
+            /packages/db/
+            /**/package.json
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -45,13 +55,14 @@ jobs:
         with:
           node-version-file: false
           cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          save-cache: false
+          install: false
+      - name: Install the deploy scripts and Prisma
+        run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
       - name: Require successful CI for the commit
         run: pnpm deploy:require-ci
       - name: Load staging database credentials
         run: pnpm deploy:database
-      - name: Build code runner bases for the API project
-        run: pnpm --filter @zoonk/core sandbox:build --verify-fork
       - name: Migrate staging once
         run: pnpm --filter @zoonk/db db:deploy
       - name: Deploy staging apps
