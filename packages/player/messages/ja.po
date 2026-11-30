@@ -2030,6 +2030,7 @@ msgid "Results show as you type."
 msgstr "入力すると結果が表示されます。"
 
 #: src/activities/pattern-tester/pattern-status.tsx
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "naQh_0"
 msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
 msgstr "{passing, plural, =0 {条件を満たした例は#件です（全{total}件）。} other {#件の例が条件を満たしています（全{total}件）。}}"

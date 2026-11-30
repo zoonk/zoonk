@@ -2030,6 +2030,7 @@ msgid "Results show as you type."
 msgstr "Os resultados aparecem enquanto você digita."
 
 #: src/activities/pattern-tester/pattern-status.tsx
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "naQh_0"
 msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
 msgstr "{passing, plural, =0 {# de {total} exemplos passaram.} one {# de {total} exemplos passou.} other {# de {total} exemplos passaram.}}"
