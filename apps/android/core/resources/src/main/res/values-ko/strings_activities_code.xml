@@ -30,6 +30,8 @@
   "activities_code_output": "d548170eb49c9a0c017088807387956ecf8b7f5a493e629a532eb51287840697",
   "activities_code_pass_count": "3a44e7385f8675554d298fe3250cee93d18e8ea176ef18739af87655b509b4f5",
   "activities_code_pattern_that_works": "0bb7c5e9d527997c02783c45f2e299cef3356e047ec3a7fc501db4bbbabf6857",
+  "activities_code_pattern_unfinished": "ca7905373d2c228a19b8986946c0b210eecf8eb3d683286f5c4942dc77bcb389",
+  "activities_code_pattern_unsafe": "cd03b217d6cdd4a7a23f247355343a56b8de3b4d54e75e9f33dd71016af2c08e",
   "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
   "activities_code_phase_running": "07bbbd9d4ea6701e45cff1a060de4843ce881b8f15064c39c8d03905ed9f0d80",
   "activities_code_phase_starting": "97d24822c242b286f75ce2d01682645e67ad7fe987b52e28109c5c1ee56676cd",
@@ -189,6 +191,8 @@
     <string name="activities_code_snippet_power">거듭제곱</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">괄호</string>
+    <string name="activities_code_pattern_unfinished">패턴을 완성하면 결과를 확인할 수 있어요.</string>
+    <string name="activities_code_pattern_unsafe">이미 반복되는 그룹을 다시 반복하지 마세요.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">일치해야 하는 예시</string>
     <!-- Example texts the regular expression should not match. -->

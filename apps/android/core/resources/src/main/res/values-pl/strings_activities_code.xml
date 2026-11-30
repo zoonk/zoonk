@@ -30,6 +30,8 @@
   "activities_code_output": "ba08250c0df648ace32237811403be56f35e692c15cc740f4027dd43182a07bf",
   "activities_code_pass_count": "73ab016dc82382a8e1e2a695f868a65ed86095b20bf0629c89bb54daa0288578",
   "activities_code_pattern_that_works": "144562bd519df86156b605d27ab30313e65464c18c2135bc35ac58d242199266",
+  "activities_code_pattern_unfinished": "634781109525144a4fc6f28cf618649ad9826c81ecedc5e0081d46ce46904144",
+  "activities_code_pattern_unsafe": "6cce322d1cb848fbf8ba514d520abae4760f1f434e84ac49a8b149c1226c96a3",
   "activities_code_phase_compiling": "c058017d0be4310c278b9518bb084b3437e08af97739361a1a3eb0de3b875aa2",
   "activities_code_phase_running": "b59e25d28bc77029a89782e81f91fb66cd06a27f32cfd87fe5a65845d5db92ba",
   "activities_code_phase_starting": "f08c84a574c778705e98e875ca6a3b3005ab1c0c7028f6923d7b77dbbdfb74bd",
@@ -195,6 +197,8 @@
     <string name="activities_code_snippet_power">Do potęgi</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Nawiasy</string>
+    <string name="activities_code_pattern_unfinished">Dokończ wzór, aby zobaczyć wyniki.</string>
+    <string name="activities_code_pattern_unsafe">Nie powtarzaj grupy, która już się powtarza.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Powinny pasować</string>
     <!-- Example texts the regular expression should not match. -->

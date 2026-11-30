@@ -30,6 +30,8 @@
   "activities_code_output": "51354010a868895235a7d6601c29834410082f9ab61746510f53e11d11ea587a",
   "activities_code_pass_count": "d90b4107491b543e81eccb5b320a3977ba47dd2d1d10ebd4b6efd6b067b504ef",
   "activities_code_pattern_that_works": "39e93fbd1afd38e7a79ca5a6928f2e56d3e9016e6417cded712a38295c17860e",
+  "activities_code_pattern_unfinished": "67146153f74642f057b738d59e20d89c3af2b8a68e5a93fee3c36f7e7f7d8d59",
+  "activities_code_pattern_unsafe": "845084ae398c78028bb7993fd8fabb7e191ae18b4a7174374bcb78860615e88a",
   "activities_code_phase_compiling": "f79e23c0612c6e209cb54fafdcf8f3f5ff0f5aebd08c04b12a7f84e5597f0f4d",
   "activities_code_phase_running": "328980b0f081b3a7637ea5368b683417fe5a9503dae1f8d47a39664a9a7c9549",
   "activities_code_phase_starting": "d9ec96b31a74e0313977e263b34cb804147253034e11666bf91b07ba68f19bd8",
@@ -193,6 +195,8 @@
     <string name="activities_code_snippet_power">Elevado a</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Paréntesis</string>
+    <string name="activities_code_pattern_unfinished">Completa el patrón para ver tus resultados.</string>
+    <string name="activities_code_pattern_unsafe">No repitas un grupo que ya se repite.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Deben coincidir</string>
     <!-- Example texts the regular expression should not match. -->

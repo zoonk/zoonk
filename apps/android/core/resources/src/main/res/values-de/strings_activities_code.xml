@@ -30,6 +30,8 @@
   "activities_code_output": "80c8641423dd550d2b5208e46d26d6ffe66565a2179f28733bf73c2c5d350a8b",
   "activities_code_pass_count": "035c93235b5718a796b6078d463c86ab990a68d8efee5235df47c26f2d7cc5d3",
   "activities_code_pattern_that_works": "fb9f56a1781edf4d60fba5afed1d45ebf8f1441a0743e1f1c1c8a7d669a48f84",
+  "activities_code_pattern_unfinished": "e5f97c93f8ff85bf37086036f8d877b06632dcdb79cd59c29f72789851983c3c",
+  "activities_code_pattern_unsafe": "e86d9360f502bf424835f9c10da19364286025796b90ab31d63262d93f81db0c",
   "activities_code_phase_compiling": "110f86b3aaaaaefedc072bc49725bbc494b012ae10a3c021b0fe2ffa674e7825",
   "activities_code_phase_running": "465115c3a32041d5c565c07842413ec6d80df63d98579a552d42be67d9837670",
   "activities_code_phase_starting": "587b2a80f5614050f3ab78b6cb6214fb295e4122d0a325343af7f38eef278726",
@@ -191,6 +193,8 @@
     <string name="activities_code_snippet_power">Hoch</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Klammern</string>
+    <string name="activities_code_pattern_unfinished">Vervollständige das Muster, um deine Ergebnisse zu sehen.</string>
+    <string name="activities_code_pattern_unsafe">Wiederhole keine Gruppe, die sich schon wiederholt.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Soll übereinstimmen mit</string>
     <!-- Example texts the regular expression should not match. -->
