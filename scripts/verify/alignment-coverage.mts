@@ -1,5 +1,32 @@
 import { type AlignmentFinding, type CaptureElement } from "./alignment-capture.mts";
-import { type Context, type Group, notMeasured, rowName } from "./alignment-geometry.mts";
+import { type Context, type Group, finding, notMeasured, rowName } from "./alignment-geometry.mts";
+
+export function captureCoverageLeads(context: Context): AlignmentFinding[] {
+  const { capture } = context;
+  const unreported = capture.elements.filter((element) => element.piece === "unreported");
+  const count = capture.measured?.notMeasured ?? 0;
+
+  if (unreported.length === 0 && count === 0) {
+    return [];
+  }
+
+  const locations = unreported.map(
+    ({ bounds, id, name, part, text }) =>
+      `${text ?? name ?? `${part} ${id}`} at (${bounds[0]}, ${bounds[1]})`,
+  );
+
+  return [
+    finding(context, {
+      detail: [count > 0 ? `${count} unmeasured in the capture summary` : "", ...locations]
+        .filter(Boolean)
+        .join("; "),
+      level: "not-measured",
+      message: "the capture couldn't measure rows or parts",
+      piece: "page",
+      rule: "capture-coverage",
+    }),
+  ];
+}
 
 /** Rows side by side (a grid, two columns) aren't one stack, which start, end and gap assume. */
 export function isOneStack({ rows }: Group) {

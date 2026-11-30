@@ -232,6 +232,19 @@
     }
   }
 
+  struct LayoutListCellProbe: UIViewRepresentable {
+    final class Marker: UIView {}
+
+    func makeUIView(context: Context) -> Marker {
+      let view = Marker()
+      view.isUserInteractionEnabled = false
+      view.isAccessibilityElement = false
+      return view
+    }
+
+    func updateUIView(_ view: Marker, context: Context) {}
+  }
+
   struct LayoutNestReporter: ViewModifier {
     @State private var id = UUID()
 
@@ -619,9 +632,14 @@
         }
     }
 
-    /// All of `rect` shows: inside the window's safe area and every view that clips it.
-    func shows(_ rect: CGRect, clips: [CGRect]) -> Bool {
-      ([window] + clips).allSatisfy { $0.insetBy(dx: -0.5, dy: -0.5).contains(rect) }
+    func shows(_ rect: CGRect, clips: [CGRect], listCell: Bool = false) -> Bool {
+      ([window] + clips).allSatisfy { clip in
+        let visible = clip.insetBy(dx: -0.5, dy: -0.5)
+        if listCell {
+          return visible.intersects(rect) && visible.minY <= rect.minY && rect.maxY <= visible.maxY
+        }
+        return visible.contains(rect)
+      }
     }
   }
 
@@ -677,8 +695,9 @@
 
     /// Whether all of `rect` is on the screen, so its pixels are all of its ink: `host` is a view
     /// inside it, whose superviews are what can cut it.
-    func shows(_ rect: CGRect, host: UIView?) -> Bool {
-      viewports.shows(rect, clips: LayoutViewports.clips(of: host, in: window))
+    func shows(_ rect: CGRect, host: UIView?, listCell: Bool = false) -> Bool {
+      viewports.shows(
+        rect, clips: LayoutViewports.clips(of: host, in: window), listCell: listCell)
     }
 
     /// What differs from the region's most common color, in points; nil when nothing does.
@@ -799,29 +818,33 @@
     let cells: [Cell]
 
     init(window: UIWindow) {
-      var found: [Cell] = []
-      var listIndex = 0
+      var lists: [UICollectionView] = []
+      var seen = Set<ObjectIdentifier>()
 
       func visit(_ view: UIView) {
-        if let list = view as? UICollectionView, !list.isHidden, list.window != nil {
-          listIndex += 1
-
-          for cell in list.visibleCells {
-            guard let path = list.indexPath(for: cell) else { continue }
-            let frame = cell.convert(cell.bounds, to: window)
-            found.append(
-              Cell(
-                section: "list\(listIndex).section\(path.section)", frame: frame,
-                contentEnd: frame.maxX - cell.layoutMargins.right,
-                view: cell))
-          }
+        guard !view.isHidden else { return }
+        if view is LayoutListCellProbe.Marker,
+          let list = sequence(first: view, next: \.superview)
+            .compactMap({ $0 as? UICollectionView }).first,
+          seen.insert(ObjectIdentifier(list)).inserted
+        {
+          lists.append(list)
         }
 
         view.subviews.forEach(visit)
       }
 
       visit(window.topScreen)
-      cells = found
+      cells = lists.enumerated().flatMap { index, list in
+        list.visibleCells.compactMap { cell in
+          guard let path = list.indexPath(for: cell) else { return nil }
+          let frame = cell.convert(cell.bounds, to: window)
+          return Cell(
+            section: "list\(index + 1).section\(path.section)", frame: frame,
+            contentEnd: frame.maxX - cell.layoutMargins.right,
+            view: cell)
+        }
+      }
     }
 
     private init(cells: [Cell]) {
@@ -860,7 +883,7 @@
 
       // A row the screen's bars or its edge cut is outside this frame, as a row scrolled away is:
       // what shows of it can't be told from the bar drawn over it.
-      let shownCells = cells.filter { picture.shows($0.frame, host: $0.view) }
+      let shownCells = cells.filter { picture.shows($0.frame, host: $0.view, listCell: true) }
       let isCut = { (frame: CGRect, host: UIView?) in
         guard let cell = cells.cell(containing: frame) else {
           return !picture.shows(frame, host: host)
@@ -1382,7 +1405,7 @@
           x: contentEnd + 1, y: row.frame.minY, width: cell.contentEnd - contentEnd + 1,
           height: row.frame.height)
         let read = LayoutSystemEnd.read(
-          room: room, shown: picture.shows(cell.frame, host: cell.view),
+          room: room, shown: true,
           ink: picture.ink(in: room), glyphLimit: glyphLimit,
           rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
 
