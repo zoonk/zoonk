@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -11,9 +12,13 @@ import { lapsedDayFixture, readLapsedDayState } from "./_test-utils/entitlement-
 import { SESSION_NOW } from "./_test-utils/session-goal";
 import { loadCompletionQueue } from "./_utils/completion-queue";
 import { settleSessionDay } from "./_utils/settle-session-day";
+import { claimStudySessionSummaryVisit } from "./claim-study-session-summary-visit";
 import { toDayBlockRef } from "./day-block";
+import { getStudySessionSummary } from "./get-study-session-summary";
+import { openStudyBlock } from "./open-block";
 import { openStudyDay } from "./open-study-day";
 import { setStudyBlockSkipped } from "./set-study-block-skipped";
+import { recordStudySessionStop } from "./stop-study-session";
 
 describe("entitlement lapse keeps a free way forward", () => {
   beforeEach(() => {
@@ -22,6 +27,65 @@ describe("entitlement lapse keeps a free way forward", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("returns to Today after skipping the free replacement for a locked Plus call", async () => {
+    const { goal, sessionId, user } = await lapsedDayFixture();
+
+    const opened = await openStudyDay({
+      goalId: goal.id,
+      shownDate: "2026-09-30",
+      timeZone: "UTC",
+    });
+
+    if (opened.status !== "opened") {
+      throw new Error("Expected the free replacement day");
+    }
+
+    expect(opened.session.blocks).toMatchObject([{ kind: "learn", skip: "offer" }]);
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: opened.session.blocks[0]!.id, kind: "block" },
+        timeZone: "UTC",
+      }),
+    ).resolves.toStrictEqual({ sessionId, status: "applied" });
+
+    await expect(
+      settleSessionDay({ sessionId, timeZone: "UTC", userId: user.id }),
+    ).resolves.toMatchObject({ sessionCompleted: false });
+
+    const [next, summary] = await Promise.all([
+      openStudyBlock({ target: { kind: "next", sessionId } }),
+      getStudySessionSummary({ input: {}, sessionId }),
+    ]);
+
+    expect.soft(next).toStrictEqual({ opening: { kind: "today" }, status: "ready" });
+    expect.soft(summary.status).toBe("notFound");
+
+    await expect(recordStudySessionStop({ input: {}, sessionId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(
+      claimStudySessionSummaryVisit({ input: { visitId: randomUUID() }, sessionId }),
+    ).resolves.toStrictEqual({ status: "summaryNotReady" });
+
+    await expect(
+      prisma.studySession.findUniqueOrThrow({
+        include: { blocks: { orderBy: { position: "asc" } } },
+        where: { id: sessionId },
+      }),
+    ).resolves.toMatchObject({
+      blocks: [
+        { kind: "checkpoint", status: "pending" },
+        { kind: "learn", status: "skipped" },
+      ],
+      endedAt: null,
+      stoppedAt: null,
+    });
+  });
 
   it("skips and restores a free replacement directly from Today", async () => {
     const day = await lapsedDayFixture();

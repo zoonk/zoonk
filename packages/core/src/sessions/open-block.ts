@@ -33,6 +33,9 @@ type Target<Kind extends OpenStudyBlockInput["target"]["kind"]> = Extract<
 
 type OpenedSession =
   | {
+      day: Pick<StudySessionRow, "endedAt" | "id" | "userId"> & {
+        visibleBlocks: StudySessionRow["blocks"];
+      };
       session: {
         id: string;
         current: boolean;
@@ -40,7 +43,6 @@ type OpenedSession =
         nextBlockId: string | null;
       };
       status: "ready";
-      userId: string;
     }
   | { status: "goalNotActive" | "retryable" };
 
@@ -132,18 +134,20 @@ async function openSavedSession({
       ? await openSavedDay({ session: refilled, timeZone })
       : refilled;
 
+  const visibleBlocks =
+    selected === refilled
+      ? visible
+      : withoutLockedPhaseChallenges({
+          blocks: selected.blocks,
+          phaseChallengesRequired: required,
+        });
+
   const views =
     selected === refilled
       ? visibleViews
       : await loadOpenedBlockViews({
           now,
-          session: {
-            ...selected,
-            blocks: withoutLockedPhaseChallenges({
-              blocks: selected.blocks,
-              phaseChallengesRequired: required,
-            }),
-          },
+          session: { ...selected, blocks: visibleBlocks },
           timeZone,
           userId,
         });
@@ -155,7 +159,8 @@ async function openSavedSession({
     nextBlockId: getNextBlock(views)?.id ?? null,
   });
 
-  return { session: view, status: "ready", userId };
+  const day = { endedAt: selected.endedAt, id: selected.id, userId, visibleBlocks };
+  return { day, session: view, status: "ready" };
 }
 
 type BlockOpenContext = { showsMapReview?: boolean; timeZone: string | undefined; userId: string };
@@ -208,7 +213,7 @@ async function openNext({
 
   // The day isn't over while a mock is still being prepared, so there's no summary yet: Today says when to come back.
   if (
-    (await isUnstudiedSkippedDay(prisma, owned.session)) ||
+    (await isUnstudiedSkippedDay(prisma, opened.day)) ||
     session.blocks.some((block) => block.preparing && block.status === "pending")
   ) {
     return openingResult({ kind: "today" });

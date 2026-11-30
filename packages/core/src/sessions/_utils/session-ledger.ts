@@ -60,12 +60,12 @@ export async function sumSessionSeconds(
 export async function isUnstudiedSkippedDay(
   client: Pick<TransactionClient, "learningEvent">,
   session: Pick<StudySessionRow, "endedAt" | "id" | "userId"> & {
-    blocks: readonly Pick<StudySessionRow["blocks"][number], "payload" | "status">[];
+    visibleBlocks: readonly Pick<StudySessionRow["blocks"][number], "payload" | "status">[];
   },
 ): Promise<boolean> {
   return (
     !session.endedAt &&
-    hasOnlySkippedBlocks(session.blocks) &&
+    hasOnlySkippedBlocks(session.visibleBlocks) &&
     (await sumSessionSeconds(client, { sessionId: session.id, userId: session.userId })) === 0
   );
 }

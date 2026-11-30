@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { findActiveSubscriptionForUser } from "../auth/subscription";
+import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
@@ -55,11 +57,17 @@ async function markSessionStop({ session, timeZone, userId }: StopContext) {
     `;
 
     const current = await tx.studySession.findUniqueOrThrow({
-      include: { blocks: true },
+      include: { blocks: true, goal: { select: { kind: true } } },
       where: { id: session.id },
     });
 
-    if (await isUnstudiedSkippedDay(tx, current)) {
+    const visibleBlocks = await loadVisiblePhaseBlocks({
+      ...current,
+      readSubscription: (ownerId) =>
+        findActiveSubscriptionForUser({ client: tx, now: new Date(), userId: ownerId }),
+    });
+
+    if (await isUnstudiedSkippedDay(tx, { ...current, visibleBlocks })) {
       return unchanged(false);
     }
 
@@ -104,7 +112,9 @@ export async function recordStudySessionStop({
 
   const { session, userId } = owned;
 
-  if (await isUnstudiedSkippedDay(prisma, session)) {
+  const visibleBlocks = await loadVisiblePhaseBlocks(session);
+
+  if (await isUnstudiedSkippedDay(prisma, { ...session, visibleBlocks })) {
     return { status: "notFound" };
   }
 

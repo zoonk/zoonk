@@ -48,13 +48,13 @@ async function keepSessionEnd(
 async function hasStudyForDayEnd(
   db: Pick<TransactionClient, "learningEvent">,
   session: StudySessionRow,
-  dayBlocks: StudySessionRow["blocks"],
+  visibleBlocks: StudySessionRow["blocks"],
 ): Promise<boolean> {
-  const learnerSkipped = session.blocks.some((block) => isLearnerSkipped(block));
+  const learnerSkipped = visibleBlocks.some((block) => isLearnerSkipped(block));
 
   const studied = learnerSkipped
-    ? session.blocks.some((block) => block.status === "completed")
-    : dayBlocks.length > 0;
+    ? visibleBlocks.some((block) => block.status === "completed")
+    : visibleBlocks.some((block) => isDayBlock(block));
 
   return (
     session.endedAt !== null ||
@@ -91,18 +91,17 @@ async function completeIfFinished({
   const eligible = (blocks: typeof session.blocks) =>
     withoutLockedPhaseChallenges({ blocks, phaseChallengesRequired: required });
 
-  const dayBlocks = eligible(session.blocks).filter((block) => isDayBlock(block));
+  const visibleBlocks = eligible(session.blocks);
 
-  const finished = dayBlocks.every(
-    (block) => block.status === "completed" || block.status === "skipped",
-  );
-
-  if (!finished || !(await hasStudyForDayEnd(prisma, session, dayBlocks))) {
+  if (
+    visibleBlocks.some((block) => isUnfinishedDayBlock(block)) ||
+    !(await hasStudyForDayEnd(prisma, session, visibleBlocks))
+  ) {
     return false;
   }
 
   // A retry or an owed settlement can complete a session later; it still ended with its last block.
-  const endedAt = lastBlockFinish(session.blocks) ?? new Date();
+  const endedAt = lastBlockFinish(visibleBlocks) ?? new Date();
 
   const [end, memoryFollowUps] = await Promise.all([
     measureSessionState({ goalId: session.goalId, now: endedAt, timeZone, userId }),
@@ -129,16 +128,11 @@ async function completeIfFinished({
         where: { id: session.id },
       });
 
-      if (eligible(locked.blocks).some((block) => isUnfinishedDayBlock(block))) {
-        throw new SessionCompletionUnchangedError("open");
-      }
+      const lockedVisible = eligible(locked.blocks);
 
       if (
-        !(await hasStudyForDayEnd(
-          tx,
-          locked,
-          eligible(locked.blocks).filter((block) => isDayBlock(block)),
-        ))
+        lockedVisible.some((block) => isUnfinishedDayBlock(block)) ||
+        !(await hasStudyForDayEnd(tx, locked, lockedVisible))
       ) {
         throw new SessionCompletionUnchangedError("open");
       }

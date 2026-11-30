@@ -62,6 +62,31 @@ export function withoutLockedPhaseChallenges<Block extends PhaseBlock>({
   return blocks.filter((block) => !isLockedPhaseChallenge(block));
 }
 
+export async function loadVisiblePhaseBlocks<Block extends PhaseBlock>({
+  blocks,
+  goal,
+  readSubscription,
+  userId,
+}: {
+  blocks: Block[];
+  goal: Pick<Goal, "kind"> | null;
+  readSubscription?: typeof findActiveSubscription;
+  userId: string;
+}): Promise<Block[]> {
+  if (goal?.kind !== "language" || !blocks.some((block) => isLockedPhaseChallenge(block))) {
+    return blocks;
+  }
+
+  return withoutLockedPhaseChallenges({
+    blocks,
+    phaseChallengesRequired: await arePhaseChallengesRequired({
+      goalKind: goal.kind,
+      readSubscription,
+      userId,
+    }),
+  });
+}
+
 export function shouldRefillAfterEntitlementLapse({
   blocks,
   phaseChallengesRequired,

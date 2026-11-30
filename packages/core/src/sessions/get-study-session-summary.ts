@@ -4,9 +4,11 @@ import { type BeltLevelResult, calculateBeltLevel } from "@zoonk/utils/belt-leve
 import { io } from "next/cache";
 import { loadUnshownCertificates } from "../certificates/_utils/unshown-certificates";
 import { type OwnedCertificateFacts } from "../certificates/certificate-contract";
+import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readGoalPlan } from "../learner/_utils/read-goal-plan";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
+import { readActiveSubscription } from "../learner/facts/subscription";
 import { loadCeremony } from "../milestones/load-ceremony";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { type ReminderOffer } from "../reminders/study-reminder-contract";
@@ -159,7 +161,11 @@ export async function getStudySessionSummary({
 
   const { session, userId } = owned;
 
-  if (await isUnstudiedSkippedDay(prisma, session)) {
+  const visibleBlocks = session.endedAt
+    ? session.blocks
+    : await loadVisiblePhaseBlocks({ ...session, readSubscription: readActiveSubscription });
+
+  if (await isUnstudiedSkippedDay(prisma, { ...session, visibleBlocks })) {
     return { status: "notFound" };
   }
 
