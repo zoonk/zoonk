@@ -254,6 +254,8 @@
   }
 
   struct LayoutSectionTextReporter: ViewModifier {
+    let text: Text?
+
     @Environment(\.layoutSurfaceID) private var surface
     @State private var id = UUID()
 
@@ -264,6 +266,7 @@
             LayoutRegistry.shared.update(id, kind: .sectionText) {
               $0.frame = frame
               $0.surface = surface
+              $0.text = text
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .sectionText) { $0.host = host }
@@ -809,6 +812,7 @@
     struct Cell {
       let section: String
       let frame: CGRect
+      @MainActor var contentStart: CGFloat { frame.minX + view.layoutMargins.left }
       /// Where the cell's content ends: its frame less its trailing layout margin.
       let contentEnd: CGFloat
       /// The cell itself: its superviews are its list and what holds the list.
@@ -1196,13 +1200,13 @@
         return nativeEndRows.contains(row)
       }
       out.append(contentsOf: systemEnds)
-      let sectionText = Set(
-        records.compactMap { entry -> String? in
+      let sectionText = Dictionary(
+        records.compactMap { entry -> (String, LayoutRegistry.Record)? in
           guard entry.record.kind == .sectionText, let host = entry.record.host,
             let cell = cells.cells.last(where: { host.isDescendant(of: $0.view) })
           else { return nil }
-          return cellKey(cell)
-        })
+          return (cellKey(cell), entry.record)
+        }, uniquingKeysWith: { first, _ in first })
       out.append(
         contentsOf: otherCells(
           reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
@@ -1438,21 +1442,25 @@
     }
 
     private func otherCells(
-      reported: Set<String>, sectionText: Set<String>, groups: [String: String],
+      reported: Set<String>, sectionText: [String: LayoutRegistry.Record], groups: [String: String],
       cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
       cells.cells.filter { !reported.contains(cellKey($0)) }.enumerated().compactMap {
         index, cell in
         let group = groups[cell.section]
-        if sectionText.contains(cellKey(cell)) {
-          guard let group else { return nil }
-          return [
-            "id": "\(group).s\(index)", "piece": LayoutPiece.listGroup.rawValue,
-            "part": "section-text", "group": group, "row": NSNull(),
+        if let text = sectionText[cellKey(cell)] {
+          let ink = picture.shows(text.frame, host: text.host) ? picture.ink(in: text.frame) : nil
+          var element: [String: Any] = [
+            "id": group.map { "\($0).s\(index)" } ?? "s\(index)",
+            "piece": LayoutPiece.listGroup.rawValue,
+            "part": "section-text", "group": group ?? NSNull(), "row": NSNull(),
             "bounds": Self.bounds(cell.frame),
-            "ink": picture.ink(in: cell.frame).map(Self.bounds) ?? NSNull(),
+            "column": [Self.round(cell.contentStart), Self.round(cell.contentEnd)],
+            "ink": ink.map(Self.bounds) ?? "not measured",
             "flow": cell.section, "gapBefore": 0, "margins": [0, 0], "name": "section text",
           ]
+          element["text"] = text.text.flatMap(Self.words)
+          return element
         }
 
         return [

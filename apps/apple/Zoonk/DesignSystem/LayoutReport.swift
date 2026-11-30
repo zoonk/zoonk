@@ -56,9 +56,9 @@ extension View {
   }
 
   /// A section label or footer that a plain list may draw in a cell of its own.
-  func layoutSectionText() -> some View {
+  func layoutSectionText(_ text: Text? = nil) -> some View {
     #if DEBUG
-      modifier(LayoutSectionTextReporter())
+      modifier(LayoutSectionTextReporter(text: text ?? (self as? Text)))
     #else
       self
     #endif
