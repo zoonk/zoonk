@@ -85,7 +85,11 @@ async function CheckpointContent({ params, searchParams }: Props) {
     return (
       <MainLearnProvider>
         <TaskStudyBlockSkip noun="call" offer={skip}>
-          <CheckpointCallClient blockId={blockId} unitTitle={call.unitTitle} />
+          <CheckpointCallClient
+            blockId={blockId}
+            challenge={call.challenge}
+            unitTitle={call.unitTitle}
+          />
         </TaskStudyBlockSkip>
       </MainLearnProvider>
     );

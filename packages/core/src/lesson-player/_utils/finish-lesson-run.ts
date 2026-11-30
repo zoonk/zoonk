@@ -19,10 +19,8 @@ import {
   completeLessonPlanItems,
   scheduleLessonCanDos,
 } from "../../sessions/_utils/plan-items";
-import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
-import { isOutsidePlanLesson } from "../../sessions/day-block";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { upsertDailyProgress } from "../../stats/daily-progress";
 import { finishLearningEvent } from "../../stats/record-learning-event";
@@ -32,25 +30,17 @@ import { scoreLibraryLesson } from "../lesson-score";
 import { recordSkippedWritingSteps } from "./completion-steps";
 import { trackLessonCompleted } from "./lesson-events";
 import { hasFinishedLessonBefore } from "./lesson-runs";
-import { completeRunBlock, lockRunBlock } from "./lesson-study-block";
+import {
+  completeRunBlock,
+  isAskedRedoRun,
+  isOutsidePlanReplay,
+  lockRunBlock,
+  refitAfterMainBlock,
+} from "./lesson-study-block";
 import { reviewLessonPlanSkills } from "./plan-skill-review";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
-
-/** A finished block refits the session's lessons left, unless it was an extra or a reinforcement. */
-async function refitAfterMainBlock(
-  tx: TransactionClient,
-  { block }: { block: RunBlock },
-): Promise<void> {
-  const payload = readBlockPayload(block);
-
-  if (payload.extra || isOutsidePlanLesson(payload)) {
-    return;
-  }
-
-  await refitSessionLessons(tx, { completedBlockId: block.id, sessionId: block.sessionId });
-}
 
 /** A lesson served another way teaches only the stuck skill it was chosen for. */
 function getTaughtSkillIds({
@@ -150,7 +140,9 @@ export async function finishLessonRun({
       userId,
     });
 
-    const isReplay = await hasFinishedLessonBefore(tx, { lessonId, runId: run.id, userId });
+    const isReplay =
+      isAskedRedoRun(run) ||
+      (await hasFinishedLessonBefore(tx, { lessonId, runId: run.id, userId }));
 
     const currentRun = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
 
@@ -260,11 +252,8 @@ export async function finishLessonRun({
         userId,
       }));
 
-    const replaysOutsidePlan =
-      isReplay && block !== null && isOutsidePlanLesson(readBlockPayload(block));
-
     const { languageGoals, planItemIds }: CompletedLessonItems =
-      secondTakeSkillId || replaysOutsidePlan
+      secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
         ? { languageGoals: [], planItemIds: [] }
         : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
 
@@ -319,7 +308,7 @@ export function announceFinishedRun({
   revalidateCacheTags([
     getUserProgressCacheTag(userId),
     ...(finished?.modelChanged ? [getLearnerModelCacheTag(userId)] : []),
-    ...(finished?.explanationsFinished
+    ...(finished?.explanationsFinished || (finished?.completedBlock && isAskedRedoRun(run))
       ? [getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]
       : []),
   ]);

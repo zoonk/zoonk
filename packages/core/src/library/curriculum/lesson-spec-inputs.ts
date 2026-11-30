@@ -2,11 +2,14 @@ import "server-only";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { prisma } from "@zoonk/db";
 import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
+import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonCountry } from "../content-country";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
+import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
+import { readLessonMapSentences } from "../lessons/lesson-map";
 import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
 import {
   getSiblingsChapterId,
@@ -95,6 +98,64 @@ function readSecondTakeSpec(lesson: LessonForSpec, skillId: string) {
   return skill ? loadSecondTakeSpecInputs({ lesson, skill, skillId }) : null;
 }
 
+async function loadDeepeningSpecInputs({
+  anchorId,
+  lesson,
+}: {
+  anchorId: string;
+  lesson: LessonForSpec;
+}): Promise<LessonSpecInputs | null> {
+  const { language, ownerId, targetLanguage } = lesson;
+
+  const anchor = await prisma.lesson.findFirst({
+    select: {
+      canDo: true,
+      description: true,
+      homeChapter: {
+        select: { homeCourse: { select: { country: true, title: true } }, title: true },
+      },
+      summary: true,
+      title: true,
+    },
+    where: { ...libraryRowsVisibleTo(ownerId), id: anchorId, language, targetLanguage },
+  });
+
+  if (!anchor) {
+    return null;
+  }
+
+  const chapter = anchor.homeChapter;
+  const skills = lesson.skills.map(({ skill }) => skill.name);
+  const country = getLessonCountry({ course: chapter?.homeCourse, skill: lesson.skills[0]?.skill });
+
+  return {
+    homeChapterId: null,
+    prompt: {
+      activityTemplates: listPlannerTemplates(),
+      chapterTitle: chapter?.title ?? skills.join(", "),
+      country,
+      courseTitle: chapter?.homeCourse?.title ?? skills.join(", "),
+      deepening: {
+        anchor: {
+          canDo: anchor.canDo ?? undefined,
+          description: anchor.description,
+          ideas: readLessonMapSentences(anchor.summary),
+          title: anchor.title,
+        },
+        objective: lesson.description,
+      },
+      isPrivate: true,
+      language,
+      lessonDescription: anchor.description,
+      lessonTitle: anchor.title,
+      level: lesson.level,
+      skills,
+      targetLanguage,
+    },
+    scope: { country, generalGoal: null, language, ownerId, targetLanguage },
+  };
+}
+
 export async function loadLessonSpecInputs(lessonId: string): Promise<LessonSpecInputs | null> {
   const lesson = await readLessonForSpec(lessonId);
 
@@ -120,7 +181,9 @@ export async function loadLessonSpecInputs(lessonId: string): Promise<LessonSpec
       : null;
   }
 
-  return loadOrdinarySpecInputs(lesson);
+  const anchorId = getDeepeningAnchorId(lesson.identityKey);
+
+  return anchorId ? loadDeepeningSpecInputs({ anchorId, lesson }) : loadOrdinarySpecInputs(lesson);
 }
 
 async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpecInputs> {

@@ -7,16 +7,17 @@ import {
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon } from "lucide-react";
+import { MicIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindDot } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatDuration } from "../_utils/time-format";
 import { LearnLink } from "../learn-link";
 import { MockSchedule } from "../mock/mock-schedule";
 import { usePlanScreen } from "../plan/plan-context";
-import { PlanDateText } from "../plan/plan-date-text";
+import { NearPlanDate, PlanDateText } from "../plan/plan-date-text";
 import { type JourneyPathLinks } from "./journey-links";
 import { getChallengeDate } from "./phase-dates";
 
@@ -56,6 +57,8 @@ const EVENT_ROW_CLASS = cn(PATH_ROW_CLASS, "hover:bg-muted/70");
 
 const EVENT_DATE_CLASS = "text-muted-foreground text-xs";
 
+const PENDING_REDOS_TITLE_ID = "plan-redos-title";
+
 function EventRow({ children, href }: { children: React.ReactNode; href: string | null }) {
   if (!href) {
     return (
@@ -71,6 +74,42 @@ function EventRow({ children, href }: { children: React.ReactNode; href: string 
       {children}
       <RowChevron />
     </LearnLink>
+  );
+}
+
+export function PendingRedoSection() {
+  const t = useExtracted();
+  const { plan, today } = usePlanScreen();
+
+  if (!plan.pendingRedos?.length) {
+    return null;
+  }
+
+  return (
+    <PageSection aria-labelledby={PENDING_REDOS_TITLE_ID}>
+      <PageSectionHeader>
+        <PageSectionTitle id={PENDING_REDOS_TITLE_ID}>{t("Lessons to redo")}</PageSectionTitle>
+      </PageSectionHeader>
+
+      <div className="flex flex-col divide-y">
+        {plan.pendingRedos.map((redo) => (
+          <EventRow href={null} key={redo.id}>
+            <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
+              <RotateCcwIcon aria-label={t("Redo")} className="size-4" role="img" />
+            </span>
+            <PathRowBody
+              value={
+                redo.date && (
+                  <NearPlanDate className={EVENT_DATE_CLASS} isoDate={redo.date} today={today} />
+                )
+              }
+            >
+              <span className="font-medium">{redo.lessonTitle}</span>
+            </PathRowBody>
+          </EventRow>
+        ))}
+      </div>
+    </PageSection>
   );
 }
 

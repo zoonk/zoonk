@@ -2214,6 +2214,17 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Ce que tu dois exprimer"
 
+#: src/challenge/challenge-call-intro.tsx
+#: src/challenge/challenge-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/language/conversation/conversation-labels.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/session/use-block-copy.ts
+#: src/today/today-week-challenge.tsx
+msgctxt "7Y-wMz"
+msgid "Weekly challenge"
+msgstr "Défi hebdomadaire"
+
 #. A call in the language the learner studies. "Get your point across" means make yourself understood.
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "PK57-W"
@@ -2240,6 +2251,13 @@ msgstr "{count, plural, one {# objectif} other {# objectifs}}"
 msgctxt "u4uS38"
 msgid "{count} to win"
 msgstr "{count} pour gagner"
+
+#: src/challenge/challenge-call-intro.tsx
+#: src/checkpoints/checkpoint-result-view.tsx
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "5oy0X2"
+msgid "Weekly challenge done"
+msgstr "Défi hebdomadaire terminé"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2370,15 +2388,6 @@ msgid "Questions on what you studied this week."
 msgstr "Des questions sur ce que tu as étudié cette semaine."
 
 #: src/challenge/challenge-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/plan-diff/use-change-rows.ts
-#: src/session/use-block-copy.ts
-#: src/today/today-week-challenge.tsx
-msgctxt "7Y-wMz"
-msgid "Weekly challenge"
-msgstr "Défi hebdomadaire"
-
-#: src/challenge/challenge-intro.tsx
 #: src/mock/mock-answer-sheet.tsx
 #: src/week/logbook-sections.tsx
 msgctxt "KV_9Hv"
@@ -2421,6 +2430,7 @@ msgstr "Tu verras ton résultat à la fin."
 #: src/journey/schedule-details.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/open-next-step.tsx
 #: src/session/session-header.tsx
 #: src/session/session-queue.tsx
@@ -2437,6 +2447,7 @@ msgid "Today"
 msgstr "Aujourd’hui"
 
 #: src/challenge/challenge-labels.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -2729,11 +2740,6 @@ msgid "What's next"
 msgstr "La suite"
 
 #: src/checkpoints/checkpoint-result-view.tsx
-msgctxt "5oy0X2"
-msgid "Weekly challenge done"
-msgstr "Défi hebdomadaire terminé"
-
-#: src/checkpoints/checkpoint-result-view.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "1VpodI"
 msgid "Not this time"
@@ -2962,6 +2968,57 @@ msgstr "Enregistré. Tu peux modifier ce choix dans les Préférences."
 msgctxt "Iecqzz"
 msgid "Where you live: {country}"
 msgstr "Là où tu vis : {country}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "zZXMDL"
+msgid "Lesson to be written"
+msgstr "Leçon à préparer"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr "Leçon ajoutée"
+
+#: src/conversation/tutor-deepen-rows.tsx
+#: src/journey/journey-phase-events.tsx
+msgctxt "3XyF4d"
+msgid "Redo"
+msgstr "À refaire"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, one {# nouvelle leçon} other {# nouvelles leçons}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tVZstv"
+msgid "Redo this lesson"
+msgstr "Refaire cette leçon"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "0h6yGx"
+msgid "being prepared"
+msgstr "en préparation"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tZyZVu"
+msgid "Lessons removed"
+msgstr "Leçons supprimées"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "JrQaEw"
+msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
+msgstr "{lessons, plural, one {# leçon depuis {area}} other {# leçons depuis {area}}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "MIwM57"
+msgid "lower priority"
+msgstr "priorité plus faible"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "ToazT6"
+msgid "{correct, number}/{total, number} correct"
+msgstr "{correct, number}/{total, number} correctes"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -4899,6 +4956,11 @@ msgstr ", terminé"
 msgctxt "oIX23Q"
 msgid "{count, plural, one {# lesson not studied} other {# lessons not studied}}"
 msgstr "{count, plural, one {# leçon non étudiée} other {# leçons non étudiées}}"
+
+#: src/journey/journey-phase-events.tsx
+msgctxt "4z2k94"
+msgid "Lessons to redo"
+msgstr "Leçons à refaire"
 
 #. The learner won this phase challenge.
 #: src/journey/journey-phase-events.tsx
@@ -12804,6 +12866,12 @@ msgctxt "vrNWq4"
 msgid "Earned today"
 msgstr "Gagné aujourd’hui"
 
+#. Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions.
+#: src/session/use-block-copy.ts
+msgctxt "HS4tNy"
+msgid "A live call"
+msgstr "Un appel en direct"
+
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts
 msgctxt "s1C8zD"
@@ -12814,6 +12882,11 @@ msgstr "Questions auxquelles tu as déjà mal répondu"
 msgctxt "hHRG9b"
 msgid "A pattern in your mistakes"
 msgstr "Une erreur récurrente"
+
+#: src/session/use-block-copy.ts
+msgctxt "Y92hsd"
+msgid "You asked to do this lesson again"
+msgstr "Tu as demandé à refaire cette leçon"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

@@ -118,6 +118,7 @@ struct TodayView: Decodable, Equatable, Sendable {
 
   struct WeeklyChallenge: Decodable, Equatable, Sendable {
     let access: String
+    let call: Bool
     let date: String?
     let kind: String
     let planItemId: String?

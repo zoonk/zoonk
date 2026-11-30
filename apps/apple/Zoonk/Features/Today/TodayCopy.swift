@@ -26,6 +26,7 @@ protocol NamedBlock {
 }
 
 struct BlockChallenge {
+  let call: Bool
   let mock: Bool
   let rematch: Bool
   let weekly: Bool
@@ -36,13 +37,12 @@ extension NamedBlock {
     kind == .practice && !topics.isEmpty && !fullReview && !mistakesOnly
   }
 
-  /// A language unit's challenge is a live call, with no questions.
   var isCall: Bool {
-    guard let challenge else {
-      return false
-    }
+    challenge?.call == true
+  }
 
-    return !challenge.mock && !challenge.weekly && questions == 0
+  var isWeeklyCall: Bool {
+    isCall && challenge?.weekly == true
   }
 
   /// One name per block (main's `use-block-copy.ts`): "The Trickster", "Rematch", "Weekly
@@ -185,6 +185,8 @@ extension StudyBlock: NamedBlock {
         localized: "Another way to see it", table: "Today",
         comment:
           "Under a short lesson that explains, in a new way, an idea the learner keeps missing.")
+    case .asked:
+      return String(localized: "You asked to do this lesson again", table: "Today")
     case .missed:
       return String(
         localized: "This one's been tricky", table: "Today",
@@ -196,7 +198,9 @@ extension StudyBlock: NamedBlock {
   }
 
   var challenge: BlockChallenge? {
-    checkpoint.map { BlockChallenge(mock: $0.mock, rematch: $0.rematch, weekly: $0.isWeekly) }
+    checkpoint.map {
+      BlockChallenge(call: $0.call, mock: $0.mock, rematch: $0.rematch, weekly: $0.isWeekly)
+    }
   }
 
   var hasCapsules: Bool {
@@ -292,12 +296,17 @@ extension StudyBlock {
         : canDo
     }
 
-    if isCall {
-      return nil
-    }
-
     if kind == .produce {
       return writingLine ?? subject ?? canDo
+    }
+
+    if isWeeklyCall {
+      return weeklyCallLine
+    }
+
+    // A phase's call has no questions to count, and its name says what it is.
+    if questions == 0 {
+      return nil
     }
 
     if fullReview {
@@ -360,8 +369,12 @@ extension StudyBlock {
         localized: "Every topic", table: "Today", comment: "A review that covers every topic")
     }
 
+    if isWeeklyCall {
+      return weeklyCallLine
+    }
+
     if checkpoint != nil {
-      return isCall
+      return questions == 0
         ? nil
         : String(
           localized: "\(questions) questions", table: "Today",
@@ -370,6 +383,14 @@ extension StudyBlock {
 
     return kind == .produce ? writingLine : nil
   }
+}
+
+var weeklyCallLine: String {
+  String(
+    localized: "A live call", table: "Today",
+    comment:
+      "Under \"Weekly challenge\": this week's challenge is a live voice call in the language being learned, not questions."
+  )
 }
 
 func studyDuration(minutes: Int) -> String {

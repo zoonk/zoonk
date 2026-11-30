@@ -247,6 +247,7 @@ private fun ChallengeRow(
         facts =
             listOfNotNull(
                 weekday,
+                stringResource(R.string.session_block_weekly_call).takeIf { challenge.call },
                 questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
                 challenge.timeLimitMinutes?.let { formatMinutes(it.toInt(), locale) },
             )

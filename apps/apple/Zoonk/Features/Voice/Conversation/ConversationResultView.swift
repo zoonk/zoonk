@@ -204,7 +204,9 @@ struct ConversationResultView: View {
         VStack(alignment: .leading, spacing: 12) {
           if conversation.kind == .checkpoint {
             Group {
-              if result.passed {
+              if conversation.challenge == .weekly {
+                Text("Weekly challenge done", tableName: "Voice")
+              } else if result.passed {
                 Text("Challenge passed", tableName: "Voice", comment: "A checkpoint call passed")
               } else {
                 Text("Not this time", tableName: "Voice", comment: "A checkpoint call not passed")

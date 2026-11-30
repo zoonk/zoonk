@@ -6,6 +6,7 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { type Chapter, type LanguageConversation } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
+import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
 import { getLevelStanding, getSpeakingEstimate } from "../../exam-speaking/speaking-standing";
@@ -77,10 +78,10 @@ function toLiveRole(data: SavedScenario) {
 }
 
 export function getCheckpointOutcome({
-  bossKind,
+  checkpointKind,
   row,
 }: {
-  bossKind: "boss" | "finalBoss";
+  checkpointKind: CheckpointKind;
   row: Pick<LanguageConversation, "kind" | "objectivesMet"> & { objectives: number };
 }) {
   if (row.kind !== "checkpoint") {
@@ -88,11 +89,13 @@ export function getCheckpointOutcome({
   }
 
   return {
-    kind: bossKind,
-    passed: hasPassedConversation({
-      objectives: row.objectives,
-      objectivesMet: row.objectivesMet.length,
-    }),
+    kind: checkpointKind,
+    passed:
+      checkpointKind === "weekly" ||
+      hasPassedConversation({
+        objectives: row.objectives,
+        objectivesMet: row.objectivesMet.length,
+      }),
   };
 }
 
@@ -131,12 +134,12 @@ function toFeedbackView({
 }
 
 function toResult({
-  bossKind,
+  checkpointKind,
   examTask,
   objectives,
   row,
 }: {
-  bossKind: "boss" | "finalBoss";
+  checkpointKind: CheckpointKind;
   examTask: ExamTaskView | null;
   objectives: number;
   row: ConversationRow;
@@ -145,13 +148,15 @@ function toResult({
     return null;
   }
 
-  const checkpoint = getCheckpointOutcome({ bossKind, row: { ...row, objectives } });
+  const checkpoint = getCheckpointOutcome({ checkpointKind, row: { ...row, objectives } });
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
 
   return {
     brainPower: getConversationBrainPower({ checkpoint, objectivesMet: row.objectivesMet.length }),
     feedback: feedback.success ? toFeedbackView({ examTask, feedback: feedback.data }) : null,
-    passed: hasPassedConversation({ objectives, objectivesMet: row.objectivesMet.length }),
+    passed:
+      checkpoint?.passed ??
+      hasPassedConversation({ objectives, objectivesMet: row.objectivesMet.length }),
     spokenSeconds: row.spokenSeconds,
     stars: getConversationStars({
       objectives,
@@ -208,10 +213,10 @@ export function getLiveCallBuilder({
 }
 
 export function toConversationView({
-  bossKind = "boss",
+  checkpointKind = "boss",
   row,
 }: {
-  bossKind?: "boss" | "finalBoss";
+  checkpointKind?: CheckpointKind;
   row: ConversationRow;
 }): LanguageConversationView | null {
   const data = readSavedScenario(row);
@@ -228,6 +233,7 @@ export function toConversationView({
     : null;
 
   return {
+    challenge: row.kind === "checkpoint" ? checkpointKind : null,
     character: data.character,
     exam: data.exam,
     examTask,
@@ -243,7 +249,7 @@ export function toConversationView({
       met: met.has(objective.label),
     })),
     openingLine: data.openingLine,
-    result: toResult({ bossKind, examTask, objectives: data.objectives.length, row }),
+    result: toResult({ checkpointKind, examTask, objectives: data.objectives.length, row }),
     situation: data.situation,
     status: row.status,
     targetLanguage: row.targetLanguage,

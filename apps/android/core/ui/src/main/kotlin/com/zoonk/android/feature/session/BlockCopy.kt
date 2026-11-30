@@ -54,9 +54,11 @@ val DayStep.learnKind: LearnKind
         }
     }
 
-/** A language unit's challenge is a live call with the Trickster, with no questions. */
 internal val DayStep.isCall: Boolean
-    get() = checkpointFacts?.let { !it.mock && it.kind != CheckpointFacts.Kind.Weekly } == true && questions == 0L
+    get() = checkpointFacts?.call == true
+
+val DayStep.isWeeklyCall: Boolean
+    get() = isCall && checkpointFacts?.kind == CheckpointFacts.Kind.Weekly
 
 /** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */
 private val DayStep.fromMistakes: Boolean
@@ -79,6 +81,7 @@ fun remedialLine(step: DayStep): String? =
         step.kind != StudyBlock.Kind.LEARN -> null
         step.returning == StudyBlock.Returning.AGAIN -> stringResource(R.string.session_block_returning_again)
         step.returning == StudyBlock.Returning.ANOTHER_WAY -> stringResource(R.string.session_block_returning_another_way)
+        step.returning == StudyBlock.Returning.ASKED -> stringResource(R.string.session_block_returning_asked)
         step.returning == StudyBlock.Returning.MISSED -> stringResource(R.string.session_block_returning_missed)
         else -> null
     }
@@ -98,7 +101,7 @@ fun blockTitle(step: DayStep): String {
             when {
                 checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
                 checkpoint.kind == CheckpointFacts.Kind.Weekly -> stringResource(R.string.session_block_weekly_challenge)
-                step.isCall -> stringResource(R.string.session_block_call)
+                checkpoint.call -> stringResource(R.string.session_block_call)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
             }
@@ -179,6 +182,11 @@ fun blockDetail(step: DayStep): String? {
             if (step.reinforcement) stringResource(R.string.session_block_rematch_lesson) else step.canDo
         }
 
+        step.isWeeklyCall -> {
+            stringResource(R.string.session_block_weekly_call)
+        }
+
+        // A phase's call has no questions to count, and its name says what it is.
         step.isCall -> {
             null
         }

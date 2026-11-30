@@ -204,7 +204,7 @@ function LessonPlayerVisit({
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;
-  const cards = useTutorCards(goalId);
+  const cards = useTutorCards(goalId, lesson.id);
 
   const tutor = useTutorConfig({ buddy, canAsk, cards, suggestions: tutorSuggestions });
 

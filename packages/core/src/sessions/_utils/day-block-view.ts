@@ -1,8 +1,13 @@
-import { type Goal, type StudySessionBlock } from "@zoonk/db";
+import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { getPlannedQuestions } from "../../checkpoints/checkpoint-rules";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
-import { type BlockCheckpoint, getBlockItemIds, readBlockPayload } from "../block-payload";
+import {
+  type BlockCheckpoint,
+  getBlockItemIds,
+  isCallCheckpoint,
+  readBlockPayload,
+} from "../block-payload";
 import { studyCheckpointSchema } from "../block-view-contract";
 import { getStoredBlockWait } from "../block-wait";
 import { type BlockOutcome, EMPTY_OUTCOME, estimateBrainPower } from "../brain-power";
@@ -48,13 +53,19 @@ function getEstimateOutcome(block: DayBlockInput): { outcome: BlockOutcome; ques
   };
 }
 
-function toViewCheckpoint(checkpoint: BlockCheckpoint | null): DayBlockView["checkpoint"] {
+function toViewCheckpoint({
+  checkpoint,
+  goalKind,
+}: {
+  checkpoint: BlockCheckpoint | null;
+  goalKind: GoalKind | null;
+}): DayBlockView["checkpoint"] {
   if (!checkpoint) {
     return null;
   }
 
   const { mockQuestions: _mockQuestions, ...view } = checkpoint;
-  return studyCheckpointSchema.parse(view);
+  return studyCheckpointSchema.parse({ ...view, call: isCallCheckpoint({ checkpoint, goalKind }) });
 }
 
 function getBlockQuestions(
@@ -150,7 +161,7 @@ function getSkipFields({
   answeredItemIds: ReadonlySet<string>;
   block: DayBlockInput;
   dayOpen: boolean;
-  goalKind?: Goal["kind"];
+  goalKind: GoalKind | null;
   itemIds: readonly string[];
   payload: ReturnType<typeof readBlockPayload>;
 }) {
@@ -192,7 +203,7 @@ export function toDayBlockView({
   blocks: readonly DayBlockInput[];
   blockedTestOutChapters?: ReadonlySet<string>;
   dayOpen?: boolean;
-  goalKind?: Goal["kind"];
+  goalKind: GoalKind | null;
   /** The exam goal's skills its board asks a lot; empty for other goals. */
   oftenTestedSkillIds?: ReadonlySet<string>;
   pendingMistakeMinutes?: ReadonlyMap<string, number>;
@@ -243,7 +254,7 @@ export function toDayBlockView({
       title: capsule.title,
     })),
     chapterId: payload.chapterId,
-    checkpoint: toViewCheckpoint(payload.checkpoint),
+    checkpoint: toViewCheckpoint({ checkpoint: payload.checkpoint, goalKind }),
     estimatedBrainPower: estimateBrainPower(getEstimateOutcome(block)),
     estimatedMinutes,
     extra: payload.extra,

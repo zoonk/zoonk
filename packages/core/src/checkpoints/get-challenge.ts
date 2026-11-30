@@ -38,6 +38,7 @@ import {
   type OwnedChallenge,
   findChallengeBlock,
   findOwnedChallenge,
+  isChallengeCall,
 } from "./_utils/owned-challenge";
 import { type ChallengeCall, type ChallengeView, getChallengeAccess } from "./challenge-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
@@ -258,14 +259,15 @@ export async function getChallenge({
 
   const blockId = getOpenBlockId({ block: previewBlock, todayBlock });
   const questionBlock = plannedBlock ?? previewBlock;
+  const isCall = await isChallengeCall({ block: questionBlock, challenge });
 
   const [size, canMoveIt, counts, recordings, topics, call, moved] = await Promise.all([
-    loadChallengeSize({ block: previewBlock, challenge, plannedBlock }),
+    loadChallengeSize({ block: previewBlock, call: isCall, challenge, plannedBlock }),
     status !== "plusRequired" && canMoveChallengeOnMonday({ challenge, todayBlock }),
     loadMilestoneCounts(userId),
     loadRecordings({ block: questionBlock, challenge }),
-    loadChallengeTopics({ block: questionBlock, challenge }),
-    loadChallengeCall({ blockId, challenge }),
+    loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
+    loadChallengeCall({ blockId, call: isCall, challenge }),
     movedBy ? loadMoveEffect({ changeId: movedBy, planId: item.planId }) : null,
   ]);
 

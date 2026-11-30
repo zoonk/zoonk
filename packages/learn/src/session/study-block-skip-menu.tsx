@@ -35,13 +35,10 @@ export function getSkipNounOfKind(kind: StudyBlock["kind"]): SkipNoun {
   return NOUN_BY_KIND[kind];
 }
 
-/** A language unit's challenge is a live call (no questions); a weekly challenge never is one. */
 export function getSkipNoun(
-  block: Pick<StudyBlock, "checkpoint" | "fullReview" | "kind" | "questions">,
+  block: Pick<StudyBlock, "checkpoint" | "fullReview" | "kind">,
 ): SkipNoun {
-  const { checkpoint } = block;
-
-  if (checkpoint && !checkpoint.mock && checkpoint.kind !== "weekly" && block.questions === 0) {
+  if (block.checkpoint?.call) {
     return "call";
   }
 

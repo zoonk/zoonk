@@ -11,7 +11,7 @@ import {
   applySessionProgress,
 } from "../../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../../sessions/block-payload";
-import { getAnswersEnergyDelta } from "../../../sessions/brain-power";
+import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/brain-power";
 import { oweDaySettlement } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { recordLearningEvent } from "../../../stats/record-learning-event";
@@ -28,7 +28,7 @@ const LEDGER_KINDS = {
 } as const satisfies Record<ConversationRow["kind"], LearningEventKind>;
 
 type ConversationSettlement = {
-  bossKind: "boss" | "finalBoss";
+  checkpointKind: CheckpointKind;
   feedback: WrittenFeedback | null;
   objectives: number;
   objectivesMet: string[];
@@ -41,9 +41,12 @@ type ConversationSettlement = {
   userId: string;
 };
 
-function getLessonKind({ bossKind, row }: Pick<ConversationSettlement, "bossKind" | "row">) {
+function getLessonKind({
+  checkpointKind,
+  row,
+}: Pick<ConversationSettlement, "checkpointKind" | "row">) {
   if (row.kind === "checkpoint") {
-    return CHECKPOINT_LEDGER_KINDS[bossKind];
+    return CHECKPOINT_LEDGER_KINDS[checkpointKind];
   }
 
   return row.kind === "speakingMock" || row.kind === "examSpeaking" ? row.kind : null;
@@ -88,10 +91,10 @@ function getLedgerContentIds({
 export async function settleConversation(
   input: ConversationSettlement,
 ): Promise<{ brainPower: ProgressChange; energy: ProgressChange } | null> {
-  const { bossKind, feedback, objectivesMet, row, spokenSeconds, timeZone, userId } = input;
+  const { checkpointKind, feedback, objectivesMet, row, spokenSeconds, timeZone, userId } = input;
 
   const checkpoint = getCheckpointOutcome({
-    bossKind,
+    checkpointKind,
     row: { ...row, objectives: input.objectives, objectivesMet },
   });
 
@@ -152,7 +155,7 @@ export async function settleConversation(
       goalId: row.goalId,
       incorrectAnswers: missed,
       kind: LEDGER_KINDS[row.kind],
-      lessonKind: getLessonKind({ bossKind, row }),
+      lessonKind: getLessonKind({ checkpointKind, row }),
       seconds,
       startedAt: row.startedAt ?? lock.completedAt,
       timeZone,
@@ -169,7 +172,7 @@ export async function settleConversation(
             payload: {
               ...payload,
               milestoneReward: {
-                bossWon: checkpoint?.passed ?? false,
+                bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
                 brainPower: progress.brainPower,
               },
               timing: pausedBlockTiming({ block, now: lock.completedAt }),

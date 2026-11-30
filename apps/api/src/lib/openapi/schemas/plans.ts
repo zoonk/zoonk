@@ -163,6 +163,19 @@ export const planResponseSchema = z
     ownLevel: ownLevelSchema
       .nullable()
       .meta({ description: "The level the learner gave; null when they didn't say" }),
+    pendingRedos: z
+      .array(
+        z.object({
+          date: isoDateSchema.nullable(),
+          id: z.string(),
+          lessonId: uuidSchema(),
+          lessonTitle: z.string(),
+        }),
+      )
+      .optional()
+      .describe(
+        "Requested lesson replays still pending and their next study day, when one is scheduled.",
+      ),
     phases: z.array(planPhaseSchema),
     placementTest: planPlacementTestSchema.nullable().optional(),
     planId: uuidSchema(),

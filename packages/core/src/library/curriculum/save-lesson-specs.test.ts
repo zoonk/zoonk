@@ -19,6 +19,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
+import { getDeepeningLessonIdentityKey } from "../lessons/deepening-lesson-identity";
 import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { loadLessonSpecInputs } from "./lesson-spec-inputs";
@@ -319,6 +320,55 @@ describe(saveLessonSpecs, () => {
       specStatus: "completed",
       title: spec.title,
     });
+  });
+
+  it("puts the approved follow-up's new spec title on the lesson and its pending plan item", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+    const anchor = await libraryLessonFixture({ title: "Stacks and queues" });
+
+    const lesson = await libraryLessonFixture({
+      identityKey: getDeepeningLessonIdentityKey({
+        anchorId: anchor.id,
+        ownerId: user.id,
+        requestId: randomUUID(),
+      }),
+      ownerId: user.id,
+      specStatus: "pending",
+      title: anchor.title,
+      visibility: "private",
+    });
+
+    const item = await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      status: "todo",
+      titleSnapshot: anchor.title,
+    });
+
+    const workflowRunId = randomUUID();
+    await claimLibraryGeneration({ id: lesson.id, target: "lessonSpec", workflowRunId });
+    const spec = { ...temperatureSpec(), title: "Build a queue with two stacks" };
+
+    await expect(
+      saveLessonSpecs({
+        homeChapterId: null,
+        lessonId: lesson.id,
+        provenance,
+        scope: { ...scope, ownerId: user.id },
+        specs: [spec],
+        workflowRunId,
+      }),
+    ).resolves.toStrictEqual({ lessonIds: [lesson.id], status: "saved" });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+    ).resolves.toMatchObject({ title: spec.title });
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+    ).resolves.toMatchObject({ titleSnapshot: spec.title });
   });
 
   it("writes nothing for a run that doesn't hold the claim", async () => {

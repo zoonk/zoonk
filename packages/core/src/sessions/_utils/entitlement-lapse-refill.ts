@@ -1,14 +1,16 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
 import {
   type findActiveSubscription,
   findActiveSubscriptionForUser,
 } from "../../auth/subscription";
+import { loadWeeklyQuiz } from "../../checkpoints/_utils/load-weekly-challenge";
 import {
   arePhaseChallengesRequired,
   shouldRefillAfterEntitlementLapse,
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
+import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { hasSameBlocks } from "./day-block-content";
 import { type DayBlockInput } from "./day-block-view";
@@ -22,10 +24,42 @@ type EntitlementRefill = {
   basis: { id: string; inputVersion: number; version: number };
   blocks: DayBlockInput[];
   lessons: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
+  quizzes: StudySessionBlock[];
 };
 
 class RefillInputsChangedError extends Error {
   override name = "RefillInputsChangedError";
+}
+
+async function toWeeklyQuizzes({
+  calls,
+  goal,
+}: {
+  calls: readonly StudySessionBlock[];
+  goal: Goal;
+}): Promise<EntitlementRefill["quizzes"]> {
+  const now = new Date();
+
+  const quizzes = await Promise.all(
+    calls.flatMap((call) => {
+      const payload = readBlockPayload(call);
+      const { checkpoint } = payload;
+
+      if (checkpoint?.kind !== "weekly") {
+        return [];
+      }
+
+      return loadWeeklyQuiz({
+        checkpoint,
+        examBlueprintId: goal.examBlueprintId,
+        now,
+        payload,
+        userId: goal.userId,
+      }).then((quiz) => (quiz ? { ...call, ...quiz } : null));
+    }),
+  );
+
+  return quizzes.filter((quiz) => quiz !== null);
 }
 
 /** Only an entitlement lapse may refill an already-shown day; preview and Open must share the plan. */
@@ -75,16 +109,19 @@ export async function planEntitlementLapseRefill({
   });
 
   const keptIds = new Set(kept.map((block) => block.id));
+  const locked = session.blocks.filter((block) => !keptIds.has(block.id));
+  const quizzes = await toWeeklyQuizzes({ calls: locked, goal });
 
-  const lockedIds = session.blocks
-    .filter((block) => !keptIds.has(block.id))
-    .map((block) => block.id);
+  const quizIds = new Set(quizzes.map((block) => block.id));
+  const lockedIds = locked.filter((block) => !quizIds.has(block.id)).map((block) => block.id);
 
   const replaced = new Set(
     session.blocks.flatMap((block) => readBlockPayload(block).entitlementReplacementFor),
   );
 
-  if (lockedIds.every((id) => replaced.has(id))) {
+  const replacesTime = !lockedIds.every((id) => replaced.has(id));
+
+  if (!replacesTime && quizzes.length === 0) {
     return null;
   }
 
@@ -97,11 +134,13 @@ export async function planEntitlementLapseRefill({
     return null;
   }
 
-  const { blocks: planned, plannedMinutes } = await planRestOfDayWithPlan({
-    day: { goal, session: { ...session, goal }, timeZone },
-    kept,
-    readSubscription,
-  });
+  const { blocks: planned, plannedMinutes } = replacesTime
+    ? await planRestOfDayWithPlan({
+        day: { goal, session: { ...session, goal }, timeZone },
+        kept: [...kept, ...quizzes],
+        readSubscription,
+      })
+    : { blocks: [], plannedMinutes: 0 };
 
   const lessons = planned
     .filter((block) => block.kind === "learn")
@@ -110,7 +149,7 @@ export async function planEntitlementLapseRefill({
       payload: { ...block.payload, entitlementReplacementFor: lockedIds },
     }));
 
-  if (lessons.length === 0) {
+  if (lessons.length === 0 && quizzes.length === 0) {
     return null;
   }
 
@@ -119,7 +158,9 @@ export async function planEntitlementLapseRefill({
   return {
     basis,
     blocks: [
-      ...kept,
+      ...session.blocks.flatMap((block) =>
+        keptIds.has(block.id) ? [block] : quizzes.filter((quiz) => quiz.id === block.id),
+      ),
       ...lessons.map((block, index) => ({
         ...block,
         brainPower: 0,
@@ -129,10 +170,15 @@ export async function planEntitlementLapseRefill({
     ],
     lessons,
     plannedMinutes:
-      plannedMinutes +
-      session.blocks
-        .filter((block) => !keptIds.has(block.id))
-        .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0),
+      lessons.length > 0
+        ? plannedMinutes +
+          sumBlockMinutes(
+            session.blocks.filter((block) => !keptIds.has(block.id) && !quizIds.has(block.id)),
+          )
+        : session.plannedMinutes -
+          sumBlockMinutes(locked.filter((block) => quizIds.has(block.id))) +
+          sumBlockMinutes(quizzes),
+    quizzes,
   };
 }
 
@@ -196,6 +242,15 @@ export async function persistEntitlementLapseRefill({
         }
 
         const position = Math.max(-1, ...locked.blocks.map((block) => block.position)) + 1;
+
+        await Promise.all(
+          refill.quizzes.map((quiz) =>
+            transaction.studySessionBlock.update({
+              data: { estimatedMinutes: quiz.estimatedMinutes, payload: quiz.payload ?? undefined },
+              where: { id: quiz.id },
+            }),
+          ),
+        );
 
         await transaction.studySessionBlock.createMany({
           data: refill.lessons.map((block, index) => ({

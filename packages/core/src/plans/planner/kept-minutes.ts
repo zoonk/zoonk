@@ -53,7 +53,7 @@ export function getKeptMinutes({
       phase: item.phase,
     }),
     chapter: 0,
-    checkpoint: WEEKLY_CHECKPOINT_MINUTES,
+    checkpoint: input.weeklyCheckpointMinutes ?? WEEKLY_CHECKPOINT_MINUTES,
     lesson: toDayMinutes({
       lessonMinutes: unit?.minutes ?? DEFAULT_LESSON_MINUTES * input.paceFactor,
       share,

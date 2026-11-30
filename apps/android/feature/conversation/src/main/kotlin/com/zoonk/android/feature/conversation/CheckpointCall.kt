@@ -46,6 +46,7 @@ import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageCheckpointCallIntro
+import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -220,7 +221,7 @@ internal fun CheckpointCallContent(
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallPreparingValue -> {
-                    CheckpointPreparing(call.value.unitTitle, model, exits, blockSkip)
+                    CheckpointPreparing(call.value, model, exits, blockSkip)
                 }
 
                 // Main sends the learner to Today, where the blocks before this one are.
@@ -261,19 +262,19 @@ private fun CheckpointIntro(
         launcher = launcher,
         onSubscribe = { exits.open(AppRoute.Subscription) },
         onClose = exits::close,
-        blockSkip = blockSkip,
+        blockSkip = blockSkip.copy(busy = blockSkip.busy || start == CallIntroStart.Starting),
     )
 }
 
 /** Main's `CheckpointCallPreparing`: the call is written for the learner's speaking level first, on their tap. */
 @Composable
 private fun CheckpointPreparing(
-    unitTitle: String,
+    call: LanguageCheckpointCallPreparing,
     model: CheckpointCallModel,
     exits: ConversationExits,
     blockSkip: StudyBlockSkipAction,
 ) {
-    val title = stringResource(R.string.conversation_unit_challenge)
+    val title = checkpointCallTitle(call.challenge)
     val writing by model.writing.generationId.collectAsStateWithLifecycle()
 
     if (writing != null) {
@@ -299,7 +300,7 @@ private fun CheckpointPreparing(
     CallFrame(
         title = { CallTitle(title) },
         onClose = exits::close,
-        blockSkip = blockSkip,
+        blockSkip = blockSkip.copy(busy = blockSkip.busy || model.start == CheckpointCallModel.Start.Starting),
         bottomBar = {
             StartCallButton(
                 starting = model.start == CheckpointCallModel.Start.Starting,
@@ -312,7 +313,7 @@ private fun CheckpointPreparing(
     ) {
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(unitTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                Text(call.unitTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                 Text(
                     stringResource(R.string.conversation_get_ready_description),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

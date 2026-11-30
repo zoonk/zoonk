@@ -95,6 +95,7 @@
     <string name="plan_short_days">Days %1$d to %2$d of %3$d</string>
 
     <string name="plan_your_path">Your path</string>
+    <string name="plan_lessons_to_redo">Lessons to redo</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="one">%1$d of %2$d lesson done</item>
         <item quantity="other">%1$d of %2$d lessons done</item>

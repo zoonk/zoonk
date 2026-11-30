@@ -124,6 +124,33 @@ internal fun PathSection(
     }
 }
 
+/** Main's `PendingRedoSection`: the lessons the learner asked to redo, each on the day it comes. */
+@Composable
+internal fun PendingRedoSection(page: PlanPageState) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.plan_lessons_to_redo))
+
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            page.plan.pendingRedos.orEmpty().forEachIndexed { index, redo ->
+                if (index > 0) ListDivider()
+                ListRow(
+                    chevronSpace = true,
+                    headline = { Text(redo.lessonTitle) },
+                    leading = {
+                        Icon(
+                            painterResource(R.drawable.ic_replay),
+                            contentDescription = stringResource(R.string.tutor_deepen_redo),
+                            modifier = Modifier.size(markSize()),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
+                    meta = redo.date?.let { date -> { TrailingText(nearPlanDate(date.toJavaLocalDate(), page.today)) } },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PhaseItem(
     page: PlanPageState,

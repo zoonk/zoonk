@@ -19,10 +19,12 @@
   "session_block_rematch_lesson": "ed0a37160472a8f7ae6b610c03f46be99a2970090ff76f955bb8c25837562c52",
   "session_block_returning_again": "8bcb95db6a4f8262b13e73f76770911a245a90a4e89db252366028cd9606dde4",
   "session_block_returning_another_way": "2a7a5300168309084439769d2b11e70e8540defad4dd7faf6e47737155de1085",
+  "session_block_returning_asked": "7588c21f583121ce10dde970d19043a4d82b13ece920cdeb0646a86b3caaed90",
   "session_block_returning_missed": "ae67aaa7e8e4e6742b1a6f94d069caf5901cc1a23624531f4bc379eb766453b2",
   "session_block_review": "45e1ada82aa3f44adac69ac34845ea6037f9402bf4a9ca53211d1c8aed341e70",
   "session_block_review_topics": "394447d9d1fee650a7d60e07ea921ce280b30b124f50ce757112867111ec3e09",
   "session_block_weakest": "4118e3f8e72191cd18a13ff9559c540daafe1ed3612e88f76a1904c42eaf643a",
+  "session_block_weekly_call": "98b9a5f969a274c46e0b8868823e92a7df39c3b4f748008a4576d1c2dd4f961e",
   "session_block_weekly_challenge": "a71f3801eec48936670e3cce9f0fd9a6ae3e70a38097a9dd5d33eddf6af4975b",
   "session_block_what_you_know": "29d769ef1d128879ac05973a5a2fbe6fbd656be928a1040aa77421b7776b19cc",
   "session_block_writing_draft_saved": "65f1f535c67a30825882bd323193cb31ef3f4dc36224b2c39f91d6dba5105971",
@@ -102,6 +104,8 @@
     <string name="session_block_call">Appel</string>
     <string name="session_block_mock_exam">Examen blanc</string>
     <string name="session_block_weekly_challenge">Défi hebdomadaire</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">Un appel en direct</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Ce que tu sais déjà</string>
     <string name="session_block_new_lesson">Nouvelle leçon</string>
@@ -129,6 +133,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Une autre façon de comprendre</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">Tu as demandé à refaire cette leçon</string>
     <string name="session_block_returning_missed">Cette notion t’a posé problème</string>
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>

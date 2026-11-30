@@ -2,6 +2,7 @@ import { isPhaseChallenge } from "../../checkpoints/_utils/challenge-reach";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { MINUTES_PER_REVIEW, getDailyReviewCap } from "../../learner/review-load";
 import { selectMistakesToPractice } from "../../mistakes/mistake-drills";
+import { sumBlockMinutes } from "../block-minutes";
 import { toBlockPayload } from "../block-payload";
 import { takeReviewCapsules } from "../capsules";
 import { isOutsidePlanLesson } from "../day-block";
@@ -24,10 +25,6 @@ export type RemedialWork = {
   teaching: readonly TeachingOption[];
   dated: boolean;
 };
-
-function sumMinutes(blocks: readonly PlannedBlock[]): number {
-  return blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0);
-}
 
 const ROUNDING_MIDPOINT = 0.5;
 
@@ -248,7 +245,7 @@ export function fundRemedialBlocks({
 }): { blocks: PlannedBlock[]; plannedMinutes: number; remedialGeneration?: RemedialFollowUp } {
   const work = input.remedial;
 
-  if (!work || sumMinutes(blocks) + writingMinutes > budget || input.fullReviewSkillIds) {
+  if (!work || sumBlockMinutes(blocks) + writingMinutes > budget || input.fullReviewSkillIds) {
     return { blocks, plannedMinutes };
   }
 
@@ -257,7 +254,7 @@ export function fundRemedialBlocks({
   const protectedReview = getReviewMinutes(review?.payload.placementItemIds.length ?? 0, 0);
   const dueReview = reviewMinutes - protectedReview;
   const practice = blocks.filter((block) => block.kind === "practice");
-  const practiceMinutes = sumMinutes(practice);
+  const practiceMinutes = sumBlockMinutes(practice);
   const base = blocks.filter((block) => block.kind !== "review" && block.kind !== "practice");
 
   const {
@@ -274,7 +271,7 @@ export function fundRemedialBlocks({
   const reviewForTeaching = Math.min(dueReview, remainingTeaching);
 
   // An unused review allocation can hold mistakes when the day has room.
-  const unused = Math.max(0, budget - sumMinutes(blocks) - writingMinutes);
+  const unused = Math.max(0, budget - sumBlockMinutes(blocks) - writingMinutes);
   const reviewCapMinutes = Math.ceil(getDailyReviewCap(input) * MINUTES_PER_REVIEW);
   const reviewSlack = Math.min(unused, Math.max(0, reviewCapMinutes - reviewMinutes));
 
@@ -290,7 +287,7 @@ export function fundRemedialBlocks({
     return { ...generation, blocks, plannedMinutes };
   }
 
-  const mistakeMinutes = work.kept?.mistakes ?? sumMinutes(mistakes);
+  const mistakeMinutes = work.kept?.mistakes ?? sumBlockMinutes(mistakes);
 
   const spentReview = Math.min(
     dueReview,
@@ -333,7 +330,7 @@ export function fundRemedialBlocks({
     blocks: input.freshStart === "welcomeBack" ? putWelcomeBackMistakesSecond(result) : result,
     plannedMinutes: Math.max(
       plannedMinutes,
-      sumMinutes(result) + (work.kept ? work.kept.mistakes + work.kept.teaching : 0),
+      sumBlockMinutes(result) + (work.kept ? work.kept.mistakes + work.kept.teaching : 0),
     ),
   };
 }

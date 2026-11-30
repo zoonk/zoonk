@@ -196,7 +196,7 @@ export async function undoChange({
       });
     }
 
-    await restorePlan({ context: writeContext, items, snapshot, tx });
+    await restorePlan({ changeId: change.id, context: writeContext, items, snapshot, tx });
 
     await restoreMovedWeeklyBlock({ block: payload.movedChallengeBlock, session, tx });
 

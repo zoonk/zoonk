@@ -204,67 +204,62 @@ describe("language challenges are Plus only", () => {
     expect(view.status === "ready" && view.plan.end).toBeNull();
   });
 
-  it.each([false, true])(
-    "locks a scheduled call after Plus lapses (started: %s)",
-    async (started) => {
-      const { boss, goal, user } = await reachedLanguageChallenge({ dailyMinutes: 6, plus: true });
-      const intro = await challengeOf(boss.id);
-      expect(intro.blockId).toBeNull();
-      await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+  it("locks a scheduled call the learner hasn't started after Plus lapses", async () => {
+    const { boss, goal, user } = await reachedLanguageChallenge({ dailyMinutes: 6, plus: true });
+    const intro = await challengeOf(boss.id);
+    expect(intro.blockId).toBeNull();
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
-      const opened = started
-        ? await startChallenge({ input: {}, planItemId: boss.id })
-        : await getTodayStudySession({ goalId: goal.id });
+    const opened = await getTodayStudySession({ goalId: goal.id });
 
-      expect(opened.status).toBe("ready");
+    expect(opened.status).toBe("ready");
 
-      const scheduled = await challengeOf(boss.id);
-      expect(scheduled.blockId).not.toBeNull();
+    const scheduled = await challengeOf(boss.id);
+    expect(scheduled.blockId).not.toBeNull();
 
-      await prisma.subscription.updateMany({
-        data: { status: "canceled" },
-        where: { referenceId: user.id },
-      });
+    await prisma.subscription.updateMany({
+      data: { status: "canceled" },
+      where: { referenceId: user.id },
+    });
 
-      await expect(challengeOf(boss.id)).resolves.toMatchObject({
-        blockId: scheduled.blockId,
-        call: { targetLanguage: "en" },
-        locked: true,
-        questions: 0,
-        status: "plusRequired",
-      });
+    await expect(challengeOf(boss.id)).resolves.toMatchObject({
+      blockId: scheduled.blockId,
+      call: { targetLanguage: "en" },
+      locked: true,
+      questions: 0,
+      status: "plusRequired",
+    });
 
-      await expect(startChallenge({ input: {}, planItemId: boss.id })).resolves.toStrictEqual({
-        status: "plusRequired",
-      });
+    await expect(startChallenge({ input: {}, planItemId: boss.id })).resolves.toStrictEqual({
+      status: "plusRequired",
+    });
 
-      const savedBlock = await prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: scheduled.blockId! },
-      });
+    const savedBlock = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: scheduled.blockId! },
+    });
 
-      await expect(
-        startStudyBlock({ blockId: savedBlock.id, input: {}, sessionId: savedBlock.sessionId }),
-      ).resolves.toStrictEqual({ status: "plusRequired" });
+    await expect(
+      startStudyBlock({ blockId: savedBlock.id, input: {}, sessionId: savedBlock.sessionId }),
+    ).resolves.toStrictEqual({ status: "plusRequired" });
 
-      await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-      const after = await getTodayStudySession({ goalId: goal.id });
+    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+    const after = await getTodayStudySession({ goalId: goal.id });
 
-      expect(
-        after.status === "ready" &&
-          after.session.blocks.some((block) => block.id === scheduled.blockId),
-      ).toBe(false);
+    expect(
+      after.status === "ready" &&
+        after.session.blocks.some((block) => block.id === scheduled.blockId),
+    ).toBe(false);
 
-      mockAccountSession({ user });
+    mockAccountSession({ user });
 
-      await expect(getLearnerSummary()).resolves.toMatchObject({
-        today: { next: expect.objectContaining({ sessionId: expect.any(String) }) },
-      });
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      today: { next: expect.objectContaining({ sessionId: expect.any(String) }) },
+    });
 
-      await expect(getAllowance()).resolves.toMatchObject({
-        items: expect.arrayContaining([
-          expect.objectContaining({ kind: "conversation", usedToday: 0 }),
-        ]),
-      });
-    },
-  );
+    await expect(getAllowance()).resolves.toMatchObject({
+      items: expect.arrayContaining([
+        expect.objectContaining({ kind: "conversation", usedToday: 0 }),
+      ]),
+    });
+  });
 });

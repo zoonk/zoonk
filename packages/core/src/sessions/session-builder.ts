@@ -1,7 +1,12 @@
 import { type StudyFreshStart, type StudySessionBlock } from "@zoonk/db";
 import { type ChallengeReachItem } from "../checkpoints/_utils/challenge-reach";
-import { type PlannedProduce, toProduceBlock } from "../exams/essays/produce-block";
+import {
+  type PlannedProduce,
+  getProduceMinutes,
+  toProduceBlock,
+} from "../exams/essays/produce-block";
 import { MINUTES_PER_REVIEW, REVIEW_SHARE_OF_DAY } from "../learner/review-load";
+import { type AskedRedos, getAskedRedoBlocks } from "./_utils/asked-redo-blocks";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
 import { fillRemainingLessonTime, getWritingMinutes } from "./_utils/fill-session-time";
 import { fundSessionChallenges } from "./_utils/phase-challenge-day";
@@ -17,7 +22,12 @@ import {
   toLessonBlock,
 } from "./_utils/session-lessons";
 import { type PlannedTime } from "./_utils/unwritten-time";
-import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "./block-minutes";
+import {
+  MIN_BLOCK_MINUTES,
+  PRACTICE_MINUTES_PER_QUESTION,
+  sumBlockMinutes,
+  toMinutes,
+} from "./block-minutes";
 import {
   type BlockCapsule,
   type BlockCheckpoint,
@@ -67,6 +77,7 @@ export type PracticeItem = {
 export type SessionBuildInput = {
   /** On a shortened review day the lesson inputs contain only the optional study allocated to that day. */
   allowsReviewLessons?: boolean;
+  askedRedos?: AskedRedos;
   /** Today's due capsules, most urgent first, with their questions picked. */
   capsules: BlockCapsule[];
   /** Earlier phases first; a day may carry more than one challenge. */
@@ -156,8 +167,7 @@ function fillReview({
 }): PlannedBlock[] {
   const others = blocks.filter((block) => block.kind !== "review");
 
-  const left =
-    budget - writingMinutes - others.reduce((sum, block) => sum + block.estimatedMinutes, 0);
+  const left = budget - writingMinutes - sumBlockMinutes(others);
 
   const fillsDay =
     !input.weakestReview &&
@@ -208,21 +218,29 @@ function buildDayBlocks(day: SessionBuildInput) {
     }),
   };
 
-  const dayBudget = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
+  const available = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
+  const redos = getAskedRedoBlocks({ input, minutes: available });
 
-  if (dayBudget < MIN_BLOCK_MINUTES) {
-    return { blocks: [], plannedMinutes: 0 };
+  const redoMinutes = sumBlockMinutes(redos);
+  const dayBudget = Math.max(0, available - redoMinutes);
+
+  if (dayBudget < MIN_BLOCK_MINUTES && (redos.length === 0 || input.produces.length === 0)) {
+    return { blocks: [...redos], plannedMinutes: redoMinutes };
   }
 
   if (input.mockReplacesDay) {
     return buildMockDay(input.checkpoints);
   }
 
-  return buildMixedDay(input, dayBudget);
+  const rest = buildMixedDay(input, dayBudget);
+
+  const plannedMinutes = redoMinutes + rest.plannedMinutes;
+
+  return { ...rest, blocks: [...redos, ...rest.blocks], plannedMinutes };
 }
 
 function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
-  const produceMinutes = input.produces.reduce((sum, block) => sum + block.minutes, 0);
+  const produceMinutes = getProduceMinutes(input.produces);
   const budget = dayBudget - produceMinutes;
 
   if (budget < MIN_BLOCK_MINUTES) {

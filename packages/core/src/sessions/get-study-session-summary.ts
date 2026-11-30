@@ -187,7 +187,13 @@ export async function getStudySessionSummary({
   ]).then(([answers, { missions, preparing }]) =>
     toStudySessionView({
       answers,
-      blockViews: toStudyBlockViews({ answers, blocks: session.blocks, dayOpen: false, preparing }),
+      blockViews: toStudyBlockViews({
+        answers,
+        blocks: session.blocks,
+        dayOpen: false,
+        goalKind: session.goal?.kind ?? null,
+        preparing,
+      }),
       current,
       dayMinutes: session.plannedMinutes,
       examAccess: { includesMockExams: true },

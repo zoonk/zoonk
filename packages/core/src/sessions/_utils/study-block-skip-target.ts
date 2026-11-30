@@ -28,7 +28,7 @@ export function resolveRef<Block extends DayBlockInput>(
 ) {
   const resolved = resolveDayBlock({
     blocks: blocks.map((block) => ({
-      ...toDayBlockView({ answeredItemIds: new Set(), block, blocks }),
+      ...toDayBlockView({ answeredItemIds: new Set(), block, blocks, goalKind: null }),
       row: block,
     })),
     ref,

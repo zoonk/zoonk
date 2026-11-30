@@ -2214,6 +2214,17 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "전달할 내용"
 
+#: src/challenge/challenge-call-intro.tsx
+#: src/challenge/challenge-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/language/conversation/conversation-labels.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/session/use-block-copy.ts
+#: src/today/today-week-challenge.tsx
+msgctxt "7Y-wMz"
+msgid "Weekly challenge"
+msgstr "주간 챌린지"
+
 #. A call in the language the learner studies. "Get your point across" means make yourself understood.
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "PK57-W"
@@ -2240,6 +2251,13 @@ msgstr "{count, plural, other {목표 #개}}"
 msgctxt "u4uS38"
 msgid "{count} to win"
 msgstr "{count}개 달성 시 승리"
+
+#: src/challenge/challenge-call-intro.tsx
+#: src/checkpoints/checkpoint-result-view.tsx
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "5oy0X2"
+msgid "Weekly challenge done"
+msgstr "주간 챌린지 완료"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2370,15 +2388,6 @@ msgid "Questions on what you studied this week."
 msgstr "이번 주에 공부한 내용을 다루는 문제예요."
 
 #: src/challenge/challenge-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/plan-diff/use-change-rows.ts
-#: src/session/use-block-copy.ts
-#: src/today/today-week-challenge.tsx
-msgctxt "7Y-wMz"
-msgid "Weekly challenge"
-msgstr "주간 챌린지"
-
-#: src/challenge/challenge-intro.tsx
 #: src/mock/mock-answer-sheet.tsx
 #: src/week/logbook-sections.tsx
 msgctxt "KV_9Hv"
@@ -2421,6 +2430,7 @@ msgstr "마지막에 결과를 볼 수 있어요."
 #: src/journey/schedule-details.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/open-next-step.tsx
 #: src/session/session-header.tsx
 #: src/session/session-queue.tsx
@@ -2437,6 +2447,7 @@ msgid "Today"
 msgstr "오늘"
 
 #: src/challenge/challenge-labels.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -2729,11 +2740,6 @@ msgid "What's next"
 msgstr "다음 할 일"
 
 #: src/checkpoints/checkpoint-result-view.tsx
-msgctxt "5oy0X2"
-msgid "Weekly challenge done"
-msgstr "주간 챌린지 완료"
-
-#: src/checkpoints/checkpoint-result-view.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "1VpodI"
 msgid "Not this time"
@@ -2962,6 +2968,57 @@ msgstr "저장했어요. 환경설정에서 바꿀 수 있어요."
 msgctxt "Iecqzz"
 msgid "Where you live: {country}"
 msgstr "사는 나라: {country}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "zZXMDL"
+msgid "Lesson to be written"
+msgstr "작성 예정 레슨"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr "레슨 추가됨"
+
+#: src/conversation/tutor-deepen-rows.tsx
+#: src/journey/journey-phase-events.tsx
+msgctxt "3XyF4d"
+msgid "Redo"
+msgstr "다시 하기"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, other {새 레슨 #개}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tVZstv"
+msgid "Redo this lesson"
+msgstr "이 레슨 다시 하기"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "0h6yGx"
+msgid "being prepared"
+msgstr "준비 중"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tZyZVu"
+msgid "Lessons removed"
+msgstr "삭제된 레슨"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "JrQaEw"
+msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
+msgstr "{lessons, plural, other {{area}에서 레슨 #개}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "MIwM57"
+msgid "lower priority"
+msgstr "우선순위 낮음"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "ToazT6"
+msgid "{correct, number}/{total, number} correct"
+msgstr "{correct, number}/{total, number}개 정답"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -4899,6 +4956,11 @@ msgstr ", 완료"
 msgctxt "oIX23Q"
 msgid "{count, plural, one {# lesson not studied} other {# lessons not studied}}"
 msgstr "{count, plural, other {아직 공부하지 않은 레슨 #개}}"
+
+#: src/journey/journey-phase-events.tsx
+msgctxt "4z2k94"
+msgid "Lessons to redo"
+msgstr "다시 할 레슨"
 
 #. The learner won this phase challenge.
 #: src/journey/journey-phase-events.tsx
@@ -12804,6 +12866,12 @@ msgctxt "vrNWq4"
 msgid "Earned today"
 msgstr "오늘 얻은 보상"
 
+#. Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions.
+#: src/session/use-block-copy.ts
+msgctxt "HS4tNy"
+msgid "A live call"
+msgstr "실시간 대화"
+
 #. Under "Fix 3 mistakes", a step of the day that practices questions the learner got wrong.
 #: src/session/use-block-copy.ts
 msgctxt "s1C8zD"
@@ -12814,6 +12882,11 @@ msgstr "전에 틀린 문제"
 msgctxt "hHRG9b"
 msgid "A pattern in your mistakes"
 msgstr "반복되는 실수 패턴"
+
+#: src/session/use-block-copy.ts
+msgctxt "Y92hsd"
+msgid "You asked to do this lesson again"
+msgstr "이 레슨을 다시 하고 싶다고 하셨어요"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

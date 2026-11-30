@@ -23,6 +23,16 @@
   "tutor_ask_subject": "a2857686107e4d0b1c663698faa7f363713390f42d8f244e4f9ec904b657acc0",
   "tutor_check_again": "0d7688eac3f2eede84f7bd4e02570f4d205c2aee9b35e1ab6d6fa7aed53455ca",
   "tutor_close": "0422c9af31670913176efd74aab5b57620c7d85b184cecf2cafb154b71d41165",
+  "tutor_deepen_added": "969b2b81513bbc1c602151803c537f2510fb35b35a7f958540d393b6d3573fb0",
+  "tutor_deepen_correct": "c9c405aa5e1454a08db7458ae6669414664d5f10c12d7777dc37019d7dd85aef",
+  "tutor_deepen_donor": "1cdbb0647020336f41b71fc1c8e8e7ddcce051d97de63ecec1f9dc24668d8d1a",
+  "tutor_deepen_left_out": "e23397aee0be511c984d827e07741dd221fe41001127ee4aa8b56a6ff593e3ce",
+  "tutor_deepen_new_lessons": "202ee4b34638de8367bbdd2df301f279170cd0452f7ef6b902fb3f65312fb0b0",
+  "tutor_deepen_preparing": "3928c96f28599a6a5a2734e2084d46ea1510c4ec53ded441e290d7a23d489466",
+  "tutor_deepen_priority": "bdc58c691544109af636a059b5852d62c528edfc161bbfb21c7a568e49361ef8",
+  "tutor_deepen_redo": "b1b0cdb3da4129b49320b850e5e73b980b15639f052f68115ee2514868fc7022",
+  "tutor_deepen_redo_here": "c9ae472cb41b692543c5828068b2d68c39734d3769719594498a58fc4f3cb198",
+  "tutor_deepen_written": "ef306127a32accc09cc9eb8ae99614395db9a8d31b8a5809e6a3ebbcd23497cf",
   "tutor_description_answer": "b93d043d0cbce110884a50e10aa0aa755ce1cf83777c110156433b2f86b1be5a",
   "tutor_description_chapter": "62618c1872459ade337f8a745613907fd786771fcd94691a380d1d7e6bf84f7e",
   "tutor_description_item": "507965fa9d737c1bc5cac69d396a53b884ad1922907440a67e7c548fbdc7756d",
@@ -269,6 +279,24 @@
     <string name="tutor_offer_plus_subscribed">Seu plano e a cobrança.</string>
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Gerenciar</string>
+    <string name="tutor_deepen_redo">Refazer</string>
+    <string name="tutor_deepen_redo_here">Refazer esta aula</string>
+    <string name="tutor_deepen_added">Aula adicionada</string>
+    <string name="tutor_deepen_written">Aula a criar</string>
+    <string name="tutor_deepen_preparing">em preparação</string>
+    <string name="tutor_deepen_left_out">Aulas removidas</string>
+    <string name="tutor_deepen_priority">prioridade menor</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s corretas</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="one">%1$d aula nova</item>
+        <item quantity="many">%1$d aulas novas</item>
+        <item quantity="other">%1$d aulas novas</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="one">%1$d aula de %2$s</item>
+        <item quantity="many">%1$d aulas de %2$s</item>
+        <item quantity="other">%1$d aulas de %2$s</item>
+    </plurals>
     <string name="tutor_plan_change_apply">Aplicar</string>
     <string name="tutor_plan_change_not_now">Agora não</string>
     <string name="tutor_plan_change_undo">Desfazer</string>

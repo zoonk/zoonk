@@ -3,6 +3,8 @@ import { type PlanChangeStatus } from "@zoonk/db";
 import { once } from "@zoonk/utils/once";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
+import { type DeepenCard } from "../deepen-card-contract";
+import { type DeepenTopicOperation } from "../plan-contract";
 import { type BuiltPlan, type PlanningMode, buildPlan } from "../planner/build-plan";
 import { getChosenStandInLessons } from "../planner/chosen-bases";
 import { countSkillLessons, withPlannedLessons } from "../planner/core-first";
@@ -53,6 +55,9 @@ export type ComputedChange = {
   bringsBackSetAside: boolean;
   computed: ComputedPlan;
   contradicts: boolean;
+  deepen?: DeepenCard;
+  operation?: DeepenTopicOperation;
+  suggestedMinutes?: number;
   effect: PlanEffect;
   unchanged: boolean;
 };
@@ -72,6 +77,7 @@ export type ComputePlanRequest = {
   bringBackExtras?: boolean;
   bringBackSetAside?: boolean;
   context: PlanContext;
+  deepeningKeep?: ReadonlySet<string>;
   keepPhaseDates?: boolean;
   mode: PlanningMode;
   movedEnds?: ReadonlyMap<number, string>;
@@ -133,6 +139,7 @@ export async function computePlan({
 
   const builtInput = {
     ...input,
+    ...(request.deepeningKeep && { deepeningKeep: request.deepeningKeep }),
     ...readLanding({ input, savedKey: context.plan.inputsKey }),
     ...(materialExam && { graph: withoutExamExtras(input).graph }),
   };

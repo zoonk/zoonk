@@ -161,7 +161,7 @@ function getMissionOpens({
   return {
     kind: "block",
     ref: toDayBlockRef(
-      toDayBlockView({ answeredItemIds: new Set(), block, blocks: session.blocks }),
+      toDayBlockView({ answeredItemIds: new Set(), block, blocks: session.blocks, goalKind: null }),
     ),
   };
 }

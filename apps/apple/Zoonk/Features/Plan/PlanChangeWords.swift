@@ -19,6 +19,7 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   let kind: String
   var activities: [String]?
   var aim: String?
+  var anchorLessonId: String?
   var areas: [String]?
   /// `easier`, `standard`, `harder`, `moreExplanation`, `balanced` or `morePractice`.
   var bias: String?

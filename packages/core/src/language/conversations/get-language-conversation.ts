@@ -2,12 +2,13 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { type CheckpointKind } from "../../sessions/brain-power";
 import { getSession } from "../../users/get-session";
 import { withConversationAccess } from "./_utils/conversation-access";
 import { type ConversationRow, toConversationView } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
 
-export type OwnedConversation = { bossKind: "boss" | "finalBoss"; row: ConversationRow };
+export type OwnedConversation = { checkpointKind: CheckpointKind; row: ConversationRow };
 
 export async function findOwnedConversation({
   conversationId,
@@ -32,7 +33,7 @@ export async function findOwnedConversation({
   const { studyBlock, ...row } = found;
   const checkpoint = studyBlock ? readBlockPayload(studyBlock).checkpoint : null;
 
-  return { bossKind: checkpoint?.kind === "finalBoss" ? "finalBoss" : "boss", row };
+  return { checkpointKind: checkpoint?.kind ?? "boss", row };
 }
 
 export type LanguageConversationResult =

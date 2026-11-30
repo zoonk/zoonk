@@ -1,6 +1,7 @@
 import { MAX_PLAN_DAYS } from "../target-date-range";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type BuildPlanInput } from "./build-plan";
+import { reserveLessonRedoTime } from "./lesson-redo-time";
 import { listTakenMockDays } from "./mock-days";
 import { fundMocks } from "./mock-funding";
 import { type MockResolution } from "./mock-identity";
@@ -11,6 +12,7 @@ import {
   daysBetween,
   fromIsoDate,
   getWeeklyEventWeekday,
+  listPlanDays,
   toIsoDate,
 } from "./plan-calendar";
 import { createExamDays, createLearnDays } from "./plan-days";
@@ -19,7 +21,7 @@ import { findExamWindow, getKeptExamWindows } from "./plan-phases";
 import { type PlanSettings } from "./plan-state";
 import { DEFAULT_LESSON_MINUTES, type QueueUnit } from "./plan-units";
 import { findPromisedLesson, listPromisedLessonMinutes } from "./promised-minutes";
-import { type FixedEvent, type PlanDay, listPlanDays } from "./schedule-units";
+import { type FixedEvent, type PlanDay } from "./schedule-units";
 import { getTaughtDay } from "./whole-boss";
 import { allocateWriting } from "./writing-allocation";
 
@@ -34,6 +36,7 @@ export type RunDayInput = Pick<
   | "mockMinutes"
   | "settings"
   | "today"
+  | "weeklyCheckpointMinutes"
 >;
 
 export function getPlanStart(input: Pick<RunDayInput, "settings" | "today">): Date {
@@ -91,6 +94,7 @@ export function createDays({ input, planStart }: { input: RunDayInput; planStart
   return {
     describeDay: createLearnDays({
       calendar,
+      checkpointMinutes: input.weeklyCheckpointMinutes,
       eventWeekday,
       mockMinutes: input.goal.kind === "exam" ? input.mockMinutes : null,
       practiceBias,
@@ -233,9 +237,20 @@ export function listFundedPlanDays({
     resolution,
   });
 
+  const redos = reserveLessonRedoTime({
+    days: funded.days,
+    settings: {
+      ...input.settings,
+      writingSchedule: allocation?.schedule ?? input.settings.writingSchedule,
+    },
+  });
+
   return {
     ...funded,
+    days: redos.days,
+    redoDates: redos.dates,
     teachingMinutes: allocation?.teachingMinutes,
+    unscheduledRedos: redos.unscheduled,
     writingRequirement: allocation?.writingRequirement,
     writingSchedule: allocation?.schedule,
   };

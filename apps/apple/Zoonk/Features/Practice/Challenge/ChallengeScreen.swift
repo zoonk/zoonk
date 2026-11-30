@@ -90,7 +90,7 @@ struct ChallengeScreen: View {
   private func intro(_ challenge: Components.Schemas.Challenge) -> some View {
     // Once beaten, the Trickster's checkpoint says how it went, never the rules of a duel already
     // played, as on main.
-    let won = isCheckpoint(challenge) && challenge.status == .done
+    let won = (isCheckpoint(challenge) || isCall(challenge)) && challenge.status == .done
 
     return PracticeTaskLayout(note: startNote(challenge)) {
       if isTrickster(challenge) {
@@ -99,7 +99,10 @@ struct ChallengeScreen: View {
       }
 
       VStack(alignment: .leading, spacing: 6) {
-        if challenge.rematch, isCheckpoint(challenge), challenge.status != .done {
+        if isCall(challenge), challenge.kind == .weekly, !won {
+          Chip(Text("Weekly challenge", tableName: "Practice"))
+            .padding(.bottom, 2)
+        } else if challenge.rematch, isCheckpoint(challenge), challenge.status != .done {
           Chip(Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go"))
             .padding(.bottom, 2)
         }
@@ -140,6 +143,12 @@ struct ChallengeScreen: View {
 
       if isLocked(challenge) {
         gateWords(challenge)
+      }
+
+      if let goals = challenge.call?.goals, !goals.isEmpty, !won {
+        ChallengeGoalRows(
+          goals: goals.map { (label: $0.label, description: $0.description) },
+          language: challenge.call?.targetLanguage)
       }
 
       if !challenge.topics.isEmpty, !challenge.mock {
@@ -448,6 +457,10 @@ struct ChallengeScreen: View {
     challenge.kind != .weekly && !challenge.mock
   }
 
+  private func isCall(_ challenge: Components.Schemas.Challenge) -> Bool {
+    challenge.call != nil && !challenge.mock
+  }
+
   private func isTrickster(_ challenge: Components.Schemas.Challenge) -> Bool {
     isCheckpoint(challenge) && challenge.call == nil
   }
@@ -472,7 +485,7 @@ struct ChallengeScreen: View {
   }
 
   private func titleString(_ challenge: Components.Schemas.Challenge) -> String {
-    if let title = challenge.call?.title, challenge.status != .done, isCheckpoint(challenge) {
+    if let title = challenge.call?.title, challenge.status != .done, isCall(challenge) {
       title
     } else {
       String(localized: title(challenge))
@@ -486,14 +499,19 @@ struct ChallengeScreen: View {
         comment: "Title of a numbered mock exam.")
     }
 
-    if challenge.call != nil, isCheckpoint(challenge) {
-      return challenge.status == .done
-        ? LocalizedStringResource(
-          "Challenge passed", table: "Practice", comment: "A finished challenge.")
-        : LocalizedStringResource(
-          "The unit's call", table: "Practice",
-          comment:
-            "Title of a language goal's challenge, a speaking practice call, before it's written.")
+    if isCall(challenge) {
+      if challenge.status == .done {
+        return challenge.kind == .weekly
+          ? LocalizedStringResource(
+            "Weekly challenge done", table: "Practice", comment: "End of the weekly challenge.")
+          : LocalizedStringResource(
+            "Challenge passed", table: "Practice", comment: "A finished challenge.")
+      }
+
+      return LocalizedStringResource(
+        "The unit's call", table: "Practice",
+        comment:
+          "Title of a language goal's challenge, a speaking practice call, before it's written.")
     }
 
     if isTrickster(challenge) {
@@ -603,6 +621,10 @@ struct ChallengeScreen: View {
       return facts
     }
 
+    if let call = challenge.call {
+      return callFacts(call, passMark: challenge.passMark)
+    }
+
     if let questions = challenge.questions, questions > 0 {
       facts.append(
         String(
@@ -610,13 +632,38 @@ struct ChallengeScreen: View {
           locale: .appLanguage, comment: "How many questions a test asks."))
     }
 
-    // Main says how long only a mock or a call takes; a duel's length is its questions.
-    if challenge.mock || challenge.call != nil, let minutes = challenge.minutes {
+    // Main says how long only a mock takes; a duel's length is its questions.
+    if challenge.mock, let minutes = challenge.minutes {
       facts.append(studyDuration(minutes: minutes))
     }
 
     if let date = challenge.date, challenge.status == .upcoming, when(challenge) == nil {
       facts.append(dayLabel(date, today: challenge.today))
+    }
+
+    return facts
+  }
+
+  /// Main's `CallIntro` facts.
+  private func callFacts(_ call: Components.Schemas.Challenge.CallPayload, passMark: Int?)
+    -> [String]
+  {
+    var facts = [
+      String(
+        localized: "\(studyDuration(minutes: call.minutes))\u{00A0}· Level \(call.level.rawValue)",
+        table: "Voice", comment: "A call's length and level, over its title")
+    ]
+
+    if let goals = call.goals {
+      facts.append(
+        String(
+          localized: "\(goals.count) goals", table: "Practice", locale: .appLanguage))
+    }
+
+    if let passMark {
+      facts.append(
+        String(
+          localized: "\(passMark) to win", table: "Practice", locale: .appLanguage))
     }
 
     return facts
@@ -875,6 +922,38 @@ struct ChallengeScreen: View {
   private static let notDone = LocalizedStringResource(
     "That didn't go through. Try again in a moment.", table: "Practice",
     comment: "A challenge's start or move failed.")
+}
+
+/// Main's `CallGoals`.
+private struct ChallengeGoalRows: View {
+  let goals: [(label: String, description: String)]
+  let language: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      SectionTitle(
+        Text(
+          "What to get across", tableName: "Voice", comment: "The call's goals, before it starts"))
+
+      ForEach(goals.indices, id: \.self) { index in
+        if index > 0 {
+          Rectangle()
+            .fill(.border)
+            .frame(height: 1)
+        }
+
+        VStack(alignment: .leading, spacing: 2) {
+          Text(goals[index].label)
+            .typesettingLanguage(.init(identifier: language ?? ""))
+          Text(goals[index].description)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      }
+    }
+  }
 }
 
 /// Main's `ChallengeTopics`: a row per area with its topics and how many, or a topic on its own

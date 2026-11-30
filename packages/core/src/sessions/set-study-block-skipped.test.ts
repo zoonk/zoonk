@@ -32,6 +32,7 @@ import { readBlockPayload } from "./block-payload";
 import { toDayBlockRef } from "./day-block";
 import { finishStudyBlock } from "./finish-study-block";
 import { getSessionPageView } from "./get-session-page-view";
+import { getStudyBlockSkipOffer } from "./get-study-block-skip-offer";
 import { getStudySession } from "./get-study-session";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { openStudyBlock } from "./open-block";
@@ -286,10 +287,78 @@ describe(setStudyBlockSkipped, () => {
     await expect(blockRow(block.id)).resolves.toMatchObject({ status: "pending" });
   });
 
+  it("offers a weekly call again after putting it back today", async () => {
+    const { session, user } = await learnerDay({ language: true });
+
+    await prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    });
+
+    const block = await studySessionBlockFixture({
+      estimatedMinutes: 10,
+      kind: "checkpoint",
+      payload: {
+        checkpoint: {
+          call: true,
+          kind: "weekly",
+          mock: false,
+          passMark: 1,
+          phase: 0,
+          timeLimitMinutes: null,
+        },
+      },
+      sessionId: session.id,
+    });
+
+    const view = () => getStudySession({ input: {}, sessionId: session.id });
+
+    await expect(getStudyBlockSkipOffer(block.id)).resolves.toMatchObject({
+      block: { skip: "offer" },
+    });
+
+    await expect(view()).resolves.toMatchObject({
+      session: {
+        blocks: [{ checkpoint: { call: true }, skip: "offer" }],
+        minutes: { planned: 20 },
+      },
+    });
+
+    await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toMatchObject({
+      status: "applied",
+    });
+
+    const { skipRevision } = readBlockPayload(await blockRow(block.id));
+
+    await expect(getStudyBlockSkipOffer(block.id)).resolves.toBeNull();
+
+    await expect(view()).resolves.toMatchObject({
+      session: {
+        blocks: [{ checkpoint: { call: true }, skip: "putBack", skipRevision }],
+        minutes: { planned: 10 },
+      },
+    });
+
+    await expect(
+      setStudyBlockSkipped({ ...skipInput(block.id, skipRevision), skipped: false }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(getStudyBlockSkipOffer(block.id)).resolves.toMatchObject({
+      block: { skip: "offer" },
+    });
+
+    await expect(view()).resolves.toMatchObject({
+      session: {
+        blocks: [{ checkpoint: { call: true }, skip: "offer" }],
+        minutes: { planned: 20 },
+      },
+    });
+  });
+
   it.each([
     { answered: false, kind: "weekly", language: false, mock: true, status: "pending" },
     { answered: true, kind: "boss", language: false, mock: false, status: "active" },
     { answered: false, kind: "boss", language: true, mock: false, status: "active" },
+    { answered: false, kind: "weekly", language: true, mock: false, status: "active" },
   ] as const)(
     "refuses an unavailable challenge ($kind, answered=$answered, call=$language)",
     async ({ answered, kind, language, mock, status }) => {
@@ -301,6 +370,7 @@ describe(setStudyBlockSkipped, () => {
         kind: "checkpoint",
         payload: {
           checkpoint: {
+            ...(kind === "weekly" && language && { call: true }),
             kind,
             mock,
             ...(mock && { mockIdentity: { day: null, fullLength: false } }),
@@ -331,7 +401,7 @@ describe(setStudyBlockSkipped, () => {
       const shown =
         view.status === "ready" ? view.session.blocks.find(({ id }) => id === block.id) : undefined;
 
-      expect(shown?.skip).toBe(language ? undefined : null);
+      expect(shown?.skip).toBeNull();
 
       await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toStrictEqual({
         status: "notSkippable",

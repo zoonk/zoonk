@@ -167,7 +167,7 @@ export const checkpointPaths = {
         "401": unauthorizedResponse,
         "402": {
           ...paymentRequiredResponse,
-          description: `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language phase/final call on Free or after Plus lapses, a mock without mocks in the plan. Error code: ${studySessionErrorCodes.plusRequired}.`,
+          description: `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses, a mock without mocks in the plan. Error code: ${studySessionErrorCodes.plusRequired}.`,
         },
         "403": forbiddenResponse,
         "404": notFoundResponse,

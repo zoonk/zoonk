@@ -4,6 +4,7 @@ import { type SecondTakeInput } from "@zoonk/ai/tasks/lesson-spec/second-take-ru
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 
 export type LessonSpecExpected = {
+  anchorTitle?: string;
   avoidTemplates?: readonly string[];
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];

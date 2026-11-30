@@ -216,6 +216,7 @@ data class CheckpointFacts(
     val mock: Boolean,
     val phase: Long?,
     val rematch: Boolean,
+    val call: Boolean,
 ) {
     enum class Kind { Boss, FinalBoss, Weekly }
 }
@@ -224,11 +225,11 @@ val DayStep.checkpointFacts: CheckpointFacts?
     get() =
         when (val checkpoint = checkpoint) {
             is StudyCheckpoint.StudyCheckpointOneOfValue -> {
-                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch) }
+                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
             }
 
             is StudyCheckpoint.StudyCheckpointOneOf1Value -> {
-                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch) }
+                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
             }
 
             null -> {
@@ -413,7 +414,7 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         drill = writingUnit == UnstartedStudyDayBlocksInner.WritingUnit.DRILL,
         preparing = preparing,
         mockPreparationReview = mockPreparationReview == true,
-        returning = returning?.let { shown -> StudyBlock.Returning.entries.first { it.value == shown.value } },
+        returning = returning?.let { shown -> StudyBlock.Returning.entries.firstOrNull { it.value == shown.value } },
         patternId = patternId,
         skip = StudyBlock.Skip.entries.firstOrNull { it.value == skip?.value },
         skipRevision = skipRevision,

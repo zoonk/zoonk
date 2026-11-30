@@ -21,6 +21,7 @@ export type BuiltPlan = PlanOutline & {
   keptKeys: ReadonlySet<string>;
   mockFunding: MockFunding[];
   planDays: PlanDay[];
+  redoDates: ReadonlyMap<string, string>;
   mocks: PlannedMocks;
   strainedEnds: StrainedEnd[];
   order: LaidOutOrder;

@@ -69,6 +69,12 @@ export const weeklyChallengeResponseSchema = z
       .object({
         access: z.enum(["open", "plusRequired", "preparing"]),
         brainPower: z.number().int(),
+        call: z
+          .boolean()
+          .meta({
+            description:
+              "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it",
+          }),
         checklist: z.array(z.enum(EXAM_DAY_CHECKLIST)),
         conditions: mockConditionsSchema.nullable(),
         date: logicalDateSchema.nullable(),

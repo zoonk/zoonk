@@ -376,7 +376,7 @@ describe("a finished block's day settles even when its request fails after the b
     });
 
     await settleConversation({
-      bossKind: "boss",
+      checkpointKind: "boss",
       feedback: null,
       objectives: 1,
       objectivesMet: ["Ordered a coffee"],

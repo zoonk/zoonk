@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
-import { readBlockPayload } from "../../sessions/block-payload";
+import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import { CHECKPOINT_QUESTIONS, MIN_CHECKPOINT_QUESTIONS, getPassMark } from "../checkpoint-rules";
 import { loadBossQuestions } from "./load-boss";
@@ -15,11 +15,11 @@ function asksCheckpointQuestions({
 }): boolean {
   const { checkpoint } = payload;
 
-  if (!checkpoint || checkpoint.mock) {
-    return false;
-  }
-
-  return checkpoint.kind === "weekly" || goal?.kind !== "language";
+  return (
+    checkpoint !== null &&
+    !checkpoint.mock &&
+    !isCallCheckpoint({ checkpoint, goalKind: goal?.kind })
+  );
 }
 
 /** `afterWriting` permits the minimum playable size after generation ends; otherwise wait for all planned questions. */

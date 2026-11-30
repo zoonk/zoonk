@@ -6,6 +6,7 @@ import { loadStudySessionView } from "./_utils/load-session-view";
 import { toLessonBlock } from "./_utils/session-lessons";
 import { type StudySessionView } from "./_utils/session-view";
 import { findOwnedStudySession } from "./_utils/study-session-access";
+import { sumBlockMinutes } from "./block-minutes";
 import { type StudySessionTimeZoneInput } from "./contract";
 
 export type CatchUpTodayResult =
@@ -61,9 +62,7 @@ export async function catchUpToday({
 
       await transaction.studySession.update({
         data: {
-          plannedMinutes:
-            session.plannedMinutes +
-            (session.endedAt ? 0 : planned.reduce((sum, block) => sum + block.estimatedMinutes, 0)),
+          plannedMinutes: session.plannedMinutes + (session.endedAt ? 0 : sumBlockMinutes(planned)),
           status: "active",
         },
         where: { id: session.id },

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sumBlockMinutes } from "./block-minutes";
 import { isLearnerSkipped, readBlockPayload } from "./block-payload";
 import { isDayBlock } from "./day-blocks";
 
@@ -78,9 +79,7 @@ export function getVisibleSessionTotal({
   return Math.max(
     0,
     planned -
-      blocks
-        .filter((block) => isDayBlock(block) && !visibleIds.has(block.id))
-        .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0),
+      sumBlockMinutes(blocks.filter((block) => isDayBlock(block) && !visibleIds.has(block.id))),
   );
 }
 
@@ -101,10 +100,7 @@ export function getSessionMinutes({
 
   const visiblePlanned = Math.max(
     0,
-    planned -
-      blocks
-        .filter((block) => isLearnerSkipped(block))
-        .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0),
+    planned - sumBlockMinutes(blocks.filter((block) => isLearnerSkipped(block))),
   );
 
   const unfinished = blocks.filter(

@@ -19,10 +19,12 @@
   "session_block_rematch_lesson": "eb631647b8056ee099a86527f811c375a903bd3e705aa4a23968e856f1b8b655",
   "session_block_returning_again": "33c3cf7babc57d68405e95100df407ff307b8c3a6243dbf0ecb67992b0d6bd77",
   "session_block_returning_another_way": "41a5d2ffa72ea81cad7858f3258ac860074156d1fe05ad5d03689ada8d4f78f0",
+  "session_block_returning_asked": "87b9f5cd765a2ad952e08d3190752a902eadb184b1a7f4ce4fcd20975306c40d",
   "session_block_returning_missed": "9f3dc882ecc600e76c81e36697eddb92ecf21ab7375ecb71959d53a1d7c49598",
   "session_block_review": "03ec87823ca65de1ebbef67a443970072f2ff17b4a21b1eb2ee3711ad8977ce3",
   "session_block_review_topics": "382178e839ccfe6618409366a15b4fb9c7534453c41df1625829f5a1a05dbc05",
   "session_block_weakest": "2f1e7d0f0d938fc3c542635802502ddc7d03c295201724ac3f562cd8af1c0aa7",
+  "session_block_weekly_call": "03b7c3f6334b58b0cb09c9d4f9b122e9b54cd542d6fda4aca7ff0b29f16aed3a",
   "session_block_weekly_challenge": "428cb49bf066815db87d79f3619e1d330e4f1af38a6bcec36a07d5259ed923d1",
   "session_block_what_you_know": "436e680ef117da403ee6e9272e3078a4c684c4bb575811d24af768e667a00dec",
   "session_block_writing_draft_saved": "72a3914047c9b15b2098b0f96fe748568b631b01db9a5762e135aa7f04e038da",
@@ -102,6 +104,8 @@
     <string name="session_block_call">대화</string>
     <string name="session_block_mock_exam">모의고사</string>
     <string name="session_block_weekly_challenge">주간 챌린지</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">실시간 대화</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">이미 아는 내용</string>
     <string name="session_block_new_lesson">새 레슨</string>
@@ -127,6 +131,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">다르게 이해해 보기</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">이 레슨을 다시 해 달라고 하셨어요</string>
     <string name="session_block_returning_missed">어려웠던 내용이에요</string>
     <plurals name="session_block_questions">
         <item quantity="other">%d문제</item>

@@ -7,6 +7,7 @@ import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { type loadDayPlan } from "../_utils/day-plan";
 import { type StudySessionRow } from "../_utils/study-session-access";
+import { sumBlockMinutes } from "../block-minutes";
 import { type Mission } from "../missions";
 import { type PlannedBlock } from "../session-builder";
 import { hasMissionAllowance } from "./candidate-allowance";
@@ -46,7 +47,7 @@ export async function loadRebuildMissionFacts({
     dayPlan,
     goal,
     localDate: session.localDate,
-    plannedMinutes: blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
+    plannedMinutes: sumBlockMinutes(blocks),
     timeZone,
     userId: session.userId,
   });

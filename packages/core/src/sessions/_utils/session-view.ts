@@ -39,7 +39,7 @@ export function toStudyBlockViews({
   blocks: readonly StudySessionBlock[];
   blockedTestOutChapters?: ReadonlySet<string>;
   dayOpen?: boolean;
-  goalKind?: NonNullable<StudySessionRow["goal"]>["kind"];
+  goalKind: Parameters<typeof toDayBlockView>[0]["goalKind"];
   oftenTestedSkillIds?: ReadonlySet<string>;
   pendingMistakeMinutes?: ReadonlyMap<string, number>;
   preparing: ReadonlySet<number>;

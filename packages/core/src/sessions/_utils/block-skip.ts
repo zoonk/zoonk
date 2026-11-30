@@ -1,7 +1,7 @@
 import { type Goal, type StudySession, type StudySessionBlock } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
-import { type BlockPayload, getBlockItemIds } from "../block-payload";
+import { type BlockPayload, getBlockItemIds, isCallCheckpoint } from "../block-payload";
 
 export function getProtectedBlockAnswer({
   kind,
@@ -32,7 +32,7 @@ export function getBlockSkip({
 }: {
   block: Pick<StudySessionBlock, "kind" | "status">;
   dayOpen: boolean;
-  goalKind?: Goal["kind"];
+  goalKind?: Goal["kind"] | null;
   hasProtectedAnswer?: boolean;
   payload: BlockPayload;
 }): "offer" | "putBack" | null {
@@ -49,8 +49,7 @@ export function getBlockSkip({
     (block.kind === "checkpoint" &&
       (payload.checkpointAnswers.length > 0 ||
         (block.status === "active" &&
-          goalKind === "language" &&
-          payload.checkpoint?.kind !== "weekly")))
+          isCallCheckpoint({ checkpoint: payload.checkpoint, goalKind }))))
   ) {
     return null;
   }

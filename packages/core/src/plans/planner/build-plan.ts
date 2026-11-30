@@ -58,6 +58,7 @@ export type BuildPlanInput = {
   bases?: readonly PlanBase[];
   bringBackSetAside?: boolean;
   carryOver?: CarryOver | null;
+  deepeningKeep?: ReadonlySet<string>;
   fullMockMinutes?: number;
   goal: { dailyMinutes: number; kind: GoalKind; targetDate: Date | null };
   goalId?: string;
@@ -95,6 +96,7 @@ export type BuildPlanInput = {
   today: Date;
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
+  weeklyCheckpointMinutes?: number;
   writing?: PlanWriting;
 };
 
@@ -227,6 +229,7 @@ function planGoal({
     resolution,
     schedule: { ...schedule, dropped: droppedBeforeExam },
     start,
+    unscheduledRedos: funded.unscheduledRedos,
     windows,
   });
 
@@ -303,6 +306,7 @@ function planGoal({
     mocks,
     order: toLaidOutOrder(restSchedule),
     planDays: funded.days,
+    redoDates: new Map([...funded.redoDates, ...(afterExam?.redoDates ?? [])]),
     skillMinutes: getSkillMinutes({
       dropped: [...dropped, ...keptStandInCuts],
       kept: queue.filter((unit) => work.finishedKeys.has(unit.key)),

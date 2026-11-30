@@ -4097,6 +4097,2046 @@
           ]
         }
       }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-1",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-2",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-3",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-4",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-5",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-lesson-topic-6",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais aulas sobre esse tema no meu plano.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-1",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-2",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-3",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-4",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-5",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "lessons": 2,
+              "objective": "Operações com pilhas",
+              "revise": false
+            }
+          ]
+        },
+        "id": "pt-deepen-current-step-6",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "lesson": {
+            "area": "Desenvolvimento de sistemas",
+            "finished": true,
+            "skill": "Estruturas de dados",
+            "stepTopic": "Operações com pilhas",
+            "title": "Pilhas e filas"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-1",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-2",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-3",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-4",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-5",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-other-areas-6",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira de outras áreas que não são desenvolvimento de sistemas.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "declined"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-1",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-2",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-3",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-4",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-5",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "clearDonorRestriction": true,
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": null,
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-clear-named-donor-6",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Pode tirar de qualquer outra área agora.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "payFrom": [
+              "Direito público"
+            ],
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-1",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-2",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-3",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-4",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-5",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "deepenTopic",
+        "predicted": "deepenTopic"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "kind": "deepenTopic",
+              "objective": null,
+              "payFrom": [
+                "Direito público"
+              ],
+              "revise": true
+            }
+          ]
+        },
+        "id": "pt-revise-deepening-named-area-6",
+        "userInput": {
+          "areas": [
+            "Desenvolvimento de sistemas",
+            "Direito público",
+            "Administração pública"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "Tira as aulas de Direito público para fazer espaço.",
+          "targetDate": "2026-11-08",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ],
+          "writtenParts": [
+            "Redação"
+          ],
+          "openProposal": {
+            "area": "Desenvolvimento de sistemas",
+            "objective": "Pilhas e filas",
+            "status": "proposed"
+          }
+        }
+      }
     }
   ],
   "taskId": "plan-edit-intent"

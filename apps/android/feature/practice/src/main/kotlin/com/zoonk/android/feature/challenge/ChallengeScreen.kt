@@ -417,13 +417,7 @@ private fun asideFor(challenge: Challenge): Aside? {
         }
 
         topicsTitle != null -> {
-            val rule = duelRule(challenge)
-            Aside(topicsTitle) { titled ->
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Topics(challenge, if (titled) topicsTitle else null)
-                    rule?.let { RuleLine(it) }
-                }
-            }
+            Aside(topicsTitle) { titled -> Topics(challenge, if (titled) topicsTitle else null) }
         }
 
         else -> {
@@ -431,14 +425,6 @@ private fun asideFor(challenge: Challenge): Aside? {
         }
     }
 }
-
-@Composable
-private fun duelRule(challenge: Challenge): String? =
-    when {
-        challenge.mock || challenge.call != null || challenge.status == Challenge.Status.DONE -> null
-        challenge.kind == Challenge.Kind.WEEKLY -> stringResource(R.string.challenge_weekly_rule)
-        else -> stringResource(R.string.challenge_trickster_rule)
-    }
 
 @Composable
 private fun name(challenge: Challenge): String =
@@ -462,12 +448,10 @@ private fun Intro(challenge: Challenge) {
             ?.takeIf { it > 0 }
             ?.toInt()
             ?.let { pluralStringResource(R.plurals.challenge_questions, it, it) }
-    val name = name(challenge)
-    val eyebrow = if (challenge.rematch) stringResource(R.string.challenge_rematch, name) else name
+    val weekly = challenge.kind == Challenge.Kind.WEEKLY
+    val rematch = stringResource(R.string.session_block_rematch).takeIf { challenge.rematch }
     val result = challenge.result
     val call = challenge.call
-    // Without topics the rule stays under the intro; with them it sits with the topics.
-    val inlineRule = duelRule(challenge)?.takeIf { topicsTitle(challenge) == null }
 
     when {
         challenge.mock -> {
@@ -480,17 +464,8 @@ private fun Intro(challenge: Challenge) {
             Facts(listOfNotNull(questions, challenge.minutes?.let { formatMinutes(it.toInt(), locale) }))
         }
 
-        challenge.kind == Challenge.Kind.WEEKLY -> {
-            IntroHeading(
-                title = stringResource(R.string.checkpoint_weekly),
-                whenText = whenText(challenge).takeIf { challenge.startTime != null },
-                detail = stringResource(R.string.challenge_weekly_detail),
-            )
-            Facts(listOfNotNull(questions), prize)
-        }
-
         call != null && challenge.status == Challenge.Status.DONE -> {
-            IntroHeading(title = stringResource(R.string.challenge_call_passed), eyebrow = name)
+            IntroHeading(title = stringResource(if (weekly) R.string.checkpoint_weekly_done else R.string.challenge_call_passed))
             result?.let {
                 val correct = it.correct.toInt()
                 Facts(listOf(pluralStringResource(R.plurals.challenge_call_result, correct, correct, it.total.toInt())))
@@ -500,7 +475,7 @@ private fun Intro(challenge: Challenge) {
         call != null -> {
             IntroHeading(
                 title = call.title ?: stringResource(R.string.challenge_call_title),
-                eyebrow = eyebrow,
+                eyebrow = if (weekly) stringResource(R.string.checkpoint_weekly) else rematch,
                 detail = stringResource(R.string.challenge_call_detail),
             )
             Facts(
@@ -513,9 +488,18 @@ private fun Intro(challenge: Challenge) {
             )
         }
 
+        weekly -> {
+            IntroHeading(
+                title = stringResource(R.string.checkpoint_weekly),
+                whenText = whenText(challenge).takeIf { challenge.startTime != null },
+                detail = stringResource(R.string.challenge_weekly_detail),
+            )
+            Facts(listOfNotNull(questions), prize)
+        }
+
         challenge.status == Challenge.Status.DONE -> {
             TricksterArt(Modifier.size(104.dp), beaten = true)
-            IntroHeading(title = stringResource(R.string.checkpoint_beat), eyebrow = name)
+            IntroHeading(title = stringResource(R.string.checkpoint_beat))
             result?.let {
                 val correct = it.correct.toInt()
                 Facts(listOf(pluralStringResource(R.plurals.challenge_result_right, correct, correct, it.total.toInt())))
@@ -524,22 +508,31 @@ private fun Intro(challenge: Challenge) {
 
         else -> {
             TricksterArt(Modifier.size(104.dp), reacts = true)
-            IntroHeading(title = stringResource(R.string.checkpoint_trickster), eyebrow = eyebrow, detail = tricksterDetail(challenge))
-            val passMark = challenge.passMark?.toInt()?.takeIf { it > 0 }
-            val toWin = passMark?.let { pluralStringResource(R.plurals.checkpoint_right_to_win, it, it) }
-            Facts(listOfNotNull(questions, toWin), prize)
+            IntroHeading(title = stringResource(R.string.challenge_beat_trickster), eyebrow = rematch, detail = tricksterDetail(challenge))
+            Facts(emptyList(), prize)
         }
     }
-    inlineRule?.let { RuleLine(it) }
 }
 
+/** Main's `useTricksterDetail`. */
 @Composable
 private fun tricksterDetail(challenge: Challenge): String {
-    val recordings = challenge.recordings?.toInt()
+    val count = challenge.questions?.toInt()?.takeIf { it > 0 }
+    val passMark = challenge.passMark?.takeIf { it > 0 }?.toString()
+    val recordings = challenge.recordings != 0L
+
     return when {
-        recordings == null -> stringResource(R.string.challenge_trickster_recordings)
-        recordings > 0 -> pluralStringResource(R.plurals.challenge_trickster_recording_count, recordings, recordings)
-        else -> stringResource(R.string.challenge_trickster_mixed)
+        count == null || passMark == null -> {
+            stringResource(if (recordings) R.string.challenge_trickster_recordings else R.string.challenge_trickster_learned)
+        }
+
+        recordings -> {
+            pluralStringResource(R.plurals.challenge_trickster_recordings_sized, count, count, passMark)
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.challenge_trickster_learned_sized, count, count, passMark)
+        }
     }
 }
 

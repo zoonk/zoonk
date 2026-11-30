@@ -15,6 +15,11 @@ import {
   normalizePlanEdit,
   toSkillKey,
 } from "./normalize-plan-edit";
+import {
+  DEEPENING_SCOPES,
+  type DeepeningLesson,
+  type OpenDeepeningProposal,
+} from "./plan-edit-deepening";
 import systemPrompt from "./plan-edit-intent.prompt.md";
 import { formatMemory, formatToday, formatWeek } from "./plan-prompt-format";
 
@@ -46,6 +51,8 @@ export const PLAN_EDIT_KINDS = [
   "setWrittenCadence",
   "addExamStrategy",
   "addTopics",
+  "deepenTopic",
+  "reviseDeepening",
 ] as const;
 
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
@@ -58,10 +65,12 @@ const changeSchema = z.object({
   cadence: z.enum(WRITTEN_CADENCES).nullable(),
   date: z.string().nullable(),
   kind: z.enum(PLAN_EDIT_KINDS),
+  lessons: z.int().nullable(),
   minutes: z.number().nullable(),
   parts: z
     .array(z.object({ area: z.string(), name: z.string(), skills: z.array(z.string()) }))
     .nullable(),
+  scope: z.enum(DEEPENING_SCOPES).nullable(),
   start: z.enum(AREA_STARTS).nullable(),
   topics: z
     .array(z.object({ area: z.string().nullable(), description: z.string(), name: z.string() }))
@@ -81,6 +90,8 @@ export type PlanEditInput = {
   areas: string[];
   dailyMinutes: number;
   examStrategyOffered?: boolean;
+  lesson?: DeepeningLesson;
+  openProposal?: OpenDeepeningProposal;
   goalKind: "exam" | "explain" | "language" | "learn";
   language: string;
   /** It fills in what the request leaves open and never adds a change on its own. */
@@ -102,6 +113,11 @@ export type PlanEditParams = PlanEditInput & {
   reasoning?: Reasoning;
   useFallback?: boolean;
 };
+
+/** `step`, not `stepTopic`: a key with "topic" in it reads as the answer to "more on this topic". */
+function formatLesson({ area, finished, skill, stepTopic, title }: DeepeningLesson) {
+  return JSON.stringify({ area, finished, skill, step: stepTopic, title });
+}
 
 function formatAreas(input: PlanEditInput): string {
   if (input.areas.length === 0) {
@@ -136,7 +152,12 @@ function buildUserPrompt(input: PlanEditInput): string {
     AREAS: ${areas}
     WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
 
-${formatUntrustedInput({ MEMORY: formatMemory(input.memory), REQUEST: input.request })}
+${formatUntrustedInput({
+  ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
+  MEMORY: formatMemory(input.memory),
+  ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
+  REQUEST: input.request,
+})}
   `;
 }
 
@@ -181,6 +202,8 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   return {
     AREAS: input.areas.join("\n") || "none",
     EXAM_STRATEGY_OFFERED: String(input.examStrategyOffered === true),
+    ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
+    ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
     REQUEST: input.request,
     TARGET_DATE: input.targetDate ?? "none",
     TODAY: formatToday(input.today),
@@ -194,14 +217,16 @@ export const planEditKindClassifier = {
     addExamStrategy: "Add the optional exam strategy lessons currently offered by the plan.",
     addLightWeek: "A lighter week at half the time: a trip, a busy or tiring week.",
     addTopics:
-      "Add topics or a project the plan doesn't teach yet, such as more of the learner's field or a portfolio project.",
+      "Add topics or a project the plan doesn't teach yet, or more lessons on a topic it teaches, such as more of the learner's field or a portfolio project.",
     clearTargetDate: "Remove the goal's date or deadline.",
+    deepenTopic: "Add more lessons about the lesson or step the learner is studying.",
     focusAreas: "More time and depth for some areas of the plan, which come first.",
     none: "Not a change to the plan, unclear, or a different goal.",
     reduceAreas: "Less time for some areas the learner wants less of, which stay in the plan.",
     restoreActivities: "Bring back a kind of language practice that was left out.",
     restoreAreas:
       "Bring back areas that were skipped, or give areas with less time their usual time.",
+    reviseDeepening: "Revise the prior deepening, such as choosing the areas that make room.",
     setAreaStart:
       "Some areas' lessons are too basic: start them past the basics, or from them again.",
     setDailyMinutes: "A new daily time for every study day.",

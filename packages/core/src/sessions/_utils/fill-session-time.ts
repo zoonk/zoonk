@@ -1,4 +1,5 @@
 import { isPhaseChallenge } from "../../checkpoints/_utils/challenge-reach";
+import { sumBlockMinutes } from "../block-minutes";
 import { isOutsidePlanLesson } from "../day-block";
 import { isFullReviewDay } from "../full-review";
 import {
@@ -102,7 +103,7 @@ export function fillRemainingLessonTime({
   ];
 
   const stretch = listDayStretch({
-    budget: budget - fixed.reduce((sum, block) => sum + block.estimatedMinutes, 0) - writingMinutes,
+    budget: budget - sumBlockMinutes(fixed) - writingMinutes,
     checkpoints: available,
     items: input.planItems ?? [],
     leading,
@@ -128,7 +129,7 @@ export function fillRemainingLessonTime({
     ...fixed.slice(at),
   ];
 
-  const sum = filled.reduce((total, block) => total + block.estimatedMinutes, 0);
+  const sum = sumBlockMinutes(filled);
   const newLessonsAllowed = canAddSessionLessons(input);
 
   const holdsMore = newLessonsAllowed && (writingMinutes > 0 || candidates.length > fill.length);

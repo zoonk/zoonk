@@ -25,7 +25,7 @@ import { getGoalUpdate } from "./plan-unchanged";
 import { ensureQuickBaseLessons } from "./quick-bases";
 import { replaceWaitingProposals } from "./replace-waiting-proposals";
 import { type ComputedChange, type PlanChangeRecord, revalidatePlanTags } from "./replan";
-import { savePlanProposal } from "./save-plan-proposal";
+import { type ProposalAnswer, savePlanProposal } from "./save-plan-proposal";
 import { getAskedAreas, getChangePlanning, removesFocusOnly } from "./steered-areas";
 import { moveWeeklyBlock } from "./weekly-move-block";
 
@@ -35,7 +35,7 @@ export type AppliedChange =
   | { changeId: string; replaced?: string[]; status: "applied" | "proposed" }
   | PlanChangeRefusal;
 
-export type UnchangedPlan = { reason: UnchangedFocusReason; status: "unchanged" };
+export type UnchangedPlan = { minutes?: number; reason: UnchangedFocusReason; status: "unchanged" };
 
 export type UnchangedFocusReason = "alreadyIn" | "cantMove";
 
@@ -267,6 +267,7 @@ export async function applySteeringNow(
 }
 
 export async function proposeChange({
+  answer,
   approval = "whenLarge",
   context,
   extraWrites,
@@ -277,6 +278,7 @@ export async function proposeChange({
   reason,
   source,
 }: Omit<ChangeRequest, "writesWithSave"> & {
+  answer?: ProposalAnswer;
   approval?: "always" | "whenLarge";
   noticeId?: string | null;
   payload?: Pick<PlanChangePayload, "releaseId">;
@@ -293,8 +295,16 @@ export async function proposeChange({
 
   await ensureQuickBaseLessons(result.state.settings);
 
+  const deepening = operations.some((operation) => operation.kind === "deepenTopic");
+
   const [change, officialDate] = await Promise.all([
-    computeCheckedChange({ context, operations: result.operations, state: result.state }),
+    computeCheckedChange({
+      allowDeepeningShrink: !answer?.keepOfferSize,
+      context,
+      operations: result.operations,
+      state: result.state,
+      suggestDeepeningMinutes: deepening,
+    }),
     findOfficialDate({ context, operations }),
   ]);
 
@@ -303,6 +313,10 @@ export async function proposeChange({
   }
 
   if (change.unchanged) {
+    if (deepening) {
+      return { minutes: change.suggestedMinutes, reason: "cantMove", status: "unchanged" };
+    }
+
     const areas = getAskedAreas({ focused: context.state.settings.focusAreas, operations });
 
     return {
@@ -311,20 +325,24 @@ export async function proposeChange({
     };
   }
 
-  if (approval === "whenLarge" && !officialDate && !needsApproval(change.effect)) {
+  if (approval === "whenLarge" && !deepening && !officialDate && !needsApproval(change.effect)) {
     return commitEdit({ change, context, extraWrites, operations, provenance, reason, source });
   }
 
+  const proposedOperations = change.operation ? [change.operation] : [...operations];
+
   const proposal = await savePlanProposal({
+    answer,
     context,
     extraWrites,
-    operations,
+    operations: proposedOperations,
     payload: toPlanChangePayload({
       ...payload,
+      ...(change.deepen && { deepen: change.deepen }),
       effect: change.effect,
       noticeId,
       officialDate,
-      operations: [...operations],
+      operations: proposedOperations,
       previewBasis: getPlanPreviewBasis(context),
       source,
     }),

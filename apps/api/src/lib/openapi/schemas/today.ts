@@ -164,6 +164,12 @@ export const todayResponseSchema = z
     weeklyChallenge: z
       .object({
         access: z.enum(["open", "plusRequired", "preparing"]),
+        call: z
+          .boolean()
+          .meta({
+            description:
+              "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it",
+          }),
         date: logicalDateSchema.nullable(),
         kind: z.enum(["mixed", "mock"]),
         planItemId: uuidSchema()

@@ -3,6 +3,7 @@ import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session"
 import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { getStoredBlockWait } from "../../sessions/block-wait";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { getSession } from "../../users/get-session";
@@ -125,6 +126,7 @@ async function readCheckpointCall({
       : { status: "notFound" };
   }
 
+  const challenge = readBlockPayload(block).checkpoint?.kind ?? "boss";
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
   const scenario = await findUnitScenario({
@@ -134,11 +136,12 @@ async function readCheckpointCall({
   });
 
   if (!scenario) {
-    return { status: "preparing", unitTitle: unit.title };
+    return { challenge, status: "preparing", unitTitle: unit.title };
   }
 
   return {
     intro: {
+      challenge,
       character: scenario.character,
       exam: null,
       examTask: null,

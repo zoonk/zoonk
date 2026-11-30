@@ -89,7 +89,7 @@ function getSkipDay(session: Extract<OwnedStudyBlock, { status: "ready" }>["sess
       session,
       timeZone: getAnswerTimeZone({ goal: session.goal }),
     }),
-    goalKind: session.goal?.kind,
+    goalKind: session.goal?.kind ?? null,
   };
 }
 

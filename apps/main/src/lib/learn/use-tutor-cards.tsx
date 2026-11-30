@@ -90,7 +90,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
 export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };
 
 /** The lesson player isn't a learn screen, so each card brings main's learn links and analytics with it. */
-export function useTutorCards(goalId: string | null): MainTutorCards | null {
+export function useTutorCards(goalId: string | null, lessonId?: string): MainTutorCards | null {
   const actions = useTutorCardActions(goalId ?? "");
   const appLinks = useTutorAppLinks();
 
@@ -99,7 +99,7 @@ export function useTutorCards(goalId: string | null): MainTutorCards | null {
       return null;
     }
 
-    const cards = getTutorCards(actions);
+    const cards = getTutorCards({ ...actions, lessonId });
 
     return {
       appLinks,
@@ -110,5 +110,5 @@ export function useTutorCards(goalId: string | null): MainTutorCards | null {
         <MainLearnProvider>{cards.renderToolOffer(offer)}</MainLearnProvider>
       ),
     };
-  }, [actions, appLinks, goalId]);
+  }, [actions, appLinks, goalId, lessonId]);
 }

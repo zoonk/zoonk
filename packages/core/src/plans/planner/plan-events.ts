@@ -1,3 +1,4 @@
+import { readLessonRedos } from "../_utils/lesson-redos";
 import { continueAfterExam } from "./after-exam";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type BuildPlanInput } from "./build-plan";
@@ -8,6 +9,7 @@ import { holdOpenedDay } from "./opened-day";
 import { toIsoDate } from "./plan-calendar";
 import { type ExistingPlanItem } from "./plan-items";
 import { getCalendar } from "./plan-run-days";
+import { type LessonRedo } from "./plan-state";
 import { addPracticeDays } from "./practice-days";
 import {
   type DroppedUnit,
@@ -145,6 +147,7 @@ export function scheduleRunEvents({
   resolution,
   schedule,
   start,
+  unscheduledRedos,
   windows,
 }: {
   days: readonly PlanDay[];
@@ -156,6 +159,7 @@ export function scheduleRunEvents({
   resolution: MockResolution | null;
   schedule: { dropped: DroppedUnit[]; events: ScheduledEvent[]; units: ScheduledUnit[] };
   start: Date;
+  unscheduledRedos: LessonRedo[];
   windows: readonly unknown[];
 }) {
   const unmatched = input.settings.mockFunding.filter((entry) => !funded.matched.includes(entry));
@@ -175,7 +179,13 @@ export function scheduleRunEvents({
     planStart,
     resolution,
     saved: unmatched,
-    settings: input.settings,
+    settings: {
+      ...input.settings,
+      lessonRedos: [
+        ...unscheduledRedos,
+        ...readLessonRedos(input.settings).filter((redo) => redo.status === "done"),
+      ],
+    },
     start,
   });
 

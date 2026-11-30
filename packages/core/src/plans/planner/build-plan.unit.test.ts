@@ -86,6 +86,16 @@ function summarize(plan: Pick<ReturnType<typeof buildPlan>, "items">) {
 }
 
 describe(buildPlan, () => {
+  it("keeps the ordinary exam allocation when no deepening is active", () => {
+    const input = planInput({
+      goal: { dailyMinutes: 12, kind: "exam", targetDate: addDays(TODAY, 13) },
+    });
+
+    expect(buildPlan({ ...input, settings: { ...input.settings, deepenings: [] } })).toStrictEqual(
+      buildPlan(input),
+    );
+  });
+
   it("keeps the current chapter and counts all work when an undated schedule shrinks", () => {
     const graph = {
       phases: [

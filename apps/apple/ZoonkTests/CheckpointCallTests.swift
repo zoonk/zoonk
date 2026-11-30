@@ -9,7 +9,7 @@ final class CheckpointCallTests: XCTestCase {
   func testACallOpenedAgainShowsWhatTheServerSaysNow() async {
     let transport = CheckpointCallTransport(bodies: [
       #"{"status":"earlierFirst","reason":"lessons"}"#,
-      #"{"status":"preparing","unitTitle":"At the café"}"#,
+      #"{"challenge":"boss","status":"preparing","unitTitle":"At the café"}"#,
     ])
     let voice = VoiceServices(
       clients: APIClientFactory(

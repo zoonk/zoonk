@@ -193,6 +193,47 @@ describe("language checkpoint calls", () => {
     expect(createLiveCallSession).toHaveBeenCalledOnce();
   });
 
+  it("keeps a phase call the learner started open after Plus lapses, and locks one not started", async () => {
+    const { block, boss, user } = await reachedCheckpointFixture({ speaking: 1 });
+    const call = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
+
+    if (call.status !== "ready") {
+      throw new Error("Expected the saved checkpoint call");
+    }
+
+    await connectTestCall(call.conversationId);
+
+    await prisma.subscription.updateMany({
+      data: { status: "canceled" },
+      where: { referenceId: user.id },
+    });
+
+    await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
+      conversationId: call.conversationId,
+      status: "ready",
+    });
+
+    await expect(
+      startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
+    ).resolves.toMatchObject({ conversationId: call.conversationId, status: "ready" });
+
+    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
+      challenge: { locked: false },
+      status: "ready",
+    });
+
+    const unstarted = await studySessionBlockFixture({
+      kind: "checkpoint",
+      payload: readBlockPayload(block),
+      position: 1,
+      sessionId: block.sessionId,
+    });
+
+    await expect(
+      startLanguageConversation({ blockId: unstarted.id, kind: "checkpoint" }),
+    ).resolves.toStrictEqual({ status: "plusRequired" });
+  });
+
   it("opens a call past an unstarted phase challenge", async () => {
     const { block, earlier } = await waitingCheckpointFixture({ reason: "challenge" });
 
@@ -372,6 +413,7 @@ describe("language checkpoint calls", () => {
     const { block, renting, user } = await reachedCheckpointFixture({ speaking: 2 });
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
+      challenge: "boss",
       status: "preparing",
       unitTitle: renting.title,
     });

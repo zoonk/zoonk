@@ -32,10 +32,15 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.goalId;
     case "writeSecondTake":
       return followUp.input.skillId;
-    case "writeLesson":
-      return "lessonId" in followUp.input
-        ? followUp.input.lessonId
-        : `quick:${followUp.input.quickSkillId}`;
+    case "writeLesson": {
+      const { input } = followUp;
+
+      if ("deepeningChangeId" in input) {
+        return `deepening:${input.deepeningChangeId}`;
+      }
+
+      return "lessonId" in input ? input.lessonId : `quick:${input.quickSkillId}`;
+    }
     case "writeSentenceOrders":
       return followUp.input.lessonId;
     case "prepareContentFixMedia":

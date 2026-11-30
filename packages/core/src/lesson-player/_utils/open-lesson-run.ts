@@ -24,6 +24,7 @@ type OpenedRun = { clockId: string | null; isNew: boolean; run: LearningEvent };
 type ReopenedRun = Omit<OpenedRun, "isNew">;
 
 type RunSource = {
+  askedRedoBlockId: string | null;
   bindSession: boolean;
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
@@ -105,6 +106,7 @@ export async function reopenRunClock({
 }
 
 async function openRun({
+  askedRedoBlockId,
   bindSession,
   claim,
   lesson,
@@ -115,7 +117,7 @@ async function openRun({
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
   const [goalId, existing] = await Promise.all([
     findRunGoalId({ studySessionId, userId }),
-    findResumableRun(prisma, { lessonId: lesson.id, now, userId }),
+    findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 
   if (existing && (!bindSession || getRunStudySessionId(existing) === studySessionId)) {
@@ -137,7 +139,12 @@ async function openRun({
       return unchanged(usage);
     }
 
-    const resumable = await findResumableRun(tx, { lessonId: lesson.id, now, userId });
+    const resumable = await findResumableRun(tx, {
+      askedRedoBlockId,
+      lessonId: lesson.id,
+      now,
+      userId,
+    });
 
     if (resumable) {
       if (bindSession && studySessionId && getRunStudySessionId(resumable) !== studySessionId) {
@@ -167,6 +174,7 @@ async function openRun({
     const run = await startLearningEvent(tx, {
       contentIds: {
         lessonId: lesson.id,
+        ...(askedRedoBlockId && { askedRedoBlockId }),
         ...(lesson.homeChapterId && { chapterId: lesson.homeChapterId }),
         ...(studySessionId && { studySessionId }),
       },

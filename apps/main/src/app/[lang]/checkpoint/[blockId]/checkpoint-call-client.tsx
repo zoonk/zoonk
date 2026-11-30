@@ -4,7 +4,10 @@ import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { learnerStaying } from "@/lib/learner/learner-store";
 import { runWhenIdle } from "@/lib/run-when-idle";
-import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
+import {
+  type CheckpointChallenge,
+  type LanguageConversationIntro,
+} from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { CheckpointCallPreparing } from "@zoonk/learn/language/conversation/checkpoint-call-preparing";
@@ -111,15 +114,18 @@ export function CheckpointCallPreviewClient({
 
 export function CheckpointCallClient({
   blockId,
+  challenge,
   unitTitle,
 }: {
   blockId: string;
+  challenge: CheckpointChallenge;
   unitTitle: string;
 }) {
   const startConversation = useOpenLanguageConversation();
 
   return (
     <CheckpointCallPreparing
+      challenge={challenge}
       exitHref="/today"
       onStart={() => startConversation({ blockId, kind: "checkpoint" })}
       unitTitle={unitTitle}

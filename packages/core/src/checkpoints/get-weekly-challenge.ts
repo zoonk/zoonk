@@ -1,17 +1,25 @@
 import "server-only";
-import { type PlanItem } from "@zoonk/db";
+import { type Goal, type PlanItem } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { getExamPrepAccess as getTierExamPrep } from "../entitlements/limits";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readSavedPlan } from "../learner/facts/saved-plan";
+import { readActiveSubscription } from "../learner/facts/subscription";
+import { readTodayPlanSession } from "../learner/facts/today-plan-session";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { getExamPrepAccess } from "../sessions/_utils/exam-access";
+import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { getOfferQuestions, readBossOffer } from "./_utils/challenge-offer";
-import { findNextWeeklyItem } from "./_utils/load-weekly-challenge";
+import {
+  type SavedWeeklyFormat,
+  findNextWeeklyItem,
+  readSavedWeeklyFormat,
+} from "./_utils/load-weekly-challenge";
 import { loadMockCard } from "./_utils/mock-card";
+import { isWeeklyCall } from "./_utils/weekly-call";
 import { getChallengeAccess } from "./challenge-contract";
 import {
   EXAM_DAY_CHECKLIST,
@@ -21,6 +29,7 @@ import {
 
 type WeeklyChallenge = {
   access: "open" | "plusRequired" | "preparing";
+  call: boolean;
   brainPower: number;
   checklist: ExamDayChecklistItem[];
   conditions: MockConditions | null;
@@ -36,7 +45,7 @@ type WeeklyChallenge = {
 };
 
 /** Returns null while the saved question count is unknown. */
-export function getWeeklyQuestions({
+function getWeeklyQuestions({
   conditions,
   item,
 }: {
@@ -44,6 +53,75 @@ export function getWeeklyQuestions({
   item: Pick<PlanItem, "facts" | "kind">;
 }): number | null {
   return conditions?.questions ?? getOfferQuestions(readBossOffer({ item }));
+}
+
+/** `savedCall` is the format of the item's block when today already holds one. */
+export async function loadWeeklySize({
+  conditions,
+  goal,
+  item,
+  savedCall,
+  userId,
+}: {
+  conditions: Pick<MockConditions, "questions"> | null | undefined;
+  goal: Parameters<typeof isWeeklyCall>[0]["goal"];
+  item: Pick<PlanItem, "facts" | "kind">;
+  savedCall: boolean | undefined;
+  userId: string;
+}): Promise<Pick<WeeklyChallenge, "call" | "questions">> {
+  const call =
+    savedCall ??
+    (item.kind !== "mock" &&
+      (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId })));
+
+  return { call, questions: call ? 0 : getWeeklyQuestions({ conditions, item }) };
+}
+
+/** The format of the item's block on today's saved day, when it holds one. */
+export async function readTodayWeeklyFormat({
+  goal,
+  planItemId,
+  timeZone,
+}: {
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "userId">;
+  planItemId: string;
+  timeZone: string;
+}): Promise<SavedWeeklyFormat | null> {
+  const day = await readTodayPlanSession(goal.userId, goal.id, timeZone);
+
+  const block = day?.blocks.find(
+    (candidate) =>
+      candidate.kind === "checkpoint" && readBlockPayload(candidate).planItemId === planItemId,
+  );
+
+  return block
+    ? readSavedWeeklyFormat({ block, goal, readSubscription: readActiveSubscription })
+    : null;
+}
+
+async function loadSavedWeeklySize({
+  conditions,
+  goal,
+  item,
+  timeZone,
+}: {
+  conditions: MockConditions | null;
+  goal: Parameters<typeof readTodayWeeklyFormat>[0]["goal"] &
+    Parameters<typeof isWeeklyCall>[0]["goal"];
+  item: Pick<PlanItem, "facts" | "id" | "kind">;
+  timeZone: string;
+}) {
+  const saved = await readTodayWeeklyFormat({ goal, planItemId: item.id, timeZone });
+
+  const size = await loadWeeklySize({
+    conditions,
+    goal,
+    item,
+    savedCall: saved?.call,
+    userId: goal.userId,
+  });
+
+  return { plusRequired: Boolean(saved?.plusRequired), size };
 }
 
 export type WeeklyChallengeResult =
@@ -95,11 +173,12 @@ export async function getWeeklyChallenge({
     : null;
 
   const conditions = card?.conditions ?? null;
+  const { plusRequired, size } = await loadSavedWeeklySize({ conditions, goal, item, timeZone });
 
   return {
     challenge: {
       access: getChallengeAccess({
-        plusRequired: isMock && !access.includesMockExams,
+        plusRequired: isMock ? !access.includesMockExams : plusRequired,
         preparing: card?.preparing,
       }),
       brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
@@ -108,7 +187,7 @@ export async function getWeeklyChallenge({
       date: item.scheduledFor,
       kind: isMock ? "mock" : "mixed",
       planItemId: item.id,
-      questions: getWeeklyQuestions({ conditions, item }),
+      ...size,
       startTime: card?.startTime ?? goal.studyTime,
       timeZone: card?.startTime ? card.timeZone : null,
       title: item.titleSnapshot.trim() || null,

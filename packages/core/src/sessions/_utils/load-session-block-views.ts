@@ -111,7 +111,7 @@ export async function loadSessionBlockViews({
         blockedTestOutChapters: blockedChapters,
         blocks: session.blocks,
         dayOpen: isStudyBlockSkipDayOpen({ now, session, timeZone }),
-        goalKind: session.goal?.kind,
+        goalKind: session.goal?.kind ?? null,
         oftenTestedSkillIds,
         pendingMistakeMinutes,
         preparing,

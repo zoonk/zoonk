@@ -2360,7 +2360,7 @@
             }
           },
           "402": {
-            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free or after Plus lapses, a mock without mocks in the plan. Error code: PLUS_REQUIRED.",
+            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses, a mock without mocks in the plan. Error code: PLUS_REQUIRED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8369,7 +8369,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Starts a live conversation: practice for a unit (1 to 5 minutes), a language goal's Plus-only phase/final checkpoint call (its length set by the learner's level; 402 PLUS_REQUIRED for Free or lapsed learners), a speaking mock of the exam the goal prepares for (IELTS or TOEFL iBT), or one task of a DELE, DELF or DALF, Goethe-Zertifikat or Cambridge English speaking paper (kind examSpeaking, Plus only: 402 PLUS_REQUIRED otherwise), with a new card each time and the call as long as the task's official time; a task whose shortest official time doesn't fit the call time left today or this month is refused with 429 CONVERSATION_LIMIT_REACHED (`details` names the period) before any card is written. A call whose scenario, mock or task card isn't written yet answers 202 with the run writing it, having started nothing (a checkpoint's block stays as it was): follow it, then send the same request again. The server writes calls the learner may start soon ahead, and the next mock or task card when a call ends, so this is rare. A checkpoint call then starts or resumes its study block; unfinished earlier lessons or phase challenges refuse it. The character speaks at the learner's speaking level, an exam's examiner or partner at the exam's. Nothing is charged until the call connects.",
+        "description": "Starts a live conversation: practice for a unit (1 to 5 minutes), a language goal's Plus-only phase/final checkpoint call (its length set by the learner's level; 402 PLUS_REQUIRED for Free learners, and after Plus lapses for a call not opened yet), a speaking mock of the exam the goal prepares for (IELTS or TOEFL iBT), or one task of a DELE, DELF or DALF, Goethe-Zertifikat or Cambridge English speaking paper (kind examSpeaking, Plus only: 402 PLUS_REQUIRED otherwise), with a new card each time and the call as long as the task's official time; a task whose shortest official time doesn't fit the call time left today or this month is refused with 429 CONVERSATION_LIMIT_REACHED (`details` names the period) before any card is written. A call whose scenario, mock or task card isn't written yet answers 202 with the run writing it, having started nothing (a checkpoint's block stays as it was): follow it, then send the same request again. The server writes calls the learner may start soon ahead, and the next mock or task card when a call ends, so this is rare. A checkpoint call then starts or resumes its study block; unfinished earlier lessons or phase challenges refuse it. The character speaks at the learner's speaking level, an exam's examiner or partner at the exam's. Nothing is charged until the call connects.",
         "operationId": "startLanguageConversation",
         "summary": "Start a live conversation",
         "requestBody": {
@@ -25785,6 +25785,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -26014,6 +26015,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -30428,6 +30430,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -30657,6 +30660,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -35836,6 +35840,7 @@
                     "enum": [
                       "again",
                       "anotherWay",
+                      "asked",
                       "missed"
                     ]
                   },
@@ -40247,7 +40252,7 @@
           },
           "call": {
             "nullable": true,
-            "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true; null for every other challenge",
+            "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
             "type": "object",
             "properties": {
               "goals": {
@@ -40361,7 +40366,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`, and a completed language challenge keeps `status` `done` with `locked` true after Plus lapses. Starting rechecks the subscription"
+            "description": "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`. After Plus lapses, a language call the learner opened today keeps `locked` false and its own `status`, while later calls lock. Starting rechecks the subscription"
           },
           "minutes": {
             "nullable": true,
@@ -42692,6 +42697,17 @@
       "LanguageConversationIntro": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -42791,6 +42807,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -43209,6 +43226,16 @@
       "LanguageCheckpointCallPreparing": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ],
+            "description": "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`)"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -43220,6 +43247,7 @@
           }
         },
         "required": [
+          "challenge",
           "status",
           "unitTitle"
         ],
@@ -46466,6 +46494,215 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "deepen": {
+            "type": "object",
+            "properties": {
+              "donors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "area": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "priority"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "correct": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "strength"
+                              ]
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "correct",
+                            "kind",
+                            "total"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "priority",
+                                "strength",
+                                "__unknown_api_union_tag__"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "type": "object"
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "lessons": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "area",
+                    "evidence",
+                    "lessons"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "incoming": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "redo"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ready"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "new"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null,
+                            "__unknown_api_value__"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "kind",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "redo",
+                            "ready",
+                            "new",
+                            "__unknown_api_union_tag__"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              "keptArea": {
+                "nullable": true,
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "donors",
+              "incoming",
+              "keptArea",
+              "topic"
+            ],
+            "additionalProperties": false
+          },
           "effect": {
             "nullable": true,
             "description": "What applying the change does, previewed against the current plan; Today carries no proposal whose preview would change nothing. Null when the plan is not ready or its operations cannot apply, and then the change can't be applied",
@@ -46580,6 +46817,98 @@
                   "required": [
                     "kind",
                     "skills"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "anchorLessonId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "donorLessonIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "deepenTopic"
+                      ]
+                    },
+                    "lessonIds": {
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "objective": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "payFrom": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "redo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "minutes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "skillId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "write": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "anchorLessonId",
+                    "kind",
+                    "lessonIds",
+                    "objective",
+                    "redo",
+                    "requestId",
+                    "skillId",
+                    "write"
                   ],
                   "additionalProperties": false
                 },
@@ -46759,6 +47088,7 @@
                         "setAreaStart",
                         "setExtras",
                         "addSkills",
+                        "deepenTopic",
                         "setTools",
                         "followNotice",
                         "setNoticeDate",
@@ -47417,6 +47747,7 @@
                   "setAreaStart",
                   "setExtras",
                   "addSkills",
+                  "deepenTopic",
                   "setTools",
                   "followNotice",
                   "setNoticeDate",
@@ -51237,6 +51568,17 @@
       "LanguageConversation": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -51453,6 +51795,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -51984,6 +52327,17 @@
       "CompletedLanguageConversation": {
         "type": "object",
         "properties": {
+          "challenge": {
+            "nullable": true,
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "type": "string",
+            "enum": [
+              "boss",
+              "finalBoss",
+              "weekly",
+              "__unknown_api_value__"
+            ]
+          },
           "character": {
             "type": "object",
             "properties": {
@@ -52275,6 +52629,7 @@
           }
         },
         "required": [
+          "challenge",
           "character",
           "exam",
           "examTask",
@@ -86322,6 +86677,7 @@
             "enum": [
               "again",
               "anotherWay",
+              "asked",
               "missed",
               "__unknown_api_value__"
             ]
@@ -86579,6 +86935,10 @@
                   true
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+              },
               "passMark": {
                 "type": "integer",
                 "minimum": 0,
@@ -86597,6 +86957,7 @@
               "rematch",
               "mock",
               "mockIdentity",
+              "call",
               "passMark",
               "timeLimitMinutes"
             ],
@@ -86629,6 +86990,10 @@
                   false
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+              },
               "passMark": {
                 "type": "integer",
                 "minimum": 0,
@@ -86646,6 +87011,7 @@
               "phase",
               "rematch",
               "mock",
+              "call",
               "passMark",
               "timeLimitMinutes"
             ],
@@ -95363,6 +95729,39 @@
                 "$ref": "#/components/schemas/OwnLevel"
               }
             ]
+          },
+          "pendingRedos": {
+            "description": "Requested lesson replays still pending and their next study day, when one is scheduled.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "lessonId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "lessonTitle": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "id",
+                "lessonId",
+                "lessonTitle"
+              ],
+              "additionalProperties": false
+            }
           },
           "phases": {
             "type": "array",
@@ -105253,6 +105652,7 @@
                   "enum": [
                     "again",
                     "anotherWay",
+                    "asked",
                     "missed",
                     "__unknown_api_value__"
                   ]
@@ -105734,6 +106134,7 @@
                                   "enum": [
                                     "again",
                                     "anotherWay",
+                                    "asked",
                                     "missed",
                                     "__unknown_api_value__"
                                   ]
@@ -109070,6 +109471,10 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+              },
               "checklist": {
                 "type": "array",
                 "items": {
@@ -109137,6 +109542,7 @@
             "required": [
               "access",
               "brainPower",
+              "call",
               "checklist",
               "conditions",
               "date",
@@ -110631,6 +111037,10 @@
                   "__unknown_api_value__"
                 ]
               },
+              "call": {
+                "type": "boolean",
+                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+              },
               "date": {
                 "nullable": true,
                 "type": "string",
@@ -110674,6 +111084,7 @@
             },
             "required": [
               "access",
+              "call",
               "date",
               "kind",
               "planItemId",

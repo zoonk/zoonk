@@ -1,4 +1,4 @@
-import { type StudySessionBlock } from "@zoonk/db";
+import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -31,6 +31,8 @@ const drillSchema = z.object({
 });
 
 const checkpointSchema = z.object({
+  /** A weekly challenge built as a live call, decided when its day was built. */
+  call: z.literal(true).optional(),
   kind: z.enum(["boss", "finalBoss", "weekly"]),
   /** Weekly Big Challenges of exam goals are mock exams: they feed the estimated score. */
   mock: z.boolean(),
@@ -72,6 +74,7 @@ const blockPayloadSchema = z.object({
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  lessonRedoId: z.string().optional(),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })
@@ -142,6 +145,20 @@ export function isLearnerSkipped(block: { status: string; payload?: unknown }): 
     block.status === "skipped" &&
     readBlockPayload({ payload: block.payload ?? {} }).skippedAt !== undefined
   );
+}
+
+export function isCallCheckpoint({
+  checkpoint,
+  goalKind,
+}: {
+  checkpoint: BlockCheckpoint | null;
+  goalKind: GoalKind | null | undefined;
+}): boolean {
+  if (!checkpoint || checkpoint.mock) {
+    return false;
+  }
+
+  return checkpoint.kind === "weekly" ? checkpoint.call === true : goalKind === "language";
 }
 
 export function isRemedialPractice({

@@ -57,6 +57,30 @@ struct PlanPathSection: View {
   }
 }
 
+/// Main's `PendingRedoSection`: the lessons the learner asked to redo, each on the day it comes.
+struct PlanPendingRedoSection: View {
+  let plan: GoalPlan
+
+  var body: some View {
+    if let redos = plan.pendingRedos, !redos.isEmpty {
+      PageSection {
+        ForEach(redos) { redo in
+          PlanMarkedRow(
+            title: Text(verbatim: redo.lessonTitle),
+            when: redo.date.map { PlanWhen.near($0, today: plan.today) }
+          ) {
+            Image(systemName: "arrow.counterclockwise")
+              .foregroundStyle(Color(.foreground))
+              .accessibilityLabel(Text("Redo", tableName: "Tutor"))
+          }
+        }
+      } header: {
+        SectionTitle(Text("Lessons to redo", tableName: "Plan"))
+      }
+    }
+  }
+}
+
 struct PlanPathRows: View {
   let context: PlanContext
 
@@ -564,6 +588,17 @@ enum PlanWhen: View {
   }
 }
 
+extension PlanWhen {
+  /// A day the plan holds soon: "Today" and "Tomorrow" in words, its date after that.
+  static func near(_ day: String, today: String) -> PlanWhen {
+    switch PlanDate.days(from: today, to: day) {
+    case ...0: .words(Text("Today", tableName: "Tutor"))
+    case 1: .words(Text("Tomorrow", tableName: "Tutor"))
+    default: .date(Text(verbatim: PlanDate.text(day, today: today)))
+    }
+  }
+}
+
 extension PlanDate {
   static func estimate(_ isoDate: String, today: String, month: Bool = false) -> (
     text: String, spoken: String
@@ -624,6 +659,7 @@ struct PlanSyllabusSection: View {
   var choices: [GoalPlan.ExamChoice] = []
   var change: (_ group: String) -> Void = { _ in }
   var testRow: PlanTestRow?
+  var redos: PlanPendingRedoSection?
 
   var body: some View {
     let isExam = goalKind == .exam
@@ -650,6 +686,8 @@ struct PlanSyllabusSection: View {
         EmptyView()
       }
     }
+
+    redos
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)

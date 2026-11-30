@@ -308,6 +308,7 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
     case again
     /// A second lesson that explains the skill another way.
     case anotherWay
+    case asked
     /// A lesson written for a skill they keep missing that had none.
     case missed
   }
@@ -335,6 +336,7 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
       let fullLength: Bool
     }
 
+    let call: Bool
     let kind: String
     let mock: Bool
     let mockIdentity: MockIdentity?

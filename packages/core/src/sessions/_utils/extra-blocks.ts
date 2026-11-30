@@ -339,5 +339,6 @@ export async function appendExtraBlocks({
     answeredItemIds: new Set(),
     block: first,
     blocks: [...session.blocks, ...blocks],
+    goalKind: session.goal?.kind ?? null,
   });
 }

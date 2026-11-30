@@ -16,6 +16,10 @@ export function getBlockReason(
 ): PlanItemReason {
   const payload = readBlockPayload(block);
 
+  if (payload.returning === "asked") {
+    return "askedRedo";
+  }
+
   if (payload.extra) {
     return "extraPractice";
   }

@@ -157,8 +157,16 @@ const objectiveViewSchema = z.object({
   met: z.boolean(),
 });
 
+export const checkpointChallengeSchema = z.enum(["boss", "finalBoss", "weekly"]);
+
 export const languageConversationViewSchema = z
   .object({
+    challenge: checkpointChallengeSchema
+      .nullable()
+      .meta({
+        description:
+          "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+      }),
     character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
     exam: speakingMockExamSchema
       .nullable()

@@ -4,7 +4,7 @@ import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../../sess
 import { loadSkillSubjects } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type ChallengeTopic } from "../challenge-contract";
 import { getOfferSkillIds } from "./challenge-offer";
-import { type OwnedChallenge, isLanguageCall } from "./owned-challenge";
+import { type OwnedChallenge } from "./owned-challenge";
 
 async function loadPayloadSkillIds(payload: BlockPayload): Promise<string[]> {
   const itemIds = getBlockItemIds(payload);
@@ -47,12 +47,14 @@ async function nameSkills(skillIds: readonly string[]): Promise<Map<string, stri
 
 export async function loadChallengeTopics({
   block,
+  call,
   challenge,
 }: {
   block: Pick<StudySessionBlock, "payload"> | null;
+  call: boolean;
   challenge: OwnedChallenge;
 }): Promise<ChallengeTopic[]> {
-  if (challenge.item.kind === "mock" || isLanguageCall(challenge)) {
+  if (challenge.item.kind === "mock" || call) {
     return [];
   }
 

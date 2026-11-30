@@ -1,3 +1,4 @@
+import { sumBlockMinutes } from "@zoonk/core/sessions/block-minutes";
 import { type DayState } from "@zoonk/core/sessions/day-state";
 import { type SessionMinutes } from "@zoonk/core/sessions/session-minutes";
 import { type DayStep } from "../session/session-types";
@@ -12,10 +13,6 @@ type TimedDay = {
   minutes: Pick<SessionMinutes, "left">;
   state: DayState;
 };
-
-function sumMinutes(blocks: readonly Pick<DayStep, "estimatedMinutes">[]): number {
-  return blocks.reduce((total, block) => total + block.estimatedMinutes, 0);
-}
 
 /** A finished day says what was studied; any other day says the server's time left, never a sum of its rows. */
 export function getDayTime({
@@ -40,6 +37,7 @@ export function getHeldMinutes(day: Omit<TimedDay, "state">): number {
 
   return Math.max(
     0,
-    day.minutes.left - sumMinutes(day.blocks.filter((block) => !block.extra && !isFinished(block))),
+    day.minutes.left -
+      sumBlockMinutes(day.blocks.filter((block) => !block.extra && !isFinished(block))),
   );
 }

@@ -444,6 +444,7 @@ class TodayFlowTest {
     private fun weeklyChallenge(date: String) =
         buildJsonObject {
             put("access", "open")
+            put("call", false)
             put("date", date)
             put("kind", "mixed")
             put("planItemId", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d51")

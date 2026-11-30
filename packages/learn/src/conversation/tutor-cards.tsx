@@ -49,10 +49,14 @@ export type TutorCards = {
 
 export type TutorCardActions = { decide: DecideTutorPlanChange; tools: TutorToolActions };
 
-export function getTutorCards({ decide, tools }: TutorCardActions): TutorCards {
+export function getTutorCards({
+  decide,
+  tools,
+  lessonId,
+}: TutorCardActions & { lessonId?: string }): TutorCards {
   return {
     renderPlanChange: ({ change, onAnswered }) => (
-      <PlanChangeCard change={change} decide={decide} onAnswered={onAnswered} />
+      <PlanChangeCard change={change} decide={decide} lessonId={lessonId} onAnswered={onAnswered} />
     ),
     renderToolOffer: (offer) => <ToolOfferCard actions={tools} offer={offer} />,
   };

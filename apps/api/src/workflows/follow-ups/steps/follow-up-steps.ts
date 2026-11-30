@@ -8,6 +8,7 @@ import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-less
 import { ensureSecondTake } from "@zoonk/core/library/second-takes/ensure-second-take";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import { requestChapterMindMapFor } from "@zoonk/core/mind-maps/request-chapter-mind-map";
+import { prepareDeepeningLesson } from "@zoonk/core/plans/prepare-deepening-lesson";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 
@@ -37,6 +38,14 @@ type OwedLesson = Extract<FollowUp, { kind: "writeLesson" | "writeSecondTake" }>
 async function findOwedLessonId(input: OwedLesson, userId: string) {
   if ("skillId" in input) {
     return ensureSecondTake({ skillId: input.skillId, userId });
+  }
+
+  if ("deepeningChangeId" in input) {
+    return prepareDeepeningLesson({
+      changeId: input.deepeningChangeId,
+      goalId: input.goalId,
+      userId,
+    });
   }
 
   if ("quickSkillId" in input) {
@@ -70,7 +79,7 @@ export async function requestLessonWritingStep(
         analytics: writing.analytics,
         forExam: writing.forExam,
         lessonId,
-        remedial: !("lessonId" in input),
+        remedial: "skillId" in input || "quickSkillId" in input,
         wait: "learner",
       }
     : null;

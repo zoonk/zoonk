@@ -18,16 +18,22 @@ struct CheckpointCallIntro: View {
   var body: some View {
     content
       .loads(call)
-      .studySkipOptions(isStarting ? nil : .task(.block(blockId)))
-      .navigationTitle(
-        Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
-      )
+      .studySkipOptions(isStarting && !isWriting ? nil : .task(.block(blockId)))
+      .navigationTitle(ConversationTitle.checkpoint(weekly: isWeekly))
       .onDisappear { starting?.cancel() }
       .onChange(of: call.value, initial: true) { _, value in
         if case .LanguageCheckpointCallEarlierFirst? = value {
           router.showRoot(of: .today)
         }
       }
+  }
+
+  private var isWeekly: Bool {
+    switch call.value {
+    case .LanguageCheckpointCallIntro(let preview)?: preview.intro.challenge == .weekly
+    case .LanguageCheckpointCallPreparing(let preparing)?: preparing.challenge == .weekly
+    default: false
+    }
   }
 
   @ViewBuilder

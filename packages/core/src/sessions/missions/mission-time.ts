@@ -1,4 +1,5 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { type MissionKind } from "./catalog";
 
@@ -44,8 +45,5 @@ export function getMissionMinutes({
     return OUTSIDE_MINUTES[kind];
   }
 
-  return blocks
-    .filter((block) => block.status !== "completed")
-    .slice(0, left)
-    .reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0);
+  return sumBlockMinutes(blocks.filter((block) => block.status !== "completed").slice(0, left));
 }

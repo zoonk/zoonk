@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type StudySessionBlock } from "@zoonk/db";
 import { findActiveSubscription } from "../../auth/subscription";
-import { readBlockPayload } from "../../sessions/block-payload";
+import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 
 /**
  * Free language plans show the Plus call, but progress never depends on a locked challenge.
@@ -21,6 +21,33 @@ export async function arePhaseChallengesRequired({
 
 type PhaseBlock = Pick<StudySessionBlock, "kind" | "payload" | "status">;
 
+/** Only a call the learner hasn't started locks without Plus; one started or finished stays theirs. */
+function isLockedPhaseChallenge(block: PhaseBlock): boolean {
+  return (
+    block.status === "pending" &&
+    block.kind === "checkpoint" &&
+    isCallCheckpoint({ checkpoint: readBlockPayload(block).checkpoint, goalKind: "language" })
+  );
+}
+
+export async function isPhaseChallengeLocked({
+  block,
+  goalKind,
+  readSubscription,
+  userId,
+}: {
+  block: PhaseBlock;
+  goalKind: Goal["kind"];
+  readSubscription?: typeof findActiveSubscription;
+  userId: string;
+}): Promise<boolean> {
+  return (
+    isLockedPhaseChallenge(block) &&
+    !(await arePhaseChallengesRequired({ goalKind, readSubscription, userId }))
+  );
+}
+
+/** Only a language plan locks its challenges, so the blocks it hides are its calls. */
 export function withoutLockedPhaseChallenges<Block extends PhaseBlock>({
   blocks,
   phaseChallengesRequired,
@@ -32,18 +59,7 @@ export function withoutLockedPhaseChallenges<Block extends PhaseBlock>({
     return [...blocks];
   }
 
-  return blocks.filter((block) => {
-    const checkpoint = readBlockPayload(block).checkpoint;
-
-    return (
-      block.status === "completed" ||
-      block.status === "skipped" ||
-      block.kind !== "checkpoint" ||
-      !checkpoint ||
-      checkpoint.mock ||
-      checkpoint.kind === "weekly"
-    );
-  });
+  return blocks.filter((block) => !isLockedPhaseChallenge(block));
 }
 
 export function shouldRefillAfterEntitlementLapse({
