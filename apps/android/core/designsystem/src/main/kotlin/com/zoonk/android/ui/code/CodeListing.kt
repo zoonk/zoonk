@@ -381,7 +381,7 @@ fun CodeLineText(
     val drawn = if (wraps) wrapHang.indent(indent, deepest, column, fontSize, hang) else DrawnIndent.None
     val text = remember(styled, drawn) { drawn.on(styled) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val arrow = painterResource(R.drawable.ic_subdirectory_arrow_right)
+    val arrow = painterResource(R.drawable.ic_corner_down_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
 
     Text(

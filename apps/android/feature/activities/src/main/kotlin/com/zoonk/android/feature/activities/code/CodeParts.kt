@@ -209,7 +209,7 @@ internal fun CodeLineField(
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
     val drawn = if (wraps) hang.indent(codeIndent(state.text.toString()), deepest, column, fontSize) else DrawnIndent.None
     var rows by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
-    val arrow = painterResource(R.drawable.ic_subdirectory_arrow_right)
+    val arrow = painterResource(R.drawable.ic_corner_down_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
 
     BasicTextField(
