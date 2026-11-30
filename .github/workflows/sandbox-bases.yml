@@ -2,13 +2,21 @@ name: Code Runner Bases
 
 # Builds each server-run language's Vercel Sandbox base whose recipe is new, then checks a fork of
 # it the way a learner's run forks it: hello prints hello, a broken program reports its line, and
-# the learner can't sudo, write outside its directory, connect out or outlive its limit. A base that
-# passed once isn't checked again, so a run without recipe changes only looks the bases up.
+# the learner can't sudo, write outside its directory, connect out or outlive its limit. The check
+# runs on every base each time, since the code that runs and reads a fork can change without
+# changing the base.
 #
-# On a PR that touches the code runner, so a broken recipe fails before merge, and from `ci.yml` on
-# every push to `main` and on tags, so a release's required CI covers the bases it forks.
+# On a PR that touches the code runner, so a broken recipe fails before merge; from `ci.yml` on
+# every push to `main` and on tags, so a release's required CI covers the bases it forks; and from a
+# preview, for its PR's recipes.
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: The commit to build from; the caller's own by default.
+        type: string
+        required: false
+        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -37,6 +45,8 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

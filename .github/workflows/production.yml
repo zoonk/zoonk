@@ -59,8 +59,8 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
-          cache: true
-          save-cache: false
+          # The 549 packages this needs download faster than the full store's cache restores.
+          cache: false
           install: false
       - name: Install the deploy scripts and Prisma
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db

@@ -34,7 +34,9 @@ export async function request({
     throw new Error(`${url.hostname}${url.pathname}: HTTP ${response.status}`);
   }
 
-  const data: unknown = await response.json();
+  // Some writes, such as a promotion, answer with an empty body.
+  const text = await response.text();
+  const data: unknown = text ? JSON.parse(text) : null;
   return data;
 }
 

@@ -43,13 +43,31 @@ function intercept(handler: (call: Call) => unknown): undefined {
   });
 }
 
+/**
+ * Vercel's answers for staging and production: a build is ready on its domain, a promotion is
+ * accepted, and each production domain serves the build the test named after its project.
+ */
+function productionResponse(call: Call) {
+  if (call.url.pathname.startsWith("/v10/projects/")) {
+    return {};
+  }
+
+  const domain = PROJECTS.find((project) => call.url.pathname.endsWith(project.productionDomain));
+
+  if (domain) {
+    return { id: domain.id };
+  }
+
+  return { aliasAssigned: true, readyState: "READY", url: "production.vercel.app" };
+}
+
 describe(deploy, () => {
   it("starts every production build before waiting for any one build to succeed", async () => {
     const submissions: Call[] = [];
     const barrier = Promise.withResolvers<boolean>();
 
     intercept(async (call) => {
-      if (call.method === "POST") {
+      if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
         submissions.push(call);
 
         if (submissions.length === PROJECTS.length) {
@@ -60,7 +78,7 @@ describe(deploy, () => {
         return { id: String(call.body.project) };
       }
 
-      return { aliasAssigned: true, readyState: "READY", url: "production.vercel.app" };
+      return productionResponse(call);
     });
 
     await deploy("production");
@@ -78,9 +96,49 @@ describe(deploy, () => {
       });
 
       expect(call.url.searchParams.get("withCache")).toBe("1");
-      expect(call.body).not.toHaveProperty("autoAssignCustomDomains", false);
+      expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
     }
+  });
+
+  it("puts every production app live together, once all three builds are ready", async () => {
+    const events: string[] = [];
+    const ready = new Set<string>();
+
+    intercept((call) => {
+      if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
+        return { id: String(call.body.project) };
+      }
+
+      if (call.url.pathname.startsWith("/v10/projects/")) {
+        events.push(`promote ${call.url.pathname.split("/").at(-1) ?? ""}`);
+        return {};
+      }
+
+      const id = call.url.pathname.split("/").at(-1) ?? "";
+
+      if (!id.includes(".")) {
+        ready.add(id);
+        events.push(`ready ${id}`);
+      }
+
+      return productionResponse(call);
+    });
+
+    await deploy("production");
+
+    const firstPromotion = events.findIndex((event) => event.startsWith("promote"));
+
+    const readyBeforePromotion = events
+      .slice(0, firstPromotion)
+      .filter((event) => event.startsWith("ready"));
+
+    expect(ready.size).toBe(PROJECTS.length);
+    expect(readyBeforePromotion).toHaveLength(PROJECTS.length);
+
+    expect(events.filter((event) => event.startsWith("promote")).toSorted()).toStrictEqual(
+      PROJECTS.map((project) => `promote ${project.id}`).toSorted(),
+    );
   });
 
   it("starts every preview build at once, pointing each app at the others' PR addresses", async () => {
@@ -187,12 +245,12 @@ describe(deploy, () => {
       const submissions: Call[] = [];
 
       intercept((call) => {
-        if (call.method === "POST") {
+        if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
           submissions.push(call);
           return { id: String(call.body.project) };
         }
 
-        return { aliasAssigned: true, readyState: "READY", url: `${target}.vercel.app` };
+        return productionResponse(call);
       });
 
       await deploy(target);
@@ -213,7 +271,14 @@ describe(deploy, () => {
     async (state) => {
       const completed: string[] = [];
 
+      const promoted: string[] = [];
+
       intercept((call) => {
+        if (call.url.pathname.startsWith("/v10/projects/")) {
+          promoted.push(call.url.pathname);
+          return {};
+        }
+
         if (call.method === "POST") {
           return { id: String(call.body.project) };
         }
@@ -230,6 +295,7 @@ describe(deploy, () => {
 
       await expect(deploy("production")).rejects.toThrow("1 production deployment(s) failed");
       expect(completed).toHaveLength(3);
+      expect(promoted).toHaveLength(0);
     },
   );
 });
@@ -283,12 +349,12 @@ describe("preview course cache access", () => {
       const submissions: Call[] = [];
 
       intercept((call) => {
-        if (call.method === "POST") {
+        if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
           submissions.push(call);
           return { id: String(call.body.project) };
         }
 
-        return { aliasAssigned: true, readyState: "READY", url: `${target}.vercel.app` };
+        return productionResponse(call);
       });
 
       await deploy(target);
