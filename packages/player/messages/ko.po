@@ -2035,11 +2035,6 @@ msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} exam
 msgstr "{passing, plural, =0 {통과한 예시는 #개예요(전체 {total}개).} other {예시 #개가 통과했어요(전체 {total}개).}}"
 
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "이 패턴은 실행할 수 없어요. 괄호가 모두 닫혔는지, 그룹 안과 밖에서 중복으로 반복하고 있지는 않은지 확인해 보세요."
-
-#: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
 msgid "Close the bracket to see your results."
 msgstr "괄호를 닫아 결과를 확인해 보세요."
@@ -2048,6 +2043,16 @@ msgstr "괄호를 닫아 결과를 확인해 보세요."
 msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
 msgstr "수식을 완성해 결과를 확인해 보세요."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "lwi3SK"
+msgid "Finish the pattern to see your results."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "D-AKbK"
+msgid "Don't repeat a group that already repeats."
+msgstr ""
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx

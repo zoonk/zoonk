@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formulaPlaceholder, isSpreadsheetFormula, shownFormula } from "./formula-notation";
-
-describe(isSpreadsheetFormula, () => {
-  it.each([
-    [["A1", "B1"], true],
-    [["aa12"], true],
-    [["p"], false],
-    [["A1", "rate"], false],
-    [[], false],
-  ])("reads %j", (names, expected) => {
-    expect(isSpreadsheetFormula(names)).toBe(expected);
-  });
-});
+import { formulaPlaceholder, shownFormula } from "./formula-notation";
 
 describe(formulaPlaceholder, () => {
   it.each([

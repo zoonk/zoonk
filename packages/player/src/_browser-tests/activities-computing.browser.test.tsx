@@ -2,7 +2,7 @@ import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   checkActivity,
@@ -327,6 +327,70 @@ describe("computing activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
   });
+
+  it("pattern tester: a spreadsheet formula needs * as a spreadsheet does", async () => {
+    openActivity({
+      content: engineModeFixtures.patternTester.spreadsheet,
+      template: "patternTester",
+    });
+
+    const formula = page.getByRole("textbox", { name: "Your formula" });
+    await formula.fill("=A1(1+B1)");
+    await expect.element(page.getByText("Can't read what comes after “=A1”.")).toBeVisible();
+    await formula.fill("=a1*(1+b1)");
+    await expect.element(page.getByText("2 of 2 examples pass.")).toBeVisible();
+  });
+
+  it("pattern tester: the status line never moves the examples, even in large text", async () => {
+    document.documentElement.style.fontSize = "200%";
+
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty("font-size");
+    });
+
+    await atViewport({ height: 812, width: 375 }, async () => {
+      openActivity({
+        content: engineModeFixtures.patternTester.algebra,
+        template: "patternTester",
+      });
+
+      const formula = page.getByRole("textbox", { name: "Your formula" });
+      const table = page.getByRole("table").element();
+      const tops: number[] = [];
+
+      const states = [
+        ["", "Results show as you type."],
+        ["5(p + 2", "Close the bracket to see your results."],
+        ["5(x + 2)", "There's no x in this task. Use p."],
+        ["5 3", "Can't read what comes after “5”."],
+        ["5p +", "Finish the formula to see your results."],
+        ["5(p + 2)", "3 of 3 examples pass."],
+      ] as const;
+
+      for (const [typed, status] of states) {
+        // oxlint-disable-next-line no-await-in-loop -- Each state is typed, shown and measured in turn.
+        await formula.fill(typed);
+        // oxlint-disable-next-line no-await-in-loop -- The line has to show the state before it's measured.
+        await expect.element(page.getByText(status)).toBeVisible();
+        tops.push(table.getBoundingClientRect().top);
+      }
+
+      expect(new Set(tops).size).toBe(1);
+    });
+  });
+
+  it("pattern tester: regex mode speaks only when a pattern can't run", async () => {
+    openActivity({ template: "patternTester" });
+    const pattern = page.getByRole("textbox", { name: "Your pattern" });
+    await expect.element(page.getByText("Results show as you type.")).not.toBeInTheDocument();
+    await pattern.fill(String.raw`(\d`);
+    await expect.element(page.getByText("Finish the pattern to see your results.")).toBeVisible();
+    await pattern.fill(String.raw`^\d{5}$`);
+
+    await expect
+      .element(page.getByText("Finish the pattern to see your results."))
+      .not.toBeInTheDocument();
+  });
 });
 
 describe("computing activities with a keyboard or a runaway program", () => {
@@ -379,7 +443,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
     const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("This pattern can't run.");
+    const cantRun = page.getByText("Don't repeat a group that already repeats.");
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
     await pattern.fill("^a+b$");

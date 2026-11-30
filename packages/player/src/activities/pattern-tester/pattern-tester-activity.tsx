@@ -1,11 +1,6 @@
 "use client";
 
-import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
-import {
-  type FormulaExampleResult,
-  readFormula,
-  testFormulaExamples,
-} from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
+import { isSpreadsheetFormula } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -21,10 +16,11 @@ import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-sn
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
-import { formulaPlaceholder, isSpreadsheetFormula, shownFormula } from "./formula-notation";
+import { formulaPlaceholder, shownFormula } from "./formula-notation";
 import { PatternHints } from "./pattern-hints";
-import { type RegexResults, countPassing, testRegex } from "./pattern-results";
-import { PatternStatus, type PatternStatusState } from "./pattern-status";
+import { type RegexResults, testRegex } from "./pattern-results";
+import { formulaResults, inputNames, passingSummary, patternState } from "./pattern-state";
+import { PatternStatus } from "./pattern-status";
 import { PatternTask } from "./pattern-task";
 import { RegexSampleList } from "./regex-samples";
 
@@ -60,31 +56,6 @@ function useRegexSnippets(): NamedSnippet[] {
     { before: "*", label: "*", name: t("Zero or more") },
     { before: "|", label: "|", name: t("Or") },
   ];
-}
-
-function inputNames(fields: Fields): string[] {
-  return fields.mode === "formula"
-    ? (fields.examples[0]?.inputs.map((input) => input.name) ?? [])
-    : [];
-}
-
-function formulaExamples(fields: Extract<Fields, { mode: "formula" }>): ActivityFormulaExample[] {
-  return fields.examples.map((example) => ({
-    inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-    output: example.output,
-  }));
-}
-
-/** The formula's result for each example, once it can be read with the task's inputs. */
-function formulaResults(fields: Fields, pattern: string): FormulaExampleResult[] | null {
-  if (fields.mode !== "formula" || readFormula(pattern, inputNames(fields)).kind !== "readable") {
-    return null;
-  }
-
-  return testFormulaExamples(pattern, {
-    examples: formulaExamples(fields),
-    tolerance: fields.tolerance,
-  });
 }
 
 function useFormulaSnippets(fields: Fields): NamedSnippet[] {
@@ -127,50 +98,6 @@ function useRegexResults(fields: Fields, pattern: string): RegexResults | null {
   return results;
 }
 
-function passingState(results: readonly { passes: boolean }[]): PatternStatusState {
-  return { kind: "passing", passing: countPassing(results), total: results.length };
-}
-
-function formulaState(fields: Fields, pattern: string): PatternStatusState {
-  const reading = readFormula(pattern, inputNames(fields));
-
-  if (reading.kind !== "readable") {
-    return reading;
-  }
-
-  return passingState(formulaResults(fields, pattern) ?? []);
-}
-
-function regexState(results: RegexResults | null): PatternStatusState {
-  if (results?.status === "invalid") {
-    return { kind: "invalidPattern" };
-  }
-
-  if (results?.status === "unavailable") {
-    return { kind: "unavailable" };
-  }
-
-  return results?.status === "tested"
-    ? passingState([...results.shouldMatch, ...results.shouldNotMatch])
-    : { kind: "empty" };
-}
-
-function patternState({
-  fields,
-  pattern,
-  regexResults,
-}: {
-  fields: Fields;
-  pattern: string;
-  regexResults: RegexResults | null;
-}): PatternStatusState {
-  if (!pattern.trim()) {
-    return { kind: "empty" };
-  }
-
-  return fields.mode === "formula" ? formulaState(fields, pattern) : regexState(regexResults);
-}
-
 export function PatternTesterActivity({
   answer,
   content,
@@ -196,8 +123,9 @@ export function PatternTesterActivity({
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
   const regexResults = useRegexResults(fields, pattern);
-  const status = patternState({ fields, pattern, regexResults });
-  const passesAll = status.kind === "passing" && status.passing === status.total;
+  const summary = passingSummary(fields, pattern, regexResults);
+  const status = patternState({ fields, pattern, regexResults, summary });
+  const passesAll = summary !== null && summary.passing === summary.total;
   const names = inputNames(fields);
 
   const formulaAlternative = isSpreadsheetFormula(names)
@@ -268,7 +196,12 @@ export function PatternTesterActivity({
       </div>
 
       <div className="flex flex-col gap-2">
-        <PatternStatus names={names} state={status} />
+        <PatternStatus
+          mode={fields.mode}
+          names={names}
+          state={status}
+          total={fields.mode === "formula" ? fields.examples.length : 0}
+        />
         <PatternExamples fields={fields} pattern={pattern} regexResults={regexResults} />
       </div>
 

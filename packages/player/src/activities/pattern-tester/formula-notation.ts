@@ -1,9 +1,4 @@
-const CELL = /^[A-Z]{1,3}\d+$/iu;
-
-/** Inputs named like spreadsheet cells (A1, B2) mean a spreadsheet formula; others are algebra. */
-export function isSpreadsheetFormula(names: readonly string[]): boolean {
-  return names.length > 0 && names.every((name) => CELL.test(name));
-}
+import { isSpreadsheetFormula } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 
 /** An example of how to write a formula with this task's inputs, in the notation it uses. */
 export function formulaPlaceholder(names: readonly string[]): string {

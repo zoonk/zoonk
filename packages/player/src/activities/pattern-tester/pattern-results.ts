@@ -4,10 +4,22 @@ import { type SampleMatch, runInSandbox } from "../_sandbox/sandbox-host";
 export type SampleResult = { match: SampleMatch; passes: boolean; sample: string };
 
 export type RegexResults =
-  | { status: "empty" | "invalid" | "unavailable" }
+  | { status: "empty" | "unfinished" | "unavailable" | "unsafe" }
   | { shouldMatch: SampleResult[]; shouldNotMatch: SampleResult[]; status: "tested" };
 
-/** A pattern still running at the sandbox's time limit reads as invalid, as it fails grading. */
+/** A pattern JavaScript can't compile yet, such as one with a bracket still open. */
+function isUnfinished(pattern: string): boolean {
+  try {
+    return !new RegExp(pattern, "u");
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * A pattern that compiles but is refused, or still runs at the sandbox's time limit, reads as
+ * unsafe, as it fails grading.
+ */
 export async function testRegex(
   pattern: string,
   samples: { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] },
@@ -19,7 +31,7 @@ export async function testRegex(
   const regex = compileSafeRegex(pattern);
 
   if (!regex) {
-    return { status: "invalid" };
+    return { status: isUnfinished(pattern) ? "unfinished" : "unsafe" };
   }
 
   const all = [...samples.shouldMatch, ...samples.shouldNotMatch];
@@ -35,7 +47,7 @@ export async function testRegex(
   }
 
   if (outcome.status !== "done") {
-    return { status: "invalid" };
+    return { status: "unsafe" };
   }
 
   const results = all.map((sample, index) => {

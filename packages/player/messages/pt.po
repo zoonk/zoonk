@@ -2035,11 +2035,6 @@ msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} exam
 msgstr "{passing, plural, =0 {# de {total} exemplos passaram.} one {# de {total} exemplos passou.} other {# de {total} exemplos passaram.}}"
 
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "Não é possível testar este padrão. Confira se os colchetes estão fechados e não repita um grupo que já contém uma repetição."
-
-#: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
 msgid "Close the bracket to see your results."
 msgstr "Feche o parêntese para ver os resultados."
@@ -2048,6 +2043,16 @@ msgstr "Feche o parêntese para ver os resultados."
 msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
 msgstr "Complete a fórmula para ver os resultados."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "lwi3SK"
+msgid "Finish the pattern to see your results."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "D-AKbK"
+msgid "Don't repeat a group that already repeats."
+msgstr ""
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
