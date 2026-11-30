@@ -10221,7 +10221,7 @@
     },
     "/library/lessons/{lessonId}/completions": {
       "post": {
-        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
+        "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
         "operationId": "createLibraryLessonCompletion",
         "security": [
           {
@@ -30200,6 +30200,16 @@
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
             "type": "string"
+          },
+          "unplayableStepIds": {
+            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         },
         "required": [
@@ -33550,6 +33560,16 @@
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
             "type": "string"
+          },
+          "unplayableMistakeIds": {
+            "description": "In a practice block, mistakes this app version can't show, left out of the run. The block counts them as served so it can finish; they stay open and aren't answers",
+            "maxItems": 1200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         },
         "required": [
@@ -42049,6 +42069,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -42350,6 +42374,10 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "title": {
+                "type": "string",
+                "description": "Aim for 120 characters or fewer."
               }
             },
             "required": [
@@ -46404,6 +46432,11 @@
                           ],
                           "type": "string",
                           "x-zoonk-unknown-tag": true
+                        },
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         }
                       },
                       "required": [
@@ -49669,6 +49702,18 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -58233,6 +58278,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "runs": {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 10000
                               }
                             },
                             "required": [
@@ -60930,6 +60980,11 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
                               }
                             },
                             "required": [
@@ -63244,6 +63299,16 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "solution": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "task": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
                               }
                             },
                             "required": [
@@ -69080,6 +69145,11 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
                       }
                     },
                     "required": [
@@ -69928,6 +69998,15 @@
                                   ],
                                   "type": "string",
                                   "x-zoonk-unknown-tag": true
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
+                                },
+                                "source": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "description": "Aim for 120 characters or fewer."
                                 }
                               },
                               "required": [
@@ -70750,6 +70829,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -72448,6 +72531,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "runs": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 10000
                                   }
                                 },
                                 "required": [
@@ -73639,6 +73727,11 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 40 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -74698,6 +74791,16 @@
                                     ],
                                     "type": "string",
                                     "x-zoonk-unknown-tag": true
+                                  },
+                                  "solution": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
                                   }
                                 },
                                 "required": [
@@ -76069,6 +76172,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -76757,6 +76864,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -77097,6 +77208,10 @@
                                 ],
                                 "type": "string",
                                 "x-zoonk-unknown-tag": true
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Aim for 120 characters or fewer."
                               }
                             },
                             "required": [
@@ -80561,6 +80676,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -81338,6 +81463,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -81958,6 +82087,10 @@
                             ],
                             "type": "string",
                             "x-zoonk-unknown-tag": true
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Aim for 120 characters or fewer."
                           }
                         },
                         "required": [
@@ -85147,6 +85280,16 @@
                         ],
                         "type": "string",
                         "x-zoonk-unknown-tag": true
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
@@ -85228,6 +85371,23 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skillId": {
+                "nullable": true,
+                "description": "The skill the screen teaches or checks, when it has its own",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -85902,6 +86062,11 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "goalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -91902,6 +92067,26 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "context": {
+                "nullable": true,
+                "description": "A situation shown before the question",
+                "type": "string"
+              },
+              "itemId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Answer with this item ID"
+              },
+              "skillId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Skill ID"
+              },
+              "question": {
+                "type": "string"
               }
             },
             "required": [
@@ -96941,6 +97126,11 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "estimatedMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -100400,6 +100590,10 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Aim for 120 characters or fewer."
                   }
                 },
                 "required": [
@@ -110510,6 +110704,12 @@
                     ],
                     "type": "string",
                     "x-zoonk-unknown-tag": true
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Preparation, from 0 to 1"
                   }
                 },
                 "required": [
@@ -112685,6 +112885,13 @@
                 ],
                 "type": "string",
                 "x-zoonk-unknown-tag": true
+              },
+              "ignoredFrom": {
+                "nullable": true,
+                "description": "UTF-16 offset where text exceeds the line limit",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [

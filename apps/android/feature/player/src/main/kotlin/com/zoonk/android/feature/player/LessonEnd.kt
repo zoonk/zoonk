@@ -45,6 +45,7 @@ import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.session.CatchUpLine
@@ -109,13 +110,7 @@ private fun AccessLayout(
     title: String,
     description: String?,
 ) {
-    LessonColumnBeforeFold {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
-        }
-    }
+    LessonColumnBeforeFold { LessonMessage(icon, title, description) }
 }
 
 /** A refused run never dead-ends: each refusal says why here, and [lessonAccessBar] holds its way on (main's `LessonAccessScreen`). */
@@ -142,14 +137,6 @@ fun LessonAccessScreen(
             )
         }
 
-        LessonRefusal.NotInApp -> {
-            AccessLayout(
-                R.drawable.ic_error,
-                stringResource(R.string.player_not_in_app_title),
-                stringResource(R.string.player_not_in_app_description),
-            )
-        }
-
         LessonRefusal.Failed -> {
             AccessLayout(
                 R.drawable.ic_error,
@@ -171,10 +158,6 @@ fun lessonAccessBar(
             // ✕ already leaves, so a lesson that isn't there offers the way on.
             LessonRefusal.NotFound -> {
                 R.string.not_found_go_home to { exits.replace(AppRoute.Today) }
-            }
-
-            LessonRefusal.NotInApp -> {
-                R.string.player_back to exits::close
             }
 
             LessonRefusal.Failed -> {

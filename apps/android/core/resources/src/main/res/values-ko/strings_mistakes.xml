@@ -24,6 +24,10 @@
   "mistakes_practice_not_saved": "a52d055ce3a2cea5d2bb98cb9ec0f4bb4918ae95c3a18b935e6ef728f57ff7bd",
   "mistakes_practice_title": "44d9d18aac7f7cf0cd7d76cd6336f2bff590737c4b59939cb351fbd3af15c29d",
   "mistakes_practice_topic": "291eeb8f91229dd5d56004c8bb37782dc6eaea98263076fa3bd0fcc415b4fb78",
+  "mistakes_practice_unsupported_description": "e2bd36bbec680a1dd5d631c8145e2f44f82bcaf901eb7289dfad9948b8618dcd",
+  "mistakes_practice_unsupported_description_one": "2888bff5cbbe957bce36293291262f8c14fc9e39d74521f3d3ca9a294cc785c6",
+  "mistakes_practice_unsupported_title": "32e1a40c3d86fcd54b2ca7d5107a8ff77fd0c5f770fb8f36a4ab807e833121d8",
+  "mistakes_practice_unsupported_title_one": "cda01c5dadc1b0af2e1a2ae26c3399c552a087e57c63e05c1cbafcf9e306962a",
   "mistakes_show_more": "d8f773766fe6c02ee2ad62e8859eacefaa1edc5a2b19a661adce6dc795b35701",
   "mistakes_tab_fixed": "db001deb7f1ffcdef29cb3e3469e7b7896a56506013325bee5e7425a127952c5",
   "mistakes_tab_open": "689bae731b01d27ce9433f2a184a2fd0074a90dc9b2f47307a3abedf4b95aec3"
@@ -63,6 +67,14 @@
     <string name="mistakes_practice_again">다시 연습하기</string>
     <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">완료</string>
+    <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title_one">이 오답을 연습하려면 최신 Zoonk가 필요해요</string>
+    <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description_one">앱을 업데이트하면 연습할 수 있어요.</string>
+    <!-- Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title">이 오답들을 연습하려면 최신 Zoonk가 필요해요</string>
+    <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description">앱을 업데이트하면 연습할 수 있어요.</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
     <string name="mistakes_practice_not_saved">아직 연습이 저장되지 않았어요</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->

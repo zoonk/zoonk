@@ -24,6 +24,10 @@
   "mistakes_practice_not_saved": "d3ee024be662a521fe4041d669f9cd8d1b3f88e9eb982086e105f46f1a762e0a",
   "mistakes_practice_title": "7edc98e6a1adcbc053fbde105dd356df5c21839db2def8015edf0f102e8cf02b",
   "mistakes_practice_topic": "e0166abd10cc6ba5d386a2e2cd1bd20c6b038a435e4a707952e37d46d7b5ed8e",
+  "mistakes_practice_unsupported_description": "df4c1f74a213fe28bf8eade59c779b101316fa7be3fad2d01acd9774fcdb3f83",
+  "mistakes_practice_unsupported_description_one": "bd6704db5d60359a76f82d43b86f917bdb81803ef20077a689c40e54de16a8e7",
+  "mistakes_practice_unsupported_title": "2f8567b4d0e460f447755f7721716cce8c5f2c86f07eb19d7c3855fc5f5bc086",
+  "mistakes_practice_unsupported_title_one": "d2ed0833030e34649e28eca03ca63c83aaef67df8a29c633db823dcdb8594646",
   "mistakes_show_more": "fc63f46d3e98564355dc30ec1c2fa22a93bbbc7989d81534a03d07236e5b4f8e",
   "mistakes_tab_fixed": "8f87c4e75da4f27442a89a6d4e4d6d1a49cc716e5fed1bb49b082c4b9b0f47bb",
   "mistakes_tab_open": "cbcbcc631797813a9d0114ce1dc0f44142a393914977e63ff2521c0bf36f03e5"
@@ -63,6 +67,14 @@
     <string name="mistakes_practice_again">もう一度練習する</string>
     <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">完了</string>
+    <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title_one">このミスには最新のZoonkが必要です</string>
+    <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description_one">練習するには、アプリを更新してください。</string>
+    <!-- Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title">これらのミスには最新のZoonkが必要です</string>
+    <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description">練習するには、アプリを更新してください。</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
     <string name="mistakes_practice_not_saved">練習内容はまだ保存されていません</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->

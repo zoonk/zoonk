@@ -37,6 +37,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
@@ -646,6 +647,62 @@ class MistakePracticeViewModelTest {
                     ?.get(task.step.id)
                     ?.checked,
             )
+        }
+
+    @Test
+    fun aMistakeOnAScreenTheAppCantShowIsLeftOutOfTheRun() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(practice(unplayableLessonEntry(), practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST))))
+            val started = started(viewModel(api))
+
+            assertEquals(listOf(FIRST_MISTAKE), started.read.tasks.map { it.mistakeId })
+            assertEquals(listOf(UNPLAYABLE_MISTAKE), started.read.leftOut)
+            assertEquals(RunPhase.Answering, started.run.phase)
+        }
+
+    @Test
+    fun aDayBlocksFinishNamesTheMistakesTheAppLeftOutSoTheBlockEndsPastThem() =
+        runTest(dispatcher) {
+            val read = practice(unplayableLessonEntry(), practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST)))
+            val api = FakeMistakesApi(read)
+            api.answer = { practiceFeedback(answerId = FIRST_ANSWER) }
+            val blockId = UUID.randomUUID()
+            val block = viewModel(api, key = PracticeKey(goalId = null, blockId = blockId))
+            started(block)
+            playToEnd(block)
+
+            val finish = api.finishes.single()
+            assertEquals(blockId, finish.blockId)
+            assertEquals(listOf(UUID.fromString(FIRST_ANSWER)), finish.answerIds)
+            assertEquals(listOf(UUID.fromString(UNPLAYABLE_MISTAKE)), finish.unplayableMistakeIds)
+
+            val notebookApi = FakeMistakesApi(read)
+            notebookApi.answer = { practiceFeedback(answerId = FIRST_ANSWER) }
+            val notebook = viewModel(notebookApi)
+            started(notebook)
+            playToEnd(notebook)
+            assertNull(notebookApi.finishes.single().unplayableMistakeIds)
+        }
+
+    @Test
+    fun aPracticeOfOnlyScreensTheAppCantShowAsksForAnUpdateAndADayBlockStillEnds() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(practice(unplayableLessonEntry()))
+            val alone = started(viewModel(api))
+            advanceUntilIdle()
+
+            assertTrue(alone.read.needsUpdate)
+            assertEquals(RunPhase.Finishing, alone.run.phase)
+            assertTrue(api.finishes.isEmpty())
+
+            val blockId = UUID.randomUUID()
+            val block = viewModel(api, key = PracticeKey(goalId = null, blockId = blockId))
+            assertTrue(started(block).read.needsUpdate)
+            advanceUntilIdle()
+
+            assertEquals(blockId, api.finishes.single().blockId)
+            assertEquals(emptyList<UUID>(), api.finishes.single().answerIds)
+            assertEquals(listOf(UUID.fromString(UNPLAYABLE_MISTAKE)), api.finishes.single().unplayableMistakeIds)
         }
 
     private companion object {

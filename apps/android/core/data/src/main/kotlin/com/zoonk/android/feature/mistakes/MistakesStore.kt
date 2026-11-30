@@ -254,10 +254,15 @@ class MistakesStore(
             },
         )
 
-    /** Each answer was counted as it came, so this adds only what's new and marks the end; a day's block completes with it, answered or not. */
+    /**
+     * Each answer was counted as it came, so this adds only what's new and marks the end; a day's block completes with it, answered or
+     * not. [unplayableMistakeIds] are the block's mistakes this app left out because it can't show them, which the block counts as
+     * served so it can finish; they stay open.
+     */
     suspend fun finish(
         key: PracticeKey,
         answerIds: List<UUID>,
+        unplayableMistakeIds: List<UUID> = emptyList(),
     ): MutationResult<MistakePracticeCompletion> =
         cache.mutate(invalidating = PRACTICED) { session ->
             api.finish(
@@ -272,6 +277,7 @@ class MistakesStore(
                     mockId = key.mockId,
                     skillId = key.skillId,
                     timeZone = timeZone(),
+                    unplayableMistakeIds = unplayableMistakeIds.takeIf { key.blockId != null && it.isNotEmpty() },
                 ),
             )
         }

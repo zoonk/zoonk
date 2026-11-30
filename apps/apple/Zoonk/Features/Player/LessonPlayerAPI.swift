@@ -17,7 +17,8 @@ struct PlayableLesson: Hashable, Sendable {
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
 {
   LessonRunAnswer(
-    stepId: answer.stepId, answeredAt: answer.answeredAt, answer: answer.answer?.value1,
+    stepId: answer.stepId, answeredAt: answer.answeredAt,
+    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1,
     result: LessonStepResult(answer.result, answerText: answer.result.answerText))
 }
 
@@ -271,12 +272,14 @@ struct LessonPlayerAPI: Sendable {
   }
 
   func completeLesson(
-    id: String, runId: String, skippedWritingStepIds: [String], token: String
+    id: String, runId: String, skippedWritingStepIds: [String], unplayableStepIds: [String] = [],
+    token: String
   ) async throws -> LessonCompletionOutcome {
     let body = Components.Schemas.LibraryLessonCompletionInput(
       runId: runId,
       skippedWritingStepIds: skippedWritingStepIds.isEmpty ? nil : skippedWritingStepIds,
-      timeZone: TimeZone.current.identifier)
+      timeZone: TimeZone.current.identifier,
+      unplayableStepIds: unplayableStepIds.isEmpty ? nil : unplayableStepIds)
 
     let output = try await clients.perform(
       token: token,

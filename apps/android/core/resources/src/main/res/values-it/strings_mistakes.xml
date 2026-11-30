@@ -24,6 +24,10 @@
   "mistakes_practice_not_saved": "2966d31c1d936f519ea168a7e65a97af8e4262d4899b6f4e6de54c58f415db5c",
   "mistakes_practice_title": "59a6e261dd713239ad112976d494553074891cb8b7fa3da5dc5422a65abe0133",
   "mistakes_practice_topic": "c9d03a05d5cc284abca701e8f6e5d3e1b3ad0005ce168580ecf5bec29169e465",
+  "mistakes_practice_unsupported_description": "18e6920d8528263b3ae38defd78e02a1ae7f13486c885cd580b3fd25f492e392",
+  "mistakes_practice_unsupported_description_one": "523317633c369f9511fb37ef8e5477213787ffbcccf322052ad69ceb1acd5d10",
+  "mistakes_practice_unsupported_title": "038b6677548580a8d9e30fa835c423aef426fd951fb73bae0d135002e9def382",
+  "mistakes_practice_unsupported_title_one": "2165d93bd3f7197eb389dfc49e4a33d9c2da5e6165db8ea75121b2579bbec6b3",
   "mistakes_show_more": "146ece201b3697c70880e37b2f15c23147053cbae60f9fafb68228c97a3aef9c",
   "mistakes_tab_fixed": "5ccf921294cd847e17dcca3cc26e549453b774d99c04ccc2bd8d9e556972ebfe",
   "mistakes_tab_open": "264f0ed71fed89b9f5a6a05ba87794aea2d87bc4defb8aef8df82882988085c8"
@@ -65,6 +69,14 @@
     <string name="mistakes_practice_again">Riprova</string>
     <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Fatto</string>
+    <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title_one">Questo errore richiede l’ultima versione di Zoonk</string>
+    <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description_one">Aggiorna l’app per esercitarti su questo errore.</string>
+    <!-- Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet. -->
+    <string name="mistakes_practice_unsupported_title">Questi errori richiedono l’ultima versione di Zoonk</string>
+    <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
+    <string name="mistakes_practice_unsupported_description">Aggiorna l’app per esercitarti su questi errori.</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
     <string name="mistakes_practice_not_saved">La tua pratica sugli errori non è ancora salvata</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->

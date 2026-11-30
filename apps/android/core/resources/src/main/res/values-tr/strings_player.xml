@@ -104,8 +104,6 @@
   "player_next_step_failed": "4ddec6a37ae918efcb2f45be3d5e408cebeec412b0bf2b9e8b24a133f752a720",
   "player_not_found_description": "2ef200e6d51d0748325fe27340f8ebea2ddb0e2743a63edd97e9e4a3728b7b6a",
   "player_not_found_title": "cef14f7bb3b69349de0c49c32091ef6c303022a034551c263b1f91a35e17e7ce",
-  "player_not_in_app_description": "f80e3e2550b248b67d55849787e23a78c759949ee6c141ac952c1395e3ede22c",
-  "player_not_in_app_title": "b0b55f8ba9360f1a1ba3f63bb8bf4d0110c1e29b715edcddd95ebede0fe5d194",
   "player_not_written_title": "741242cb9e6148fd1bcc8de41d7f9cdc979049b6006eea02345c50f479ad8a56",
   "player_nothing_left_description": "ca75ac90053d81554758ab7601f0bbc61e0be428b88dbaa57fbb5076e6cb9ba7",
   "player_nothing_left_title": "cd5a43c688ba84f5574408f45474afa79f2f9d190e2f3ae762c81f71420e31c0",
@@ -167,6 +165,9 @@
   "player_turn_back_on": "bee1439f7155b036a5d33645db2f840ef3146d042065a7685b33c1bc7417b45d",
   "player_unchecked_compare": "2bb62e285434df49d57a0511f0a6733cb8a7e373c64041ec5b9e8ef2d9ae04b0",
   "player_unchecked_updated": "9c34e7f5fc735231fbff489b2524686fed914d0c474511a4c1d36b145a5e162c",
+  "player_unsupported_description": "14a24d2d939d265c1df1dd5abd6dc31ce55f06bf73ccfeb968925bca9f442834",
+  "player_unsupported_title": "4622f91fff8f1a654b14de6ea88243b53d41973239a7c869fd4f581f76941e29",
+  "player_update_app": "dcceb32370cd00e17e674f042bcaf18d4811f8adc6f4c250b5beec4f3a791ad9",
   "player_verdict_almost": "ef061ca34d4ec5dfad5cac44977b98d0964e9316fbf7480f241487bea7945c74",
   "player_verdict_correct": "c4e0dc42a963ef592d664142292bdfe30649db6e10e8382c4dacd1141a2ff7c2",
   "player_verdict_guess": "3b16fa59edb7d4c711eab95d283281b7a2a7362c479026dd88bf734730ada36f",
@@ -392,8 +393,12 @@
     <string name="player_challenge_practice">Kendin dene</string>
     <string name="player_done">Tamam</string>
     <string name="player_drawing_picture">Resmi çiziyoruz…</string>
-    <string name="player_not_in_app_title">Bu ders henüz uygulamada yok</string>
-    <string name="player_not_in_app_description">Bu derste uygulamanın henüz gösteremediği ekranlar var. Dersi zoonk.com üzerinden yapabilirsin.</string>
+    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
+    <string name="player_unsupported_title">Bu ekran için Zoonk’un en güncel sürümü gerekiyor</string>
+    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
+    <string name="player_unsupported_description">Bunu yapmak için uygulamayı güncelle ya da bu ekran olmadan devam et. Bu, ilerlemeni etkilemez.</string>
+    <!-- Button that opens the app's store page to install the latest version. -->
+    <string name="player_update_app">Güncelle</string>
     <string name="player_start_failed_title">Bu dersi açamadık</string>
     <string name="player_start_failed_description">Yaptıkların kaybolmadı.</string>
     <string name="player_slow_down_title">Kısa bir mola ver</string>

@@ -10,6 +10,7 @@ struct MistakePracticeScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.activityRenderers) private var activityRenderers
   @State private var load: PracticeLoad<MistakePracticeSet> = .loading
   @State private var state = MistakePracticeState(entries: [])
   @State private var draft: PracticeAnswer?
@@ -44,8 +45,10 @@ struct MistakePracticeScreen: View {
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
+        case .loaded(let set) where set.entries.isEmpty && !set.unplayableMistakeIds.isEmpty:
+          unplayable(set.unplayableMistakeIds.count)
         case .loaded(let set) where set.entries.isEmpty && state.phase != .ending:
-          if scope.blockId == nil { nothingToPractice } else { alreadyFixed }
+          nothingToPractice
         case .loaded:
           run
         }
@@ -349,37 +352,87 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  /// A day's block whose mistakes were fixed elsewhere, once its completion got through: it goes on
-  /// into the day like any finished step.
-  private var alreadyFixed: some View {
+  /// Main's `NothingToPractice`. A day's block whose mistakes were fixed elsewhere, once its
+  /// completion got through, goes on into the day like any finished step.
+  private var nothingToPractice: some View {
     PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: MistakePracticeScope.alreadyFixed, detail: nil)
+      PracticeResultTitle(
+        title: scope.blockId == nil
+          ? LocalizedStringResource("Nothing to practice", table: "Practice")
+          : MistakePracticeScope.alreadyFixed,
+        detail: nil)
     } actions: {
       PracticeMainButton(
-        title: LocalizedStringResource(
-          "Done", table: "Practice", comment: "Leaves a finished screen.")
+        title: scope.blockId == nil
+          ? LocalizedStringResource(
+            "Back", table: "Practice", comment: "Leaves an empty practice.")
+          : LocalizedStringResource(
+            "Done", table: "Practice", comment: "Leaves a finished screen.")
       ) {
         dismiss()
       }
     }
   }
 
-  private var nothingToPractice: some View {
-    StateMessage {
-      Label {
-        Text("Nothing to practice", tableName: "Practice")
-      } icon: {
-        Image(systemName: "checkmark.circle")
+  /// Every mistake read is on a screen this app can't show. They stay open; a day's block was marked
+  /// done as it opened, so the day goes on.
+  private func unplayable(_ count: Int) -> some View {
+    PracticeTaskLayout(isResult: true) {
+      UnsupportedStepMessage(
+        title: count == 1
+          ? Text(
+            "This mistake needs the latest Zoonk", tableName: "Practice",
+            comment:
+              "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
+          )
+          : Text(
+            "These mistakes need the latest Zoonk", tableName: "Practice",
+            comment:
+              "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
+          ),
+        line: count == 1
+          ? Text(
+            "Update the app to practice it.", tableName: "Practice",
+            comment: "Under \"This mistake needs the latest Zoonk\", above Update and Done.")
+          : Text(
+            "Update the app to practice them.", tableName: "Practice",
+            comment: "Under \"These mistakes need the latest Zoonk\", above Update and Done.")
+      )
+
+      if finishFailures > 0, !isFinishing {
+        SaveFailureNotice(
+          failures: finishFailures,
+          firstMessage: LocalizedStringResource(
+            "We couldn't mark it done. Check your connection.", table: "Practice",
+            comment:
+              "Under \"Already fixed\" when marking the day's practice done didn't reach the server."
+          )
+        ) { showsSaveReport = true }
       }
     } actions: {
-      Button {
-        dismiss()
-      } label: {
-        Text("Back", tableName: "Practice", comment: "Leaves an empty practice.")
+      if finishFailures > 0, !isFinishing {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Try again", table: "Practice", comment: "Sends an answer that didn't save again.")
+        ) {
+          Task { await finish() }
+        }
+      } else {
+        PracticeActionRow {
+          UpdateAppButton { title, isBusy, open in
+            PracticeSecondaryButton(title: title, icon: nil, isBusy: isBusy, action: open)
+          }
+
+          PracticeMainButton(
+            title: LocalizedStringResource(
+              "Done", table: "Practice", comment: "Leaves a finished screen."),
+            isBusy: isFinishing
+          ) {
+            dismiss()
+          }
+        }
       }
-      .buttonStyle(.outline)
     }
-    .lonePage()
   }
 
   /// A run's end that didn't reach the server. With nothing answered (a day block emptied
@@ -413,6 +466,7 @@ struct MistakePracticeScreen: View {
   }
 
   private func start(_ set: MistakePracticeSet) {
+    let set = set.leavingOut(activityRenderers.isUnplayable)
     draft = nil
     attempt = nil
     labels = set.trueFalseLabels
@@ -431,7 +485,7 @@ struct MistakePracticeScreen: View {
       start(set)
       // A block whose mistakes can no longer be asked is done once its completion gets through:
       // the day never waits on it.
-      if set.entries.isEmpty, scope.blockId != nil {
+      if case .loaded(let started) = load, started.entries.isEmpty, scope.blockId != nil {
         state.end()
         await finish()
       }
@@ -550,6 +604,8 @@ struct MistakePracticeScreen: View {
     }
 
     let answerIds = state.answerIds
+    let unplayableMistakeIds =
+      if case .loaded(let set) = load { set.unplayableMistakeIds } else { [String]() }
     let goalId = goalId
     isFinishing = true
     defer { isFinishing = false }
@@ -558,7 +614,8 @@ struct MistakePracticeScreen: View {
       .finished,
       { identity in
         try await practice.api.finishMistakePractice(
-          token: identity.bearerToken, answerIds: answerIds, goalId: goalId, scope: scope)
+          token: identity.bearerToken, answerIds: answerIds,
+          unplayableMistakeIds: unplayableMistakeIds, goalId: goalId, scope: scope)
       })
     {
     case .done(let summary):

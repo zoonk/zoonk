@@ -71,6 +71,24 @@ struct MistakePracticeEntry: Equatable, Identifiable {
 struct MistakePracticeSet: Equatable {
   var entries: [MistakePracticeEntry]
   var trueFalseLabels: PracticeTrueFalseLabels
+  /// The mistakes of entries left out because this build can't play their lesson screen. They stay
+  /// open for the web or an updated app, and a day block's finish names them so the block can end.
+  var unplayableMistakeIds: [String] = []
+
+  func leavingOut(_ isUnplayable: (LessonStep) -> Bool) -> MistakePracticeSet {
+    var set = self
+    set.entries = []
+
+    for entry in entries {
+      if let lesson = entry.lesson, isUnplayable(lesson.step) {
+        set.unplayableMistakeIds.append(entry.mistakeId)
+      } else {
+        set.entries.append(entry)
+      }
+    }
+
+    return set
+  }
 }
 
 struct MistakePracticeGrade: Equatable {
@@ -298,13 +316,18 @@ struct PracticeAPI: Sendable {
   }
 
   /// Names the run's scope and format filter as its read did, so the answer says whether another
-  /// batch is left to practice.
+  /// batch is left to practice. A day block's finish also names the mistakes the run left out
+  /// because this build can't show them: the block counts them as served, so it ends, and they stay
+  /// open.
   func finishMistakePractice(
-    token: String, answerIds: [String], goalId: String?, scope: MistakePracticeScope
+    token: String, answerIds: [String], unplayableMistakeIds: [String] = [], goalId: String?,
+    scope: MistakePracticeScope
   ) async throws -> Components.Schemas.MistakePracticeCompletion {
     let body = Components.Schemas.MistakePracticeFinishInput(
       answerIds: answerIds, blockId: scope.blockId, ended: true, goalId: scope.goal(goalId),
-      includeAllFormats: true, mockId: scope.mockId, skillId: scope.skillId, timeZone: timeZone)
+      includeAllFormats: true, mockId: scope.mockId, skillId: scope.skillId, timeZone: timeZone,
+      unplayableMistakeIds: scope.blockId == nil || unplayableMistakeIds.isEmpty
+        ? nil : unplayableMistakeIds)
 
     return try await perform(token) { client in
       switch try await client.createMistakePracticeCompletion(body: .json(body)) {

@@ -258,6 +258,107 @@ final class StudyAPITests: XCTestCase {
     XCTAssertEqual(sent.last?["stepId"] as? String, "s1")
   }
 
+  /// A lesson screen this build can't play leaves only its own entry out of the practice: a step
+  /// kind it doesn't know, an activity whose canvas it lacks, and a new value inside a kind it knows.
+  @MainActor
+  func testMistakePracticeLeavesOutOnlyWhatThisBuildCantPlay() async throws {
+    let set = try await leftOutPractice([
+      try practiceEntry("6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+      try practiceEntry("8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "futureKind", content: [:]),
+      try practiceEntry(
+        "9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "activity", content: futureCanvas),
+      try practiceEntry("ab4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", kind: "hook", content: futureHook),
+    ])
+
+    XCTAssertEqual(set.entries.map(\.mistakeId), ["6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"])
+    XCTAssertEqual(
+      set.unplayableMistakeIds,
+      [
+        "8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+        "ab4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+      ])
+  }
+
+  /// A day block's finish names the mistakes its run left out, whether some entries played or none
+  /// did, so the block ends; a run outside a block names none.
+  @MainActor
+  func testADayBlocksFinishNamesTheMistakesItsRunLeftOut() async throws {
+    let unplayable = "8b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+    let partial = try await leftOutPractice([
+      try practiceEntry("6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"),
+      try practiceEntry(unplayable, kind: "hook", content: futureHook),
+    ])
+    let none = try await leftOutPractice([
+      try practiceEntry(unplayable, kind: "hook", content: futureHook)
+    ])
+    let block = MistakePracticeScope.block("1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b")
+    let transport = StudyRecordingTransport()
+    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+
+    _ = try? await api.finishMistakePractice(
+      token: "token", answerIds: ["a1"], unplayableMistakeIds: partial.unplayableMistakeIds,
+      goalId: "g1", scope: block)
+    _ = try? await api.finishMistakePractice(
+      token: "token", answerIds: [], unplayableMistakeIds: none.unplayableMistakeIds,
+      goalId: "g1", scope: block)
+    _ = try? await api.finishMistakePractice(
+      token: "token", answerIds: ["a1"], unplayableMistakeIds: partial.unplayableMistakeIds,
+      goalId: "g1", scope: .notebook)
+
+    let sent = transport.sent.value.map(\.json)
+    XCTAssertEqual(sent.count, 3)
+    XCTAssertEqual(sent[0]["answerIds"] as? [String], ["a1"])
+    XCTAssertEqual(sent[0]["unplayableMistakeIds"] as? [String], [unplayable])
+    XCTAssertEqual(sent[0]["blockId"] as? String, block.blockId)
+    XCTAssertEqual(sent[1]["answerIds"] as? [String], [])
+    XCTAssertEqual(sent[1]["unplayableMistakeIds"] as? [String], [unplayable])
+    XCTAssertNil(sent[2]["unplayableMistakeIds"])
+  }
+
+  private var futureCanvas: [String: Any] {
+    [
+      "template": "futureCanvas", "prompt": "Run it",
+      "check": ["kind": "interaction", "explanation": "Output"],
+      "fields": ["cells": [1, 2, 3]],
+    ]
+  }
+
+  private var futureHook: [String: Any] { ["variant": "poll", "text": "Which do you use most?"] }
+
+  /// The shared lesson-screen entry, as another mistake on another kind of screen.
+  private func practiceEntry(
+    _ mistakeId: String, kind: String? = nil, content: [String: Any]? = nil
+  ) throws -> [String: Any] {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent(
+        "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
+      )
+    var entry = try XCTUnwrap(
+      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    var lesson = entry["lesson"] as? [String: Any] ?? [:]
+    var step = lesson["step"] as? [String: Any] ?? [:]
+    step["kind"] = kind ?? step["kind"]
+    step["content"] = content ?? step["content"]
+    lesson["step"] = step
+    entry["lesson"] = lesson
+    entry["mistakeId"] = mistakeId
+    return entry
+  }
+
+  /// The practice read from a response of these entries, without what this build can't play.
+  @MainActor
+  private func leftOutPractice(_ entries: [[String: Any]]) async throws -> MistakePracticeSet {
+    let practice: [String: Any] = ["practice": entries, "trueFalseLabels": "trueFalse"]
+    var transport = StudyRecordingTransport()
+    transport.responses = [
+      (.ok, String(decoding: try JSONSerialization.data(withJSONObject: practice), as: UTF8.self))
+    ]
+    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+
+    return try await api.mistakePractice(token: "token", goalId: nil, scope: .notebook)
+      .leavingOut(ActivityRendererRegistry.app.isUnplayable)
+  }
+
   /// Core reads the shown block's missing values as `null` and refuses a body that leaves them out.
   func testOpeningADaySendsTheShownBlocksNullsWithTheBodysOwnLength() async throws {
     let transport = StudyRecordingTransport()

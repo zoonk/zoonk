@@ -27,10 +27,13 @@ import com.zoonk.api.models.PlayableLibraryStepAnyOfImage
 import com.zoonk.api.models.PlayableLibraryStepAnyOfOptionPicturesValue
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.StepMarks
+import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf30Value as KeyboardContent
@@ -95,7 +98,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     language = lesson.language,
                     targetLanguage = lesson.targetLanguage,
                     chapterId = lesson.chapter?.id?.toString(),
-                    steps = lesson.steps.map(PlayableLibraryStep::toLessonStep),
+                    steps = lesson.steps.toLessonSteps(),
                     map = lesson.summary.withIdeas(),
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
@@ -123,7 +126,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         language = language,
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
-        steps = steps.map(PlayableLibraryStep::toLessonStep),
+        steps = steps.toLessonSteps(),
         map = summary.withIdeas(),
         tutorSuggestions = emptyList(),
     )
@@ -133,7 +136,50 @@ private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 private fun PlayableLibraryLessonResponseOneOf1Lesson.toOutline() =
     LessonOutline(id = id.toString(), title = title, description = description, estimatedMinutes = estimatedMinutes)
 
-fun PlayableLibraryStep.toLessonStep(): LessonStep = supportedStep() ?: throw ApiException(ApiError.Unavailable)
+private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
+
+/**
+ * The lesson's screen at [index] as the app plays it. One this build can't show becomes [StepContent.Unsupported] instead of
+ * failing the lesson: the learner can update the app or go on without it. That's a kind it doesn't know, or a known kind whose
+ * content holds a value newer than the build (a variant, a layout, a language), which it would otherwise draw as something else.
+ */
+fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep()?.takeIf { it.content.isKnown } ?: unsupported(index)
+
+/**
+ * Whether every value in a screen's own content is one this build knows. An activity decides in [activityFrame], which can still
+ * ask a choice without its canvas, and an explanation's explore is an extra it leaves out on its own.
+ */
+private val StepContent.isKnown: Boolean
+    get() =
+        when (this) {
+            is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
+            is StepContent.Challenge -> content.knownBy(ChallengeStepContent.serializer())
+            is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
+            is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
+            is StepContent.Guess -> content.knownBy(GuessHook.serializer())
+            is StepContent.Fact -> content.knownBy(TextHook.serializer())
+            is StepContent.SpokenAnswer -> content.knownBy(SpokenAnswerStepContent.serializer())
+            is StepContent.Summary -> content.knownBy(SummaryStepContent.serializer())
+            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer())
+            is StepContent.WorkedExample -> content.knownBy(WorkedExampleStepContent.serializer())
+            is StepContent.Language -> exercise.knownBy(LanguageExercise.serializer())
+        }
+
+private fun <T> T.knownBy(serializer: SerializationStrategy<T>) = encodeWithKnownEnums(serializer, this) != null
+
+/** Keeps the server's id, so completion can name the screen as unplayable, and its place as written. */
+private fun PlayableLibraryStep.unsupported(index: Int): LessonStep {
+    val written = ApiJson.encodeToJsonElement(PlayableLibraryStep.serializer(), this).jsonObject
+    val id = (written["id"] as? JsonPrimitive)?.contentOrNull
+    return LessonStep(
+        id = id ?: "$UNSUPPORTED_STEP_ID-$index",
+        skillId = null,
+        content = StepContent.Unsupported(id),
+        position = (written["position"] as? JsonPrimitive)?.intOrNull ?: index,
+    )
+}
+
+private const val UNSUPPORTED_STEP_ID = "unsupported"
 
 private fun PlayableLibraryStep.supportedStep(): LessonStep? =
     when (this) {
@@ -250,7 +296,10 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                 teaching(
                     id.toString(),
                     skillId?.toString(),
-                    StepContent.SpokenAnswer(content, listening?.toExercise()),
+                    StepContent.SpokenAnswer(
+                        content,
+                        listening?.takeIf { it.knownBy(PlayableLibraryStepAnyOf5Listening.serializer()) }?.toExercise(),
+                    ),
                     image,
                     imagePending,
                     pictureWaitStartedAt,

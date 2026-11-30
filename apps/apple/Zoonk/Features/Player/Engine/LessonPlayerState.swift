@@ -113,6 +113,11 @@ struct LessonPlayerState: Equatable, Sendable {
   /// Writing left out of this run, without a verdict ("I don't know yet", "Skip writing questions
   /// today").
   private(set) var skippedWritingStepIds: [String] = []
+  /// Screens this build can't play, which the learner passes with Continue. Sent with the lesson's
+  /// completion, so the server finishes it without them.
+  var unplayableStepIds: [String] {
+    lessonOrder.filter { steps[$0]?.kind == .unsupported }
+  }
   private(set) var skipRestore: SkipRestore?
   /// Questions answered after "Explain first", so memory rates them as helped.
   private(set) var helped: Set<String> = []
@@ -1304,7 +1309,7 @@ extension LessonStep {
   var isRead: Bool {
     switch content {
     case .hook(let hook): hook.variant == .text
-    case .explanation, .workedExample, .summary: true
+    case .explanation, .workedExample, .summary, .unsupported: true
     case .language(let exercise, _): exercise.kind == .alphabet || exercise.kind == .vocabulary
     default: false
     }

@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.player.model
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.api.ApiJson
+import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonRunAnswerResult
 import com.zoonk.api.models.LessonStepAnswer
@@ -16,6 +18,7 @@ import com.zoonk.api.models.LessonStepAnswerOneOf7
 import com.zoonk.api.models.LessonStepAnswerOneOf7UserPairsInner
 import com.zoonk.api.models.LessonStepAnswerOneOf8
 import com.zoonk.api.models.LessonStepAnswerOneOf9
+import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LessonStepCheckResultCorrectionsInner
 import com.zoonk.api.models.LessonStepCheckResultKeyPointsInner
@@ -23,6 +26,7 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.SpokenPracticeWord
 import com.zoonk.api.models.SpokenWordResult
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 typealias AnswerCorrection = LessonStepCheckResultCorrectionsInner
 typealias AnswerKeyPoint = LessonStepCheckResultKeyPointsInner
@@ -168,6 +172,19 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             )
         }
     }
+
+/**
+ * A saved answer as this build can show it, read through the answer it would send. Null for one of a kind or value newer than
+ * the build (answered on the web or an updated app): its verdict still stands, so the screen shows as answered without the pick.
+ */
+fun LessonStepAnswerOutput.toLessonAnswer(): LessonAnswer? {
+    val known = encodeWithKnownEnums(LessonStepAnswerOutput.serializer(), this) ?: return null
+    return try {
+        ApiJson.decodeFromJsonElement(LessonStepAnswer.serializer(), known).toLessonAnswer()
+    } catch (_: SerializationException) {
+        null
+    }
+}
 
 fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
     when (this) {

@@ -26,6 +26,9 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case reading(arrangedWords: [String])
   case listening(arrangedWords: [String])
   case matchColumns(userPairs: [Pair], mistakes: Int)
+  /// An answer to a kind of screen this build doesn't know, given where it's known (the web, a newer
+  /// app). It's read, so the rest of the response still plays, and never sent.
+  case unsupported
 
   private enum CodingKeys: String, CodingKey {
     case answer, arrangedWords, choiceIds, kind, mistakes, optionId, selectedOptionId, text
@@ -68,8 +71,10 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
       self = .matchColumns(
         userPairs: try container.decode([Pair].self, forKey: .userPairs),
         mistakes: try container.decode(Int.self, forKey: .mistakes))
-    default:
+    case "hook":
       self = .hookGuess(optionId: try container.decode(String.self, forKey: .optionId))
+    default:
+      self = .unsupported
     }
   }
 
@@ -114,6 +119,8 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
       try container.encode("matchColumns", forKey: .kind)
       try container.encode(userPairs, forKey: .userPairs)
       try container.encode(mistakes, forKey: .mistakes)
+    case .unsupported:
+      try container.encode("unsupported", forKey: .kind)
     }
   }
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { answerTimeZoneSchema } from "../learner/contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 
-const MAX_SKIPPED_WRITING_STEPS = 200;
+const MAX_LEFT_OUT_STEPS = 200;
 
 export const libraryLessonCompletionInputSchema = z
   .object({
@@ -11,13 +11,21 @@ export const libraryLessonCompletionInputSchema = z
     runId: lessonRunIdSchema,
     skippedWritingStepIds: z
       .array(uuidSchema())
-      .max(MAX_SKIPPED_WRITING_STEPS)
+      .max(MAX_LEFT_OUT_STEPS)
       .optional()
       .meta({
         description:
           'Typed-answer screens skipped in this run with "I don\'t know yet" or "Can\'t write now", in any lesson. Recorded on completion without grading or an answer verdict; does not skip other screens or future runs',
       }),
     timeZone: answerTimeZoneSchema,
+    unplayableStepIds: z
+      .array(uuidSchema())
+      .max(MAX_LEFT_OUT_STEPS)
+      .optional()
+      .meta({
+        description:
+          "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+      }),
   })
   .strict()
   .meta({ id: "LibraryLessonCompletionInput" });
