@@ -73,7 +73,7 @@ internal fun TodayHeading(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (model.allSkipped) {
-            PageTitleRow(stringResource(R.string.today_nothing_else_planned))
+            PageTitleRow(stringResource(R.string.today_nothing_left))
         } else {
             PageTitleRow(
                 stringResource(R.string.today_title),

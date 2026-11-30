@@ -7,7 +7,12 @@
   "mock_schedule_skipped": "2195baacc2105dff4745cdb2c59eafc77f6577355e39038a7a60bb0b5a9c3b4c",
   "mock_schedule_title": "d31989176dadc7bb70164b62dcf222925d5679fb258a3b4a4ec710b2ced167bf",
   "study_block_put_back": "a563fe66866f7ef32672a676656184c1010335d9b9a356f0a1139782fda35b31",
-  "study_block_skip": "857db56560934d263d4fa6968f9244f7d175a7b7e909cfdcfe15aabfb59d18eb",
+  "study_block_skip_call": "32287514734f942a72333a6487eddbd99801d76db1442ff35c2a027ee88a2537",
+  "study_block_skip_challenge": "39119203d889f07ed04b5d84a6c23392634e91b5c2c3d247aad0b3863b99f72d",
+  "study_block_skip_lesson": "a4e44e0a1d255730ff5dd2cd8d691c3b0b449059d9df4dc5fcd61e0b94d09910",
+  "study_block_skip_practice": "034671df0658d0ad1ce0c5982d86cf52a027adcb7c7348100989804b65a01805",
+  "study_block_skip_review": "be9b1ba92772dbabb5ad2e9da77ac0c47406331730c54e5345e922486b12a9b0",
+  "study_block_skip_writing": "5c9e5edcc7cef70eda5736a29b17ed88b0d64397385cde52b2ff0459ee8c963c",
   "today_add_to_today": "c9d7caee3f8fca1baff6ad2b850305a1bab8981effdf60d19aec4252566b6bea",
   "today_adjust_your_plan": "7427ea395266e702cc220ed45af02de16690f9a9824fd9f022e0e8abbdab81d1",
   "today_already_know_chapter": "702d6f001e9da0a91cfce6f2b45f5e81dd42a3055ef2d0c660a8fb58ddaa1691",
@@ -58,7 +63,7 @@
   "today_next_suggestion": "f534662308128bf50fc67f205c88bfc808b0fb1b75dfe3577232900c0ae245bf",
   "today_not_now": "9b5acedbbfd2e68ec55be92c116e460be29308bdacbea14cdf13c734c31cc844",
   "today_noted": "bf1c0ae5d4ebf8f997e3cc30d131e08dedb148acaf1e2d237ce6131b1d9856d2",
-  "today_nothing_else_planned": "3e7a23224611dabeded7b6cc28a51b388163a76019148b386c67f2eb5233e542",
+  "today_nothing_left": "fb1ce59f68309b5570f5053f202b917a9683ce5a37a33a26fab7d0758bd85403",
   "today_nothing_new": "7c0de129d963acaaf226601969c9c26fc13c81eca28c0b0a632b8206b0664c6d",
   "today_notice_exam": "d6822564c10e1d83f257a8abed6cb2dbfe144e68fd6357e06570539558bd3504",
   "today_notice_exam_choice": "fe0ac74952c313386ec8f530578105d7574a722f208d3f3cacf3a1e4d0b8863a",
@@ -401,8 +406,16 @@
     <string name="mock_schedule_skip">Ignorer cet examen blanc</string>
     <string name="mock_schedule_skipped">Examen blanc retiré du planning</string>
     <string name="mock_schedule_moved">Déplacé au %1$s</string>
-    <string name="study_block_skip">Sauter pour aujourd’hui</string>
+    <string name="study_block_skip_call">Sauter cet appel pour aujourd’hui</string>
+    <string name="study_block_skip_challenge">Sauter ce défi pour aujourd’hui</string>
+    <string name="study_block_skip_lesson">Sauter cette leçon pour aujourd’hui</string>
+    <!-- A menu item that takes a practice block off today's study plan. -->
+    <string name="study_block_skip_practice">Sauter cet entraînement pour aujourd’hui</string>
+    <!-- A menu item that takes a review block off today's study plan. -->
+    <string name="study_block_skip_review">Sauter cette révision pour aujourd’hui</string>
+    <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
+    <string name="study_block_skip_writing">Sauter cette activité écrite pour aujourd’hui</string>
     <string name="study_block_put_back">Remettre pour aujourd’hui</string>
     <string name="today_step_more_options">Plus d’options pour %1$s</string>
-    <string name="today_nothing_else_planned">Plus rien de prévu aujourd’hui</string>
+    <string name="today_nothing_left">Plus rien pour aujourd’hui</string>
 </resources>

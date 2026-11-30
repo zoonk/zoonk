@@ -53,6 +53,7 @@ import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.StudyBlockOptions
 import com.zoonk.android.feature.session.checkpointFacts
 import com.zoonk.android.feature.session.drawsDayProgress
+import com.zoonk.android.feature.session.skipNoun
 import com.zoonk.android.feature.session.studyBlockOptionsLabel
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonEdge
@@ -400,7 +401,7 @@ private fun StepRow(
                                 },
                             )
                         } else if (skip != null) {
-                            SkipStudyBlockItem(putBack = putBack, onClick = {
+                            SkipStudyBlockItem(step.skipNoun, putBack = putBack, onClick = {
                                 close()
                                 skip(step)
                             })

@@ -477,7 +477,7 @@ internal fun NextStop(
             actions = {
                 if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
                     TaskBlockMenu(
-                        StudyBlockSkipAction(busy) { skips.change(goalId, day, step, BlockSkipSurface.NextStop) },
+                        StudyBlockSkipAction(busy, step.skipNoun) { skips.change(goalId, day, step, BlockSkipSurface.NextStop) },
                         step = step,
                     )
                 }

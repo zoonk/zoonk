@@ -134,6 +134,7 @@ fun studyBlockSkip(
     val step = day?.steps?.singleOrNull { it.skip == StudyBlock.Skip.OFFER && select(it) }
     return StudyBlockSkipAction(
         busy = model.busy,
+        noun = step?.skipNoun,
         skip =
             if (day != null && goal != null && step != null) {
                 { model.change(goal, day, step, BlockSkipSurface.Task) }
@@ -147,8 +148,34 @@ val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
 
 data class StudyBlockSkipAction(
     val busy: Boolean = false,
+    val noun: SkipNoun? = null,
     val skip: (() -> Unit)? = null,
 )
+
+/** What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this" never reads as one question. */
+enum class SkipNoun { Call, Challenge, Lesson, Practice, Review, Writing }
+
+val DayStep.skipNoun: SkipNoun
+    get() =
+        when {
+            isCall -> SkipNoun.Call
+            checkpointFacts != null || kind == StudyBlock.Kind.CHECKPOINT -> SkipNoun.Challenge
+            fullReview || kind == StudyBlock.Kind.REVIEW -> SkipNoun.Review
+            kind == StudyBlock.Kind.LEARN -> SkipNoun.Lesson
+            kind == StudyBlock.Kind.PRODUCE -> SkipNoun.Writing
+            else -> SkipNoun.Practice
+        }
+
+private val SkipNoun.label: Int
+    get() =
+        when (this) {
+            SkipNoun.Call -> R.string.study_block_skip_call
+            SkipNoun.Challenge -> R.string.study_block_skip_challenge
+            SkipNoun.Lesson -> R.string.study_block_skip_lesson
+            SkipNoun.Practice -> R.string.study_block_skip_practice
+            SkipNoun.Review -> R.string.study_block_skip_review
+            SkipNoun.Writing -> R.string.study_block_skip_writing
+        }
 
 @Composable
 fun TaskBlockMenu(
@@ -160,8 +187,10 @@ fun TaskBlockMenu(
     val description = if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
     StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)
-        action.skip?.let { skip ->
-            SkipStudyBlockItem(onClick = {
+        val skip = action.skip
+        val noun = action.noun
+        if (skip != null && noun != null) {
+            SkipStudyBlockItem(noun, onClick = {
                 close()
                 skip()
             })
@@ -191,16 +220,19 @@ fun StudyBlockOptions(
 
 @Composable
 fun SkipStudyBlockItem(
+    noun: SkipNoun,
     onClick: () -> Unit,
     putBack: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val label = if (putBack) R.string.study_block_put_back else noun.label
     DropdownMenuItem(
-        text = { Text(stringResource(if (putBack) R.string.study_block_put_back else R.string.study_block_skip)) },
+        text = { Text(stringResource(label)) },
         onClick = onClick,
         enabled = enabled,
+        // Main's lucide calendar plus and minus, Apple's calendar.badge.plus and calendar.badge.minus.
         leadingIcon = {
-            Icon(painterResource(if (putBack) R.drawable.ic_event_available else R.drawable.ic_event_busy), contentDescription = null)
+            Icon(painterResource(if (putBack) R.drawable.ic_calendar_add_on else R.drawable.ic_calendar_minus), contentDescription = null)
         },
     )
 }

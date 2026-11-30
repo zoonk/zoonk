@@ -55,7 +55,7 @@ val DayStep.learnKind: LearnKind
     }
 
 /** A language unit's challenge is a live call with the Trickster, with no questions. */
-private val DayStep.isCall: Boolean
+internal val DayStep.isCall: Boolean
     get() = checkpointFacts?.let { !it.mock && it.kind != CheckpointFacts.Kind.Weekly } == true && questions == 0L
 
 /** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */

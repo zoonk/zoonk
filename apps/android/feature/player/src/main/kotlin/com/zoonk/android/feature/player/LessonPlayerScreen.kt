@@ -1083,9 +1083,10 @@ private fun ScreenMenu(
                 )
             }
             val skip = blockSkip.skip
-            if (skip != null && state?.phase == LessonPhase.Playing) {
+            val noun = blockSkip.noun
+            if (skip != null && noun != null && state?.phase == LessonPhase.Playing) {
                 if (typed != null || screen?.canKnowThis == true) HorizontalDivider()
-                SkipStudyBlockItem(enabled = !blockSkip.busy, onClick = {
+                SkipStudyBlockItem(noun, enabled = !blockSkip.busy, onClick = {
                     open = false
                     skip()
                 })

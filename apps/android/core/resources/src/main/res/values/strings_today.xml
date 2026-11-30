@@ -233,8 +233,16 @@
     <string name="mock_schedule_skip">Skip this mock exam</string>
     <string name="mock_schedule_skipped">Mock exam skipped</string>
     <string name="mock_schedule_moved">Moved to %1$s</string>
-    <string name="study_block_skip">Skip this for today</string>
+    <string name="study_block_skip_call">Skip this call for today</string>
+    <string name="study_block_skip_challenge">Skip this challenge for today</string>
+    <string name="study_block_skip_lesson">Skip this lesson for today</string>
+    <!-- A menu item that takes a practice block off today's study plan. -->
+    <string name="study_block_skip_practice">Skip this practice for today</string>
+    <!-- A menu item that takes a review block off today's study plan. -->
+    <string name="study_block_skip_review">Skip this review for today</string>
+    <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
+    <string name="study_block_skip_writing">Skip this writing for today</string>
     <string name="study_block_put_back">Put back today</string>
     <string name="today_step_more_options">More options for %1$s</string>
-    <string name="today_nothing_else_planned">Nothing else planned today</string>
+    <string name="today_nothing_left">Nothing left for today</string>
 </resources>
