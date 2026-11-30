@@ -36,12 +36,28 @@ internal fun withinTolerance(
 
 private fun formulaSource(formula: String): String = formula.jsTrim().removePrefix("=")
 
+internal fun formulaInputNames(examples: List<FormulaExample>): List<String> =
+    examples
+        .firstOrNull()
+        ?.inputs
+        .orEmpty()
+        .map { it.name }
+
+internal fun shownFormula(
+    solution: String,
+    spreadsheet: Boolean,
+): String {
+    val formula = formulaSource(solution)
+    return if (spreadsheet) "=$formula" else formula
+}
+
 internal fun testFormula(
     formula: String,
     examples: List<FormulaExample>,
     tolerance: Tolerance,
 ): List<FormulaResult> {
     val source = formulaSource(formula)
+    val names = formulaInputNames(examples).toSet()
     return examples.map { example ->
         val value =
             if (source.isEmpty()) {
@@ -49,10 +65,8 @@ internal fun testFormula(
             } else {
                 ActivityExpression.evaluateWritten(
                     source,
-                    example.inputs.associate {
-                        it.name to
-                            it.`value`
-                    },
+                    example.inputs.associate { it.name to it.`value` },
+                    names,
                 )
             }
         FormulaResult(

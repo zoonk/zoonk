@@ -81,6 +81,26 @@ class ActivityExpressionTest {
     }
 
     @Test
+    fun prefersDeclaredNamesOverScientificNotation() {
+        assertEquals(11.0, ActivityExpression.evaluateWritten("2E+3", mapOf("E" to 4.0)))
+        assertEquals(2000.0, ActivityExpression.evaluateWritten("2e3", mapOf("E" to 4.0)))
+        assertEquals(2 * Math.E + 3, ActivityExpression.evaluateWritten("2e+3", mapOf("e" to 4.0)))
+        assertEquals(2000.0, ActivityExpression.evaluateWritten("2E3", mapOf("e" to 4.0)))
+    }
+
+    @Test
+    fun readsConsecutiveSuperscriptDigitsAsOneExponent() {
+        assertEquals(8388608.0, ActivityExpression.evaluateWritten("p²³", mapOf("p" to 2.0)))
+    }
+
+    @Test
+    fun readsSuperscriptDigitsFromZeroToNine() {
+        for ((exponent, digit) in "⁰¹²³⁴⁵⁶⁷⁸⁹".withIndex()) {
+            assertEquals("x$digit", (1 shl exponent).toDouble(), ActivityExpression.evaluateWritten("x$digit", mapOf("x" to 2.0)))
+        }
+    }
+
+    @Test
     fun rejectsAmbiguousNamesAndNumbersWithoutAnOperator() {
         val cases =
             listOf(
@@ -102,6 +122,9 @@ class ActivityExpressionTest {
         assertEquals(null, ActivityExpression.evaluate("2020 (3 + 4)"))
         assertEquals(null, ActivityExpression.evaluate("5×2"))
         assertEquals(null, ActivityExpression.evaluate("5p", mapOf("p" to 3.0)))
+        assertEquals(null, ActivityExpression.evaluate("x⁴", mapOf("x" to 2.0)))
+        assertEquals(null, ActivityExpression.evaluate("p²³", mapOf("p" to 2.0)))
+        assertEquals(2000.0, ActivityExpression.evaluate("2E+3", mapOf("E" to 4.0)))
     }
 
     @Test

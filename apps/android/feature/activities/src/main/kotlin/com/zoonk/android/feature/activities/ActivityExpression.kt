@@ -60,10 +60,15 @@ object ActivityExpression {
 
     fun tangent(radians: Double) = trig(tan(radians), radians)
 
-    private val tokenPattern =
-        Regex(
-            """([$SPACE_CHARS]+)|((?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?)|([A-Z_a-z][A-Z_a-z0-9]*)|([(),*+/^-])|([×·⋅÷−π²³])|([\s\S])""",
-        )
+    private const val SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+
+    private val tokenPatterns =
+        listOf("Ee", "E", "e", "").associateWith { letters ->
+            val exponent = if (letters.isEmpty()) "" else """(?:[$letters][+-]?[0-9]+)?"""
+            Regex(
+                """([$SPACE_CHARS]+)|((?:[0-9]+\.?[0-9]*|\.[0-9]+)$exponent)|([A-Z_a-z][A-Z_a-z0-9]*)|([(),*+/^-])|([$SUPERSCRIPT_DIGITS]+)|([×·⋅÷−π])|([\s\S])""",
+            )
+        }
 
     private val constants = mapOf("e" to E, "pi" to PI)
 
@@ -190,7 +195,8 @@ object ActivityExpression {
     internal fun evaluateWritten(
         source: String,
         variables: Map<String, Double>,
-    ): Double? = evaluate(source, variables, names = variables.keys)
+        names: Set<String> = variables.keys,
+    ): Double? = evaluate(source, variables, names)
 
     private fun evaluate(
         source: String,
@@ -210,7 +216,7 @@ object ActivityExpression {
         names: Set<String>?,
     ): Parsed {
         if (source.length > MAX_LENGTH) throw Invalid(MAX_LENGTH)
-        val tokens = tokenize(source, written = names != null)
+        val tokens = tokenize(source, names)
         val parser = Parser(if (names == null) tokens else joinWrittenFactors(tokens, names))
         val tree = parser.additive(0)
         val end = parser.peek()
@@ -220,18 +226,38 @@ object ActivityExpression {
 
     private fun tokenize(
         source: String,
-        written: Boolean,
+        names: Set<String>?,
     ): List<Token> =
         buildList {
-            for (match in tokenPattern.findAll(source)) {
-                val (_, number, identifier, symbol, notation, invalid) = match.destructured
+            val exponents = "Ee".filterNot { it.toString() in names.orEmpty() }
+            for (match in tokenPatterns.getValue(exponents).findAll(source)) {
+                val (_, number, identifier, symbol, superscript, notation, invalid) = match.destructured
                 val position = match.range.first
                 when {
-                    invalid.isNotEmpty() || (!written && notation.isNotEmpty()) -> throw Invalid(position)
-                    number.isNotEmpty() -> add(Token.Number(number.toDouble(), position))
-                    identifier.isNotEmpty() -> add(Token.Identifier(identifier, position))
-                    symbol.isNotEmpty() -> add(Token.Symbol(symbol.single(), position))
-                    notation.isNotEmpty() -> addAll(writtenTokens(notation.single(), position))
+                    invalid.isNotEmpty() || (names == null && (notation.isNotEmpty() || superscript.isNotEmpty())) -> {
+                        throw Invalid(position)
+                    }
+
+                    number.isNotEmpty() -> {
+                        add(Token.Number(number.toDouble(), position))
+                    }
+
+                    identifier.isNotEmpty() -> {
+                        add(Token.Identifier(identifier, position))
+                    }
+
+                    symbol.isNotEmpty() -> {
+                        add(Token.Symbol(symbol.single(), position))
+                    }
+
+                    superscript.isNotEmpty() -> {
+                        add(Token.Symbol('^', position))
+                        add(Token.Number(superscript.map { SUPERSCRIPT_DIGITS.indexOf(it) }.joinToString("").toDouble(), position))
+                    }
+
+                    notation.isNotEmpty() -> {
+                        addAll(writtenTokens(notation.single(), position))
+                    }
                 }
             }
             add(Token.End(source.length))
@@ -243,7 +269,6 @@ object ActivityExpression {
     ): List<Token> =
         when (symbol) {
             'π' -> listOf(Token.Identifier("pi", position))
-            '²', '³' -> listOf(Token.Symbol('^', position), Token.Number(if (symbol == '²') 2.0 else 3.0, position))
             '÷' -> listOf(Token.Symbol('/', position))
             '−' -> listOf(Token.Symbol('-', position))
             else -> listOf(Token.Symbol('*', position))

@@ -141,13 +141,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val fields = (props.content as PatternTesterContent).value.fields
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
-    val names =
-        formula
-            ?.examples
-            ?.firstOrNull()
-            ?.inputs
-            .orEmpty()
-            .map { it.name }
+    val names = formulaInputNames(formula?.examples.orEmpty())
     val spreadsheet = names.isNotEmpty() && names.all(CELL::matches)
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
@@ -234,11 +228,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 val colors = MaterialTheme.colorScheme
                 val shape = RoundedCornerShape(ZoonkRadius.xl)
                 Text(
-                    when {
-                        regex != null -> "/${regex.solution}/"
-                        spreadsheet -> "=${formula?.solution.orEmpty()}"
-                        else -> formula?.solution.orEmpty()
-                    },
+                    if (regex != null) "/${regex.solution}/" else shownFormula(formula?.solution.orEmpty(), spreadsheet),
                     Modifier
                         .clip(shape)
                         .background(colors.surface)

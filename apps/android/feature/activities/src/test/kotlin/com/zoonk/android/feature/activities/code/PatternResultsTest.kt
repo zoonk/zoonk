@@ -45,6 +45,26 @@ class PatternResultsTest {
     }
 
     @Test
+    fun readsEveryExampleUsingTheFirstExamplesNames() {
+        val mixed =
+            listOf(
+                Example(listOf(Input("a", 2.0), Input("b", 3.0)), 6.0),
+                Example(listOf(Input("ab", 17.0)), 17.0),
+            )
+        assertEquals(
+            listOf(FormulaResult(6.0, true, 6.0), FormulaResult(17.0, false, null)),
+            testFormula("ab", mixed, absolute(0.0)),
+        )
+    }
+
+    @Test
+    fun showsOneEqualsSignForSpreadsheetSolutions() {
+        assertEquals("=A1*(1+B1)", shownFormula("A1*(1+B1)", spreadsheet = true))
+        assertEquals("5(p + 2)", shownFormula("5(p + 2)", spreadsheet = false))
+        assertEquals("=A1*0.15", shownFormula("=A1*0.15", spreadsheet = true))
+    }
+
+    @Test
     fun readsFormulasAndExplainsWhereReadingStopped() {
         val cases =
             listOf(
