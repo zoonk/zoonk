@@ -40,6 +40,23 @@ function oneEdge<Item>(items: Item[], at: (item: Item) => number) {
   return { common, odd, shared: items.length - odd.length };
 }
 
+function textStarts(parts: CaptureElement[], part: "label" | "lead") {
+  return parts
+    .filter((element) => element.part === part && drawn(element))
+    .map((element) => ({ element, start: element.firstLine?.[0] ?? drawn(element)?.left ?? 0 }));
+}
+
+/** Labels of unnumbered rows can start on the same edge as the numbers of neighboring rows. */
+function isOnNumberEdge(
+  { element, start }: ReturnType<typeof textStarts>[number],
+  numbers: ReturnType<typeof textStarts>,
+) {
+  return (
+    !numbers.some((number) => number.element.row === element.row) &&
+    numbers.some((number) => Math.abs(number.start - start) <= EDGE)
+  );
+}
+
 /** Labels, or leads, of one group start on one edge: read by the first line's drawn start. */
 export function startLeads(
   context: Context,
@@ -48,9 +65,7 @@ export function startLeads(
 ): AlignmentFinding[] {
   const { group, holders, parts, rows } = read;
 
-  const starts = parts
-    .filter((element) => element.part === part && drawn(element))
-    .map((element) => ({ element, start: element.firstLine?.[0] ?? drawn(element)?.left ?? 0 }));
+  const starts = textStarts(parts, part);
 
   // The first label of each row is the one its row starts with.
   const firsts = [...Map.groupBy(starts, ({ element }) => element.row).values()].flatMap(
@@ -58,7 +73,13 @@ export function startLeads(
       here.toSorted((one, other) => one.element.bounds[1] - other.element.bounds[1])[0] ?? [],
   );
 
-  const edge = oneEdge(firsts, ({ start }) => start);
+  const numbers =
+    part === "label" && group.piece === "list-group"
+      ? textStarts(parts, "lead").filter(({ element }) => /^\p{Nd}+\.$/u.test(element.text ?? ""))
+      : [];
+
+  const comparable = firsts.filter((first) => !isOnNumberEdge(first, numbers));
+  const edge = oneEdge(comparable, ({ start }) => start);
 
   if (!edge) {
     return [];
@@ -84,7 +105,7 @@ export function startLeads(
 
   return [
     finding(context, {
-      detail: `${odd.map(({ element }) => rowName(read, element.row)).join(", ")} at ${odd.map(({ start }) => tenths(start)).join(", ")} where ${shared} of ${firsts.length} start at ${tenths(common)}`,
+      detail: `${odd.map(({ element }) => rowName(read, element.row)).join(", ")} at ${odd.map(({ start }) => tenths(start)).join(", ")} where ${shared} of ${comparable.length} start at ${tenths(common)}`,
       level: "fail",
       measured: Math.max(...odd.map(({ start }) => Math.abs(start - common))),
       message: `the ${part}s of ${groupName(read)} don't start on one edge`,

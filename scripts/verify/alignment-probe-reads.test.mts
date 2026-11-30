@@ -32,6 +32,29 @@ test("reads numbered lessons in an ordered ListGroup and catches an offset label
   assert.equal(rule("label-start")[0]?.measured, 8);
 });
 
+test("reads an unnumbered fold row at the start of a numbered list", () => {
+  document.body.innerHTML = `<ol data-slot="list-group" style="font-family: ui-sans-serif" data-box="16,100,358,88">
+    <li data-box="16,100,358,44">
+      <span data-slot="list-row-lead" data-box="44,111,21,20">1.</span>
+      <span data-slot="list-row-title" data-box="65,111,120,20">Linear equations</span>
+    </li>
+    <li data-box="16,144,358,44">
+      <button data-box="16,144,358,44">
+        <span data-slot="inline-fold-chevron" data-box="16,158,16,16">⌄</span>
+        <span data-slot="list-row-title" data-box="44,155,120,20">35 more chapters</span>
+      </button>
+    </li>
+  </ol>`;
+
+  assert.deepEqual(
+    evaluateCapture(read()).filter((finding) => finding.piece === "list-group"),
+    [],
+  );
+
+  document.body.innerHTML = document.body.innerHTML.replace("44,155,120,20", "50,155,120,20");
+  assert.equal(rule("label-start")[0]?.measured, 15);
+});
+
 /** The sign-in buttons: a brand mark beside words set in the system face (`ui-sans-serif`). */
 function signInButton(family: string) {
   document.body.innerHTML = `<div data-slot="page" data-box="16,0,358,400">

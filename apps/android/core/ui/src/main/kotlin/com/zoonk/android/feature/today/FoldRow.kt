@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.markSize
 
 /** How many rows follow the next one before "+N more" folds the rest, on Today and the plan's reveal. */
@@ -45,6 +47,7 @@ fun FoldRow(
     Row(
         modifier =
             modifier
+                .layoutPart(LayoutPart.LIST, LayoutPart.Part.Row)
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics {
@@ -59,7 +62,12 @@ fun FoldRow(
     ) {
         Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) { if (done) DoneMark() }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = label,
+                modifier = Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Label),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleSmall,
+            )
             Icon(
                 painter = painterResource(R.drawable.ic_expand_more),
                 contentDescription = null,

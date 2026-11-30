@@ -14,6 +14,7 @@ import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EditTextDialog } from "../_components/edit-text-dialog";
+import { ListRowDescription, ListRowTitle } from "../_components/list-group";
 import { LearnLink } from "../learn-link";
 import { aboutYouQuestionHref } from "../profile-questions/about-you-screen";
 import { MemoryFactSource } from "./memory-labels";
@@ -56,10 +57,12 @@ export function MemoryFactRow({
   return (
     <li className="flex items-start gap-3 py-2.75" data-slot="memory-fact">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-reading leading-snug">{fact.statement}</p>
-        <p className="text-muted-foreground text-compact leading-snug">
+        <ListRowTitle className="text-reading leading-snug font-normal text-wrap">
+          {fact.statement}
+        </ListRowTitle>
+        <ListRowDescription className="text-compact leading-snug">
           <MemoryFactSource fact={fact} />
-        </p>
+        </ListRowDescription>
       </div>
 
       <DropdownMenu>
