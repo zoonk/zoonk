@@ -38,6 +38,7 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.isMediumLayout
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.StudySessionCatchUpLater
 import com.zoonk.api.models.TodayWeeklyChallenge
 import kotlinx.datetime.toJavaLocalDate
 
@@ -67,9 +68,16 @@ internal fun TodayMore(
         }
 
         StudySession.State.DONE, StudySession.State.REST, StudySession.State.UNDERWAY -> {
+            val offersTime = model.state != StudySession.State.UNDERWAY && model.day.extraTime.available
+            val catchUp =
+                model.day.catchUp?.later?.takeIf {
+                    model.state != StudySession.State.REST && it.offered && it.lessons > 0 && !model.welcomesBack
+                }
+            if (!offersTime && catchUp == null) return
+
             Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (model.state != StudySession.State.UNDERWAY) MoreTime(model, viewModel, actions)
-                if (model.state != StudySession.State.REST) CatchUpLater(model, viewModel)
+                if (offersTime) MoreTime(model, viewModel, actions)
+                if (catchUp != null) CatchUpLater(catchUp, model, viewModel)
             }
         }
 
@@ -84,8 +92,6 @@ private fun MoreTime(
     actions: TodayActionHandlers,
 ) {
     val extraTime = model.day.extraTime
-    if (!extraTime.available) return
-
     val medium = isMediumLayout()
     ExtraTimeButton(
         extra = extraTime,
@@ -110,13 +116,11 @@ private fun MoreTime(
  */
 @Composable
 private fun CatchUpLater(
+    later: StudySessionCatchUpLater,
     model: TodayDayModel,
     viewModel: TodayViewModel,
 ) {
-    val later = model.day.catchUp?.later ?: return
     val lessons = later.lessons.toInt()
-
-    if (!later.offered || lessons == 0 || model.welcomesBack) return
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),

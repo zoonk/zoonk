@@ -264,8 +264,7 @@ fun TodayDay(
 
                     if (!beside) {
                         item(key = "aside", contentType = "aside") {
-                            // Main pulls the notice up under the day's action; the docked action leaves the queue right above it.
-                            TodayAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 24.dp))
+                            TodayAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 12.dp))
                         }
                     }
                     barNoteInPage(noteRoom, Modifier.pageItem())

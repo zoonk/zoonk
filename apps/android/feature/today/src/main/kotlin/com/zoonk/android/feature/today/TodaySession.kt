@@ -82,7 +82,10 @@ internal fun LazyListScope.todaySession(
 
     sessionQueue(model, day.nextStep, viewModel, actions, list)
 
-    item(key = "status", contentType = "status") { TodayDayStatus(model, actions, Modifier.pageItem().padding(top = 12.dp)) }
+    item(key = "status", contentType = "status") {
+        val gap = if (day.steps.isEmpty()) 12.dp else 0.dp
+        TodayDayStatus(model, actions, Modifier.pageItem().padding(top = gap))
+    }
 
     if (model.upNext.isNotEmpty()) {
         upNext(model.upNext, day.nextStep == null, viewModel.pending, failed = viewModel.failed == TodayTap.UpNext, actions)

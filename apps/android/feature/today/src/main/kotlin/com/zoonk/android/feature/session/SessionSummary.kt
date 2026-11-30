@@ -297,8 +297,7 @@ private fun SessionNumbers(
     val brainLabel = stringResource(R.string.session_summary_brain_power)
     val answers =
         summary.takeIf { it.questions > 0 }?.let {
-            Triple(
-                "${formatNumber(it.correct.toDouble(), locale)}/${formatNumber(it.questions.toDouble(), locale)}",
+            Pair(
                 stringResource(R.string.session_summary_right_spoken, it.correct.toInt(), it.questions.toInt()),
                 rightDetail(it),
             )
@@ -319,9 +318,9 @@ private fun SessionNumbers(
 
     val tiles =
         buildList<@Composable (Modifier) -> Unit> {
-            answers?.let { (value, spoken, detail) ->
+            answers?.let { (value, detail) ->
                 add { modifier ->
-                    StatTile(right, value, modifier, detail, StatTone.Success, summaryIcon(R.drawable.ic_target), spokenValue = spoken)
+                    StatTile(right, value, modifier, detail, StatTone.Success, summaryIcon(R.drawable.ic_target))
                 }
             }
             if (goalNumber != null && goalLabel != null) {

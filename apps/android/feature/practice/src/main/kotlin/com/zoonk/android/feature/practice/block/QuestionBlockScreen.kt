@@ -263,6 +263,7 @@ internal fun BlockFinished(
             action = stringResource(R.string.practice_continue),
             saving = completion == null,
             onClose = onClose,
+            headerTitle = stringResource(R.string.navigation_today),
             actions =
                 completion?.let { done ->
                     {
