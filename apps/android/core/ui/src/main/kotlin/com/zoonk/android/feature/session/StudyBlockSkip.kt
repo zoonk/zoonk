@@ -18,8 +18,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Resource
+import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -44,11 +48,18 @@ enum class BlockSkipSurface(
 }
 
 class StudyBlockSkipViewModel(
-    private val app: AppContainer,
+    private val sessions: SessionSource,
+    private val studySessions: StudySessionStore,
+    private val today: Resource<TodayRead>,
+    private val analytics: EventTracker,
     private val prepare: suspend () -> Boolean = { true },
 ) : ViewModel() {
+    constructor(app: AppContainer, prepare: suspend () -> Boolean = { true }) :
+        this(app.sessions, app.studySessions, app.today.today, app.analytics, prepare)
+
     val visit = Visit()
     val completed = visit.outcome<UUID>()
+    val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
         private set
 
@@ -65,39 +76,53 @@ class StudyBlockSkipViewModel(
                 else -> return
             }
         if (busy) return
-        val learner = app.sessions.current ?: return
+        val learner = sessions.current ?: return
         val started = visit.number
+        failed.clear()
         busy = true
 
         viewModelScope.launch {
             try {
-                if (!prepare() || started != visit.number || app.sessions.current != learner) return@launch
-                val result = app.studySessions.setBlockSkipped(goalId, day, step)
-                val answer = (result as? MutationResult.Done)?.value ?: return@launch
+                if (!prepare() || started != visit.number || sessions.current != learner) return@launch
+                val answer =
+                    when (val result = studySessions.setBlockSkipped(goalId, day, step)) {
+                        is MutationResult.Done -> {
+                            result.value
+                        }
+
+                        is MutationResult.Failed -> {
+                            if (sessions.current == learner) failed.send(started, Unit)
+                            return@launch
+                        }
+
+                        MutationResult.Obsolete -> {
+                            return@launch
+                        }
+                    }
                 val completedOnServer =
                     answer is StudyBlockSkipResult.StudyBlockSkipAppliedValue || answer is StudyBlockSkipResult.StudyBlockSkipSettledValue
                 val savedId = day.sessionId
                 val sessionId = (answer as? StudyBlockSkipResult.StudyBlockSkipAppliedValue)?.value?.sessionId ?: savedId
                 if (completedOnServer && started == visit.number) {
-                    app.analytics.track(AnalyticsEvent.StudyBlockSkip(step.kind.value, surface.value, skipped))
+                    analytics.track(AnalyticsEvent.StudyBlockSkip(step.kind.value, surface.value, skipped))
                 }
                 when (surface) {
                     BlockSkipSurface.Today -> {
-                        app.today.today.refresh()
+                        today.refresh()
                     }
 
                     BlockSkipSurface.NextStop -> {
-                        if (savedId == null) app.today.today.refresh()
-                        sessionId?.let { app.studySessions.day[it].refresh() }
+                        if (savedId == null) today.refresh()
+                        sessionId?.let { studySessions.day[it].refresh() }
                     }
 
                     BlockSkipSurface.Task -> {
-                        app.today.today.refresh()
-                        if (!completedOnServer && savedId != null) app.studySessions.day[savedId].refresh()
+                        today.refresh()
+                        if (!completedOnServer && savedId != null) studySessions.day[savedId].refresh()
                     }
                 }
                 val moveOn = surface == BlockSkipSurface.NextStop || (surface == BlockSkipSurface.Task && completedOnServer)
-                if (moveOn && sessionId != null && app.sessions.current == learner) {
+                if (moveOn && sessionId != null && sessions.current == learner) {
                     completed.send(started, sessionId)
                 }
             } finally {
@@ -105,6 +130,15 @@ class StudyBlockSkipViewModel(
             }
         }
     }
+}
+
+@Composable
+fun StudyBlockSkipVisit(
+    model: StudyBlockSkipViewModel,
+    snackbars: AppSnackbars,
+) {
+    VisitOf(model.visit)
+    ActOn(model.failed) { snackbars.show(R.string.today_save_failed) }
 }
 
 @Composable
@@ -118,7 +152,7 @@ fun studyBlockSkip(
     prepare: suspend () -> Boolean = { true },
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
-    VisitOf(model.visit)
+    StudyBlockSkipVisit(model, app.snackbars)
     ActOn(model.completed) { navigator.showRoot(AppTab.Today) }
 
     val read =

@@ -53,13 +53,13 @@ import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
+import com.zoonk.android.feature.session.StudyBlockSkipVisit
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -161,7 +161,7 @@ fun TodayDay(
     DisposableEffect(viewModel, read.noticeVisit()) { onDispose { if (activity?.isChangingConfigurations != true) viewModel.endVisit() } }
     // In the app's snackbars, since the save it reports can end after a recreated window took this one's place.
     ActOn(viewModel.examOverFailure) { snackbars.show(R.string.today_save_failed) }
-    blockSkips?.let { VisitOf(it.visit) }
+    blockSkips?.let { StudyBlockSkipVisit(it, snackbars) }
     TrackShown(AnalyticsEvent.TodayViewed)
     // Here rather than in the notice, which a lazy list or a layout change can compose again within one visit.
     viewModel.noticeEvent(read)?.let { TrackShown(it) }

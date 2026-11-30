@@ -132,7 +132,7 @@ fun SessionScreen(
         }
 
     val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
-    VisitOf(skips.visit)
+    StudyBlockSkipVisit(skips, app.snackbars)
     ActOn(skips.completed) { id ->
         val resource = app.studySessions.day[id]
         val next =
