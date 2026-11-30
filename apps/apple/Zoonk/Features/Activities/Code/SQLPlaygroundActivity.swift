@@ -107,6 +107,8 @@ private struct SQLPlaygroundCanvas: View {
   @State private var verifiedSolution: String?
   @State private var runtime = CodeRuntimeStatus.loading
   @State private var runtimeAttempt = 0
+  /// A quick query ends before its wait would flash where its result goes.
+  @State private var showsPhase = false
 
   init(context: ActivityCanvasContext, fields: SQLPlaygroundFields) {
     self.context = context
@@ -152,6 +154,17 @@ private struct SQLPlaygroundCanvas: View {
         editor
       }
 
+      // What a run did, under Run, where its result appears.
+      if runtime == .failed {
+        RunProblem.runtimeFailed(Self.runtimeName)
+      } else if let statusLine, result == nil {
+        Text(verbatim: statusLine)
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+      } else if let errorLine, statusLine == nil {
+        RunFailure(errorLine, tone: .error)
+      }
+
       if let result {
         resultView(result)
       }
@@ -162,6 +175,16 @@ private struct SQLPlaygroundCanvas: View {
     }
     .announcesStatus(errorLine.map { String($0.characters) })
     .announcesStatus(result.map(resultLine))
+    .announcesStatus(statusLine)
+    .task(id: activeRun) {
+      showsPhase = false
+
+      guard activeRun != nil, (try? await Task.sleep(for: CodeRunPhase.shownAfter)) != nil else {
+        return
+      }
+
+      showsPhase = true
+    }
     .task(id: runtimeAttempt) {
       runtime = .loading
       runtime = await runner.warmUp() ? .ready : .failed
@@ -222,16 +245,22 @@ private struct SQLPlaygroundCanvas: View {
         snippet.insert(into: &query, selection: &selection)
       }
 
-      if let errorLine {
-        RunFailure(errorLine, tone: .error)
-      }
-
       CodeRunBar(
-        runtimeName: "SQLite", status: runtime, hasRun: queryRun != nil,
+        status: runtime, hasRun: queryRun != nil,
         isExploring: context.phase == .explore, isRunning: activeRun != nil,
         canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
         run: runQuery, retry: { runtimeAttempt += 1 })
     }
+  }
+
+  private static let runtimeName = "SQLite"
+
+  private var statusLine: String? {
+    guard showsPhase, activeRun != nil else {
+      return nil
+    }
+
+    return CodeRunPhase.onDevice(runtime).line(runtimeName: Self.runtimeName)
   }
 
   private var editorLabel: Text {
@@ -245,8 +274,10 @@ private struct SQLPlaygroundCanvas: View {
       ? compare(result.rows, with: fields.expected.rows).map { $0 ? .plain : .extra } : nil
 
     VStack(alignment: .leading, spacing: 6) {
-      Text(resultLine(result))
-        .typeStyle(.body.weight(.medium))
+      // Main's `ActivityCanvasLabel`, as the query's own label.
+      Text(verbatim: statusLine ?? resultLine(result))
+        .typeStyle(.meta.weight(.medium))
+        .foregroundStyle(.mutedForeground)
 
       if !result.columns.isEmpty {
         SQLRowsTable(

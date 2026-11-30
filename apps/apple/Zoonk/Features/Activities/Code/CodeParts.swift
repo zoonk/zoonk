@@ -43,10 +43,54 @@ struct RunFailure: View {
   }
 }
 
-/// Run stays secondary, so the screen's Check stands out. While the runtime loads, Run still works:
-/// the run starts as soon as it's ready.
+/// Why a run didn't happen, as the one ⊗ row under Run, with the run's other notes.
+struct RunProblem {
+  let message: LocalizedStringResource
+  let tone: RunFailure.Tone
+
+  static func runtimeFailed(_ runtimeName: String) -> RunProblem {
+    RunProblem(
+      message: LocalizedStringResource(
+        "\(runtimeName) didn't load. Check your connection and try again.",
+        table: "ActivitiesCode", comment: "A code runtime (Python) failed to download"),
+      tone: .neutral)
+  }
+}
+
+extension RunProblem: View {
+  var body: some View {
+    RunFailure(message, tone: tone)
+      .announcesAlert(String(localized: message))
+  }
+}
+
+extension CodeRunPhase {
+  /// A run on this device waits only for its runtime to load.
+  static func onDevice(_ runtime: CodeRuntimeStatus) -> CodeRunPhase {
+    runtime == .loading ? .starting : .running
+  }
+
+  /// What a run is doing, shown where its result will appear once it has taken a moment.
+  func line(runtimeName: String) -> String {
+    switch self {
+    case .starting:
+      String(localized: "Getting \(runtimeName) ready…", table: "ActivitiesCode")
+    case .compiling:
+      String(localized: "Compiling your code…", table: "ActivitiesCode")
+    case .running:
+      String(localized: "Running your code…", table: "ActivitiesCode")
+    }
+  }
+
+  /// A warm run answers sooner, so its phases never flash.
+  static let shownAfter = Duration.milliseconds(400)
+}
+
+/// Run stays secondary, so the screen's Check stands out, and comes first, so Start over appearing
+/// after it moves nothing. While the runtime loads, Run still works: the run starts as soon as
+/// it's ready. What a run does and why one didn't happen read under the bar, where its result
+/// appears; a run that didn't happen through no fault of the program's puts Try again in Run's place.
 struct CodeRunBar: View {
-  let runtimeName: String
   let status: CodeRuntimeStatus
   let hasRun: Bool
   /// Exploring, a run can be repeated as it is ("Run again"); a task's run follows an edit.
@@ -57,32 +101,10 @@ struct CodeRunBar: View {
   let retry: () -> Void
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
-  var failure: LocalizedStringResource?
-  var problem: LocalizedStringResource?
-  var progress: String?
-
-  private var loadingLine: String? {
-    guard status == .loading else {
-      return nil
-    }
-
-    return String(
-      localized: "Getting \(runtimeName) ready. This takes a few seconds the first time.",
-      table: "ActivitiesCode", comment: "A code runtime (Python) is downloading")
-  }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: status == .failed ? 8 : 6) {
+    HStack(spacing: 8) {
       if status == .failed {
-        let failure =
-          failure
-          ?? LocalizedStringResource(
-            "\(runtimeName) didn't load. Check your connection and try again.",
-            table: "ActivitiesCode", comment: "A code runtime (Python) failed to download")
-
-        RunFailure(failure, tone: .neutral)
-          .announcesAlert(String(localized: failure))
-
         Button(action: retry) {
           Label {
             Text("Try again", tableName: "ActivitiesCode", comment: "Load a code runtime again")
@@ -91,37 +113,23 @@ struct CodeRunBar: View {
           }
         }
         .buttonStyle(.outline)
-        .controlSize(.large)
       } else {
-        if let problem {
-          RunFailure(problem, tone: .error)
-            .announcesAlert(String(localized: problem))
-        }
+        runButton
 
-        HStack(spacing: 8) {
-          if let reset {
-            Button(action: reset) {
-              Label {
-                Text("Start over", tableName: "ActivitiesCode")
-              } icon: {
-                Image(systemName: "arrow.counterclockwise")
-              }
+        if let reset {
+          Button(action: reset) {
+            Label {
+              Text("Start over", tableName: "ActivitiesCode")
+            } icon: {
+              Image(systemName: "arrow.counterclockwise")
             }
-            .buttonStyle(.outline)
-            .disabled(isRunning)
           }
-
-          runButton
-        }
-        .controlSize(.large)
-
-        if let line = loadingLine ?? progress {
-          ActivityCaption(Text(line))
+          .buttonStyle(.outline)
+          .disabled(isRunning)
         }
       }
     }
-    // One stack whatever the status, so the line a retry brings back is read out.
-    .announcesStatus(loadingLine ?? progress)
+    .controlSize(.large)
   }
 
   private var runButton: some View {

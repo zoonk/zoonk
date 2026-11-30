@@ -87,7 +87,7 @@ private struct CodeRunnerCanvas: View {
   /// The run in progress; a result for any other run is dropped.
   @State private var activeRun: UUID?
   @State private var runPhase = CodeRunPhase.starting
-  /// A quick run ends before its steps would flash under Run.
+  /// A quick run ends before its steps would flash in the output.
   @State private var showsPhase = false
   @State private var issue: CodeRunIssue?
   @State private var isRefusalLifted = false
@@ -150,23 +150,31 @@ private struct CodeRunnerCanvas: View {
     if case .refused(let limit) = issue { limit } else { nil }
   }
 
-  private var runFailure: LocalizedStringResource? {
+  /// The connection and our servers are ours to fix, so Try again takes Run's place; the program's
+  /// length is the learner's.
+  private var problem: RunProblem? {
     switch issue {
     case .offline:
-      LocalizedStringResource(
-        "Running \(language.name) code needs a connection.", table: "ActivitiesCode")
+      RunProblem(
+        message: LocalizedStringResource(
+          "Running \(language.name) code needs a connection.", table: "ActivitiesCode"),
+        tone: .neutral)
     case .unavailable:
-      LocalizedStringResource("We couldn't run your code.", table: "ActivitiesCode")
-    case .refused, .tooLong, nil:
-      nil
+      RunProblem(
+        message: LocalizedStringResource("We couldn't run your code.", table: "ActivitiesCode"),
+        tone: .neutral)
+    case .tooLong:
+      RunProblem(
+        message: LocalizedStringResource(
+          "This program is too long to run. Shorten it and try again.", table: "ActivitiesCode"),
+        tone: .error)
+    case .refused, nil:
+      runtime == .failed ? .runtimeFailed(language.name) : nil
     }
   }
 
-  private var codeProblem: LocalizedStringResource? {
-    issue == .tooLong
-      ? LocalizedStringResource(
-        "This program is too long to run. Shorten it and try again.", table: "ActivitiesCode")
-      : nil
+  private var needsRetry: Bool {
+    issue == .offline || issue == .unavailable || runtime == .failed
   }
 
   private var phaseLine: String? {
@@ -174,14 +182,7 @@ private struct CodeRunnerCanvas: View {
       return nil
     }
 
-    return switch runPhase {
-    case .starting:
-      String(localized: "Getting \(language.name) ready…", table: "ActivitiesCode")
-    case .compiling:
-      String(localized: "Compiling your code…", table: "ActivitiesCode")
-    case .running:
-      String(localized: "Running your code…", table: "ActivitiesCode")
-    }
+    return (runner == nil ? runPhase : .onDevice(runtime)).line(runtimeName: language.name)
   }
 
   var body: some View {
@@ -194,13 +195,12 @@ private struct CodeRunnerCanvas: View {
         header
       }
 
+      runControls(refusal: isRefusalLifted ? nil : refusal)
+
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
-        language: language, isStale: isStale, matches: matches, mistake: mistake)
-
-      if !isChecked {
-        runControls(refusal: isRefusalLifted ? nil : refusal)
-      }
+        language: language, isStale: isStale, matches: matches, mistake: mistake,
+        status: phaseLine, problem: problem)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -231,7 +231,7 @@ private struct CodeRunnerCanvas: View {
     .task(id: activeRun) {
       showsPhase = false
 
-      guard activeRun != nil, (try? await Task.sleep(for: .milliseconds(400))) != nil else {
+      guard activeRun != nil, (try? await Task.sleep(for: CodeRunPhase.shownAfter)) != nil else {
         return
       }
 
@@ -248,22 +248,22 @@ private struct CodeRunnerCanvas: View {
   }
 
   /// A refusal's own way on takes Run's place, as Try again does; with none, Run stays, disabled,
-  /// until the refusal lifts.
+  /// until the refusal lifts, with the notice under it. Checked, Run stays, disabled, so nothing
+  /// moves at the verdict.
   private func runControls(refusal limit: HelpLimit?) -> some View {
     VStack(alignment: .leading, spacing: 12) {
-      if let limit {
-        LimitNotice(limit: limit, kind: .runs, actionSize: .large)
-      }
-
       if limit?.hasWayOn != true {
         CodeRunBar(
-          runtimeName: language.name, status: runFailure == nil ? runtime : .failed,
+          status: needsRetry ? .failed : runtime,
           hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
-          canRun: limit == nil,
+          canRun: !isChecked && limit == nil,
           run: { startRun() },
           retry: retry,
-          reset: edits.isEmpty ? nil : { reset() }, failure: runFailure, problem: codeProblem,
-          progress: phaseLine)
+          reset: edits.isEmpty || isChecked ? nil : { reset() })
+      }
+
+      if let limit, !isChecked {
+        LimitNotice(limit: limit, kind: .runs, actionSize: .large)
       }
     }
     // The notice leaves as a short break ends, so the bar, which stays, says that Run is back.
@@ -479,11 +479,14 @@ private struct CodeRunnerOutput: View {
   let isStale: Bool
   let matches: Bool
   let mistake: String?
+  /// What a run is doing, in the last output's place and room until the new one comes.
+  let status: String?
+  let problem: RunProblem?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .top, spacing: 0) {
-        cell {
+        cell(status: status) {
           Text("Output", tableName: "ActivitiesCode")
         } content: {
           printed
@@ -504,37 +507,42 @@ private struct CodeRunnerOutput: View {
       .fixedSize(horizontal: false, vertical: true)
       .activityBox()
 
-      if let run {
-        if isStale {
-          ActivityCaption(
-            Text(
-              "You changed the code. Run it again to see the new output.",
-              tableName: "ActivitiesCode",
-              comment: "Under the output of a program the learner edited since running it"))
-        } else {
+      if run != nil, isStale {
+        ActivityCaption(
+          Text(
+            "You changed the code. Run it again to see the new output.",
+            tableName: "ActivitiesCode",
+            comment: "Under the output of a program the learner edited since running it"))
+      }
+
+      problem
+
+      if let run, !isStale {
+        if problem == nil {
           stopNotice(run)
+        }
 
-          // The marked line and its message already say what a compiler error with a line says.
-          if !run.errorOutput.isEmpty, run.errorLine == nil {
-            ScrollView(.horizontal) {
-              Text(verbatim: run.errorOutput.trimmingCharacters(in: .newlines))
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-            }
+        // The marked line and its message already say what a compiler error with a line says.
+        if !run.errorOutput.isEmpty, run.errorLine == nil {
+          ScrollView(.horizontal) {
+            Text(verbatim: run.errorOutput.trimmingCharacters(in: .newlines))
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
           }
+        }
 
-          if let mistake {
-            Label {
-              RichInlineText(Self.notQuite + LessonRichText.typeset(mistake))
-            } icon: {
-              Image(systemName: "xmark.circle")
-                .foregroundStyle(.destructive)
-            }
-            .typeStyle(.body)
+        if let mistake {
+          Label {
+            RichInlineText(Self.notQuite + LessonRichText.typeset(mistake))
+          } icon: {
+            Image(systemName: "xmark.circle")
+              .foregroundStyle(.destructive)
           }
+          .typeStyle(.body)
         }
       }
     }
+    .announcesStatus(status)
     .announcesStatus(outputAnnouncement)
   }
 
@@ -550,6 +558,7 @@ private struct CodeRunnerOutput: View {
   }
 
   private func cell(
+    status: String? = nil,
     @ViewBuilder label: () -> some View, @ViewBuilder content: () -> some View
   ) -> some View {
     VStack(alignment: .leading, spacing: 2) {
@@ -557,8 +566,19 @@ private struct CodeRunnerOutput: View {
         .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
 
-      HorizontalScroll {
-        content()
+      ZStack(alignment: .topLeading) {
+        HorizontalScroll {
+          content()
+        }
+        .opacity(status == nil ? 1 : 0)
+        .accessibilityHidden(status != nil)
+
+        if let status {
+          Text(verbatim: status)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
       }
     }
     .padding(.horizontal, 14)

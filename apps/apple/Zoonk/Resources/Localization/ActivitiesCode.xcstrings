@@ -1553,65 +1553,6 @@
         }
       }
     },
-    "Getting %@ ready. This takes a few seconds the first time." : {
-      "comment" : "A code runtime (Python) is downloading",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir bereiten %@ vor. Beim ersten Mal dauert das ein paar Sekunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando %@. La primera vez tarda unos segundos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préparation de %@. Cela prend quelques secondes la première fois."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando %@. La prima volta ci vuole qualche secondo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を準備しています。初回は数秒かかります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 실행 환경을 준비하고 있어요. 처음에는 몇 초 정도 걸려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy środowisko %@. Za pierwszym razem zajmuje to kilka sekund."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando %@. Isso leva alguns segundos na primeira vez."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ortamını hazırlıyoruz. İlk seferde birkaç saniye sürer."
-          }
-        }
-      }
-    },
     "Getting %@ ready…" : {
       "localizations" : {
         "de" : {
