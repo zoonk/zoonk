@@ -108,9 +108,14 @@ export async function findTargetSession({
         })
       : null;
 
-    return session
-      ? { blockId: target.blockId, required: true, session, status: "ready" as const }
-      : { status: "notFound" as const };
+    if (!session) {
+      return { status: "notFound" as const };
+    }
+
+    const required =
+      !session.goal || (await arePhaseChallengesRequired({ goalKind: session.goal.kind, userId }));
+
+    return { blockId: target.blockId, required, session, status: "ready" as const };
   }
 
   const owned = await findGoalFor({ goalId: target.goalId, userId });

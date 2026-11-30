@@ -364,6 +364,34 @@ describe("the weekly challenge as a call", () => {
     });
   });
 
+  it("keeps the week's questions when asked to skip a locked call by ID", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await bankQuestions(readBlockPayload(row).skillIds);
+    await cancelPlus(user.id);
+
+    const read = () => readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+    const before = await read();
+
+    expect(before.block).toMatchObject({ checkpoint: { call: false }, skip: "offer" });
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: row.id, kind: "block" },
+        timeZone: "UTC",
+      }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(read()).resolves.toStrictEqual(before);
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: row.id } }),
+    ).resolves.toStrictEqual(row);
+  });
+
   it("keeps a started weekly call on Today and its screen once Plus lapses", async () => {
     const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
     const { row } = await openWeeklyBlock(goal.id);
