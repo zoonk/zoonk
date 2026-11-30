@@ -126,7 +126,7 @@ private fun LeftOutLessons(
         headline = { Text(stringResource(R.string.plan_not_in_your_plan)) },
         onClick = { open = !open },
         expanded = open,
-        leading = { MarkIcon(LearnKind.Lesson.icon) },
+        leading = { KindMark(LearnKind.Lesson) },
         meta = { Text(formatNumber(lessons.size.toDouble(), currentLocale())) },
     )
     if (open) {
