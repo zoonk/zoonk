@@ -36,6 +36,24 @@ describe(pickMapReview, () => {
     ).toStrictEqual([chapter.ref, distinct.ref, overlap.ref, newTopic.ref]);
   });
 
+  it("orders a covered chapter's own lesson maps by their weight", () => {
+    const lessons = Array.from({ length: 12 }, (_, index) =>
+      map("one", `lesson-${index}`, index + 1, { skillIds: [`skill-${index}`] }),
+    );
+
+    const chapter = map("one", null, 0, { skillIds: lessons.flatMap((lesson) => lesson.skillIds) });
+
+    const weights = new Map(
+      lessons.map((_, index) => [`skill-${index}`, { lessons: 1, weight: index === 11 ? 5 : 1 }]),
+    );
+
+    expect(pickMapReview({ candidates: [chapter, ...lessons], weights })).toStrictEqual([
+      chapter.ref,
+      lessons[11]?.ref,
+      ...lessons.slice(0, 8).map((lesson) => lesson.ref),
+    ]);
+  });
+
   it.each([2, 40])("keeps exactly %s readable saves in syllabus order", (count) => {
     const saved = Array.from({ length: count }, (_, index) =>
       map("one", `lesson-${index}`, index, { saved: true }),

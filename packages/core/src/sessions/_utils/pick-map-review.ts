@@ -30,14 +30,18 @@ function scoreMap({
   covered: ReadonlySet<string>;
   weights: ReadonlyMap<string, SkillWeight>;
 }) {
-  const skills = [...new Set(candidate.skillIds)].flatMap((id) =>
-    covered.has(id) ? [] : [weights.get(id) ?? { lessons: 1, weight: null }],
-  );
+  const skills = [...new Set(candidate.skillIds)].map((id) => ({
+    covered: covered.has(id),
+    ...(weights.get(id) ?? { lessons: 1, weight: null }),
+  }));
 
   return {
     candidate,
     mass: skills.reduce(
-      (sum, skill) => sum + (skill.weight ?? 1) * (candidate.ref.lessonId ? 1 : skill.lessons),
+      (sum, skill) =>
+        skill.covered
+          ? sum
+          : sum + (skill.weight ?? 1) * (candidate.ref.lessonId ? 1 : skill.lessons),
       0,
     ),
     topWeight: Math.max(0, ...skills.map((skill) => skill.weight ?? 1)),
