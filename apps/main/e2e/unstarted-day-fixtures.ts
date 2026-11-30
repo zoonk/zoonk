@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -9,9 +9,9 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
-const SHORT_ID_LENGTH = 6;
 const LESSONS = 3;
 const QUESTIONS_PER_SKILL = 3;
+const SHORT_TAG_LENGTH = 6;
 
 const LAST_REVIEW_DAYS_AGO = 4;
 const FIRST_LESSON_DONE_DAYS_AGO = 3;
@@ -22,8 +22,7 @@ function daysAgo(days: number): Date {
 
 /** Titles and questions carry a tag of their own, so each test finds only its own learner's words. */
 export async function createUnstartedDay({ withMistake = false } = {}) {
-  // A letter first: rich text groups a long number's digits ("775,202"), which no title search finds.
-  const tag = `t${randomUUID().slice(0, SHORT_ID_LENGTH)}`;
+  const tag = uniqueTag(SHORT_TAG_LENGTH);
 
   const [user, skills, written] = await Promise.all([
     createE2EUser(getBaseURL()),

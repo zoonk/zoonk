@@ -24,6 +24,21 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "export const A = <button className='outline-none focus-visible:outline-3' />;",
+      "export const B = cn('outline-none', 'focus-visible:outline-2');",
+      "export const C = `outline-none focus-visible:outline-[2px]`;",
+    ],
+    good: [
+      "export const A = <button className='outline-none focus-visible:outline-3 focus-visible:outline-solid' />;",
+      "export const B = cn('outline-none focus-visible:outline-2', 'focus-visible:outline-dashed');",
+      "export const C = 'outline-none focus-visible:ring-2';",
+      "export const D = 'focus-visible:outline-2';",
+      "export const E = 'outline-none focus-visible:outline-0';",
+    ],
+    rule: "focus-visible-outline-style",
+  },
+  {
+    bad: [
       "export const A = <span onClick={handle} />;",
       "export const B = <div onPointerDown={handle} />;",
       "export const C = <input type='text' onMouseDown={handle} />;",

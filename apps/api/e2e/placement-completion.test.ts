@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learnerGoalFixture } from "../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../packages/core/src/learner/_test-utils/placement-tap-items";
@@ -139,7 +140,7 @@ test("language placement keeps the level result and hides an unavailable test-ou
   try {
     const { goal, items, lessons, skills } = await languageGoalFixture({ userId: user.id });
     const attemptId = randomUUID();
-    const pair = { language: `pt-x-${randomUUID().slice(0, 5)}`, targetLanguage: "en" };
+    const pair = { language: `pt-x-${uniqueTag(5)}`, targetLanguage: "en" };
     const ahead = items.slice(2);
 
     await Promise.all([

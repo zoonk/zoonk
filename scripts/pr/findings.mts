@@ -136,7 +136,7 @@ export async function closedSection(root: string): Promise<string> {
     (list) => {
       const finding = list[0]?.finding;
       const how = finding && closedHow(finding);
-      const pictures = list.map(({ picture }) => `\`${picture}\``).join(", ");
+      const pictures = list.map(({ picture }) => literal(picture)).join(", ");
       return finding && how ? [`| ${literal(finding.text)} | ${pictures} | ${how} |`] : [];
     },
   );

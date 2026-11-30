@@ -1,13 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { cleanupVerifications, getOTPForEmail } from "./helpers/db";
 
-const TEST_RUN_ID = randomUUID().slice(0, 8);
+const TEST_RUN_ID = uniqueTag();
 const SESSION_DAYS = 30;
 const BANNED_EMAIL = `e2e-session-banned-${TEST_RUN_ID}@zoonk.test`;
 const INVALID_CODE_EMAIL = `e2e-session-invalid-${TEST_RUN_ID}@zoonk.test`;

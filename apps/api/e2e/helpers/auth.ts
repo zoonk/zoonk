@@ -1,9 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { getString } from "@zoonk/utils/json";
 
-const AUTH_UNIQUE_ID_LENGTH = 8;
 const AUTH_PREFIX_MAX_LENGTH = 24;
 
 async function assertAuthResponseOk({
@@ -21,7 +20,7 @@ async function assertAuthResponseOk({
 }
 
 function getAuthCredentials(prefix: string) {
-  const uniqueId = randomUUID().slice(0, AUTH_UNIQUE_ID_LENGTH);
+  const uniqueId = uniqueTag();
   const safePrefix = prefix.replaceAll(/[^a-z0-9-]/gu, "-").slice(0, AUTH_PREFIX_MAX_LENGTH);
 
   return { email: `e2e-${safePrefix}-${uniqueId}@zoonk.test`, password: "password123", uniqueId };

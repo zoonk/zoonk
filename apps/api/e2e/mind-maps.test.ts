@@ -10,6 +10,7 @@ import {
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -40,7 +41,7 @@ const STRUCTURE = {
 };
 
 async function createGoal(userId: string) {
-  const suffix = randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
 
   const [goal, finished, current, finishedLesson, currentLesson, skills] = await Promise.all([
     goalFixture({ displayName: "Cell biology", title: "Cells", userId }),

@@ -3,6 +3,7 @@ import { basename } from "node:path";
 import { describe, it } from "vitest";
 import { bodyMedia } from "./body.mts";
 import { CLEAN, checkFixture, kinds } from "./check-fixture.mts";
+import { literal } from "./device-section.mts";
 import { closedSection, resolveFinding } from "./findings.mts";
 import { type Finding, readManifest, readOf } from "./media.mts";
 import { formatCheck } from "./report.mts";
@@ -159,6 +160,8 @@ describe("the PR's list of findings closed without a fix", () => {
     ]);
 
     const where = basename(folder);
+    const firstPicture = literal(`${where}/a.png`);
+    const secondPicture = literal(`${where}/b.png`);
 
     const section = await closedSection(fixture.repository);
 
@@ -169,9 +172,9 @@ describe("the PR's list of findings closed without a fix", () => {
         "",
         "| Finding | Pictures | Closed |",
         "| --- | --- | --- |",
-        `| The helper could sit closer to its field | \`${where}/a.png\`, \`${where}/b.png\` | Filed in #2790 |`,
-        `| The chevrons end 4 px apart | \`${where}/a.png\` | Not a fault: Craft\\'s deliberate choice\\: a hovered row \\| passes \\(media\\/plan\\.png\\) |`,
-        `| The chevrons end 4 px apart | \`${where}/a.png\` | Exception granted by the user |`,
+        `| The helper could sit closer to its field | ${firstPicture}, ${secondPicture} | Filed in #2790 |`,
+        `| The chevrons end 4 px apart | ${firstPicture} | Not a fault: Craft\\'s deliberate choice\\: a hovered row \\| passes \\(media\\/plan\\.png\\) |`,
+        `| The chevrons end 4 px apart | ${firstPicture} | Exception granted by the user |`,
       ].join("\n"),
     );
 
@@ -183,5 +186,19 @@ describe("the PR's list of findings closed without a fix", () => {
     fixture.capture([fixture.shot({ file: "a.png" })]);
 
     assert.equal(await closedSection(fixture.repository), "No finding closed without a fix.");
+  });
+
+  it("keeps picture paths with a backtick or table delimiter out of the media scan", async () => {
+    const fixture = checkFixture();
+
+    fixture.capture([
+      fixture.shot({
+        file: "plan`detail|phone.png",
+        read: { ...CLEAN, findings: [{ ...polish, issue: 2790, state: "issue" }] },
+      }),
+    ]);
+
+    const section = await closedSection(fixture.repository);
+    assert.deepEqual(bodyMedia(section), { images: [], unsupported: [] });
   });
 });

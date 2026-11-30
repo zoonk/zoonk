@@ -3,6 +3,7 @@ import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { appleAccountFixture } from "@zoonk/testing/fixtures/accounts";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -118,7 +119,7 @@ test.describe("Current User API", () => {
   });
 
   test("returns the signed-in user and account state", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
+    const uniqueId = uniqueTag();
     const cancelAt = new Date("2027-01-15T12:00:00.000Z");
 
     const { apiContext, email, name, userId, username } = await createBearerApiContext({
@@ -158,7 +159,7 @@ test.describe("Current User API", () => {
   });
 
   test("updates the signed-in user's profile and refuses updates outside its contract", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
+    const uniqueId = uniqueTag();
     const takenUsername = `taken_me_${uniqueId}`;
 
     const [{ apiContext, email, name, userId, username }, taken] = await Promise.all([
@@ -289,7 +290,7 @@ test.describe("Current User API", () => {
   });
 
   test("deletes an account with a stale session only after email OTP reauthentication", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
+    const uniqueId = uniqueTag();
 
     const { apiContext, email, token, userId } = await createBearerApiContext({
       baseURL,
@@ -349,7 +350,7 @@ test.describe("Current User API", () => {
   });
 
   test("deletes the account, learning data, auth state, and local subscriptions", async () => {
-    const uniqueId = randomUUID().slice(0, 8);
+    const uniqueId = uniqueTag();
 
     const { apiContext, email, token, userId } = await createBearerApiContext({
       baseURL,

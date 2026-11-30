@@ -3,6 +3,7 @@ import { type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { centerOf, holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -18,7 +19,7 @@ import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
 
 async function createLibraryCourse() {
-  const id = randomUUID().slice(0, 8);
+  const id = uniqueTag();
   const org = await getAiOrganization();
 
   const course = await courseFixture({

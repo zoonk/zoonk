@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -24,7 +24,7 @@ async function storeUnderstanding(
   page: Page,
   { result, words }: { result: Understanding; words: string },
 ) {
-  const goal = `${words} ${randomUUID().slice(0, 8)}`;
+  const goal = `${words} ${uniqueTag()}`;
   await goalUnderstandingFixture({ goal, result, userId: await ensureGuest(page) });
   return goal;
 }
@@ -257,7 +257,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   browser,
 }) => {
   const user = await createE2EUser(getBaseURL());
-  const tag = `a${randomUUID().slice(0, 6)}`;
+  const tag = uniqueTag(6);
   const previousLesson = `Atoms ${tag}`;
   const words = `i want to understand quantum physics ${tag}`;
 
@@ -356,7 +356,7 @@ test("a goal a link filled in doesn't fill the box again once it's made, on Back
   browser,
 }) => {
   const user = await createE2EUser(getBaseURL());
-  const words = `i want to understand quantum physics ${randomUUID().slice(0, 8)}`;
+  const words = `i want to understand quantum physics ${uniqueTag()}`;
 
   await Promise.all([
     goalUnderstandingFixture({ goal: words, result: QUANTUM, userId: user.id }),

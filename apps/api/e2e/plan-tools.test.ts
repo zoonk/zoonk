@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -19,7 +20,7 @@ import { readBody } from "./helpers/response";
 const LESSONS = 4;
 
 async function createToolGoal(userId: string) {
-  const word = randomUUID().slice(0, 8);
+  const word = uniqueTag();
   const tools = { python: `Python ${word}`, sheet: `Spreadsheet ${word} (Sheets or Excel)` };
 
   const [chapter, skill] = await Promise.all([

@@ -3,12 +3,13 @@ import { type Browser, type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 
 type StripeSubscriptionActionPath = "/api/auth/subscription/upgrade";
 
 function getStripeSubscriptionFields() {
-  const uniqueId = randomUUID().slice(0, 8);
+  const uniqueId = uniqueTag();
 
   return {
     stripeCustomerId: `cus_test_e2e_${uniqueId}`,

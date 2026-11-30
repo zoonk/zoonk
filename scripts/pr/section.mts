@@ -1,10 +1,23 @@
 import { existsSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { chunk } from "../../packages/utils/src/chunk.ts";
+import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
 import { SIDES, readCapture, renderMedia } from "./media.mts";
 import { type CheckResult, formatCheck } from "./report.mts";
+
+const ATTACHMENTS_PER_COMMAND = 50;
+
+function attachmentCommands(files: string[]): string[] {
+  const batches = chunk(files, ATTACHMENTS_PER_COMMAND);
+
+  return batches.map((batch, index) => {
+    const command = index === 0 ? "" : "gh pr edit ";
+    return command + batch.map((file) => `--attach ${shellQuote(file)}`).join(" ");
+  });
+}
 
 /**
  * Writes `media.md` only when every file it links passes the check, and removes an older one
@@ -39,8 +52,8 @@ export async function writeSection({ out, repository }: { out: string; repositor
     written
       ? [
           `Before-and-after section: ${relative(repository, path)}${before && after ? "" : " (one side so far)"}`,
-          "Rewrite each panel's summary to say what changed there. Put the section in the PR body, and pass every file it links to gh pr create or gh pr edit, run from the repository root:",
-          media.attachments.map((file) => `--attach ${file}`).join(" "),
+          "Rewrite each panel's summary to say what changed there. From the repository root, pass the full body and the first line of attachment flags to gh pr create or gh pr edit. Run any following gh pr edit commands in order so each uses the updated body.",
+          ...attachmentCommands(media.attachments),
         ].join("\n")
       : "No media.md until the check passes.",
   ];

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { asPersona } from "./learn-personas";
@@ -97,7 +98,7 @@ async function editGoal(page: Page) {
 
 /** Pastes notes on Start and sends a goal while they're still being added, until `finishAdding`. */
 async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<void>) {
-  const words = `test on Friday ${randomUUID().slice(0, 8)}`;
+  const words = `test on Friday ${uniqueTag()}`;
   const { promise: added, resolve } = Promise.withResolvers<null>();
 
   await stopRuns({ page });
@@ -225,7 +226,7 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page.getByText(UNREADABLE_LINE)).toBeVisible();
 
-    const words = `test on Friday ${randomUUID().slice(0, 8)}`;
+    const words = `test on Friday ${uniqueTag()}`;
     await stopRuns({ page });
     await page.getByRole("textbox", { name: "I want to" }).fill(words);
     await page.getByRole("button", { name: "Build my plan" }).click();

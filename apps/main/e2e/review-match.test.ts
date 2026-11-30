@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -44,7 +45,7 @@ async function createReviewMatch() {
       kind: "exam",
       targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
       timezone: "UTC",
-      title: `E2E Italian ${randomUUID().slice(0, 6)}`,
+      title: `E2E Italian ${uniqueTag(6)}`,
       userId: user.id,
     }),
   ]);
