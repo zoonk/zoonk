@@ -1,4 +1,4 @@
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, type StudySessionBlock, prisma } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
@@ -12,14 +12,10 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { getItemKey } from "../../plans/planner/plan-items";
 import { type PlanSettings } from "../../plans/planner/plan-state";
 import { type SessionPlanItem } from "../../sessions/_utils/session-plan-item";
+import { type BlockCheckpoint, type BlockPayload } from "../../sessions/block-payload";
 import { type PlannedCheckpoint } from "../../sessions/session-builder";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import {
-  MIN_CHECKPOINT_QUESTIONS,
-  getPassMark,
-  getPlannedQuestions,
-  selectCheckpointItems,
-} from "../checkpoint-rules";
+import { getPassMark, getPlannedQuestions, selectCheckpointItems } from "../checkpoint-rules";
 import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
 import { isWeeklyCall } from "./weekly-call";
@@ -126,6 +122,7 @@ export async function loadWeekSkillIds({
   return skillIds.filter((skillId) => answered.has(skillId));
 }
 
+/** Asks the skills answered this week; a week with none asks every skill the challenge was planned on. */
 export async function loadMixedItems({
   examBlueprintId,
   now,
@@ -138,20 +135,46 @@ export async function loadMixedItems({
   userId: string;
 }) {
   const weekSkills = await loadWeekSkillIds({ now, skillIds, userId });
-
-  const candidates = await loadCheckpointCandidates({
-    examBlueprintId,
-    skillIds: weekSkills,
-    userId,
-  });
-
-  const itemIds = selectCheckpointItems({ candidates, skillIds: weekSkills });
+  const asked = weekSkills.length > 0 ? weekSkills : skillIds;
+  const candidates = await loadCheckpointCandidates({ examBlueprintId, skillIds: asked, userId });
+  const itemIds = selectCheckpointItems({ candidates, skillIds: asked });
 
   return {
     itemIds,
     minutes: getCheckpointMinutes(getPlannedQuestions(itemIds.length)),
+    studied: weekSkills.length > 0,
     timeLimitMinutes: null,
-    writable: weekSkills.length > 0,
+  };
+}
+
+/** A weekly call not started yet, turned into the week's questions on the skills it was planned on. */
+export async function loadWeeklyQuiz({
+  checkpoint: { call: _call, ...checkpoint },
+  examBlueprintId,
+  now,
+  payload,
+  userId,
+}: {
+  checkpoint: BlockCheckpoint;
+  examBlueprintId: string | null;
+  now: Date;
+  payload: BlockPayload;
+  userId: string;
+}): Promise<Pick<StudySessionBlock, "estimatedMinutes"> & { payload: BlockPayload }> {
+  const { itemIds, minutes } = await loadMixedItems({
+    examBlueprintId,
+    now,
+    skillIds: payload.skillIds,
+    userId,
+  });
+
+  return {
+    estimatedMinutes: Math.max(1, Math.round(minutes)),
+    payload: {
+      ...payload,
+      checkpoint: { ...checkpoint, passMark: getPassMark(getPlannedQuestions(itemIds.length)) },
+      itemIds,
+    },
   };
 }
 
@@ -225,7 +248,7 @@ export async function loadSessionWeeklyChallenge({
     };
   }
 
-  const { writable, ...picked } = isMock
+  const { studied, ...picked } = isMock
     ? {
         ...(await loadMockItems({
           goal,
@@ -237,11 +260,11 @@ export async function loadSessionWeeklyChallenge({
           today,
           userId,
         })),
-        writable: true,
+        studied: true,
       }
     : await loadMixedItems({ examBlueprintId: goal.examBlueprintId, now, skillIds, userId });
 
-  if (picked.itemIds.length < MIN_CHECKPOINT_QUESTIONS && !writable) {
+  if (!studied) {
     return { checkpoint: null, plusRequired: false };
   }
 

@@ -4,6 +4,7 @@ import {
   type findActiveSubscription,
   findActiveSubscriptionForUser,
 } from "../../auth/subscription";
+import { loadWeeklyQuiz } from "../../checkpoints/_utils/load-weekly-challenge";
 import {
   arePhaseChallengesRequired,
   shouldRefillAfterEntitlementLapse,
@@ -23,38 +24,44 @@ type EntitlementRefill = {
   basis: { id: string; inputVersion: number; version: number };
   blocks: DayBlockInput[];
   lessons: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
-  quizzes: (DayBlockInput & { id: string })[];
+  quizzes: StudySessionBlock[];
 };
 
 class RefillInputsChangedError extends Error {
   override name = "RefillInputsChangedError";
 }
 
-function isPendingWeeklyCall(block: Pick<StudySessionBlock, "payload" | "status">): boolean {
-  return block.status === "pending" && readBlockPayload(block).checkpoint?.kind === "weekly";
+function isWeekly(block: StudySessionBlock): boolean {
+  return readBlockPayload(block).checkpoint?.kind === "weekly";
 }
 
 function toWeeklyQuizzes({
   calls,
-  planned,
+  goal,
 }: {
   calls: readonly StudySessionBlock[];
-  planned: Awaited<ReturnType<typeof planRestOfDayWithPlan>>["blocks"];
-}): EntitlementRefill["quizzes"] {
-  return calls.flatMap((call) => {
-    const { planItemId } = readBlockPayload(call);
+  goal: Goal;
+}): Promise<EntitlementRefill["quizzes"]> {
+  const now = new Date();
 
-    const quiz = planned.find(
-      (block) =>
-        block.kind === "checkpoint" &&
-        readBlockPayload(block).checkpoint?.kind === "weekly" &&
-        readBlockPayload(block).planItemId === planItemId,
-    );
+  return Promise.all(
+    calls.flatMap((call) => {
+      const payload = readBlockPayload(call);
+      const { checkpoint } = payload;
 
-    return quiz
-      ? [{ ...call, estimatedMinutes: quiz.estimatedMinutes, payload: quiz.payload }]
-      : [];
-  });
+      if (checkpoint?.kind !== "weekly") {
+        return [];
+      }
+
+      return loadWeeklyQuiz({
+        checkpoint,
+        examBlueprintId: goal.examBlueprintId,
+        now,
+        payload,
+        userId: goal.userId,
+      }).then((quiz) => ({ ...call, ...quiz }));
+    }),
+  );
 }
 
 /** Only an entitlement lapse may refill an already-shown day; preview and Open must share the plan. */
@@ -105,9 +112,8 @@ export async function planEntitlementLapseRefill({
 
   const keptIds = new Set(kept.map((block) => block.id));
   const locked = session.blocks.filter((block) => !keptIds.has(block.id));
-  const calls = locked.filter((block) => isPendingWeeklyCall(block));
-  const hidden = locked.filter((block) => !isPendingWeeklyCall(block));
-  const lockedIds = hidden.map((block) => block.id);
+  const calls = locked.filter((block) => isWeekly(block));
+  const lockedIds = locked.filter((block) => !isWeekly(block)).map((block) => block.id);
 
   const replaced = new Set(
     session.blocks.flatMap((block) => readBlockPayload(block).entitlementReplacementFor),
@@ -128,22 +134,22 @@ export async function planEntitlementLapseRefill({
     return null;
   }
 
-  const { blocks: planned, plannedMinutes } = await planRestOfDayWithPlan({
-    day: { goal, session: { ...session, goal }, timeZone },
-    kept,
-    readSubscription,
-  });
+  const quizzes = await toWeeklyQuizzes({ calls, goal });
 
-  const quizzes = toWeeklyQuizzes({ calls, planned });
+  const { blocks: planned, plannedMinutes } = replacesTime
+    ? await planRestOfDayWithPlan({
+        day: { goal, session: { ...session, goal }, timeZone },
+        kept: [...kept, ...quizzes],
+        readSubscription,
+      })
+    : { blocks: [], plannedMinutes: 0 };
 
-  const lessons = replacesTime
-    ? planned
-        .filter((block) => block.kind === "learn")
-        .map((block) => ({
-          ...block,
-          payload: { ...block.payload, entitlementReplacementFor: lockedIds },
-        }))
-    : [];
+  const lessons = planned
+    .filter((block) => block.kind === "learn")
+    .map((block) => ({
+      ...block,
+      payload: { ...block.payload, entitlementReplacementFor: lockedIds },
+    }));
 
   if (lessons.length === 0 && quizzes.length === 0) {
     return null;

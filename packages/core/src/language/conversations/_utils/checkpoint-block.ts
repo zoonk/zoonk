@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
 import { isCallCheckpoint, readBlockPayload } from "../../../sessions/block-payload";
 import { loadDoneUnitIds } from "../../units/can-do-events";
 import { type LanguageUnit, findCurrentUnit, loadLanguageUnits } from "../../units/language-units";
@@ -47,7 +47,8 @@ export async function findLanguageCheckpointBlock({
   blockId: string;
   userId: string;
 }): Promise<
-  { goal: Goal; status: "ready"; unit: LanguageUnit } | { status: "notFound" | "notLanguage" }
+  | { block: StudySessionBlock; goal: Goal; status: "ready"; unit: LanguageUnit }
+  | { status: "notFound" | "notLanguage" }
 > {
   const block = await prisma.studySessionBlock.findFirst({
     include: { session: { include: { goal: true } } },
@@ -66,7 +67,7 @@ export async function findLanguageCheckpointBlock({
   }
 
   const unit = await findCheckpointUnit({ goal, planItemId: payload.planItemId });
-  return unit ? { goal, status: "ready", unit } : { status: "notLanguage" };
+  return unit ? { block, goal, status: "ready", unit } : { status: "notLanguage" };
 }
 
 export function toCheckpointScenarioUnit({

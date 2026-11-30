@@ -1,11 +1,23 @@
 import "server-only";
 import { loadExamPrepAccess } from "../../sessions/_utils/load-exam-access";
-import { type OwnedChallenge } from "./owned-challenge";
-import { arePhaseChallengesRequired } from "./phase-challenge-access";
+import { type OwnedChallenge, findChallengeBlock, getTodayBlock } from "./owned-challenge";
+import { arePhaseChallengesRequired, isPhaseChallengeLocked } from "./phase-challenge-access";
 
-export async function needsPlus({ goal, item, userId }: OwnedChallenge): Promise<boolean> {
+/** A language call on today's saved block keeps the lock it was started under; Plus gates only the next one. */
+async function needsPlusForCall(challenge: OwnedChallenge): Promise<boolean> {
+  const { goal, today, userId } = challenge;
+  const block = getTodayBlock({ block: await findChallengeBlock({ challenge }), today });
+
+  return block
+    ? isPhaseChallengeLocked({ block, goalKind: goal.kind, userId })
+    : !(await arePhaseChallengesRequired({ goalKind: goal.kind, userId }));
+}
+
+export async function needsPlus(challenge: OwnedChallenge): Promise<boolean> {
+  const { goal, item } = challenge;
+
   if (goal.kind === "language" && item.kind === "boss") {
-    return !(await arePhaseChallengesRequired({ goalKind: goal.kind, userId }));
+    return needsPlusForCall(challenge);
   }
 
   if (item.status !== "todo" || (item.kind !== "mock" && item.kind !== "boss")) {

@@ -27,11 +27,43 @@ import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { getChallenge } from "./get-challenge";
+import { getWeeklyChallenge } from "./get-weekly-challenge";
 
 function plusFixture(userId: string) {
   return prisma.subscription.create({
     data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
   });
+}
+
+function cancelPlus(userId: string) {
+  return prisma.subscription.updateMany({
+    data: { status: "canceled" },
+    where: { referenceId: userId },
+  });
+}
+
+async function startWeeklyCall(blockId: string) {
+  const started = await startLanguageConversation({ blockId, kind: "checkpoint" });
+
+  if (started.status !== "ready") {
+    throw new Error(`Expected the call to start, got ${started.status}`);
+  }
+
+  await connectTestCall(started.conversationId);
+  return started.conversationId;
+}
+
+async function readTodayWeekly({ goalId, planItemId }: { goalId: string; planItemId: string }) {
+  const today = await getTodayView({ goalId, timeZone: "UTC" });
+
+  if (today.status !== "ready") {
+    throw new Error(`Expected Today, got ${today.status}`);
+  }
+
+  return {
+    block: today.today.session.blocks.find((block) => block.planItemId === planItemId),
+    card: today.today.weeklyChallenge,
+  };
 }
 
 async function weeklyLanguageFixture({ plus, speaking }: { plus: boolean; speaking: number }) {
@@ -234,10 +266,7 @@ describe("the weekly challenge as a call", () => {
 
     expect(readBlockPayload(row).checkpoint).toMatchObject({ call: true });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
-    });
+    await cancelPlus(user.id);
 
     const preview = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
 
@@ -267,5 +296,100 @@ describe("the weekly challenge as a call", () => {
     await expect(
       startStudyBlock({ blockId: row.id, input: {}, sessionId: row.sessionId }),
     ).resolves.not.toMatchObject({ status: "plusRequired" });
+  });
+
+  it("keeps a started weekly call on Today and its screen once Plus lapses", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+    const conversationId = await startWeeklyCall(row.id);
+
+    await cancelPlus(user.id);
+
+    await expect(openLanguageCheckpointCall(row.id)).resolves.toStrictEqual({
+      conversationId,
+      status: "ready",
+    });
+
+    await expect(
+      startLanguageConversation({ blockId: row.id, kind: "checkpoint" }),
+    ).resolves.toMatchObject({ conversationId, status: "ready" });
+
+    const { block } = await readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+
+    expect(block).toMatchObject({ checkpoint: { call: true }, id: row.id, status: "active" });
+
+    await expect(getChallenge({ input: {}, planItemId: weekly.id })).resolves.toMatchObject({
+      challenge: { blockId: row.id, call: { level: "A2" }, locked: false },
+      status: "ready",
+    });
+  });
+
+  it("turns a pending weekly call into questions on its planned skills when nothing was answered this week", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    await prisma.attempt.deleteMany({ where: { userId: user.id } });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await cancelPlus(user.id);
+
+    const preview = await readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+
+    expect(preview.block).toMatchObject({ checkpoint: { call: false, kind: "weekly" } });
+
+    const { row: reopened, view } = await openWeeklyBlock(goal.id);
+
+    expect(reopened.id).toBe(row.id);
+    expect(view.checkpoint).toMatchObject({ call: false, kind: "weekly" });
+
+    expect(readBlockPayload(reopened)).toMatchObject({
+      checkpoint: { kind: "weekly", mock: false },
+      planItemId: weekly.id,
+      skillIds: readBlockPayload(row).skillIds,
+    });
+
+    expect(readBlockPayload(reopened).checkpoint).not.toHaveProperty("call");
+  });
+
+  it("keeps a saved quiz a quiz when the learner upgrades mid-day", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: false, speaking: 1 });
+    await openWeeklyBlock(goal.id);
+    await plusFixture(user.id);
+
+    await expect(getWeeklyChallenge({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      challenge: { call: false, planItemId: weekly.id },
+      status: "ready",
+    });
+
+    const { card } = await readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+
+    expect(card).toMatchObject({ call: false, planItemId: weekly.id });
+
+    await expect(getChallenge({ input: {}, planItemId: weekly.id })).resolves.toMatchObject({
+      challenge: { call: null },
+      status: "ready",
+    });
+  });
+
+  it("keeps a finished call a call after Plus lapses", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+    const conversationId = await startWeeklyCall(row.id);
+    vi.setSystemTime(new Date(Date.now() + 120_000));
+
+    await completeLanguageConversation({
+      conversationId,
+      input: testCallCompletionInput(conversationId, {
+        spokenSeconds: 90,
+        turns: [],
+        usedHelp: false,
+      }),
+      runs: reviewRunsInline,
+    });
+
+    await cancelPlus(user.id);
+
+    await expect(getChallenge({ input: {}, planItemId: weekly.id })).resolves.toMatchObject({
+      challenge: { blockId: row.id, call: { level: "A2" } },
+      status: "ready",
+    });
   });
 });

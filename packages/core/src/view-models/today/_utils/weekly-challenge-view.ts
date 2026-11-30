@@ -2,15 +2,13 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findNextWeeklyItem } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
-import { isWeeklyCall } from "../../../checkpoints/_utils/weekly-call";
 import { getChallengeAccess } from "../../../checkpoints/challenge-contract";
 import { MIN_CHECKPOINT_QUESTIONS } from "../../../checkpoints/checkpoint-rules";
 import {
   type WeeklyChallengeResult,
   getWeeklyChallenge,
-  getWeeklyQuestions,
+  loadWeeklySize,
 } from "../../../checkpoints/get-weekly-challenge";
-import { readActiveSubscription } from "../../../learner/facts/subscription";
 import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
@@ -39,19 +37,17 @@ function toWeeklyChallenge(result: WeeklyChallengeResult): TodayView["weeklyChal
 /** Use the same authorized selection for the card's date, identity, and funding. */
 async function readSelectedCard({
   item,
+  savedCall,
   selection,
   session,
 }: {
   item: SessionPlanItem;
+  savedCall: boolean | undefined;
   selection: SelectedDayPlan;
   session: DayView;
 }): Promise<TodayView["weeklyChallenge"]> {
   const { goal } = selection.context;
   const isMock = item.kind === "mock";
-
-  const call =
-    !isMock &&
-    (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId: goal.userId }));
 
   const blueprint =
     isMock && goal.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null;
@@ -66,16 +62,23 @@ async function readSelectedCard({
       })
     : null;
 
+  const size = await loadWeeklySize({
+    conditions: card?.conditions,
+    goal,
+    item,
+    savedCall,
+    userId: goal.userId,
+  });
+
   return {
     access: getChallengeAccess({
       plusRequired: isMock && !session.examAccess.includesMockExams,
       preparing: card?.preparing,
     }),
-    call,
+    ...size,
     date: item.scheduledFor,
     kind: isMock ? "mock" : "mixed",
     planItemId: item.id,
-    questions: call ? 0 : getWeeklyQuestions({ conditions: card?.conditions, item }),
     timeLimitMinutes: card?.conditions.timeLimitMinutes ?? null,
     title: item.titleSnapshot.trim() || null,
   };
@@ -111,13 +114,10 @@ export async function readTodayWeeklyChallenge({
   }
 
   const block = session.blocks.find(
-    (candidate) =>
-      candidate.planItemId === item.id &&
-      candidate.checkpoint?.kind === "weekly" &&
-      (candidate.checkpoint.call || candidate.questions >= MIN_CHECKPOINT_QUESTIONS),
+    (candidate) => candidate.planItemId === item.id && candidate.checkpoint?.kind === "weekly",
   );
 
-  if (block?.checkpoint) {
+  if (block?.checkpoint && (block.checkpoint.call || block.questions >= MIN_CHECKPOINT_QUESTIONS)) {
     return {
       access: getChallengeAccess({
         plusRequired: block.checkpoint.mock && !session.examAccess.includesMockExams,
@@ -134,6 +134,6 @@ export async function readTodayWeeklyChallenge({
   }
 
   return selection
-    ? readSelectedCard({ item, selection, session })
+    ? readSelectedCard({ item, savedCall: block?.checkpoint?.call, selection, session })
     : toWeeklyChallenge(await getWeeklyChallenge({ goalId, timeZone }));
 }
