@@ -6,13 +6,12 @@ name: Code Runner Bases
 # passed once isn't checked again, so a run without recipe changes only looks the bases up.
 # `sandbox-run-error.unit.test.ts` covers each language's error parsing without a fork.
 #
-# On a PR that touches the code runner, so a broken recipe fails before merge (a preview of that PR
-# uses the bases it built), and from `ci.yml` on every push to `main` and on tags, so a release's
+# On any PR that touches the code runner, whatever branch it targets (a stacked PR included), so a
+# broken recipe fails before merge and a preview of that PR forks bases that exist; and from `ci.yml` on every push to `main` and on tags, so a release's
 # required CI covers the bases it forks.
 on:
   workflow_call:
   pull_request:
-    branches: [main]
     types: [opened, synchronize, reopened]
     paths:
       - packages/core/src/library/activities/programs/**
