@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.graphics.withTranslation
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -35,6 +34,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -110,7 +110,7 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun answerSheet() =
         capture("mock-answer-sheet", marked()) {
-            compose.onNodeWithText("Sheet").performClick()
+            compose.onNodeWithText("Sheet").tapForRender()
             compose.waitForIdle()
             compose.onAllNodes(isRoot()).onLast()
         }
@@ -135,7 +135,7 @@ class MockRunnerScreenshots {
     }
 
     private fun openTip(): SemanticsNodeInteraction {
-        compose.onNodeWithText("Not sure").performClick()
+        compose.onNodeWithText("Not sure").tapForRender()
         compose.waitForIdle()
         return compose.onAllNodes(isRoot()).onLast()
     }
@@ -144,9 +144,9 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun handIn() =
         capture("mock-hand-in", marked()) {
-            compose.onNodeWithText("Next").performClick()
+            compose.onNodeWithText("Next").tapForRender()
             compose.waitForIdle()
-            compose.onNodeWithText("Hand in section").performClick()
+            compose.onNodeWithText("Hand in section").tapForRender()
             compose.waitForIdle()
             compose.onNode(isDialog())
         }

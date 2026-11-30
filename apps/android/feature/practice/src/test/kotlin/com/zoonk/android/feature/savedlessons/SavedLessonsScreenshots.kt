@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.app.AppSnackbars
@@ -23,6 +22,7 @@ import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -97,7 +97,7 @@ class SavedLessonsScreenshots {
         if (fold) rule.unfoldBook(folds)
         if (removeSecond) {
             rule.waitForIdle()
-            rule.onNodeWithContentDescription("Saved Why the cell membrane lets some things through and keeps others out").performClick()
+            rule.onNodeWithContentDescription("Saved Why the cell membrane lets some things through and keeps others out").tapForRender()
         }
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()

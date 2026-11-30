@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +25,7 @@ import com.zoonk.android.feature.session.studyBlocks
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudyBlock.Kind.LEARN
@@ -106,8 +106,8 @@ class QuestionBlockScreenshots {
 
         if (open) rule.unfoldBook(folds)
         if (check) {
-            rule.onNodeWithText("Moon", substring = true).performClick()
-            rule.onNodeWithText("Check").performClick()
+            rule.onNodeWithText("Moon", substring = true).tapForRender()
+            rule.onNodeWithText("Check").tapForRender()
             rule.waitForIdle()
         }
         write(name)

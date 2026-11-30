@@ -17,7 +17,6 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,6 +26,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assume.assumeTrue
@@ -132,7 +132,7 @@ class SearchScreenshots {
         }
         if (fold) compose.unfoldBook(folds)
         write("$name-closed")
-        compose.onNodeWithText("Search or ask…").performClick()
+        compose.onNodeWithText("Search or ask…").tapForRender()
         write("$name-open")
         compose.onAllNodes(hasSetTextAction()).onLast().performTextInput("set")
         compose.mainClock.advanceTimeBy(500)

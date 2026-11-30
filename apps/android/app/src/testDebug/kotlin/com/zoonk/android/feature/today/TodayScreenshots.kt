@@ -16,7 +16,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -33,6 +32,7 @@ import com.zoonk.android.feature.session.toDayView
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -184,7 +184,7 @@ class TodayScreenshots {
     fun missedDaysNoticePanel() {
         val read = DAYS.first { it.first == "notice-behind" }.second
         compose.setContent { ZoonkTheme { Screen(read) } }
-        compose.onNodeWithText("See what changes").performClick()
+        compose.onNodeWithText("See what changes").tapForRender()
         compose.waitForIdle()
         write(
             "today-behind-sheet-light",
@@ -251,7 +251,7 @@ class TodayScreenshots {
     ) {
         val read = DAYS.first { it.first == day }.second
         compose.setContent { ZoonkTheme { Screen(read) } }
-        compose.onNodeWithText(open).performClick()
+        compose.onNodeWithText(open).tapForRender()
         compose.waitForIdle()
         write(
             name,

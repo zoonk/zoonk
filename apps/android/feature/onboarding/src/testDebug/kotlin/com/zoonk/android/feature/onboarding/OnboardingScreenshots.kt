@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -34,7 +33,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -87,6 +85,7 @@ import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -216,8 +215,8 @@ class OnboardingScreenshots {
         val count = "2 topics not in your plan"
         compose.onNodeWithText(count).assertIsDisplayed()
         write("reveal-topics-left-out-$name", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNode(hasText(count) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNode(hasText(count) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
+        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
         compose.onNodeWithText(topics.last()).assertIsDisplayed()
         write("reveal-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -232,7 +231,7 @@ class OnboardingScreenshots {
                 sitting = { placementOf(status = "waitingForQuestions", next = null).copy(attempt = placementAttemptOf()) }
             }
         compose.setContent { ZoonkTheme { Surface { Placement(api) } } }
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Start").tapForRender()
         compose.waitForIdle()
         write("placement-waiting-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -677,7 +676,7 @@ class OnboardingScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun uploadAskOpen() {
         compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.onNodeWithText("Upload the notice").performClick()
+        compose.onNodeWithText("Upload the notice").tapForRender()
         compose.waitForIdle()
         write("research-upload-open-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -737,9 +736,9 @@ class OnboardingScreenshots {
             .onAllNodes(
                 SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList),
             ).onFirst()
-            .performSemanticsAction(SemanticsActions.OnClick)
+            .tapForRender()
         compose.waitForIdle()
-        compose.onNodeWithText(formatMinutes(minutes, locale)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText(formatMinutes(minutes, locale)).tapForRender()
         compose.waitForIdle()
     }
 
@@ -817,7 +816,7 @@ class OnboardingScreenshots {
                 startedLevelTest = { preparingTestOf(attemptId = ATTEMPT) }
             }
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { Surface { LevelTest(api) } } }
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Start").tapForRender()
         compose.onNodeWithText("Getting your test ready").assertIsDisplayed()
         write("level-test-waiting-$name", compose.onRoot().captureRender().asAndroidBitmap())
 
@@ -850,7 +849,7 @@ class OnboardingScreenshots {
         compose.setContent { ZoonkTheme { Surface { FINISH_SCREENS.first().second() } } }
         compose.waitForIdle()
         listOf("Mon", "Tue", "Wed", "Thu", "Fri").forEach {
-            compose.onNodeWithText(it).performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText(it).tapForRender()
             compose.waitForIdle()
         }
         // The chips fade as each is switched off; the picture is of where they settle.

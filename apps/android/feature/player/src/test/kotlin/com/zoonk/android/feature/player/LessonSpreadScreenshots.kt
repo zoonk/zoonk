@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,6 +22,7 @@ import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
 import kotlinx.serialization.decodeFromString
@@ -85,7 +85,7 @@ class LessonSpreadScreenshots {
         rule
             .onAllNodesWithText(text)
             .onFirst()
-            .performClick()
+            .tapForRender()
 
     @Test
     @Config(qualifiers = BOOK)

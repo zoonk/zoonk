@@ -10,7 +10,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -20,6 +19,7 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assume.assumeTrue
@@ -105,7 +105,7 @@ class LanguageUnitScreenshots {
         shot("unit-top-$name")
         listOf("Your mistakes", "Words in this unit", "Grammar tips", "Unit summary").forEach { row ->
             scrollTo(row)
-            compose.onNodeWithText(row).performClick()
+            compose.onNodeWithText(row).tapForRender()
         }
         scrollTo("Unit summary")
         shot("unit-bottom-$name")

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -21,6 +20,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudySessionSummary
@@ -137,7 +137,7 @@ class SessionSummaryScreenshots {
         index = 0
         compose.waitForIdle()
         if (compose.onAllNodes(hasText("Continue")).fetchSemanticsNodes().isNotEmpty()) {
-            compose.onNodeWithText("Continue").performClick()
+            compose.onNodeWithText("Continue").tapForRender()
             compose.waitForIdle()
             write("session-summary-rewards-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }

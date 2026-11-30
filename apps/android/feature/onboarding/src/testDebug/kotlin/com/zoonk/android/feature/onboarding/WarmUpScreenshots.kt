@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -48,6 +47,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ExamDocument
@@ -225,7 +225,7 @@ class WarmUpScreenshots {
 
         compose.waitForIdle()
         write("plan-wait-$name")
-        compose.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
+        compose.onNodeWithText("To put the bees to sleep").performScrollTo().tapForRender()
         compose.waitForIdle()
         write("plan-wait-guessed-$name")
         planApi.shownPlan = planOf()
@@ -235,7 +235,7 @@ class WarmUpScreenshots {
 
         scene = 1
         compose.waitForIdle()
-        compose.onNodeWithText("8").performScrollTo().performClick()
+        compose.onNodeWithText("8").performScrollTo().tapForRender()
         scheduleReady = true
         compose.waitForIdle()
         write("time-wait-ready-$name")
@@ -243,21 +243,21 @@ class WarmUpScreenshots {
         scene = 2
         compose.waitForIdle()
         write("plan-reading-$name")
-        compose.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
+        compose.onNodeWithText("To put the bees to sleep").performScrollTo().tapForRender()
         readingPlanApi.planFailure = ApiException(ApiError.Network)
         compose.mainClock.advanceTimeBy(10_500)
         compose.waitForIdle()
         write("plan-reading-connection-lost-$name")
         readingPlanApi.planFailure = null
         readingPlanApi.shownPlan = planOf()
-        compose.onNodeWithText("Reconnect").performScrollTo().performClick()
+        compose.onNodeWithText("Reconnect").performScrollTo().tapForRender()
         compose.mainClock.advanceTimeBy(3_500)
         compose.waitForIdle()
         write("plan-reading-ready-$name")
 
         scene = 3
         compose.waitForIdle()
-        compose.onNodeWithText("8").performScrollTo().performClick()
+        compose.onNodeWithText("8").performScrollTo().tapForRender()
         noticeRead = true
         compose.waitForIdle()
         write("time-reading-ready-$name")
@@ -265,7 +265,7 @@ class WarmUpScreenshots {
         scene = 4
         compose.waitForIdle()
         write("placement-wait-$name")
-        compose.onNodeWithText("A summer worker").performScrollTo().performClick()
+        compose.onNodeWithText("A summer worker").performScrollTo().tapForRender()
         placementReady = true
         compose.mainClock.advanceTimeBy(3_500)
         compose.waitForIdle()

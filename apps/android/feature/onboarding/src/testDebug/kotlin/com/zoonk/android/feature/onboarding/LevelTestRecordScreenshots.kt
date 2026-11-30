@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
@@ -34,6 +33,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -178,7 +178,7 @@ class LevelTestRecordScreenshots {
 
     private fun record() {
         shadowOf(compose.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        compose.onNodeWithText("Record").performClick()
+        compose.onNodeWithText("Record").tapForRender()
         compose.onNodeWithText("Stop").fetchSemanticsNode()
     }
 

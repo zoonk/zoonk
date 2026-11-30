@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -38,6 +37,7 @@ import com.zoonk.android.feature.pronunciation.reviews
 import com.zoonk.android.feature.pronunciation.word
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -241,7 +241,7 @@ class RecordNoteScreenshots {
     private fun typed(name: String) {
         harness.play(listOf(typedAnswerStep("why"), summaryStep("end"))) { checkFailures = 1 }
         rule.onNodeWithText("Your answer").performTextInput("Water droplets float")
-        rule.onNodeWithText("Check").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Check").tapForRender()
         rule.waitUntil {
             harness.viewModel.state.value
                 ?.checkFailed == true
@@ -255,8 +255,8 @@ class RecordNoteScreenshots {
         direction: LayoutDirection? = null,
     ) {
         harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
-        rule.onNodeWithText("I can't talk now").performSemanticsAction(SemanticsActions.OnClick)
-        if (restore) rule.onNodeWithText("Turn back on").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("I can't talk now").tapForRender()
+        if (restore) rule.onNodeWithText("Turn back on").tapForRender()
         shoot(name)
     }
 
@@ -313,7 +313,7 @@ class RecordNoteScreenshots {
 
     private fun record() {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Record").tapForRender()
         rule.waitUntilExactlyOneExists(hasText("Stop"))
     }
 
@@ -321,17 +321,17 @@ class RecordNoteScreenshots {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
         val audio = rule.activity.application.getSystemService(AudioManager::class.java)
         shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
-        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Record").tapForRender()
     }
 
     private fun askForMicrophone() {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Record").tapForRender()
     }
 
     private fun refuseOnce(lasting: Boolean = false) {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Record").tapForRender()
         rule.runOnIdle {
             shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, !lasting)
             val request = shadowOf(rule.activity).lastRequestedPermission

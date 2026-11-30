@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -30,6 +29,7 @@ import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePracticeFeedback
@@ -175,7 +175,7 @@ class MistakePracticeScreenshots {
     }
 
     private fun ask() {
-        rule.onNodeWithContentDescription("Ask Zu", substring = true).performClick()
+        rule.onNodeWithContentDescription("Ask Zu", substring = true).tapForRender()
         rule.waitForIdle()
     }
 
@@ -241,8 +241,8 @@ class MistakePracticeScreenshots {
     }
 
     private fun check() {
-        rule.onNodeWithText("Mars", substring = true).performClick()
-        rule.onNodeWithText("Check").performClick()
+        rule.onNodeWithText("Mars", substring = true).tapForRender()
+        rule.onNodeWithText("Check").tapForRender()
     }
 
     @Test
@@ -293,7 +293,7 @@ class MistakePracticeScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun expandedIdeasHelpAsked() =
         show("sheet-ideas-help", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = {
-            rule.onNodeWithText("Explain it more simply").performClick()
+            rule.onNodeWithText("Explain it more simply").tapForRender()
             rule.waitForIdle()
         })
 
@@ -500,7 +500,7 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun originalLessonCantListen() =
-        show("original-lesson-cant-listen", entry = listeningReplay(), play = { rule.onNodeWithText("I can't listen now").performClick() })
+        show("original-lesson-cant-listen", entry = listeningReplay(), play = { rule.onNodeWithText("I can't listen now").tapForRender() })
 
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
@@ -680,8 +680,8 @@ class MistakePracticeScreenshots {
         )
 
     private fun buildAndCheck() {
-        listOf("veo", "Yo", "un", "gato.").forEach { rule.onAllNodesWithText(it).onLast().performClick() }
-        rule.onNodeWithText("Check").performClick()
+        listOf("veo", "Yo", "un", "gato.").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
+        rule.onNodeWithText("Check").tapForRender()
     }
 
     private fun replay(
@@ -697,12 +697,12 @@ class MistakePracticeScreenshots {
 
     private fun playToEnd() {
         check()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText("Continue").tapForRender()
     }
 
     private fun finish() {
         check()
-        rule.onNodeWithContentDescription("Leave. What you answered counts.").performClick()
+        rule.onNodeWithContentDescription("Leave. What you answered counts.").tapForRender()
     }
 
     @Test

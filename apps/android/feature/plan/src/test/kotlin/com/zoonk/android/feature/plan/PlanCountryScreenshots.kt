@@ -22,7 +22,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +38,7 @@ import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.TutorRoutes
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalContentCountry
@@ -213,13 +213,13 @@ class PlanCountryScreenshots {
         write("plan-country-editor-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
         if (!interactive) return
 
-        compose.onNode(hasText("Country") and hasClickAction()).performClick()
+        compose.onNode(hasText("Country") and hasClickAction()).tapForRender()
         compose.waitForIdle()
         write("plan-country-picker-$suffix", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
         compose.onNode(hasSetTextAction()).performTextInput("uni")
         compose.waitForIdle()
         write("plan-country-picker-search-$suffix", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
-        compose.onAllNodesWithText("United Kingdom").onFirst().performClick()
+        compose.onAllNodesWithText("United Kingdom").onFirst().tapForRender()
         compose.waitForIdle()
         write("plan-country-confirm-$suffix", compose.onAllNodes(isDialog())[1].captureRender().asAndroidBitmap())
     }

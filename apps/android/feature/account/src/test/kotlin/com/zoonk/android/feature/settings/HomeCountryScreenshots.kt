@@ -15,7 +15,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -28,6 +27,7 @@ import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountryStore
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -123,7 +123,7 @@ class HomeCountryScreenshots {
         compose.waitForIdle()
         write("settings-home-country-set-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
         if (interactive) {
-            compose.onNodeWithText("Onde você mora").performClick()
+            compose.onNodeWithText("Onde você mora").tapForRender()
             compose.waitForIdle()
             write("settings-home-country-picker-$suffix", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
         }

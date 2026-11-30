@@ -10,7 +10,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,6 +17,7 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePattern
@@ -78,11 +78,11 @@ class PatternScreenshots {
         writeRender(File(folder, "pattern-$name.png"), bitmap)
     }
 
-    private fun start() = rule.onNodeWithText("Practice").performClick()
+    private fun start() = rule.onNodeWithText("Practice").tapForRender()
 
     private fun answer(option: String) {
-        rule.onNodeWithText(option).performClick()
-        rule.onNodeWithText("Check").performClick()
+        rule.onNodeWithText(option).tapForRender()
+        rule.onNodeWithText("Check").tapForRender()
     }
 
     @Test
@@ -122,7 +122,7 @@ class PatternScreenshots {
         show("long-question-phone-font200") {
             start()
             answer("partenza")
-            rule.onNodeWithText("Continue").performClick()
+            rule.onNodeWithText("Continue").tapForRender()
         }
     }
 
@@ -133,7 +133,7 @@ class PatternScreenshots {
         show("long-question-phone-font200-untranslated", translated = false) {
             start()
             answer("partenza")
-            rule.onNodeWithText("Continue").performClick()
+            rule.onNodeWithText("Continue").tapForRender()
         }
     }
 
@@ -174,7 +174,7 @@ class PatternScreenshots {
     fun phoneRuleSheet() =
         show("rule-sheet-phone", sheet = true) {
             start()
-            rule.onNodeWithText("See the rule").performClick()
+            rule.onNodeWithText("See the rule").tapForRender()
         }
 
     @Test
@@ -246,9 +246,9 @@ class PatternScreenshots {
     private fun finish() {
         start()
         answer("partenza")
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText("Continue").tapForRender()
         answer("discesa")
-        rule.onNodeWithText("See result").performClick()
+        rule.onNodeWithText("See result").tapForRender()
     }
 
     @Test
