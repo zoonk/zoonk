@@ -8,9 +8,12 @@
     static let folder = URL.documentsDirectory.appending(
       path: "layout-capture", directoryHint: .isDirectory)
 
+    /// The switch a capture leaves in the container keeps it on across relaunches, except for UI
+    /// tests, which a shared simulator would otherwise run with the probes on.
     static let isOn =
       debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
-      || FileManager.default.fileExists(atPath: folder.appending(path: "on").path)
+      || (!UITestConfiguration.isEnabled
+        && FileManager.default.fileExists(atPath: folder.appending(path: "on").path))
   }
 
   // MARK: - What the pieces report
