@@ -340,4 +340,61 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
       unitTitle: "Eating out in Hong Kong",
     },
   },
+  {
+    expectations: `US English speaker learning French, A1, asking someone to explain a word they don't know ("Vous pouvez expliquer ce mot ?", "Qu'est-ce que ça veut dire ?", "Comment on dit … en français ?"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, answers a question nobody asked, uses "tu" with a stranger), never a misspelled or misconjugated copy of the best reply ("Vous peux", "cette mot", "expliquent"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.`,
+    id: "en-fr-a1-asking-clarification",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Ask how to say or explain a word",
+      lessonDescription: "Simple clarification questions help you fill a gap in a conversation.",
+      lessonTitle: "Asking for clarification",
+      level: "A1",
+      targetLanguage: "fr",
+      unitCanDos: ["Request repetition and clarification", "Spell and check unfamiliar details"],
+      unitTitle: "Clarifying a conversation",
+    },
+  },
+  {
+    expectations: `US English speaker learning French, A1, thanking, apologizing and answering thanks or an apology ("Merci", "Pardon", "Excusez-moi", "De rien", "Je vous en prie", "Ce n'est pas grave"). In the dialogue, the wrong replies are polite expressions from this lesson said at the wrong moment ("De rien" when nobody thanked you, "Pardon" when nothing went wrong), and the closing explanation is about when to say the best reply, never about another phrase or an earlier line ("use s'il vous plaît to ask" when the learner just said "Merci").`,
+    id: "en-fr-a1-polite-responses",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Use basic polite expressions in an encounter",
+      lessonDescription:
+        "Simple expressions for thanking, apologizing and responding keep an exchange courteous.",
+      lessonTitle: "Thanks, apologies and polite responses",
+      level: "A1",
+      targetLanguage: "fr",
+      unitCanDos: [
+        "Exchange greetings and farewells",
+        "Choose an appropriate form of address",
+        "Recognize common French sound patterns",
+      ],
+      unitTitle: "Greetings and French sounds",
+    },
+  },
+  {
+    expectations: `US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said ("Får jag flika in?", "Jag håller med, och …", "Apropå det …"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.`,
+    id: "en-sv-b1-joining-group",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Enter a group conversation at a suitable moment",
+      lessonDescription:
+        "Listen for an opening and use a short phrase to connect your turn to the discussion.",
+      lessonTitle: "Joining a group conversation",
+      level: "B1",
+      targetLanguage: "sv",
+      unitCanDos: [
+        "Join and contribute to a group conversation",
+        "Repair misunderstandings in extended exchanges",
+      ],
+      unitTitle: "Group conversation and clarification",
+    },
+  },
 ];

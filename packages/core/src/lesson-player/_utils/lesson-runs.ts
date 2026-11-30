@@ -1,5 +1,11 @@
 import "server-only";
-import { type Attempt, type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Attempt,
+  DbNull,
+  type LearningEvent,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -150,12 +156,20 @@ export async function listResumableLessonIds({
 
 export function findResumableRun(
   tx: TransactionClient,
-  { lessonId, now, userId }: { lessonId: string; now: Date; userId: string },
+  {
+    askedRedoBlockId,
+    lessonId,
+    now,
+    userId,
+  }: { askedRedoBlockId: string | null; lessonId: string; now: Date; userId: string },
 ) {
   return tx.learningEvent.findFirst({
     orderBy: { startedAt: "desc" },
     where: {
-      contentIds: { equals: lessonId, path: ["lessonId"] },
+      AND: [
+        { contentIds: { equals: lessonId, path: ["lessonId"] } },
+        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
+      ],
       endedAt: null,
       kind: { in: [...LESSON_RUN_KINDS] },
       startedAt: { gte: resumableSince(now) },

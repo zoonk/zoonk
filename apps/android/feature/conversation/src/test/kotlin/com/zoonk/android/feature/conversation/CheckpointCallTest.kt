@@ -119,7 +119,7 @@ class CheckpointCallTest {
 
     @Test
     fun gettingTheCallReadyWaitsOnTheRunWritingItThenOpensOnItsIntro() {
-        harness.api.checkpoint = checkpointStatus("""{"status":"preparing","unitTitle":"At the café"}""")
+        harness.api.checkpoint = checkpointStatus("""{"challenge":"boss","status":"preparing","unitTitle":"At the café"}""")
         harness.api.writings += "run-1"
         show()
 

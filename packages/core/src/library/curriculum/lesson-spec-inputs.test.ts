@@ -23,6 +23,7 @@ import { buildSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { createPlanGenerationManifest } from "../../lookahead/speculative-lessons";
 import { examFormat, examStructure } from "../exams/_test-utils/exam-formats";
+import { getDeepeningLessonIdentityKey } from "../lessons/deepening-lesson-identity";
 import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { loadLessonSpecInputs } from "./lesson-spec-inputs";
 
@@ -33,6 +34,31 @@ async function placeLessons(chapterId: string, lessonIds: string[]) {
 }
 
 describe(loadLessonSpecInputs, () => {
+  it("keeps a language learner's target language in a follow-up lesson's plan", async () => {
+    const user = await userFixture();
+
+    const anchor = await libraryLessonFixture({
+      language: "en",
+      targetLanguage: "es",
+      title: "Ordering at a café",
+    });
+
+    const followUp = await libraryLessonFixture({
+      identityKey: getDeepeningLessonIdentityKey({
+        anchorId: anchor.id,
+        ownerId: user.id,
+        requestId: randomUUID(),
+      }),
+      language: "en",
+      ownerId: user.id,
+      targetLanguage: "es",
+    });
+
+    await expect(loadLessonSpecInputs(followUp.id)).resolves.toMatchObject({
+      prompt: { deepening: { anchor: { title: "Ordering at a café" } }, targetLanguage: "es" },
+    });
+  });
+
   it("plans a lesson with what its chapter's other lessons teach and use so far", async () => {
     const chapter = await libraryChapterFixture();
 

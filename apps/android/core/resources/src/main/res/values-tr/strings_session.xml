@@ -19,10 +19,12 @@
   "session_block_rematch_lesson": "e45c1a45a7c5a8470bc6b96ca18b174375a34113039178cf5f7726558ea9a439",
   "session_block_returning_again": "83d34d2631e30edd9bcdcdd78056a4378b32ff68f06589866c2145daf0236f79",
   "session_block_returning_another_way": "d05c534b7d583946588f9bc06bc4fe24f23f12bc672e0332ce7dcdef719f1735",
+  "session_block_returning_asked": "c4d8daaab1200638405342bd964802bf81afa673cc19da580600707b202ae6f3",
   "session_block_returning_missed": "70e8cdaa8727cfc90a8a8c29b08d7539f00d90974cd61471ce0154cbcf7c62bf",
   "session_block_review": "f3b5918860f373706ba37742cbc0973a713df11c91d87575bc1226c9cb76e9f8",
   "session_block_review_topics": "1cc0e0d07e156b0baadfd909c6edcf3e179b87b7ff70686d3f0fb8b60ad7fb19",
   "session_block_weakest": "f39e904a0b2f3006125e7032325bffb659277ed586810724beac7b5ca675ee98",
+  "session_block_weekly_call": "c9424a32b7a7f2abce02782db506b7380adec7cabcf98d2f741e7ee91dfa0f28",
   "session_block_weekly_challenge": "a1d8bc4f37b93c7e3063e09e9e79117748fe4e1551c912140b9ba665988eb96d",
   "session_block_what_you_know": "478cf5bc9fc6ae3f9206edfb9e2d3dfbc6cd0b8839af307725548103307dfe98",
   "session_block_writing_draft_saved": "ab2f96e7c92f541f19122d35cb749bce29429357cd1d531a3c49cd624808e072",
@@ -102,6 +104,8 @@
     <string name="session_block_call">Sohbet</string>
     <string name="session_block_mock_exam">Deneme sınavı</string>
     <string name="session_block_weekly_challenge">Haftalık meydan okuma</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">Canlı sohbet</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Zaten bildiklerin</string>
     <string name="session_block_new_lesson">Yeni ders</string>
@@ -128,6 +132,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Bir de böyle düşün</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">Bu dersi tekrar yapmak istedin</string>
     <string name="session_block_returning_missed">Bu konu zor gelmişti</string>
     <plurals name="session_block_questions">
         <item quantity="one">%d soru</item>

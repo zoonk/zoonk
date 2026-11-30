@@ -109,6 +109,7 @@ export async function loadSessionBlockViews({
         answers,
         blockedTestOutChapters: blockedChapters,
         blocks: session.blocks,
+        goalKind: session.goal?.kind ?? null,
         oftenTestedSkillIds,
         pendingMistakeMinutes,
         preparing,

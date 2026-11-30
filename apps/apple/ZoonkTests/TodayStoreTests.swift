@@ -933,7 +933,8 @@ final class TodayStoreTests: XCTestCase {
   func testShownStepEncodesItsWorkAsCoreReadsIt() throws {
     let challenge = try block(
       position: 2, kind: "checkpoint",
-      checkpoint: #"{"kind":"weekly","mock":false,"phase":null,"rematch":false,"passMark":70}"#)
+      checkpoint:
+        #"{"call":false,"kind":"weekly","mock":false,"phase":null,"rematch":false,"passMark":70}"#)
     let json =
       try JSONSerialization.jsonObject(
         with: JSONEncoder().encode(DayTarget.next(DayBlockRef(challenge)))) as? [String: Any]

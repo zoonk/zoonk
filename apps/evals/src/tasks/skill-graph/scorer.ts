@@ -1,7 +1,10 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
-import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
+import {
+  buildsBoundedPath,
+  getGraphCourseLevel,
+} from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import {
   type SkillGraphProblem,
   findSkillGraphProblems,
@@ -12,6 +15,7 @@ import {
   findUncoveredTopics,
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
+import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { SKILL_GRAPH_SCORE_CATEGORIES } from "./score-categories";
@@ -33,6 +37,7 @@ const CHECKS: readonly GraphCheck[] = [
   "textbookChain",
   "offNoticeFirst",
   "nearDuplicate",
+  "pastCourseLevel",
   "repeatedPhaseName",
   "uncoveredTopic",
   "writing",
@@ -48,6 +53,7 @@ const CHECK_CRITERIA: Record<GraphCheck, string> = {
   nearDuplicate: "noFiller",
   offNoticeFirst: "goalFit",
   orphanSupport: "noFiller",
+  pastCourseLevel: "goalFit",
   repeatedPhaseName: "noFiller",
   textbookChain: "orderAndPrerequisites",
   uncoveredTopic: "coverage",
@@ -363,6 +369,27 @@ function checkFirstSkill({
   ];
 }
 
+function checkLanguageBands({
+  graph,
+  input,
+}: {
+  graph: SkillGraphOutput;
+  input: SkillGraphCase;
+}): ExpectedCheck[] {
+  if (input.goalKind !== "language") {
+    return [];
+  }
+
+  const missing = findMissingLanguageBands(graph.skills);
+
+  return [
+    {
+      criterion: "coverage",
+      problem: missing.length > 0 ? `No situation in the ${missing.join(", ")} band.` : null,
+    },
+  ];
+}
+
 function checkExpected({
   expected,
   graph,
@@ -384,6 +411,7 @@ function checkExpected({
         ]
       : []),
     ...checkFirstSkill({ graph, input }),
+    ...checkLanguageBands({ graph, input }),
     ...(outline && section ? checkWrittenOptions({ graph, outline, section }) : []),
     ...(outline ? checkDomainShares({ graph, outline }) : []),
   ];
@@ -406,6 +434,7 @@ function checkGraph({
 
   const problems = [
     ...findSkillGraphProblems({
+      courseLevel: getGraphCourseLevel(input),
       exam: input.goalKind === "exam",
       phases: graph.phases,
       skills: graph.skills,

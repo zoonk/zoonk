@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 import { usePlanScreen } from "../plan/plan-context";
 import { useFormatPlanDate } from "../plan/plan-date-text";
 import { useShortDays } from "../plan/use-short-plan";
-import { getPhaseEnd } from "./phase-dates";
+import { type DatePrecision, getPhaseEnd } from "./phase-dates";
 
 /** A phase's end from the shared rule (`getPhaseEnd`), a short plan's days already said. */
 export function usePhaseEnd() {
@@ -25,20 +25,20 @@ export function usePhaseEnd() {
   };
 }
 
-/** "Ends Dec 12", or "Ends ~Dec 12" where the date is shown as an estimate. */
+/** "Ends Dec 12", "Ends ~Dec 12", "Ends ~Jan" or "Ends ~2031": a day, a month and a year take their own words. */
 function useEndsWords() {
   const t = useExtracted();
 
-  return (date: string) =>
+  return (date: string, dateKind: DatePrecision) =>
     t({
       description:
-        'When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it\'s an estimate.',
-      message: "Ends {date}",
-      values: { date },
+        'When a phase of the plan ends, under the plan\'s phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.',
+      message: "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}",
+      values: { date, dateKind },
     });
 }
 
-/** How a phase's end is read aloud: "Ends Dec 12", "Ends around Dec 12", or a short plan's days. */
+/** How a phase's end is read aloud: "Ends Dec 12", "Ends around Dec 12", "Ends later", or a short plan's days. */
 export function usePhaseEndSpoken() {
   const t = useExtracted();
   const phaseEnd = usePhaseEnd();
@@ -56,22 +56,28 @@ export function usePhaseEndSpoken() {
       return end.days;
     }
 
-    const date = formatPlanDate(end.isoDate, { month: end.month });
+    if ("later" in end) {
+      return t("Ends later");
+    }
+
+    const date = formatPlanDate(end.isoDate, { precision: end.precision });
 
     return end.estimate
       ? t({
           description:
-            'In the month form, {date} is a month, like "Jan"; otherwise a day, like "Dec 12".',
-          message: "{dateKind, select, month {Ends around {date}} other {Ends around {date}}}",
-          values: { date, dateKind: end.month ? "month" : "day" },
+            'In the month form, {date} is a month, like "Jan"; in the year form, a year, like "2031"; otherwise a day, like "Dec 12".',
+          message:
+            "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}",
+          values: { date, dateKind: end.precision },
         })
-      : endsWords(date);
+      : endsWords(date, end.precision);
   };
 }
 
 /**
  * When a phase ends. In a column of dates (a row's end, the timeline's axis) the place says it's
- * the end, so the date stands alone in the data face: "Dec 12", "~Dec 12" or "~Jan". Under the
+ * the end, so the date stands alone in the data face: "Dec 12", "~Dec 12", "~Jan" or "~2031"; a phase
+ * whose work has no place yet reads "Later" in words. Under the
  * compact bar nothing else says so, so `labelled` names it in words: "Ends ~Dec 12". Either is read
  * aloud as "Ends around Dec 12".
  */
@@ -103,7 +109,16 @@ export function PhaseWhen({
     );
   }
 
-  const date = formatPlanDate(end.isoDate, { month: end.month });
+  if ("later" in end) {
+    return (
+      <span className={cn(className, "font-sans whitespace-nowrap")} data-slot="phase-when">
+        <span aria-hidden="true">{labelled ? t("Ends later") : t("Later")}</span>
+        <span className="sr-only">{t("Ends later")}</span>
+      </span>
+    );
+  }
+
+  const date = formatPlanDate(end.isoDate, { precision: end.precision });
   const shownDate = end.estimate ? t("~{date}", { date }) : date;
 
   return (
@@ -115,7 +130,7 @@ export function PhaseWhen({
       )}
       data-slot="phase-when"
     >
-      <span aria-hidden="true">{labelled ? endsWords(shownDate) : shownDate}</span>
+      <span aria-hidden="true">{labelled ? endsWords(shownDate, end.precision) : shownDate}</span>
       <span className="sr-only">{phaseEndSpoken(phase)}</span>
     </span>
   );

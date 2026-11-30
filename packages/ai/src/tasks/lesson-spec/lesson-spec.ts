@@ -1,6 +1,7 @@
 import "server-only";
 import { Output, generateText } from "ai";
 import { z } from "zod";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
@@ -17,7 +18,12 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import activityRules from "./activities.prompt.md";
-import { LESSON_SCREEN_KINDS, type LessonSpec, getLessonSpecIssues } from "./lesson-spec-rules";
+import {
+  LESSON_SCREEN_KINDS,
+  type LessonSpec,
+  getDeepeningTitleProblem,
+  getLessonSpecIssues,
+} from "./lesson-spec-rules";
 import specTemplate from "./lesson-spec.prompt.md";
 import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
@@ -77,6 +83,8 @@ const lessonSchema = z.object({
 
 const schema = z.object({ lessons: z.array(lessonSchema) });
 
+const deepeningSchema = z.object({ lessons: z.array(lessonSchema).length(1) });
+
 const secondTakeSchema = z.object({
   lessons: z.array(z.object({ opensOn: z.number().int(), ...lessonSchema.shape })),
 });
@@ -95,6 +103,10 @@ export type LessonSpecParams = {
   lessonTitle: string;
   lessonDescription: string;
   lessonCanDo?: string;
+  deepening?: {
+    anchor: { title: string; description: string; canDo?: string; ideas: string[] };
+    objective: string;
+  };
   skills?: string[];
   chapterLessons?: ChapterLesson[];
   activityTemplates: ActivityTemplateOption[];
@@ -133,6 +145,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
   const prompt = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
@@ -181,7 +194,7 @@ ${formatLocalContext(place)}
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
-${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}  `;
+${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
 }
 
 async function planLesson(params: LessonSpecParams) {
@@ -203,18 +216,21 @@ async function planLesson(params: LessonSpecParams) {
     params.activityTemplates.flatMap((template) => (template.explore ? [template.id] : [])),
   );
 
+  const regularSchema = params.secondTake ? secondTakeSchema : schema;
+  const outputSchema = params.deepening ? deepeningSchema : regularSchema;
+
   const { provenance, result } = await runTaskGeneration({
     analytics,
     generate: () =>
       generateText({
         instructions,
         model,
-        output: Output.object({ schema: params.secondTake ? secondTakeSchema : schema }),
+        output: Output.object({ schema: outputSchema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.deepening,
     systemPrompt: instructions,
     task: "lesson-spec",
   });
@@ -238,14 +254,34 @@ async function planLesson(params: LessonSpecParams) {
  * and applications.
  */
 export async function generateLessonSpec(params: LessonSpecParams) {
-  return draftAgainWhenFlawed({
+  const { deepening, secondTake } = params;
+
+  function titleProblem({ lessons }: LessonSpecResult) {
+    const [lesson] = lessons;
+
+    return deepening && lesson
+      ? getDeepeningTitleProblem({ anchorTitle: deepening.anchor.title, title: lesson.title })
+      : null;
+  }
+
+  const result = await draftAgainWhenFlawed({
     countProblems: ({ data }) =>
-      data.lessons.flatMap((spec) => [
-        ...getLessonSpecIssues(spec),
-        ...(params.secondTake
-          ? getSecondTakeIssues({ language: params.language, secondTake: params.secondTake, spec })
-          : []),
-      ]).length,
+      titleProblem(data)
+        ? Infinity
+        : data.lessons.flatMap((spec) => [
+            ...getLessonSpecIssues(spec),
+            ...(secondTake
+              ? getSecondTakeIssues({ language: params.language, secondTake, spec })
+              : []),
+          ]).length,
     draft: () => planLesson(params),
   });
+
+  const problem = titleProblem(result.data);
+
+  if (problem) {
+    throw new Error(problem);
+  }
+
+  return result;
 }

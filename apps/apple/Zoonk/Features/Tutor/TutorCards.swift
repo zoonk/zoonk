@@ -18,6 +18,7 @@ struct TutorPlanChangeCard: View {
       let date: String
     }
 
+    let deepen: TutorDeepen?
     let effect: PlanEffect?
     let officialDate: OfficialDate?
     let operations: [PlanChangeOperation]
@@ -36,10 +37,10 @@ struct TutorPlanChangeCard: View {
     GroupBox {
       VStack(alignment: .leading, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(words.title)
+          Text(facts?.deepen?.topic ?? words.title)
             .typeStyle(.body.weight(.semibold))
 
-          if let why = words.why {
+          if facts?.deepen == nil, let why = words.why {
             Text(why)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
@@ -47,7 +48,17 @@ struct TutorPlanChangeCard: View {
         }
 
         if change.status == .proposed {
-          PlanEffectDiff(effect: facts?.effect, today: today, repriced: repriced)
+          if let deepen = facts?.deepen {
+            let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
+            TutorDeepenRows(
+              deepen: deepen,
+              sameLesson: anchor?.caseInsensitiveCompare(conversation.scope.lessonId ?? "")
+                == .orderedSame,
+              today: today)
+          }
+
+          PlanEffectDiff(
+            effect: facts?.effect, today: today, repriced: repriced, summary: facts?.deepen == nil)
 
           if let date = facts?.officialDate?.date {
             Text(
@@ -280,5 +291,150 @@ struct TutorMissionMoment: View {
     return String(
       localized: "Today's missions: \(done) of \(moment.missions.count)", table: "Tutor",
       locale: .appLanguage, comment: "The day's missions done, after asking the buddy")
+  }
+}
+
+private struct TutorDeepen: Decodable {
+  struct Incoming: Decodable, Hashable {
+    enum Kind: String, Decodable {
+      case redo, ready, new
+    }
+
+    let kind: Kind
+    let title: String?
+    let day: String
+  }
+
+  struct Donor: Decodable {
+    struct Evidence: Decodable {
+      let correct: Int?
+      let total: Int?
+    }
+
+    let area: String
+    let lessons: Int
+    let evidence: Evidence
+  }
+
+  let topic: String
+  let incoming: [Incoming]
+  let donors: [Donor]
+}
+
+private struct TutorDeepenRows: View {
+  let deepen: TutorDeepen
+  let sameLesson: Bool
+  let today: String
+
+  var body: some View {
+    let titled = deepen.incoming.filter { $0.kind != .new }
+    let writing = Dictionary(grouping: deepen.incoming.filter { $0.kind == .new }, by: \.day)
+
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(titled.indices, id: \.self) { index in
+        if index > 0 { Divider() }
+        incoming(titled[index], count: 1)
+      }
+
+      ForEach(writing.keys.sorted(), id: \.self) { day in
+        if !titled.isEmpty || day != writing.keys.min() { Divider() }
+        incoming(.init(kind: .new, title: nil, day: day), count: writing[day]?.count ?? 1)
+      }
+
+      if !deepen.donors.isEmpty {
+        Divider().padding(.top, 8)
+
+        ForEach(deepen.donors, id: \.area) { donor in
+          if donor.area != deepen.donors.first?.area { Divider() }
+          donorRow(donor)
+        }
+      }
+    }
+  }
+
+  private func incoming(_ row: TutorDeepen.Incoming, count: Int) -> some View {
+    let title =
+      switch row.kind {
+      case .redo where sameLesson || row.title == deepen.topic:
+        Text("Redo this lesson", tableName: "Tutor")
+      case .ready, .redo:
+        Text(verbatim: row.title ?? "")
+      case .new:
+        Text("\(count) new lessons", tableName: "Tutor")
+      }
+    let near = PlanWhen.near(row.day, today: today)
+    let date = row.kind == .new ? PlanWhen.words(near.text) : near
+    let marked =
+      switch row.kind {
+      case .redo: ("arrow.counterclockwise", Text("Redo", tableName: "Tutor"))
+      case .ready: ("plus.circle", Text("Lesson added", tableName: "Tutor"))
+      case .new: ("circle.dashed", Text("Lesson to be written", tableName: "Tutor"))
+      }
+    return rowLayout(symbol: marked.0, spoken: marked.1) {
+      facts(title: title, emphasized: row.kind == .redo) {
+        if row.kind == .new {
+          Text(verbatim: "\(String(localized: "being prepared", table: "Tutor")) ·")
+            .typeStyle(.meta)
+        }
+
+        date
+      }
+    }
+  }
+
+  private func donorRow(_ donor: TutorDeepen.Donor) -> some View {
+    let title = Text("\(donor.lessons) lessons from \(donor.area)", tableName: "Tutor")
+
+    return rowLayout(symbol: "minus.circle", spoken: Text("Lessons removed", tableName: "Tutor")) {
+      if let correct = donor.evidence.correct, let total = donor.evidence.total, total > 0 {
+        facts(title: title) {
+          PlanWhen.date(Text("\(correct)/\(total) correct", tableName: "Tutor"))
+        }
+        Meter(
+          value: Double(correct), total: Double(total), fill: Color.mutedForeground.opacity(0.55)
+        )
+        .accessibilityHidden(true)
+      } else {
+        facts(title: title) {
+          PlanWhen.words(Text("lower priority", tableName: "Tutor"))
+        }
+      }
+    }
+  }
+
+  private func facts(
+    title: Text, emphasized: Bool = false, @ViewBuilder value: () -> some View
+  ) -> some View {
+    let words = title.typeStyle(emphasized ? .body.weight(.medium) : .body)
+    let trailing = HStack(alignment: .firstTextBaseline, spacing: 4, content: value)
+      .foregroundStyle(.mutedForeground)
+
+    return ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
+        words.fixedSize()
+        Spacer(minLength: 0)
+        trailing.fixedSize()
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        words
+        trailing
+      }
+    }
+  }
+
+  private func rowLayout(
+    symbol: String, spoken: Text, @ViewBuilder content: () -> some View
+  ) -> some View {
+    HStack(alignment: .top, spacing: 12) {
+      Image(systemName: symbol)
+        .typeStyle(.rowTitle)
+        .frame(width: MarkColumnMetrics.width)
+        .accessibilityLabel(spoken)
+
+      VStack(alignment: .leading, spacing: 6, content: content)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(.vertical, 8)
+    .accessibilityElement(children: .combine)
   }
 }

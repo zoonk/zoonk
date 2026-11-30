@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { PHASE_DATES_SOURCE } from "../plan-change-contract";
-import { getFullCourseEnd } from "../planner/after-exam";
+import { getFullCourseFinishDate } from "../planner/after-exam";
 import { fromIsoDate } from "../planner/plan-calendar";
 import { toComputedPlanWrite } from "./computed-plan-write";
 import { computeCheckedChange, loadExtraOffer } from "./extra-offer";
@@ -84,11 +84,7 @@ async function prepareReadModel({
         extraOffer,
         feasibility: toFeasibilityView(feasibility),
         fitOffer,
-        fullCourseEndDate: getFullCourseEnd({
-          built: computed.built,
-          end: computed.selected.endDate,
-          targetDate: computed.state.goal.targetDate,
-        }),
+        fullCourseEndDate: getFullCourseFinishDate(computed),
         suggested: null,
         ...(suggestionPending && { suggestionPending }),
       },
@@ -138,13 +134,16 @@ async function prepareProposalPreviews({
               state: result.state,
             });
 
-      const effect = change && !("error" in change) && !change.unchanged ? change.effect : null;
+      const priced = change && !("error" in change) && !change.unchanged ? change : null;
+      const { deepen: _previousCard, ...rest } = payload;
 
       return {
         id: proposal.id,
         payload: toPlanChangePayload({
-          ...payload,
-          effect,
+          ...rest,
+          ...(priced?.deepen && { deepen: priced.deepen }),
+          effect: priced?.effect ?? null,
+          operations: priced?.operation ? [priced.operation] : payload.operations,
           previewBasis: getPlanPreviewBasis(context),
         }),
       };

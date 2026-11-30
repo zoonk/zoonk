@@ -14,7 +14,7 @@ import {
 /** A text's font size, where its type token names one ("Geist 14px 500 20px", "Geist 14 500 20"). */
 function fontSize(element: CaptureElement): number | null {
   const size = /^.+ (?<size>\d+(?:\.\d+)?)(?:px)? \S+ \S+$/u.exec(element.type ?? "")?.groups?.size;
-  return size === undefined ? null : Number(size);
+  return element.fontSize ?? (size === undefined ? null : Number(size));
 }
 
 /** How tall a text's capitals are: its size as a reader sees it, where a token names a role. */

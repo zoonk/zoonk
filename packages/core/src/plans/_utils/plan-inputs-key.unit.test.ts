@@ -42,6 +42,7 @@ const input: Required<BuildPlanInput> = {
   bossMinutes: new Map([["boss:0", 15]]),
   bringBackSetAside: true,
   carryOver: { lessonIds: ["fractions-0"] },
+  deepeningKeep: new Set(["lesson:fractions-0"]),
   examWindows: [{ endDate: TODAY, kind: "finalStretch", startDate: TODAY }],
   extras: { activeItemIds: new Set(["extra"]), bringBack: false, previousSkillIds: new Set() },
   finishedOn: new Map([["item-fractions-0", TODAY]]),
@@ -84,6 +85,7 @@ const input: Required<BuildPlanInput> = {
   today: TODAY,
   todayShown: true,
   topicLevels: [{ level: "high", subject: "Math", topic: "Ratios" }],
+  weeklyCheckpointMinutes: 6,
   writing: { practice: [], skillIds: new Set(), tests: [] },
 };
 
@@ -91,6 +93,7 @@ const RUN_FIELDS = new Set([
   "bossMinutes",
   "bringBackSetAside",
   "carryOver",
+  "deepeningKeep",
   "examWindows",
   "goalId",
   "heldSkillsLand",
@@ -112,7 +115,13 @@ const key = getPlanInputsKey({ input, items: [] });
 
 describe(getPlanInputsKey, () => {
   it("keeps the bytes of the keys plans were saved with", () => {
-    const { extras: _extras, mockMisses: _mockMisses, writing: _writing, ...legacy } = input;
+    const {
+      extras: _extras,
+      mockMisses: _mockMisses,
+      weeklyCheckpointMinutes: _weeklyCheckpointMinutes,
+      writing: _writing,
+      ...legacy
+    } = input;
 
     expect(getPlanInputsKey({ input: legacy, items: [{ ...item, status: "done" }] })).toBe(
       "480b724851fbb20e785a4edd241df195d98f8fb65562bb682227ba8b5e8f7189",

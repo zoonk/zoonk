@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examDocumentSchema } from "../exams/exam-document";
+import { deepenCardSchema } from "./deepen-card-contract";
 import { anyPlanOperationSchema } from "./plan-contract";
 import { planChangeQuoteSchema } from "./plan-decision-contract";
 import { planEffectSchema } from "./plan-effect-contract";
@@ -51,6 +52,7 @@ export const planChangeSchema = z
       .int()
       .nullable()
       .meta({ description: "For missedDays: the earlier days that left lessons, now first" }),
+    deepen: deepenCardSchema.optional(),
     effect: planEffectSchema
       .nullable()
       .meta({

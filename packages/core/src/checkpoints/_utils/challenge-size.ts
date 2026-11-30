@@ -14,7 +14,7 @@ import { getCheckpointMinutes } from "../checkpoint-minutes";
 import { CHECKPOINT_QUESTIONS, getPlannedQuestions } from "../checkpoint-rules";
 import { getOfferQuestions, readBossOffer } from "./challenge-offer";
 import { loadMockCard } from "./mock-card";
-import { type ChallengeBlock, type OwnedChallenge, isLanguageCall } from "./owned-challenge";
+import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
 
 type ChallengeSize = {
   preparing: boolean;
@@ -148,10 +148,12 @@ const CALL_SIZE: ChallengeSize = {
 
 export function loadChallengeSize({
   block,
+  call,
   challenge,
   plannedBlock,
 }: {
   block: ChallengeBlock | null;
+  call: boolean;
   challenge: OwnedChallenge;
   plannedBlock?: Pick<StudySessionBlock, "estimatedMinutes" | "payload"> | null;
 }): ChallengeSize | Promise<ChallengeSize> {
@@ -159,7 +161,7 @@ export function loadChallengeSize({
     return loadMockSize({ block, challenge });
   }
 
-  if (isLanguageCall(challenge)) {
+  if (call) {
     return CALL_SIZE;
   }
 

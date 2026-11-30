@@ -15,6 +15,7 @@ import {
 import { useFormatWeekday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";
 import { useFormatDuration } from "../_utils/time-format";
+import { useWeeklyCallLine } from "../session/use-block-copy";
 import { useTodayScreen } from "./today-context";
 
 export type Challenge = NonNullable<TodayView["weeklyChallenge"]>;
@@ -83,6 +84,7 @@ export function ChallengeRow({ challenge, date }: { challenge: Challenge; date: 
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const weekdayLabel = useWeekdayLabel();
+  const weeklyCallLine = useWeeklyCallLine();
   const { actions } = useTodayScreen();
 
   if (isFullReview(challenge)) {
@@ -93,6 +95,7 @@ export function ChallengeRow({ challenge, date }: { challenge: Challenge; date: 
 
   const facts = [
     weekdayLabel(date),
+    challenge.call && weeklyCallLine,
     challenge.questions !== null &&
       challenge.questions > 0 &&
       t("{count, plural, one {# question} other {# questions}}", { count: challenge.questions }),

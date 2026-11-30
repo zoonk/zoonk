@@ -76,10 +76,6 @@
 
       change(&records[id]!)
     }
-
-    func remove(_ id: UUID) {
-      records[id] = nil
-    }
   }
 
   extension EnvironmentValues {
@@ -142,10 +138,6 @@
 
     func lines(of part: UUID) -> [DrawnLine] {
       drawn.withLock { Array(($0[part]?.lines ?? [:]).values) }
-    }
-
-    func forget(_ part: UUID) {
-      _ = drawn.withLock { $0.removeValue(forKey: part) }
     }
   }
 
@@ -263,7 +255,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .sectionText) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -294,7 +285,6 @@
           } host: { host in
             update { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -364,10 +354,6 @@
           } action: { scale in
             update { $0.scale = scale }
           }
-          .onDisappear {
-            LayoutRegistry.shared.remove(id)
-            LayoutRuns.shared.forget(id)
-          }
       } else {
         content
       }
@@ -411,7 +397,6 @@
           .onChange(of: isEnabled) { _, isEnabled in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.disabled = !isEnabled }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -436,7 +421,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .anchor(name)) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -456,7 +440,6 @@
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .surface) { $0.host = host }
           }
-          .onDisappear { LayoutRegistry.shared.remove(id) }
       } else {
         content
       }
@@ -763,13 +746,17 @@
   }
 
   enum LayoutHosts {
-    /// A record counts while its view is in the window, and under a screen that covers the window,
-    /// inside that screen. A view can leave the window, or stay under a cover, without
-    /// `onDisappear`, and one laid out and left at once, such as the tab a link leaves at launch,
-    /// never reaches the window at all.
+    /// A record counts while its view is in the window and nothing holding it is hidden, as a list
+    /// hides a row it keeps for reuse, and under a screen that covers the window, inside that
+    /// screen. A view can leave the window, or stay under a cover, without `onDisappear`, and one
+    /// laid out and left at once, such as the tab a link leaves at launch, never reaches the window
+    /// at all. So a record outlives `onDisappear`: a list row scrolled or pushed out and back is
+    /// shown again without entering the window again, and its record is the one that says where.
     @MainActor
     static func isOnScreen(_ host: UIView?, in window: UIWindow, top: UIView) -> Bool {
-      guard let host, host.window === window else { return false }
+      guard let host, host.window === window,
+        !sequence(first: host, next: \.superview).contains(where: \.isHidden)
+      else { return false }
       let covers = top.convert(top.bounds, to: window).contains(window.bounds)
       return !covers || host.isDescendant(of: top)
     }
@@ -982,15 +969,39 @@
         return id
       }
 
+      func groupKey(_ cell: ListCells.Cell) -> String {
+        nestOfCell[cellKey(cell)].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+      }
+
       func sectionGroup(_ cell: ListCells.Cell, piece: String) -> String {
-        let nest = nestOfCell[cellKey(cell)]
-        let inGroup = cells.cells.filter {
-          $0.section == cell.section && nestOfCell[cellKey($0)] == nest
-        }
+        let key = groupKey(cell)
+        let inGroup = cells.cells.filter { $0.section == cell.section && groupKey($0) == key }
         return group(
-          nest.map { "\(cell.section).\($0.uuidString)" } ?? cell.section, piece: piece,
-          frames: inGroup.map(\.frame),
+          key, piece: piece, frames: inGroup.map(\.frame),
           endEdge: inGroup.map(\.contentEnd).max() ?? cell.frame.maxX, source: nil)
+      }
+
+      let columns = Dictionary(grouping: cells.cells, by: \.section).mapValues {
+        $0.sorted { $0.frame.minY < $1.frame.minY }
+      }
+
+      // A row that opens a fold holds the rows it opens, as main's path row holds its open
+      // chapters, so the row after them is its neighbor: the cells right under it that belong to
+      // neither its group nor one around it. A gap under it ends what it holds, so it still shows.
+      func held(_ cell: ListCells.Cell) -> CGRect {
+        guard let column = columns[cell.section],
+          let index = column.firstIndex(where: { $0.view === cell.view })
+        else { return cell.frame }
+
+        let around = Set(column[...index].map(groupKey))
+        var frame = cell.frame
+
+        for next in column[(index + 1)...] {
+          guard !around.contains(groupKey(next)), next.frame.minY - frame.maxY <= 0.5 else { break }
+          frame = frame.union(next.frame)
+        }
+
+        return frame
       }
 
       func addRow(
@@ -1026,7 +1037,7 @@
         // A cell with one declared row is that row; nested rows in a cell keep their own frames.
         let alone = declaredPerCell[cellKey(cell)] == 1
         addRow(
-          row, piece: piece.rawValue, bounds: alone ? cell.frame : record.frame,
+          row, piece: piece.rawValue, bounds: alone ? held(cell) : record.frame,
           endEdge: cell.contentEnd, flow: cell.section, stacked: record.stacked, cell: cell)
       }
 
@@ -1173,6 +1184,7 @@
         contentsOf: otherCells(
           reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
           cellKey: cellKey))
+      let slots = Self.keptSlots(out)
 
       // The system lays out its own chevron, and its glyph ends inside the margin a value without
       // one reaches; that row's end edge is where the system ends it.
@@ -1182,9 +1194,10 @@
             return nil
           }
           return (row, ink[0] + ink[2])
-        }, uniquingKeysWith: max)
+        }, uniquingKeysWith: max
+      ).merging(slots.edges) { system, _ in system }
 
-      return out.map { element in
+      return slots.elements.map { element in
         guard element["part"] as? String == "row", let id = element["id"] as? String,
           element["group"] is String
         else { return element }
@@ -1194,6 +1207,42 @@
         }
         return row
       }
+    }
+
+    /// A row with no chevron keeps the room its group's chevrons take, the gap before them
+    /// included, while main's `ListRowChevronSpace` is the chevron's own slot. So a kept room that
+    /// holds the other rows' chevrons is written as their column, and its row ends where they end.
+    private static func keptSlots(_ elements: [[String: Any]]) -> (
+      elements: [[String: Any]], edges: [String: Double]
+    ) {
+      var edges: [String: Double] = [:]
+
+      let written = elements.map { element -> [String: Any] in
+        guard element["part"] as? String == LayoutPart.holder.rawValue,
+          let row = element["row"] as? String, let group = element["group"] as? String,
+          let room = element["bounds"] as? [Double]
+        else { return element }
+
+        let chevrons = elements.compactMap { other -> [Double]? in
+          guard other["part"] as? String == LayoutPart.end.rawValue,
+            other["group"] as? String == group, other["row"] as? String != row,
+            other["ink"] is [Double]
+          else { return nil }
+          return other["bounds"] as? [Double]
+        }
+
+        guard let start = chevrons.map({ $0[0] }).min(),
+          let end = chevrons.map({ $0[0] + $0[2] }).max(),
+          room[0] - 0.5 <= start, end <= room[0] + room[2] + 0.5
+        else { return element }
+
+        var slot = element
+        slot["bounds"] = [start, room[1], Self.round(end - start), room[3]]
+        edges[row] = end
+        return slot
+      }
+
+      return (written, edges)
     }
 
     /// A text's frame and first line: its baseline, its capitals from its font, its type role.
@@ -1245,6 +1294,7 @@
       let font = style.uiFont(record.dynamicTypeSize, legibility: record.legibility)
       let drawn = LayoutRuns.shared.lines(of: id)
       element["baseline"] = Self.round(baseline)
+      element["fontSize"] = Self.round(font.pointSize)
       element["type"] = style.layoutName
 
       if LayoutFaces.drewOnly(font, drawn) {
@@ -1310,7 +1360,10 @@
     private mutating func systemEnds(
       rowsByCell: [String: [Row]], cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
-      cells.cells.compactMap { cell in
+      let glyphLimit = UIFontMetrics(forTextStyle: .body).scaledValue(
+        for: 24, compatibleWith: window.traitCollection)
+
+      return cells.cells.compactMap { cell in
         guard let rows = rowsByCell[cellKey(cell)], !rows.isEmpty else { return nil }
 
         let contentEnd = records.filter {
@@ -1322,17 +1375,17 @@
 
         guard let contentEnd else { return nil }
 
-        let room = CGRect(
-          x: contentEnd + 1, y: cell.frame.minY + 1, width: cell.contentEnd - contentEnd + 1,
-          height: cell.frame.height - 2)
-        let read = LayoutSystemEnd.read(
-          room: room, shown: picture.shows(cell.frame, host: cell.view),
-          ink: picture.ink(in: room),
-          rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
-
         let row =
           rows.first { $0.frame.minY <= cell.frame.midY && cell.frame.midY <= $0.frame.maxY }
           ?? rows[0]
+        let room = CGRect(
+          x: contentEnd + 1, y: row.frame.minY, width: cell.contentEnd - contentEnd + 1,
+          height: row.frame.height)
+        let read = LayoutSystemEnd.read(
+          room: room, shown: picture.shows(cell.frame, host: cell.view),
+          ink: picture.ink(in: room), glyphLimit: glyphLimit,
+          rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
+
         var element: [String: Any] = [
           "id": "\(row.id).system", "piece": LayoutPiece.listGroup.rawValue, "part": "end",
           "group": row.group, "row": row.id,
@@ -1425,15 +1478,17 @@
     case mirrored
 
     /// `shown`: the whole row is on screen.
-    static func read(room: CGRect, shown: Bool, ink: CGRect?, rightToLeft: Bool = false)
-      -> LayoutSystemEnd
-    {
+    static func read(
+      room: CGRect, shown: Bool, ink: CGRect?, glyphLimit: CGFloat, rightToLeft: Bool = false
+    ) -> LayoutSystemEnd {
       guard !rightToLeft else { return .mirrored }
       guard shown else { return .unreadable(clipped: true) }
       // A scroll indicator's sliver isn't an accessory.
       guard room.width > 1, let ink, ink.width >= 3 else { return .none }
       // Larger than one glyph: the accessory runs into something else.
-      guard ink.width <= 24, ink.height <= 24 else { return .unreadable(clipped: false) }
+      guard ink.width <= glyphLimit, ink.height <= glyphLimit else {
+        return .unreadable(clipped: false)
+      }
       return .glyph(ink)
     }
   }

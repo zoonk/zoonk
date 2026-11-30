@@ -21,6 +21,15 @@ enum TutorScope: Hashable, Sendable {
   /// it's asked in (absent in mistakes practice).
   case item(itemId: String, blockId: String?, answered: Bool, mistakeId: String? = nil)
 
+  var lessonId: String? {
+    switch self {
+    case .lesson(let lessonId, _, _), .step(let lessonId, _, _, _, _, _):
+      lessonId
+    case .plan, .subject, .chapter, .mock, .item:
+      nil
+    }
+  }
+
   /// A checked item or a lesson's suggestions don't start another conversation.
   var conversationKey: String {
     switch self {

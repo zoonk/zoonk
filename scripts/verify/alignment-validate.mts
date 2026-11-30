@@ -34,6 +34,7 @@ const OPTIONAL = z
     endEdge: MEASURE,
     firstLine: BOUNDS,
     flow: z.string(),
+    fontSize: z.number().positive(),
     frame: z.tuple([z.number(), z.number()]),
     gap: MEASURE,
     gapBefore: MEASURE,

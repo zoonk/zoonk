@@ -176,7 +176,85 @@ function careerInput(request: string): PlanEditInput {
   };
 }
 
+const DEVELOPMENT = "Desenvolvimento de sistemas";
+const LAW = "Direito público";
+const TOPIC = "Pilhas e filas";
+
+function deepeningInput(request: string) {
+  return {
+    ...examInput({ language: "pt", request }),
+    areas: [DEVELOPMENT, LAW, "Administração pública"],
+  };
+}
+
 export const TEST_CASES: PlanEditTestCase[] = [
+  editCase({
+    changes: [{ kind: "addTopics", topics: [DEVELOPMENT] }],
+    id: "pt-more-lessons-on-planned-topic",
+    userInput: deepeningInput("Quero mais aulas sobre pilhas e filas."),
+  }),
+  editCase({
+    changes: [{ kind: "deepenTopic", objective: null, payFrom: null, revise: false }],
+    id: "pt-deepen-lesson-topic",
+    userInput: {
+      ...deepeningInput("Adiciona mais aulas sobre esse tema no meu plano."),
+      lesson: {
+        area: DEVELOPMENT,
+        finished: true,
+        skill: "Estruturas de dados",
+        stepTopic: "Operações com pilhas",
+        title: TOPIC,
+      },
+    },
+  }),
+  editCase({
+    changes: [
+      { kind: "deepenTopic", lessons: 2, objective: "Operações com pilhas", revise: false },
+    ],
+    id: "pt-deepen-current-step",
+    userInput: {
+      ...deepeningInput("Adiciona mais duas aulas no meu plano sobre o assunto dessa etapa."),
+      lesson: {
+        area: DEVELOPMENT,
+        finished: true,
+        skill: "Estruturas de dados",
+        stepTopic: "Operações com pilhas",
+        title: TOPIC,
+      },
+    },
+  }),
+  editCase({
+    changes: [{ kind: "deepenTopic", objective: null, payFrom: null, revise: true }],
+    id: "pt-revise-deepening-other-areas",
+    userInput: {
+      ...deepeningInput("Tira de outras áreas que não são desenvolvimento de sistemas."),
+      openProposal: { area: DEVELOPMENT, objective: TOPIC, status: "declined" },
+    },
+  }),
+  editCase({
+    changes: [
+      {
+        clearDonorRestriction: true,
+        kind: "deepenTopic",
+        objective: null,
+        payFrom: null,
+        revise: true,
+      },
+    ],
+    id: "pt-revise-deepening-clear-named-donor",
+    userInput: {
+      ...deepeningInput("Pode tirar de qualquer outra área agora."),
+      openProposal: { area: DEVELOPMENT, objective: TOPIC, payFrom: [LAW], status: "proposed" },
+    },
+  }),
+  editCase({
+    changes: [{ kind: "deepenTopic", objective: null, payFrom: [LAW], revise: true }],
+    id: "pt-revise-deepening-named-area",
+    userInput: {
+      ...deepeningInput("Tira as aulas de Direito público para fazer espaço."),
+      openProposal: { area: DEVELOPMENT, objective: TOPIC, status: "proposed" },
+    },
+  }),
   editCase({
     changes: [{ date: null, kind: "addTopics", topics: ["Inglês", "Inglês", "Inglês"] }],
     id: "pt-language-add-field-topics",

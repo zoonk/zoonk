@@ -56,6 +56,10 @@ function useHeadline({
     return conversation.title;
   }
 
+  if (conversation.challenge === "weekly") {
+    return t("Weekly challenge done");
+  }
+
   return result.passed
     ? t({
         description: "The learner passed this challenge, not just finished it.",

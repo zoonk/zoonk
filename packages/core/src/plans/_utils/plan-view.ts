@@ -33,7 +33,7 @@ import { loadPlanCourse } from "./plan-course";
 import { getPlanEnd } from "./plan-end";
 import { MINUTES_PER_HOUR, buildEstimateView, loadPlanWritingWork } from "./plan-estimate-view";
 import { buildSavedPlanNumbersView } from "./plan-numbers-view";
-import { buildPlanPath, readPlanToday } from "./plan-path-view";
+import { buildPlanPath } from "./plan-path-view";
 import { getSkillAreas } from "./plan-phase-views";
 import { readPlanPlacementTest } from "./plan-placement-test";
 import { type PlanReadContext } from "./plan-read-projection";
@@ -41,6 +41,8 @@ import { buildScheduleView } from "./plan-schedule-view";
 import { getPlanSummaryBasis, readFreshPlanSummary } from "./plan-summary";
 import { buildPlanTimingView } from "./plan-timing-view";
 import { loadPlanTools, toPlanToolViews } from "./plan-tools";
+import { readPlanTodayWithRedos } from "./read-lesson-redo-views";
+import { readSavedCourseForecast } from "./saved-course-forecast";
 import { readPlanOffers, readSavedBases, readSavedFeasibility } from "./saved-plan-advice";
 import { getShortPlanShape, toShortPlanView } from "./short-plan-view";
 import { getWrittenPracticeView } from "./written-practice-view";
@@ -151,6 +153,15 @@ function isPlanReady(context: PlanContext): boolean {
   );
 }
 
+function readOpenChallengeResults(userId: string, items: PlanReadContext["items"]) {
+  return readChallengeResults(
+    userId,
+    items.flatMap((item) =>
+      item.kind === "boss" && item.id && item.status === "todo" ? [item.id] : [],
+    ),
+  );
+}
+
 export async function buildPlanView({
   context: savedContext,
   now,
@@ -186,7 +197,7 @@ export async function buildPlanView({
     dateKind,
     noticeDates,
     examChoices,
-    today,
+    [today, pendingRedos],
     partAreas,
     taughtSkillIds,
     challengeResults,
@@ -208,15 +219,10 @@ export async function buildPlanView({
       today: toIsoDate(context.today),
     }),
     loadExamChoiceViews({ examBlueprintId: goal.examBlueprintId, picks: state.settings }),
-    readPlanToday({ context }),
+    readPlanTodayWithRedos(context),
     loadGraphPartAreas({ examBlueprintId: goal.examBlueprintId, graph: state.graph }),
     readTaughtStandInSkills(goal.userId, goal.id),
-    readChallengeResults(
-      goal.userId,
-      items.flatMap((item) =>
-        item.kind === "boss" && item.id && item.status === "todo" ? [item.id] : [],
-      ),
-    ),
+    readOpenChallengeResults(goal.userId, items),
     readSyllabusInput(goal.userId, goal.id),
     readPlanPlacementTest(context, now),
     loadPlanWritingWork(context),
@@ -245,6 +251,7 @@ export async function buildPlanView({
 
   const pastDate = status?.kind === "pastDate";
   const feasibility = readSavedFeasibility(summary);
+  const forecast = readSavedCourseForecast({ context, summary });
 
   return {
     access,
@@ -263,7 +270,7 @@ export async function buildPlanView({
       timeZone: context.timeZone,
       today: context.today,
     }),
-    estimate: buildEstimateView({ context, writing }),
+    estimate: buildEstimateView({ context, finish: forecast.finish, summary, writing }),
     examChoices,
     examDocument: getExamDocument(goal),
     feasibility,
@@ -280,11 +287,13 @@ export async function buildPlanView({
       : null,
     ownLevel: getOwnLevel({ goal }),
     ...readPlanOffers({ fresh, partAreas, pastDate, summary }),
+    pendingRedos,
     phases: buildPlanPath({
       access,
+      challengeDates: forecast.challengeDates,
       challengeResults,
       chapterTitles,
-      context,
+      context: { ...context, phases: forecast.phases },
       currentPhase,
       estimateMinutes:
         summary?.selected.totalMinutes ?? (context.plan.estimateHours ?? 0) * MINUTES_PER_HOUR,

@@ -179,7 +179,7 @@ export async function undoChange({
       });
     }
 
-    await restorePlan({ context: writeContext, items, snapshot, tx });
+    await restorePlan({ changeId: change.id, context: writeContext, items, snapshot, tx });
 
     if (keepSession) {
       await keepOpenSessionSelection(tx, {

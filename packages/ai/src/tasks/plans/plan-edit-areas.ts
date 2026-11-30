@@ -1,3 +1,4 @@
+import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 
 export function matchAreas({
@@ -17,4 +18,17 @@ export function matchAreas({
       }),
     ),
   ];
+}
+
+export function matchNamedAreas({
+  areas,
+  exclude,
+  request,
+  values,
+}: Parameters<typeof matchAreas>[0] & { exclude: string; request?: string }) {
+  const text = `-${normalizeIdentityText(request ?? "")}-`;
+
+  return matchAreas({ areas, values }).filter(
+    (area) => area !== exclude && text.includes(`-${normalizeIdentityText(area)}-`),
+  );
 }

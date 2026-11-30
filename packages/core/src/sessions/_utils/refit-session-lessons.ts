@@ -8,6 +8,7 @@ import {
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { isOutsidePlanLesson } from "../day-block";
 import { getSessionUsedMinutes } from "../session-minutes";
@@ -59,10 +60,7 @@ async function trimSessionLessons({
   const usedMinutes = getSessionUsedMinutes(session.blocks);
 
   const leaving = tail.filter(
-    (_, index) =>
-      usedMinutes -
-        tail.slice(0, index).reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0) >
-      session.plannedMinutes,
+    (_, index) => usedMinutes - sumBlockMinutes(tail.slice(0, index)) > session.plannedMinutes,
   );
 
   if (leaving.length > 0) {

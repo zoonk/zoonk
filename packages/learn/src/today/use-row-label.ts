@@ -2,7 +2,12 @@
 
 import { useExtracted } from "next-intl";
 import { type DayStep } from "../session/session-types";
-import { practisesTopics, useRemedialLine } from "../session/use-block-copy";
+import {
+  isWeeklyCall,
+  practisesTopics,
+  useRemedialLine,
+  useWeeklyCallLine,
+} from "../session/use-block-copy";
 import { toTopicWords } from "../syllabus/topic-number";
 import { useExtraLabel } from "../syllabus/use-extra-label";
 import { useWritingLine } from "../writing/writing-header";
@@ -29,6 +34,7 @@ export function useBlockSubject() {
 export function useStepLabel({ includeSubject = true } = {}) {
   const t = useExtracted();
   const remedialLine = useRemedialLine();
+  const weeklyCallLine = useWeeklyCallLine();
   const writingLine = useWritingLine();
 
   return function stepLabel(block: DayStep): string | null {
@@ -60,6 +66,10 @@ export function useStepLabel({ includeSubject = true } = {}) {
             message: "{count, plural, one {# topic} other {# topics}} · {topic}",
             values: { count: block.topics.length, topic },
           });
+    }
+
+    if (isWeeklyCall(block)) {
+      return weeklyCallLine;
     }
 
     if (block.checkpoint) {

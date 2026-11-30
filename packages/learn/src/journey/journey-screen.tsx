@@ -33,6 +33,7 @@ import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-act
 import { type JourneyStanding, PlanNumbers } from "./journey-hero";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
+import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader, usePlanDaysLeft } from "./plan-header";
 import { PlanRoadmap } from "./plan-roadmap";
 import { MoreSection, PathSection, PhasesSheet } from "./plan-sections";
@@ -189,6 +190,8 @@ function JourneyBody({
             <PlanSuggestionSlot />
           </div>
 
+          {!structure && <PendingRedoSection />}
+
           {structure ? (
             <>
               {/* Above the subjects, not among them: neither is a subject with a preparation. */}
@@ -201,6 +204,7 @@ function JourneyBody({
                   onChange={() => editor.open("choices")}
                 />
               </div>
+              <PendingRedoSection />
               <SyllabusSection subjectHref={links.subject} syllabus={structure} />
             </>
           ) : (

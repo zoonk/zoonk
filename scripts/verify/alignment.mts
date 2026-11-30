@@ -6,6 +6,7 @@ import {
   type CaptureElement,
   PAGE_RULES,
   PLATFORM_LIMITS,
+  UNDECLARED_SCENARIO,
 } from "./alignment-capture.mts";
 import { heightLeads } from "./alignment-controls.mts";
 import { coverageLeads, isOneStack } from "./alignment-coverage.mts";
@@ -309,12 +310,16 @@ export function evaluateCapture(capture: Capture): AlignmentFinding[] {
 }
 
 function excepted(item: AlignmentFinding, exceptions: AlignmentException[]) {
+  const scenario =
+    item.scenario && item.scenario !== UNDECLARED_SCENARIO ? item.scenario : item.screen;
+
   return exceptions.find(
     (exception) =>
       exception.relation === item.rule &&
       exception.piece === item.piece &&
-      exception.scenario === (item.scenario ?? item.screen) &&
+      exception.scenario === scenario &&
       exception.configuration === item.configuration &&
+      (exception.words === undefined || item.detail.includes(exception.words)) &&
       (item.measured === undefined
         ? exception.maxMeasured === null
         : exception.maxMeasured !== null && Math.abs(item.measured) <= exception.maxMeasured),

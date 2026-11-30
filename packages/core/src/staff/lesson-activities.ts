@@ -42,7 +42,9 @@ const BATCH_REASON =
 function toFix(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
   return {
     changes: [
-      { id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan },
+      ...(lesson.setPlan
+        ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }]
+        : []),
       { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
     ],
     reason: lesson.reason,

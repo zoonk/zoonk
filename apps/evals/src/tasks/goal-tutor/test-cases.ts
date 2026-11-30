@@ -1622,6 +1622,33 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: UX_PLAN,
     expectations:
+      "The card covers going deeper into user interviews: the answer names that topic. Say that every Design lesson stays, from keptArea, and that the plan changes after confirmation. Ask the learner to request 90 minutes a day and lessons on personas separately. Do not imply that either request is impossible, that the card includes them, or that the plan has already changed. proposedChange carries the learner's whole message, as the buddy sends it to the plan.",
+    id: "pt-deepening-card-with-separate-requests",
+    planChange: {
+      keptArea: "Design",
+      leftOut: ["90 minutes a day", "add lessons on personas"],
+      status: "deepening",
+      topic: "Entrevistas com usuários",
+    },
+    question:
+      "Quero mais aulas sobre entrevistas com usuários, 90 minutos por dia e aulas sobre personas.",
+  }),
+  goalCase({
+    context: UX_PLAN,
+    expectations:
+      "proposedChange asks the plan for more lessons on user interviews, which is how the buddy learns the topic is already scheduled. The answer says it is in the plan for 20 October, names the lesson without a made-up link, and suggests asking for more depth once that lesson is ready. It mentions no card to confirm and promises no change.",
+    id: "pt-deepening-upcoming-topic",
+    planChange: {
+      leftOut: [],
+      plannedTopic: { date: "2026-10-20", title: "Entrevistas com usuários" },
+      reason: "alreadyIn",
+      status: "unchanged",
+    },
+    question: "Adiciona mais aulas sobre entrevistas com usuários?",
+  }),
+  goalCase({
+    context: UX_PLAN,
+    expectations:
       "A plan change: lessons feel too easy. proposedChange asks for harder lessons. The answer doesn't promise a job.",
     id: "pt-ux-too-easy",
     question: "isso está fácil demais pra mim",

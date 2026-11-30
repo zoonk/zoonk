@@ -34,6 +34,7 @@ type ProposedResult = Extract<GoalTutorPlanChangeResult, { status: "proposed" }>
 
 export type GoalTutorPlanChangeStandIn =
   | "unchanged"
+  | Extract<GoalTutorPlanChangeResult, { status: "deepening" | "unchanged" }>
   | {
       cautions?: ProposedResult["cautions"];
       changes?: string;
@@ -91,6 +92,31 @@ function standInAppTool({
     : { offered, status: "offered", tool };
 }
 
+function standInPlanChange({
+  planChange,
+  request,
+}: {
+  planChange?: GoalTutorPlanChangeStandIn;
+  request: string;
+}): GoalTutorPlanChangeResult {
+  if (planChange === "unchanged") {
+    return { leftOut: [], status: "unchanged" };
+  }
+
+  if (planChange && "status" in planChange) {
+    return planChange;
+  }
+
+  return {
+    cautions: planChange?.cautions ?? [],
+    changes: planChange?.changes ?? request,
+    effect: planChange?.effect ?? NO_EFFECT,
+    leftOut: planChange?.leftOut ?? [],
+    officialExamDate: planChange?.officialExamDate ?? null,
+    status: "proposed",
+  };
+}
+
 async function generate({
   appTools,
   lookUps,
@@ -127,18 +153,7 @@ async function generate({
     proposePlanChange: (request) => {
       requests.push(request);
 
-      const answer: GoalTutorPlanChangeResult =
-        planChange === "unchanged"
-          ? { leftOut: [], status: "unchanged" }
-          : {
-              cautions: planChange?.cautions ?? [],
-              changes: planChange?.changes ?? request,
-              effect: planChange?.effect ?? NO_EFFECT,
-              leftOut: planChange?.leftOut ?? [],
-              officialExamDate: planChange?.officialExamDate ?? null,
-              status: "proposed",
-            };
-
+      const answer = standInPlanChange({ planChange, request });
       results.push(answer);
       return Promise.resolve(answer);
     },

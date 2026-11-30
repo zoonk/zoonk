@@ -445,13 +445,17 @@ private struct PlanContent: View {
   ) -> some View {
     let testRow = includesTestRow ? PlanTestRow(goalId: goal.id, plan: context.plan) : nil
 
+    let redos = PlanPendingRedoSection(plan: context.plan)
+
     if let structure {
       // Unpicked choices are the suggestion's; beside the page its settings name the pick.
       PlanSyllabusSection(
         goalKind: goal.kind, syllabus: structure,
         choices: namesChoices ? context.plan.examChoices.filter { !$0.subjects.isEmpty } : [],
-        change: { context.adjust(.choice($0)) }, testRow: testRow)
+        change: { context.adjust(.choice($0)) }, testRow: testRow, redos: redos)
     } else {
+      redos
+
       PlanPathSection(
         context: context, course: context.plan.libraryCourse, testRow: testRow)
     }

@@ -66,6 +66,8 @@ function toLevers(operation: PlanOperation): string[] {
     case "skipActivities":
     case "restoreActivities":
       return operation.activities.map((activity) => `activity:${activity}`);
+    case "deepenTopic":
+      return [`deepen:${operation.skillId}`];
     case "addSkills":
       return operation.skills.map((skill) => `skill:${skill.skillId}`);
     case "setTools":

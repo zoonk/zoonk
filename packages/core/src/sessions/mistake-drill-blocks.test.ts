@@ -82,12 +82,17 @@ describe(toStudyBlockView, () => {
     const mixed = practiceBlock({ drills, itemIds: [crypto.randomUUID()] });
 
     expect(
-      toStudyBlockView({ answeredItemIds, block: onlyMistakes, blocks: [onlyMistakes] }),
+      toStudyBlockView({
+        answeredItemIds,
+        block: onlyMistakes,
+        blocks: [onlyMistakes],
+        goalKind: "learn",
+      }),
     ).toMatchObject({ mistakesOnly: true });
 
-    expect(toStudyBlockView({ answeredItemIds, block: mixed, blocks: [mixed] })).toMatchObject({
-      mistakesOnly: false,
-    });
+    expect(
+      toStudyBlockView({ answeredItemIds, block: mixed, blocks: [mixed], goalKind: "learn" }),
+    ).toMatchObject({ mistakesOnly: false });
   });
 });
 

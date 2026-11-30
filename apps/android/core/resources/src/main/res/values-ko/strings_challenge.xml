@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "challenge_back_to_today": "32e8b7c00a7d08115d094648891085d68d785dbd01b2a2da48dab189cb29a31f",
+  "challenge_beat_trickster": "d75a7e8f11d4495fb61bb72b9621833e1300a538a40ae80ce4e51154698ffe8a",
   "challenge_call_detail": "8b7a3a35fba96b4d2e527bf8cf7d488f26e6bb710660b0df1fc06aa96612c499",
   "challenge_call_gate": "8993c53322363daac7da98d87838a897822a142655306c3c0120d17db2fc7ffc",
   "challenge_call_gate_line": "ae31b7fc71dbf7f386ceffdfe1a19ca11192be7a6e64d0c90375f8f73fd35590",
@@ -33,7 +34,6 @@
   "challenge_penalty_costs": "114b960fc011e87eadc6439eeb72f2a7e0ed72ce6379586b639c364563658711",
   "challenge_prize": "3944494d0aea69d5092b8a6b42836ca760a24d7b5e1981227b9f787b240d8b75",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
-  "challenge_rematch": "3bdde8acb40214426cf981da7e5522e3b4e6c76658d14a1b06b7a59a455109cb",
   "challenge_result_at_end": "0f49eaf0c35397f1e21b81b47c33c96fde70ba9530c1fe8e1f8511d97af89402",
   "challenge_result_right": "21addbddf7d377fd6daaa14ff63254ace1a7ed1a176250f77f436c7bf759c713",
   "challenge_section_questions": "cd65c66ce28f8735ce5337d5ec6f689ad27552df62219801d223052396622db5",
@@ -47,13 +47,12 @@
   "challenge_topics_asked": "afcfa60203bce18e002dcaa7c82527890bca1d456a1c5b1fcf22e4ec5755141d",
   "challenge_topics_weekly": "e3d27d990e145d333e414938a34ab23bbd63821433652bf6c8b7ee5723ba3a8e",
   "challenge_topics_will_ask": "78e1d44cd84545b2f3376a633506c09f3a8dd85ac26b0328721ec995e7d5b378",
-  "challenge_trickster_mixed": "740f04b3d1e833c4a7c50103d712031cb1c13dd1805294543aba684e6e7dbacc",
-  "challenge_trickster_recording_count": "b975eb0b4b4a7fcf8d214e14e902673017709e79c5c7cef635649d38c702d0a1",
-  "challenge_trickster_recordings": "73ee4881bf91f74c0655babbbd01163f6dd9f412fcc38a05b5d115e100e8ab74",
-  "challenge_trickster_rule": "acf986c3b06f831e33052b567aa6f317d8dd21ff701327cd7775be69e664446d",
+  "challenge_trickster_learned": "578065ed0d76980c253342aaa1c8aee844da4341e346ed25758add3a30210acc",
+  "challenge_trickster_learned_sized": "89c6dfdce14d1f3653a388bed8bf1126ceed826b5e876af0e8a2beefc0d94e84",
+  "challenge_trickster_recordings": "b28aaa39f2e3958414fa255110534dd9cd68fbd298e359fed43710d05e1bb27a",
+  "challenge_trickster_recordings_sized": "8364b4697a342d01a3bf820cdbb110bec4ebd161d89745550280443a4c118bfa",
   "challenge_undo": "17f4a348cc6de7111f94f6cdfbd5625a483a14a112144677ce25719d7fc91b93",
-  "challenge_weekly_detail": "a1945078f04eba0b1b241ed1d06b9f184913e6a8b96263bbcb8e54f611e47911",
-  "challenge_weekly_rule": "fe749781e342276852468fb57b2c3be2c7280d973843b21770b48b53bfad36dd",
+  "challenge_weekly_detail": "8790f234993ef25b2aadb431ecfe583b0be60e5b5bcffd9233309242358251cd",
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
   "challenge_writing_detail": "1c2c30c072ee6b9b2f3e4450c7b033c81346f7b234f7dae50a10f6c827f3b9d6",
   "challenge_writing_line": "ed861d42ca1a723b92fe14896cc74fe67f193e8c969c2f760b14c7a9e87691c0",
@@ -67,16 +66,21 @@
     <string name="challenge_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="challenge_writing_title">챌린지를 준비하고 있어요</string>
     <string name="challenge_writing_detail">준비가 끝나면 여기서 시작돼요.</string>
-    <!-- %1$s is the challenge's name, like "Phase 2 challenge". -->
-    <string name="challenge_rematch">다시 도전 · %1$s</string>
-    <string name="challenge_trickster_recordings">이 단계의 녹음 자료를 실제 시험처럼 듣고, 힌트 없이 문제를 풀어요.</string>
-    <plurals name="challenge_trickster_recording_count">
-        <item quantity="other">이 단계의 녹음 %d개를 실제 시험처럼 듣고 힌트 없이 문제를 풀어요.</item>
+    <!-- Title of a Trickster duel's intro. -->
+    <string name="challenge_beat_trickster">트릭스터 이기기</string>
+    <!-- What a listening Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_recordings">시험과 같은 방식으로 녹음을 듣고 문제를 풀어요.</string>
+    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_recordings_sized">
+        <item quantity="other">%1$d개의 녹음 문제를 시험처럼 풀어요. 이기려면 %2$s개를 맞히세요.</item>
     </plurals>
-    <string name="challenge_trickster_mixed">이 단계에서 배운 내용을 골고루 섞은 문제를 힌트 없이 풀어요.</string>
-    <string name="challenge_trickster_rule">답할 때마다 정답 여부가 표시되고, 마지막에 해설과 트릭스터가 파 놓은 함정을 볼 수 있어요. 트릭스터가 이기면 다음 날 다시 대결할 수 있어요.</string>
-    <string name="challenge_weekly_detail">이번 주에 공부한 내용으로 만든 문제예요. 힌트는 없어요.</string>
-    <string name="challenge_weekly_rule">답할 때마다 맞았는지 확인할 수 있고, 마지막에 해설을 볼 수 있어요.</string>
+    <!-- What a Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_learned">방금 배운 내용으로 문제를 풀어요.</string>
+    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_learned_sized">
+        <item quantity="other">방금 배운 내용에 관한 문제 %1$d개가 나와요. 이기려면 %2$s개를 맞히세요.</item>
+    </plurals>
+    <string name="challenge_weekly_detail">이번 주에 공부한 내용을 다루는 문제예요.</string>
     <plurals name="challenge_questions">
         <item quantity="other">문제 %d개</item>
     </plurals>
