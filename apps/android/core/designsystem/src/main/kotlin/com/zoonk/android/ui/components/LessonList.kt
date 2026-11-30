@@ -84,8 +84,8 @@ fun LessonList(
                 ),
         )
         Column {
-            LessonRows(listed, upNext, onOpen)
-            if (left.isNotEmpty()) LeftOutLessons(left, onOpen)
+            LessonRows(listed, lessons.size, upNext, onOpen)
+            if (left.isNotEmpty()) LeftOutLessons(left, lessons.size, onOpen)
         }
     }
 }
@@ -93,18 +93,20 @@ fun LessonList(
 @Composable
 private fun LessonRows(
     lessons: List<Pair<Int, ListedLesson>>,
+    highest: Int,
     upNext: Boolean,
     onOpen: (UUID) -> Unit,
     indent: Dp = 0.dp,
 ) {
-    val numberWidth = numberWidth(lessons.maxOfOrNull { it.first } ?: 0)
+    // The chapter's highest number, so both lists' titles start on one edge.
+    val numberWidth = numberWidth(highest)
     lessons.forEachIndexed { index, (position, lesson) ->
         if (index > 0 && !(upNext && (lesson.next || lessons[index - 1].second.next))) ListDivider(Modifier.padding(start = indent))
         LessonRow(lesson, position, numberWidth, isNext = upNext && lesson.next, indent = indent, onOpen = { onOpen(lesson.id) })
     }
 }
 
-/** How wide the list's widest number is, so every title starts on one edge once a list reaches 10. */
+/** How wide the chapter's widest number is, so every title starts on one edge once it reaches 10. */
 @Composable
 private fun numberWidth(highest: Int): Dp {
     val label = stringResource(R.string.lessons_position, formatNumber(highest.toDouble(), currentLocale()))
@@ -118,6 +120,7 @@ private fun numberWidth(highest: Int): Dp {
 @Composable
 private fun LeftOutLessons(
     lessons: List<Pair<Int, ListedLesson>>,
+    highest: Int,
     onOpen: (UUID) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(lessons.any { (_, lesson) -> lesson.done }) }
@@ -131,7 +134,7 @@ private fun LeftOutLessons(
     )
     if (open) {
         Column(Modifier.padding(bottom = 8.dp)) {
-            LessonRows(lessons, upNext = false, onOpen = onOpen, indent = listRowWordsStart() - LIST_ITEM_INSET)
+            LessonRows(lessons, highest, upNext = false, onOpen = onOpen, indent = listRowWordsStart() - LIST_ITEM_INSET)
         }
     }
 }
@@ -153,6 +156,9 @@ private fun LessonRow(
             else -> MarkStatus.Todo to stringResource(R.string.lessons_coming_up)
         }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val anytime = if (lesson.plan == LessonPlan.SetAside && !lesson.done) stringResource(R.string.lessons_anytime) else null
+    val minutes = if (lesson.minutes > 0) formatMinutes(lesson.minutes, locale) else null
+    val trailing = listOfNotNull(anytime, minutes).joinToString(" · ").ifEmpty { null }
 
     ListRow(
         headline = {
@@ -171,20 +177,7 @@ private fun LessonRow(
         highlighted = isNext,
         indent = indent,
         leading = { StatusMark(status, contentDescription = label) },
-        meta =
-            when {
-                lesson.plan == LessonPlan.SetAside && !lesson.done -> {
-                    { Text(stringResource(R.string.lessons_anytime)) }
-                }
-
-                lesson.minutes > 0 -> {
-                    { Text(formatMinutes(lesson.minutes, locale)) }
-                }
-
-                else -> {
-                    null
-                }
-            },
+        meta = trailing?.let { { Text(it) } },
     )
 }
 
