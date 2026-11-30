@@ -22,6 +22,10 @@ enum AnalyticsEvent: Equatable {
     case chapter, course, lesson
   }
 
+  enum StudySkipSurface: String {
+    case today, task, nextStop
+  }
+
   enum WarmUpSurface: String {
     case planWait, placementWait, lessonWait
   }
@@ -116,6 +120,8 @@ enum AnalyticsEvent: Equatable {
   case onboardingProgressed(OnboardingStage, at: Date)
   case planLinkOpened(planID: String)
   case publicPageViewed(contentID: String, page: PublicPage)
+  case studyBlockPutBack(kind: StudyBlock.Kind, surface: StudySkipSurface)
+  case studyBlockSkipped(kind: StudyBlock.Kind, surface: StudySkipSurface)
   case subscriptionCheckoutStarted(BillingPeriod)
   case subscriptionGateShown
   /// A sitting's first question this visit: `waitMs` from the visit's start, `resumed` when the
@@ -151,6 +157,8 @@ enum AnalyticsEvent: Equatable {
     case .onboardingProgressed: "Onboarding Progressed"
     case .planLinkOpened: "Plan Link Opened"
     case .publicPageViewed: "Public Page Viewed"
+    case .studyBlockPutBack: "Study Block Put Back"
+    case .studyBlockSkipped: "Study Block Skipped"
     case .subscriptionCheckoutStarted: "Subscription Checkout Started"
     case .subscriptionGateShown: "Subscription Gate Shown"
     case .testFirstQuestionShown: "Test First Question Shown"
@@ -207,6 +215,8 @@ enum AnalyticsEvent: Equatable {
       ["plan_id": planID]
     case .publicPageViewed(let contentID, let page):
       ["content_id": contentID, "page": page.rawValue]
+    case .studyBlockPutBack(let kind, let surface), .studyBlockSkipped(let kind, let surface):
+      ["block_kind": kind.rawValue, "surface": surface.rawValue]
     case .subscriptionCheckoutStarted(let billingPeriod):
       ["billingPeriod": billingPeriod.rawValue, "plan": "plus"]
     case .testFirstQuestionShown(let test, let questionNumber, let waitMs, let resumed):

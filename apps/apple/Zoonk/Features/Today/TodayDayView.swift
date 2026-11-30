@@ -443,9 +443,11 @@ struct TodayDayView: View {
 
     perform(.skip(block.position)) {
       switch await store.setBlockSkipped(request) {
-      case .done: .done(())
-      case .failed(let error): .failed(error)
-      case .obsolete: .obsolete
+      case .done(let result):
+        if !Task.isCancelled { request.track(result, surface: .today) }
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
       }
     }
   }

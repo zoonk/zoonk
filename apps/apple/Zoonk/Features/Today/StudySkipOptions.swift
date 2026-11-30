@@ -204,11 +204,18 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     action.run {
       if let beforeSkip, !(await beforeSkip()) { return nil }
       guard !Task.isCancelled, identity.authenticatedSession == owner,
-        case .done(let result) = await today.setBlockSkipped(skip)
+        case .done(let result) = await today.setBlockSkipped(skip),
+        !Task.isCancelled, identity.authenticatedSession == owner
       else { return nil }
 
-      if case .task = source, result.removedBlock {
-        return result
+      switch source {
+      case .task:
+        skip.track(result, surface: .task)
+        if result.removedBlock { return result }
+      case .next:
+        skip.track(result, surface: .nextStop)
+      case nil:
+        break
       }
 
       await session?.load()

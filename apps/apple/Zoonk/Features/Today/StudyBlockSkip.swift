@@ -42,6 +42,7 @@ struct StudySkipRequest: Encodable, Equatable, Sendable {
   let skipRevision: String?
   let timeZone: String
   let noun: StudySkipNoun
+  let blockKind: StudyBlock.Kind
 
   init?(_ block: StudyBlock, on day: StudyDay, goalID: String, timeZone: String) {
     guard let skip = block.skip else { return nil }
@@ -53,6 +54,17 @@ struct StudySkipRequest: Encodable, Equatable, Sendable {
     skipRevision = block.skipRevision
     self.timeZone = timeZone
     noun = StudySkipNoun(block)
+    blockKind = block.kind
+  }
+
+  @MainActor
+  func track(_ result: StudySkipResult, surface: AnalyticsEvent.StudySkipSurface) {
+    guard result.removedBlock else { return }
+
+    UsageAnalytics.track(
+      skipped
+        ? .studyBlockSkipped(kind: blockKind, surface: surface)
+        : .studyBlockPutBack(kind: blockKind, surface: surface))
   }
 
   private enum CodingKeys: String, CodingKey {
