@@ -5,12 +5,16 @@ import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/p
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import {
+  ActivityCanvas,
+  ActivityCanvasLabel,
+  ActivityTextAlternative,
+} from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type QueryRun, runQuery } from "../_sandbox/run-query";
-import { SandboxRunBar } from "../_sandbox/sandbox-run-bar";
+import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
@@ -78,6 +82,20 @@ export function SqlPlaygroundActivity({
   const result = state?.status === "done" ? state.result : null;
 
   const snippets = sqlSnippets(fields.tables);
+
+  const problem = useRunProblem({
+    problem: null,
+    runtimeName: RUNTIME_NAME,
+    runtimeStatus: runtime.status,
+  });
+
+  const status = useRunStatus({
+    isRunning,
+    runtimeName: RUNTIME_NAME,
+    runtimeStatus: runtime.status,
+  });
+
+  const failure = state && state.status !== "done" && !isStale ? state : null;
 
   function change(next: string) {
     setQuery(next);
@@ -150,8 +168,6 @@ export function SqlPlaygroundActivity({
             snippets={snippets}
           />
 
-          {state && state.status !== "done" && !isStale && <QueryFailure run={state} />}
-
           <SandboxRunBar
             canRun={!isChecked && query.trim() !== ""}
             hasRun={state !== null}
@@ -159,14 +175,30 @@ export function SqlPlaygroundActivity({
             isExploring={phase === "explore"}
             onRetry={runtime.retry}
             onRun={() => void handleRun()}
-            runtimeName={RUNTIME_NAME}
             runtimeStatus={runtime.status}
           />
         </div>
       )}
 
+      <ActivityCanvasLabel className="font-medium empty:hidden" role="status">
+        {!result && status}
+      </ActivityCanvasLabel>
+
+      {problem && (
+        <RunFailure role="alert" tone={problem.tone}>
+          {problem.text}
+        </RunFailure>
+      )}
+
+      {failure && !status && !problem && <QueryFailure run={failure} />}
+
       {result && (
-        <SqlResult expected={isChecked ? expectedRows : null} isStale={isStale} result={result} />
+        <SqlResult
+          expected={isChecked ? expectedRows : null}
+          isStale={isStale}
+          result={result}
+          status={status}
+        />
       )}
 
       {isChecked && expectedRows && (

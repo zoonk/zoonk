@@ -221,11 +221,6 @@ msgid "Try again"
 msgstr "もう一度試す"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "zG-cZG"
@@ -238,9 +233,9 @@ msgid "Run"
 msgstr "実行する"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "{runtime}を準備しています。初回は数秒かかります。"
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"

@@ -15,6 +15,7 @@ import { NotQuiteLead } from "../../components/not-quite-lead";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
+import { type RunProblem } from "../_sandbox/sandbox-run-bar";
 
 function OutputCell({
   children,
@@ -117,20 +118,34 @@ function PrintedOutput({
   );
 }
 
+/** What a run is doing covers the last output, in its room, until the new one comes. */
+function RunningOutput({ children, status }: { children: React.ReactNode; status: string | null }) {
+  return (
+    <div aria-live="polite" className="grid">
+      <div className={cn("[grid-area:1/1]", status && "invisible")}>{children}</div>
+      {status && <p className="text-muted-foreground py-1 text-sm [grid-area:1/1]">{status}</p>}
+    </div>
+  );
+}
+
 export function CodeRunnerOutput({
   expectedOutput,
   isStale,
   language,
   matches,
   mistake,
+  problem,
   run,
+  status,
 }: {
   expectedOutput: string | null;
   isStale: boolean;
   language: ProgramLanguage;
   matches: boolean;
   mistake: string | null;
+  problem: RunProblem | null;
   run: ProgramRun | null;
+  status: string | null;
 }) {
   const t = useExtracted();
 
@@ -144,11 +159,13 @@ export function CodeRunnerOutput({
         )}
       >
         <OutputCell className={cn(isStale && run && "opacity-60")} label={t("Output")}>
-          <PrintedOutput
-            hasTarget={expectedOutput !== null && !isStale}
-            matches={matches}
-            run={run}
-          />
+          <RunningOutput status={status}>
+            <PrintedOutput
+              hasTarget={expectedOutput !== null && !isStale}
+              matches={matches}
+              run={run}
+            />
+          </RunningOutput>
         </OutputCell>
 
         {expectedOutput !== null && (
@@ -164,7 +181,13 @@ export function CodeRunnerOutput({
         </p>
       )}
 
-      {run && !isStale && <StopNotice language={language} run={run} />}
+      {problem && (
+        <RunFailure role="alert" tone={problem.tone}>
+          {problem.text}
+        </RunFailure>
+      )}
+
+      {run && !isStale && !problem && <StopNotice language={language} run={run} />}
 
       {run?.errorOutput && (run.error?.line ?? null) === null && !isStale && (
         <SidewaysScroll label={t("Error")}>

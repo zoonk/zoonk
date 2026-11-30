@@ -1,7 +1,11 @@
 "use client";
 
 import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/program-languages";
-import { WaitOverStatus, hasWayOn } from "@zoonk/learn/_components/help-limit-notice";
+import {
+  type HelpLimit,
+  WaitOverStatus,
+  hasWayOn,
+} from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code/code-listing";
 import { highlightCode } from "@zoonk/learn/code/highlight-code";
@@ -16,7 +20,7 @@ import {
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ActivityCodeLineInput } from "../_components/activity-code";
-import { SandboxRunBar } from "../_sandbox/sandbox-run-bar";
+import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerOutput } from "./code-runner-output";
 import { mistakeFor, programWithEdits, sameOutput } from "./code-runner-program";
@@ -48,6 +52,19 @@ function runnerLineTone({ canEdit, hasError }: { canEdit: boolean; hasError: boo
   return canEdit ? "editable" : "plain";
 }
 
+/** A refused run: its notice under Run, or in Run's place when it offers a way on. */
+function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: boolean }) {
+  return (
+    <>
+      <div aria-live="polite" className="empty:hidden">
+        {limit && <LessonHelpLimitNotice actionSize="lg" kind="runs" limit={limit} />}
+      </div>
+
+      {shortBreak && <WaitOverStatus over={limit === null} />}
+    </>
+  );
+}
+
 export function CodeRunnerActivity({
   answer,
   content,
@@ -73,6 +90,19 @@ export function CodeRunnerActivity({
   const highlighted = highlightCode(program, language);
   const editable = new Set(fields.editableLines);
   const runtimeName = PROGRAM_LANGUAGES[language].name;
+
+  const problem = useRunProblem({
+    problem: codeRun.problem,
+    runtimeName,
+    runtimeStatus: codeRun.runtimeStatus,
+  });
+
+  const status = useRunStatus({
+    isRunning,
+    phase: codeRun.phase,
+    runtimeName,
+    runtimeStatus: codeRun.runtimeStatus,
+  });
 
   const mistake =
     run && !matches && !isExploring
@@ -152,38 +182,32 @@ export function CodeRunnerActivity({
         </CodeFrame>
       </div>
 
+      {!(limit && hasWayOn(limit)) && (
+        <SandboxRunBar
+          canRun={!isChecked && limit === null}
+          hasRun={run !== null}
+          isRunning={isRunning}
+          isExploring={isExploring}
+          onReset={edited && !isChecked ? reset : undefined}
+          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+          onRun={handleRun}
+          problem={codeRun.problem}
+          runtimeStatus={codeRun.runtimeStatus}
+        />
+      )}
+
+      {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+
       <CodeRunnerOutput
         expectedOutput={isExploring ? null : fields.expectedOutput}
         isStale={isStale}
         language={language}
         matches={matches}
         mistake={mistake}
+        problem={problem}
         run={run}
+        status={status}
       />
-
-      {!isChecked && (
-        <div aria-live="polite" className="empty:hidden">
-          {limit && <LessonHelpLimitNotice actionSize="lg" kind="runs" limit={limit} />}
-        </div>
-      )}
-
-      {!isChecked && codeRun.shortBreak && <WaitOverStatus over={limit === null} />}
-
-      {!isChecked && !(limit && hasWayOn(limit)) && (
-        <SandboxRunBar
-          canRun={limit === null}
-          hasRun={run !== null}
-          isRunning={isRunning}
-          isExploring={isExploring}
-          onReset={Object.keys(edits).length > 0 ? reset : undefined}
-          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-          onRun={handleRun}
-          phase={codeRun.phase}
-          problem={codeRun.problem}
-          runtimeName={runtimeName}
-          runtimeStatus={codeRun.runtimeStatus}
-        />
-      )}
 
       <ActivityTextAlternative>
         {isExploring

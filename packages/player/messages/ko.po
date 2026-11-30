@@ -221,11 +221,6 @@ msgid "Try again"
 msgstr "다시 시도"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "처음부터 다시 시작하기"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "zG-cZG"
@@ -238,9 +233,9 @@ msgid "Run"
 msgstr "실행"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "{runtime}을(를) 준비하고 있어요. 처음에는 몇 초 정도 걸려요."
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"

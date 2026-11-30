@@ -129,6 +129,8 @@ async function expectWrappedLoop() {
   expect(lineRows(3)[0]?.start).toBeGreaterThan(lineRows(2)[0]?.start ?? Infinity);
 }
 
+const panel = () => document.querySelector('[data-slot="activity-canvas"]')?.clientHeight;
+
 const lineFour = () => page.getByRole("textbox", { name: "Line 4, yours to edit" });
 
 function returnColor() {
@@ -186,6 +188,46 @@ describe("a code runner in a language our servers run", () => {
         },
       }),
     );
+  });
+
+  it("keeps Run and the panel where they are through an edit, a run's phases and its result", async () => {
+    await page.viewport(390, 844);
+    const compiled = Promise.withResolvers<null>();
+    const ran = Promise.withResolvers<null>();
+    const finished = Promise.withResolvers<CodeRunOutcome>();
+
+    openJava(async ({ onPhase }) => {
+      onPhase("starting");
+      await compiled.promise;
+      onPhase("compiling");
+      await ran.promise;
+      onPhase("running");
+      return finished.promise;
+    });
+
+    const run = () => runButton().element().getBoundingClientRect();
+    const runAt = run();
+
+    await lineThree().fill('        System.out.println("Hello, Java");');
+    expect(run(), "the first edit leaves Run where it was").toStrictEqual(runAt);
+    const height = panel();
+
+    await runButton().click();
+    await expect.element(page.getByText("Getting Java ready…")).toBeVisible();
+    expect(panel()).toBe(height);
+    compiled.resolve(null);
+    await expect.element(page.getByText("Compiling your code…")).toBeVisible();
+    expect(panel()).toBe(height);
+    ran.resolve(null);
+    await expect.element(page.getByText("Running your code…")).toBeVisible();
+    expect(panel()).toBe(height);
+    finished.resolve(printed("Hello, Java\n"));
+    await expect.element(page.getByText("Running your code…")).not.toBeInTheDocument();
+    expect(panel()).toBe(height);
+
+    await lineThree().fill('        System.out.println("Hi, Java");');
+    await expect.element(page.getByText(STALE)).toBeVisible();
+    expect(run(), "an edit after a run leaves Run where it was").toStrictEqual(runAt);
   });
 
   it("marks the line a build error names and names the error once, and says a run took too long without a time", async () => {
