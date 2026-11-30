@@ -13,10 +13,10 @@ import {
   sandboxBase,
 } from "./sandbox-driver";
 import {
-  SANDBOX_RUN_SECONDS,
   SANDBOX_TOOLCHAINS,
   compileSeconds,
   runBudgetMs,
+  runSeconds,
   sandboxCostMicros,
 } from "./sandbox-languages";
 import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
@@ -175,7 +175,7 @@ async function smokePrograms({
 
   const compileLimitMs = compileSeconds(language) * MS_PER_SECOND;
   const compileMs = Math.round(timings.compile);
-  const runLimitMs = SANDBOX_RUN_SECONDS * MS_PER_SECOND;
+  const runLimitMs = runSeconds(language) * MS_PER_SECOND;
   const runToOutputMs = Math.round(timings.run);
 
   if (compileMs > compileLimitMs * (1 - MIN_HEADROOM)) {

@@ -14,7 +14,7 @@ import {
 } from "./program-limits";
 import { type ProgramRun } from "./program-runs";
 import { type ProgramJob, runPrograms } from "./run-programs";
-import { SANDBOX_RUN_SECONDS, compileSeconds } from "./sandbox-languages";
+import { compileSeconds, runSeconds } from "./sandbox-languages";
 import { sqlSetupStatements } from "./sql-setup";
 import { findTraceMismatch } from "./trace-match";
 
@@ -46,10 +46,11 @@ function failure(run: ProgramRun, kind: ProgramKind | SandboxLanguage): string |
       }
 
       const compileLimit = compileSeconds(kind);
+      const runLimit = runSeconds(kind);
 
       return compileLimit
-        ? `exceeds the time limit (${compileLimit} seconds to compile, ${SANDBOX_RUN_SECONDS} seconds to run)`
-        : `doesn't finish within ${SANDBOX_RUN_SECONDS} seconds`;
+        ? `exceeds the time limit (${compileLimit} seconds to compile, ${runLimit} seconds to run)`
+        : `doesn't finish within ${runLimit} seconds`;
     }
     case "tooManySteps":
       return `runs more than ${MAX_TRACE_STEPS} lines; trace a shorter program`;
