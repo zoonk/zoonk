@@ -6,13 +6,14 @@ import {
   advanceLessonActivitiesDraft,
   saveLessonActivitiesDraft,
 } from "../library/lessons/add-lesson-activities";
+import { LESSON_ACTIVITIES } from "./_utils/lesson-activity-job";
 import { LESSON_ACTIVITY_LANES } from "./lesson-activities";
 
 /** The lanes a job runs: never more than its lessons. */
 export async function listLessonActivityLanes(jobId: string): Promise<number[]> {
-  const job = await prisma.lessonActivityJob.findUnique({
+  const job = await prisma.staffJob.findUnique({
     select: { _count: { select: { items: true } }, endedAt: true },
-    where: { id: jobId },
+    where: { id: jobId, kind: LESSON_ACTIVITIES },
   });
 
   if (!job || job.endedAt) {
@@ -36,30 +37,30 @@ export async function claimNextLessonActivity({
   jobId: string;
   lane: number;
 }): Promise<string | null> {
-  const own = await prisma.lessonActivityJobItem.findFirst({
-    select: { lessonId: true },
+  const own = await prisma.staffJobItem.findFirst({
+    select: { targetId: true },
     where: { jobId, lane, status: "running" },
   });
 
   if (own) {
-    return own.lessonId;
+    return own.targetId;
   }
 
-  const [claimed] = await prisma.$queryRaw<{ lesson_id: string }[]>`
-    UPDATE lesson_activity_job_items AS item
+  const [claimed] = await prisma.$queryRaw<{ target_id: string }[]>`
+    UPDATE staff_job_items AS item
     SET status = 'running', lane = ${lane}
     FROM (
-      SELECT lesson_id FROM lesson_activity_job_items
+      SELECT target_id FROM staff_job_items
       WHERE job_id = ${jobId}::uuid AND status = 'queued'
       ORDER BY position
       LIMIT 1
       FOR UPDATE SKIP LOCKED
     ) AS next
-    WHERE item.job_id = ${jobId}::uuid AND item.lesson_id = next.lesson_id
-    RETURNING item.lesson_id
+    WHERE item.job_id = ${jobId}::uuid AND item.target_id = next.target_id
+    RETURNING item.target_id
   `;
 
-  return claimed?.lesson_id ?? null;
+  return claimed?.target_id ?? null;
 }
 
 export type LessonActivityState = LessonActivitiesDraftState;
@@ -85,28 +86,34 @@ export async function finishLessonActivity({
 }): Promise<void> {
   const outcome = await saveLessonActivitiesDraft(state);
 
-  await prisma.lessonActivityJobItem.update({
+  await prisma.staffJobItem.update({
     data: {
-      base: outcome.status === "drafted" ? state.key : null,
       costUsd: state.costUsd,
       reason: outcome.status === "skipped" ? outcome.reason : null,
+      source: outcome.status === "drafted" ? state.key : null,
       status: outcome.status,
     },
-    where: { jobId_lessonId: { jobId, lessonId: state.lessonId } },
+    where: { jobId_targetId: { jobId, targetId: state.lessonId } },
   });
 }
 
 /** A lesson whose drafting kept failing: rerunning the command with its id drafts it again. */
 export async function failLessonActivity({
+  costUsd,
   jobId,
   lessonId,
 }: {
+  costUsd: number;
   jobId: string;
   lessonId: string;
 }): Promise<void> {
-  await prisma.lessonActivityJobItem.update({
-    data: { reason: "Planning, writing or checking failed. Retry this lesson.", status: "failed" },
-    where: { jobId_lessonId: { jobId, lessonId } },
+  await prisma.staffJobItem.update({
+    data: {
+      costUsd,
+      reason: "Planning, writing or checking failed. Retry this lesson.",
+      status: "failed",
+    },
+    where: { jobId_targetId: { jobId, targetId: lessonId } },
   });
 }
 
@@ -115,7 +122,7 @@ export async function failLessonActivity({
  * open, so the next start of the same command runs that lane again.
  */
 export async function endLessonActivitiesJob(jobId: string): Promise<void> {
-  await prisma.lessonActivityJob.updateMany({
+  await prisma.staffJob.updateMany({
     data: { endedAt: new Date() },
     where: { endedAt: null, id: jobId, items: { none: { status: { in: ["queued", "running"] } } } },
   });

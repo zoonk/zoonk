@@ -8,7 +8,7 @@ import { commandUsage } from "./help.ts";
 
 const LESSON_ID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 const POLL_MS = 5000;
-const PATH = "/staff/lesson-activities";
+const PATH = "/staff/lesson-activity-jobs";
 
 export type LessonActivitiesCommand = { name: "lessonActivities"; out: string } & (
   | { lessonIds: string[] }
@@ -93,9 +93,17 @@ function describe(job: Job): string {
   return `Job ${job.id}: ${drafted} drafted, ${skipped} skipped, ${failed} failed${left > 0 ? `, ${left} left` : ""} of ${job.lessons} lessons.`;
 }
 
+/** Every this many checks the CLI resumes the job instead, so a lane that stopped starts again. */
+const CHECKS_PER_RESUME = 12;
+
+function asList(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
 /**
  * Starts or rejoins the job that drafts the lessons, follows it until it ends, and writes its drafts
- * to `out` as proposal files of at most 250 fixes. Prints why each lesson was skipped or failed.
+ * to `out` as proposal files of at most 250 fixes. Prints why each lesson was skipped or failed, and
+ * which drafts it left out because their lesson changed since.
  */
 export async function runLessonActivities({
   command,
@@ -108,19 +116,26 @@ export async function runLessonActivities({
   pollMs?: number;
   send: Send;
 }): Promise<Record<string, unknown>> {
-  let job =
+  const resume = (jobId: string) => send({ body: {}, method: "POST", path: `${PATH}/${jobId}` });
+
+  let job = readJob(
     "jobId" in command
-      ? readJob(await send({ method: "GET", path: `${PATH}/${command.jobId}` }))
-      : readJob(await send({ body: { lessonIds: command.lessonIds }, method: "POST", path: PATH }));
+      ? await resume(command.jobId)
+      : await send({ body: { lessonIds: command.lessonIds }, method: "POST", path: PATH }),
+  );
 
   log(`${describe(job)} Follow it again with --resume ${job.id}.`);
   let last = describe(job);
+  let status: Record<string, unknown> = {};
 
-  while (!job.endedAt) {
+  for (let check = 1; !job.endedAt || !("skipped" in status); check += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Each check waits for the one before it.
-    await sleep(pollMs);
+    await sleep(job.endedAt ? 0 : pollMs);
+    const resuming = !job.endedAt && check % CHECKS_PER_RESUME === 0;
+    const checked = resuming ? resume(job.id) : send({ method: "GET", path: `${PATH}/${job.id}` });
     // oxlint-disable-next-line no-await-in-loop -- Each check waits for the one before it.
-    job = readJob(await send({ method: "GET", path: `${PATH}/${job.id}` }));
+    status = await checked;
+    job = readJob(status);
 
     if (describe(job) !== last) {
       last = describe(job);
@@ -128,18 +143,31 @@ export async function runLessonActivities({
     }
   }
 
-  const ended = await send({ method: "GET", path: `${PATH}/${job.id}` });
   mkdirSync(command.out, { recursive: true });
 
-  const files = await Promise.all(
-    Array.from({ length: job.proposals }, async (_, index) => {
-      const page = index + 1;
-      const body = await send({ method: "GET", path: `${PATH}/${job.id}/proposals/${page}` });
-      const file = join(command.out, `proposal-${page}.json`);
-      writeFileSync(file, `${JSON.stringify(body.proposal, null, 2)}\n`);
-      return file;
-    }),
+  const pages = await Promise.all(
+    Array.from({ length: job.proposals }, (_, index) =>
+      send({ method: "GET", path: `${PATH}/${job.id}/proposals/${index + 1}` }),
+    ),
   );
 
-  return { failed: ended.failed, job: ended.job, proposals: files, skipped: ended.skipped };
+  const files = pages.flatMap((body, index) => {
+    const proposal = isJsonObject(body.proposal) ? body.proposal : {};
+
+    if (asList(proposal.fixes).length === 0) {
+      return [];
+    }
+
+    const file = join(command.out, `proposal-${index + 1}.json`);
+    writeFileSync(file, `${JSON.stringify(proposal, null, 2)}\n`);
+    return [file];
+  });
+
+  return {
+    failed: status.failed,
+    job: status.job,
+    proposals: files,
+    skipped: status.skipped,
+    stale: pages.flatMap((body) => asList(body.stale)),
+  };
 }

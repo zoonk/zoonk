@@ -91,7 +91,11 @@ export function countStaffRecords(input: unknown) {
       );
 
       const count = Number(totals._count);
-      return { data: { count, sum: readSum(totals, parsed.sum) }, rows: count };
+
+      return {
+        data: { count, sum: serializeStaffValue(readSum(totals, parsed.sum)) },
+        rows: count,
+      };
     },
     schema: staffCountSchema,
   });

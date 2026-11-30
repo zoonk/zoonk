@@ -135,7 +135,7 @@ async function readPath(lessonId: string): Promise<Path> {
 }
 
 /** The key a draft of the lesson would be saved under now, or null when it can't get one. */
-async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
+export async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
   const path = await readPath(lessonId);
   return "key" in path ? path.key : null;
 }

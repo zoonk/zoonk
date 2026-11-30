@@ -40,7 +40,7 @@ export type {
   Feedback,
   FollowUp,
   GenerationStatus,
-  LessonActivityItemStatus,
+  StaffJobItemStatus,
   Goal,
   GoalSource,
   InstrumentWaitlistEntry,

@@ -1,8 +1,11 @@
 import "server-only";
-import { type LessonActivityItemStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { type StaffJobItemStatus, type TransactionClient, prisma } from "@zoonk/db";
 import { MAX_BATCH_FIXES } from "../content-fixes/batches";
 
-type Counts = Record<LessonActivityItemStatus, number>;
+/** The staff job kind these lesson drafting jobs are. */
+export const LESSON_ACTIVITIES = "lessonActivities";
+
+type Counts = Record<StaffJobItemStatus, number>;
 
 export type LessonActivitiesJob = {
   id: string;
@@ -22,18 +25,18 @@ export async function readJob(
   jobId: string,
   db: TransactionClient = prisma,
 ): Promise<LessonActivitiesJob | null> {
-  const [job, groups] = await Promise.all([
-    db.lessonActivityJob.findUnique({
-      select: { createdAt: true, endedAt: true, id: true },
-      where: { id: jobId },
-    }),
-    db.lessonActivityJobItem.groupBy({
-      _count: true,
-      _sum: { costUsd: true },
-      by: ["status"],
-      where: { jobId },
-    }),
-  ]);
+  // The job first: it ends only once every lesson did, so its lessons then read as they ended.
+  const job = await db.staffJob.findUnique({
+    select: { createdAt: true, endedAt: true, id: true },
+    where: { id: jobId, kind: LESSON_ACTIVITIES },
+  });
+
+  const groups = await db.staffJobItem.groupBy({
+    _count: true,
+    _sum: { costUsd: true },
+    by: ["status"],
+    where: { jobId },
+  });
 
   if (!job) {
     return null;

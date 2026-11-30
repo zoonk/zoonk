@@ -22,12 +22,11 @@ async function draftLesson({ jobId, lessonId }: { jobId: string; lessonId: strin
       // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
       state = await advanceLessonStep(state);
     }
-  } catch {
-    await failLessonStep({ jobId, lessonId });
-    return;
-  }
 
-  await finishLessonStep({ jobId, state });
+    await finishLessonStep({ jobId, state });
+  } catch {
+    await failLessonStep({ costUsd: state.costUsd, jobId, lessonId });
+  }
 }
 
 /**

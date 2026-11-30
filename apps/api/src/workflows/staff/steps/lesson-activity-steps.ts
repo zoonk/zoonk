@@ -32,7 +32,11 @@ export async function finishLessonStep(input: {
   await finishLessonActivity(input);
 }
 
-export async function failLessonStep(input: { jobId: string; lessonId: string }): Promise<void> {
+export async function failLessonStep(input: {
+  costUsd: number;
+  jobId: string;
+  lessonId: string;
+}): Promise<void> {
   "use step";
 
   await failLessonActivity(input);

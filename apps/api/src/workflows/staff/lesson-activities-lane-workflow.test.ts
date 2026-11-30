@@ -14,19 +14,20 @@ vi.mock(import("@zoonk/core/staff/lesson-activity-runs"), async (original) => {
 async function jobFixture(lessonIds: string[]) {
   const proposer = await userFixture({ role: "admin" });
 
-  return prisma.lessonActivityJob.create({
+  return prisma.staffJob.create({
     data: {
-      items: { create: lessonIds.map((lessonId, position) => ({ lessonId, position })) },
+      items: { create: lessonIds.map((targetId, position) => ({ position, targetId })) },
       key: randomUUID(),
+      kind: "lessonActivities",
       proposerId: proposer.id,
     },
   });
 }
 
 function itemsOf(jobId: string) {
-  return prisma.lessonActivityJobItem.findMany({
+  return prisma.staffJobItem.findMany({
     orderBy: { position: "asc" },
-    select: { lessonId: true, reason: true, status: true },
+    select: { reason: true, status: true, targetId: true },
     where: { jobId },
   });
 }
@@ -53,13 +54,13 @@ describe(lessonActivitiesLaneWorkflow, () => {
     await lessonActivitiesLaneWorkflow({ jobId: job.id, lane: 0 });
 
     await expect(itemsOf(job.id)).resolves.toStrictEqual([
-      { lessonId: unwritten.id, reason: "Not written yet.", status: "skipped" },
-      { lessonId: missing, reason: "Not a Library lesson.", status: "skipped" },
-      { lessonId: failing.id, reason: expect.stringContaining("Retry"), status: "failed" },
+      { reason: "Not written yet.", status: "skipped", targetId: unwritten.id },
+      { reason: "Not a Library lesson.", status: "skipped", targetId: missing },
+      { reason: expect.stringContaining("Retry"), status: "failed", targetId: failing.id },
     ]);
 
     await expect(
-      prisma.lessonActivityJob.findUniqueOrThrow({ where: { id: job.id } }),
+      prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
     ).resolves.toMatchObject({ endedAt: expect.any(Date) });
   });
 
@@ -67,9 +68,9 @@ describe(lessonActivitiesLaneWorkflow, () => {
     const [held, next] = [randomUUID(), randomUUID()];
     const job = await jobFixture([held, next]);
 
-    await prisma.lessonActivityJobItem.update({
+    await prisma.staffJobItem.update({
       data: { lane: 3, status: "running" },
-      where: { jobId_lessonId: { jobId: job.id, lessonId: held } },
+      where: { jobId_targetId: { jobId: job.id, targetId: held } },
     });
 
     await lessonActivitiesLaneWorkflow({ jobId: job.id, lane: 3 });
@@ -77,8 +78,8 @@ describe(lessonActivitiesLaneWorkflow, () => {
     expect(vi.mocked(advanceLessonActivity).mock.calls[0]?.[0]).toMatchObject({ lessonId: held });
 
     await expect(itemsOf(job.id)).resolves.toMatchObject([
-      { lessonId: held, status: "skipped" },
-      { lessonId: next, status: "skipped" },
+      { status: "skipped", targetId: held },
+      { status: "skipped", targetId: next },
     ]);
   });
 });

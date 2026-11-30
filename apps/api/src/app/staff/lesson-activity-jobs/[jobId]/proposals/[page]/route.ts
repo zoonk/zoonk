@@ -5,7 +5,7 @@ import { staffResponse } from "../../../../_utils/response";
 export const GET = withApiErrorBoundary(
   async (
     _request: Request,
-    context: RouteContext<"/staff/lesson-activities/[jobId]/proposals/[page]">,
+    context: RouteContext<"/staff/lesson-activity-jobs/[jobId]/proposals/[page]">,
   ) =>
     staffResponse(
       await readLessonActivitiesProposal(async () => {

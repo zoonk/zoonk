@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readLessonActivitiesKey } from "../library/lessons/add-lesson-activities";
 import { signInProposer } from "./content-fixes/_test-utils/content-fix-steps";
 import {
   LESSONS_PER_DAY,
   readLessonActivitiesJob,
+  resumeLessonActivitiesJob,
   startLessonActivitiesJob,
 } from "./lesson-activities";
 import { readLessonActivitiesProposal } from "./lesson-activity-proposals";
@@ -23,6 +25,11 @@ function draft(lessonId: string) {
   };
 }
 
+vi.mock(import("../library/lessons/add-lesson-activities"), async (original) => ({
+  ...(await original()),
+  readLessonActivitiesKey: vi.fn(),
+}));
+
 const byId = (left: string, right: string) => left.localeCompare(right);
 
 const ids = (count: number) => Array.from({ length: count }, () => randomUUID());
@@ -39,10 +46,7 @@ async function started(lessonIds: string[]) {
 
 /** Ends what a test left running: one job runs at a time across staff. */
 async function endRunningJobs() {
-  await prisma.lessonActivityJob.updateMany({
-    data: { endedAt: new Date() },
-    where: { endedAt: null },
-  });
+  await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
 }
 
 describe(startLessonActivitiesJob, () => {
@@ -78,7 +82,7 @@ describe(startLessonActivitiesJob, () => {
     const lessonIds = ids(2);
     const first = await started(lessonIds);
 
-    await prisma.lessonActivityJobItem.updateMany({
+    await prisma.staffJobItem.updateMany({
       data: { status: "drafted" },
       where: { jobId: first.id },
     });
@@ -90,9 +94,9 @@ describe(startLessonActivitiesJob, () => {
       status: "joined",
     });
 
-    await prisma.lessonActivityJobItem.updateMany({
+    await prisma.staffJobItem.updateMany({
       data: { status: "failed" },
-      where: { jobId: first.id, lessonId: lessonIds[0] },
+      where: { jobId: first.id, targetId: lessonIds[0] },
     });
 
     const again = await started(lessonIds);
@@ -102,21 +106,26 @@ describe(startLessonActivitiesJob, () => {
   it("refuses a start past the day's limit, all or nothing, and says when it fits", async () => {
     const user = await signInProposer();
 
-    const filler = await prisma.lessonActivityJob.create({
-      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
+    const filler = await prisma.staffJob.create({
+      data: {
+        endedAt: new Date(),
+        key: randomUUID(),
+        kind: "lessonActivities",
+        proposerId: user.id,
+      },
     });
 
     try {
-      await prisma.lessonActivityJobItem.createMany({
-        data: ids(LESSONS_PER_DAY - 5).map((lessonId, position) => ({
+      await prisma.staffJobItem.createMany({
+        data: ids(LESSONS_PER_DAY - 5).map((targetId, position) => ({
           jobId: filler.id,
-          lessonId,
           position,
           status: "drafted",
+          targetId,
         })),
       });
 
-      const before = await prisma.lessonActivityJob.count();
+      const before = await prisma.staffJob.count();
 
       await expect(startLessonActivitiesJob({ lessonIds: ids(20) })).resolves.toStrictEqual({
         message: expect.stringMatching(
@@ -128,9 +137,9 @@ describe(startLessonActivitiesJob, () => {
         status: "limited",
       });
 
-      await expect(prisma.lessonActivityJob.count()).resolves.toBe(before);
+      await expect(prisma.staffJob.count()).resolves.toBe(before);
     } finally {
-      await prisma.lessonActivityJob.delete({ where: { id: filler.id } });
+      await prisma.staffJob.delete({ where: { id: filler.id } });
     }
   });
 
@@ -141,6 +150,30 @@ describe(startLessonActivitiesJob, () => {
   ])("refuses an invalid list of lessons", async (input) => {
     await signInProposer();
     await expect(startLessonActivitiesJob(input)).resolves.toMatchObject({ status: "invalid" });
+  });
+});
+
+describe(resumeLessonActivitiesJob, () => {
+  afterEach(endRunningJobs);
+
+  it("answers a login that can propose with the job, and others with why not", async () => {
+    await signInProposer();
+    const job = await started(ids(1));
+
+    await expect(resumeLessonActivitiesJob({ jobId: job.id })).resolves.toMatchObject({
+      job: { id: job.id },
+      status: "resumed",
+    });
+
+    await expect(resumeLessonActivitiesJob({ jobId: randomUUID() })).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await signInProposer([STAFF_READ_SCOPE]);
+
+    await expect(resumeLessonActivitiesJob({ jobId: job.id })).resolves.toStrictEqual({
+      status: "missingScope",
+    });
   });
 });
 
@@ -164,9 +197,9 @@ describe(claimNextLessonActivity, () => {
 
     await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBe(first);
 
-    await prisma.lessonActivityJobItem.updateMany({
+    await prisma.staffJobItem.updateMany({
       data: { status: "drafted" },
-      where: { jobId, lessonId: { in: claimed } },
+      where: { jobId, targetId: { in: claimed } },
     });
 
     await endLessonActivitiesJob(jobId);
@@ -183,25 +216,43 @@ describe(claimNextLessonActivity, () => {
 describe(readLessonActivitiesProposal, () => {
   afterEach(endRunningJobs);
 
-  it("lists an ended job's drafts in the order the lessons were named", async () => {
+  it("lists an ended job's drafts in the order the lessons were named, leaving out stale ones", async () => {
     const user = await signInProposer();
     const lessonIds = ids(3);
+    const changed = randomUUID();
 
-    const job = await prisma.lessonActivityJob.create({
-      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
+    vi.mocked(readLessonActivitiesKey).mockImplementation(async (lessonId) =>
+      lessonId === changed ? "newer" : "base",
+    );
+
+    const job = await prisma.staffJob.create({
+      data: {
+        endedAt: new Date(),
+        key: randomUUID(),
+        kind: "lessonActivities",
+        proposerId: user.id,
+      },
     });
 
     await prisma.lessonActivityDraft.createMany({
-      data: lessonIds.map((lessonId) => ({ base: "base", draft: draft(lessonId), lessonId })),
+      data: [...lessonIds, changed].map((lessonId) => ({
+        base: "base",
+        draft: draft(lessonId),
+        lessonId,
+      })),
     });
 
-    await prisma.lessonActivityJobItem.createMany({
-      data: lessonIds.map((lessonId, position) => ({
-        base: "base",
+    await prisma.staffJobItem.create({
+      data: { jobId: job.id, position: 9, source: "base", status: "drafted", targetId: changed },
+    });
+
+    await prisma.staffJobItem.createMany({
+      data: lessonIds.map((targetId, position) => ({
         jobId: job.id,
-        lessonId,
         position: 2 - position,
+        source: "base",
         status: position === 1 ? "skipped" : "drafted",
+        targetId,
       })),
     });
 
@@ -216,11 +267,12 @@ describe(readLessonActivitiesProposal, () => {
           reason: `Adds an activity to ${lessonId}`,
         })),
       },
+      stale: [changed],
       status: "ready",
     });
 
     await expect(readLessonActivitiesJob({ jobId: job.id })).resolves.toMatchObject({
-      job: { counts: { drafted: 2, skipped: 1 }, proposals: 1 },
+      job: { counts: { drafted: 3, skipped: 1 }, proposals: 1 },
       skipped: [{ lessonId: lessonIds[1] }],
       status: "ready",
     });

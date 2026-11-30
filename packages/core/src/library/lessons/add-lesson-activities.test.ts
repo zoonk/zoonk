@@ -384,10 +384,11 @@ describe(advanceLessonActivitiesDraft, () => {
     const proposer = await signInProposer();
 
     // Inserted as a start would, so this test never waits on another file's job.
-    const { id: jobId } = await prisma.lessonActivityJob.create({
+    const { id: jobId } = await prisma.staffJob.create({
       data: {
-        items: { create: { lessonId: lesson.id, position: 0 } },
+        items: { create: { position: 0, targetId: lesson.id } },
         key: "test",
+        kind: "lessonActivities",
         proposerId: proposer.id,
       },
     });

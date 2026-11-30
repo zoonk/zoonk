@@ -7,7 +7,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type LessonActivitiesJob, readJob } from "./_utils/lesson-activity-job";
+import { LESSON_ACTIVITIES, type LessonActivitiesJob, readJob } from "./_utils/lesson-activity-job";
 import { getStaffActor } from "./get-staff-actor";
 import { StaffInputError, parseStaffInput } from "./input";
 import { staffRead } from "./read";
@@ -55,10 +55,10 @@ async function readLimit({
   lessons: number;
   since: Date;
 }): Promise<string | null> {
-  const recent = await db.lessonActivityJob.findMany({
+  const recent = await db.staffJob.findMany({
     orderBy: { createdAt: "asc" },
     select: { _count: { select: { items: true } }, createdAt: true },
-    where: { createdAt: { gte: since } },
+    where: { createdAt: { gte: since }, kind: LESSON_ACTIVITIES },
   });
 
   const claimed = recent.reduce((sum, job) => sum + job._count.items, 0);
@@ -99,25 +99,25 @@ function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: str
   const since = new Date(Date.now() - MS_PER_DAY);
 
   return prisma.$transaction(async (db): Promise<Admission> => {
-    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('lesson_activity_jobs'))`;
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('staff_jobs:lesson_activities'))`;
 
-    const same = await db.lessonActivityJob.findFirst({
+    const same = await db.staffJob.findFirst({
       orderBy: { createdAt: "desc" },
       select: {
         endedAt: true,
         id: true,
         items: { select: { jobId: true }, take: 1, where: { status: "failed" } },
       },
-      where: { createdAt: { gte: since }, key, proposerId },
+      where: { createdAt: { gte: since }, key, kind: LESSON_ACTIVITIES, proposerId },
     });
 
     if (same && (!same.endedAt || same.items.length === 0)) {
       return { jobId: same.id, status: "joined" };
     }
 
-    const running = await db.lessonActivityJob.findFirst({
+    const running = await db.staffJob.findFirst({
       select: { id: true },
-      where: { endedAt: null },
+      where: { endedAt: null, kind: LESSON_ACTIVITIES },
     });
 
     if (running) {
@@ -130,13 +130,13 @@ function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: str
       return { message: limit, status: "limited" };
     }
 
-    const job = await db.lessonActivityJob.create({
-      data: { key, proposerId },
+    const job = await db.staffJob.create({
+      data: { key, kind: LESSON_ACTIVITIES, proposerId },
       select: { id: true },
     });
 
-    await db.lessonActivityJobItem.createMany({
-      data: lessonIds.map((lessonId, position) => ({ jobId: job.id, lessonId, position })),
+    await db.staffJobItem.createMany({
+      data: lessonIds.map((targetId, position) => ({ jobId: job.id, position, targetId })),
     });
 
     return { jobId: job.id, status: "started" };
@@ -221,6 +221,50 @@ export async function startLessonActivitiesJob(input: unknown): Promise<StartedL
   return job ? { job, status: admission.status } : { status: "error" };
 }
 
+/**
+ * The job, from a login that can propose fixes, for the API to start any lane that stopped: a lane
+ * that died mid-lesson keeps the job open until it runs again.
+ */
+export async function resumeLessonActivitiesJob(
+  input: unknown,
+): Promise<
+  | ActorFailure
+  | { status: "invalid" | "notFound"; message: string }
+  | { status: "resumed"; job: LessonActivitiesJob }
+> {
+  const started = performance.now();
+  const actor = await getStaffActor(STAFF_PROPOSE_SCOPE);
+  const actorUserId = "userId" in actor ? actor.userId : null;
+
+  if (actor.status !== "ready") {
+    logStart({ actorUserId, lessons: 0, outcome: actor.status, started });
+    return { status: actor.status };
+  }
+
+  const { data, error } = await safeAsync(() => parseStaffInput(jobSchema, input));
+
+  if (error instanceof StaffInputError) {
+    return { message: error.message, status: "invalid" };
+  }
+
+  if (error || !data) {
+    throw error;
+  }
+
+  const job = await readJob(data.jobId);
+
+  logStart({
+    actorUserId,
+    lessons: job?.lessons ?? 0,
+    outcome: job ? "resumed" : "notFound",
+    started,
+  });
+
+  return job
+    ? { job, status: "resumed" }
+    : { message: "No drafting job with that id.", status: "notFound" };
+}
+
 /** A job's progress; once it ended, why each lesson was skipped or failed. */
 type JobRead = {
   job: LessonActivitiesJob;
@@ -240,9 +284,9 @@ export function readLessonActivitiesJob(input: unknown) {
       }
 
       const unfinished = job.endedAt
-        ? await prisma.lessonActivityJobItem.findMany({
+        ? await prisma.staffJobItem.findMany({
             orderBy: { position: "asc" },
-            select: { lessonId: true, reason: true, status: true },
+            select: { reason: true, status: true, targetId: true },
             where: { jobId, status: { in: ["skipped", "failed"] } },
           })
         : [];
@@ -261,8 +305,8 @@ export function readLessonActivitiesJob(input: unknown) {
 }
 
 function withStatus(
-  { lessonId, reason, status }: { lessonId: string; reason: string | null; status: string },
+  { reason, status, targetId }: { reason: string | null; status: string; targetId: string },
   wanted: string,
 ) {
-  return status === wanted ? [{ lessonId, reason }] : [];
+  return status === wanted ? [{ lessonId: targetId, reason }] : [];
 }

@@ -17,10 +17,11 @@ describe(lessonActivitiesLaneWorkflow, () => {
       ...Array.from({ length: 4 }, () => libraryLessonFixture({ contentStatus: "pending" })),
     ]);
 
-    const job = await prisma.lessonActivityJob.create({
+    const job = await prisma.staffJob.create({
       data: {
-        items: { create: lessons.map((lesson, position) => ({ lessonId: lesson.id, position })) },
+        items: { create: lessons.map((lesson, position) => ({ position, targetId: lesson.id })) },
         key: randomUUID(),
+        kind: "lessonActivities",
         proposerId: proposer.id,
       },
     });
@@ -35,13 +36,13 @@ describe(lessonActivitiesLaneWorkflow, () => {
     const runs = await Promise.all([startLane(0), startLane(1)]);
     await Promise.all(runs.map((runId) => getRun(runId).returnValue));
 
-    const items = await prisma.lessonActivityJobItem.findMany({ where: { jobId: job.id } });
+    const items = await prisma.staffJobItem.findMany({ where: { jobId: job.id } });
 
     expect(items).toHaveLength(4);
     expect(items.every(({ status }) => status === "skipped")).toBe(true);
 
     await expect(
-      prisma.lessonActivityJob.findUniqueOrThrow({ where: { id: job.id } }),
+      prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
     ).resolves.toMatchObject({ endedAt: expect.any(Date) });
   });
 });

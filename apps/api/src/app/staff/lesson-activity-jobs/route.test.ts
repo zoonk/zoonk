@@ -7,7 +7,7 @@ import { start } from "workflow/api";
 import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { staffRequest } from "../_test-utils/requests";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
-import { GET as readJob } from "./[jobId]/route";
+import { GET as readJob, POST as resumeJob } from "./[jobId]/route";
 import { POST as startJob } from "./route";
 
 async function signIn(scopes = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]) {
@@ -17,11 +17,11 @@ async function signIn(scopes = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]) {
 }
 
 function post(body: unknown) {
-  return startJob(staffRequest({ body, path: "/staff/lesson-activities" }));
+  return startJob(staffRequest({ body, path: "/staff/lesson-activity-jobs" }));
 }
 
 function read(jobId: string) {
-  return readJob(new Request(`http://localhost/staff/lesson-activities/${jobId}`), {
+  return readJob(new Request(`http://localhost/staff/lesson-activity-jobs/${jobId}`), {
     params: Promise.resolve({ jobId }),
   });
 }
@@ -36,10 +36,7 @@ describe("staff lesson activities", () => {
   });
 
   afterEach(async () => {
-    await prisma.lessonActivityJob.updateMany({
-      data: { endedAt: new Date() },
-      where: { endedAt: null },
-    });
+    await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
   });
 
   it("starts one lane per lesson up to the lane count, and a rerun joins the job", async () => {
@@ -66,6 +63,16 @@ describe("staff lesson activities", () => {
     await expect(busy.json()).resolves.toMatchObject({
       error: { code: "BUSY", details: { job: { id: job.id } } },
     });
+
+    vi.mocked(start).mockClear();
+
+    const resumed = await resumeJob(
+      staffRequest({ body: {}, path: `/staff/lesson-activity-jobs/${job.id}` }),
+      { params: Promise.resolve({ jobId: job.id }) },
+    );
+
+    expect(resumed.status).toBe(200);
+    expect(startedLanes()).toHaveLength(2);
 
     const progress = await read(job.id);
     expect(progress.status).toBe(200);
