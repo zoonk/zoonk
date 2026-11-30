@@ -14,10 +14,12 @@ export function SqlResult({
   expected,
   isStale,
   result,
+  status,
 }: {
   expected: ExpectedRows | null;
   isStale: boolean;
   result: QueryResult;
+  status: string | null;
 }) {
   const t = useExtracted();
 
@@ -33,12 +35,13 @@ export function SqlResult({
     <div className="flex flex-col gap-1.5">
       <div className={cn("flex flex-col gap-1.5", isStale && "opacity-60")}>
         <ActivityCanvasLabel className="font-medium" role="status">
-          {result.columns.length === 0
-            ? t("The query ran but didn't return a table. Use SELECT to get rows.")
-            : t(
-                "{count, plural, =0 {Your result has no rows} one {Your result: # row} other {Your result: # rows}}",
-                { count: result.rows.length },
-              )}
+          {status ??
+            (result.columns.length === 0
+              ? t("The query ran but didn't return a table. Use SELECT to get rows.")
+              : t(
+                  "{count, plural, =0 {Your result has no rows} one {Your result: # row} other {Your result: # rows}}",
+                  { count: result.rows.length },
+                ))}
         </ActivityCanvasLabel>
 
         {result.columns.length > 0 && (

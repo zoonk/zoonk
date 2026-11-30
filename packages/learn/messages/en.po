@@ -435,6 +435,16 @@ msgid "You've used your questions"
 msgstr "You've used your questions"
 
 #: src/_components/help-limit-notice.tsx
+msgctxt "19tT0C"
+msgid "No more code runs today"
+msgstr "No more code runs today"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "JnTk6z"
+msgid "You've used your code runs"
+msgstr "You've used your code runs"
+
+#: src/_components/help-limit-notice.tsx
 msgctxt "aw2Ukw"
 msgid "No more material today"
 msgstr "No more material today"
@@ -1647,7 +1657,6 @@ msgstr "Zu"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -3563,7 +3572,6 @@ msgid "All parts handed in"
 msgstr "All parts handed in"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7475,12 +7483,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "Today's missions"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "Time's up. It counts as a miss, so it comes back."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7490,17 +7492,6 @@ msgstr "Good call. Saying you're not sure beats a guess."
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "The trap:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, one {# second left} other {# seconds left}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Time left"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7526,11 +7517,6 @@ msgstr "The idea first, then put it to use."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "There's a trap in here. Find it before you answer."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "{seconds, number} seconds a question, like on the day."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7824,6 +7810,11 @@ msgstr "One subject"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "Timed like the real exam. You see your result at the end."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Time left"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
@@ -13650,27 +13641,10 @@ msgid "Keep it"
 msgstr "Keep it"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "Move it"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Got it"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "Study time moved."
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "Your study time stays the same."
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

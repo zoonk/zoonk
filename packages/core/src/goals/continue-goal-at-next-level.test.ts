@@ -106,6 +106,24 @@ describe(continueGoalAtNextLevel, () => {
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
   });
 
+  it("continues a bounded goal as the same ask one band deeper, under its own name", async () => {
+    const { goal } = await setup({ details: { breadth: "bounded" }, statuses: [...FINISHED] });
+
+    await prisma.goal.update({
+      data: { displayName: "Black holes", title: "Understand black holes" },
+      where: { id: goal.id },
+    });
+
+    const result = await continueGoalAtNextLevel(goal.id);
+    const next = result.status === "created" ? result.goal : null;
+
+    expect(next).toMatchObject({ displayName: "Black holes", title: "Understand black holes" });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: next?.id } }),
+    ).resolves.toMatchObject({ details: { breadth: "bounded", courseLevel: "beginner" } });
+  });
+
   it("continues a goal once, whatever the learner later writes in the next goal's details", async () => {
     const { goal, user } = await setup({ statuses: [...FINISHED] });
     const first = await continueGoalAtNextLevel(goal.id);

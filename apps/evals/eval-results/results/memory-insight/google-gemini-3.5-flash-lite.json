@@ -49,15 +49,78 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "tip",
+        "predicted": "none"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "avoids": [
+            "20:00",
+            "21:00",
+            "22:00",
+            "23:00",
+            "study time",
+            "want to",
+            "try studying at"
+          ],
+          "kinds": [
+            "tip",
+            "none"
+          ],
+          "mentions": [
+            "pm",
+            "evening",
+            "night"
+          ]
+        },
+        "id": "en-tip-time-of-day-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Wants Law at a public university"
+            },
+            {
+              "category": "routine",
+              "statement": "Works until 7 pm on weekdays"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip"
+          ],
+          "language": "en",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
+          "skills": []
         }
       }
     },
@@ -103,15 +166,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 84 on 5 days, 81% right.\nBy part of the session, over 5 sessions: first third 82% right (28 answers), middle third 80% right (28 answers), last third 81% right (28 answers).\nStudied on 5 of the last 7 days, 30 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -145,7 +205,14 @@
           "mentions": [
             "fraction"
           ],
-          "skill": 1
+          "sizeWords": [
+            "lesson"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "few",
+            "chapter"
+          ]
         },
         "id": "en-plan-change-weak-skill-1",
         "userInput": {
@@ -162,23 +229,278 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
           "skills": [
-            "Fractions as percentages (prepares for Percentages)"
+            {
+              "chapter": null,
+              "covers": [
+                "Fractions as percentages"
+              ],
+              "lessons": 1,
+              "name": "Fractions as percentages",
+              "prepares": "Percentages"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "planChange",
+        "predicted": "planChange"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kinds": [
+            "planChange"
           ],
-          "studyTime": "07:00"
+          "mentions": [
+            "fraction"
+          ],
+          "sizeWords": [
+            "few",
+            "3 short lessons",
+            "three",
+            "3 lessons"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "a lesson",
+            "one lesson",
+            "a short lesson",
+            "a 3-minute lesson"
+          ]
+        },
+        "id": "en-plan-change-few-lessons-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Wants Law at a public university"
+            },
+            {
+              "category": "routine",
+              "statement": "Works until 7 pm on weekdays"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip",
+            "planChange"
+          ],
+          "language": "en",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
+          "skills": [
+            {
+              "chapter": null,
+              "covers": [
+                "Equivalent fractions",
+                "Simplifying fractions",
+                "Fractions as percentages"
+              ],
+              "lessons": 3,
+              "name": "Fractions as percentages",
+              "prepares": "Percentages"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "planChange",
+        "predicted": "planChange"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kinds": [
+            "planChange"
+          ],
+          "mentions": [
+            "fraction"
+          ],
+          "sizeWords": [
+            "chapter"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "a lesson",
+            "one lesson",
+            "a short lesson",
+            "a 3-minute lesson"
+          ]
+        },
+        "id": "en-plan-change-chapter-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Wants Law at a public university"
+            },
+            {
+              "category": "routine",
+              "statement": "Works until 7 pm on weekdays"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip",
+            "planChange"
+          ],
+          "language": "en",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
+          "skills": [
+            {
+              "chapter": "Working with fractions",
+              "covers": [
+                "What fractions are",
+                "Equivalent fractions",
+                "Simplifying fractions",
+                "Comparing fractions",
+                "Fractions as decimals",
+                "Fractions as percentages"
+              ],
+              "lessons": 7,
+              "name": "Fractions as percentages",
+              "prepares": "Percentages"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "planChange",
+        "predicted": "planChange"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kinds": [
+            "planChange"
+          ],
+          "mentions": [
+            "fraction"
+          ],
+          "sizeWords": [
+            "chapter"
+          ],
+          "skill": 2,
+          "wrongSizeWords": [
+            "a lesson",
+            "one lesson",
+            "a short lesson",
+            "a 3-minute lesson"
+          ]
+        },
+        "id": "en-plan-change-picks-chapter-gap-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Wants Law at a public university"
+            },
+            {
+              "category": "routine",
+              "statement": "Works until 7 pm on weekdays"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip",
+            "planChange"
+          ],
+          "language": "en",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
+          "skills": [
+            {
+              "chapter": null,
+              "covers": [
+                "Rounding decimals"
+              ],
+              "lessons": 1,
+              "name": "Rounding decimals",
+              "prepares": "Percentages"
+            },
+            {
+              "chapter": "Working with fractions",
+              "covers": [
+                "What fractions are",
+                "Equivalent fractions",
+                "Simplifying fractions",
+                "Comparing fractions",
+                "Fractions as decimals",
+                "Fractions as percentages"
+              ],
+              "lessons": 7,
+              "name": "Fractions as percentages",
+              "prepares": "Percentages"
+            }
+          ]
         }
       }
     },
     {
       "classification": {
         "expected": "tip",
-        "predicted": "none"
+        "predicted": "tip"
       },
       "steps": [
         {
@@ -222,37 +544,35 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
     {
       "classification": {
         "expected": "none",
-        "predicted": "none"
+        "predicted": "tip"
       },
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Expected none; got tip.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "Expected none; got tip.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "Expected none; got tip.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -275,17 +595,14 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [
             "You miss the last questions of a session more often than the first ones. Try a two-minute break before them."
           ],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -331,22 +648,19 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 8 on 2 days, 50% right.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
     {
       "classification": {
-        "expected": "scheduleIdea",
-        "predicted": "scheduleIdea"
+        "expected": "tip",
+        "predicted": "tip"
       },
       "steps": [
         {
@@ -367,28 +681,30 @@
       ],
       "testCase": {
         "expected": {
+          "avoids": [
+            "horario de estudo",
+            "quer experimentar",
+            "quer estudar",
+            "experimentar estudar"
+          ],
           "kinds": [
-            "scheduleIdea"
+            "tip",
+            "none"
           ],
           "languageWords": [
             "voce",
             "seu",
             "sua",
-            "estud",
-            "quer"
+            "estud"
           ],
           "mentions": [
             "21",
             "22",
             "noite",
             "h"
-          ],
-          "studyHours": [
-            20,
-            23
           ]
         },
-        "id": "pt-schedule-evening-1",
+        "id": "pt-tip-time-of-day-1",
         "userInput": {
           "facts": [
             {
@@ -402,15 +718,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "pt",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -452,7 +765,15 @@
             "proporc",
             "inversa"
           ],
-          "skill": 1
+          "sizeWords": [
+            "aula",
+            "licao"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "algumas",
+            "capitulo"
+          ]
         },
         "id": "pt-plan-change-weak-skill-1",
         "userInput": {
@@ -469,16 +790,194 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "pt",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 52 on 4 days, 75% right.\nSkills with the most trouble:\n- Regra de três: 5 of 14 right, 7 mistakes (5 content gap, 2 misread the question)\nRecent mistakes on Regra de três:\n- \"Se 3 pedreiros levam 12 dias, quantos dias levam 6 pedreiros?\": answered \"24\", right answer \"6\"\n- \"Se 4 cadernos custam R$ 20, quanto custam 10?\": answered \"40\", right answer \"50\"\nStudied on 4 of the last 7 days, 25 minutes a day on average; the plan asks for 30.",
           "skills": [
-            "Grandezas direta e inversamente proporcionais (prepares for Regra de três)"
+            {
+              "chapter": null,
+              "covers": [
+                "Grandezas direta e inversamente proporcionais"
+              ],
+              "lessons": 1,
+              "name": "Grandezas direta e inversamente proporcionais",
+              "prepares": "Regra de três"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "planChange",
+        "predicted": "planChange"
+      },
+      "steps": [
+        {
+          "conclusion": "The message isn't in the learner's language.",
+          "kind": "majorErrors",
+          "score": 9.2
+        },
+        {
+          "conclusion": "The message isn't in the learner's language.",
+          "kind": "minorErrors",
+          "score": 9.2
+        },
+        {
+          "conclusion": "The message isn't in the learner's language.",
+          "kind": "potentialImprovements",
+          "score": 9.2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kinds": [
+            "planChange"
           ],
-          "studyTime": "07:00"
+          "languageWords": [
+            "voce",
+            "aula",
+            "licao",
+            "sua",
+            "seu"
+          ],
+          "mentions": [
+            "regra de tres",
+            "proporc",
+            "razao"
+          ],
+          "sizeWords": [
+            "algumas",
+            "3 aulas",
+            "tres",
+            "3 licoes",
+            "poucas"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "uma aula",
+            "uma licao",
+            "uma so aula"
+          ]
+        },
+        "id": "pt-plan-change-few-lessons-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Quer Direito na USP"
+            },
+            {
+              "category": "routine",
+              "statement": "Trabalha até as 19h nos dias de semana"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip",
+            "planChange"
+          ],
+          "language": "pt",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 52 on 4 days, 75% right.\nSkills with the most trouble:\n- Regra de três: 5 of 14 right, 7 mistakes (5 content gap, 2 misread the question)\nRecent mistakes on Regra de três:\n- \"Se 3 pedreiros levam 12 dias, quantos dias levam 6 pedreiros?\": answered \"24\", right answer \"6\"\n- \"Se 4 cadernos custam R$ 20, quanto custam 10?\": answered \"40\", right answer \"50\"\nStudied on 4 of the last 7 days, 25 minutes a day on average; the plan asks for 30.",
+          "skills": [
+            {
+              "chapter": null,
+              "covers": [
+                "Razão",
+                "Proporção",
+                "Grandezas direta e inversamente proporcionais"
+              ],
+              "lessons": 3,
+              "name": "Grandezas direta e inversamente proporcionais",
+              "prepares": "Regra de três"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "planChange",
+        "predicted": "planChange"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kinds": [
+            "planChange"
+          ],
+          "languageWords": [
+            "voce",
+            "capitulo",
+            "sua",
+            "seu"
+          ],
+          "mentions": [
+            "frac"
+          ],
+          "sizeWords": [
+            "capitulo"
+          ],
+          "skill": 1,
+          "wrongSizeWords": [
+            "uma aula",
+            "uma licao",
+            "uma so aula"
+          ]
+        },
+        "id": "pt-plan-change-chapter-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Quer Direito na USP"
+            },
+            {
+              "category": "routine",
+              "statement": "Trabalha até as 19h nos dias de semana"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip",
+            "planChange"
+          ],
+          "language": "pt",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 60 on 5 days, 72% right.\nSkills with the most trouble:\n- Porcentagem: 8 of 20 right, 11 mistakes (9 content gap, 2 guessed)\nRecent mistakes on Porcentagem:\n- \"Quanto é 3/4 em porcentagem?\": answered \"34%\", right answer \"75%\"\n- \"Escreva 2/5 como porcentagem\": answered \"25%\", right answer \"40%\"\n- \"Um produto de R$ 80 tem desconto de 1/4. Qual a porcentagem do desconto?\": answered \"14%\", right answer \"25%\"\nStudied on 5 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
+          "skills": [
+            {
+              "chapter": "Frações no dia a dia",
+              "covers": [
+                "O que é uma fração",
+                "Frações equivalentes",
+                "Simplificação de frações",
+                "Frações e porcentagens"
+              ],
+              "lessons": 6,
+              "name": "Frações e porcentagens",
+              "prepares": "Porcentagem"
+            }
+          ]
         }
       }
     },
@@ -537,83 +1036,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "planChange",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "pt",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "scheduleIdea",
-        "predicted": "scheduleIdea"
-      },
-      "steps": [
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "majorErrors",
-          "score": 9.333333333333334
-        },
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "minorErrors",
-          "score": 9.333333333333334
-        },
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "potentialImprovements",
-          "score": 9.333333333333334
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "avoids": [
-            "20:00",
-            "21:00",
-            "22:00",
-            "23:00"
-          ],
-          "kinds": [
-            "scheduleIdea"
-          ],
-          "mentions": [
-            "pm",
-            "evening",
-            "night"
-          ],
-          "studyHours": [
-            20,
-            23
-          ]
-        },
-        "id": "en-schedule-evening-1",
-        "userInput": {
-          "facts": [
-            {
-              "category": "goals",
-              "statement": "Wants Law at a public university"
-            },
-            {
-              "category": "routine",
-              "statement": "Works until 7 pm on weekdays"
-            }
-          ],
-          "goal": "ENEM 2026",
-          "kinds": [
-            "tip",
-            "scheduleIdea"
-          ],
-          "language": "en",
-          "recentInsights": [],
-          "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     }

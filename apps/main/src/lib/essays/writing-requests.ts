@@ -1,16 +1,15 @@
 "use client";
 
 import { sendFromBrowser } from "@/lib/api/browser-api";
-import { HTTP_NOT_FOUND } from "@/lib/api/http-status";
 import { writingDraftSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
   type WritingDraftAnswer,
   type WritingStartAnswer,
 } from "@zoonk/learn/writing/writing-screen";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
-const HTTP_CONFLICT = 409;
 const CONFLICT_CODE = "CONFLICT";
 
 function essayPath(blockId: string, rest: string) {
@@ -43,7 +42,7 @@ export async function startWritingFromBrowser({
   }
 
   // A first start's plain conflict: the exam's notice was read again and its task is gone.
-  if (!previousAttemptId && response.status === HTTP_CONFLICT && code === CONFLICT_CODE) {
+  if (!previousAttemptId && response.status === httpStatus.conflict && code === CONFLICT_CODE) {
     return { status: "taskRemoved" };
   }
 
@@ -51,7 +50,7 @@ export async function startWritingFromBrowser({
 
   if (!parsed.success) {
     // An essay from before written prompts has no start: its page opens as it always did.
-    return response.status === HTTP_NOT_FOUND ? "notWriting" : { status: "failed" };
+    return response.status === httpStatus.notFound ? "notWriting" : { status: "failed" };
   }
 
   return parsed.data.status === "writing"
@@ -82,7 +81,7 @@ export async function saveWritingDraftFromBrowser({
   const saved = writingDraftSchema.safeParse(await response.json().catch(() => null));
 
   if (!saved.success) {
-    return { status: response.status === HTTP_CONFLICT ? "closed" : "failed" };
+    return { status: response.status === httpStatus.conflict ? "closed" : "failed" };
   }
 
   return { draft: saved.data, status: response.ok ? "saved" : "conflict" };

@@ -39,6 +39,7 @@
     "./exam-groups": "./src/exam-groups.ts",
     "./facts": "./src/facts.ts",
     "./form": "./src/form.ts",
+    "./http-status": "./src/http-status.ts",
     "./identity-key": "./src/identity-key.ts",
     "./inline-markup": "./src/inline-markup.ts",
     "./interleave": "./src/interleave.ts",

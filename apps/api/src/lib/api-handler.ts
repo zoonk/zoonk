@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/nextjs";
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { isInputRangeError } from "@zoonk/core/plans/target-date-range";
 import { logError } from "@zoonk/utils/logger";
@@ -38,7 +39,9 @@ export function withApiErrorBoundary<TArguments extends unknown[]>(
         return planChangedWhileSaving();
       }
 
+      // Next's `onRequestError` never sees an error this boundary answers.
       logError("[Public API Error]", error);
+      captureException(error);
       return errors.internal();
     }
   };

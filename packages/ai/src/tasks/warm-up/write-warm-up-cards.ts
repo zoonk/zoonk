@@ -76,7 +76,11 @@ function formatInputs(params: WriteWarmUpCardsParams): string {
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
     params.kind === "language" && `TARGET_LANGUAGE: ${formatTargetLanguage(params)}`,
     params.kind === "exam" && `SUBJECTS: ${params.subjects?.join("; ") || "none"}`,
-    formatLocalContext({ country: params.country, language: params.language }),
+    formatLocalContext({
+      country: params.country,
+      language: params.language,
+      targetLanguage: params.targetLanguage,
+    }),
   ]
     .filter(Boolean)
     .join("\n");

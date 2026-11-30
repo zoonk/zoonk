@@ -101,9 +101,7 @@ export const memoryInsightSchema = z
     createdAt: z.iso.datetime(),
     goalId: uuidSchema().nullable(),
     id: uuidSchema(),
-    kind: z
-      .enum(MemoryInsightKind)
-      .meta({ description: "A study tip, a plan change offer or a schedule idea" }),
+    kind: z.enum(MemoryInsightKind).meta({ description: "A study tip or a plan change offer" }),
     message: z.string().meta({ description: "One or two sentences in the learner's language" }),
     planChange: z
       .object({
@@ -128,10 +126,6 @@ export const memoryInsightSchema = z
       .nullable()
       .meta({ description: "The plan change behind a plan change insight" }),
     status: z.enum(MemoryInsightStatus),
-    studyTime: z
-      .string()
-      .nullable()
-      .meta({ description: 'The suggested study time, such as "20:00", for a schedule idea' }),
   })
   .meta({ id: "MemoryInsight" });
 

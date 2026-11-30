@@ -98,21 +98,23 @@ private struct SQLPlaygroundCanvas: View {
   let fields: SQLPlaygroundFields
 
   @State private var runner = CodeSQLRunner()
-  @ActivityState private var query: String
+  @ActivityState private var source: EditorSource
   @State private var selection: TextSelection?
   @FocusState private var isEditorFocused: Bool
   @ActivityState private var queryRun: SQLRun?
   @State private var activeRun: UUID?
-  @State private var revision = 0
-  @ActivityState("isStale") private var isStale = false
+  @ActivityState("editorRun") private var editorRun = EditorRun()
   @State private var verifiedSolution: String?
   @State private var runtime = CodeRuntimeStatus.loading
   @State private var runtimeAttempt = 0
+  /// A quick query ends before its wait would flash where its result goes.
+  @State private var showsPhase = false
 
   init(context: ActivityCanvasContext, fields: SQLPlaygroundFields) {
     self.context = context
     self.fields = fields
-    _query = ActivityState(wrappedValue: context.phase == .explore ? fields.solution : "", "query")
+    _source = ActivityState(
+      wrappedValue: EditorSource(context.phase == .explore ? fields.solution : ""), "query")
     _queryRun = ActivityState(
       wrappedValue: (try? context.answer?.decode(as: SQLResult.self)).map(SQLRun.done), "queryRun")
   }
@@ -124,6 +126,19 @@ private struct SQLPlaygroundCanvas: View {
   private var isCorrect: Bool {
     if case .checked(let isCorrect) = context.phase { isCorrect } else { false }
   }
+
+  private var query: String {
+    get { source.text }
+    nonmutating set {
+      let next = EditorSource(newValue)
+      guard source != next else { return }
+      source = next
+      editorRun.edit(next.text)
+      settle()
+    }
+  }
+
+  private var isStale: Bool { editorRun.isStale }
 
   private var result: SQLResult? {
     if case .done(let result) = queryRun { result } else { nil }
@@ -139,10 +154,15 @@ private struct SQLPlaygroundCanvas: View {
         editor
       }
 
-      if let errorLine {
-        Text(errorLine)
-          .typeStyle(.body.monospaced())
-          .foregroundStyle(.destructiveText)
+      // What a run did, under Run, where its result appears.
+      if runtime == .failed {
+        RunProblem.runtimeFailed(Self.runtimeName)
+      } else if let statusLine, result == nil {
+        Text(verbatim: statusLine)
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+      } else if let errorLine, statusLine == nil {
+        RunFailure(errorLine, tone: .error)
       }
 
       if let result {
@@ -153,8 +173,18 @@ private struct SQLPlaygroundCanvas: View {
         review
       }
     }
-    .announcesStatus(errorLine)
+    .announcesStatus(errorLine.map { String($0.characters) })
     .announcesStatus(result.map(resultLine))
+    .announcesStatus(statusLine)
+    .task(id: activeRun) {
+      showsPhase = false
+
+      guard activeRun != nil, (try? await Task.sleep(for: CodeRunPhase.shownAfter)) != nil else {
+        return
+      }
+
+      showsPhase = true
+    }
     .task(id: runtimeAttempt) {
       runtime = .loading
       runtime = await runner.warmUp() ? .ready : .failed
@@ -171,11 +201,6 @@ private struct SQLPlaygroundCanvas: View {
       if case .done(let result) = run, fields.expected.matches(result) {
         verifiedSolution = solution
       }
-    }
-    .onChange(of: query) {
-      revision += 1
-      isStale = true
-      context.setAnswer(nil)
     }
     // A run still going at Check ends unseen, so the answer keeps the result it was graded on.
     .onChange(of: isChecked) {
@@ -196,7 +221,8 @@ private struct SQLPlaygroundCanvas: View {
 
       // A checked query stays as it was run, in the same field, as main's does, so nothing moves.
       MultilineTextField(
-        text: $query, selection: $selection, prompt: Text(verbatim: "SELECT"), label: editorLabel
+        text: Binding(get: { query }, set: { query = $0 }),
+        selection: $selection, prompt: Text(verbatim: "SELECT"), label: editorLabel
       )
       .codeColors(query, language: "sql")
       .lineLimit(3...)
@@ -220,11 +246,21 @@ private struct SQLPlaygroundCanvas: View {
       }
 
       CodeRunBar(
-        runtimeName: "SQLite", status: runtime, hasRun: queryRun != nil,
+        status: runtime, hasRun: queryRun != nil,
         isExploring: context.phase == .explore, isRunning: activeRun != nil,
         canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
         run: runQuery, retry: { runtimeAttempt += 1 })
     }
+  }
+
+  private static let runtimeName = "SQLite"
+
+  private var statusLine: String? {
+    guard showsPhase, activeRun != nil else {
+      return nil
+    }
+
+    return CodeRunPhase.onDevice(runtime).line
   }
 
   private var editorLabel: Text {
@@ -238,8 +274,10 @@ private struct SQLPlaygroundCanvas: View {
       ? compare(result.rows, with: fields.expected.rows).map { $0 ? .plain : .extra } : nil
 
     VStack(alignment: .leading, spacing: 6) {
-      Text(resultLine(result))
-        .typeStyle(.body.weight(.medium))
+      // Main's `ActivityCanvasLabel`, as the query's own label.
+      Text(verbatim: statusLine ?? resultLine(result))
+        .typeStyle(.meta.weight(.medium))
+        .foregroundStyle(.mutedForeground)
 
       if !result.columns.isEmpty {
         SQLRowsTable(
@@ -315,7 +353,7 @@ private struct SQLPlaygroundCanvas: View {
     }
   }
 
-  private var errorLine: String? {
+  private var errorLine: AttributedString? {
     guard let queryRun, !isStale else {
       return nil
     }
@@ -324,14 +362,14 @@ private struct SQLPlaygroundCanvas: View {
     case .done, .unavailable:
       return nil
     case .error(let message):
-      return message
+      return RunFailure.code(message)
     case .timeout:
-      return String(
+      return AttributedString(
         localized:
           "The query took more than \(CodeSQLRunner.timeLimitSeconds) seconds and was stopped.",
         table: "ActivitiesCode", locale: .appLanguage, comment: "A SQL query ran out of time")
     case .tooManyRows:
-      return String(
+      return AttributedString(
         localized: "The query returned too many rows. Is a join missing its condition?",
         table: "ActivitiesCode",
         comment:
@@ -366,7 +404,6 @@ private struct SQLPlaygroundCanvas: View {
     }
 
     let id = UUID()
-    let started = revision
     let sql = query
     activeRun = id
     // As on main, where Run takes focus from the query, the keyboard goes so the rows show.
@@ -381,14 +418,17 @@ private struct SQLPlaygroundCanvas: View {
 
       activeRun = nil
       queryRun = run
-      isStale = revision != started
+      editorRun.show(ran: sql, current: query)
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {
         runtime = .failed
       }
-      context.setAnswer(
-        isStale ? nil : { if case .done(let result) = run { .rows(result) } else { nil } }())
+      settle()
     }
+  }
+
+  private func settle() {
+    context.setAnswer(isStale ? nil : result.flatMap { .rows($0) })
   }
 }
 

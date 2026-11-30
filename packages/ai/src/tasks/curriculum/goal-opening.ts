@@ -4,6 +4,7 @@ import { z } from "zod";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { buildsBoundedPath } from "./_utils/bounded-path";
 import { chapterSchema } from "./_utils/course-outline-schema";
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { normalizeCourseOutline } from "./_utils/normalize-course-outline";
@@ -78,9 +79,16 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
   // The skill graph's models, so the opening reads like the path it starts.
   const { analytics, model = skillGraphModel, reasoning, serviceTier, useFallback = true } = params;
 
+  const bounded = buildsBoundedPath({ ...params, goalKind: "learn" });
+
   const systemPrompt = selectPromptVariants({
     template,
-    variants: { material: Boolean(params.hasMaterial), product: Boolean(params.product) },
+    variants: {
+      bounded,
+      field: !bounded,
+      material: Boolean(params.hasMaterial),
+      product: Boolean(params.product),
+    },
   });
 
   const userPrompt = formatGoalPrompt({ ...params, goalKind: "learn" });

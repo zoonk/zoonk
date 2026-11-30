@@ -1,7 +1,11 @@
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 
 export type TutorItem = {
-  lesson?: { id: string; stepId: string; mistakeId: string; answer: LessonStepAnswer | null };
+  /** Without a step, the buddy talks about the whole lesson, such as the ideas a drill reteaches. */
+  lesson?: {
+    id: string;
+    step: { id: string; mistakeId: string; answer: LessonStepAnswer | null } | null;
+  };
   answered: boolean;
   blockId: string | null;
   itemId: string;

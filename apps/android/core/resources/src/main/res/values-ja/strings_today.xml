@@ -37,10 +37,7 @@
   "today_insight_got_it": "d4ee0c5c3ae78f299fec30b41a90f4890a489cddd7c597c420c2b600f9468ca1",
   "today_insight_keep_it": "ca47e2723eb741023afb449ea3da78e28ee6c8dda33f84d6e59600eecbeb8d18",
   "today_insight_label": "1308838b71558b39bd9c87ffe237b82d97f29c89e2f53f9a0fb166cb90527d04",
-  "today_insight_move_time": "75f7c7bdaf1dc3a97190585015a996c26cf568bf068cf730f59696df01d048aa",
   "today_insight_no_thanks": "83f6d850dfac3c68d1e572fe59b57a308c31821a65c4ea6085541a4e631a8d42",
-  "today_insight_time_moved": "23cae514026ae97b0ec57d30e43c207f7731f8d33465e20b00196c6424e2a7dc",
-  "today_insight_time_stays": "aea743b6cd1dd3cd19fd6176ce77d74dfae25feb4ac07fc897f0175a18992c00",
   "today_keep_learning": "3f8b719dd9300caba8002284d90645797f27079dcb19c1db2f04c1949350c3af",
   "today_keep_learning_failed": "bdecc1baf7528db9512e94a8b7389e9c60bc9b26b78c1978ce6d370700d97bf6",
   "today_keep_my_time": "1d5c8e2603463202b7715305ea6c4e56cd46064b2173accbc44f8a8c00b07464",
@@ -291,13 +288,7 @@
     <string name="today_insight_add_it">追加する</string>
     <string name="today_insight_no_thanks">いいえ</string>
     <string name="today_insight_keep_it">そのままにする</string>
-    <!-- %1$s is a time of day, such as "19:00". Moves the time of day the learner studies, not how long they study. -->
-    <string name="today_insight_move_time">学習する時刻を変える</string>
     <string name="today_insight_got_it">OK</string>
-    <!-- Confirms that the time of day the learner studies moved, not how long they study. -->
-    <string name="today_insight_time_moved">学習する時刻を変更しました。</string>
-    <!-- After declining to move it: the time of day the learner studies stays the same. -->
-    <string name="today_insight_time_stays">学習する時刻はそのままです。</string>
     <string name="today_plan_stays">学習計画はそのままです。</string>
     <string name="today_noted">わかりました。</string>
     <string name="today_undo">元に戻す</string>

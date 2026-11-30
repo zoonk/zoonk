@@ -743,188 +743,6 @@
       "categoryScores": [
         {
           "categoryId": "coverage",
-          "reasoning": "All major disciplinary pillars are represented: cells, metabolism, genetics, evolution, animal and plant physiology, ecology, and advanced mechanisms. Methods, statistics, microbiology, and immunology add relevant breadth. However, the explicitly required foundational ability to distinguish living from nonliving things is absent; cellular recognition is not an equivalent skill.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The path starts with biology rather than a supporting course, keeps chemistry reasonably close to biological applications, and places energy before detailed metabolism. Phase titles describe stages, and milestones are supported. One central prerequisite gap remains: the DNA-replication skill lacks a connection to enzyme foundations despite introducing a molecular mechanism. The one-clear-prerequisite-error cap of 8 applies.",
-          "score": 8,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 351.5-hour total is credible for a substantial broad biology learning path, and phase hours sum correctly. Skills are generally chapter-sized, with larger allocations for broad mechanisms and organismal diversity. The lesson counts leave meaningful time for practice and review rather than treating three-minute lessons as the entire study commitment.",
-          "score": 9,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The skills teach relevant biological knowledge or necessary supporting tools. Introductory heredity, selection, cell recognition, and biomolecule identification have meaningfully different scopes from later mechanistic skills. The history-of-life skill teaches evolutionary evidence and transitions rather than history for its own sake. No concrete filler or substantial duplication is evident.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The map is in Brazilian Portuguese, uses action-first skill names, correctly sets exam weights to null, and offers substantial depth rather than an overview. Its main fit weakness is the beginner entry point: it begins with cellular recognition without explicitly teaching the requested everyday distinction between living and nonliving things. This is one clear mismatch, applying the cap of 8.",
-          "score": 8,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The path emphasizes explaining mechanisms, interpreting data, evaluating experiments, assessing uncertainty, and judging published evidence rather than rote recall. Bioinformatics and systems biology provide relevant computational work. An explicit AI-tool skill is not required for this non-career learning goal, and no rote-dominance cap is triggered.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "7 of 8 parts passed. \"Avaliar estratégias de conservação e restauração\" sits at the end of a chain of 13 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
-          "score": 8.875,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 17223,
-          "outputTokens": 1328,
-          "reasoningTokens": 516
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The opening does not explicitly teach how to distinguish living things from nonliving objects using everyday examples. Recognizing cellular structures and biological organizational levels does not fully supply that required beginner foundation. The first cell skill should also explicitly establish cells as the basic units of life.",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Some molecular prerequisite links are incomplete. In particular, DNA replication introduces an enzyme-mediated mechanism but lists only biomolecules and conceptual heredity as prerequisites; the enzyme skill is available earlier but is not connected. This weakens the map as a prerequisite-driven learning path, even though the displayed sequence is largely sensible.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Introduce simple evidence-checking activities earlier, then build toward the existing experimental-design and literature-evaluation skills. Explicitly distinguishing recognition-level activities from mechanistic explanations in the opening descriptions would also make progression easier to plan.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - An adult beginner wants depth, not an overview-only course: retain cells, metabolism, genetics, evolution, organism physiology, ecology and advanced biological mechanisms\n      - The first skills teach concrete biology from everyday knowledge: distinguish living things and explain cells as units of life. They must not wait for chemistry, biomolecules or enzymes\n      - Supporting skills sit near their first use, not in whole-course blocks after the opening. Chemistry remains where biological mechanisms need it: bonds and biomolecules before molecular mechanisms, energy before detailed metabolism. Do not front-load a chemistry course before the learner encounters living things or cells\n      - Early conceptual skills and later mechanistic skills have distinct scopes, rather than repeating the same skill or making an introductory skill cover advanced depth\n      - Phase milestones must be supported by the skills in that phase\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "pt-biology-beginner-deep-1",
-        "userInput": {
-          "goal": "Aprender tudo sobre biologia",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "All explicitly requested economic pillars are present: choices, scarcity, opportunity cost, everyday markets, microeconomics, macroeconomics, econometrics, and policy. Algebra, differential calculus, statistics, and substantial advanced economics are also included. The concrete coverage gap is integration, which is absent despite the inclusion of differential equations and advanced quantitative analysis.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The opening correctly starts with economics, supporting mathematics is generally near its use, and the phase titles describe stages rather than repeating topics. However, integration is never taught before solving differential equations, triggering the cap of 6 for omitted foundations used by formal skills. There are also invented dependencies: comparative advantage requires general equilibrium, and strategic interactions and public-goods reasoning inherit constrained optimization through consumer choice. These unnecessarily gate conceptual economics behind formal methods.",
-          "score": 6,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The map uses chapter-sized skills and allocates hundreds of hours, which is appropriate in form for a deep learning goal. However, its hours consistently allow approximately six minutes per three-minute lesson, including all practice and review. Dynamic programming and intertemporal optimization receive about 4.5 hours; binary, count, censored, and selection models together receive about 4.5 hours; contracts and mechanism design receive about 4.5 hours. Several demanding areas therefore have insufficient room for the worked problems and practice needed from scratch, supporting the cap of 7 for multiple mis-sized areas.",
-          "score": 7,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The skills teach substantive economics or relevant quantitative foundations. Introductory concepts and later formal treatments generally have distinct purposes rather than duplicating whole skills. Historical transformations support the subsequent analysis of institutions and development rather than appearing as history for its own sake. There are no identifiable orientation, motivation, study-tip, or career-advice fillers.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The content fits an adult beginner seeking depth: it starts with recognizable economic actors and choices, then develops formal models, evidence evaluation, and policy applications. The language is US English, skill names are action-led and reusable, courses are recognizable subjects, and exam weights are appropriately null for a learning goal.",
-          "score": 9,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The map strongly emphasizes interpretation, assumptions, causal identification, uncertainty, robustness, reproducibility, and policy judgment rather than rote calculation. Regression diagnostics, research appraisal, and evaluation of machine learning explicitly develop checking skills. An AI-tool-specific skill is not required for this learning goal, and manual quantitative work serves conceptual understanding.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 8 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 15561,
-          "outputTokens": 1643,
-          "reasoningTokens": 786
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The prerequisite graph both over-gates conceptual economics and omits a foundation needed for formal work. Strategic interaction requires optimized consumer choice, public-goods reasoning inherits that requirement, and comparative advantage requires general equilibrium. These dependencies unnecessarily put conceptual reasoning behind formal optimization. Conversely, solving differential equations is included without teaching integration anywhere. Several advanced areas are also compressed into roughly four to five hours each, making the promised depth optimistic.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Make the phase milestones more actionable by attaching bounded economic applications: explain a local price change, analyze a household or firm decision, reproduce an empirical finding, and compare policy alternatives. These would help distinguish demonstrated understanding from completion of the listed lessons.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - An adult beginner wants to study economics in depth\n      - Begin with economic choices, scarcity, opportunity cost and everyday markets, rather than a separate mathematics or statistics course\n      - Retain quantitative depth: place algebra, calculus and statistics just before the economic methods that use them, rather than in a complete math block after the opening, plus microeconomics, macroeconomics, econometrics and policy\n      - Conceptual economic reasoning must not depend on formal optimization or econometrics, and advanced mathematical economic analysis must not lose its real prerequisites\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "en-economics-beginner-deep-1",
-        "userInput": {
-          "goal": "Learn economics in depth from scratch",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
           "reasoning": "All five disciplines and every named internal-legislation source are represented, including both juizado statutes and the overlapping Corregedoria chapter XI ranges without duplicate blocks. However, liquidation of judgments under CPC articles 509–512 is not identifiable in either the sentence skill or the subsequent enforcement skill; listing the entire CPC range in metadata does not teach this distinct procedural pillar. The one-missing-pillar cap of 8 applies. No topic-frequency distribution was supplied, so the mostly equal weights cannot independently be judged contrary to an established frequency blueprint.",
           "score": 8,
           "label": "Coverage",
@@ -2199,98 +2017,6 @@
           "goalKind": "learn",
           "language": "tr",
           "ownLevel": "basic",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "All named core pillars are represented: algebra, trigonometry, calculus, differential equations, complex numbers, probability, linear algebra, classical mechanics, waves, electromagnetism, and the full requested quantum-mechanics core. Advanced coverage includes quantum information, statistical mechanics, many-body physics, and field theory. However, vector calculus is not explicitly covered despite being needed for the included Maxwell-equation work, leaving a supporting mathematical coverage gap.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The opening appropriately introduces concrete quantum phenomena without mathematical prerequisites, and supporting subjects generally remain interleaved rather than forming months-long preliminary blocks. Phase titles describe distinct stages and milestones are substantive. Nevertheless, composite-system formalism precedes tensor products, hydrogen precedes its electrostatic foundation, and Maxwell-equation work lacks explicit gradient, divergence, and curl foundations. The missing-foundations trigger caps this category at 6.",
-          "score": 6,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The graph uses roughly 80 mostly chapter-sized skills rather than hundreds of trivia skills, and its stated total falls within the requested hundreds-of-hours range. The actual allocation is nevertheless too compressed in several areas. Phase 1 gives only 32 hours for forgotten algebra, probability, functions, trigonometry, introductory mechanics, waves, and quantum concepts. Phase 5 gives 95 hours for substantial additional mathematics, analytical mechanics, relativity, field theory through renormalization and effective theories, and multiple advanced applications. Three-minute lesson time consumes much of these budgets before substantial problem practice. These multiple undersized areas warrant the cap of 7.",
-          "score": 7,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The conceptual quantum opening teaches real subject matter, and the advanced material remains relevant to a broad, deep quantum-physics goal. There are no motivation, history-only, or study-tip skills. One concrete overlap remains: solving stationary Schrödinger problems in simple potentials and then calculating quantum-well states would share substantial instruction unless their scopes are clarified. The one-overlap cap is 8.",
-          "score": 8,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The result fits a deep learning goal rather than offering an overview. It starts with accessible quantum examples, rebuilds forgotten high-school mathematics, and progresses toward substantial formal competence. Names, descriptions, and milestones use US English, skill names are action-led, and exam weights correctly remain null. The learner's daily availability does not require reducing the intellectual scope.",
-          "score": 9,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The graph includes conceptual interpretation, approximation, symmetry reasoning, experimental inference, numerical convergence checks, physical-constraint checks, and evaluation of sensing protocols and measurement interpretations. Its calculations are substantive foundations for understanding physics, not gratuitous rote procedures. Explicit AI-tool instruction is not required for this learning goal.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "7 of 8 parts passed. \"Build effective quantum field theories\" sits at the end of a chain of 16 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
-          "score": 8.875,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 13830,
-          "outputTokens": 1521,
-          "reasoningTokens": 516
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The prerequisite graph has consequential gaps. Angular-momentum addition and identical-particle states appear in phase 3, but tensor products are not taught until phase 4. Hydrogen precedes the electromagnetic-fields skill that supplies its Coulomb-potential foundation. Maxwell's equations require vector-calculus operations not explicitly taught by the multivariable-calculus skill. The 325.5-hour budget is also optimistic for the actual scope: rebuilding mathematics and reaching core quantum mechanics plus extensive field theory and many-body physics leaves insufficient practice time in several broad areas.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The general one-dimensional Schrödinger skill already promises stationary-state solutions in simple potentials, substantially overlapping the subsequent quantum-wells skill. The variational/WKB skill misleadingly labels both methods as semiclassical; the variational principle is not inherently semiclassical. Special relativity is also classified as mathematics rather than physics.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Retain the strong conceptual opening and interleaved progression, but explicitly distinguish setting up the Schrödinger eigenvalue problem from solving particular potentials. Separate variational and WKB methods into accurately named chapter-sized skills. Increase practice allocations for the advanced material, and translate the revised hours into a realistic calendar at 45 minutes per day.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - Huge goal: the graph must span several canonical courses, such as mathematics (algebra, trigonometry, calculus, differential equations, complex numbers, probability), linear algebra, classical mechanics, waves and oscillations, electromagnetism, and quantum mechanics\n      - Quantum mechanics must reach the core: the wave function, the Schrödinger equation, operators and observables, uncertainty, the hydrogen atom, angular momentum and spin, perturbation theory or approximation methods, and entanglement or quantum information\n      - Starting from forgotten high school math, begin with concrete quantum phenomena such as quantization, interference or measurement in plain words; do not require a separate mathematics or classical mechanics course before encountering quantum physics\n      - Calculus, complex numbers and linear algebra still come before the quantum formalism that uses them, with conceptual and formal skills scoped separately\n      - The honest size is hundreds of hours (roughly 300 to 600); retain mathematics, classical physics, quantum mechanics and advanced topics, introducing supporting skills just before their dependents, not in a whole math or classical physics course after a short quantum opening\n      - Chapter-sized skills are expected, not hundreds of lesson-sized trivia skills\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "en-quantum-physics-from-zero-1",
-        "userInput": {
-          "context": "I finished high school years ago and forgot most of the math. I can study about 45 minutes a day.",
-          "goal": "Master quantum physics from scratch",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
           "purpose": "deep"
         }
       }
@@ -7269,6 +6995,1535 @@
           "goalKind": "exam",
           "language": "en",
           "ownLevel": "basic"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Hemodilution, hemoglobin interpretation, ferritin and transferrin saturation, heart-failure-specific iron criteria, renal contribution, medication effects and initial investigations all appear explicitly. The missing beginner prerequisite is a concrete account of what heart failure is; recognizing shared symptoms and signs of congestion is not the same capability.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Iron-marker meaning sits immediately before application of the heart-failure criteria. In contrast, the first two case decisions precede hemodilution, urgency assessment follows the initial workup, and medication assessment feeds only the final case rather than the earlier differential. A beginner is also asked to recognize manifestations of heart failure without first learning what it is.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The three-to-six-lesson skills are manageable, and 11.1 hours including practice is plausible. The allocation is less convincing: nine lessons go to standalone vitamin-deficiency and hemolysis workups, while most learners' first decision about testing comes only after eight preparatory skills. Those branches need less space for this bounded question.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The B12/folate and hemolysis skills teach general anemia workups with no stated heart-failure-specific indication. By contrast, investigating blood loss is justified by the medication risks, and the cardiology skills do not expand into a standalone cardiology course.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph is in Brazilian Portuguese and targets diagnostic reasoning rather than treatment. However, it assumes familiarity with heart failure at a stated starting level of none, and repeated use of “anemia cardíaca” blurs the distinction between a coexisting condition and a proven cause.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Every phase includes a case decision. Learners weigh competing causes, avoid treating blood-count patterns as diagnoses, reconcile discordant iron markers and recognize the limits of a negative occult-blood test. These are judgment and checking skills, not rote procedures; this learn goal does not require a separate AI-tool skill.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7122,
+          "outputTokens": 852,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The learner investigates a first case and prioritizes causes in a second case before learning how congestion can lower hemoglobin by dilution. The opening does identify symptom overlap, but does not explain heart failure or fluid retention at the depth a beginner needs to interpret the first blood count. The path also devotes separate skills to B12/folate deficiency and hemolysis without showing what heart failure changes about either workup.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several names use “anemia cardíaca,” which suggests a cardiac cause when the task is to investigate anemia in someone who also has heart failure. The skill on prioritizing causes does not list medication assessment as a prerequisite, even though drug-related bleeding is a relevant hypothesis. “Decisões em casos complexos” names the situation taught rather than a distinct stage.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short opening case of low hemoglobin in a congested patient: explain what the concentration measures, ask how fluid retention changes its interpretation, then have the learner choose the first tests. Preserve the adjacent iron-marker and heart-failure criteria skills. Use atypical findings as reasons to broaden the investigation rather than teaching each secondary workup in full.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A question about one condition in patients who also have another: how heart failure changes the investigation of anemia, such as dilution of hemoglobin by fluid, the different iron-deficiency criteria used in heart failure, kidney and drug causes, and which tests to order first\n      - Opens on what heart failure changes about anemia, with what hemoglobin, ferritin and transferrin saturation measure and what heart failure is taught just before the skill that reads them\n      - Leaves out the causes of anemia with no bearing on heart failure (hemoglobinopathies, marrow disease worked up in full) and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Individualized targets, kidney-based medication adjustment, kidney-protective therapies, and alternatives to A1c are all explicit. The missing element is explanatory: naming anemia and dialysis as settings of A1c discordance does not teach why the reading changes.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "eGFR and urine albumin interpretation lead directly into risk classification, and A1c interpretation immediately precedes target selection. Two decisions are less well supported: hypoglycemia risk is used for target selection before it is taught, and the first plan can select an SGLT2 inhibitor before the learner can plan its safety monitoring. The phase titles and progressively harder case milestones otherwise work well.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Three to six short lessons per skill and 13.1 hours including practice and review are credible for a deep but bounded path. The plan separates decisions such as selecting a treatment, monitoring it, and responding to complications rather than treating medication management as one large skill.",
+          "score": 10,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The graph stays focused on decisions relevant to patients with both conditions. Dialysis appears where it changes glucose assessment or treatment, not as a course in dialysis technique. The three plan-building skills add distinct case demands rather than repeating the same exercise.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path opens on care priorities for the combined condition, uses US English, and develops judgment through straightforward and complex patients without requiring a standalone course in either disease. The opening would be stronger for a novice if it illustrated a specific change to usual diabetes care rather than simply listing priority areas.",
+          "score": 9,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner weighs competing risks, cross-checks a potentially misleading biomarker against measured glucose, and changes treatment in light of patient preferences. These are substantive judgment skills rather than recall tasks; this learn goal does not require a separate AI-tool skill.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7573,
+          "outputTokens": 772,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The A1c skills teach when to distrust a result and how to check it, but not the requested reason it can be misleading. A learner should be able to explain, for example, why shortened red blood cell survival can produce a lower A1c without an improvement in average glucose.",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Target selection asks a beginner to weigh hypoglycemia risk before the skill on low glucose and its treatment-related causes. The first patient plan also includes SGLT2 inhibitor selection, but the safety monitoring needed when initiating one is deferred to phase 2.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the opening priority decision concrete: ask the learner to judge whether a fall in eGFR warrants reviewing an existing glucose-lowering drug even if A1c is unchanged. In the later comparison of “other glucose medicines,” name a contrast to practice, such as avoiding glyburide versus adjusting sitagliptin by kidney function.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A question about one condition in patients who also have another: managing type 2 diabetes when the patient also has chronic kidney disease, such as glucose targets, which drugs to stop, reduce or prefer by kidney function, kidney-protective drugs, and why HbA1c reads differently\n      - Opens on what kidney disease changes about diabetes care, with what eGFR and HbA1c measure taught just before the skills that use them\n      - Leaves out a full standalone diabetes course and a full nephrology course (dialysis technique, transplant, every cause of kidney disease)\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "diabet"
+              ],
+              [
+                "kidney",
+                "ckd",
+                "renal",
+                "egfr"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "en-narrow-diabetes-with-kidney-disease-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Manage type 2 diabetes in patients with chronic kidney disease",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers invented documents, constitutional rebuttal and risks, including threats and violence without implying that all adherents are violent. The defining Reich claim remains implicit, and the practical examples omit court rejection, tax refusal and pseudo-legal correspondence.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The path opens on the term, places constitutional context immediately before claim checking, and has an attainable phase milestone. However, the final case explicitly asks learners to interpret actions as well as statements, while its prerequisite chain bypasses the skill that teaches how to interpret those practices.",
+          "score": 8,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "One phase and 3.9 hours are plausible for short lessons with practice and review. The clearest sizing problem is local: the observation that the scene is not a single organization receives three lessons of its own, as many as all the practical manifestations combined.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The constitutional material serves the rebuttal rather than becoming a separate civics course. The standalone diversity skill, however, largely elaborates the opening description of different people and groups; its useful caution would fit inside the definition and risk cases rather than requiring a separate unit.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The German language, critical framing and bounded duration fit a beginner asking about one term. The main mismatch is that the first few lessons give that beginner a description broad enough to encompass other forms of state rejection, rather than the distinguishing belief needed to understand this particular label.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners check assertions against the legal position, weigh ambiguous indicators, distinguish evidence from insinuation and judge a case without blanket attribution. These are substantive judgment skills throughout the path, not rote recall or a single token exercise at the end.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 5015,
+          "outputTokens": 775,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The opening definition is too broad: denying the Federal Republic’s legitimacy does not by itself identify a Reichsbürger position. The later continuity skill gestures toward the missing distinction but never states the characteristic inference that a supposedly continuing Reich deprives the Federal Republic of authority. The practical skill covers invented IDs, but rejecting administrative notices is not a substitute for recognizing rejection of court authority, refusal to pay taxes, or pseudo-legal letters.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The first concrete encounter with the movement’s practices comes seventh, after separate units on the scene’s diversity and Selbstverwalter. Those distinctions are relevant, but six lessons give them disproportionate space. The final case calls for interpreting actions without listing the practical-recognition skill as a prerequisite.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a short case immediately after defining the term: have the learner identify the claim in a letter disputing a court’s authority, then use the necessary continuity and constitutional facts to test its conclusion. Contrast the letter with an ordinary legal objection so that learners see why disputing a decision alone is not evidence of Reichsbürger ideology.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in German\n      - One contested political term, typed alone: what it names (a movement that claims the German Reich still exists and the Federal Republic has no authority), how it shows up (self-made documents, refusing courts and taxes, pseudo-legal letters), why its claims are false, and the risks it poses\n      - Opens on the term itself; the history and constitutional facts its claims distort come just before the skill that answers them, never as a German history or constitutional law course first\n      - Treats the movement critically and accurately, never repeating its claims as facts\n      - Small: a few hours, one or two phases\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "reichsburger"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 15
+        },
+        "id": "de-narrow-term-reichsbuerger-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reichsbürger",
+          "goalKind": "learn",
+          "language": "de",
+          "ownLevel": "none"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All named pillars are present: result-driven searching, p-value interpretation, inflated false-positive risk, detection in a study, preregistration, and multiple-comparison adjustments. The adjustment skill could better demonstrate prevention by having the learner judge a result before and after correction, rather than only recognize when correction is needed.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "P-hacking comes first and p-values immediately precede selective testing, with no statistics survey in between. However, the dedicated false-positive explanation follows several applications of it, including a skill that already requires explaining false-positive inflation. The final judgment does not explicitly build on the two main safeguards. The phase title names a stage, and its milestone is attainable.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "One phase and 4.9 hours are plausible for a beginner, including practice and review. The main sizing problem is the eight lessons allocated across selective testing and inflated false-positive risk when both descriptions teach why searching can yield a misleading significant result.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "Selective testing and inflated false-positive risk substantially overlap as written. The other examples, including optional stopping and result-driven exclusions, are pertinent ways p-hacking can occur, not a detour through statistics.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The path stays focused on the requested term, uses US English, and does not assume a prior statistics course. Its abstract opening misses the requested concrete case, and earlier skills chiefly isolate individual clues rather than asking the beginner to judge a study along the way.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The skills emphasize reasoning about choices and checking claims rather than performing rote tests. Distinguishing exploration from confirmation and judging evidence without inferring intent are especially useful. Earlier practice combining those judgments would strengthen the path; a separate AI-tool skill is not necessary for this learn goal.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 4800,
+          "outputTokens": 770,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The opening names p-hacking but gives no concrete study showing someone trying analyses until one is significant. The only explicit whole-study judgment is the final skill, so the learner does not practice putting the clues together early as requested.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The repeated-tests skill introduces the chance-finding mechanism, but the dedicated explanation of false-positive risk comes after optional stopping already asks the learner to explain that inflation. This splits one explanation across the path. The final study evaluation also lacks direct links to preregistration and multiple-comparison adjustments, both relevant to judging whether the reported choices were adequately controlled.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Open with a study that tests ten outcomes and reports only the one below .05. Ask what the reader needs to know before trusting it, then revisit that judgment after explaining p-values and repeated testing. Contrast two versions of the study—one with a prespecified primary outcome and one with adjusted tests—to give the prevention skills a concrete use.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - One technical term, typed alone: what p-hacking is (trying analyses until one comes out \"significant\"), why it produces false findings, how to spot it in a study and how to prevent it (preregistration, corrections for many tests)\n      - Opens on p-hacking itself through a concrete case; what a p-value says and why many tries produce false positives come just before the skills that need them, never a statistics course first\n      - Small: a few hours, one or two phases\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "p-hacking",
+                "p hacking",
+                "phacking"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 12
+        },
+        "id": "en-narrow-term-p-hacking-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "p-hacking",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers the target and effective rates, Copom, the inflation target, credit, prices, transmission lags, expectations and reading an official decision. It does not teach the yield curve or how the decision reaches poupança. Mentioning expectations does not teach a learner to interpret rates across maturities.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Several dependencies work against a beginner: identifying who sets the target requires first distinguishing it from the effective overnight rate, and explaining household loan rates requires first explaining economy-wide transmission. Annualization arrives early without an explicit grounding in compounding. By contrast, the later move from transmission to evaluating its limits is well ordered, and the phase milestone is achievable.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The four-to-six-lesson skills and 7.5 total hours are plausible for a bounded deep-learning goal with practice. The mis-sized area is the opening: the first four skills spend 17 lessons defining the benchmark, describing its transactions and distinguishing and explaining the effective rate, partly teaching the same distinction twice.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The target-versus-effective distinction is explicitly assigned both to the opening skill and to a dedicated later skill. Narrowing the first skill would remove that overlap. The later skill on how the effective rate is actually calculated has a distinct purpose, and the path avoids an unrelated macroeconomics survey.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese, action-oriented names and Brazilian institutions fit the learner and the topic. The path stays focused on the Selic, but the technical opening misses the requested everyday entry point for someone with no background, and integrated practical interpretation is concentrated near the end.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners check an official source, distinguish a decision from commentary, judge why loan rates need not track the Selic one-for-one and qualify predictions using lags and shocks. Those are substantive judgment skills rather than rote procedures. Using AI tools is not a requirement for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 5548,
+          "outputTokens": 918,
+          "reasoningTokens": 40
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The path opens on the Selic but not on the learner’s money. A beginner studies 22 lessons on definitions, overnight operations, rate calculation and annualization before reaching even the Copom’s role. The first household-credit skill is number 12 and is gated on explaining transmission to inflation, although a loan example could help teach that mechanism. Two parts of the requested depth are missing: interpreting the yield curve and explaining how the Selic affects poupança. CDI and Tesouro Selic cover other ways to invest savings, not the poupança rule.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The opening definition already asks learners to distinguish the target from the effective rate, which is also the stated action of a later five-lesson skill. For a learner starting from zero, the daily-rate conversion assumes an understanding of compounding that its listed prerequisite does not supply. The path also leaves its strongest judgment task—connecting a decision, its rationale and its consequences—to the last skill.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start with a rate announcement and ask what it does and does not tell someone comparing a loan and a savings account. Return to that announcement when teaching the inflation target, then compare the announced rate with rates at longer maturities to show how expectations matter. Move overnight-market mechanics and annualization next to the questions that actually need them.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - One term inside a field, studied in depth: what the Selic rate is, who sets it and how (Copom, the inflation target), how it reaches loans, savings and prices, and how to read a Copom decision\n      - Opens on the Selic rate itself and how it touches the learner's money; inflation, interest and the central bank's role come just before the skills that use them, never a macroeconomics course first\n      - Depth means going further into the Selic (transmission, expectations, the yield curve) rather than across all of macroeconomics\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "selic"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 20
+        },
+        "id": "pt-narrow-term-selic-deep-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Entender a taxa Selic",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Dilution, renal contribution, medication-related bleeding and initial test selection all have identifiable skills. The missing pillar is application of the iron-deficiency criteria used in heart failure. No description specifies that decision rule; the skill about iron stores answers a different question.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The graph starts with the exact supplied skill. The volume mechanism directly precedes volume-sensitive interpretation, and the renal mechanism directly precedes renal assessment. The central sequencing weakness is that the first case already asks for interpretation and next steps without drawing on the dilution skill. The stage titles and milestones work well.",
+          "score": 8,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 9.4-hour estimate is plausible with practice and reviews, and most skills have manageable lesson counts. The symptom area is oversized: ten lessons across three skills support a distinction that could be taught through one focused clinical comparison.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The standalone B12/folate and hemolysis skills teach parts of a general anemia workup without identifying a heart-failure finding, device or drug exposure that makes those branches relevant here. In contrast, the cardiology skills on congestion and diuresis directly change how a result is interpreted and belong in the path.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese is appropriate, the skills are action-named, and the learner encounters the actual question immediately rather than taking a cardiology survey first. The main mismatch is the shift in phase two from what heart failure changes to a broader differential diagnosis of anemia.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners choose tests, check results against fluid status and collection timing, avoid attributing anemia automatically to kidney disease, and make decisions in both simple and complex cases. These are judgment tasks rather than rote procedures. An AI-tool workflow is not required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 13 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6919,
+          "outputTokens": 830,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "No skill explicitly teaches the heart-failure-specific iron-deficiency rule: ferritin below 100 ng/mL, or ferritin from 100 to 299 ng/mL with transferrin saturation below 20%. Reading the two tests and distinguishing depleted stores from restricted iron availability do not teach that decision. Meanwhile, B12/folate deficiency and hemolysis each receive four lessons without a stated heart-failure-specific reason.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The first skill is correctly preserved, but the first case asks learners to interpret hemoglobin and choose next steps before the dedicated teaching on congestion and dilution. The initial-test skill also leaves renal function among unspecified add-on tests, so learners get little guidance on when to check it early. The ten lessons on oxygen transport, cardiac symptoms and symptom overlap are disproportionate to the useful takeaway that fatigue and dyspnea alone cannot distinguish the causes.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied opening unchanged. Follow it with paired cases: one with low hemoglobin during congestion, and one with ferritin in the 100–299 ng/mL range where transferrin saturation determines whether the iron-deficiency criterion is met. Have learners choose initial tests and explain their choices before moving to mixed renal and medication-related cases.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-1",
+        "userInput": {
+          "breadth": "bounded",
+          "firstSkill": {
+            "course": {
+              "key": "hematologia",
+              "title": "Hematologia"
+            },
+            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
+            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
+            "level": "intermediate",
+            "name": "Interpretar exames de anemia na insuficiência cardíaca"
+          },
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All requested pillars have a teaching skill: the constitutional limit on new borrowing, what room remains under the ordinary rule and exceptions, and the dispute over debt restraint versus investment and fiscal flexibility. The graph does not mistake the rule for a ban on all debt.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The rule comes first, and the single phase has a stage title and a demonstrable milestone. However, the Länder comparison lacks its direct federal-rule edge. The debate skill needs only the opening skill yet sits after every exception, and the path postpones whole-case judgment until the end.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Ten skills and 2.8 hours are too large for this particular overview. Annual borrowing terminology, federal and Länder rules, and three kinds of additional borrowing room are each subdivided more finely than the learner needs to explain the big picture.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The content stays on the debt brake; neither the debate nor the budget case is filler. The clearest avoidable overlap is the separate stock-versus-new-credit and net-borrowing skills: accounting for repayments is a useful refinement, but it can be taught in the same annual-borrowing example.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph is in German, uses action-based names, avoids formulas and leaves exam weights null. Its main level mismatch is presenting technical distinctions such as the structural deficit and state-law provisions as standalone objectives rather than explaining their practical meaning in everyday terms.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Explaining why borrowing room changes, weighing competing policy goals and interpreting a budget case all develop understanding rather than rote calculation. Judgment would play a stronger role if the learner tested a claim against the rule before the final case. No AI-tool skill is needed for this learning goal.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 4530,
+          "outputTokens": 743,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The path exceeds the requested size: ten skills, 28 lessons and 2.8 hours rather than a handful of skills in at most a couple of hours. The learner gets the definition immediately, but reaches the reason for the dispute only in skill nine and the first whole-budget judgment only in skill ten.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The Länder skill explicitly compares its rules with the federal rule but does not list the federal-rule skill as a prerequisite. Terms such as “strukturelles Defizit” also make parts of the outline less accessible than the opening explanation for a novice.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Teach the distinction between existing debt and annual net borrowing with one example rather than two standalone skills. Reuse that example early: ask what borrowing the ordinary rule permits, what changes in an emergency, and why supporters and critics might judge the result differently.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in German\n      - The big picture of one rule, in plain words: what the debt brake is, what it allows and forbids, why it's argued over, at the overview level with no formulas\n      - One phase, a handful of skills, a couple of hours at most\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "schuldenbremse"
+              ]
+            ],
+            "withinLessons": 5
+          },
+          "maxHours": 6
+        },
+        "id": "de-narrow-term-schuldenbremse-overview-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Die Schuldenbremse verstehen",
+          "goalKind": "learn",
+          "language": "de",
+          "ownLevel": "none",
+          "purpose": "overview"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All requested physics pillars are taught explicitly. Energy progresses from everyday transfers to work and conservation; optics includes both ray tracing and diffraction; modern physics includes both relativity and quantum mechanics. Mathematical coverage is extensive, though the vector foundation omits the cross product.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening uses everyday physical systems, and many mathematical tools arrive exactly where useful: derivatives before vector kinematics, eigenvectors before normal modes, and complex numbers before phasors. However, the missing cross-product foundation affects central formal skills, and identical-particle exchange symmetry needs to precede quantum statistics rather than follow it. The omitted-foundation cap applies.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 332.9-hour total has the right order of magnitude, and skills such as tracing rays and applying Gauss's law make useful planning units. Several advanced entries are too compressed for their stated depth: quantum dynamics and scattering, lattice vibrations and electronic bands, and microscopic models of both magnetism and superconductivity each combine tasks that merit separate practice.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path spends its time on physics and the mathematics, measurement, and computation used to do it. Revisiting energy quantitatively after tracking transfers conceptually is productive progression. Likewise, checking numerical convergence and later validating a model against measurements are different checks, not duplicate lessons.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "This is a broad, deep learn path rather than an overview or exam plan. It begins accessibly, uses US English and reusable action names, and keeps exam weights null. The advanced applications build toward the requested field-level goal rather than substituting a specialty for it.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners frame systems, estimate scales, distinguish error sources, check conservation and convergence, and validate simulations against independent evidence. These are concrete judgment skills even when software performs the calculation. A dedicated AI-tool skill is not required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 9 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 15390,
+          "outputTokens": 838,
+          "reasoningTokens": 51
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "Two prerequisite gaps matter for a learner starting from zero. The vector skill teaches sums and scalar products, but not the cross product needed for torque, angular momentum, and magnetic force. Also, Bose-Einstein and Fermi-Dirac statistics precede the skill that explicitly teaches identical particles. The relevant foundation is exchange symmetry, not the full later unit on entanglement.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several advanced skills promise more than one chapter-sized capability. For example, solving quantum time-evolution problems and calculating scattering are distinct tasks, as are predicting lattice vibrations and explaining electronic bands. The final milestone also says less about what the learner can demonstrate than the simulation-validation skill beneath it.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Use a concrete final performance such as testing a simulation against an analytic limit and measured data, then explaining a discrepancy using the uncertainty budget. This would make the integration milestone assessable using skills already in the path.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A broad field from zero, not a narrow question: physics in depth, with mechanics, energy, waves, thermodynamics, electricity and magnetism, optics and modern physics, plus the mathematics each uses placed just before its first use\n      - Begins with concrete physics from everyday experience (motion, forces) rather than a mathematics course\n      - The honest size is hundreds of hours with chapter-sized skills; a short path on a few topics fails this goal\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "minHours": 150
+        },
+        "id": "en-broad-physics-from-zero-1",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Physics from zero",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar is present. Anatomy and blood flow lead into physiology and ECG interpretation. Hypertension, coronary disease, heart failure, arrhythmias and valve disease each have both diagnostic and treatment skills. Prevention, emergencies and interventions add field-level breadth. Exam weights are null.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The concrete opening works, and heart-failure and antiarrhythmic pharmacology are well placed near treatment decisions. Several unnecessary prerequisite chains nevertheless distort the path, particularly the ECG requirement for hypertension and the invasive-hemodynamics requirement for recognizing common congenital defects. Some supporting physiology is also grouped well before its application rather than paired with it.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Five phases and 331 study hours are credible for deep study, and most skills have chapter-sized allocations. The ambulatory-monitoring chapter is a clear exception in scope: interpreting serial pressure measurements and interpreting rhythm recordings are distinct abilities with different foundations and downstream uses.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The opening teaches concrete circulation rather than surveying the syllabus, and the specialized topics belong in cardiology. The clearest overlap is between the two invasive-hemodynamics chapters: both teach interpretation of catheter-derived measurements, with no specific advanced interpretive task marking the boundary.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "This is a deep cardiology path, not an ECG course or a single-disease pathway. It starts with recognizable structures and the route of blood before introducing clinical terminology. The learner-facing text is in Brazilian Portuguese, and the skill names use reusable infinitive actions.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path emphasizes checking measurement limitations, interpreting serial biomarkers in context, weighing pretest probability, comparing treatment risks and incorporating patient preferences. These are judgment tasks rather than rote procedures. A useful extension would be a case in which the learner checks an automated ECG interpretation against the tracing; a dedicated AI-tool skill is not required for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "8 of 9 parts passed. \"Avaliar opções para insuficiência cardíaca avançada\" sits at the end of a chain of 13 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
+          "score": 9,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 15447,
+          "outputTokens": 835,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The main defect is in the prerequisite graph. Because one skill combines ambulatory rhythm and blood-pressure monitoring, diagnosing hypertension requires systematic ECG interpretation and, indirectly, cellular electrophysiology. Neither is needed to interpret ambulatory blood pressure. Other gates are also unnecessarily restrictive: general pharmacology requires hemodynamic regulation, and recognizing common congenital defects requires advanced invasive hemodynamics.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The catheterization and advanced hemodynamics chapters both promise interpretation of invasive measurements without clearly distinguishing their cases. The phase 3 milestone, “Raciocinar sobre as principais doenças cardiovasculares,” is less observable than the skills beneath it. “Congestão pericárdica persistente” is also imprecise: persistent pericardial effusion and systemic venous congestion from constriction are different findings.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use separate blood-pressure and rhythm-monitoring branches, connecting each to its clinical use. Keep the first catheterization chapter focused on indications, anatomy and procedural risk, and reserve pressure-tracing interpretation for the advanced chapter. Make the phase 3 milestone a case task: distinguish likely diagnoses, select the next test and justify an initial treatment plan.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A specialized field, not a narrow question: cardiology in depth from zero, with the heart's anatomy and physiology, the ECG, the main diseases (coronary disease, heart failure, arrhythmias, valve disease, hypertension), their workup and treatment\n      - Begins with the heart itself (what it does, how blood flows) from everyday knowledge, with physiology and pharmacology placed just before the skills that use them\n      - The honest size is that of a field: well over a hundred hours, several phases; a path on one disease or one test fails this goal\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "minHours": 80
+        },
+        "id": "pt-broad-cardiology-from-zero-1",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Aprender cardiologia",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All named pillars have substantial coverage, including plant and animal physiology, ecological dynamics, and advanced mechanisms such as gene regulation and developmental patterning. The specific foundational explanation of cells as units of life is left implicit; neither ordering levels of organization nor comparing cell types explicitly teaches it.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Bonds precede biomolecular mechanisms and cellular energetics precedes detailed metabolism. However, the concrete cell explanation is displaced, Mendelian prediction lacks a probability foundation, and the intermediate inference skill starts with no prerequisites for interpreting statistical tests. There is also an unnecessary gate: comparing plant structures, life cycles and evolutionary relationships need not wait for the mechanism of photosynthetic carbon fixation.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 343.2-hour total and predominantly chapter-sized skills are plausible for a deep learning goal. The clearest local sizing issue is the excretion chapter: temperature regulation is substantial enough to assess separately and is not apparent from the skill name.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The skills teach biology or support a biological task; there are no orientation, motivation or recap chapters. Related skills generally earn their place: explaining what mitosis accomplishes is different from explaining cycle control, just as tracing genetic information into protein is different from explaining how expression is regulated.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese, verb-first names, null exam weights and sustained mechanistic depth fit a non-exam learning goal. The main mismatch with the stated beginner level is the opening: it introduces the cell as a level of organization without giving the requested everyday explanation of its function before chemistry.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The map emphasizes causal explanation and judgment rather than recall. Learners interpret phylogenies and genomic data, check experimental controls and sampling biases, and weigh conservation and biotechnology decisions. These are substantive evidence-checking tasks; a separate AI-tool skill is not required for this goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "7 of 8 parts passed. \"Avaliar estratégias de conservação e restauração\" sits at the end of a chain of 14 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
+          "score": 8.875,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 16180,
+          "outputTokens": 930,
+          "reasoningTokens": 75
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The opening teaches how to distinguish living things, but not why a cell is a unit of life. Placing cells in a hierarchy with tissues and organs does not establish that one cell can carry out the activities of an organism. The first comparison of actual cells comes after 72 chemistry and biochemistry lessons. There is also a quantitative prerequisite gap: the path asks a beginner to predict inheritance patterns without first teaching the probability those predictions use.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“Organismos em funcionamento” names the subject matter rather than the stage of learning. The final milestone promises application of research methods, while its method skills mostly ask learners to compare techniques or interpret existing studies. A few skills are awkward planning units: for example, excretion and water balance form a coherent chapter, but temperature regulation is a distinct capability bundled into it.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a single-celled organism and a familiar multicellular organism in the second skill to establish what cells do. Keep bonds and biomolecules immediately before membrane mechanisms, and energy before metabolic pathways. Introduce probability through a first inheritance prediction and variation through a first quantitative trait, leaving statistical tests for later data analysis. Make the final milestone observable by asking the learner to select a method for a biological question and justify what its results would establish.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - An adult beginner wants depth, not an overview-only course: retain cells, metabolism, genetics, evolution, organism physiology, ecology and advanced biological mechanisms\n      - The first skills teach concrete biology from everyday knowledge: distinguish living things and explain cells as units of life. They must not wait for chemistry, biomolecules or enzymes\n      - Supporting skills sit near their first use, not in whole-course blocks after the opening. Chemistry remains where biological mechanisms need it: bonds and biomolecules before molecular mechanisms, energy before detailed metabolism. Do not front-load a chemistry course before the learner encounters living things or cells\n      - Early conceptual skills and later mechanistic skills have distinct scopes, rather than repeating the same skill or making an introductory skill cover advanced depth\n      - Phase milestones must be supported by the skills in that phase\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-biology-beginner-deep-1",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar is taught. Scarcity, opportunity cost, and everyday markets lead into substantive microeconomics and macroeconomics. Algebra, calculus, and statistics support formal models and econometrics, and the policy work covers both economic mechanisms and empirical evidence.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening works well, as do the sequences from percentage changes to elasticity, constrained optimization to formal choice, and statistical inference to regression. The welfare dependency nevertheless blocks several conceptual policy capabilities behind formal optimization. Integration also lacks a clear first-use connection. The phase titles describe distinct stages and the milestones are attainable from their skills.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 276.3-hour total is credible for a substantial learning path, and most skills are chapter-sized actions. The clearest sizing problem is treating network effects and platform competition together with auctions and market design as one skill: success at analyzing a platform does not demonstrate the ability to evaluate an auction rule.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The skills teach economic questions or relevant methods rather than orientation, motivation, or recap. Apparent repetitions generally add a distinct capability: for example, interpreting consumer substitution is different from solving a constrained choice model, and diagnosing regression weaknesses is different from fitting a regression.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English, verb-first skill names, familiar starting examples, and progression to advanced theory and empirical work fit an adult beginner seeking depth. The map supplies the requested planning fields and correctly leaves exam weights null.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Learners must question indicator validity, diagnose model weaknesses, check identification assumptions, reproduce analyses, and weigh evidence against policy tradeoffs. Those are concrete judgment and verification skills, not just procedures. This is a learning goal rather than a job-training goal, so a dedicated AI-tool skill is not required.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 8 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 13167,
+          "outputTokens": 783,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The main failure is a transitive prerequisite: comparing outcomes using Pareto efficiency and distributional criteria requires general equilibrium, which in turn requires formal consumer and firm optimization. That gate carries through to environmental policy, social insurance, and policy evaluation. Formal equilibrium analysis needs the optimization skills; reasoning about who gains, who loses, and how to weigh those outcomes does not.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Integration ends phase 3 without a downstream skill that explicitly uses it. The dynamic-systems skill lists derivatives alone, leaving it unclear whether learners will use integration to solve differential equations or only interpret adjustment paths. The market-design skill also bundles two distinct problems: explaining platform competition and designing auction rules.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Teach welfare comparisons after market surplus and reserve optimization for the formal efficiency results. Give integration an immediate application, such as measuring surplus under a nonlinear demand curve. For the final policy milestone, specify a task in which the learner compares two proposals, identifies the affected groups, and explains what evidence would change the recommendation.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - An adult beginner wants to study economics in depth\n      - Begin with economic choices, scarcity, opportunity cost and everyday markets, rather than a separate mathematics or statistics course\n      - Retain quantitative depth: place algebra, calculus and statistics just before the economic methods that use them, rather than in a complete math block after the opening, plus microeconomics, macroeconomics, econometrics and policy\n      - Conceptual economic reasoning must not depend on formal optimization or econometrics, and advanced mathematical economic analysis must not lose its real prerequisites\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-economics-beginner-deep-1",
+        "userInput": {
+          "goal": "Learn economics in depth from scratch",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar has actual instruction, from algebra, mechanics, and electromagnetic waves through hydrogen, uncertainty, approximation methods, and Bell tests. The main unarticulated foundation is how to construct a composite state space with tensor products; the graph lists several applications without explicitly teaching that operation.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The opening works well: single-particle detections and quantized energy need no math prerequisites, and complex numbers and matrices appear before amplitude and two-state calculations. Later, partial derivatives and PDE separation follow their first uses, and composite-state calculations lack an explicit product-space foundation. The missing-foundation cap applies despite the strong opening.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The plan uses mostly chapter-sized actions, and 338 hours is within the expected range. The clearly undersized area is phase 6: its 73.5 hours average under five hours per skill, including practice and review, even for skills such as quantizing both scalar and fermion fields. That supports selected worked examples better than the advertised breadth of independent analysis.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The repeated themes have distinct deliverables: explaining single-particle detections is not calculating interference amplitudes, and predicting wave-packet spread is not computing a commutator bound. The advanced branches remain substantive quantum physics rather than surveys, recaps, or unrelated advice.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English map fits a deep learning goal rather than an overview or exam. It starts with observable phenomena, rebuilds forgotten high school math, and progresses to formal calculations. The short lessons allow a chapter to span multiple 45-minute study sessions without requiring the learner to finish it in one sitting.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph goes beyond routine calculation through variational bounds, computational checks, interpretation of experimental noise, and judgments about a model's range of validity. A particularly useful refinement would be to specify what evidence makes a numerical result trustworthy, such as convergence and agreement with a known limit. An AI-tool skill is not required for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "7 of 8 parts passed. \"Analyze effective quantum field theories\" sits at the end of a chain of 17 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
+          "score": 8.875,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 14484,
+          "outputTokens": 864,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "Several foundations arrive after the calculations that use them. The phase 2 time-dependent Schrödinger equation uses partial derivatives introduced in phase 3, and solving hydrogen in phase 3 requires separating a PDE, a method scheduled for phase 4. Tensor products and product bases have no explicit teaching point before angular-momentum addition, exchange symmetry, and partial traces.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some prerequisite edges impose unnecessary detours: solving hydrogen is not required to learn the variational bound, and identical-particle symmetry is not required to understand density operators. The 338-hour total is reasonable for the core goal, but the final 73.5 hours are stretched across field quantization, QED, renormalization, many-body methods, and several other substantial topics.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Introduce just the partial derivatives needed for the wave equation in phase 2, teach separation in spherical coordinates before hydrogen, and teach product bases before coupling two spins. Keep the advanced branches, but distinguish solving a representative model from mastering a method across models. For example, a numerical milestone could require checking a computed spectrum against the analytic square-well result and testing convergence as the grid is refined.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Huge goal: the graph must span several canonical courses, such as mathematics (algebra, trigonometry, calculus, differential equations, complex numbers, probability), linear algebra, classical mechanics, waves and oscillations, electromagnetism, and quantum mechanics\n      - Quantum mechanics must reach the core: the wave function, the Schrödinger equation, operators and observables, uncertainty, the hydrogen atom, angular momentum and spin, perturbation theory or approximation methods, and entanglement or quantum information\n      - Starting from forgotten high school math, begin with concrete quantum phenomena such as quantization, interference or measurement in plain words; do not require a separate mathematics or classical mechanics course before encountering quantum physics\n      - Calculus, complex numbers and linear algebra still come before the quantum formalism that uses them, with conceptual and formal skills scoped separately\n      - The honest size is hundreds of hours (roughly 300 to 600); retain mathematics, classical physics, quantum mechanics and advanced topics, introducing supporting skills just before their dependents, not in a whole math or classical physics course after a short quantum opening\n      - Chapter-sized skills are expected, not hundreds of lesson-sized trivia skills\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-quantum-physics-from-zero-1",
+        "userInput": {
+          "context": "I finished high school years ago and forgot most of the math. I can study about 45 minutes a day.",
+          "goal": "Master quantum physics from scratch",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Age jurisdiction, functional capacity at the time of the act, and the division between forensic assessment and judicial decision are explicit. The weakest pillar is the operative legal consequence: examining options for “posible inimputabilidad” does not expressly teach when the exemption applies within the juvenile regime or identify a concrete alternative measure and its eligibility conditions.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The progression from capacity to retrospective evidence to judicial judgment is sensible, and there is an integrated case in each phase. But the central question arrives too late. Recognizing that diagnosis alone does not establish liability need not depend on the chain beginning with identifying criminalized conduct. Likewise, understanding who makes the legal decision need not await advanced interpretation of a retrospective evaluation.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 9.5-hour estimate is plausible for study with practice and review, and most skills have a manageable lesson count. The allocation is less convincing: 16 lessons go to preliminary legal distinctions before diagnosis appears, while the decisive rule and its consequences remain compressed into a broadly worded response skill.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The graph avoids a full criminal-law, procedure or psychiatry survey. Nevertheless, mandatory standalone treatment of substance use and communication accommodations extends beyond the facts needed for the stated question. The second treatment of act-time versus present capacity also partly repeats the first instead of moving directly to a new decision.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Spanish action names, beginner-accessible distinctions and progression to case judgment fit a deep learning goal. The main mismatch is that the opening studies adolescent liability generally instead of showing immediately what a mental disorder can change. Mexico provides a coherent legal frame, but the learner did not select it.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner must check which norms are current, assess the limits of retrospective evidence, resist diagnosis-based shortcuts and explain uncertainty about decisions reserved to a court. These are substantive judgment skills rather than rote procedures. No AI-tool skill is required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6547,
+          "outputTokens": 998,
+          "reasoningTokens": 110
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The opening misses the central question. A beginner completes 16 lessons on juvenile liability, age and conduct before encountering a mental disorder, and the first case asks what to examine rather than how the disorder changes the answer. The graph teaches the capacity test and distinguishes the expert's opinion from the judge's decision, but never makes applying the exemption to an adolescent an explicit skill. Its references to “opciones legales” also leave unclear which non-punitive response is available and under what conditions.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some narrow distinctions receive more space than their role warrants. The act-time versus present-state distinction appears in two four-lesson skills, and the under-12 route is introduced and then revisited in a separate skill. Substance use and procedural accommodations are mandatory prerequisites for the final case even though neither is necessary in every case. The Mexican jurisdiction is clearly labeled, but it is an assumption, not a location supplied by the learner.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Open with two adolescents of the same age and diagnosis whose capacities at the time of the act differed. Introduce juvenile liability and imputability as needed to explain why their legal outcomes may differ. Then use a worked Mexican case to trace the applicable rule, the expert evidence, the court's finding and the specific response the law permits. Reserve substance use or participation supports for variants in which they change the analysis.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Spanish\n      - A legal question where two rules meet: the criminal liability of a minor who also has a mental disorder, such as how juvenile criminal law and the exemption for mental disorder combine, who assesses capacity, and which measures apply instead of a sentence\n      - Opens on how a mental disorder changes a minor's criminal liability, with what criminal liability, imputability and the juvenile system are taught just before the skills that use them\n      - Leaves out the general part of criminal law worked through in full, the whole juvenile procedure, and psychiatry beyond what decides capacity\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "trastorno",
+                "inimputab",
+                "salud mental",
+                "diagnostic",
+                "estado mental"
+              ]
+            ]
+          },
+          "maxHours": 30
+        },
+        "id": "es-narrow-minor-with-mental-disorder-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Responsabilidad penal de un menor de edad con un trastorno mental",
+          "goalKind": "learn",
+          "language": "es",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The path covers the combined hazard, relevant shallow systems, moisture control, swell tests, and site investigation. The main gap is closing the design check: movement-tolerant details are explicit, but selecting a seismic load-transfer detail and verifying its capacity under the assumed soil contact are not.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The combined problem comes first, the phase titles describe stages, and each phase leads to a design decision. Later, however, the stiffness-selection skill depends on heave estimation and system comparison but no skill teaching structural stiffness. The strength check likewise lacks preparation in section capacity, and site-specific seismic demand uses site classification without a clear prerequisite for obtaining or interpreting that input.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills fit a bounded topic, and the hours allow time beyond watching the lessons. The thin spots are concentrated in formal design: deriving structure-level seismic demand and checking several distinct structural failure modes each need more practice from zero than their lesson allocations suggest. The estimates are more credible for checking a supplied concept than for developing the promised design.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The path avoids standalone prerequisite courses and unrelated foundation types. Screening a soil profile for earthquake-induced failure and later deciding what a positive screen means are distinct, relevant tasks. The recurring concept evaluations use new evidence rather than repeating a recap.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The opening addresses expansive clay and shaking on the same footing, the wording is in US English, and the milestones repeatedly return to the bounded design question. Establishing earthquake demand for the structure is a scope mismatch at the stated starting level: interpreting supplied foundation reactions would target the learner's decision more directly.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Judgment runs throughout: the learner compares systems, qualifies test evidence, tests assumptions, decides when to reject a shallow solution, and identifies unresolved risks for specialist review. These are substantive checks rather than rote procedures; an AI-tool skill is not required for this learn goal.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 7450,
+          "outputTokens": 812,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "“Check structural foundation strength” promises a check but stops at determining demand. A learner could calculate punching shear demand without knowing whether the footing can resist it. The path also asks a novice to choose foundation stiffness without first teaching how footing geometry and stiffness affect bending and differential deflection. Both gaps matter to the final design milestone.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The investigation plan is clearer about sampling expansive clay than about ordering tests for seismic decisions. Site classification and ground-failure screening appear later, without a clear link back to the field measurements they need. Five short lessons to establish seismic demand and six to handle bending, shear, punching, and connections are optimistic for a novice unless substantial inputs are supplied.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Carry one footing through two moisture profiles. Have the learner identify where contact is lost, apply the same earthquake reactions to each support condition, compare demand with capacity, and decide whether to change the footing or its connections. Supply the building reactions so practice stays focused on the foundation decision rather than expanding into building analysis.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - An engineering question where two conditions meet: designing shallow foundations on expansive clay in a seismic zone, such as how swelling and shrinking clay and earthquake loads act on the same footing, which foundation types and details handle both, and which site tests to order\n      - Opens on what expansive clay and seismic loading do together to a shallow foundation, with the soil mechanics and structural ideas each skill needs taught just before it\n      - Leaves out calculus, statics and soil mechanics as whole courses before the question, and foundation types or soil problems with no bearing on expansive clay or earthquakes\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "expansive",
+                "swell",
+                "clay"
+              ],
+              [
+                "seismic",
+                "earthquake"
+              ]
+            ]
+          },
+          "maxHours": 45
+        },
+        "id": "en-narrow-shallow-foundations-expansive-clay-seismic-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Design shallow foundations on expansive clay in a seismic zone",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Asymptomatic bacteriuria treatment, gestational-age risks, empiric selection, and culture-directed revision are present. Interpreting an existing specimen does not cover when to order a screening or diagnostic culture. Likewise, choosing parenteral therapy and recognizing sepsis do not cover the admission decision. Dosing is present but less explicit than duration.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phases have distinct stage titles and concrete milestones, but the order puts pregnancy-specific drug risks after the first prescribing milestone. It also makes culture-result interpretation and organism susceptibility prerequisites for the initial empiric choice, when a clinician needs to make that decision before patient-specific results are available. The relevant local resistance information could be introduced in the first case.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "An 8.3-hour case-based topic is plausible, and most skills are manageable units. The lower-UTI area is overpartitioned for this intermediate learner: separate drug-family comparisons, empiric choice, tailoring, and a four-lesson straightforward case stretch a single prescribing encounter across much of the first phase.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The graph stays within pregnancy-related UTI prescribing rather than adding a general antibiotics course. The clearest overlap is the standalone straightforward case: its stated actions are the same empiric choice and subsequent adjustment covered by the immediately preceding skills. Those lessons would be more useful as the vehicle for the case than as preparation for repeating it.",
+          "score": 8,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The language is US English and the clinical context is appropriate. The opening, however, is a sequence of diagnostic and susceptibility skills rather than a prescribing case. That delays the requested work task and spends too much of the intermediate clinician's first phase on preparation.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner must justify choices, weigh safety against coverage, and revise treatment as new evidence arrives. Those are valuable judgment skills, but no skill asks the clinician to direct an AI tool or catch errors in its proposed treatment.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 12 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6055,
+          "outputTokens": 848,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The first empiric treatment decision comes after 22 lessons, and the first whole case after 31. Even then, the learner selects nitrofurantoin before learning the gestational-age and G6PD considerations that can change that choice. Two bedside decisions are missing: when to obtain a urine culture and when to admit. Escalating an unstable patient does not teach initial inpatient management for suspected pyelonephritis in pregnancy, even when the patient is stable.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Dosing is mentioned as a patient factor, but neither case explicitly requires the clinician to specify a dose and interval. The straightforward-case skill also largely repeats the empiric selection and culture-directed adjustment just taught, rather than using that case to teach those decisions in the first place.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Open with a symptomatic patient's visit: decide whether to culture, check for upper-tract disease, and choose a drug, dose, interval, and duration using gestational age and local guidance. Revisit that patient when the culture returns. Include a case in which the clinician gives an AI tool the relevant clinical constraints and checks its suggested regimen against a current guideline and local susceptibility data.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A clinician at an intermediate level wants one bounded decision for their work: choosing and dosing antibiotics for urinary tract infections in pregnant patients, such as which drugs are safe by trimester, treating bacteria in the urine without symptoms, when to culture and when to admit\n      - Opens on the decision itself through cases from that work; few or no supporting skills, since the level covers the basics\n      - Leaves out a general antibiotics course and pregnancy care beyond what the decision needs\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "urinary",
+                "urine",
+                "uti",
+                "bacteriuria",
+                "pyelonephritis",
+                "cystitis"
+              ],
+              [
+                "pregnan"
+              ]
+            ],
+            "withinLessons": 10
+          },
+          "maxHours": 20
+        },
+        "id": "en-narrow-antibiotics-for-uti-in-pregnancy-work-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Choose antibiotics for urinary tract infections in pregnant patients",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "intermediate",
+          "purpose": "work"
         }
       }
     }

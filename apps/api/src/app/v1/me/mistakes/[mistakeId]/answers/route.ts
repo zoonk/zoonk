@@ -4,6 +4,7 @@ import { mistakePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { answerMistakePractice } from "@zoonk/core/mistakes/answer-mistake-practice";
 import { mistakePracticeAnswerInputSchema } from "@zoonk/core/mistakes/contract";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createMistakePracticeAnswer(
@@ -25,7 +26,7 @@ async function createMistakePracticeAnswer(
           message: "This answer is still being checked. Retry with the same attemptId.",
         },
       },
-      { status: 409 },
+      { status: httpStatus.conflict },
     );
   }
 

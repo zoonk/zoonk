@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
+  lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -53,6 +54,27 @@ async function taughtCourse() {
   return { course, first, skill };
 }
 
+async function sharedChapterCourse() {
+  const [course, chapter, other, opening, otherLesson, openingLesson] = await Promise.all([
+    courseFixture(),
+    libraryChapterFixture({ outlineStatus: "completed" }),
+    skillFixture({ name: "Glycolysis" }),
+    skillFixture({ name: "Krebs cycle" }),
+    libraryLessonFixture({ title: "Split glucose into pyruvate" }),
+    libraryLessonFixture({ title: "Follow acetyl-CoA around the Krebs cycle" }),
+  ]);
+
+  await Promise.all([
+    courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+    chapterSkillFixture({ chapterId: chapter.id, skillId: other.id }),
+    chapterSkillFixture({ chapterId: chapter.id, skillId: opening.id }),
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: otherLesson.id, position: 0 }),
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: openingLesson.id, position: 1 }),
+  ]);
+
+  return { course, lessons: { opening: openingLesson, other: otherLesson }, opening, other };
+}
+
 describe(findOpeningLesson, () => {
   it("opens on the first lesson of the course's first chapter that teaches the skill", async () => {
     const [{ course, first, skill }, user] = await Promise.all([taughtCourse(), userFixture()]);
@@ -72,6 +94,70 @@ describe(findOpeningLesson, () => {
     await expect(
       findOpeningLesson({ courseId: course.id, skillId: other.id, userId: user.id }),
     ).resolves.toBeNull();
+  });
+
+  it("opens a chapter shared with another skill on the lesson that teaches the skill", async () => {
+    const [{ course, lessons, opening, other }, user] = await Promise.all([
+      sharedChapterCourse(),
+      userFixture(),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: lessons.other.id, skillId: other.id }),
+      lessonSkillFixture({ lessonId: lessons.opening.id, skillId: opening.id }),
+    ]);
+
+    await expect(
+      findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
+    ).resolves.toBe(lessons.opening.id);
+  });
+
+  it("opens a chapter tagged only with the skill on the lesson linked to it", async () => {
+    const [course, chapter, opening, wider, first, linked, user] = await Promise.all([
+      courseFixture(),
+      libraryChapterFixture({ outlineStatus: "completed" }),
+      skillFixture({ name: "Krebs cycle" }),
+      skillFixture({ name: "Name glycolysis's products" }),
+      libraryLessonFixture({ title: "Split glucose into pyruvate" }),
+      libraryLessonFixture({ title: "Follow acetyl-CoA around the Krebs cycle" }),
+      userFixture(),
+    ]);
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: opening.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: first.id, position: 0 }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: linked.id, position: 1 }),
+      lessonSkillFixture({ lessonId: first.id, skillId: wider.id }),
+      lessonSkillFixture({ lessonId: linked.id, skillId: opening.id }),
+    ]);
+
+    await expect(
+      findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
+    ).resolves.toBe(linked.id);
+  });
+
+  it("skips a shared chapter that doesn't say which lesson teaches the skill", async () => {
+    const [{ course, opening }, onlyOpening, lesson, user] = await Promise.all([
+      sharedChapterCourse(),
+      libraryChapterFixture({ outlineStatus: "completed" }),
+      libraryLessonFixture(),
+      userFixture(),
+    ]);
+
+    await expect(
+      findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
+    ).resolves.toBeNull();
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: onlyOpening.id, courseId: course.id, position: 1 }),
+      chapterSkillFixture({ chapterId: onlyOpening.id, skillId: opening.id }),
+      chapterLessonFixture({ chapterId: onlyOpening.id, lessonId: lesson.id, position: 0 }),
+    ]);
+
+    await expect(
+      findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
+    ).resolves.toBe(lesson.id);
   });
 });
 
@@ -146,6 +232,7 @@ describe(readSavedGoalOpening, () => {
     await Promise.all([
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+      lessonSkillFixture({ lessonId: lesson.id, skillId: openingSkill.id }),
       prisma.chapterSkill.create({
         data: { chapterId: chapter.id, createdAt: new Date("2026-11-01"), skillId: olderSkill.id },
       }),

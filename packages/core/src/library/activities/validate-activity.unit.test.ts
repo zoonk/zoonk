@@ -1,6 +1,7 @@
 import {
   activityContentFixtures,
   engineModeFixtures,
+  sandboxCodeRunnerFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import {
   choiceCheck,
@@ -52,6 +53,15 @@ describe(validateActivity, () => {
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
+
+  it.each(sandboxCodeRunnerFixtures.map((content) => [content.fields.language, content] as const))(
+    "accepts the %s runner fixture",
+    (_id, content) => {
+      const result = validateActivity(content);
+
+      expect(result.ok ? [] : result.issues).toStrictEqual([]);
+    },
+  );
 
   it("rejects an unknown template and a missing check", () => {
     expect(issueCodes({ ...fixtures.numberLine, template: "confetti" })).toContain(

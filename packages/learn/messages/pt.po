@@ -435,6 +435,16 @@ msgid "You've used your questions"
 msgstr "Você atingiu o limite de perguntas"
 
 #: src/_components/help-limit-notice.tsx
+msgctxt "19tT0C"
+msgid "No more code runs today"
+msgstr "Sem mais execuções de código por hoje"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "JnTk6z"
+msgid "You've used your code runs"
+msgstr "Você atingiu o limite de execuções de código"
+
+#: src/_components/help-limit-notice.tsx
 msgctxt "aw2Ukw"
 msgid "No more material today"
 msgstr "Você já enviou o máximo de material por hoje"
@@ -1647,7 +1657,6 @@ msgstr "Zu"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -3563,7 +3572,6 @@ msgid "All parts handed in"
 msgstr "Todas as partes entregues"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -7475,12 +7483,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "Missões de hoje"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "O tempo acabou. A pergunta conta como erro e volta nas próximas práticas."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7490,17 +7492,6 @@ msgstr "Boa escolha. Dizer que não tem certeza é melhor do que chutar."
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "A pegadinha:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, one {Falta # segundo} other {Faltam # segundos}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Tempo restante"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7526,11 +7517,6 @@ msgstr "Primeiro a ideia, depois a prática."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "Tem uma pegadinha aqui. Encontre ela antes de responder."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "{seconds, number} segundos por pergunta, como no dia da prova."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7824,6 +7810,11 @@ msgstr "Uma matéria"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "Cronometrado, como na prova de verdade. Você vê seu resultado no final."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Tempo restante"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
@@ -13650,27 +13641,10 @@ msgid "Keep it"
 msgstr "Manter"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "Mudar"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "Horário de estudo alterado."
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "Seu horário de estudo continua o mesmo."
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

@@ -9,8 +9,7 @@ final class MistakePracticeStateTests: XCTestCase {
 
   func testGapDrillOpensOnItsIdeaThenItsQuestions() {
     let gap = PracticeDrill(
-      kind: .reteach, lesson: .init(id: "l", ideas: ["Idea"], title: "Lesson"),
-      timeLimitSeconds: nil)
+      kind: .reteach, lesson: .init(id: "l", ideas: ["Idea"], title: "Lesson"))
     var state = MistakePracticeState(entries: [makeEntry("m", drill: gap, questions: ["a", "b"])])
 
     XCTAssertEqual(state.phase, .idea)
@@ -22,8 +21,39 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .answering, "the idea opens only before the drill's first question")
   }
 
+  func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    let gap = PracticeDrill(kind: .reteach, lesson: lesson)
+    var state = MistakePracticeState(entries: [makeEntry("m", drill: gap, questions: ["a"])])
+
+    XCTAssertEqual(state.askTarget, .lesson(lesson))
+
+    state.start()
+    XCTAssertEqual(
+      state.askTarget,
+      .question(itemId: "a", question: "a", blockId: nil, answered: false, mistakeId: "m"))
+
+    answer(&state, grade: makeGrade(isCorrect: false))
+    XCTAssertEqual(
+      state.askTarget,
+      .question(itemId: "a", question: "a", blockId: nil, answered: true, mistakeId: "m"))
+  }
+
+  func testAGapsLessonKeepsItsBuddyWhenTheQuestionHasNone() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    var entry = makeEntry(
+      "m", drill: PracticeDrill(kind: .reteach, lesson: lesson),
+      questions: ["a"])
+    entry.tutorAvailable = false
+    var state = MistakePracticeState(entries: [entry])
+
+    XCTAssertEqual(state.askTarget, .lesson(lesson))
+    state.start()
+    XCTAssertNil(state.askTarget)
+  }
+
   func testMisreadDrillOpensEveryQuestionWithItsAnswers() {
-    let misread = PracticeDrill(kind: .readCarefully, lesson: nil, timeLimitSeconds: nil)
+    let misread = PracticeDrill(kind: .readCarefully, lesson: nil)
     var state = MistakePracticeState(entries: [
       makeEntry("m", drill: misread, questions: ["a", "b"])
     ])
@@ -36,17 +66,15 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertTrue(state.acceptsAnswer)
   }
 
-  func testVerdictsCountNotSureAsNeutralButTimeoutsAsMisses() {
-    var state = MistakePracticeState(entries: [makeEntry("m", questions: ["a", "b", "c", "d"])])
+  func testVerdictsCountNotSureAsNeutral() {
+    var state = MistakePracticeState(entries: [makeEntry("m", questions: ["a", "b", "c"])])
 
     answer(&state, .dontKnow, by: .notSure, grade: makeGrade(isCorrect: false))
     state.next()
     answer(&state, .dontKnow, by: .check, grade: makeGrade(isCorrect: false))
     state.next()
-    answer(&state, .dontKnow, by: .timer, grade: makeGrade(isCorrect: false))
-    state.next()
 
-    XCTAssertEqual(state.segments, [.read, .read, .wrong, .current])
+    XCTAssertEqual(state.segments, [.read, .read, .current])
   }
 
   func testFixedMistakesAreCountedOnceAndDroppedWhenReopened() {
@@ -192,7 +220,7 @@ final class CheckpointDuelTests: XCTestCase {
 
 private func makeEntry(
   _ mistakeId: String,
-  drill: PracticeDrill = .init(kind: .retry, lesson: nil, timeLimitSeconds: nil),
+  drill: PracticeDrill = .init(kind: .retry, lesson: nil),
   questions: [String]
 ) -> MistakePracticeEntry {
   MistakePracticeEntry(

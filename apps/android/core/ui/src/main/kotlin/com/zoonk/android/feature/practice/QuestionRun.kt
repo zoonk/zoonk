@@ -8,8 +8,8 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.StudyBlockCompletion
 
-/** A blank answer can come from any of them: Leave blank with Check, the not-sure button, or the clock. */
-enum class AnswerSender { Check, NotSure, Timer }
+/** A blank answer can come from either: Leave blank with Check, or the not-sure button. */
+enum class AnswerSender { Check, NotSure }
 
 sealed interface RunPhase {
     data object Answering : RunPhase
@@ -53,7 +53,6 @@ data class QuestionRun(
     val index: Int,
     val phase: RunPhase,
     val stage: DrillStage,
-    val timedOut: Boolean = false,
     val saveFailures: Int = 0,
     val answers: Map<Int, Graded> = emptyMap(),
 ) {
@@ -78,16 +77,14 @@ data class QuestionRun(
             saveFailures = saveFailures + if (phase == RunPhase.AnswerFailed || phase == RunPhase.FinishFailed) 1 else 0,
         )
 
-    fun timeUp() = copy(timedOut = true)
-
     fun start() = copy(stage = DrillStage.Open)
 
     fun next(questions: List<Question>): QuestionRun {
         val next = index + 1
         return if (next >= questions.size) {
-            copy(index = next, phase = RunPhase.Finishing, timedOut = false)
+            copy(index = next, phase = RunPhase.Finishing)
         } else {
-            copy(index = next, phase = RunPhase.Answering, stage = openingStage(questions, next), timedOut = false)
+            copy(index = next, phase = RunPhase.Answering, stage = openingStage(questions, next))
         }
     }
 

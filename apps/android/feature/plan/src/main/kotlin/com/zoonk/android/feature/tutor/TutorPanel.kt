@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -31,6 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -58,6 +60,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.launch
 
 /**
@@ -280,6 +283,7 @@ internal fun TutorSheet(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
+    quote: String? = null,
 ) {
     val vm = rememberTutor(scope, app)
     // Taken once, so a sheet made again by a fold keeps what the learner made of it.
@@ -307,9 +311,12 @@ internal fun TutorSheet(
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     // The sheet already sits above the keyboard, so typing takes all the height that's left.
     val share = if (tall && !WindowInsets.isImeVisible) SHEET_SHARE else 1f
+    // Main's max(70dvh, 27rem): larger text gets a taller sheet, so its suggestions still clear the composer. A rem grows
+    // linearly with the text size, which `sp` stops doing past large sizes.
+    val minHeight = SHEET_MIN_HEIGHT * LocalDensity.current.fontScale
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.fillMaxHeight(share).semantics { paneTitle = identity.name }) {
+        Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
             Row(
                 Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -335,6 +342,7 @@ internal fun TutorSheet(
                 }
             }
             HorizontalDivider()
+            quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
             TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions)
         }
     }
@@ -383,5 +391,14 @@ private fun suggestion(
     @StringRes label: Int,
 ) = TutorSuggestion(stringResource(label))
 
+@Composable
+fun lessonTutorSuggestions(): List<TutorSuggestion> =
+    listOf(
+        TutorSuggestion(stringResource(R.string.tutor_suggest_simpler), LessonTutorSuggestion.Id.SIMPLER.value),
+        TutorSuggestion(stringResource(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
+        TutorSuggestion(stringResource(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
+    )
+
 private const val SHEET_SHARE = 0.7f
+private val SHEET_MIN_HEIGHT = 432.dp
 private val HEADER_AVATAR_SIZE = 28.dp

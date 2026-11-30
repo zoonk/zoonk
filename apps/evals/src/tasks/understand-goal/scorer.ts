@@ -7,6 +7,8 @@ const MIN_SCORE = 1;
 const MISS_PENALTY = 2;
 
 type ExpectedGoal = {
+  /** How much a learn goal asks for: a whole subject, or one bounded thing inside one. */
+  breadth?: "bounded" | "field";
   /** Null when the words name no country the content is for. */
   contentCountry?: string | null;
   /** A country the content must not be for, such as the learner's nationality. */
@@ -236,6 +238,7 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
       `institution ${show(goal.institution)}`,
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
+    [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],
     [

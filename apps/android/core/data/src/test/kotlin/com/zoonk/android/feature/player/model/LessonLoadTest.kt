@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.model
 
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
+import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExplanationLesson
@@ -20,14 +21,22 @@ class LessonLoadTest {
     }
 
     @Test
-    fun aCodeRunnerInAnUnsupportedLanguageCannotStart() {
-        assertLessonUnavailable(
-            """
-            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
-             "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
-             "fields":{"language":"futureLanguage","editableLines":[1],"expectedOutput":"1","mistakes":[],
-             "starterCode":"print(0)","solution":"print(1)"}}}
-            """.trimIndent(),
+    fun aCodeRunnerInALanguageAddedAfterThisBuildOpensWithTheServersDescription() {
+        val step =
+            ApiJson
+                .decodeFromString<PlayableLibraryStep>(
+                    """
+                    {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
+                     "codeLanguage":{"fileName":"main.nl","name":"New Lang","runsOnDevice":false},
+                     "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
+                     "fields":{"language":"new-lang","editableLines":[1],"expectedOutput":"1","mistakes":[],
+                     "starterCode":"print(0)","solution":"print(1)"}}}
+                    """.trimIndent(),
+                ).toLessonStep()
+
+        assertEquals(
+            CodeLanguageDescriptor(fileName = "main.nl", name = "New Lang", runsOnDevice = false),
+            (step.content as StepContent.Activity).codeLanguage,
         )
     }
 

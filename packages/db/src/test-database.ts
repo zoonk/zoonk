@@ -18,6 +18,7 @@ import {
  */
 
 const MAINTENANCE_DATABASE = "postgres";
+const MISSING_DATABASE = "3D000";
 const OBJECT_IN_USE = "55006";
 const UNDEFINED_TABLE = "42P01";
 const MIGRATIONS_DIRECTORY = resolve(import.meta.dirname, "prisma/migrations");
@@ -105,6 +106,13 @@ async function copyTemplate({
       `CREATE DATABASE ${client.escapeIdentifier(name)} TEMPLATE ${client.escapeIdentifier(template)}`,
     );
   } catch (error) {
+    if (getErrorCode(error) === MISSING_DATABASE) {
+      throw new Error(
+        `The test database ${template} doesn't exist yet. Run pnpm worktree:setup in a worktree, or pnpm db:setup in the primary checkout, then run the tests again.`,
+        { cause: error },
+      );
+    }
+
     if (getErrorCode(error) !== OBJECT_IN_USE) {
       throw error;
     }

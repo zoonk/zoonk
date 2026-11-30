@@ -242,7 +242,8 @@ private struct ExplanationStepView: View {
         renderer.canvas(
           ActivityCanvasContext(
             template: explore.template, payload: explore.payload, check: nil, phase: .explore,
-            answer: nil, setAnswer: { _ in }, complete: { _ in }, baseMap: explore.baseMap))
+            answer: nil, setAnswer: { _ in }, complete: { _ in }, baseMap: explore.baseMap,
+            codeLanguage: explore.codeLanguage))
 
         ActivityDataNote(data: explore.data)
       }

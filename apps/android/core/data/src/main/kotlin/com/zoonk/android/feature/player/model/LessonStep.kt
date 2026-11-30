@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.model
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityRoundedAnswer
@@ -120,6 +121,7 @@ sealed interface StepContent {
         val baseMap: ActivityBaseMap? = null,
         val roundedAnswer: ActivityRoundedAnswer? = null,
         val minTolerance: ActivityTolerance? = null,
+        val codeLanguage: CodeLanguageDescriptor? = null,
     ) : StepContent {
         override val kind get() = StepKind.Activity
     }
@@ -227,6 +229,7 @@ data class ExploredActivity(
     val frame: ActivityFrame,
     val expected: ActivityExpected?,
     val baseMap: ActivityBaseMap? = null,
+    val codeLanguage: CodeLanguageDescriptor? = null,
 )
 
 /** What every activity template shares: the frame draws it, the template's renderer the rest. */

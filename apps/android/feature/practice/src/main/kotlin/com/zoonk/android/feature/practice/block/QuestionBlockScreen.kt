@@ -335,6 +335,7 @@ internal fun Runner(
                     run = run,
                     question = question,
                     controls = viewModel,
+                    app = app,
                     words = detail.trueFalseWords,
                     navigator = navigator,
                     part = part,

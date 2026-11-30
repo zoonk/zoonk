@@ -5,11 +5,16 @@ import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/p
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import {
+  ActivityCanvas,
+  ActivityCanvasLabel,
+  ActivityTextAlternative,
+} from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
-import { type QueryResult, type QueryRun, runQuery } from "../_sandbox/run-query";
-import { SandboxRunBar } from "../_sandbox/sandbox-run-bar";
+import { RunFailure, RunText } from "../_sandbox/run-failure";
+import { type QueryRun, runQuery } from "../_sandbox/run-query";
+import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
@@ -21,10 +26,7 @@ import { SqlTableViewer } from "./sql-table";
 
 type SqlPlaygroundProps = ActivityRendererProps<"sqlPlayground">;
 
-type QueryState =
-  | { message: string; status: "error" }
-  | { result: QueryResult; status: "done" }
-  | null;
+type QueryState = QueryRun | null;
 
 const RUNTIME_NAME = "SQLite";
 
@@ -32,6 +34,31 @@ function stateFromAnswer(answer: SqlPlaygroundProps["answer"]): QueryState {
   return answer?.kind === "rows"
     ? { result: { columns: answer.columns, rows: answer.rows }, status: "done" }
     : null;
+}
+
+/** The engine's own error in the code's font; SQLite not loading is ours, not the query's. */
+function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
+  const t = useExtracted();
+
+  if (run.status === "unavailable") {
+    return (
+      <RunFailure role="status" tone="neutral">
+        {t("SQLite didn't load. Check your connection and try again.")}
+      </RunFailure>
+    );
+  }
+
+  return (
+    <RunFailure role="status" tone="error">
+      {run.status === "error" && <RunText>{run.message}</RunText>}
+      {run.status === "tooManyRows" &&
+        t("The query returned too many rows. Is a join missing its condition?")}
+      {run.status === "timeout" &&
+        t("The query took more than {seconds} seconds and was stopped.", {
+          seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
+        })}
+    </RunFailure>
+  );
 }
 
 export function SqlPlaygroundActivity({
@@ -49,70 +76,55 @@ export function SqlPlaygroundActivity({
   const runtime = useSandboxRuntime("sql");
   const [query, setQuery] = useState(phase === "explore" ? fields.solution : "");
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
-  const editorRun = useEditorRun({ isChecked });
+  const editorRun = useEditorRun({ isChecked, onAnswerChange });
   const { isRunning, isStale } = editorRun;
   const expectedRows = expectedInteraction(expected, "rows");
   const result = state?.status === "done" ? state.result : null;
 
   const snippets = sqlSnippets(fields.tables);
 
+  const problem = useRunProblem({
+    problem: null,
+    runtimeName: RUNTIME_NAME,
+    runtimeStatus: runtime.status,
+  });
+
+  const status = useRunStatus({ isRunning, runtimeStatus: runtime.status });
+
+  const failure = state && state.status !== "done" && !isStale ? state : null;
+
   function change(next: string) {
     setQuery(next);
-
-    editorRun.edit();
-    onAnswerChange(null);
+    editorRun.edit(next);
   }
 
   const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
-
-  function runErrorMessage(run: Exclude<QueryRun, { status: "done" }>): string {
-    if (run.status === "error") {
-      return run.message;
-    }
-
-    if (run.status === "tooManyRows") {
-      return t("The query returned too many rows. Is a join missing its condition?");
-    }
-
-    return run.status === "timeout"
-      ? t("The query took more than {seconds} seconds and was stopped.", {
-          seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
-        })
-      : t("SQLite didn't load. Check your connection and try again.");
-  }
 
   async function handleRun() {
     if (isChecked || isRunning || !query.trim()) {
       return;
     }
 
-    const revision = editorRun.start();
+    const started = editorRun.start();
 
-    if (revision === null) {
+    if (started === null) {
       return;
     }
 
     const run = await runQuery({ query, tables: fields.tables });
-    const status = editorRun.finish(revision);
 
-    if (status === "cancelled") {
+    if (!editorRun.finish(started)) {
       return;
     }
 
     if (run.status === "done") {
       setState(run);
-
-      onAnswerChange(
-        status === "current"
-          ? { columns: run.result.columns, kind: "rows", rows: run.result.rows }
-          : null,
-      );
-
+      editorRun.show(query, { columns: run.result.columns, kind: "rows", rows: run.result.rows });
       return;
     }
 
-    setState({ message: runErrorMessage(run), status: "error" });
-    onAnswerChange(null);
+    setState(run);
+    editorRun.show(query, null);
   }
 
   const isCorrect =
@@ -159,20 +171,30 @@ export function SqlPlaygroundActivity({
             isExploring={phase === "explore"}
             onRetry={runtime.retry}
             onRun={() => void handleRun()}
-            runtimeName={RUNTIME_NAME}
             runtimeStatus={runtime.status}
           />
         </div>
       )}
 
-      {state?.status === "error" && !isStale && (
-        <p className="text-destructive-text font-mono text-sm" role="status">
-          {state.message}
-        </p>
+      <ActivityCanvasLabel className="font-medium empty:hidden" role="status">
+        {!result && status}
+      </ActivityCanvasLabel>
+
+      {problem && (
+        <RunFailure role="alert" tone={problem.tone}>
+          {problem.text}
+        </RunFailure>
       )}
 
+      {failure && !status && !problem && <QueryFailure run={failure} />}
+
       {result && (
-        <SqlResult expected={isChecked ? expectedRows : null} isStale={isStale} result={result} />
+        <SqlResult
+          expected={isChecked ? expectedRows : null}
+          isStale={isStale}
+          result={result}
+          status={status}
+        />
       )}
 
       {isChecked && expectedRows && (

@@ -14,6 +14,8 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var baseMap: ActivityBaseMap?
+  /// Sent on the step beside `content`, so `LessonStep` fills it in.
+  public internal(set) var codeLanguage: CodeLanguageDescriptor?
 
   private enum CodingKeys: String, CodingKey {
     case check, data, prompt, template
@@ -55,6 +57,8 @@ public struct ActivityExploreContent: Codable, Hashable, Sendable {
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var baseMap: ActivityBaseMap?
+  /// Sent on the step beside `content`, so `LessonStep` fills it in.
+  public internal(set) var codeLanguage: CodeLanguageDescriptor?
 
   private enum CodingKeys: String, CodingKey {
     case data, template

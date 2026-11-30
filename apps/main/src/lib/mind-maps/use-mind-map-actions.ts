@@ -1,7 +1,6 @@
 "use client";
 
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
-import { HTTP_NOT_FOUND } from "@/lib/api/http-status";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
@@ -23,6 +22,7 @@ import {
   type MindMapRequestOutcome,
 } from "@zoonk/learn/mind-maps/mind-maps-screen";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { useMemo } from "react";
 
@@ -163,7 +163,7 @@ async function readLessonMaps(target: {
   const path = `${goalPath(target.goalId)}/chapters/${chapter}/lesson-maps` as const;
   const response = await getFromBrowser(path);
 
-  if (response?.status === HTTP_NOT_FOUND) {
+  if (response?.status === httpStatus.notFound) {
     return "gone";
   }
 

@@ -33,7 +33,7 @@ struct CodeTracerFields: Decodable, Sendable {
   }
 
   let code: String
-  let language: CodeLanguage
+  let language: String
   let pauses: [Pause]
   let trace: [Step]
   let watch: [String]
@@ -161,7 +161,7 @@ private struct CodeTracerCanvas: View {
 
       GroupBox {
         CodeListing(
-          code: fields.code, language: fields.language.rawValue,
+          code: fields.code, language: fields.language,
           current: step >= 0 && fields.trace.indices.contains(step) ? fields.trace[step].line : nil)
       } label: {
         controls

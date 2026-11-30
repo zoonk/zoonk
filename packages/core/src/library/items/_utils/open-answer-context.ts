@@ -7,6 +7,8 @@ import { parseItemContent } from "../item-content";
 
 export type OpenAnswerContext = {
   country: string | null;
+  /** A language goal's question happens where this language is spoken. */
+  targetLanguage: string | null;
   acceptedAnswers: string[];
   context: string | null;
   keyPoints: string[];
@@ -19,7 +21,7 @@ export type OpenAnswerContext = {
 
 async function getItemContext(itemId: string): Promise<OpenAnswerContext | null> {
   const item = await prisma.item.findUnique({
-    include: { skill: { select: { country: true } } },
+    include: { skill: { select: { country: true, targetLanguage: true } } },
     where: { id: itemId },
   });
 
@@ -38,6 +40,7 @@ async function getItemContext(itemId: string): Promise<OpenAnswerContext | null>
     country: item.skill.country,
     language: item.language,
     storedContent: item.content,
+    targetLanguage: item.skill.targetLanguage,
   };
 }
 
@@ -54,6 +57,7 @@ async function getStepContext({
         select: {
           homeChapter: { select: { homeCourse: { select: { country: true } } } },
           language: true,
+          targetLanguage: true,
         },
       },
       skill: { select: { country: true } },
@@ -76,6 +80,7 @@ async function getStepContext({
     question: content.question,
     sampleAnswer: content.sampleAnswer,
     storedContent: step.content,
+    targetLanguage: step.lesson.targetLanguage,
   };
 }
 

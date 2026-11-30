@@ -35,6 +35,7 @@ async function findRefusedLessonReplay({
 
 export async function claimUsageInTransaction({
   continuing = false,
+  costMicros: reservedCost,
   generated,
   preparing = false,
   kind,
@@ -46,6 +47,7 @@ export async function claimUsageInTransaction({
 }: {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
+  costMicros?: number;
   generated: boolean;
   preparing?: boolean;
   kind: UsageKind;
@@ -95,7 +97,7 @@ export async function claimUsageInTransaction({
     return { decision: { status: "allowed" }, recorded: true };
   }
 
-  const costMicros = getEstimatedCostMicros({ generated, kind, seconds });
+  const costMicros = reservedCost ?? getEstimatedCostMicros({ generated, kind, seconds });
 
   const decision: UsageDecision = continuing
     ? { status: "allowed" }
@@ -113,9 +115,12 @@ export async function claimUsageInTransaction({
     return { decision, recorded: false };
   }
 
-  const takesGuestBudget = viewer.isGuest && costMicros > 0;
+  const guestSpendMicros = viewer.isGuest ? costMicros : 0;
 
-  if (takesGuestBudget && !(await claimGuestSpend({ costMicros, now, transaction }))) {
+  if (
+    guestSpendMicros > 0 &&
+    !(await claimGuestSpend({ costMicros: guestSpendMicros, now, transaction }))
+  ) {
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
@@ -125,6 +130,7 @@ export async function claimUsageInTransaction({
       countedAt: kind === "lessonStart" && !preparing ? now : null,
       createdAt: now,
       generated,
+      guestSpendMicros,
       kind,
       seconds: seconds ?? 0,
       targetId,

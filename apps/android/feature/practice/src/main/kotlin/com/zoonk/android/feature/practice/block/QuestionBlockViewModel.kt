@@ -37,8 +37,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import kotlin.math.max
-import kotlin.time.Duration.Companion.seconds
 
 /** The block the learner plays, as the kit's questions. */
 data class BlockQuestions(
@@ -117,9 +115,8 @@ class QuestionBlockViewModel(
         question: Question,
         answer: Answer,
         sender: AnswerSender,
-        minDurationMs: Long,
     ) {
-        send(Submission.of(question, answer, sender, max(minDurationMs, now() - shownAt), unsaved = sent))
+        send(Submission.of(question, answer, sender, now() - shownAt, unsaved = sent))
     }
 
     override fun retry() {
@@ -151,14 +148,6 @@ class QuestionBlockViewModel(
                 MutationResult.Obsolete -> {}
             }
         }
-    }
-
-    override fun timeUp(
-        question: Question,
-        seconds: Int,
-    ) {
-        run.update { it?.timeUp() }
-        submit(question, Answer.DontKnow, AnswerSender.Timer, seconds.seconds.inWholeMilliseconds)
     }
 
     override fun next(questions: List<Question>) {

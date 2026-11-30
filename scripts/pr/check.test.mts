@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { describe, it } from "vitest";
+import { checkBody } from "./body-check.mts";
 import { CLEAN, checkFixture, kinds, sha256 } from "./check-fixture.mts";
+import { deviceSection } from "./device-section.mts";
 import { type ManifestItem, type Read } from "./media.mts";
 import { formatCheck } from "./report.mts";
 
@@ -126,6 +128,35 @@ describe("pr:media check", () => {
     const result = await capture([shot({ build, file: "a.png", read })]).check();
 
     assert.deepEqual(kinds(result), ["stale", "finding", "fixed-not-retaken"]);
+  });
+
+  it.each([
+    ["installed after the fix", "installed 2026-01-01T12:01:01.000Z, app 1.0", []],
+    [
+      "installed before the fix",
+      "installed 2026-01-01T12:00:59.000Z, app 1.0",
+      ["fixed-not-retaken"],
+    ],
+    ["missing the install time", "unknown", ["fixed-not-retaken"]],
+  ])("checks a fixed finding on an emulator capture %s", async (_scenario, id, expected) => {
+    const item = shot({
+      build: { app: "android", commit: "unknown", id },
+      device: "Pixel 9, Android 16",
+      file: "emulator.png",
+      platform: "android",
+      read: {
+        ...CLEAN,
+        findings: [{ commit: fixture.current, id: "a-1", state: "fixed", text: "the row wraps" }],
+      },
+    });
+
+    const { folder } = capture([item]);
+    const { repository } = fixture;
+    const link = relative(repository, join(folder, item.file));
+    const markdown = deviceSection([{ item, link }]);
+    const result = await checkBody({ markdown, repository, root: repository });
+
+    assert.deepEqual(kinds(result), expected);
   });
 
   it("passes the records written before findings were sorted, and counts how each closed", async () => {

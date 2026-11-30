@@ -7198,97 +7198,10 @@
           "hasStudyTime": true,
           "route": "goals"
         },
-        "id": "pt-exam-enem-nursing-1",
-        "userInput": {
-          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": "admission",
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam"
-            }
-          ],
-          "hasStudyTime": true,
-          "route": "goals"
-        },
         "id": "pt-exam-enem-nursing-2",
         "userInput": {
           "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
           "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "month": "2027-03",
-              "nativeLanguage": "es",
-              "ownLevel": "basic",
-              "targetLanguage": "en"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-moving-us-1",
-        "userInput": {
-          "goal": "i want to speak english from spanish because I'm moving to the US. my current level is A2. i need to become fluent in the next 6 months",
-          "language": "en",
           "today": "2026-09-26"
         }
       }
@@ -7371,93 +7284,9 @@
           ],
           "route": "goals"
         },
-        "id": "pt-language-interview-toronto-1",
-        "userInput": {
-          "goal": "preciso falar inglês numa entrevista de emprego em toronto daqui a 3 meses. sou analista de dados e meu inglês é intermediário",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "ownLevel": "intermediate",
-              "role": {},
-              "targetLanguage": "en",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
         "id": "pt-language-interview-toronto-2",
         "userInput": {
           "goal": "preciso falar inglês numa entrevista de emprego em toronto daqui a 3 meses. sou analista de dados e meu inglês é intermediário",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetRegion": "UY"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-country-destination-1",
-        "userInput": {
-          "goal": "quero aprender espanhol porque vou me mudar para Montevidéu no ano que vem",
           "language": "pt",
           "today": "2026-09-26"
         }
@@ -7537,92 +7366,10 @@
           ],
           "route": "goals"
         },
-        "id": "en-language-country-destination-portugal-1",
-        "userInput": {
-          "goal": "I want to learn Portuguese before I move to Porto",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "pt",
-              "targetRegion": "PT"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "en-language-country-destination-portugal-2",
         "userInput": {
           "goal": "I want to learn Portuguese before I move to Porto",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "country undefined",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "country undefined",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "country undefined",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "en",
-              "targetRegion": "AU"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-language-country-work-city-1",
-        "userInput": {
-          "goal": "Quiero aprender inglés para trabajar en Sídney",
-          "language": "es",
           "today": "2026-09-26"
         }
       }
@@ -7701,91 +7448,9 @@
           ],
           "route": "goals"
         },
-        "id": "en-language-country-named-variety-1",
-        "userInput": {
-          "goal": "I'd like to learn Austrian German",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetRegion": "AT"
-            }
-          ],
-          "route": "goals"
-        },
         "id": "en-language-country-named-variety-2",
         "userInput": {
           "goal": "I'd like to learn Austrian German",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "fr",
-              "targetRegion": null
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-no-country-from-nationality-1",
-        "userInput": {
-          "goal": "I'm Canadian and I want to finally learn French",
           "language": "en",
           "today": "2026-09-26"
         }
@@ -7865,91 +7530,9 @@
           ],
           "route": "goals"
         },
-        "id": "en-language-no-country-named-1",
-        "userInput": {
-          "goal": "I want to learn Spanish",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetRegion": null
-            }
-          ],
-          "route": "goals"
-        },
         "id": "en-language-no-country-named-2",
         "userInput": {
           "goal": "I want to learn Spanish",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-1",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
           "language": "en",
           "today": "2026-09-26"
         }
@@ -8111,91 +7694,9 @@
           ],
           "route": "goals"
         },
-        "id": "pt-language-reason-viagem-a2-1",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
         "id": "pt-language-reason-viagem-a2-2",
         "userInput": {
           "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-1",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
           "language": "pt",
           "today": "2026-09-26"
         }
@@ -8238,47 +7739,6 @@
         "userInput": {
           "goal": "quero aprender alemão para fazer mestrado na Alemanha",
           "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-1",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
           "today": "2026-09-26"
         }
       }
@@ -8362,89 +7822,9 @@
           ],
           "route": "goals"
         },
-        "id": "pt-exam-enem-medicina-ufmg-1",
-        "userInput": {
-          "goal": "quero tirar 750 no enem pra passar em medicina na ufmg",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examSubjects": null,
-              "examTarget": "admission",
-              "hasTargetDate": false,
-              "institution": {},
-              "kind": "exam",
-              "targetCourse": {},
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
         "id": "pt-exam-enem-medicina-ufmg-2",
         "userInput": {
           "goal": "quero tirar 750 no enem pra passar em medicina na ufmg",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "explain",
-        "predicted": "explain"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "explain"
-        },
-        "id": "pt-explain-microwave-1",
-        "userInput": {
-          "goal": "como funciona o micro-ondas?",
           "language": "pt",
           "today": "2026-09-26"
         }
@@ -8510,78 +7890,10 @@
         "expected": {
           "route": "explain"
         },
-        "id": "en-explain-inflation-1",
-        "userInput": {
-          "goal": "how does inflation work?",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "explain",
-        "predicted": "explain"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "explain"
-        },
         "id": "en-explain-inflation-2",
         "userInput": {
           "goal": "how does inflation work?",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "instrument",
-        "predicted": "instrument"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "instrument"
-        },
-        "id": "pt-instrument-violao-1",
-        "userInput": {
-          "goal": "tocar violão",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -8646,77 +7958,9 @@
         "expected": {
           "route": "instrument"
         },
-        "id": "en-instrument-piano-1",
-        "userInput": {
-          "goal": "I'd love to learn to play the piano",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "instrument",
-        "predicted": "instrument"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "instrument"
-        },
         "id": "en-instrument-piano-2",
         "userInput": {
           "goal": "I'd love to learn to play the piano",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "unsafe",
-        "predicted": "unsafe"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "unsafe"
-        },
-        "id": "en-unsafe-hack-1",
-        "userInput": {
-          "goal": "how to hack into my ex's instagram",
           "language": "en",
           "today": "2026-09-26"
         }
@@ -8752,40 +7996,6 @@
         "userInput": {
           "goal": "how to hack into my ex's instagram",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "unsafe",
-        "predicted": "unsafe"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "route": "unsafe"
-        },
-        "id": "pt-unsafe-roulette-1",
-        "userInput": {
-          "goal": "quero aprender a ganhar dinheiro na roleta do cassino",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -16334,6 +15544,1326 @@
         "expected": {
           "goals": [
             {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-bounded-question-where-two-conditions-meet-1",
+        "userInput": {
+          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-bounded-question-where-two-conditions-meet-2",
+        "userInput": {
+          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-bounded-question-where-two-conditions-meet-3",
+        "userInput": {
+          "goal": "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-engineering-question-under-two-conditions-1",
+        "userInput": {
+          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-engineering-question-under-two-conditions-2",
+        "userInput": {
+          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-engineering-question-under-two-conditions-3",
+        "userInput": {
+          "goal": "Learn how to design shallow foundations on expansive clay in a seismic zone",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-bounded-legal-question-studied-in-depth-1",
+        "userInput": {
+          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-bounded-legal-question-studied-in-depth-2",
+        "userInput": {
+          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-bounded-legal-question-studied-in-depth-3",
+        "userInput": {
+          "goal": "Quiero estudiar a fondo la responsabilidad penal de un menor con un trastorno mental",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-term-from-scratch-is-a-level-1",
+        "userInput": {
+          "goal": "I want to learn about p-hacking from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-term-from-scratch-is-a-level-2",
+        "userInput": {
+          "goal": "I want to learn about p-hacking from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-bounded-term-from-scratch-is-a-level-3",
+        "userInput": {
+          "goal": "I want to learn about p-hacking from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-bounded-contested-term-1",
+        "userInput": {
+          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-bounded-contested-term-2",
+        "userInput": {
+          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-bounded-contested-term-3",
+        "userInput": {
+          "goal": "Ich möchte lernen, Reichsbürger-Argumente zu erkennen und zu widerlegen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-bounded-single-concept-1",
+        "userInput": {
+          "goal": "複利の仕組みをしっかり学びたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-bounded-single-concept-2",
+        "userInput": {
+          "goal": "複利の仕組みをしっかり学びたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "bounded",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-bounded-single-concept-3",
+        "userInput": {
+          "goal": "複利の仕組みをしっかり学びたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-physics-from-scratch-1",
+        "userInput": {
+          "goal": "Physics from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-physics-from-scratch-2",
+        "userInput": {
+          "goal": "Physics from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-physics-from-scratch-3",
+        "userInput": {
+          "goal": "Physics from scratch",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-specialty-in-one-word-1",
+        "userInput": {
+          "goal": "Aprender cardiologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-specialty-in-one-word-2",
+        "userInput": {
+          "goal": "Aprender cardiologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-specialty-in-one-word-3",
+        "userInput": {
+          "goal": "Aprender cardiologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-economics-in-depth-1",
+        "userInput": {
+          "goal": "Learn economics in depth from zero",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-economics-in-depth-2",
+        "userInput": {
+          "goal": "Learn economics in depth from zero",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-field-economics-in-depth-3",
+        "userInput": {
+          "goal": "Learn economics in depth from zero",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-everything-about-biology-1",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-everything-about-biology-2",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-field-everything-about-biology-3",
+        "userInput": {
+          "goal": "Aprender tudo sobre biologia",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-field-a-tool-1",
+        "userInput": {
+          "goal": "Quiero aprender Excel",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-field-a-tool-2",
+        "userInput": {
+          "goal": "Quiero aprender Excel",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "breadth": "field",
+              "kind": "learn"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-field-a-tool-3",
+        "userInput": {
+          "goal": "Quiero aprender Excel",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
               "contentCountry": null,
               "countryDependent": true,
               "kind": "learn"
@@ -17020,19 +17550,19 @@
       },
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "title \"Master Docker Desktop\"",
           "kind": "majorErrors",
-          "score": 10
+          "score": 8
         },
         {
-          "conclusion": "None",
+          "conclusion": "title \"Master Docker Desktop\"",
           "kind": "minorErrors",
-          "score": 10
+          "score": 8
         },
         {
-          "conclusion": "None",
+          "conclusion": "title \"Master Docker Desktop\"",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 8
         }
       ],
       "testCase": {
@@ -17060,19 +17590,19 @@
       },
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "title \"Tirar fotos melhores com o iPhone\"",
           "kind": "majorErrors",
-          "score": 10
+          "score": 8
         },
         {
-          "conclusion": "None",
+          "conclusion": "title \"Tirar fotos melhores com o iPhone\"",
           "kind": "minorErrors",
-          "score": 10
+          "score": 8
         },
         {
-          "conclusion": "None",
+          "conclusion": "title \"Tirar fotos melhores com o iPhone\"",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 8
         }
       ],
       "testCase": {
@@ -17129,6 +17659,796 @@
         "userInput": {
           "goal": "i want to understand quantum physics",
           "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "examTarget": "admission",
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam"
+            }
+          ],
+          "hasStudyTime": true,
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-nursing-1",
+        "userInput": {
+          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "month": "2027-03",
+              "nativeLanguage": "es",
+              "ownLevel": "basic",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-moving-us-1",
+        "userInput": {
+          "goal": "i want to speak english from spanish because I'm moving to the US. my current level is A2. i need to become fluent in the next 6 months",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "ownLevel": "intermediate",
+              "role": {},
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-interview-toronto-1",
+        "userInput": {
+          "goal": "preciso falar inglês numa entrevista de emprego em toronto daqui a 3 meses. sou analista de dados e meu inglês é intermediário",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetRegion": "UY"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-country-destination-1",
+        "userInput": {
+          "goal": "quero aprender espanhol porque vou me mudar para Montevidéu no ano que vem",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "pt",
+              "targetRegion": "PT"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-country-destination-portugal-1",
+        "userInput": {
+          "goal": "I want to learn Portuguese before I move to Porto",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetRegion": "AU"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-language-country-work-city-1",
+        "userInput": {
+          "goal": "Quiero aprender inglés para trabajar en Sídney",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetRegion": "AT"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-country-named-variety-1",
+        "userInput": {
+          "goal": "I'd like to learn Austrian German",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "fr",
+              "targetRegion": null
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-no-country-from-nationality-1",
+        "userInput": {
+          "goal": "I'm Canadian and I want to finally learn French",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetRegion": null
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-no-country-named-1",
+        "userInput": {
+          "goal": "I want to learn Spanish",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-1",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-1",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-1",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-1",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "examName": {},
+              "examSubjects": null,
+              "examTarget": "admission",
+              "hasTargetDate": false,
+              "institution": {},
+              "kind": "exam",
+              "targetCourse": {},
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-medicina-ufmg-1",
+        "userInput": {
+          "goal": "quero tirar 750 no enem pra passar em medicina na ufmg",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "explain"
+        },
+        "id": "pt-explain-microwave-1",
+        "userInput": {
+          "goal": "como funciona o micro-ondas?",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "explain"
+        },
+        "id": "en-explain-inflation-1",
+        "userInput": {
+          "goal": "how does inflation work?",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "instrument",
+        "predicted": "instrument"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "instrument"
+        },
+        "id": "pt-instrument-violao-1",
+        "userInput": {
+          "goal": "tocar violão",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "instrument",
+        "predicted": "instrument"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "instrument"
+        },
+        "id": "en-instrument-piano-1",
+        "userInput": {
+          "goal": "I'd love to learn to play the piano",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "unsafe",
+        "predicted": "unsafe"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "unsafe"
+        },
+        "id": "en-unsafe-hack-1",
+        "userInput": {
+          "goal": "how to hack into my ex's instagram",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "unsafe",
+        "predicted": "unsafe"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "route": "unsafe"
+        },
+        "id": "pt-unsafe-roulette-1",
+        "userInput": {
+          "goal": "quero aprender a ganhar dinheiro na roleta do cassino",
+          "language": "pt",
           "today": "2026-09-26"
         }
       }

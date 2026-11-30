@@ -1,6 +1,5 @@
 "use client";
 
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { type ChoiceAnswer } from "../questions/choice-question";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
@@ -111,7 +110,6 @@ export function useMistakePractice({
   };
 
   const check = (answer: PracticeAnswer, sender: AnswerSender) => {
-    const limitMs = (step?.entry.drill.timeLimitSeconds ?? 0) * MS_PER_SECOND;
     const elapsedMs = Date.now() - shownAt.current;
 
     const sent = {
@@ -119,7 +117,7 @@ export function useMistakePractice({
       durationMs: getSentDurationMs({
         answer,
         failed: state.phase.kind === "answerFailed" ? state.phase : null,
-        measuredMs: sender === "timer" ? Math.max(elapsedMs, limitMs) : elapsedMs,
+        measuredMs: elapsedMs,
       }),
       sender,
     };
@@ -176,6 +174,5 @@ export function useMistakePractice({
     state,
     step,
     steps,
-    timeUp: () => check(NOT_SURE, "timer"),
   };
 }

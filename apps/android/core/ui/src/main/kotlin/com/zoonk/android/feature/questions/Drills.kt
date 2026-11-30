@@ -1,54 +1,33 @@
 package com.zoonk.android.feature.questions
 
-import android.os.SystemClock
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LessonSummaryIdeas
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.isWideLayout
-import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.richtext.RichInlineText
-import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonk
-import kotlinx.coroutines.delay
-import kotlin.math.ceil
 
 /** What a drill asks of the learner, in one line; null when it plays like any question. */
 @Composable
@@ -66,10 +45,6 @@ fun drillLine(drill: Drill): String? =
             stringResource(R.string.questions_drill_spot_the_trap)
         }
 
-        Drill.Kind.Timed -> {
-            (drill.timeLimitSeconds ?: 0).let { pluralStringResource(R.plurals.questions_drill_timed, it, it) }
-        }
-
         Drill.Kind.NoGuessing -> {
             stringResource(R.string.questions_drill_no_guessing)
         }
@@ -77,7 +52,7 @@ fun drillLine(drill: Drill): String? =
 
 /**
  * A content gap's lesson ideas, on a screen of their own before its questions (main's idea screen);
- * the host puts [DrillStartButton] in its action bar.
+ * the host puts [DrillStartButton] in its action bar, the buddy's ask about the lesson beside it.
  */
 @Composable
 fun DrillIdeas(
@@ -135,20 +110,13 @@ fun DrillNote(
     }
 }
 
-/** What a drill says once answered: time ran out, a good "not sure", the trap it hid. */
+/** What a drill says once answered: a good "not sure", the trap it hid. */
 @Composable
 fun DrillAnswerNotes(
     drill: Drill?,
     notSure: Boolean,
-    timedOut: Boolean,
     trap: String?,
 ) {
-    if (timedOut) {
-        NoteRow(R.drawable.ic_timer_off) {
-            Text(stringResource(R.string.questions_drill_timed_out), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-
     if (notSure && drill?.kind == Drill.Kind.NoGuessing) {
         NoteRow(R.drawable.ic_back_hand) {
             Text(stringResource(R.string.questions_drill_not_sure_praise), style = MaterialTheme.typography.bodyMedium)
@@ -165,87 +133,6 @@ fun DrillAnswerNotes(
         }
     }
 }
-
-/**
- * A timed drill's clock, the whole time for each question. It counts from when this question first
- * showed, kept across rotation and recreation, so turning the phone never gives time back; key it
- * by the question.
- */
-@Composable
-fun DrillCountdown(
-    seconds: Int,
-    onTimeUp: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val total = seconds * MILLIS_PER_SECOND
-    val startedAt = rememberSaveable { SystemClock.elapsedRealtime() }
-    var remaining by remember { mutableLongStateOf(total - (SystemClock.elapsedRealtime() - startedAt)) }
-    val timeUp by rememberUpdatedState(onTimeUp)
-
-    LaunchedEffect(startedAt) {
-        while (true) {
-            remaining = (total - (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0)
-            if (remaining == 0L) break
-            delay(TICK_MILLIS)
-        }
-        timeUp()
-    }
-
-    val secondsLeft = ceil(remaining / MILLIS_PER_SECOND.toDouble()).toInt()
-    val warning = secondsLeft <= WARNING_SECONDS
-    val warningColor = MaterialTheme.zoonk.warning
-    val announcement = countdownAnnouncement(secondsLeft)
-    val clockStyle = MaterialTheme.typography.labelLarge.withTabularFigures()
-
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(
-            painter = painterResource(R.drawable.ic_timer),
-            contentDescription = null,
-            modifier = Modifier.size(clockStyle.lineHeightDp()),
-            tint = if (warning) warningColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Meter(
-            share = remaining.toFloat() / total,
-            modifier = Modifier.weight(1f),
-            // Ink, as main's: a draining clock isn't progress, which is blue.
-            color = if (warning) warningColor else MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = formatClock(remaining),
-            modifier =
-                Modifier.semantics {
-                    contentDescription = announcement
-                    liveRegion = LiveRegionMode.Polite
-                },
-            color = if (warning) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
-            style = clockStyle,
-        )
-    }
-}
-
-/** Only a few marks are read aloud: every second would talk over the question. */
-@Composable
-private fun countdownAnnouncement(secondsLeft: Int): String {
-    var announced by rememberSaveable { mutableStateOf<Int?>(null) }
-    val next = announcedSeconds(announced, secondsLeft)
-    if (next != announced) announced = next
-
-    return when {
-        secondsLeft == 0 -> stringResource(R.string.questions_drill_time_up)
-        next == null -> stringResource(R.string.questions_drill_time_left)
-        else -> pluralStringResource(R.plurals.questions_drill_seconds_left, next, next)
-    }
-}
-
-internal fun announcedSeconds(
-    announced: Int?,
-    secondsLeft: Int,
-): Int? =
-    when {
-        secondsLeft > WARNING_SECONDS -> null
-        announced == null || secondsLeft in ANNOUNCED_SECONDS -> secondsLeft
-        else -> announced
-    }
 
 /**
  * A no-guessing drill's "I'm not sure", or "I don't know yet" elsewhere (main's `QuestionDontKnow`): words alone, with a
@@ -324,10 +211,4 @@ private val Drill.Kind.icon: Int
             Drill.Kind.Reteach -> R.drawable.ic_lightbulb
             Drill.Kind.Retry -> R.drawable.ic_replay
             Drill.Kind.SpotTheTrap -> R.drawable.ic_warning
-            Drill.Kind.Timed -> R.drawable.ic_timer
         }
-
-private val ANNOUNCED_SECONDS = setOf(10, 5)
-private const val WARNING_SECONDS = 10
-private const val TICK_MILLIS = 250L
-private const val MILLIS_PER_SECOND = 1_000L

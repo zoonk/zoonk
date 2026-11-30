@@ -164,8 +164,8 @@ class ChallengeScreenshots {
                     val navigator = rememberAppNavigator()
                     when {
                         ui.moved != null -> ChallengeMoved(ui, viewModel, navigator)
-                        writing -> ChallengeView(challenge, ui.copy(writing = true), viewModel, navigator, null)
-                        else -> ChallengeView(challenge, ui, viewModel, navigator, null)
+                        writing -> ChallengeView(challenge, ui.copy(writing = true), viewModel, navigator, null) {}
+                        else -> ChallengeView(challenge, ui, viewModel, navigator, null) {}
                     }
                 }
             }
@@ -223,6 +223,10 @@ class ChallengeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneMock() = show("phone-mock", *mock)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneMockToday() = show("phone-mock-today", *mock, "date" to "2026-10-29", "status" to "ready")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
