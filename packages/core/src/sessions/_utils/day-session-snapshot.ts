@@ -9,7 +9,12 @@ import {
 import { z } from "zod";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { sumBlockMinutes } from "../block-minutes";
-import { getBlockItemIds, hasWritingProgress, readBlockPayload } from "../block-payload";
+import {
+  getBlockItemIds,
+  hasWritingProgress,
+  isMapReview,
+  readBlockPayload,
+} from "../block-payload";
 import { lockSessionQueue } from "./session-queue-lock";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -98,7 +103,9 @@ function isHeldBy({
   return since.some(
     (started) =>
       (block.lessonId !== null && started.lessonId === block.lessonId) ||
-      (block.kind === "review" && started.kind === "review") ||
+      (block.kind === "review" &&
+        started.kind === "review" &&
+        isMapReview(readBlockPayload(block)) === isMapReview(readBlockPayload(started))) ||
       (block.kind === "practice" && sharesQuestion({ block, started })) ||
       (block.kind === "checkpoint" &&
         started.kind === "checkpoint" &&

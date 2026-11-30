@@ -25,7 +25,7 @@ export type ReadStudyDay = {
 
 /** The blocks Today shows before Start builds the day; the Plan and the challenge screen read today from them. */
 export async function previewTodayBlocks(userId: string, goalId: string, timeZone: string) {
-  const planned = await readPlannedDay(userId, goalId, timeZone);
+  const planned = await readPlannedDay(userId, goalId, timeZone, false);
   return toUnstartedBlocks(planned?.day.blocks ?? []);
 }
 
@@ -33,11 +33,13 @@ export async function previewTodayBlocks(userId: string, goalId: string, timeZon
 export async function readStudyDay({
   goal,
   now,
+  showsMapReview = false,
   timeZone: requestedZone,
   userId,
 }: {
   goal: Goal;
   now: Date;
+  showsMapReview?: boolean;
   timeZone?: string;
   userId: string;
 }): Promise<ReadStudyDay | null> {
@@ -56,6 +58,7 @@ export async function readStudyDay({
       session: await readSavedDayView({
         blueprint,
         session: saved,
+        showsMapReview,
         timeZone,
         userId,
         weekDate: localDate,
@@ -64,7 +67,7 @@ export async function readStudyDay({
     };
   }
 
-  const preview = await readPlannedDay(userId, goal.id, timeZone);
+  const preview = await readPlannedDay(userId, goal.id, timeZone, showsMapReview);
 
   if (!preview) {
     return null;
@@ -78,6 +81,7 @@ export async function readStudyDay({
     localDate,
     now,
     readSubscription: readActiveSubscription,
+    showsMapReview,
     timeZone,
     userId,
   };

@@ -1,6 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studySessionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
+import { showsMapReview } from "@/lib/study-client-features";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudySessionSummary } from "@/lib/study-session-serializers";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
@@ -15,7 +16,11 @@ async function getSummary(
 
   const query = readQueryParams(request, studySessionTimeZoneInputSchema);
 
-  const result = await getStudySessionSummary({ input: query, sessionId: path.sessionId });
+  const result = await getStudySessionSummary({
+    input: query,
+    sessionId: path.sessionId,
+    showsMapReview: showsMapReview(request),
+  });
 
   if (result.status !== "ready") {
     return studySessionError(result);

@@ -2,12 +2,10 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { StepOpenFailed } from "../_components/step-open-failed";
 import { LearnLink } from "../learn-link";
 import { type DayStep } from "../session/session-types";
-import { useBlockTitle } from "../session/use-block-copy";
 import { useTodayScreen } from "./today-context";
 
 /**
@@ -20,13 +18,14 @@ export function RowOpen({
   block,
   children,
   isNext,
+  label,
 }: {
   block: DayStep;
   children: React.ReactNode;
   isNext: boolean;
+  label: string;
 }) {
   const { actions } = useTodayScreen();
-  const title = useBlockTitle();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -44,7 +43,7 @@ export function RowOpen({
   if (href) {
     return (
       <LearnLink
-        aria-label={title(block)}
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         href={href}
@@ -61,7 +60,7 @@ export function RowOpen({
       <button
         aria-busy={pending || undefined}
         aria-disabled={pending || undefined}
-        aria-label={title(block)}
+        aria-label={label}
         className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
         data-slot="today-row-open"
         onClick={pending ? undefined : open}
@@ -76,21 +75,19 @@ export function RowOpen({
 }
 
 export function LessonAgainLink({
-  block,
   children,
+  label,
   lessonId,
 }: {
-  block: DayStep;
   children: React.ReactNode;
+  label: string;
   lessonId: string;
 }) {
   const { actions } = useTodayScreen();
-  const t = useExtracted();
-  const title = useBlockTitle();
 
   return (
     <LearnLink
-      aria-label={`${title(block)}${t(", done")}`}
+      aria-label={label}
       className={cn(ROW_OPEN_CLASS, "after:-inset-x-2.5")}
       href={actions.lessonAgainHref(lessonId)}
       lessonWritten

@@ -1,9 +1,11 @@
 package com.zoonk.android.feature.mindmaps
 
 import com.zoonk.api.models.SavedMindMapKind
+import com.zoonk.api.models.StudyBlockMapsInner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.util.UUID
 
 class MindMapDeckTest {
     private val maps =
@@ -31,6 +33,27 @@ class MindMapDeckTest {
         assertEquals(
             listOf(DeckSlot.Lesson(mapChapter(3), mapLesson(2)), DeckSlot.Chapter(mapChapter(1))),
             maps.deck(StudyTab.Saved),
+        )
+    }
+
+    @Test
+    fun aReviewKeepsItsRefsInOrderAndDropsMapsTheGoalCanNoLongerOpen() {
+        val refs =
+            listOf(
+                StudyBlockMapsInner(UUID.fromString(mapChapter(6)), UUID.fromString(mapLesson(7))),
+                StudyBlockMapsInner(UUID.fromString(mapChapter(9)), null),
+                StudyBlockMapsInner(UUID.fromString(mapChapter(3)), UUID.fromString(mapLesson(9))),
+                StudyBlockMapsInner(UUID.fromString(mapChapter(1)), null),
+                StudyBlockMapsInner(UUID.fromString(mapChapter(3)), UUID.fromString(mapLesson(4))),
+            )
+
+        assertEquals(
+            listOf(
+                DeckSlot.Lesson(mapChapter(6), mapLesson(7)),
+                DeckSlot.Chapter(mapChapter(1)),
+                DeckSlot.Lesson(mapChapter(3), mapLesson(4)),
+            ),
+            maps.reviewDeck(refs),
         )
     }
 

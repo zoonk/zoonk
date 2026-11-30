@@ -9,11 +9,14 @@ const FRESH_START_REVIEW_FACTOR = 0.5;
 
 export function buildReviewBlock({
   capsules,
-  input: { placementItemIds, placementRecheckItemIds, weakestReview = false },
+  input,
 }: {
   capsules: readonly BlockCapsule[];
-  input: Pick<SessionBuildInput, "placementItemIds" | "placementRecheckItemIds" | "weakestReview">;
+  input: Partial<Pick<SessionBuildInput, "maps" | "reviewPlanItemId" | "reviewPlanItemKey">> &
+    Pick<SessionBuildInput, "placementItemIds" | "placementRecheckItemIds" | "weakestReview">;
 }): PlannedBlock | null {
+  const { placementItemIds, placementRecheckItemIds, weakestReview = false } = input;
+
   const questions =
     placementItemIds.length + capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
 
@@ -30,6 +33,10 @@ export function buildReviewBlock({
       capsules: [...capsules],
       placementItemIds: [...placementItemIds],
       ...(placementRecheckItemIds && { placementRecheckItemIds }),
+      ...(input.maps && {
+        planItemId: input.reviewPlanItemId,
+        planItemKey: input.reviewPlanItemKey,
+      }),
       skillIds: capsules.flatMap((capsule) => capsule.skillIds),
       weakest: weakestReview,
     }),

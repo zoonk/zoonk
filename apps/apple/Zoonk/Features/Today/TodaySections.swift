@@ -87,28 +87,11 @@ struct TodayMoreSection: View {
 
           // While extras wait, Continue is the day's action.
           if state == .done && view.session.nextBlock == nil && view.session.extraTime.available {
-            Button(action: addTime) {
-              Label {
-                VStack(alignment: .leading, spacing: 2) {
-                  view.studiedToday
-                    ? Text(
-                      "Practice \(view.session.extraTime.minutes) more min", tableName: "Today",
-                      comment: "Adds study time once the day is done; the number is minutes")
-                    : Text(
-                      "Practice \(view.session.extraTime.minutes) min", tableName: "Today",
-                      comment: "Adds practice on a day with nothing new; the number is minutes")
-
-                  if failed == .keepLearning {
-                    saveFailure
-                  }
-                }
-              } icon: {
-                Image(systemName: ActionIcon.play.rawValue)
-                  .coveredBySpinner(busy == .keepLearning)
-              }
+            if let maps = view.session.extraTime.maps {
+              mapReviewButton(maps)
+            } else {
+              practiceTimeRow
             }
-            .disabled(busy != nil && busy != .keepLearning)
-            .accessibilityBusy(busy == .keepLearning)
           }
 
           if let later = view.session.catchUp?.later, later.offered, !view.isWelcomeBack,
@@ -145,6 +128,49 @@ struct TodayMoreSection: View {
         }
       }
     }
+  }
+
+  private func mapReviewButton(_ count: Int) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      BusyButton(isBusy: busy == .keepLearning, icon: .mindMap, action: addTime) {
+        Text(MindMapReviewCopy.offer(count))
+      }
+      .buttonStyle(.outline)
+      .buttonSizing(.flexible)
+      .controlSize(.large)
+      .disabled(busy != nil && busy != .keepLearning)
+
+      if failed == .keepLearning {
+        saveFailure
+      }
+    }
+  }
+
+  private var practiceTimeRow: some View {
+    Button(action: addTime) {
+      Label {
+        VStack(alignment: .leading, spacing: 2) {
+          if view.studiedToday {
+            Text(
+              "Practice \(view.session.extraTime.minutes) more min", tableName: "Today",
+              comment: "Adds study time once the day is done; the number is minutes")
+          } else {
+            Text(
+              "Practice \(view.session.extraTime.minutes) min", tableName: "Today",
+              comment: "Adds practice on a day with nothing new; the number is minutes")
+          }
+
+          if failed == .keepLearning {
+            saveFailure
+          }
+        }
+      } icon: {
+        Image(systemName: ActionIcon.play.rawValue)
+          .coveredBySpinner(busy == .keepLearning)
+      }
+    }
+    .disabled(busy != nil && busy != .keepLearning)
+    .accessibilityBusy(busy == .keepLearning)
   }
 
   private var saveFailure: some View {

@@ -5,6 +5,7 @@ import { type DayStep } from "../session/session-types";
 import {
   isWeeklyCall,
   practisesTopics,
+  useMapCount,
   useRemedialLine,
   useWeeklyCallLine,
 } from "../session/use-block-copy";
@@ -33,6 +34,7 @@ export function useBlockSubject() {
  */
 export function useStepLabel({ includeSubject = true } = {}) {
   const t = useExtracted();
+  const mapCount = useMapCount();
   const remedialLine = useRemedialLine();
   const weeklyCallLine = useWeeklyCallLine();
   const writingLine = useWritingLine();
@@ -66,6 +68,10 @@ export function useStepLabel({ includeSubject = true } = {}) {
             message: "{count, plural, one {# topic} other {# topics}} · {topic}",
             values: { count: block.topics.length, topic },
           });
+    }
+
+    if (block.maps) {
+      return mapCount(block.maps.length);
     }
 
     if (isWeeklyCall(block)) {

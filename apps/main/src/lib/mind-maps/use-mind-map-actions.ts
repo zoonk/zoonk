@@ -22,6 +22,7 @@ import {
   type MindMapRequestOutcome,
 } from "@zoonk/learn/mind-maps/mind-maps-screen";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { useMemo } from "react";
 
@@ -157,10 +158,14 @@ async function saveMindMap({
 async function readLessonMaps(target: {
   chapterId: string;
   goalId: string;
-}): Promise<ChapterLessonMapsView["lessons"] | null> {
+}): Promise<ChapterLessonMapsView["lessons"] | "gone" | null> {
   const chapter = encodeURIComponent(target.chapterId);
   const path = `${goalPath(target.goalId)}/chapters/${chapter}/lesson-maps` as const;
   const response = await getFromBrowser(path);
+
+  if (response?.status === httpStatus.notFound) {
+    return "gone";
+  }
 
   if (!response?.ok) {
     return null;

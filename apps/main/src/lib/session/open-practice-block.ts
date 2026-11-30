@@ -30,6 +30,7 @@ export async function openPracticeBlock({
     }
 
     const opened = await openStudyBlock({
+      showsMapReview: true,
       target: { blockId: added.block.id, kind: "block" },
       timeZone,
     });

@@ -4,7 +4,7 @@ import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { getItemKey } from "../../plans/planner/plan-items";
 import { type SessionPlanItem } from "../_utils/session-plan-item";
 import { sumBlockMinutes } from "../block-minutes";
-import { isRemedialPractice } from "../block-payload";
+import { isMapReview, isRemedialPractice } from "../block-payload";
 import { isOutsidePlanLesson } from "../day-block";
 import { type PlannedBlock } from "../session-builder";
 import { type MissionKind, type MissionPick } from "./catalog";
@@ -67,7 +67,10 @@ export function blockCandidates({
 }): MissionPick[] {
   const planned = blocks.filter(
     (block, position) =>
-      !preparing?.has(position) && !block.payload.extra && !isOutsidePlanLesson(block.payload),
+      !preparing?.has(position) &&
+      !block.payload.extra &&
+      !isOutsidePlanLesson(block.payload) &&
+      !isMapReview(block.payload),
   );
 
   const reviews = planned.filter((block) => block.kind === "review");

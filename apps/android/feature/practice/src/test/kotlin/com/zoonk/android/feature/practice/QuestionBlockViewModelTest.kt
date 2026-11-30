@@ -6,11 +6,15 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
+import com.zoonk.android.feature.practice.block.MapReviewFinish
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
@@ -29,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -42,9 +47,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,6 +71,8 @@ class QuestionBlockViewModelTest {
         finishes++
         throw ApiException(ApiError.Network)
     }
+
+    @get:Rule val folder = TemporaryFolder()
 
     @Before
     fun main() = Dispatchers.setMain(dispatcher)
@@ -261,6 +272,79 @@ class QuestionBlockViewModelTest {
             viewModel.finish()
             advanceUntilIdle()
             assertEquals(2, finishes)
+        }
+
+    @Test
+    fun aMapReviewKeepsItsPlaceOnFailureAndClearsItOnSuccess() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
+            val account = requireNotNull(session.current)
+            drafts.follow { DraftsChange(account.accountId) }
+            val handle = drafts.open(account, "map-review", MapPlace.serializer())
+            val place = MapPlace(FIRST, SECOND)
+            viewModel.keepMapReviewPlace(handle, place)
+            viewModel.finishMapReview(handle)
+            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
+            viewModel.finishMapReview(handle)
+            advanceUntilIdle()
+            assertEquals(MapReviewFinish.Failed, viewModel.mapReviewFinish.value)
+            assertFalse(viewModel.mapReviewSaving.value)
+            assertEquals(place, handle.value.first())
+            assertEquals(1, finishes)
+
+            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
+            finish = {
+                finishes++
+                completed
+            }
+            viewModel.finishMapReview(handle)
+            advanceUntilIdle()
+            viewModel.finishMapReview(handle)
+            advanceUntilIdle()
+
+            assertEquals(MapReviewFinish.Done(completed), viewModel.mapReviewFinish.value)
+            viewModel.keepMapReviewPlace(handle, place)
+            advanceUntilIdle()
+            assertNull(handle.value.first())
+            assertEquals(2, finishes)
+            assertTrue(sent.isEmpty())
+        }
+
+    @Test
+    fun aMapReviewFinishThatSucceedsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = true)
+
+    @Test
+    fun aMapReviewFinishThatFailsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = false)
+
+    /** Finish review, then the reader goes (the zoom view over it) before the save answers. */
+    private fun mapReviewLeftWhileFinishing(succeeds: Boolean) =
+        runTest(dispatcher) {
+            val held = CompletableDeferred<Unit>()
+            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
+            finish = {
+                finishes++
+                held.await()
+                if (succeeds) completed else throw ApiException(ApiError.Network)
+            }
+            val viewModel = viewModel()
+            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
+            val account = requireNotNull(session.current)
+            drafts.follow { DraftsChange(account.accountId) }
+            val handle = drafts.open(account, "map-review", MapPlace.serializer())
+            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
+
+            viewModel.finishMapReview(handle)
+            runCurrent()
+            assertTrue(viewModel.mapReviewSaving.value)
+            viewModel.visit.end()
+            held.complete(Unit)
+            advanceUntilIdle()
+
+            assertNull(viewModel.mapReviewFinish.value)
+            assertFalse(viewModel.mapReviewSaving.value)
+            assertEquals(1, finishes)
+            assertEquals(if (succeeds) null else MapPlace(FIRST), handle.value.first())
         }
 
     @Test

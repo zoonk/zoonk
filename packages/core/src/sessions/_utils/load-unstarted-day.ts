@@ -113,7 +113,12 @@ export async function loadUnstartedDayView({
       readItems: () => readCatchUpItems(userId, goal.id),
       selectedItems,
     }),
-    withExtraStudyCheck({ day: fields, session: { blocks, goal, goalId: goal.id }, userId }),
+    withExtraStudyCheck({
+      day: fields,
+      session: { blocks, goal, goalId: goal.id, localDate },
+      timeZone,
+      userId,
+    }),
   ]);
 
   const previewCatchUp = catchUp

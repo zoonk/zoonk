@@ -92,7 +92,7 @@ type StudyGoing = {
   onSessionAddress?: (address: SessionAddress) => void;
 };
 
-/** On the session screen already, it reads itself again in place: a new address would draw the frame first. */
+/** Refresh in place when the address still selects the right session content. */
 function useOpenSession() {
   const router = useRouter();
   const pathname = usePathname();
@@ -114,8 +114,13 @@ function useOpenSession() {
       ) {
         onAddress?.({ blockId: screen.blockId, href });
         router.replace(href);
-      } else if (onAddress && screen.blockId && href !== getCurrentLocation()) {
-        onAddress({ blockId: screen.blockId, href });
+      } else if (
+        href !== getCurrentLocation() &&
+        ((params.has(SESSION_BLOCK_PARAM) && params.get(SESSION_BLOCK_PARAM) !== screen.blockId) ||
+          screen.goalId ||
+          (onAddress && screen.blockId))
+      ) {
+        onAddress?.({ blockId: screen.blockId, href });
         router.replace(href);
       } else {
         router.refresh();
@@ -194,7 +199,10 @@ function useOpenUnwrittenLesson() {
  * Resolves to false when it couldn't open, and true otherwise, also when the learner left before the
  * answer: a tap they left has nothing to report.
  */
-export function useGoToStudyDestination({ refresh }: { refresh?: () => void } = {}) {
+export function useGoToStudyDestination({
+  goalId,
+  refresh,
+}: { goalId?: string; refresh?: () => void } = {}) {
   const router = useRouter();
   const openSession = useOpenSession();
   const openUnwrittenLesson = useOpenUnwrittenLesson();
@@ -248,17 +256,20 @@ export function useGoToStudyDestination({ refresh }: { refresh?: () => void } = 
       } else if (destination.kind === "changed") {
         reread();
       } else {
-        openSession({ blockId: destination.blockId ?? undefined, limit: null }, onSessionAddress);
+        openSession(
+          { blockId: destination.blockId ?? undefined, goalId, limit: null },
+          onSessionAddress,
+        );
       }
 
       return true;
     },
-    [openSession, openUnwrittenLesson, reread, router],
+    [goalId, openSession, openUnwrittenLesson, reread, router],
   );
 }
 
-export function useOpenDestination() {
-  const go = useGoToStudyDestination();
+export function useOpenDestination({ goalId }: { goalId?: string } = {}) {
+  const go = useGoToStudyDestination({ goalId });
 
   return useCallback(
     async (action: () => Promise<StudyBlockOpening | null>): Promise<boolean> => {
@@ -270,8 +281,8 @@ export function useOpenDestination() {
   );
 }
 
-export function useStudyNavigation(sessionId: string) {
-  const navigate = useOpenDestination();
+export function useStudyNavigation(sessionId: string, { goalId }: { goalId?: string } = {}) {
+  const navigate = useOpenDestination({ goalId });
   const router = useRouter();
 
   const input = useCallback(() => ({ sessionId, timeZone: getLocalTimeZone() }), [sessionId]);

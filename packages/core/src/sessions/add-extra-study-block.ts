@@ -1,8 +1,9 @@
-import "server-only";
 import { loadGoalSkillIds } from "../learner/_utils/goal-skill-graph";
+import "server-only";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { appendExtraBlocks } from "./_utils/append-extra-blocks";
 import { isCurrentSession } from "./_utils/current-session";
-import { appendExtraBlocks, planExtraBlocks, withSessionAppendLock } from "./_utils/extra-blocks";
+import { planExtraBlocks, withSessionAppendLock } from "./_utils/extra-blocks";
 import { readBlockLessonStates } from "./_utils/lesson-screens";
 import { type StudyBlockView } from "./_utils/session-view";
 import { findOwnedStudySession } from "./_utils/study-session-access";
@@ -23,9 +24,11 @@ export type ExtraStudyBlockResult =
 export async function addExtraStudyBlock({
   input,
   sessionId,
+  showsMapReview,
 }: {
   input: StudySessionTimeZoneInput;
   sessionId: string;
+  showsMapReview?: boolean;
 }): Promise<ExtraStudyBlockResult> {
   const owned = await findOwnedStudySession(sessionId);
 
@@ -53,6 +56,9 @@ export async function addExtraStudyBlock({
         minutes: extraTime.minutes,
         readSkillIds: async () => skillIds,
         session,
+        showsMapReview,
+        timeZone,
+        tx: transaction,
         userId,
       });
 

@@ -23,3 +23,16 @@ export async function loadScopeLessonMaps({
     ]),
   );
 }
+
+export function listFirstLessonPlacements(
+  lessonMaps: ReadonlyMap<string, ScopeLessonMap[]>,
+): Map<string, ScopeLessonMap[]> {
+  const placements = Map.groupBy([...lessonMaps.values()].flat(), (map) => map.lessonId);
+
+  return new Map(
+    [...lessonMaps].map(([chapterId, maps]) => [
+      chapterId,
+      maps.filter((map) => placements.get(map.lessonId)?.[0]?.chapterId === chapterId),
+    ]),
+  );
+}

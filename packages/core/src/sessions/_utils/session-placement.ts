@@ -34,6 +34,7 @@ export type SessionDayContext = {
   /** A GET passes `readActiveSubscription`; without it, the subscription is read fresh. */
   readSubscription?: typeof findActiveSubscription;
   readWritingAnswers?: typeof readScheduledAnswers;
+  showsMapReview?: boolean;
   timeZone: string;
   userId: string;
 };

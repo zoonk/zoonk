@@ -7,13 +7,19 @@ describe(getExtraTime, () => {
   it("offers more time once the day's blocks are done or stopped", () => {
     expect(
       getExtraTime({ blocks: [done, { ...done, status: "skipped" }], current: true }),
-    ).toStrictEqual({ available: true, lessons: [], minutes: 10, reason: null });
+    ).toStrictEqual({ available: true, lessons: [], maps: null, minutes: 10, reason: null });
   });
 
   it("waits until the session is finished", () => {
     expect(
       getExtraTime({ blocks: [done, { ...done, status: "active" }], current: true }),
-    ).toStrictEqual({ available: false, lessons: [], minutes: 10, reason: "sessionNotFinished" });
+    ).toStrictEqual({
+      available: false,
+      lessons: [],
+      maps: null,
+      minutes: 10,
+      reason: "sessionNotFinished",
+    });
   });
 
   it("offers lessons while a scheduled mock is waiting, and waits for an added lesson to finish", () => {
@@ -54,13 +60,14 @@ describe(getExtraTime, () => {
         blocks: [done, { ...done, status: "pending" }],
         current: true,
       }),
-    ).toStrictEqual({ available: true, lessons: [], minutes: 10, reason: null });
+    ).toStrictEqual({ available: true, lessons: [], maps: null, minutes: 10, reason: null });
   });
 
   it("keeps going however many blocks were added already", () => {
     expect(getExtraTime({ blocks: [done, done, done, done, done], current: true })).toStrictEqual({
       available: true,
       lessons: [],
+      maps: null,
       minutes: 10,
       reason: null,
     });

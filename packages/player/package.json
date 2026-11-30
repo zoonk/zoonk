@@ -10,6 +10,7 @@
     "./lesson/lesson-practice-step": "./src/lesson/lesson-practice-step.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
+    "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
     "./preview/player-preview": "./src/preview/player-preview.tsx",

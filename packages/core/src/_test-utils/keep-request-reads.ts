@@ -1,7 +1,8 @@
 /** Vitest lacks Next's request cache: keep each read by its arguments, as one request's private cache does. */
-export function keepRequestReads<Args extends (string | readonly string[])[], Result>(
-  read: (...args: Args) => Promise<Result>,
-): (...args: Args) => Promise<Result> {
+export function keepRequestReads<
+  Args extends (string | boolean | undefined | readonly string[])[],
+  Result,
+>(read: (...args: Args) => Promise<Result>): (...args: Args) => Promise<Result> {
   const reads = new Map<string, Promise<Result>>();
 
   return (...args) => {

@@ -131,6 +131,11 @@ private fun StepLines(
     step: DayStep,
     examDocument: ExamDocument,
 ) {
+    if (step.maps != null) {
+        blockDetail(step)?.let { SubLine(it) }
+        return
+    }
+
     val extra = step.subjectExtra
     val subject =
         when {

@@ -153,7 +153,9 @@ extension AppRoute {
     case .mindMap(let goalId, let chapterId):
       MindMapScreen(goalId: goalId, chapterId: chapterId)
     case .mindMapStudy(let goalId, let tab, let start):
-      MindMapReader(goalId: goalId, tab: tab, start: start)
+      MindMapReader(goalId: goalId, source: .library(tab), start: start)
+    case .mindMapReview(let review):
+      MindMapReader(goalId: review.goalId, source: .review(review), start: nil)
     case .pronunciation(let goalId):
       PronunciationScreen(goalId: goalId)
     case .conversation(let conversationId):

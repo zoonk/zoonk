@@ -36,6 +36,7 @@ function MoreTime() {
           ? undefined
           : t("Practice {minutes} min", { minutes: String(extraTime.minutes) })
       }
+      maps={extraTime.maps}
       minutes={extraTime.minutes}
       size="page"
     />

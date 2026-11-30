@@ -6,6 +6,7 @@ enum StudyDestination: Hashable, Sendable {
   case checkpoint(blockID: String, sessionID: String)
   case essay(blockID: String, start: WritingStart?)
   case lesson(lessonID: String, sessionID: String)
+  case mindMapReview(MindMapReview)
   case mock(blockID: String, sessionID: String)
   case mistakesPractice(blockID: String)
   case pattern(patternID: String)
@@ -220,15 +221,16 @@ final class TodayStore {
         return .done(.instantLesson(lessonID: lessonID, sessionID: day.id, opening: opening))
       } catch { return .failed(.unavailable) }
     }
-    return await openStep(for: shown) { token in
+    return await openStep(for: shown, mapReview: block.maps != nil) { token in
       guard let sessionID = day.id, let blockID = block.id else {
         let ref = DayBlockRef(block)
         let opened = try await self.openDay(
           shown, target: tap == .next ? .next(ref) : .ref(ref), token: token)
-        return opened.opening ?? .StudyBlockOpeningChanged(.init(kind: .changed))
+        return .block(opened.opening ?? .StudyBlockOpeningChanged(.init(kind: .changed)))
       }
 
-      return try await self.openBlock(tap, blockID: blockID, sessionID: sessionID, token: token)
+      return .block(
+        try await self.openBlock(tap, blockID: blockID, sessionID: sessionID, token: token))
     }
   }
 
@@ -242,7 +244,8 @@ final class TodayStore {
   /// A mission link from outside Today.
   func open(blockID: String) async -> MutationResult<StudyDestination> {
     await openStep(for: day.map(OpenedSession.Day.init)) { token in
-      try await self.openBlock(.mission(.init(blockId: blockID, kind: .mission)), token: token)
+      .block(
+        try await self.openBlock(.mission(.init(blockId: blockID, kind: .mission)), token: token))
     }
   }
 
@@ -252,25 +255,28 @@ final class TodayStore {
     if block.opensInPlayer, let lessonID = block.lessonId, let id = block.id {
       return .done(.instantLesson(lessonID: lessonID, sessionID: sessionID, opening: .block(id)))
     }
-    return await openStep(for: day.map(OpenedSession.Day.init)) { token in
+    return await openStep(for: day.map(OpenedSession.Day.init), mapReview: block.maps != nil) {
+      token in
       guard let blockID = block.id else {
         throw DayChanged()
       }
 
-      return try await self.openBlock(tap, blockID: blockID, sessionID: sessionID, token: token)
+      return .block(
+        try await self.openBlock(tap, blockID: blockID, sessionID: sessionID, token: token))
     }
   }
 
   func addExtraTime(in view: TodayView) async -> MutationResult<StudyDestination> {
     await openStep(for: OpenedSession.Day(view)) { token in
       try await self.openExtraBlock(
-        sessionID: try await self.keptSessionID(in: view, token: token), token: token)
+        sessionID: try await self.keptSessionID(in: view, token: token),
+        goalID: view.session.goalId ?? view.goal.id, token: token)
     }
   }
 
-  func addExtraTime(sessionID: String) async -> MutationResult<StudyDestination> {
+  func addExtraTime(sessionID: String, goalID: String?) async -> MutationResult<StudyDestination> {
     await openStep(for: day.map(OpenedSession.Day.init)) { token in
-      try await self.openExtraBlock(sessionID: sessionID, token: token)
+      try await self.openExtraBlock(sessionID: sessionID, goalID: goalID, token: token)
     }
   }
 
@@ -406,15 +412,27 @@ final class TodayStore {
     }
   }
 
+  private enum StepOpening {
+    case block(StudyBlockOpening)
+    case review(MindMapReview)
+  }
+
   private func openStep(
-    for day: OpenedSession.Day?,
-    _ open: (_ token: String) async throws -> StudyBlockOpening
+    for day: OpenedSession.Day?, mapReview: Bool = false,
+    _ open: (_ token: String) async throws -> StepOpening
   ) async -> MutationResult<StudyDestination> {
     switch await cache.mutate(
       invalidating: [.userProgress, .userSession],
-      { identity in
-        let opening = try await open(identity.bearerToken)
-        return (opening.sessionID, try await self.destination(of: opening, for: identity))
+      { identity -> (String?, StudyDestination) in
+        switch try await open(identity.bearerToken) {
+        case .review(let review):
+          return (review.sessionId, StudyDestination.mindMapReview(review))
+        case .block(let opening):
+          return (
+            opening.sessionID,
+            try await self.destination(of: opening, for: identity, mapReview: mapReview)
+          )
+        }
       })
     {
     case .done(let (sessionID, destination)):
@@ -445,9 +463,20 @@ final class TodayStore {
 
   /// An unwritten lesson is asked for here, without starting its block: the block's preparation
   /// would race the request and hide a refusal. Once it's written, the block opens again.
-  private func destination(of opening: StudyBlockOpening, for identity: AuthenticatedSession)
-    async throws -> StudyDestination
-  {
+  private func destination(
+    of opening: StudyBlockOpening, for identity: AuthenticatedSession, mapReview: Bool
+  ) async throws -> StudyDestination {
+    if mapReview, case .StudyBlockOpeningSession(let opened) = opening,
+      let blockID = opened.blockId
+    {
+      let day = try await api.getSession(token: identity.bearerToken, sessionID: opened.sessionId)
+      guard let goalID = day.goalId,
+        let block = day.blocks.first(where: { $0.id == blockID }),
+        let review = MindMapReview(block: block, goalId: goalID, sessionId: opened.sessionId)
+      else { return .session }
+      return .mindMapReview(review)
+    }
+
     // Opening a written question is its start: the tap admits the grading, or starts writing it.
     if case .StudyBlockOpeningEssay(let essay) = opening {
       guard cache.session.authenticatedSession == identity else {
@@ -504,19 +533,34 @@ final class TodayStore {
     }
   }
 
-  private func openExtraBlock(sessionID: String, token: String) async throws -> StudyBlockOpening {
+  private func openExtraBlock(sessionID: String, goalID: String?, token: String) async throws
+    -> StepOpening
+  {
     guard
       let block = try await api.addExtraBlock(
         token: token, sessionID: sessionID, timeZone: TimeZone.current.identifier)
     else {
-      return .StudyBlockOpeningToday(.init(kind: .today))
+      return .block(.StudyBlockOpeningToday(.init(kind: .today)))
     }
 
     guard let blockID = block.id else {
       throw DayChanged()
     }
 
-    return try await openBlock(.block(.init(blockId: blockID, kind: .block)), token: token)
+    if block.maps != nil {
+      let reviewGoalID: String?
+      if let goalID {
+        reviewGoalID = goalID
+      } else {
+        reviewGoalID = try await api.getSession(token: token, sessionID: sessionID).goalId
+      }
+      guard let reviewGoalID,
+        let review = MindMapReview(block: block, goalId: reviewGoalID, sessionId: sessionID)
+      else { throw DayChanged() }
+      return .review(review)
+    }
+
+    return .block(try await openBlock(.block(.init(blockId: blockID, kind: .block)), token: token))
   }
 
   private func openDay(_ day: OpenedSession.Day, target: DayTarget?, token: String) async throws

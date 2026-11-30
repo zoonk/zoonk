@@ -82,7 +82,10 @@ internal fun LazyListScope.todaySession(
 
     sessionQueue(model, day.nextStep, viewModel, actions, list)
 
-    item(key = "status", contentType = "status") { TodayDayStatus(model, actions, Modifier.pageItem().padding(top = 12.dp)) }
+    item(key = "status", contentType = "status") {
+        val gap = if (day.steps.isEmpty()) 12.dp else 0.dp
+        TodayDayStatus(model, actions, Modifier.pageItem().padding(top = gap))
+    }
 
     if (model.upNext.isNotEmpty()) {
         upNext(model.upNext, day.nextStep == null, viewModel.pending, failed = viewModel.failed == TodayTap.UpNext, actions)
@@ -140,7 +143,7 @@ private fun LazyListScope.sessionQueue(
             model = model,
             step = step,
             isNext = isNext,
-            opens = replay != null || (next != null && step.canOpen),
+            opens = replay != null || step.canReplayMaps || (next != null && step.canOpen),
             busy = viewModel.pending == TodayTap.Step(step.position) || (isNext && viewModel.pending == TodayTap.Continue),
             openFailed = viewModel.failed == TodayTap.Step(step.position),
             onOpen = { if (replay != null) actions.navigate(AppRoute.Lesson(replay.toString())) else actions.open(step) },

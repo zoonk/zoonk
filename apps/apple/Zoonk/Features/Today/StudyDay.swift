@@ -41,6 +41,7 @@ struct StudyDay: Decodable, Equatable, Sendable {
 
     let available: Bool
     let lessons: [Lesson]
+    let maps: Int?
     let minutes: Int
   }
 
@@ -95,7 +96,7 @@ struct StudyDay: Decodable, Equatable, Sendable {
   /// Start there, so the learner reads what it is before it starts. An unopened day's session shows
   /// only its next step.
   func waitsForStart(_ block: StudyBlock) -> Bool {
-    block.screen == .session && block.kind != .learn && block.status != .active
+    block.maps == nil && block.screen == .session && block.kind != .learn && block.status != .active
       && (block.id != nil || block.position == nextPosition)
   }
 
@@ -357,6 +358,7 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
   let kind: Kind
   var lesson: Lesson?
   let lessonId: String?
+  let maps: [MindMapReference]?
   let mistakesOnly: Bool
   let mockPreparationReview: Bool?
   let opensInPlayer: Bool
@@ -421,6 +423,10 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
 
   /// Mirrors main's `getBlockKind`.
   var learnKind: LearnKind {
+    if maps != nil {
+      return .mindMap
+    }
+
     if checkpoint?.mock == true {
       return .mock
     }
@@ -501,6 +507,7 @@ struct DayBlockRef: Encodable, Equatable, Sendable {
   struct Flags: Encodable, Equatable, Sendable {
     let extra: Bool
     let fullReview: Bool
+    let mapReview: Bool
     let mistakesOnly: Bool
     let mistakesPractice: Bool
     let mockPreparationReview: Bool?
@@ -514,6 +521,7 @@ struct DayBlockRef: Encodable, Equatable, Sendable {
       var container = encoder.container(keyedBy: CodingKeys.self)
       try container.encode(extra, forKey: .extra)
       try container.encode(fullReview, forKey: .fullReview)
+      if mapReview { try container.encode(true, forKey: .mapReview) }
       try container.encode(mistakesOnly, forKey: .mistakesOnly)
       if mistakesPractice { try container.encode(true, forKey: .mistakesPractice) }
       try container.encodeIfPresent(mockPreparationReview, forKey: .mockPreparationReview)
@@ -524,7 +532,8 @@ struct DayBlockRef: Encodable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-      case extra, fullReview, mistakesOnly, mistakesPractice, mockPreparationReview, refresh
+      case extra, fullReview, mapReview, mistakesOnly, mistakesPractice, mockPreparationReview,
+        refresh
       case reinforcement, returning, weakest
     }
   }
@@ -571,7 +580,8 @@ struct DayBlockRef: Encodable, Equatable, Sendable {
         phase: $0.phase, rematch: $0.rematch)
     }
     flags = Flags(
-      extra: block.extra, fullReview: block.fullReview, mistakesOnly: block.mistakesOnly,
+      extra: block.extra, fullReview: block.fullReview, mapReview: block.maps != nil,
+      mistakesOnly: block.mistakesOnly,
       mistakesPractice: block.screen == .mistakesPractice,
       mockPreparationReview: block.mockPreparationReview, refresh: block.refresh,
       reinforcement: block.reinforcement, returning: block.returning, weakest: block.weakest)

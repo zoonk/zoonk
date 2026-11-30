@@ -153,9 +153,9 @@ struct TodaySessionSection: View {
     let row = BlockRow(
       block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
 
-    if let lessonId = block.lessonToReopen {
+    if let route = reopen(block) {
       Button {
-        router.open(.lesson(lessonId: lessonId))
+        router.open(route)
       } label: {
         row
       }
@@ -164,6 +164,16 @@ struct TodaySessionSection: View {
     } else {
       row
     }
+  }
+
+  private func reopen(_ block: StudyBlock) -> AppRoute? {
+    if block.status == .completed, let sessionId = session.id,
+      let review = MindMapReview(block: block, goalId: view.goal.id, sessionId: sessionId)
+    {
+      return .mindMapReview(review)
+    }
+
+    return block.lessonToReopen.map { .lesson(lessonId: $0) }
   }
 
   private func countsTowardMission(_ block: StudyBlock) -> Bool {
@@ -300,7 +310,9 @@ struct TodaySessionAction: View {
       }
 
       return TodayMainAction(
-        kind: .practice(minutes: session.extraTime.minutes), isBusy: busy == .keepLearning,
+        kind: session.extraTime.maps.map { .reviewMaps(count: $0) }
+          ?? .practice(minutes: session.extraTime.minutes),
+        isBusy: busy == .keepLearning,
         failed: failed == .keepLearning, action: keepLearning)
     case .waiting, .unrecognized:
       return nil
@@ -314,6 +326,7 @@ struct TodayMainAction: View {
     case keepLearning
     case practice(minutes: Int)
     case prepareLessons
+    case reviewMaps(count: Int)
     case seePlan
     case startSession
     case summary
@@ -332,7 +345,7 @@ struct TodayMainAction: View {
   }
 
   var body: some View {
-    BusyButton(isBusy: isBusy, action: action) {
+    BusyButton(isBusy: isBusy, icon: icon, action: action) {
       title
     }
     .buttonStyle(.mainAction)
@@ -343,7 +356,7 @@ struct TodayMainAction: View {
 
   var failure: LocalizedStringResource {
     switch kind {
-    case .prepareLessons, .practice:
+    case .prepareLessons, .practice, .reviewMaps:
       Self.saveFailure
     case .keepLearning:
       LocalizedStringResource(
@@ -370,6 +383,8 @@ struct TodayMainAction: View {
       Text(
         "Get lessons", tableName: "Today",
         comment: "Asks for the day's lessons, which aren't written yet")
+    case .reviewMaps(let count):
+      Text(MindMapReviewCopy.offer(count))
     case .seePlan:
       Text("See plan", tableName: "Today", comment: "Opens the Plan")
     case .startSession:
@@ -377,6 +392,11 @@ struct TodayMainAction: View {
     case .summary:
       Text("See summary", tableName: "Today", comment: "Opens today's summary")
     }
+  }
+
+  private var icon: ActionIcon? {
+    if case .reviewMaps = kind { return .mindMap }
+    return nil
   }
 }
 
@@ -473,13 +493,15 @@ struct BlockRow: View {
   }
 
   private var shownLine: String? {
-    block.isFinished ? nil : line
+    block.isFinished && block.maps == nil ? nil : line
   }
 
   /// Main's `RowLines`: on Today's list, the subject on a day of several subjects, or optional
   /// study, finished rows included.
   private var subjectLine: String? {
-    guard let view, !showsDetail, view.session.showsSubjects || block.subjectExtra != nil else {
+    guard block.maps == nil, let view, !showsDetail,
+      view.session.showsSubjects || block.subjectExtra != nil
+    else {
       return nil
     }
 
@@ -750,8 +772,9 @@ struct TodayDayStatus: View {
           localized: "You're done for today.", table: "Today", comment: "Day done")
       clause = nil
       // The summary has its link here while the main action is another.
-      link =
-        keepLearning || session.nextBlock != nil ? session.id.map { .summary(sessionID: $0) } : nil
+      if keepLearning || session.nextBlock != nil {
+        link = session.id.map { .summary(sessionID: $0) }
+      }
     case .waiting where listHolds, .prepare where listHolds:
       return nil
     case .waiting:

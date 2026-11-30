@@ -10,7 +10,6 @@ import {
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
-const HTTP_NOT_FOUND = 404;
 const CONFLICT_CODE = "CONFLICT";
 
 function essayPath(blockId: string, rest: string) {
@@ -51,7 +50,7 @@ export async function startWritingFromBrowser({
 
   if (!parsed.success) {
     // An essay from before written prompts has no start: its page opens as it always did.
-    return response.status === HTTP_NOT_FOUND ? "notWriting" : { status: "failed" };
+    return response.status === httpStatus.notFound ? "notWriting" : { status: "failed" };
   }
 
   return parsed.data.status === "writing"
