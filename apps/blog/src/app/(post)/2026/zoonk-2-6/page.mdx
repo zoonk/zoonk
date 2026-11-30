@@ -1,0 +1,141 @@
+import { Cover } from "@/components/cover";
+import { StartCta } from "@/components/cta";
+import { PostMeta } from "@/components/post-meta";
+import { Screen, Screens } from "@/components/screens";
+
+export const metadata = {
+  description:
+    "Run code in 32 programming languages inside lessons, practice speaking every week with live calls, get written exam answers scored in your exam's own points, and ask your study buddy to go deeper on any topic.",
+  title: "Zoonk 2.6: 32 code languages, weekly live calls, real exam points",
+};
+
+# Zoonk 2.6: 32 code languages, weekly live calls, real exam points
+
+<PostMeta date="2026-11-30" authorId="will" />
+
+<Cover
+  alt="Three phones showing Zoonk screens: a graded written exam answer with an estimated score in points, a Java lesson running Main.java with Output 5050 marked Correct, and a study buddy card scheduling a lesson redo and related lessons while making room from a stronger subject."
+  darkSrc="/blog/2026/zoonk-2-6/cover-dark.webp"
+  src="/blog/2026/zoonk-2-6/cover.webp"
+/>
+
+Zoonk 2.6 is out. You can now run code in 32 programming languages inside a lesson, practice speaking every week with a live call, get written exam answers scored in your exam's own points, and ask your study buddy for more lessons on a topic without breaking your schedule.
+
+## Run code in 32 programming languages
+
+Learning Java, Rust, Go, C++, or Swift usually starts with an hour of installing compilers and fighting setup errors before you write a single line. And most learning apps avoid that by handing you multiple-choice quizzes about code, which still leaves you stuck the moment you open a real editor.
+
+Zoonk now runs 32 programming languages right inside lessons, alongside the SQL playground. JavaScript and Python run on your device, and 30 more languages run on our servers: Java, C, C++, C#, F#, Go, Rust, Swift, Kotlin, Scala 3, TypeScript, Dart, Haskell, OCaml, Elixir, Erlang, Common Lisp, Prolog, Ruby, PHP, Perl, Lua, Bash, R, Julia, Octave, Fortran, COBOL, Pascal, and x86-64 assembly.
+
+Edit the code, press **Run**, and see what your program prints or the exact line where a compiler error happened. While a server run compiles, Output shows **Starting…**, **Compiling…**, or **Running…**, and **Run** stays pinned right under the code so output never pushes it around. Every supported language also gets syntax coloring across lessons, code blocks, and buddy replies.
+
+<Screens>
+  <Screen
+    alt="A Java lesson titled Sum numbers from 1 to 100 with Main.java showing a for loop from 1 to 100, Output 5050 next to Expected 5050, and a Correct banner explaining why n <= 100 includes 100."
+    darkSrc="/blog/2026/zoonk-2-6/code-java-output-dark.webp"
+    src="/blog/2026/zoonk-2-6/code-java-output.webp"
+  >
+    Write, run, and check real Java code
+  </Screen>
+  <Screen
+    alt="The same Java lesson with a missing semicolon on line 5 highlighted in Main.java and the Error panel reporting Line 5: ';' expected."
+    darkSrc="/blog/2026/zoonk-2-6/code-java-error-dark.webp"
+    src="/blog/2026/zoonk-2-6/code-java-error.webp"
+  >
+    See compile errors on the exact line
+  </Screen>
+</Screens>
+
+## Weekly live calls, and speaking drills that fit real life
+
+When you are learning a language, reading and tapping exercises only get you so far. Waiting weeks or months between real conversations makes it easy to freeze up the moment someone talks to you.
+
+On a language plan, if you have Plus and speak at A2 or higher, your weekly challenge is now a live call on your current unit instead of a quiz. Each call runs 2 minutes through B2, 3 minutes at C1, and 4 minutes at C2. There is no pass mark; finishing the call completes the challenge, and Today marks the row **A live call** so you know you need a microphone before you tap in. A1 learners and learners without a subscription keep the weekly quiz.
+
+Phone speaking drills also got two fixes for everyday use. Bluetooth headphones often wake up a beat late and clip your opening word. Speaking screens now show when the microphone is live (**Say it when “Speak now” appears**, **Getting ready…**, then **Speak now** with live voice bars) and stop example audio before recording starts. If a late microphone cuts off your first word while the rest of your sentence is right, Zoonk asks **We may have missed the start. Say it again.** once instead of marking you wrong.
+
+And when you're on a bus or in a quiet room and tap **I can't talk now**, exercises without a listening version no longer leave you with a typing box to copy a sentence you can already read on screen. Zoonk switches to listening when available, or skips speaking for the rest of the day (**Speaking is off for today.** with a **Turn back on** button) so you can finish your lesson.
+
+<Screens>
+  <Screen
+    alt="Today for a Spanish for Mexico City plan showing completed review, two pending lessons (At the pharmacy and How often to take it), a Weekly challenge row labeled A live call (6 min), and the same weekly live call under This week."
+    darkSrc="/blog/2026/zoonk-2-6/weekly-call-dark.webp"
+    src="/blog/2026/zoonk-2-6/weekly-call.webp"
+  >
+    A live call every week on Today
+  </Screen>
+  <Screen
+    alt="A Spanish speaking exercise titled At the pharmacy asking you to say Buenos días. ¿Tiene algo para el dolor de garganta? out loud, showing the English translation, the status row Say it when “Speak now” appears, an I can't talk now button, and Record pinned at the bottom."
+    darkSrc="/blog/2026/zoonk-2-6/speaking-mic-dark.webp"
+    src="/blog/2026/zoonk-2-6/speaking-mic.webp"
+  >
+    Clear mic status and a quiet-room toggle
+  </Screen>
+</Screens>
+
+## Written exam scores in real points, and mind maps the night before
+
+When an exam includes an essay or open-ended written test, getting told "Good" or "Needs work" still leaves the only question you care about unanswered: would this score enough to pass?
+
+For any exam whose official guide publishes a point scale, written practice answers and written mock exams (which require Plus) now show an estimated score in that exam's own points, such as **53–57 of 70**. Your result breaks down your content score, any language deduction, and the points for each criterion. When a written part has a minimum score to pass, Zoonk shows where you stand (**Likely above**, **Likely below**, or **Could be either side** of the cutoff) on the answer, in mock exam details, and on your Plan. Answers that trigger one of the exam's zero-score rules (such as writing too few lines or going off topic) show zero points along with the rule that applied and what to fix next.
+
+We also changed what Today puts in front of you on the day before an exam. The night before test day is the worst time to dig into dense new chapters, so Today now opens with a **Mind maps** review. If you saved mind maps for your goal, it opens every saved map in your exam's order. If you have no saved maps, it picks up to 10 existing maps weighted by what your exam covers most, starting with chapters you already studied. You can tap **Finish review** from the menu anytime, and when the day before an exam already holds a mock exam, the review waits as a **Review 8 mind maps** button once you finish the day.
+
+<Screens>
+  <Screen
+    alt="A graded written answer titled Written answer showing an estimated score of 53–57 of 70 with a blue score bar and passing mark (Minimum to pass the written test: 60% of the points), Content 54–58, Language errors −1.0 to −1.5, and a Next step card for Powers of the Court of Accounts."
+    darkSrc="/blog/2026/zoonk-2-6/written-points-dark.webp"
+    src="/blog/2026/zoonk-2-6/written-points.webp"
+  >
+    Estimated score in your exam's own points
+  </Screen>
+  <Screen
+    alt="Today on the eve of an ENEM exam showing Mind maps (3 maps, 3 min) as the first row above What you already know (8 min), an ENEM is tomorrow banner, and the exam icon on Tuesday under This week."
+    darkSrc="/blog/2026/zoonk-2-6/eve-mind-maps-dark.webp"
+    src="/blog/2026/zoonk-2-6/eve-mind-maps.webp"
+  >
+    Mind maps first on the eve of your exam
+  </Screen>
+</Screens>
+
+## Go deeper on a topic without wrecking your schedule
+
+You finish a tough lesson two weeks before your exam and want more practice on that exact topic. Usually that means either falling behind on your schedule or letting an app drop lessons you still needed.
+
+Now, when you ask your study buddy for more lessons on a topic, it shows a preview card before changing anything. You see your own lesson scheduled to redo on a specific day (listed under **Lessons to redo** on Plan, and labeled **You asked to do this lesson again** on Today), any related lessons added from our courses (or a new lesson prepared for you after you confirm), and exactly which lessons make room. Room comes first from topics you already answer right without help, with your score shown on the card (such as **9/10 correct**), then from lower-priority subjects, and never from the subject you asked to deepen. Tell your buddy to take room from somewhere else and the open card updates right away.
+
+You can also see clearly what fits before your target date. On Plan, every subject and phase shows how many topics aren't in your plan so you can inspect them or tap **Adjust plan** to change your date or time a day. Inside any chapter or language unit, planned lessons sit under **In your plan** (matching Plan's count), set-aside lessons say **Anytime** so **Continue** skips them, and unplanned lessons fold under **Not in your plan** where you can still open and finish any of them whenever you want.
+
+<Screens>
+  <Screen
+    alt="A Zu study buddy conversation asking for more lessons on percentages and discounts, showing a preview card with Redo this lesson tomorrow, two added lessons with dates, 3 lessons from Humanities with 9/10 correct and a meter, and Change my plan and Not now buttons."
+    darkSrc="/blog/2026/zoonk-2-6/buddy-deepen-dark.webp"
+    src="/blog/2026/zoonk-2-6/buddy-deepen.webp"
+  >
+    See what comes in and what makes room
+  </Screen>
+  <Screen
+    alt="The Percentages and proportions chapter page showing In your plan 2 of 4 with Reverse percentages marked Anytime, followed by an opened Not in your plan fold listing four optional lessons."
+    darkSrc="/blog/2026/zoonk-2-6/plan-not-in-plan-dark.webp"
+    src="/blog/2026/zoonk-2-6/plan-not-in-plan.webp"
+  >
+    What's in your plan, anytime, or optional
+  </Screen>
+</Screens>
+
+## Also new
+
+- **4-minute starting tests:** checking what you already know on a new course is now one adaptive test of up to 8 questions (about 4 minutes), whatever the course size. You get an **Undo** button if you want skipped lessons back, and if you later miss a skipped topic in practice, its lessons return to your plan. The exam **Focus test** spreads its 6 questions across subjects, and closing any test offers **Finish later** or **Stop and use my answers**.
+- **Specific goals start straight on what you asked:** asking to learn one focused topic (such as p-hacking or anemia in heart failure) starts directly on that topic instead of dragging you through weeks of general intro first. Broad goals you start as a beginner plan one level at a time, and plans without a target date show one consistent estimated finish across setup, **Adjust plan**, and **Plan** (a month when near, a year when far, **10+ years** beyond ten years) while keeping later phases under **Later** instead of dropping them.
+- **School finals plans that cover your subjects:** starting a goal for school tests or finals asks which subjects you need to study and builds a private plan for each one instead of treating "finals" as a generic public exam.
+- **Upload notes with any file name:** study notes and PDFs with Korean, accented, Cyrillic, or other non-English characters in their names now upload cleanly and keep their original titles.
+- **Practice mistakes without a countdown clock:** reviewing mistakes you previously missed by running out of time no longer puts a 45-second timer on screen, and if we fix a typo or wrong answer key in a question, your **Mistakes notebook** updates and rechecks your answer automatically.
+- **Better language dialogues and cleaner phone screens:** new language lesson dialogues now offer wrong replies that miss the situation or tone instead of spelling variations of the right answer, and on phones and tablets the on-screen keyboard no longer covers your study buddy's message box, search results, or country picker.
+
+The release notes for [2.6.0](https://github.com/zoonk/zoonk/releases/tag/v2.6.0) and the updates before it ([2.5.1](https://github.com/zoonk/zoonk/releases/tag/v2.5.1) to [2.5.3](https://github.com/zoonk/zoonk/releases/tag/v2.5.3)) have everything else that changed.
+
+---
+
+If something feels off, or Zoonk doesn't handle your goal well yet, write to us at [hello@zoonk.com](mailto:hello@zoonk.com).
+
+<StartCta />
