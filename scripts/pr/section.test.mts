@@ -29,4 +29,5 @@ test("prints every attachment in batches the GitHub CLI accepts", async () => {
   );
 
   assert.deepEqual(new Set(batches.flat()), new Set(files.map((file) => `media/after/${file}`)));
+  assert.match(report, /save the posted body over the body file .* gh pr edit --body-file/u);
 });
