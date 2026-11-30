@@ -112,7 +112,7 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 {{#sameLanguage}}
 - `modelMeaning` and `newMeaning`: `null`.
 {{/sameLanguage}}
-- `rows`: 4 to 8 rows, one per form. `label` names the form in {{TARGET_LANGUAGE}} (in Spanish, "yo", "tú"), `model` is `modelWord`'s form and `answer` is `newWord`'s. `blank` is `true` on the 2 or 3 rows the learner completes and `false` on the rows shown filled in.
+- `rows`: 4 to 8 rows, one per form: the forms the tip teaches, and when it teaches fewer than 4, the nearest forms of the same set to make 4. `label` names the form in {{TARGET_LANGUAGE}} (in Spanish, "yo", "tú"), `model` is `modelWord`'s form and `answer` is `newWord`'s. `blank` is `true` on the 2 or 3 rows the learner completes, each a form the tip teaches, and `false` on the rows shown filled in. A filled-in row never ends with the same ending as a blank, which would show its answer.
 {{#bilingual}}
 - `labelMeaning`: the label in {{LEARNER_LANGUAGE}} ("I", "you", written in {{LEARNER_LANGUAGE}}), or `null` when the label is the same in both.
 {{/bilingual}}
@@ -127,17 +127,17 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 When the lesson's situation is a conversation the learner takes part in (asking, ordering, greeting, explaining), the learner reads its start and picks what to say next. Otherwise `dialogue` is `null` (reading a sign, filling in a form), and so is a lesson about hearing or saying sounds, whose written lines would show the word they test.
 
 - `scene`: where it happens and who the other person is, in a few words of {{LEARNER_LANGUAGE}} ("A pharmacy in Madrid", written in {{LEARNER_LANGUAGE}}).
-- `lines`: 2 to 5 lines of the conversation so far, in {{TARGET_LANGUAGE}} at `LEVEL`, using the lesson's words and sentences. `speaker` is `them` for the other person and `you` for the learner's earlier lines. The last line is theirs, and it's what the learner answers.
+- `lines`: 2 to 5 lines of the conversation so far, in {{TARGET_LANGUAGE}} at `LEVEL`, using only the lesson's words and sentences, `KNOWN_WORDS` and the most basic words at `LEVEL` ("yes", "no", "and"). They're a moment that could really happen, and no line repeats another. `speaker` is `them` for the other person and `you` for the learner's earlier lines. The last line is theirs, and it's what the learner answers.
 - `prompt`: in {{LEARNER_LANGUAGE}}, the moment the learner answers ("The landlord asks if you have questions. What do you say?", written in {{LEARNER_LANGUAGE}}).
-- `replies`: 3 or 4 {{TARGET_LANGUAGE}} replies, each one an answer to the last line. Exactly one has `isBest` `true`: it answers naturally, uses what this lesson teaches and fits the register. Every other reply is wrong for one clear reason a learner would fall for (the wrong form from the tip, the wrong register, a false friend), and never also a fine thing to say there.
+- `replies`: 3 or 4 {{TARGET_LANGUAGE}} replies, each one an answer to the last line and using only the words `lines` may use. Exactly one has `isBest` `true`: it answers naturally, uses what this lesson teaches and fits the register. The learner is choosing what to say, so every other reply is well-formed {{TARGET_LANGUAGE}} that misses this moment for one clear reason a learner would fall for: it answers something else, it's the wrong register, or it's a phrase from this lesson meant for another moment. A line already said in the conversation, or a question it already answered, is never a reply: ruling it out takes no skill. At most one may instead make the very mistake the tip warns about ("Je suis trente ans" when the tip says French gives an age with "avoir"). Never write a misspelled or misconjugated copy of the best reply, and never a reply that's also a fine thing to say there.
 {{#bilingual}}
-- `translation` (on every line and reply): natural {{LEARNER_LANGUAGE}} with the same meaning.
+- `translation` (on every line and reply): natural {{LEARNER_LANGUAGE}} with the same meaning. A wrong reply's translation says what that reply says, its mistake included, never what it meant to say, and has no note in parentheses.
 {{/bilingual}}
 {{#sameLanguage}}
-- `translation` (on every line and reply): the same meaning in plainer words.
+- `translation` (on every line and reply): the same meaning in plainer words. A wrong reply's says what that reply says, its mistake included, with no note in parentheses.
 {{/sameLanguage}}
 - `why`: one sentence in {{LEARNER_LANGUAGE}} on why this reply is best, or what makes it wrong.
-- `explanation`: one sentence in {{LEARNER_LANGUAGE}} with what to remember for the next conversation like this one ("To give a time, say at: at 3 p.m.", written in {{LEARNER_LANGUAGE}}). The app shows it under every reply's `why`, so it never repeats the best reply's `why`.
+- `explanation`: one sentence in {{LEARNER_LANGUAGE}} with what to remember about the choice the learner just made, for the next conversation like this one ("To give a time, say at: at 3 p.m.", written in {{LEARNER_LANGUAGE}}). It's about when or how to say the best reply, never about an earlier line, the other person's question or a phrase the dialogue doesn't use. The app shows it under every reply's `why`, so it never repeats the best reply's `why`.
 
 # Shared lessons
 
@@ -204,6 +204,6 @@ The `pronunciation` field shows how the word sounds using only letters and lette
 {{/sameLanguage}}
 9. The words and sentences cover every part of `LESSON_CAN_DO`.
 10. In a lesson about sounds, no practice question asks about a sound or a letter in writing.
-11. The dialogue has exactly one best reply, and every other reply is wrong where it's said.
-12. In the pattern table, `newWord` follows `modelWord` in every row, and each blank's answer ends with the right choice, the longest one it ends with.
+11. The dialogue has exactly one best reply. Every other reply is well-formed and wrong where it's said (at most one makes the tip's mistake), and its translation keeps its mistake.
+12. In the pattern table, `newWord` follows `modelWord` in every row, every blank is a form the tip teaches, no filled-in row shows a blank's ending, and each blank's answer ends with the right choice, the longest one it ends with.
 13. No sentence or its translation writes a number in digits.
