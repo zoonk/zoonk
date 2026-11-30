@@ -2904,7 +2904,36 @@
       }
     },
     "%lld of %lld examples pass." : {
+      "comment" : "How many examples a pattern gets right",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld Beispielen passt."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld Beispielen passen."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2926,6 +2955,206 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg of %2$lld examples pass."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld ejemplos pasa la prueba."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld ejemplos pasan la prueba."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exemple sur %2$lld est correct."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exemples sur %2$lld sont corrects."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg esempio su %2$lld supera il controllo."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg esempi su %2$lld superano il controllo."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg例に当てはまります（全%2$lld例）。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "규칙에 맞는 예시는 %arg개이고, 전체 예시는 %2$lld개예요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "W %arg z %2$lld przykładów wynik jest poprawny."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld exemplos passa."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld exemplos passam."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg / %2$lld örnek başarılı."
                     }
                   }
                 }
@@ -11489,7 +11718,65 @@
         }
       }
     },
-    "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside." : {},
+    "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside." : {
+      "comment" : "A regex that doesn't compile or is unsafe",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Muster kann nicht ausgeführt werden. Prüfe, ob alle Klammern geschlossen sind, und wiederhole keine Gruppe, die bereits eine Wiederholung enthält."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este patrón no se puede ejecutar. Comprueba que los paréntesis y corchetes estén cerrados y no repitas un grupo que ya contenga repeticiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce motif ne peut pas être utilisé. Vérifie que les parenthèses et les crochets sont fermés et ne répète pas un groupe qui contient déjà une répétition."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa espressione non può essere eseguita. Controlla che le parentesi siano chiuse e non ripetere un gruppo che contiene già ripetizioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパターンは実行できません。かっこが閉じているか、繰り返しを含むグループをさらに繰り返していないか確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 패턴은 실행할 수 없어요. 괄호가 모두 닫혔는지 확인하고, 내부에 반복이 있는 그룹을 다시 반복하지 마세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można uruchomić tego wzorca. Sprawdź, czy nawiasy są domknięte, i nie powtarzaj grupy, która zawiera już powtórzenia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível executar esse padrão. Confira se os colchetes estão fechados e não repita um grupo que já tenha uma repetição dentro dele."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu desen çalıştırılamıyor. Parantezlerin kapatıldığından emin ol ve içinde tekrar bulunan bir grubu tekrarlama."
+          }
+        }
+      }
+    },
     "Times" : {
       "comment" : "The × symbol button",
       "localizations" : {
@@ -12787,7 +13074,6 @@
         }
       }
     },
-    "0 of %lld examples pass." : {},
     "A text box for a formula, tested live against examples." : {},
     "A text box for a regular expression, tested live against examples that should and shouldn't match." : {},
     "A text box for a spreadsheet formula, tested live against example cells." : {},

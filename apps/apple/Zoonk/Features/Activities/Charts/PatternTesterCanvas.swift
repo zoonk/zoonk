@@ -526,14 +526,9 @@ struct PatternTesterCanvas: View {
     var allPass = false
 
     static func passing(_ passing: Int, of total: Int) -> Feedback {
-      let line =
-        passing == 0
-        ? String(
-          localized: "0 of \(total) examples pass.", table: "ActivitiesCharts", locale: .appLanguage
-        )
-        : String(
-          localized: "\(passing) of \(total) examples pass.", table: "ActivitiesCharts",
-          locale: .appLanguage)
+      let line = String(
+        localized: "\(passing) of \(total) examples pass.", table: "ActivitiesCharts",
+        locale: .appLanguage)
 
       return Feedback(
         line: line, color: passing == total ? .successText : .mutedForeground,
