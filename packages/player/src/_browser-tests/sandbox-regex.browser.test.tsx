@@ -33,9 +33,9 @@ describe(testRegex, () => {
     ).toBe(true);
   });
 
-  it("refuses patterns grading refuses", async () => {
+  it("refuses patterns grading refuses, telling an unfinished one from an unsafe one", async () => {
     await expect(testRegex("", zip)).resolves.toStrictEqual({ status: "empty" });
-    await expect(testRegex("(", zip)).resolves.toStrictEqual({ status: "invalid" });
-    await expect(testRegex("(a+)+$", zip)).resolves.toStrictEqual({ status: "invalid" });
+    await expect(testRegex("(", zip)).resolves.toStrictEqual({ status: "unfinished" });
+    await expect(testRegex("(a+)+$", zip)).resolves.toStrictEqual({ status: "unsafe" });
   });
 });

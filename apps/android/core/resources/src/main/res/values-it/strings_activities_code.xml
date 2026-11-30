@@ -13,7 +13,15 @@
   "activities_code_expected": "af2006777bdf2cccc8224a3fd93df00acdfd795196ea5e015fe1cffb99e02456",
   "activities_code_expected_result": "450765474d94f51332e2411bc381f874df39883db524b6c959625235b7c6b070",
   "activities_code_expected_result_in_order": "3f59da6074a01c24b3c942b41f160c1df1877719f2f69881b6888c737a5595c1",
+  "activities_code_finish_pattern": "170e95fe8b948287a006cfc6a355b768ea0b561b98467b20c2d959cbe85bb7ab",
+  "activities_code_formula_alternative": "d573c5c112e136834432ac61865ca67557b9e85e6cec4e0f1cd14aa81c737950",
+  "activities_code_formula_examples": "a20d3d9691e4bc77078fe9d67032bf6ae16bbd6a7acc382a01d67f604e08fbbc",
+  "activities_code_formula_open_bracket": "9cee195b417b5bfd7825c2d00ac4ce0368056d4473554568e4461855f19c8641",
+  "activities_code_formula_stopped_at": "e2b3798bbb82491f006919dd717754e37176c5b6c290e8d88918074e67086032",
   "activities_code_formula_that_works": "5831fe4676383b61019db1d604fe109700128656424f26bc885ef360350dd2f0",
+  "activities_code_formula_unfinished": "4201b8f1efc7e50339aadeeac1204919fe75242c78dd37c0153c0f1236ca795d",
+  "activities_code_formula_unknown_name": "9d3f7b5384c1e5574f05bb23747e3e671b82362dc45df6a6eaf13cdbdf8393a7",
+  "activities_code_formula_unreadable": "73d7818f04900212afa64f9c7e595087af0afefdbe7fc572d4e04ad1a0fdb653",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
   "activities_code_line_yours": "d90c31357a5ffcf582ac1d0e0f1756d3372403435fbeb44d051b4f81a7b7fd35",
   "activities_code_no_table": "c6a94b8e02576bc826679550e65bca941c54e414ddefaeb2b96d81e247b19b26",
@@ -22,7 +30,6 @@
   "activities_code_nothing_printed": "eaebfa828c66d6b127b1133598b31ac643eb81b25b3f85c5690885759aaa184f",
   "activities_code_output": "a80b536687558eb9f7f292969f9f09085f2df9d29f5ee8da4d3ec1dcdc3fa965",
   "activities_code_pass_count": "f21c049d4ac8cbbcb1033abf87527aa23918e04c6e7b7e4c2d7b5622bd10c85f",
-  "activities_code_pattern_cant_run": "31b420df57484fc7292b601ff65cf80b5077e92b7512f15cb1ed3933b52e55ae",
   "activities_code_pattern_that_works": "b41bf8d157b7d1a49056409d948d0f962d0eca2ddc7ac389f36c675971b3ebd7",
   "activities_code_phase_compiling": "6867963bacf6d91d047323135d8817e63976324c7c3feddbf28f8a4e4d678b9f",
   "activities_code_phase_running": "eeec352ebb05e88d929a34c021b87844dcff9d986a7828a8ee0f85af2b0c7ec6",
@@ -33,7 +40,10 @@
   "activities_code_query_that_works": "d00453a9dcda2273741cf0bfa7ec1f6959c4d73b6580d150bfa68770e695cebb",
   "activities_code_query_timeout": "fd43dd6f6f6d9ef3767e13b258554e4b54e1b8b9065cc3f78449476b37ada3f2",
   "activities_code_query_too_many_rows": "513a826112fa7300a5c0d2ae0667d0db25ecd2b1b18e7fa4a76c71a3244713f5",
+  "activities_code_regex_alternative": "ed25738b65925fd28b0b07305f4b2c1417233fb1c941e406a0287ee66e0a975f",
+  "activities_code_repeating_group": "8d86213fbb42b2c09f864c1134119f2a9191f243e0247f65710b73939ae2b72e",
   "activities_code_result_no_rows": "621506111c69d786ce756cc2c6c9aa02c04f9368ae357227773116abcb2c004c",
+  "activities_code_results_as_you_type": "2215a83902f44ca6a4b7cd96ff87079502fa1914a936b9f6f5e8a21797d83fed",
   "activities_code_row_extra": "b9729467a1d32c7d8b0b706dba1c719305ef8d923d0addd6537bd252ca4978ec",
   "activities_code_row_missing": "413add69c8f3904c8abdc067d2213565c0ff18a715ce903d709e243e7b0610ee",
   "activities_code_run": "6892dfe4931ee1de588af53e3c4df07af680e30a08691f208e0869230b569f76",
@@ -72,6 +82,7 @@
   "activities_code_snippet_times": "02a28ea8bc65ad548ca42c6d3059fa879228bc3752b77440f684cafa8e6ee799",
   "activities_code_snippet_word": "3ac3b6ef7f4cc92b3c046d931b4ff153d72e6fcceef0b0c02d834d065293934c",
   "activities_code_snippet_zero_or_more": "1596bc92f4f9cf98b3d2e5d21df0d4e0727a3bc413aaf8f427122e5f3d871cf2",
+  "activities_code_spreadsheet_alternative": "03094da69c877146e1edd10422ba58f415abaa259941981c9ac1d966b2849bd2",
   "activities_code_sql_words": "1b4da1c6c122ccccd8526724f798288cf5ecf060a1fed8463fdd2c41709cd76b",
   "activities_code_start_over": "c1dd2767c0e283fa272a9f9853e89c18f7beb6d81c21bae68cf94a737a4af8c5",
   "activities_code_step_back": "f0be9abfc10d95e20a9d0f9768451579c697a48196670f1641528a047f338150",
@@ -143,7 +154,6 @@
     <string name="activities_code_not_quite">Non proprio:</string>
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">La tua espressione regolare</string>
-    <!-- The field for a spreadsheet formula, for TalkBack. -->
     <string name="activities_code_your_formula">La tua formula</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Simboli</string>
@@ -185,9 +195,10 @@
     <string name="activities_code_snippet_power">Elevato a</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parentesi</string>
-    <string name="activities_code_pattern_cant_run">Questa espressione non può essere eseguita. Controlla che le parentesi siano chiuse e non ripetere gruppi che contengono già ripetizioni.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Deve corrispondere</string>
+    <string name="activities_code_finish_pattern">Completa il pattern</string>
+    <string name="activities_code_repeating_group">Non ripetere un gruppo ripetuto</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Non deve corrispondere</string>
     <!-- An example text the pattern matches, as it should. -->
@@ -204,15 +215,24 @@
         <item quantity="many">%1$d su %2$d superano il test</item>
         <item quantity="other">%1$d su %2$d superano il test</item>
     </plurals>
-    <!-- How many examples pass in all, for TalkBack, like "2 of 5 examples pass." -->
     <plurals name="activities_code_examples_pass">
         <item quantity="one">%1$d esempio su %2$d supera il test.</item>
         <item quantity="many">%1$d esempi su %2$d superano il test.</item>
         <item quantity="other">%1$d esempi su %2$d superano il test.</item>
     </plurals>
-    <!-- The output a spreadsheet formula should give for an example's cells. -->
+    <string name="activities_code_results_as_you_type">I risultati compaiono mentre scrivi.</string>
+    <string name="activities_code_formula_open_bracket">Chiudi la parentesi per vedere i risultati.</string>
+    <string name="activities_code_formula_unfinished">Completa la formula per vedere i risultati.</string>
+    <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
+    <string name="activities_code_formula_unknown_name">In questo esercizio non c’è %1$s. Usa %2$s.</string>
+    <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
+    <string name="activities_code_formula_stopped_at">Non riesco a leggere cosa viene dopo «%1$s».</string>
+    <string name="activities_code_formula_unreadable">Non riesco a leggere questa formula.</string>
+    <string name="activities_code_formula_alternative">Casella di testo per una formula, verificata in tempo reale con esempi.</string>
+    <string name="activities_code_spreadsheet_alternative">Un campo di testo per una formula di foglio di calcolo, verificata in tempo reale su celle di esempio.</string>
+    <string name="activities_code_regex_alternative">Un campo di testo per un’espressione regolare, verificata in tempo reale su esempi che devono corrispondere e altri che non devono.</string>
+    <string name="activities_code_formula_examples">Esempi per la tua formula</string>
     <string name="activities_code_should_give">Risultato atteso</string>
-    <!-- What the learner's formula gives for an example's cells. -->
     <string name="activities_code_your_result">Il tuo risultato</string>
     <string name="activities_code_show_hint">Mostra un suggerimento</string>
     <string name="activities_code_show_another_hint">Mostra un altro suggerimento</string>

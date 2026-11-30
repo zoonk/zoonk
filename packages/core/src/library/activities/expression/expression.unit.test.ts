@@ -56,6 +56,127 @@ describe(parseExpression, () => {
   });
 });
 
+function writtenValueOf(
+  source: string,
+  inputs: readonly (readonly [string, number])[],
+  notation: "math" | "spreadsheet" = "math",
+): number | string {
+  const variables = Object.fromEntries(inputs);
+  const result = evaluateFormula(source, variables, { names: Object.keys(variables), notation });
+  return result.ok ? result.value : result.error;
+}
+
+describe("written math", () => {
+  it.each([
+    ["5(p + 2)", [["p", 3]], 25],
+    ["5 (p + 2)", [["p", 3]], 25],
+    ["5p + 10", [["p", 3]], 25],
+    ["5×(p+2)", [["p", 3]], 25],
+    ["5·(p+2)", [["p", 3]], 25],
+    ["10 ÷ 4 − 1", [], 1.5],
+    ["p(p + 2)", [["p", 3]], 15],
+    ["(p + 2)(p - 1)", [["p", 3]], 10],
+    ["(p + 2)p", [["p", 3]], 15],
+    [
+      "2lw",
+      [
+        ["l", 3],
+        ["w", 4],
+      ],
+      24,
+    ],
+    [
+      "2x^2y",
+      [
+        ["x", 3],
+        ["y", 2],
+      ],
+      36,
+    ],
+    ["3x²", [["x", 2]], 12],
+    ["πr²", [["r", 1]], Math.PI],
+    ["2 pi r", [["r", 1]], 2 * Math.PI],
+    [
+      "a1*(1+b1)",
+      [
+        ["A1", 100],
+        ["B1", 0.2],
+      ],
+      120,
+    ],
+    ["5*(p+2)", [["p", 3]], 25],
+    ["sqrt(p + 6)", [["p", 3]], 3],
+    ["2E+3", [["E", 4]], 11],
+    ["2e3", [["p", 1]], 2000],
+    ["p²³", [["p", 2]], 2 ** 23],
+    ["x⁴", [["x", 2]], 16],
+  ] as const)("reads %s as a person means it", (source, variables, expected) => {
+    expect(writtenValueOf(source, variables)).toBeCloseTo(expected);
+  });
+
+  it.each([
+    ["5 3", [["p", 3]], 'Unexpected "3"'],
+    [
+      "pq",
+      [
+        ["pq", 2],
+        ["p", 1],
+        ["q", 2],
+      ],
+      2,
+    ],
+    [
+      "ab",
+      [
+        ["a", 1],
+        ["ab", 5],
+        ["b", 2],
+      ],
+      5,
+    ],
+    [
+      "abc",
+      [
+        ["a", 1],
+        ["ab", 5],
+        ["bc", 3],
+        ["c", 2],
+      ],
+      'Unknown variable "abc"',
+    ],
+    ["5x", [["p", 3]], 'Unknown variable "x"'],
+    ["sin x", [["x", 1]], `"sin" is a function and needs parentheses`],
+  ] as const)("reads %s only where it can mean one thing", (source, variables, expected) => {
+    expect(writtenValueOf(source, variables)).toStrictEqual(expected);
+  });
+
+  it("reads a spreadsheet formula as a spreadsheet does: products need *, cells in any case", () => {
+    const cells = [
+      ["A1", 100],
+      ["B1", 0.2],
+    ] as const;
+
+    expect(writtenValueOf("a1*(1+b1)", cells, "spreadsheet")).toBeCloseTo(120);
+    expect(writtenValueOf("A1(1+B1)", cells, "spreadsheet")).toBe('Unknown function "A1"');
+    expect(writtenValueOf("A1×(1+B1)", cells, "spreadsheet")).toBe('Unexpected character "×"');
+    expect(writtenValueOf("A1B1", cells, "spreadsheet")).toBe('Unknown variable "A1B1"');
+  });
+
+  it("stays fast on a name that splits many ways", () => {
+    expect(
+      writtenValueOf("a".repeat(250), [
+        ["a", 1],
+        ["aa", 1],
+      ]),
+    ).toContain("Unknown variable");
+  });
+
+  it("keeps code-style formulas strict, so prose like 2020 (3 + 4) isn't read as a product", () => {
+    expect(valueOf("2020 (3 + 4)")).toContain("Unexpected");
+    expect(valueOf("5×2")).toContain("Unexpected character");
+  });
+});
+
 describe(evaluateFormula, () => {
   it.each([
     ["1 + 2 * 3", 7],

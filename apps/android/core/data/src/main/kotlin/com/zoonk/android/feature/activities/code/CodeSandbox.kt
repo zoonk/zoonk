@@ -112,10 +112,7 @@ class CodeSandbox(
             put("tables", ApiJson.encodeToJsonElement(ListSerializer(SqlTable.serializer()), tables))
         }.decodeOr<QueryRun>(QueryRun.Unavailable)
 
-    /**
-     * A JavaScript regex with the `u` flag, as core grades it, against each sample. One still running at
-     * the sandbox's time limit reads as invalid, core's meaning for a pattern too slow to run.
-     */
+    /** Tests a JavaScript regex with the `u` flag, as core grades it, against each sample. */
     @MainThread
     suspend fun testRegex(
         pattern: String,

@@ -69,40 +69,74 @@ function SampleRow({ result, shouldMatch }: { result: SampleResult; shouldMatch:
   );
 }
 
+export type RegexProblem = "unfinished" | "unsafe";
+
+/**
+ * The list's count, or why the pattern can't be tested. It always keeps the count's room, so the
+ * title never rewraps when results arrive.
+ */
+function RegexListNote({
+  passing,
+  problem,
+  total,
+}: {
+  passing: number | null;
+  problem?: RegexProblem;
+  total: number;
+}) {
+  const t = useExtracted();
+
+  if (problem) {
+    return (
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-xs",
+          problem === "unsafe" ? "text-destructive-text font-medium" : "text-muted-foreground",
+        )}
+      >
+        {problem === "unsafe" ? t("Don't repeat a repeating group") : t("Finish the pattern")}
+      </p>
+    );
+  }
+
+  return (
+    <p
+      aria-hidden={passing === null}
+      className={cn(
+        "text-xs tabular-nums",
+        passing === null && "invisible",
+        passing === total ? "text-muted-foreground" : "text-destructive-text font-medium",
+      )}
+    >
+      {t(
+        "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}",
+        { passing: passing ?? total, total: String(total) },
+      )}
+    </p>
+  );
+}
+
 export function RegexSampleList({
   label,
+  problem,
   results,
   samples,
   shouldMatch,
 }: {
   label: string;
+  problem?: RegexProblem;
   results: readonly SampleResult[] | null;
   samples: readonly string[];
   shouldMatch: boolean;
 }) {
-  const t = useExtracted();
   const passing = results ? countPassing(results) : null;
 
   return (
     <section aria-label={label} className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{label}</p>
-
-        {passing !== null && (
-          <p
-            className={cn(
-              "text-xs tabular-nums",
-              passing === samples.length
-                ? "text-muted-foreground"
-                : "text-destructive-text font-medium",
-            )}
-          >
-            {t(
-              "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}",
-              { passing, total: String(samples.length) },
-            )}
-          </p>
-        )}
+        <RegexListNote passing={passing} problem={problem} total={samples.length} />
       </div>
 
       <ul className="flex flex-col gap-2">

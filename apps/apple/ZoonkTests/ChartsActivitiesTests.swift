@@ -6,6 +6,79 @@ import XCTest
 /// Expected values are what main's TypeScript computes for the same inputs, so the app's readouts
 /// agree with grading.
 final class ChartsActivitiesTests: XCTestCase {
+  func testReadsPatternFormulasBeforeEvaluatingExamples() {
+    let cases: [(String, [String], PatternFormula.Reading)] = [
+      ("5(p + 2)", ["p"], .readable),
+      ("=A1*(1+B1)", ["A1", "B1"], .readable),
+      ("=A1(1+B1)", ["A1", "B1"], .unreadable(readUpTo: "=A1")),
+      ("=A1(", ["A1", "B1"], .unreadable(readUpTo: "=A1")),
+      ("  =A1*(1+B1))  ", ["A1", "B1"], .unreadable(readUpTo: "=A1*(1+B1)")),
+      ("=A1B1", ["A1", "B1"], .unknownName("A1B1")),
+      ("5(x + 2)", ["p"], .unknownName("x")),
+      ("z+a", ["p"], .unknownName("a")),
+      ("5*(p + 2", ["p"], .openBracket),
+      ("5(p + 2))", ["p"], .unreadable(readUpTo: "5(p + 2)")),
+      ("5 3", ["p"], .unreadable(readUpTo: "5")),
+      ("5 + $", ["p"], .unreadable(readUpTo: "5 +")),
+      ("$", ["p"], .unreadable(readUpTo: "")),
+      ("5 +", ["p"], .unfinished),
+      ("=", ["p"], .unfinished),
+      ("sqrt(-1) + p", ["p"], .readable),
+    ]
+
+    for (source, names, expected) in cases {
+      XCTAssertEqual(PatternFormula.readFormula(source, names: names), expected, source)
+    }
+  }
+
+  func testTestsWrittenPatternFormulasOnEachExample() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [],
+      examples: [
+        .init(inputs: [.init(name: "p", value: 3)], output: 25),
+        .init(inputs: [.init(name: "p", value: 8)], output: 50),
+      ],
+      solution: "5(p + 2)", tolerance: .init(kind: .absolute, value: 0))
+    let passing = ["5*(p+2)", "=5*(p+2)", "5*p+10", "5(p+2)", "5 (p + 2)", "5p+10", "5×(p+2)"]
+
+    for source in passing {
+      let rows = PatternFormula.test(source, formula: formula)
+      XCTAssertEqual(rows.map(\.value), [25, 50], source)
+      XCTAssertTrue(rows.allSatisfy(\.passes), source)
+    }
+
+    for source in ["5(x+2)", "5(p+3)", "5(p+2"] {
+      XCTAssertFalse(
+        PatternFormula.test(source, formula: formula).contains(where: \.passes), source)
+    }
+
+    let undefined = PatternFormula.test("5 / (p − 3)", formula: formula)
+    XCTAssertEqual(undefined.map(\.value), [nil, 1])
+    XCTAssertFalse(undefined[0].passes)
+  }
+
+  func testPatternFormulaUsesFirstExampleNamesForEveryRow() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [],
+      examples: [
+        .init(inputs: [.init(name: "p", value: 3)], output: 6),
+        .init(inputs: [.init(name: "P", value: 4)], output: 8),
+      ],
+      solution: "2p", tolerance: .init(kind: .absolute, value: 0))
+
+    let rows = PatternFormula.test("2p", formula: formula)
+    XCTAssertEqual(rows.map(\.value), [6, nil])
+    XCTAssertEqual(rows.map(\.passes), [true, false])
+  }
+
+  func testSpreadsheetSolutionStartsWithOneEqualsSign() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [], examples: [.init(inputs: [.init(name: "A1", value: 100)], output: 15)],
+      solution: "=A1*0.15", tolerance: .init(kind: .absolute, value: 0))
+
+    XCTAssertEqual(formula.shownSolution, "=A1*0.15")
+  }
+
   func testGuessMoneyTicksInMillionsShortenAndKeepCurrency() {
     let english = Locale(identifier: "en_US")
     let millions = GuessScale(min: 1_500_000, max: 2_000_000, kind: .linear)
@@ -406,8 +479,16 @@ final class ChartsActivitiesTests: XCTestCase {
       return XCTFail("A formula tester")
     }
 
-    XCTAssertTrue(PatternFormula.test("=A1*(1+B1)", formula: formula).allSatisfy(\.passes))
+    let rows = PatternFormula.test("=a1*(1+b1)", formula: formula)
+    XCTAssertEqual(rows[0].value ?? .nan, 120, accuracy: 1e-10)
+    XCTAssertTrue(rows.allSatisfy(\.passes))
     XCTAssertFalse(PatternFormula.test("A1*B1", formula: formula).allSatisfy(\.passes))
+
+    for source in ["A1(1+B1)", "A1×(1+B1)", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π", "A1²", "A1B1"]
+    {
+      XCTAssertEqual(
+        PatternFormula.test(source, formula: formula).map(\.value), [nil, nil], source)
+    }
   }
 
   func testAreaModelSplitsKeepTheirParts() {

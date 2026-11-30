@@ -2024,6 +2024,44 @@ msgctxt "5lr7cq"
 msgid "Show another hint"
 msgstr "힌트 더 보기"
 
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "yD0VZj"
+msgid "Results show as you type."
+msgstr "입력하는 대로 결과가 표시돼요."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "naQh_0"
+msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+msgstr "{passing, plural, =0 {통과한 예시는 #개예요(전체 {total}개).} other {예시 #개가 통과했어요(전체 {total}개).}}"
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "o0JOc-"
+msgid "Close the bracket to see your results."
+msgstr "괄호를 닫아 결과를 확인해 보세요."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "zCp04o"
+msgid "Finish the formula to see your results."
+msgstr "수식을 완성해 결과를 확인해 보세요."
+
+#. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "eqf4iQ"
+msgid "There's no {name} in this task. Use {names}."
+msgstr "이 문제에 {name}은(는) 없어요. {names}을(를) 사용해 보세요."
+
+#. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "TcEdiz"
+msgid "Can't read what comes after “{start}”."
+msgstr "“{start}” 뒤의 내용을 해석할 수 없어요."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "ANWDnL"
+msgid "Can't read this formula."
+msgstr "이 수식을 해석할 수 없어요."
+
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
 msgid "Start of the text"
@@ -2121,6 +2159,16 @@ msgid "Parentheses"
 msgstr "괄호"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "V1MkI5"
+msgid "A text box for a spreadsheet formula, tested live against example cells."
+msgstr "스프레드시트 수식 입력란이에요. 예시 셀로 입력한 수식을 실시간으로 확인해요."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "9KWv0L"
+msgid "A text box for a formula, tested live against examples."
+msgstr "예시와 실시간으로 대조하는 수식 입력란"
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
 msgstr "내 패턴"
@@ -2136,11 +2184,6 @@ msgid "Symbols"
 msgstr "기호"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "naQh_0"
-msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {통과한 예시는 #개예요(전체 {total}개).} other {예시 #개가 통과했어요(전체 {total}개).}}"
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
 msgstr "조건에 맞는 패턴"
@@ -2154,16 +2197,6 @@ msgstr "조건에 맞는 수식"
 msgctxt "hhwcvA"
 msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
 msgstr "정규 표현식 입력란이에요. 일치해야 하는 예시와 일치하면 안 되는 예시로 입력 내용을 실시간으로 확인해요."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "V1MkI5"
-msgid "A text box for a spreadsheet formula, tested live against example cells."
-msgstr "스프레드시트 수식 입력란이에요. 예시 셀로 입력한 수식을 실시간으로 확인해요."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "이 패턴은 실행할 수 없어요. 괄호가 모두 닫혔는지, 그룹 안과 밖에서 중복으로 반복하고 있지는 않은지 확인해 보세요."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"
@@ -2184,6 +2217,16 @@ msgstr "일치하지 않음"
 msgctxt "69rkma"
 msgid "matched"
 msgstr "일치함"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "ZZjn6Y"
+msgid "Don't repeat a repeating group"
+msgstr "반복 그룹을 다시 반복하지 마세요"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "F8rLv8"
+msgid "Finish the pattern"
+msgstr "패턴을 완성하세요"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "w8hCjj"

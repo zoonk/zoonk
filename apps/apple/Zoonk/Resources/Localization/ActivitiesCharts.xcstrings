@@ -2904,7 +2904,6 @@
       }
     },
     "%lld of %lld examples pass." : {
-      "comment" : "How many examples a pattern gets right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4542,6 +4541,180 @@
         }
       }
     },
+    "A text box for a formula, tested live against examples." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Textfeld für eine Formel, die live anhand von Beispielen getestet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cuadro de texto para una fórmula que se prueba en tiempo real con ejemplos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un champ de texte pour une formule, testée en direct sur des exemples."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casella di testo per una formula, verificata in tempo reale con esempi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数式を入力し、例に照らしてリアルタイムでテストするテキストボックス。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시와 실시간으로 대조하는 수식 입력란"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole tekstowe do wpisania formuły, sprawdzanej na bieżąco na przykładach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma caixa de texto para inserir uma fórmula e testá-la na hora com exemplos."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formülü örneklerle anlık olarak test eden bir metin kutusu."
+          }
+        }
+      }
+    },
+    "A text box for a regular expression, tested live against examples that should and shouldn't match." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Textfeld für einen regulären Ausdruck, der direkt an Beispielen getestet wird, die passen oder nicht passen sollen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cuadro de texto para una expresión regular que se prueba en tiempo real con ejemplos que deben coincidir y otros que no."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un champ de texte pour une expression régulière, testée en direct sur des exemples qui doivent correspondre et d’autres qui ne doivent pas correspondre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un campo di testo per un’espressione regolare, verificata in tempo reale su esempi che devono corrispondere e altri che non devono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正規表現の入力欄です。一致させる例と一致させない例で、入力するたびに結果を確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정규 표현식 입력란이에요. 일치해야 하는 예시와 일치하면 안 되는 예시로 입력 내용을 실시간으로 확인해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole do wpisania wyrażenia regularnego. Sprawdzamy je na bieżąco na przykładach, które powinny pasować, i takich, które nie powinny pasować."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma caixa de texto para uma expressão regular, testada em tempo real com exemplos que devem e não devem corresponder ao padrão."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düzenli ifadeni eşleşmesi ve eşleşmemesi gereken örneklerle anında test eden bir metin kutusu."
+          }
+        }
+      }
+    },
+    "A text box for a spreadsheet formula, tested live against example cells." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Textfeld für eine Tabellenformel, die direkt an Beispielzellen getestet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cuadro de texto para una fórmula de hoja de cálculo que se prueba en tiempo real con celdas de ejemplo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un champ de texte pour une formule de tableur, testée en direct sur des cellules d’exemple."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un campo di testo per una formula di foglio di calcolo, verificata in tempo reale su celle di esempio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表計算ソフトの数式を入力する欄です。入力するたびに、サンプルのセルで結果を確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스프레드시트 수식 입력란이에요. 예시 셀로 입력한 수식을 실시간으로 확인해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole do wpisania formuły arkusza kalkulacyjnego. Sprawdzamy ją na bieżąco w przykładowych komórkach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma caixa de texto para uma fórmula de planilha, testada em tempo real com células de exemplo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap tablosu formülünü örnek hücrelerle anında test eden bir metin kutusu."
+          }
+        }
+      }
+    },
     "Add %@" : {
       "comment" : "Adds an atom, like Add Oxygen",
       "localizations" : {
@@ -5746,6 +5919,123 @@
         }
       }
     },
+    "Can't read this formula." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Formel kann ich nicht lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer esta fórmula."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire cette formule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non riesco a leggere questa formula."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この数式は読み取れません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 수식을 해석할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać tej formuły."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não dá para ler esta fórmula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu formül okunamıyor."
+          }
+        }
+      }
+    },
+    "Can't read what comes after “%@”." : {
+      "comment" : "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach „%@“ kann ich die Formel nicht lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer lo que viene después de “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire ce qui suit « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non riesco a leggere cosa viene dopo «%@»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の続きが読み取れません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” 뒤의 내용을 해석할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać tego, co znajduje się po „%@”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não dá para ler o que vem depois de “%@”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ifadesinden sonrası okunamıyor."
+          }
+        }
+      }
+    },
     "Carbon" : {
       "comment" : "A chemical element",
       "localizations" : {
@@ -5860,6 +6150,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klor"
+          }
+        }
+      }
+    },
+    "Close the bracket to see your results." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließ die Klammer, um deine Ergebnisse zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra el paréntesis para ver tus resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferme la parenthèse pour afficher tes résultats."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi la parentesi per vedere i risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "括弧を閉じると結果が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "괄호를 닫아 결과를 확인해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij nawias, aby zobaczyć wyniki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche o parêntese para ver os resultados."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonuçlarını görmek için parantezi kapat."
           }
         }
       }
@@ -6096,6 +6444,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "eşleşmiyor"
+          }
+        }
+      }
+    },
+    "Don't repeat a repeating group" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhole keine Gruppe mit Wiederholungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repitas un grupo que ya se repite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne répète pas un groupe répétitif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ripetere un gruppo ripetuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しグループを重ねないでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 그룹을 다시 반복하지 마세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie powtarzaj grupy z kwantyfikatorem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não repita um grupo que já tem repetição"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrarlayan bir grubu tekrar etme"
           }
         }
       }
@@ -6566,6 +6972,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Formülün için örnekler"
+          }
+        }
+      }
+    },
+    "Finish the formula to see your results." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach die Formel fertig, um deine Ergebnisse zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la fórmula para ver tus resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine la formule pour afficher tes résultats."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa la formula per vedere i risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数式を完成させると結果が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수식을 완성해 결과를 확인해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ formułę, aby zobaczyć wyniki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete a fórmula para ver os resultados."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonuçlarını görmek için formülü tamamla."
+          }
+        }
+      }
+    },
+    "Finish the pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervollständige das Muster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa el patrón"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine l’expression régulière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa il pattern"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パターンを完成させてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "패턴을 완성하세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ wzorzec"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete o padrão"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deseni tamamla"
           }
         }
       }
@@ -9114,6 +9636,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belirli sayıda tekrarla"
+          }
+        }
+      }
+    },
+    "Results show as you type." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ergebnisse werden beim Tippen angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los resultados aparecen mientras escribes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les résultats s’affichent au fur et à mesure de ta saisie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I risultati compaiono mentre scrivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力すると結果が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력하는 대로 결과가 표시돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyniki pojawiają się podczas pisania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os resultados aparecem enquanto você digita."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonuçlar yazdıkça gösterilir."
           }
         }
       }
@@ -11718,61 +12298,67 @@
         }
       }
     },
-    "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside." : {
-      "comment" : "A regex that doesn't compile or is unsafe",
+    "There's no %@ in this task. Use %@." : {
+      "comment" : "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Muster kann nicht ausgeführt werden. Prüfe, ob alle Klammern geschlossen sind, und wiederhole keine Gruppe, die bereits eine Wiederholung enthält."
+            "value" : "In dieser Aufgabe kommt %1$@ nicht vor. Verwende %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "There's no %1$@ in this task. Use %2$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este patrón no se puede ejecutar. Comprueba que los paréntesis y corchetes estén cerrados y no repitas un grupo que ya contenga repeticiones."
+            "value" : "No hay %1$@ en esta actividad. Usa %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce motif ne peut pas être utilisé. Vérifie que les parenthèses et les crochets sont fermés et ne répète pas un groupe qui contient déjà une répétition."
+            "value" : "Cette activité ne contient pas %1$@. Utilise %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa espressione non può essere eseguita. Controlla che le parentesi siano chiuse e non ripetere un gruppo che contiene già ripetizioni."
+            "value" : "In questo esercizio non c’è %1$@. Usa %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このパターンは実行できません。かっこが閉じているか、繰り返しを含むグループをさらに繰り返していないか確認してください。"
+            "value" : "この課題に%1$@はありません。%2$@を使ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 패턴은 실행할 수 없어요. 괄호가 모두 닫혔는지 확인하고, 내부에 반복이 있는 그룹을 다시 반복하지 마세요."
+            "value" : "이 문제에 %1$@은(는) 없어요. %2$@을(를) 사용해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie można uruchomić tego wzorca. Sprawdź, czy nawiasy są domknięte, i nie powtarzaj grupy, która zawiera już powtórzenia."
+            "value" : "W tym zadaniu nie ma %1$@. Użyj %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é possível executar esse padrão. Confira se os colchetes estão fechados e não repita um grupo que já tenha uma repetição dentro dele."
+            "value" : "Não há %1$@ nesta atividade. Use %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu desen çalıştırılamıyor. Parantezlerin kapatıldığından emin ol ve içinde tekrar bulunan bir grubu tekrarlama."
+            "value" : "Bu etkinlikte %1$@ yok. %2$@ kullan."
           }
         }
       }

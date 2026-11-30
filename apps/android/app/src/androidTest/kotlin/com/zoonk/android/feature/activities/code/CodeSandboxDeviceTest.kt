@@ -136,11 +136,12 @@ class CodeSandboxDeviceTest {
             RegexTest.Tested(listOf(SampleResult(SampleMatch(1, 2), passes = true, sample = "a\u00E9")), emptyList()),
             onMain { testRegex("\\p{L}(?<=\u00E9)", listOf("a\u00E9"), emptyList()) },
         )
-        assertEquals(RegexTest.Invalid, onMain { testRegex("(a+)+", listOf("a"), listOf("b")) })
+        assertEquals(RegexTest.Unfinished, onMain { testRegex("[", listOf("a"), listOf("b")) })
+        assertEquals(RegexTest.Unsafe, onMain { testRegex("(a+)+", listOf("a"), listOf("b")) })
         assertEquals(RegexTest.Empty, onMain { testRegex("", listOf("a"), listOf("b")) })
 
         val started = System.nanoTime()
-        assertEquals(RegexTest.Invalid, onMain { testRegex("a*".repeat(20) + "b", listOf("a".repeat(40)), emptyList()) })
+        assertEquals(RegexTest.Unsafe, onMain { testRegex("a*".repeat(20) + "b", listOf("a".repeat(40)), emptyList()) })
         assertTrue((System.nanoTime() - started) / 1_000_000 in 1_000L..3_000L)
         assertEquals(RegexTest.Empty, onMain { testRegex("", listOf("a"), emptyList()) })
         assertEquals("ok\n", onMain(5.seconds) { runProgram("console.log('ok')", SandboxLanguage.JavaScript) }.output)

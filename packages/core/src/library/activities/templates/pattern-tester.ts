@@ -66,10 +66,18 @@ function formulaExamples(fields: FormulaFields): ActivityFormulaExample[] {
   }));
 }
 
+function inputNamesOf(example: FormulaFields["examples"][number]): string {
+  return example.inputs.map((input) => input.name).join(",");
+}
+
+function sharesInputNames(fields: FormulaFields): boolean {
+  return new Set(fields.examples.map((example) => inputNamesOf(example))).size === 1;
+}
+
 export const patternTesterTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    'Write a regular expression (mode "regex") or a spreadsheet-style formula (mode "formula", cells as variables like A1) and see it checked live against examples, like US ZIP codes. Code runs the reference solution against every example before publishing. Regexes use JavaScript syntax; repeated groups that repeat or alternate inside are refused. Fills: the task, examples that should and should not match (or inputs with outputs), the solution and hints for likely mistakes.',
+    'Write a regular expression (mode "regex") or a formula (mode "formula": spreadsheet cells as variables like A1, or the lesson\'s letters like p for algebra) and see it checked live against examples, like US ZIP codes. Code runs the reference solution against every example before publishing. Regexes use JavaScript syntax; repeated groups that repeat or alternate inside are refused. A formula reads the way math is written by hand (5(p + 2), 5p, 5 × p) as well as with *, so the task needn\'t explain notation; write the solution the way the lesson writes it. Fills: the task, examples that should and should not match (or inputs with outputs), the solution and hints for likely mistakes.',
   expected: (fields) =>
     fields.mode === "regex"
       ? { kind: "regex", shouldMatch: fields.shouldMatch, shouldNotMatch: fields.shouldNotMatch }
@@ -78,6 +86,16 @@ export const patternTesterTemplate = defineActivityTemplate({
   id: "patternTester",
   needsData: false,
   verify: (fields) => {
+    if (fields.mode === "formula" && !sharesInputNames(fields)) {
+      return [
+        issue(
+          "inconsistentFields",
+          "fields.examples",
+          "Every example must list the same inputs in the same order, since the table shows one column per input",
+        ),
+      ];
+    }
+
     if (fields.mode === "formula") {
       return formulaPassesExamples(fields.solution, {
         examples: formulaExamples(fields),

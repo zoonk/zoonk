@@ -1,5 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
+import { patternTesterModes } from "./pattern-tester-modes";
 
 function moneyGuess(actual: number, max: number) {
   return {
@@ -252,6 +253,7 @@ export const engineModeFixtures = {
       template: "lineCrossing",
     },
   },
+  patternTester: patternTesterModes,
   randomSimulation: {
     sampling: {
       check: reasonedChoice("Asking 4 times the people makes the margin of error…", [

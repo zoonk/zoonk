@@ -1,5 +1,8 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   checkActivity,
@@ -29,33 +32,6 @@ const javascriptRunner = {
       "const numbers = [1, 2, 3];\nconst doubled = numbers.map((n) => n);\nconsole.log(doubled);",
   },
   prompt: "Double every number.",
-};
-
-const formulaTester = {
-  ...activityContentFixtures.patternTester,
-  fields: {
-    examples: [
-      {
-        inputs: [
-          { name: "A1", value: 100 },
-          { name: "B1", value: 0.2 },
-        ],
-        output: 120,
-      },
-      {
-        inputs: [
-          { name: "A1", value: 50 },
-          { name: "B1", value: 0.1 },
-        ],
-        output: 55,
-      },
-    ],
-    hints: [{ hint: "Add the increase to the price.", mistake: "Only the increase" }],
-    mode: "formula",
-    solution: "A1*(1+B1)",
-    task: "Price A1 goes up by rate B1. What's the new price?",
-    tolerance: { kind: "absolute", value: 0.01 },
-  },
 };
 
 const runawayPatternTester = {
@@ -322,13 +298,111 @@ describe("computing activities", () => {
   });
 
   it("pattern tester: a formula is checked cell by cell", async () => {
-    openActivity({ content: formulaTester, template: "patternTester" });
+    openActivity({
+      content: engineModeFixtures.patternTester.spreadsheet,
+      template: "patternTester",
+    });
+
     await page.getByRole("button", { name: "Show a hint" }).click();
     await expect.element(page.getByText("Add the increase to the price.")).toBeVisible();
     await page.getByRole("textbox", { name: "Your formula" }).fill("=A1*B1");
     await checkActivity();
     await expectVerdict("Not quite");
     await expect.element(page.getByText("A formula that works")).toBeVisible();
+    await expect.element(page.getByText("=A1*(1+B1)")).toBeVisible();
+  });
+
+  it("pattern tester: a formula written the way the lesson writes it is right", async () => {
+    openActivity({ content: engineModeFixtures.patternTester.algebra, template: "patternTester" });
+    const formula = page.getByRole("textbox", { name: "Your formula" });
+    await expect.element(formula).toHaveAttribute("placeholder", "2p + 1");
+    await expect.element(page.getByText("Results show as you type.")).toBeVisible();
+    await formula.fill("5(p + 2");
+    await expect.element(page.getByText("Close the bracket to see your results.")).toBeVisible();
+    await formula.fill("5(x + 2)");
+    await expect.element(page.getByText("There's no x in this task. Use p.")).toBeVisible();
+    await formula.fill("5(p + 2)");
+    await expect.element(page.getByText("3 of 3 examples pass.")).toBeVisible();
+    await expectCount(page.getByLabelText("matches", { exact: true }), 3);
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("pattern tester: a spreadsheet formula needs * as a spreadsheet does", async () => {
+    openActivity({
+      content: engineModeFixtures.patternTester.spreadsheet,
+      template: "patternTester",
+    });
+
+    const formula = page.getByRole("textbox", { name: "Your formula" });
+    await formula.fill("=A1(1+B1)");
+    await expect.element(page.getByText("Can't read what comes after “=A1”.")).toBeVisible();
+    await formula.fill("=a1*(1+b1)");
+    await expect.element(page.getByText("2 of 2 examples pass.")).toBeVisible();
+  });
+
+  it("pattern tester: the status line never moves the examples, even in large text", async () => {
+    document.documentElement.style.fontSize = "200%";
+
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty("font-size");
+    });
+
+    await atViewport({ height: 812, width: 375 }, async () => {
+      openActivity({
+        content: engineModeFixtures.patternTester.algebra,
+        template: "patternTester",
+      });
+
+      const formula = page.getByRole("textbox", { name: "Your formula" });
+      const table = page.getByRole("table").element();
+      const tops: number[] = [];
+
+      const states = [
+        ["", "Results show as you type."],
+        ["5(p + 2", "Close the bracket to see your results."],
+        ["5(x + 2)", "There's no x in this task. Use p."],
+        ["5 3", "Can't read what comes after “5”."],
+        ["5p +", "Finish the formula to see your results."],
+        ["5(p + 2)", "3 of 3 examples pass."],
+      ] as const;
+
+      for (const [typed, status] of states) {
+        // oxlint-disable-next-line no-await-in-loop -- Each state is typed, shown and measured in turn.
+        await formula.fill(typed);
+        // oxlint-disable-next-line no-await-in-loop -- The line has to show the state before it's measured.
+        await expect.element(page.getByText(status)).toBeVisible();
+        tops.push(table.getBoundingClientRect().top);
+      }
+
+      expect(new Set(tops).size).toBe(1);
+    });
+  });
+
+  it("pattern tester: a regex that can't run says so in its list, and nothing moves", async () => {
+    openActivity({ template: "patternTester" });
+
+    const pattern = page.getByRole("textbox", { name: "Your pattern" });
+    const shouldMatch = page.getByRole("region", { name: "Should match" });
+
+    const firstTop = () =>
+      shouldMatch.getByRole("listitem").first().element().getBoundingClientRect().top;
+
+    const empty = firstTop();
+
+    await pattern.fill(String.raw`(\d`);
+    await expect.element(shouldMatch.getByText("Finish the pattern")).toBeVisible();
+    expect(firstTop()).toBe(empty);
+
+    await pattern.fill(String.raw`^\d{5}$`);
+    await expect.element(shouldMatch).toMatchTextContent("1 of 2 pass");
+    expect(firstTop()).toBe(empty);
+
+    await expect.element(page.getByText("Results show as you type.")).not.toBeInTheDocument();
+    await expect.element(page.getByText("4 of 5 examples pass.")).toBeInTheDocument();
+
+    await pattern.fill(String.raw`^\d{5}(-\d{4})?$`);
+    await expect.element(page.getByText("5 of 5 examples pass.")).toBeInTheDocument();
   });
 });
 
@@ -382,7 +456,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
     const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("This pattern can't run.");
+    const cantRun = page.getByText("Don't repeat a repeating group");
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
     await pattern.fill("^a+b$");

@@ -44,10 +44,7 @@
 
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Your pattern</string>
-    <!-- The field for a spreadsheet formula, for TalkBack. -->
     <string name="activities_code_your_formula">Your formula</string>
-    <!-- A sample spreadsheet formula, the same in every language. -->
-    <string name="activities_code_formula_placeholder" translatable="false">=A1*B1</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Symbols</string>
     <!-- What the regular expression symbol ^ means, for TalkBack. -->
@@ -88,9 +85,10 @@
     <string name="activities_code_snippet_power">To the power of</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parentheses</string>
-    <string name="activities_code_pattern_cant_run">This pattern can\'t run. Check that brackets close, and don\'t repeat a group that already repeats inside.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Should match</string>
+    <string name="activities_code_finish_pattern">Finish the pattern</string>
+    <string name="activities_code_repeating_group">Don\'t repeat a repeating group</string>
     <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Should not match</string>
     <!-- An example text the pattern matches, as it should. -->
@@ -106,14 +104,23 @@
         <item quantity="one">%1$d of %2$d pass</item>
         <item quantity="other">%1$d of %2$d pass</item>
     </plurals>
-    <!-- How many examples pass in all, for TalkBack, like "2 of 5 examples pass." -->
     <plurals name="activities_code_examples_pass">
         <item quantity="one">%1$d of %2$d examples pass.</item>
         <item quantity="other">%1$d of %2$d examples pass.</item>
     </plurals>
-    <!-- The output a spreadsheet formula should give for an example's cells. -->
+    <string name="activities_code_results_as_you_type">Results show as you type.</string>
+    <string name="activities_code_formula_open_bracket">Close the bracket to see your results.</string>
+    <string name="activities_code_formula_unfinished">Finish the formula to see your results.</string>
+    <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
+    <string name="activities_code_formula_unknown_name">There\'s no %1$s in this task. Use %2$s.</string>
+    <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
+    <string name="activities_code_formula_stopped_at">Can\'t read what comes after “%1$s”.</string>
+    <string name="activities_code_formula_unreadable">Can\'t read this formula.</string>
+    <string name="activities_code_formula_alternative">A text box for a formula, tested live against examples.</string>
+    <string name="activities_code_spreadsheet_alternative">A text box for a spreadsheet formula, tested live against example cells.</string>
+    <string name="activities_code_regex_alternative">A text box for a regular expression, tested live against examples that should and shouldn\'t match.</string>
+    <string name="activities_code_formula_examples">Examples for your formula</string>
     <string name="activities_code_should_give">Should give</string>
-    <!-- What the learner's formula gives for an example's cells. -->
     <string name="activities_code_your_result">Your result</string>
     <string name="activities_code_show_hint">Show a hint</string>
     <string name="activities_code_show_another_hint">Show another hint</string>

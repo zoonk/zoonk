@@ -2024,6 +2024,44 @@ msgctxt "5lr7cq"
 msgid "Show another hint"
 msgstr "Weiteren Hinweis anzeigen"
 
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "yD0VZj"
+msgid "Results show as you type."
+msgstr "Die Ergebnisse werden beim Tippen angezeigt."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "naQh_0"
+msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+msgstr "{passing, plural, =0 {# von {total} Beispielen bestehen den Test.} one {# von {total} Beispielen besteht den Test.} other {# von {total} Beispielen sind erfolgreich.}}"
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "o0JOc-"
+msgid "Close the bracket to see your results."
+msgstr "Schließ die Klammer, um deine Ergebnisse zu sehen."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "zCp04o"
+msgid "Finish the formula to see your results."
+msgstr "Mach die Formel fertig, um deine Ergebnisse zu sehen."
+
+#. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "eqf4iQ"
+msgid "There's no {name} in this task. Use {names}."
+msgstr "In dieser Aufgabe kommt {name} nicht vor. Verwende {names}."
+
+#. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "TcEdiz"
+msgid "Can't read what comes after “{start}”."
+msgstr "Nach „{start}“ kann ich die Formel nicht lesen."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "ANWDnL"
+msgid "Can't read this formula."
+msgstr "Diese Formel kann ich nicht lesen."
+
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
 msgid "Start of the text"
@@ -2121,6 +2159,16 @@ msgid "Parentheses"
 msgstr "Klammern"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "V1MkI5"
+msgid "A text box for a spreadsheet formula, tested live against example cells."
+msgstr "Ein Textfeld für eine Tabellenformel, die direkt an Beispielzellen getestet wird."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "9KWv0L"
+msgid "A text box for a formula, tested live against examples."
+msgstr "Ein Textfeld für eine Formel, die live anhand von Beispielen getestet wird."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
 msgstr "Dein Muster"
@@ -2136,11 +2184,6 @@ msgid "Symbols"
 msgstr "Symbole"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "naQh_0"
-msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {# von {total} Beispielen bestehen den Test.} one {# von {total} Beispielen besteht den Test.} other {# von {total} Beispielen sind erfolgreich.}}"
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
 msgstr "Ein Muster, das funktioniert"
@@ -2154,16 +2197,6 @@ msgstr "Eine Formel, die funktioniert"
 msgctxt "hhwcvA"
 msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
 msgstr "Ein Textfeld für einen regulären Ausdruck, der direkt an Beispielen getestet wird, die passen oder nicht passen sollen."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "V1MkI5"
-msgid "A text box for a spreadsheet formula, tested live against example cells."
-msgstr "Ein Textfeld für eine Tabellenformel, die direkt an Beispielzellen getestet wird."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "Dieses Muster kann nicht ausgeführt werden. Prüfe, ob alle Klammern geschlossen sind, und wiederhole keine Gruppe, die bereits eine Wiederholung enthält."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"
@@ -2184,6 +2217,16 @@ msgstr "passt nicht"
 msgctxt "69rkma"
 msgid "matched"
 msgstr "hat gepasst"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "ZZjn6Y"
+msgid "Don't repeat a repeating group"
+msgstr "Wiederhole keine Gruppe mit Wiederholungen"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "F8rLv8"
+msgid "Finish the pattern"
+msgstr "Vervollständige das Muster"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "w8hCjj"

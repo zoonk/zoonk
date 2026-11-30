@@ -2024,6 +2024,44 @@ msgctxt "5lr7cq"
 msgid "Show another hint"
 msgstr "Bir ipucu daha göster"
 
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "yD0VZj"
+msgid "Results show as you type."
+msgstr "Sonuçlar yazdıkça gösterilir."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "naQh_0"
+msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+msgstr "{passing, plural, =0 {# / {total} örnek testi geçti.} other {# / {total} örnek testi geçti.}}"
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "o0JOc-"
+msgid "Close the bracket to see your results."
+msgstr "Sonuçlarını görmek için parantezi kapat."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "zCp04o"
+msgid "Finish the formula to see your results."
+msgstr "Sonuçlarını görmek için formülü tamamla."
+
+#. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "eqf4iQ"
+msgid "There's no {name} in this task. Use {names}."
+msgstr "Bu etkinlikte {name} yok. {names} kullan."
+
+#. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "TcEdiz"
+msgid "Can't read what comes after “{start}”."
+msgstr "“{start}” ifadesinden sonrası okunamıyor."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "ANWDnL"
+msgid "Can't read this formula."
+msgstr "Bu formül okunamıyor."
+
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
 msgid "Start of the text"
@@ -2121,6 +2159,16 @@ msgid "Parentheses"
 msgstr "Parantezler"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "V1MkI5"
+msgid "A text box for a spreadsheet formula, tested live against example cells."
+msgstr "Hesap tablosu formülünü örnek hücrelerle anında test eden bir metin kutusu."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "9KWv0L"
+msgid "A text box for a formula, tested live against examples."
+msgstr "Formülü örneklerle anlık olarak test eden bir metin kutusu."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
 msgstr "Desenin"
@@ -2136,11 +2184,6 @@ msgid "Symbols"
 msgstr "Semboller"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "naQh_0"
-msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {# / {total} örnek testi geçti.} other {# / {total} örnek testi geçti.}}"
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
 msgstr "Çalışan bir desen"
@@ -2154,16 +2197,6 @@ msgstr "Çalışan bir formül"
 msgctxt "hhwcvA"
 msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
 msgstr "Düzenli ifadeni eşleşmesi ve eşleşmemesi gereken örneklerle anında test eden bir metin kutusu."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "V1MkI5"
-msgid "A text box for a spreadsheet formula, tested live against example cells."
-msgstr "Hesap tablosu formülünü örnek hücrelerle anında test eden bir metin kutusu."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "Bu desen çalıştırılamıyor. Parantezlerin kapalı olduğundan emin ol ve içinde tekrar bulunan bir grubu tekrarlama."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"
@@ -2184,6 +2217,16 @@ msgstr "eşleşme yok"
 msgctxt "69rkma"
 msgid "matched"
 msgstr "eşleşti"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "ZZjn6Y"
+msgid "Don't repeat a repeating group"
+msgstr "Tekrarlayan bir grubu tekrar etme"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "F8rLv8"
+msgid "Finish the pattern"
+msgstr "Deseni tamamla"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "w8hCjj"

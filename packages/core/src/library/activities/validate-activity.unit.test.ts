@@ -603,6 +603,31 @@ describe(validateActivity, () => {
       issueCodes({ ...formula, fields: { ...formula.fields, solution: "=A1*0.2" } }),
     ).toContain("answerMismatch");
   });
+
+  it("refuses formula examples whose inputs differ, so one formula can't mean two things", () => {
+    const mixed = {
+      ...fixtures.patternTester,
+      fields: {
+        examples: [
+          {
+            inputs: [
+              { name: "a", value: 2 },
+              { name: "b", value: 3 },
+            ],
+            output: 6,
+          },
+          { inputs: [{ name: "ab", value: 17 }], output: 17 },
+        ],
+        hints: [],
+        mode: "formula",
+        solution: "ab",
+        task: "Multiply a by b.",
+        tolerance: { kind: "absolute", value: 0 },
+      },
+    };
+
+    expect(issueCodes(mixed)).toContain("inconsistentFields");
+  });
 });
 
 function explored(id: ActivityTemplateId) {
