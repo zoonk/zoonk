@@ -20,8 +20,7 @@ struct MindMapReader: View {
   @State private var current: MindMapCard?
   @State private var pageWidth: CGFloat?
   @State private var zoomed: ZoomedMap?
-  @State private var isFinishing = false
-  @State private var finishFailed = false
+  @State private var finishing = VisitRequest<MapReviewFinish>()
   /// Kept from map to map, so a learner who reads the text keeps reading it.
   @State private var shown = ChapterMapPage.Shown.map
 
@@ -54,6 +53,7 @@ struct MindMapReader: View {
         }
       }
       .mindMapSaveVisit()
+      .onDisappear { finishing.leave() }
       .toolbarTitleDisplayMode(.inline)
       .taskClose {
         Button(role: .close, action: close) {
@@ -276,7 +276,7 @@ struct MindMapReader: View {
           Image(systemName: "checkmark.circle")
         }
       }
-      .disabled(isFinishing)
+      .disabled(finishing.isRunning)
     }
 
     Button {
@@ -347,7 +347,7 @@ struct MindMapReader: View {
   }
 
   private var doneButton: some View {
-    BusyButton(isBusy: isFinishing) {
+    BusyButton(isBusy: finishing.isRunning) {
       if let review = activeReview {
         finish(review)
       } else {
@@ -369,7 +369,7 @@ struct MindMapReader: View {
   }
 
   private var finishFailure: BarNote? {
-    finishFailed
+    finishing.outcome == .failed
       ? BarNote(
         LocalizedStringResource(
           "We couldn't finish the review. Try again.", table: "MindMaps",
@@ -378,13 +378,9 @@ struct MindMapReader: View {
   }
 
   private func finish(_ review: MindMapReview) {
-    guard !isFinishing else { return }
-    isFinishing = true
-    finishFailed = false
+    guard !finishing.isRunning else { return }
 
-    Task {
-      defer { isFinishing = false }
-
+    finishing.run {
       let result = await practice.write(.finished, onPurpose: true) { identity in
         let completion = try await practice.api.finishStudyBlock(
           token: identity.bearerToken, sessionId: review.sessionId, blockId: review.blockId)
@@ -395,14 +391,16 @@ struct MindMapReader: View {
       case .done(let moment):
         store.remember(nil, goalId: goalId, source: source)
         sessions.apply(moment, sessionID: review.sessionId)
-        if router.tasks.last == .mindMapReview(review) {
-          router.playback.finish(moment)
-          dismiss()
-        }
+        return .finished(moment)
       case .refused, .failed:
-        finishFailed = true
+        return .failed
       case .obsolete:
-        break
+        return nil
+      }
+    } then: { outcome in
+      if case .finished(let moment) = outcome {
+        router.playback.finish(moment)
+        dismiss()
       }
     }
   }
@@ -624,4 +622,9 @@ private struct MindMapZoom: View {
         .mindMapSaveVisit()
     }
   }
+}
+
+private enum MapReviewFinish: Equatable {
+  case finished(BlockMoment)
+  case failed
 }
