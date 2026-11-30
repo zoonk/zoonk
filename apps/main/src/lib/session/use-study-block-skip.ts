@@ -3,6 +3,7 @@
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { trackEvent } from "@zoonk/core/analytics/client";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useRef } from "react";
@@ -15,6 +16,7 @@ type Surface = "today" | "nextStop" | "task";
 
 export function useSetStudyBlockSkipped(surface: Surface) {
   const router = useRouter();
+  const saveFailed = useChangeSaveFailed();
   const sending = useRef(false);
 
   return async (
@@ -50,7 +52,12 @@ export function useSetStudyBlockSkipped(surface: Surface) {
         here,
       );
 
-      if (typeof result === "string") {
+      if (result === "failed") {
+        saveFailed();
+        return;
+      }
+
+      if (result === "left") {
         return;
       }
 
