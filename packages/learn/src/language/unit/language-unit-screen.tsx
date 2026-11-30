@@ -11,7 +11,7 @@ import {
 } from "../../_components/detail-page";
 import { Disclosure } from "../../_components/disclosure";
 import { KindDot } from "../../_components/kind-tile";
-import { LessonList, LessonProgress } from "../../_components/lesson-list";
+import { LessonList, LessonProgress, getPlanLessons } from "../../_components/lesson-list";
 import { LessonSummaries } from "../../_components/lesson-summaries";
 import { ListGroup, ListRowIcon } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
@@ -145,20 +145,21 @@ function UnitPractice({
 
 function UnitProgress({ unit }: { unit: LanguageUnitView }) {
   const t = useExtracted();
-  const done = unit.lessons.filter((lesson) => lesson.done).length;
+  const lessons = getPlanLessons(unit.lessons);
+  const done = lessons.filter((lesson) => lesson.done).length;
 
-  if (unit.lessons.length === 0) {
+  if (lessons.length === 0) {
     return null;
   }
 
   return (
     <DetailAsideSection
       className="hidden min-[72rem]:flex"
-      detail={t("{done, number} of {total, number}", { done, total: unit.lessons.length })}
+      detail={t("{done, number} of {total, number}", { done, total: lessons.length })}
       title={t("Progress")}
       titleId={PROGRESS_TITLE_ID}
     >
-      <LessonProgress lessons={unit.lessons} />
+      <LessonProgress lessons={lessons} />
     </DetailAsideSection>
   );
 }

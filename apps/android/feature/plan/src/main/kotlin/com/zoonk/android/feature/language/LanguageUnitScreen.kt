@@ -73,6 +73,7 @@ import com.zoonk.android.ui.components.KindDotLeading
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LessonList
+import com.zoonk.android.ui.components.LessonPlan
 import com.zoonk.android.ui.components.LessonProgress
 import com.zoonk.android.ui.components.LessonSummaries
 import com.zoonk.android.ui.components.LessonSummary
@@ -87,6 +88,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.TestOutScope
+import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
@@ -237,7 +239,7 @@ internal fun UnitPage(
                         .semantics { paneTitle = aboutLabel },
                     verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
                 ) {
-                    if (lessons.isNotEmpty()) UnitProgress(lessons)
+                    if (lessons.isNotEmpty()) UnitProgress(lessons.planLessons())
                     UnitPractice(unit, actions, practiceCall, expanded)
                     UnitReference(unit, expanded)
                 }
@@ -522,6 +524,12 @@ private fun LanguageUnitLessonsInner.listed() =
         minutes = minutes.toInt(),
         done = done,
         next = state == LanguageUnitLessonsInner.State.NEXT,
+        plan =
+            when (plan) {
+                LanguageUnitLessonsInner.Plan.SET_ASIDE -> LessonPlan.SetAside
+                LanguageUnitLessonsInner.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
+                else -> LessonPlan.Planned
+            },
     )
 
 private fun SnapshotStateList<String>.show(

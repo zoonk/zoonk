@@ -10,7 +10,7 @@ import { type ClaimEvent, listKnownSkills } from "../../../learner/_utils/skill-
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
 import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
-import { hasPlanDeadline } from "../../../plans/_utils/plan-end";
+import { hasGoalPlanDeadline } from "../../../plans/_utils/plan-end";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
 import { getSkillArea } from "../../../plans/planner/graph-areas";
 import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
@@ -193,10 +193,7 @@ export async function loadSyllabusInput(
   return {
     areaCourses,
     chapterTitles,
-    deadline: hasPlanDeadline({
-      studiesPastTarget: goal.kind === "exam" && settings.fullCourse,
-      targetDate: goal.targetDate,
-    }),
+    deadline: hasGoalPlanDeadline({ goal, settings }),
     items,
     knownSkillIds: listKnownSkills({ events: claimEvents, passedOver }),
     notice,

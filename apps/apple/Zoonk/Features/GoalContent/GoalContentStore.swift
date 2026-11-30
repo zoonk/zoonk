@@ -16,8 +16,20 @@ struct GoalChapter: Decodable, Equatable, Sendable {
       case upcoming
     }
 
+    /// Where the learner's plan has the lesson; every lesson is `planned` when the plan holds the
+    /// whole chapter or the goal has no plan.
+    enum Plan: String, Decodable, Sendable {
+      /// Counts in the Plan's chapter row.
+      case planned
+      /// Still counts, but has no day, so Today won't bring it.
+      case setAside
+      /// Left out by the plan; the learner can still study it.
+      case notPlanned
+    }
+
     let lessonId: String
     let minutes: Int
+    let plan: Plan
     let state: State
     let title: String
 

@@ -42,9 +42,11 @@
   "gate_start_goal_title": "fd9d9bfd827ac3b238fdc222e8514da99e0bd14792235d7fdf18446b22583085",
   "goal_with_variety": "2e011c347c3cde32ced44ef5a5e2e8b388c3c6bc894b3ce7da55f2bbd0cf7bc7",
   "lesson_summaries_title": "bf49a4ee3807a91606eb6c50bc86b258fc808721dba7ff1f0133e782415315ab",
+  "lessons_anytime": "b715d75ccc02de99d4a87b11eed5d42f16d6c3b3383760ef694b97fdfbfeea30",
   "lessons_coming_up": "879f0fbfe194023a1a2a1c97564589f90e30806de9061f3bcb9d69208f0eb18d",
   "lessons_done": "beb7812c219fbcab36f54468ad48f64814527dfe4b694476c8e67c3f0b6f2504",
   "lessons_done_count": "654db0da5bc4a5ccb64793202976edd0f85b25250559c693553cb8207c47c2a7",
+  "lessons_in_your_plan": "8fb6d2aff34cdbc55ea3565a5a60959f54d4ac36e61b675afe06b9cf2bdcc52d",
   "lessons_position": "d38088aa4256c20f551c3f8ad61fc857e8b21c14a6891bd323608b48e5022fe1",
   "lessons_title": "1178fc277f8736fc6d31e18c4ba1d757ba0fe285cdd8206b1486e7029a525a6d",
   "lessons_up_next": "4bfed78302b1a34c1ac3ba767619b5718a880486fcd26f9e148482cf3e170e07",
@@ -149,6 +151,9 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s : %2$s</string>
     <string name="lessons_title">Leçons</string>
+    <string name="lessons_in_your_plan">Dans ton plan</string>
+    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
+    <string name="lessons_anytime">Quand tu veux</string>
     <!-- Lessons done of the total: "2 of 6". -->
     <string name="lessons_done_count">%1$s sur %2$s</string>
     <!-- A lesson's number in its list: "3." -->

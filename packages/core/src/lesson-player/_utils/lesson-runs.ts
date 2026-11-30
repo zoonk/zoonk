@@ -105,6 +105,33 @@ export async function hasFinishedLesson({
   return run !== null;
 }
 
+/** Internal: `userId` comes from the session. Which of the lessons the learner ever finished, by any route; one indexed lookup per lesson, however often it was replayed. */
+export async function listFinishedLessonIds({
+  lessonIds,
+  userId,
+}: {
+  lessonIds: readonly string[];
+  userId: string;
+}): Promise<Set<string>> {
+  if (lessonIds.length === 0) {
+    return new Set();
+  }
+
+  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+    SELECT lesson.id AS "lessonId" FROM unnest(${[...lessonIds]}::text[]) AS lesson(id)
+    WHERE EXISTS (
+      SELECT 1 FROM learning_events run
+      WHERE run.user_id = ${userId}::uuid
+        AND run.content_ids @> jsonb_build_object('lessonId', lesson.id)
+        AND run.kind::text = ANY(${[...LESSON_RUN_KINDS]}::text[])
+        AND run.ended_at IS NOT NULL
+        AND (run.lesson_kind IS NULL OR run.lesson_kind <> ${CAPSULE_LEDGER_KIND})
+    )
+  `;
+
+  return new Set(rows.map((row) => row.lessonId));
+}
+
 /** The learner's latest unfinished run of a lesson, however long ago it started. */
 export function findOpenLessonRun({ lessonId, userId }: { lessonId: string; userId: string }) {
   return prisma.learningEvent.findFirst({

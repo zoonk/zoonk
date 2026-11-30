@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -133,7 +134,7 @@ describe(getChapterView, () => {
     ]);
   });
 
-  it("never marks a lesson set aside, or its chapter, as done", async () => {
+  it("lists a lesson an undated plan set aside as not planned, never next, and the chapter not done", async () => {
     const { chapters, lessons } = await signedInCourseGoal({
       statuses: ["done", "skipped", "todo", "todo"],
     });
@@ -143,9 +144,60 @@ describe(getChapterView, () => {
 
     expect(view?.chapter.state).toBe("upcoming");
 
-    expect(view?.lessons.map((lesson) => [lesson.lessonId, lesson.state])).toStrictEqual([
-      [lessons[0]?.id, "done"],
-      [lessons[1]?.id, "next"],
+    expect(
+      view?.lessons.map((lesson) => [lesson.lessonId, lesson.plan, lesson.state]),
+    ).toStrictEqual([
+      [lessons[0]?.id, "planned", "done"],
+      [lessons[1]?.id, "notPlanned", "upcoming"],
+    ]);
+  });
+
+  it("keeps a lesson a dated plan set aside in the plan, without a day or Continue", async () => {
+    const { chapters, goal, lessons } = await signedInCourseGoal({
+      statuses: ["done", "skipped", "todo", "todo"],
+    });
+
+    await prisma.goal.update({
+      data: { targetDate: new Date("2099-01-01") },
+      where: { id: goal.id },
+    });
+
+    const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
+    const view = result.status === "ready" ? result.chapter : null;
+
+    expect(
+      view?.lessons.map((lesson) => [lesson.lessonId, lesson.plan, lesson.state]),
+    ).toStrictEqual([
+      [lessons[0]?.id, "planned", "done"],
+      [lessons[1]?.id, "setAside", "upcoming"],
+    ]);
+  });
+
+  it("lists the chapter's lessons the plan leaves out, done once the learner finished one", async () => {
+    const { chapters, lessons, user } = await signedInCourseGoal();
+    const chapterId = chapters[0]?.id ?? "";
+
+    const [left, finished] = await Promise.all([
+      libraryLessonFixture({ title: "Spin" }),
+      libraryLessonFixture({ title: "Tunneling" }),
+    ]);
+
+    await Promise.all([
+      chapterLessonFixture({ chapterId, lessonId: left.id, position: 2 }),
+      chapterLessonFixture({ chapterId, lessonId: finished.id, position: 3 }),
+      learningEventFixture({ contentIds: { lessonId: finished.id }, userId: user.id }),
+    ]);
+
+    const result = await getChapterView({ chapterId });
+    const view = result.status === "ready" ? result.chapter : null;
+
+    expect(
+      view?.lessons.map((lesson) => [lesson.lessonId, lesson.plan, lesson.state]),
+    ).toStrictEqual([
+      [lessons[0]?.id, "planned", "next"],
+      [lessons[1]?.id, "planned", "upcoming"],
+      [left.id, "notPlanned", "upcoming"],
+      [finished.id, "notPlanned", "done"],
     ]);
   });
 
