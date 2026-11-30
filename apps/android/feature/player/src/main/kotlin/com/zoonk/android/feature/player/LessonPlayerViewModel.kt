@@ -46,6 +46,7 @@ import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
+import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -58,7 +59,6 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.model.writtenText
-import com.zoonk.android.feature.player.steps.isPlayable
 import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
@@ -970,11 +970,6 @@ class LessonPlayerViewModel(
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         state = reduce(state, run.toStartedAction(held, keepsScreen = acted).copy(workedStepIds = workedHere.toSet()), started)
 
-        val unplayable = lesson.steps.filterNot(::isPlayable).map(LessonStep::id)
-        val leftOut = run.optionalStepIds.orEmpty().map(UUID::toString) + run.answers.map { it.stepId.toString() }
-        if (!leftOut.containsAll(unplayable)) return reduce(state, LessonAction.RunRefused(LessonRefusal.NotInApp), started)
-
-        state = reduce(state, LessonAction.SkipSteps(unplayable), started)
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)
 
@@ -1226,7 +1221,9 @@ class LessonPlayerViewModel(
             ) { session ->
                 if (session != owner) return@mutate null
                 try {
-                    CompletionOutcome.Completed(store.api.complete(session, lessonId, runId, state.skippedWritingStepIds))
+                    CompletionOutcome.Completed(
+                        store.api.complete(session, lessonId, runId, state.skippedWritingStepIds, state.unplayableStepIds),
+                    )
                 } catch (e: ApiException) {
                     if (e.status == UNPROCESSABLE) CompletionOutcome.Incomplete else throw e
                 }
@@ -1342,9 +1339,8 @@ private fun LibraryLessonRun.toStartedAction(
     keepsScreen = keepsScreen,
 )
 
-private fun LibraryLessonRunAnswer.toRunAnswer(): RunAnswer {
-    val saved = answer?.toLessonAnswer()
-    return RunAnswer(stepId.toString(), isCorrect, answeredAt, saved, result.toStepResult(isRecording = saved == null))
-}
+/** A recording saves no answer; one this build can't read keeps its verdict without the pick. */
+private fun LibraryLessonRunAnswer.toRunAnswer() =
+    RunAnswer(stepId.toString(), isCorrect, answeredAt, answer?.toLessonAnswer(), result.toStepResult(isRecording = answer == null))
 
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()

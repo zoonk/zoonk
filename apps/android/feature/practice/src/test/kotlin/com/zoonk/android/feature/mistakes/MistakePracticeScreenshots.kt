@@ -434,6 +434,25 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun needsUpdatePhone() = show("needs-update-phone", entry = unplayableLessonEntry())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun needsUpdateDarkLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        show("needs-update-dark-font200", dark = true, entry = unplayableLessonEntry())
+    }
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun needsUpdateBook() = show("needs-update-book", fold = true, entry = unplayableLessonEntry())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun needsUpdateBlock() = show("needs-update-block", entry = unplayableLessonEntry(), block = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun originalLessonPhone() = show("original-lesson-phone", entry = fixture("mistake-practice-lesson-entry"))
 
     @Test

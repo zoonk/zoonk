@@ -6,7 +6,15 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 
 private val READ_KINDS =
-    setOf(StepKind.Alphabet, StepKind.Explanation, StepKind.Map, StepKind.Summary, StepKind.Vocabulary, StepKind.WorkedExample)
+    setOf(
+        StepKind.Alphabet,
+        StepKind.Explanation,
+        StepKind.Map,
+        StepKind.Summary,
+        StepKind.Unsupported,
+        StepKind.Vocabulary,
+        StepKind.WorkedExample,
+    )
 
 private val RETRY_KINDS = setOf(StepKind.Activity, StepKind.Check)
 
@@ -16,7 +24,10 @@ private val QUESTION_KINDS = setOf(StepKind.Activity, StepKind.Check, StepKind.T
 
 private val SELF_CORRECT_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading)
 
-/** Core's rule: these screens are read, never answered, so finishing doesn't wait for them. */
+/**
+ * Core's rule: these screens are read, never answered, so finishing doesn't wait for them. A screen the app can't show is passed
+ * too, and completion names it as unplayable.
+ */
 private val READ_ONLY_KINDS =
     setOf(
         StepKind.Alphabet,
@@ -24,6 +35,7 @@ private val READ_ONLY_KINDS =
         StepKind.Hook,
         StepKind.Map,
         StepKind.Summary,
+        StepKind.Unsupported,
         StepKind.Vocabulary,
         StepKind.WorkedExample,
     )

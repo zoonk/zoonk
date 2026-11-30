@@ -203,7 +203,7 @@ private struct LessonPlayerContent: View {
         return
       }
 
-      store.isUnplayable = activityRenderers.isUnplayable
+      store.playable = activityRenderers.playable
       await store.load()
     }
     // Per opening: a lesson written on the learner's tap opens after `load()` has returned.

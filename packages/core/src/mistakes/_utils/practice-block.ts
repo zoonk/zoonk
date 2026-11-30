@@ -28,18 +28,23 @@ export async function findPracticeBlock({ blockId, userId }: { blockId: string; 
 }
 
 /**
- * An answer that couldn't be checked saves no attempt, so the block records that its run served the
- * mistake; it never fixes the mistake or counts as an answer.
+ * An answer that couldn't be checked saves no attempt, and a mistake the app can't show is left out
+ * of the run, so the block records that its run served the mistake; it never fixes the mistake or
+ * counts as an answer.
  */
-export async function markUncheckedBlockMistake({
+export async function markUncheckedBlockMistakes({
   blockId,
-  mistakeId,
+  mistakeIds,
   userId,
 }: {
   blockId: string;
-  mistakeId: string;
+  mistakeIds: string[];
   userId: string;
 }): Promise<void> {
+  if (mistakeIds.length === 0) {
+    return;
+  }
+
   await writeLearnerChange({ userId }, async (tx) => {
     const block = await tx.studySessionBlock.findFirst({
       where: { id: blockId, session: { userId }, status: { in: ["active", "pending"] } },
@@ -47,17 +52,17 @@ export async function markUncheckedBlockMistake({
 
     const payload = block ? readBlockPayload(block) : null;
 
-    if (
-      !block ||
-      !payload?.mistakeIds.includes(mistakeId) ||
-      payload.uncheckedMistakeIds.includes(mistakeId)
-    ) {
+    const added = [...new Set(mistakeIds)].filter(
+      (id) => payload?.mistakeIds.includes(id) && !payload.uncheckedMistakeIds.includes(id),
+    );
+
+    if (!block || !payload || added.length === 0) {
       return unchanged(null);
     }
 
     await tx.studySessionBlock.update({
       data: {
-        payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, mistakeId] },
+        payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
       },
       where: { id: block.id },
     });

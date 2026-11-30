@@ -90,11 +90,13 @@ interface LessonPlayerApi {
         studySessionId: String?,
     ): SpokenAnswerGrade
 
+    /** [unplayableStepIds]: the screens this app couldn't show, which the learner passed with Continue. */
     suspend fun complete(
         session: AuthenticatedSession,
         lessonId: String,
         runId: String,
         skippedWritingStepIds: List<String>,
+        unplayableStepIds: List<String>,
     ): LibraryLessonCompletion
 
     /** "Not now" on the lesson end's offer to check the learner's level, sent with the run it ended. */
@@ -215,12 +217,14 @@ class LiveLessonPlayerApi(
         lessonId: String,
         runId: String,
         skippedWritingStepIds: List<String>,
+        unplayableStepIds: List<String>,
     ) = perform {
         api.clients(session).libraryLessons.createLibraryLessonCompletion(
             UUID.fromString(lessonId),
             LibraryLessonCompletionInput(
                 runId = UUID.fromString(runId),
                 skippedWritingStepIds = skippedWritingStepIds.map(UUID::fromString).takeIf { it.isNotEmpty() },
+                unplayableStepIds = unplayableStepIds.map(UUID::fromString).takeIf { it.isNotEmpty() },
                 timeZone = timeZone(),
             ),
         )

@@ -115,7 +115,7 @@ fun LessonWaitingScreen(
     val retry = if (current == LessonWriting.Failed) viewModel::start else viewModel::retry
     val refused =
         (current as? LessonWriting.Refused)?.refusal?.takeIf {
-            it == LessonRefusal.NotFound || it == LessonRefusal.Failed || it == LessonRefusal.NotInApp
+            it == LessonRefusal.NotFound || it == LessonRefusal.Failed
         }
 
     LessonFrame(

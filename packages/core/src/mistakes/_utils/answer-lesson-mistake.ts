@@ -22,7 +22,7 @@ import { getPracticeAnswerKeys } from "../mistake-item";
 import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { cachedGradeDuration } from "./cached-grade-duration";
-import { markUncheckedBlockMistake } from "./practice-block";
+import { markUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
 
@@ -82,7 +82,11 @@ async function answerUnchecked({
   verdict: LessonAnswerVerdict;
 }): Promise<MistakePracticeAnswerResult> {
   if (input.run?.blockId) {
-    await markUncheckedBlockMistake({ blockId: input.run.blockId, mistakeId: mistake.id, userId });
+    await markUncheckedBlockMistakes({
+      blockId: input.run.blockId,
+      mistakeIds: [mistake.id],
+      userId,
+    });
   }
 
   return {
