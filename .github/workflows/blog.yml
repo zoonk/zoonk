@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   deploy:
@@ -27,6 +28,7 @@ jobs:
     env:
       DEPLOY_REF: main
       DEPLOY_SHA: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID_BLOG: ${{ vars.VERCEL_PROJECT_ID_BLOG }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

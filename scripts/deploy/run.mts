@@ -2,6 +2,7 @@ import { deployBlog } from "./blog.mts";
 import { requiredEnv } from "./config.mts";
 import { assertPullRequestOpen, cancelBuilds, deploy } from "./deployment.mts";
 import { prepareProductionMigration } from "./production-migration.mts";
+import { assertPullRequestReleasePostsLive } from "./release-posts.mts";
 
 const command = process.argv[2] ?? "";
 
@@ -32,8 +33,11 @@ switch (command) {
   case "prepare-migration":
     await prepareProductionMigration();
     break;
+  case "check-release-posts":
+    await assertPullRequestReleasePostsLive();
+    break;
   default:
     throw new Error(
-      "Expected blog, blog-preview, check-preview, cancel-previews, cancel-run, prepare-migration, preview, staging, or production",
+      "Expected blog, blog-preview, check-preview, check-release-posts, cancel-previews, cancel-run, prepare-migration, preview, staging, or production",
     );
 }
