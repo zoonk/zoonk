@@ -74,3 +74,48 @@ jobs:
         run: pnpm --filter @zoonk/db exec prisma validate
       - name: Resolve the Neon CLI
         run: node --input-type=module -e "console.log(import.meta.resolve('neon/cli'))"
+
+  after-no-store-cache:
+    strategy:
+      matrix:
+        attempt: [1, 2, 3]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: v2.6.1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/deploy/
+            /packages/db/
+            /**/package.json
+      - name: Check out this branch's deploy scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: pr
+          sparse-checkout: scripts/deploy
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: false
+          install: false
+      - name: Install the deploy scripts and Prisma
+        run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
+      - name: Require successful CI for the tagged commit
+        run: node pr/scripts/deploy/require-ci.mts
+      - name: Load Prisma's config and schema
+        env:
+          DATABASE_URL: postgresql://user:password@db.invalid/zoonk
+          DATABASE_URL_UNPOOLED: postgresql://user:password@db.invalid/zoonk
+        run: pnpm --filter @zoonk/db exec prisma validate
+      - name: Resolve the Neon CLI
+        run: node --input-type=module -e "console.log(import.meta.resolve('neon/cli'))"
