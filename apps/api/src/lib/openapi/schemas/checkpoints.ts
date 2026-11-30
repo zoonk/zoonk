@@ -168,7 +168,7 @@ export const challengeResponseSchema = z
       .boolean()
       .meta({
         description:
-          "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`, and a completed language challenge keeps `status` `done` with `locked` true after Plus lapses. Starting rechecks the subscription",
+          "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`. After Plus lapses, a language call the learner opened today keeps `locked` false and its own `status`, while later calls lock. Starting rechecks the subscription",
       }),
     minutes: unknownSizeSchema.meta({
       description:
