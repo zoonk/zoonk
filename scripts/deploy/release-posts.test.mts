@@ -124,7 +124,7 @@ describe(assertBlogReleasePostsLive, () => {
     ]);
 
     const check = assertBlogReleasePostsLive();
-    await expect(check).rejects.toThrow("production runs v2.5.3");
+    await expect(check).rejects.toThrow("production may still run v2.5.3");
 
     await expect(check).rejects.toThrow(
       `v2.6.0's Production Release ended in failure (${RUN_URL}/v2.6.0)`,
@@ -160,6 +160,17 @@ describe(assertBlogReleasePostsLive, () => {
     ]);
 
     await expect(assertBlogReleasePostsLive()).rejects.toThrow("production runs v2.5.3");
+  });
+
+  it("holds a post while a failed rollback may have moved some apps back", async () => {
+    files({ [INDEX]: index(["Zoonk 2.6: code"]) });
+
+    intercept([
+      { conclusion: "failure", head_branch: "v2.5", run_started_at: "2026-11-30T18:00:00Z" },
+      { conclusion: "success", head_branch: "v2.6.0", run_started_at: "2026-11-30T17:00:00Z" },
+    ]);
+
+    await expect(assertBlogReleasePostsLive()).rejects.toThrow("production may still run v2.5");
   });
 
   it("refuses while the announced release is still deploying", async () => {

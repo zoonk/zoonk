@@ -63,13 +63,38 @@ function isRunForMinor({ run, version }: { run: ReleaseRun; version: Version }):
   return tag !== null && tag[0] === version[0] && tag[1] === version[1];
 }
 
-/** A rerun keeps its run's place in the list, so the newest attempt is found by when it started. */
-function newestAttemptFirst(left: ReleaseRun, right: ReleaseRun): number {
-  return right.run_started_at.localeCompare(left.run_started_at);
+type Attempt = { run: ReleaseRun; version: Version };
+
+function toAttempt(run: ReleaseRun): Attempt[] {
+  const version = tagVersion(run.head_branch);
+  return version ? [{ run, version }] : [];
 }
 
-function isDeployedRelease(run: ReleaseRun): boolean {
-  return run.conclusion === "success" && tagVersion(run.head_branch) !== null;
+/** A rerun keeps its run's place in the list, so the newest attempt is found by when it started. */
+function newestAttemptFirst(left: Attempt, right: Attempt): number {
+  return right.run.run_started_at.localeCompare(left.run.run_started_at);
+}
+
+function oldestVersionFirst(left: Attempt, right: Attempt): number {
+  return compareVersions(left.version, right.version);
+}
+
+/**
+ * Apps deploy one by one, so an attempt that started after the last success and didn't succeed may
+ * have moved some apps to its release. Production counts as the oldest release it may run.
+ */
+function productionRelease(runs: ReleaseRun[]): { attempt: Attempt; certain: boolean } | null {
+  const attempts = runs.flatMap((run) => toAttempt(run)).toSorted(newestAttemptFirst);
+  const lastSuccess = attempts.findIndex(({ run }) => run.conclusion === "success");
+
+  if (lastSuccess === -1) {
+    return null;
+  }
+
+  const possible = attempts.slice(0, lastSuccess + 1);
+  const oldest = possible.toSorted(oldestVersionFirst).at(0);
+
+  return oldest ? { attempt: oldest, certain: possible.length === 1 } : null;
 }
 
 function runOutcome(run: ReleaseRun | undefined): string {
@@ -94,14 +119,10 @@ function aheadMessage({
   runs: ReleaseRun[];
 }): string {
   const run = runs.find((item) => isRunForMinor({ run: item, version: announcement.version }));
-  return `"${announcement.title}" (${announcement.path}) announces a release production doesn't have: production runs ${deployed}, and ${runOutcome(run)}.`;
+  return `"${announcement.title}" (${announcement.path}) announces a release production doesn't have: production ${deployed}, and ${runOutcome(run)}.`;
 }
 
-/**
- * A release post must not go live before production serves the release it announces. Production
- * runs the tag of the most recently started successful Production Release attempt, which can be
- * older than a tag deployed before it, since a rollback redeploys an older release.
- */
+/** A release post must not go live before production serves the release it announces. */
 async function assertAnnouncementsLive(announcements: Announcement[]): Promise<void> {
   if (announcements.length === 0) {
     return;
@@ -111,13 +132,10 @@ async function assertAnnouncementsLive(announcements: Announcement[]): Promise<v
     await github("actions/workflows/production.yml/runs?event=release&per_page=100"),
   );
 
-  const current = runs
-    .filter((run) => isDeployedRelease(run))
-    .toSorted(newestAttemptFirst)
-    .at(0);
-
-  const version = current ? tagVersion(current.head_branch) : null;
-  const deployed = current?.head_branch ?? "no release";
+  const production = productionRelease(runs);
+  const version = production?.attempt.version ?? null;
+  const tag = production?.attempt.run.head_branch ?? "no release";
+  const deployed = production?.certain === false ? `may still run ${tag}` : `runs ${tag}`;
 
   const ahead = announcements.filter(
     (announcement) => version === null || compareVersions(announcement.version, version) > 0,
@@ -131,7 +149,7 @@ async function assertAnnouncementsLive(announcements: Announcement[]): Promise<v
     );
   }
 
-  process.stdout.write(`Production runs ${deployed}, which every release post announces\n`);
+  process.stdout.write(`Production ${deployed}, and no release post announces a newer release\n`);
 }
 
 async function readAnnouncements(path: string): Promise<Announcement[]> {
