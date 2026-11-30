@@ -209,25 +209,32 @@ private struct ContinuationMarks: View {
   }
 }
 
-/// Main's `CodeTokens`: a line's colored runs. Wrapped, its extra rows start at its own
-/// indentation, `hang` columns further in, each after an arrow there.
 struct CodeText: View {
   let tokens: [CodeHighlight.Token]
   /// For a line with no number to carry the arrows that mark its extra rows.
   var hang = 0
+  var deepest = 0
 
   @Environment(\.codeWraps) private var wraps
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @State private var width: CGFloat?
 
   var body: some View {
     let line = CodeLineText(tokens)
     let column = codeColumn(dynamicTypeSize, legibility: legibilityWeight)
-    let hang = wraps ? CGFloat(hang) * column : 0
+    let step =
+      wraps
+      ? CodeIndent.step(deepest: max(deepest, line.indent), column: column, across: width)
+      : column
+    let inset = CGFloat(line.indent) * step
+    let hang =
+      CodeIndent.rows(indent: line.indent, hang: wraps ? hang : 0, step: step, column: column)
+      - inset
 
     Text(line.drawn(breaks: wraps))
       .textRenderer(HangingIndent(width: hang))
-      .padding(.leading, CGFloat(line.indent) * column + hang)
+      .padding(.leading, inset + hang)
       .fixedSize(horizontal: !wraps, vertical: true)
       .overlay(alignment: .topLeading) {
         if hang > 0 {
@@ -237,11 +244,39 @@ struct CodeText: View {
           )
           .frame(width: hang)
           .padding(.vertical, -TypeStyle.code.rowGap(dynamicTypeSize) / 2)
-          .offset(x: CGFloat(line.indent) * column)
+          .offset(x: inset)
         }
+      }
+      .frame(maxWidth: wraps ? .infinity : nil, alignment: .leading)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        width = $0
       }
       .accessibilityLabel(Text(verbatim: line.written))
       .accessibilityHidden(line.written.allSatisfy(\.isWhitespace))
+  }
+}
+
+/// Main's `indentStep`: how wide one column of indentation is drawn in code whose deepest line is
+/// `deepest` columns in, on lines `width` wide. A character's width, narrowed only when the deepest
+/// line would leave less than `codeRoom` columns for its code (large text on a phone), so every
+/// level keeps its own depth and a short word never splits. Below that, the indentation still gets
+/// a third of the width.
+enum CodeIndent {
+  static let codeRoom: CGFloat = 10
+
+  static func step(deepest: Int, column: CGFloat, across width: CGFloat?) -> CGFloat {
+    guard let width, width.isFinite, width > 0, deepest > 0, column > 0 else {
+      return column
+    }
+
+    let room = max(width - codeRoom * column, width / 3)
+    return min(column, room / CGFloat(deepest))
+  }
+
+  static func rows(indent: Int, hang: Int = 0, step: CGFloat, column: CGFloat) -> CGFloat {
+    CGFloat(indent) * step + CGFloat(hang) * column
   }
 }
 
@@ -377,6 +412,7 @@ struct CodeListing: View {
 
   var body: some View {
     let lines = CodeHighlight.lines(of: code, language: language)
+    let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
 
     CodeFrame(variant: variant) {
       ForEach(Array(lines.enumerated()), id: \.offset) { index, tokens in
@@ -387,7 +423,7 @@ struct CodeListing: View {
           tone: current == number ? .current : .plain,
           spoken: SpokenCode.line(tokens.map(\.text).joined(), number: number)
         ) {
-          CodeText(tokens: tokens)
+          CodeText(tokens: tokens, deepest: deepest)
         }
         .accessibilityAddTraits(current == number ? .isSelected : [])
       }
@@ -438,11 +474,12 @@ struct CodeSnippet: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    let lines = CodeHighlight.lines(of: code, language: language)
+    let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
+
     VStack(alignment: .leading, spacing: TypeStyle.code.rowGap(dynamicTypeSize)) {
-      ForEach(
-        Array(CodeHighlight.lines(of: code, language: language).enumerated()), id: \.offset
-      ) { _, tokens in
-        CodeText(tokens: tokens, hang: 2)
+      ForEach(Array(lines.enumerated()), id: \.offset) { _, tokens in
+        CodeText(tokens: tokens, hang: 2, deepest: deepest)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

@@ -13,6 +13,10 @@ export function getLessonQuestionScope(context: LessonQuestionContext) {
     return `conversation:${context.conversationId}`;
   }
 
+  if (context.kind === "lesson" && context.lessonId) {
+    return `lesson:${context.lessonId}`;
+  }
+
   return context.kind === "step" || context.kind === "answer" ? context.step.id : context.kind;
 }
 

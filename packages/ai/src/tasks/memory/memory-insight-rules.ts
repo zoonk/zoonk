@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-const MEMORY_INSIGHT_KINDS = ["tip", "planChange", "scheduleIdea"] as const;
+const MEMORY_INSIGHT_KINDS = ["tip", "planChange"] as const;
 
 export type MemoryInsightKindName = (typeof MEMORY_INSIGHT_KINDS)[number];
-
-const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
 export const memoryInsightOutputSchema = z.object({
   kind: z.enum(["none", ...MEMORY_INSIGHT_KINDS]),
@@ -12,22 +10,15 @@ export const memoryInsightOutputSchema = z.object({
   message: z.string().nullable(),
   /** 1-based, from the input list. */
   skill: z.number().int().nullable(),
-  studyTime: z.string().nullable(),
 });
 
 export type MemoryInsightOutput = z.infer<typeof memoryInsightOutputSchema>;
 
 export type MemoryInsight =
   | { kind: "planChange"; message: string; skillIndex: number; lessonFocus: string }
-  | { kind: "scheduleIdea"; message: string; studyTime: string }
   | { kind: "tip"; message: string };
 
-type InsightContext = {
-  kinds: readonly MemoryInsightKindName[];
-  skillCount: number;
-  /** So suggesting the same study time is dropped. */
-  studyTime: string | null;
-};
+type InsightContext = { kinds: readonly MemoryInsightKindName[]; skillCount: number };
 
 function toPlanChange({
   lessonFocus,
@@ -42,22 +33,6 @@ function toPlanChange({
   }
 
   return { kind: "planChange", lessonFocus: focus, message, skillIndex: skill - 1 };
-}
-
-function toScheduleIdea({
-  current,
-  message,
-  studyTime,
-}: {
-  current: string | null;
-  message: string;
-  studyTime: string | null;
-}): MemoryInsight | null {
-  if (!studyTime || !STUDY_TIME_PATTERN.test(studyTime) || studyTime === current) {
-    return null;
-  }
-
-  return { kind: "scheduleIdea", message, studyTime };
 }
 
 /** Null when the insight can't be shown. */
@@ -80,10 +55,6 @@ export function toMemoryInsight({
 
   if (output.kind === "planChange") {
     return toPlanChange({ ...output, message, skillCount: context.skillCount });
-  }
-
-  if (output.kind === "scheduleIdea") {
-    return toScheduleIdea({ current: context.studyTime, message, studyTime: output.studyTime });
   }
 
   return { kind: "tip", message };

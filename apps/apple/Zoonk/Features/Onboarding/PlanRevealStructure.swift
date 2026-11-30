@@ -21,7 +21,6 @@ struct RevealStructure: View {
   }
 }
 
-/// A plan of one phase has nothing to group, so its chapters are the list.
 private struct RevealPath: View {
   let context: PlanContext
   @Binding var open: Set<String>
@@ -31,7 +30,7 @@ private struct RevealPath: View {
 
     if let only = phases.first {
       PageSection {
-        if phases.count == 1 {
+        if phases.count == 1, only.chapters.contains(where: { !$0.isWritingAhead }) {
           ForEach(only.chapters.filter { !$0.isWritingAhead }) { chapter in
             PlanChapterRow(context: context, chapter: chapter, opens: false)
           }
@@ -63,14 +62,13 @@ private struct RevealPhaseRow: View {
   @Binding var showsLeftOut: Bool
 
   var body: some View {
-    let chapters = phase.chapters.filter { !$0.isWritingAhead }
     let label = PlanPhaseLabel(context: context, phase: phase, description: line)
 
-    if chapters.isEmpty && phase.leftOutTopics.isEmpty {
+    if !phase.hasPhaseTopics {
       label
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(chapters) { chapter in
+        ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
           PlanChapterRow(context: context, chapter: chapter, opens: false)
         }
 
@@ -78,18 +76,14 @@ private struct RevealPhaseRow: View {
       } label: {
         label
       }
+      .disclosureGroupStyle(.foldUnderLabel)
     }
   }
 
-  /// Its milestone over how many topics the plan's date leaves out, as main's two lines; open, the
-  /// fold among its rows says the second.
+  /// How many topics the plan's date leaves out, under its name; open, the fold among its rows says
+  /// it.
   private var line: Text? {
-    let milestone = phase.milestone.map { Text(verbatim: $0) }
-    let leftOut =
-      phase.leftOutTopics.isEmpty || isExpanded
-      ? nil : leftOutTopicsLine(phase.leftOutTopics.count)
-
-    return stackedLines(milestone, leftOut)
+    phase.leftOutTopics.isEmpty || isExpanded ? nil : leftOutTopicsLine(phase.leftOutTopics.count)
   }
 }
 

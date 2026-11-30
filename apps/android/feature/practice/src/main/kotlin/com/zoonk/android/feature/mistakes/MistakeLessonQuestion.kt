@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.code.LocalCodeRuns
+import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
@@ -45,6 +47,8 @@ import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.DrillStage
+import com.zoonk.android.feature.practice.IdeasAskButton
+import com.zoonk.android.feature.practice.IdeasPage
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -53,8 +57,6 @@ import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
-import com.zoonk.android.feature.questions.DrillCountdown
-import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
@@ -62,6 +64,7 @@ import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
@@ -135,6 +138,7 @@ internal fun MistakeLessonQuestion(
             override fun exampleLine(stepId: String): Resource<String>? = null
         }
     val ideas = state.run.stage == DrillStage.Ideas
+    val openLesson: (String) -> Unit = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) }
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
@@ -160,7 +164,10 @@ internal fun MistakeLessonQuestion(
         },
         actions = {
             if (ideas) {
-                DrillStartButton(viewModel::startDrill)
+                TaskActions { width ->
+                    DrillStartButton(viewModel::startDrill, width)
+                    task.drill.lesson?.let { IdeasAskButton(it, app, navigator) }
+                }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
                     SaveErrorText(
@@ -201,7 +208,7 @@ internal fun MistakeLessonQuestion(
                             } else {
                                 TutorScope.Step(task.lessonId, task.step.id, task.step.position + 1, task.mistakeId)
                             }
-                        TutorAskButton(scope, app, navigator)
+                        TutorAskButton(scope, app, navigator, quote = task.missedQuestion)
                     }
                 }
             }
@@ -209,11 +216,13 @@ internal fun MistakeLessonQuestion(
     ) { part, _, _ ->
         CompositionLocalProvider(
             LocalLessonSpeech provides app.speech,
+            LocalCodeSandbox provides app.codeSandbox,
+            LocalCodeRuns provides app.codeRuns,
             LocalBoardMisses provides boardMisses,
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                if (part.showsScreen) DrillIdeas(task.drill, onOpenLesson = null)
+                IdeasPage(task.drill, asks = true, part, app, navigator)
                 return@CompositionLocalProvider
             }
             val result: @Composable () -> Unit = {
@@ -227,7 +236,6 @@ internal fun MistakeLessonQuestion(
                             DrillAnswerNotes(
                                 task.drill,
                                 notSure = state.run.answers[state.run.index]?.blank == true,
-                                timedOut = state.run.timedOut,
                                 trap = state.lessonGrade?.trap,
                             )
                             (state.run.phase as? RunPhase.Checked)?.let { graded -> MistakeNote(graded.feedback) }
@@ -243,13 +251,8 @@ internal fun MistakeLessonQuestion(
                     .padding(bottom = LESSON_BANK_GAP - PAGE_PADDING),
                 PAGE_SPACING,
             ) {
-                if (part.showsScreen && !checked) {
-                    task.drill.timeLimitSeconds?.let { seconds ->
-                        DrillCountdown(seconds, { viewModel.checkLesson(dontKnow = true, timedOut = true) })
-                    }
-                }
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
-                    DrillNote(task.drill, onOpenLesson = null, answered = checked)
+                    DrillNote(task.drill, openLesson, answered = checked)
                 }
                 CompositionLocalProvider(LocalWordBankCheck provides if (inBank) result else null) {
                     StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)

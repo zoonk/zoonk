@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { SANDBOX_LANGUAGE_IDS } from "../../library/activities/programs/program-languages";
+import { sandboxCostMicros } from "../../library/activities/programs/sandbox-languages";
 import {
   USAGE_WINDOW_MS,
   getDailySpendBudgetMicros,
@@ -10,6 +12,7 @@ import { evaluateUsage, getCallTimeLeft } from "./evaluate-usage";
 import { type UsageCounts } from "./usage-counts";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
+const TIERS = ["free", "plus", "guest"] as const;
 
 function counts(overrides: Partial<UsageCounts>): UsageCounts {
   const seconds = overrides.secondsLast30Days ?? 0;
@@ -32,6 +35,28 @@ function counts(overrides: Partial<UsageCounts>): UsageCounts {
 }
 
 describe(evaluateUsage, () => {
+  it.each(TIERS)("allows a %s learner to run code after spending the day's AI budget", (tier) => {
+    expect(
+      evaluateUsage({
+        costMicros: sandboxCostMicros("java"),
+        counts: counts({ spentTodayMicros: getDailySpendBudgetMicros(tier) + 1 }),
+        generated: false,
+        kind: "codeRun",
+        now: NOW,
+        tier,
+      }),
+    ).toStrictEqual({ status: "allowed" });
+  });
+
+  it.each(TIERS)("bounds %s code run costs below the day's AI budget", (tier) => {
+    const costs = SANDBOX_LANGUAGE_IDS.map((language) => sandboxCostMicros(language));
+    const maxRunCost = Math.max(...costs);
+    const ceiling = getUsageRule({ kind: "codeRun", tier }).day;
+
+    expect(ceiling).toBeDefined();
+    expect((ceiling ?? Infinity) * maxRunCost).toBeLessThan(getDailySpendBudgetMicros(tier));
+  });
+
   it("reports the rolling lesson cap even when all starts happened today", () => {
     expect(
       evaluateUsage({

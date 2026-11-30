@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type CheckedGraphSkill,
-  findSkillGraphProblems,
-  toSkillNameKey,
-} from "./skill-graph-checks";
+import { type CheckedGraphSkill, findSkillGraphProblems } from "./skill-graph-checks";
+import { toSkillNameKey } from "./skill-name-keys";
 
 function skill(overrides: Partial<CheckedGraphSkill> & { key: string }): CheckedGraphSkill {
   return {
@@ -82,6 +79,19 @@ describe(findSkillGraphProblems, () => {
         skill({ key: "redes", topics: ["1 Redes"] }),
       ]),
     ).toStrictEqual(["offNoticeFirst"]);
+  });
+
+  it("finds supporting skills nothing needs", () => {
+    expect(
+      codes(
+        [
+          skill({ key: "answer", name: "Answer the question", prerequisites: ["meaning"] }),
+          skill({ key: "meaning", name: "Read what it measures", supporting: true }),
+          skill({ key: "survey", name: "Survey the whole field", supporting: true }),
+        ],
+        false,
+      ),
+    ).toStrictEqual(["orphanSupport"]);
   });
 
   it("finds skills whose names differ only in articles", () => {

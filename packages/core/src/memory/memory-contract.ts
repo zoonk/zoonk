@@ -110,7 +110,7 @@ export const memoryInsightAnswerSchema = z
       .enum([MemoryInsightStatus.accepted, MemoryInsightStatus.dismissed])
       .meta({
         description:
-          "accepted applies a plan change or schedule idea; dismissed declines it or closes a tip",
+          "accepted applies a plan change or acknowledges a tip; dismissed declines a plan change, undoes one already applied or closes a tip",
       }),
   })
   .strict()
@@ -170,7 +170,5 @@ export type MemoryInsightView = {
     quote: PlanChangeQuote;
     status: "applied" | "proposed";
   } | null;
-  /** Such as "20:00", for a schedule idea. */
-  studyTime: string | null;
   createdAt: Date;
 };

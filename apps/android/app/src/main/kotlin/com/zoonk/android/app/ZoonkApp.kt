@@ -115,6 +115,7 @@ import com.zoonk.android.navigation.rememberEntries
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
+import com.zoonk.android.ui.code.LocalCodeLanguages
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
@@ -184,6 +185,7 @@ fun ZoonkApp(
         LocalTabRootBar provides rememberTabRootBar(app, navigator),
         LocalEventTracker provides app.analytics,
         LocalCountryCatalog provides app.countries.catalog,
+        LocalCodeLanguages provides app.codeLanguages,
     ) {
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 

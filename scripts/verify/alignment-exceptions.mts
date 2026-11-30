@@ -15,7 +15,10 @@ export type AlignmentException = {
   piece: string;
   reason: string;
   relation: Relation | "column" | "one-filled" | (typeof PAGE_RULES)[number];
+  /** The capture's scenario, or its screen when it declares none (an Android test, a web URL). */
   scenario: string;
+  /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
+  words?: string;
 } & ({ grantedBy: "user" } | { issue: number });
 
 export const EXCEPTIONS: AlignmentException[] = [
@@ -54,24 +57,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     reason: "The Plan page shows the missed-days and post-exam actions filled on main too",
     relation: "one-filled",
     scenario: "/plan",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3136,
-    maxMeasured: 162.7,
-    piece: "list-group",
-    reason: "The expanded language phase's child rows count as a gap on iOS, on main too",
-    relation: "gap",
-    scenario: "plan-language-after-test-light",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3136,
-    maxMeasured: 162.7,
-    piece: "list-group",
-    reason: "The expanded language phase's child rows count as a gap on iOS, on main too",
-    relation: "gap",
-    scenario: "plan-language-after-test-dark",
   },
   {
     configuration: "laptop keys",
@@ -120,6 +105,16 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/pt/plan",
   },
   {
+    configuration: "phone touch pt",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason:
+      "A balanced phase row title on the Plan's path leaves its last long word alone on a phone, on main too",
+    relation: "lone-word",
+    scenario: "/pt/plan",
+  },
+  {
     configuration: "phone touch en-US",
     issue: 3006,
     maxMeasured: null,
@@ -138,5 +133,65 @@ export const EXCEPTIONS: AlignmentException[] = [
       "A long dialogue match card wraps greedily and leaves one word alone on Android, on main too",
     relation: "lone-word",
     scenario: "review-checked-after-a-miss",
+  },
+  {
+    configuration: "phone touch en-US text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "A Plan path row's balanced title leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "PlanFinishScreenshots.phoneAtTwiceTheFontSize",
+    words: "Greetings and introductions",
+  },
+  {
+    configuration: "phone touch en-US text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "The level row's balanced helper leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "OnboardingScreenshots.finishPhoneAtTwiceTheFontSize",
+    words: "Everyday conversations",
+  },
+  {
+    configuration: "phone touch fr text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "The Plan's placement test row leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "plan.path",
+    words: "Teste tes connaissances",
+  },
+  {
+    configuration: "phone touch fr text ×2",
+    issue: 3133,
+    maxMeasured: null,
+    piece: "page",
+    reason: "The Plan's placement test row leaves one long word alone at 2× text, on main too",
+    relation: "lone-word",
+    scenario: "/fr/plan",
+    words: "Teste tes connaissances",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3611,
+    maxMeasured: 32,
+    piece: "list-group",
+    reason:
+      "iOS reads Adjust plan's Focus test card and subject cards as one list: the card's icon puts its title after theirs, on main too",
+    relation: "label-start",
+    scenario: "adjust-exam-full-iphone",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3611,
+    maxMeasured: 16,
+    piece: "list-group",
+    reason:
+      "iOS reads Adjust plan's Focus test card and subject cards as one list: each card ends inside its card, on main too",
+    relation: "end-edge",
+    scenario: "adjust-exam-full-iphone",
   },
 ];

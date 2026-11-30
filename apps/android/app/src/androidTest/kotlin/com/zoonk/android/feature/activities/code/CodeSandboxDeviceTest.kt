@@ -38,18 +38,18 @@ class CodeSandboxDeviceTest {
 
     @Test
     fun runsJavaScriptLikeMainAndStopsALoopThatNeverEnds() {
-        val printed = onMain { runProgram("console.log([1, 2], { a: 1 })\nconsole.error('careful')", CodeLanguage.JavaScript) }
+        val printed = onMain { runProgram("console.log([1, 2], { a: 1 })\nconsole.error('careful')", SandboxLanguage.JavaScript) }
         assertEquals(ProgramRun(error = null, errorOutput = "careful\n", output = "[ 1, 2 ] { a: 1 }\n", stop = ProgramStop.Done), printed)
 
-        val failed = onMain { runProgram("const a = 1\nthrow new Error('boom')", CodeLanguage.JavaScript) }
+        val failed = onMain { runProgram("const a = 1\nthrow new Error('boom')", SandboxLanguage.JavaScript) }
         assertEquals(ProgramError(2, "Error: boom"), failed.error)
 
         val started = System.nanoTime()
-        val looping = onMain { runProgram("while (true) {}", CodeLanguage.JavaScript) }
+        val looping = onMain { runProgram("while (true) {}", SandboxLanguage.JavaScript) }
         assertEquals(ProgramStop.Timeout, looping.stop)
         assertTrue((System.nanoTime() - started) / 1_000_000 in 3_000L..6_000L)
 
-        assertEquals("ok\n", onMain { runProgram("console.log('ok')", CodeLanguage.JavaScript) }.output)
+        assertEquals("ok\n", onMain { runProgram("console.log('ok')", SandboxLanguage.JavaScript) }.output)
     }
 
     @Test
@@ -67,28 +67,28 @@ class CodeSandboxDeviceTest {
             console.log(typeof fetch, typeof XMLHttpRequest, typeof WebSocket)
             """.trimIndent()
 
-        assertEquals("blocked\nblocked\nundefined undefined undefined\n", onMain { runProgram(code, CodeLanguage.JavaScript) }.output)
+        assertEquals("blocked\nblocked\nundefined undefined undefined\n", onMain { runProgram(code, SandboxLanguage.JavaScript) }.output)
     }
 
     @Test
     fun aRunWhoseResultCantReachTheAppIsUnavailable() {
         val cyclic = "const message = {}\nmessage.self = message\npost({ id: state.id, line: null, message, type: 'error' })"
-        assertEquals(ProgramRun.Unavailable, onMain { runProgram(cyclic, CodeLanguage.JavaScript) })
+        assertEquals(ProgramRun.Unavailable, onMain { runProgram(cyclic, SandboxLanguage.JavaScript) })
 
         // Core caps a program's output and each cell far below the page's reply limit, but not a query's 200 rows of them.
         val fullRows = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) SELECT hex(zeroblob(5000)) FROM n"
-        assertTrue(onMain(1.minutes) { warmUp(CodeLanguage.Sql) })
+        assertTrue(onMain(1.minutes) { warmUp(SandboxLanguage.Sql) })
         assertEquals(QueryRun.Unavailable, onMain { runQuery(fullRows, emptyList()) })
 
-        assertEquals("ok\n", onMain { runProgram("console.log('ok')", CodeLanguage.JavaScript) }.output)
+        assertEquals("ok\n", onMain { runProgram("console.log('ok')", SandboxLanguage.JavaScript) }.output)
     }
 
     @Test
     fun runsPythonThroughPyodide() {
-        assertTrue(onMain(2.minutes) { warmUp(CodeLanguage.Python) })
-        assertEquals("6\n", onMain { runProgram("print(sum(range(4)))", CodeLanguage.Python) }.output)
+        assertTrue(onMain(2.minutes) { warmUp(SandboxLanguage.Python) })
+        assertEquals("6\n", onMain { runProgram("print(sum(range(4)))", SandboxLanguage.Python) }.output)
 
-        val failed = onMain { runProgram("x = 1\nprint(y)", CodeLanguage.Python) }
+        val failed = onMain { runProgram("x = 1\nprint(y)", SandboxLanguage.Python) }
         assertEquals(ProgramError(2, "NameError: name 'y' is not defined"), failed.error)
     }
 
@@ -106,7 +106,7 @@ class CodeSandboxDeviceTest {
                         ),
                 ),
             )
-        assertTrue(onMain(1.minutes) { warmUp(CodeLanguage.Sql) })
+        assertTrue(onMain(1.minutes) { warmUp(SandboxLanguage.Sql) })
 
         assertEquals(
             QueryRun.Done(QueryResult(listOf("name", "population"), listOf(listOf(JsonPrimitive("Brazil"), JsonPrimitive(203))))),
@@ -143,6 +143,6 @@ class CodeSandboxDeviceTest {
         assertEquals(RegexTest.Invalid, onMain { testRegex("a*".repeat(20) + "b", listOf("a".repeat(40)), emptyList()) })
         assertTrue((System.nanoTime() - started) / 1_000_000 in 1_000L..3_000L)
         assertEquals(RegexTest.Empty, onMain { testRegex("", listOf("a"), emptyList()) })
-        assertEquals("ok\n", onMain(5.seconds) { runProgram("console.log('ok')", CodeLanguage.JavaScript) }.output)
+        assertEquals("ok\n", onMain(5.seconds) { runProgram("console.log('ok')", SandboxLanguage.JavaScript) }.output)
     }
 }

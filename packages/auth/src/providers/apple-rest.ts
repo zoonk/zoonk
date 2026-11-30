@@ -1,10 +1,10 @@
+import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 import { type AppleConfiguration, getAppleClientSecret, getAppleConfiguration } from "./apple";
 
 const APPLE_REVOKE_URL = "https://appleid.apple.com/auth/revoke";
 const APPLE_TOKEN_URL = "https://appleid.apple.com/auth/token";
 const APPLE_REQUEST_TIMEOUT_MS = 10_000;
-const HTTP_SERVER_ERROR_THRESHOLD = 500;
 
 const appleTokenResponseSchema = z.object({
   access_token: z.string().min(1),
@@ -81,7 +81,7 @@ async function requestApple({
 
 /** Only `invalid_grant` (a reused or expired code) is the learner's to fix; other 4xx answers mean our Apple setup drifted. */
 async function getAppleFailure(response: Response): Promise<AppleAuthorizationError> {
-  if (response.status >= HTTP_SERVER_ERROR_THRESHOLD) {
+  if (response.status >= httpStatus.internalError) {
     return new AppleAuthorizationError("unavailable");
   }
 

@@ -95,6 +95,8 @@ export type LessonSpecParams = {
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
+  /** A language lesson's: it happens where this language is spoken, whatever `country` says. */
+  targetLanguage?: string | null;
   level: CourseLevel;
   courseTitle: string;
   chapterTitle: string;
@@ -145,6 +147,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
     variants: {
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
+      languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
       novice,
       private: Boolean(params.isPrivate || params.material),
@@ -170,11 +173,17 @@ function buildUserPrompt(params: LessonSpecParams): string {
       : `${template.id}: ${template.description}`,
   );
 
+  const place = {
+    country: params.country,
+    language: params.language,
+    targetLanguage: params.targetLanguage,
+  };
+
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language })}
     VERB_FORM: ${getVerbForm(params.language)}
-${formatLocalContext({ country: params.country, language: params.language })}
-    ${formatCast({ country: params.country, language: params.language, seed: `${params.courseTitle}:${params.lessonTitle}` })}
+${formatLocalContext(place)}
+    ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
     COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
     CHAPTER_TITLE: ${params.chapterTitle}

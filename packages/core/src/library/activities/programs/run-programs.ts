@@ -3,6 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
+import { type ProgramLanguage } from "./program-languages";
 import { PROGRAM_TIME_LIMIT_MS, type ProgramKind } from "./program-limits";
 import { programRunnerSource } from "./program-runner-source";
 import {
@@ -11,12 +12,19 @@ import {
   runnerMessageSchema,
   toProgramRun,
 } from "./program-runs";
+import { type SandboxJob, runSandboxPrograms } from "./run-sandbox-programs";
 import { type SqlStatement } from "./sql-setup";
 
-export type ProgramJob =
-  | { kind: "javascript"; code: string }
-  | { kind: "python"; code: string; watch?: readonly string[] }
-  | { kind: "sql"; query: string; setup: readonly SqlStatement[] };
+type CodeJob<TLanguage extends ProgramLanguage> = {
+  code: string;
+  kind: TLanguage;
+  watch?: readonly string[];
+};
+
+type SqlJob = { kind: "sql"; query: string; setup: readonly SqlStatement[] };
+type LocalJob = CodeJob<"javascript" | "python"> | SqlJob;
+
+export type ProgramJob = CodeJob<ProgramLanguage> | SqlJob;
 
 const BOOT_TIMEOUT_MS = 30_000;
 const RESULT_GRACE_MS = 1000;
@@ -132,7 +140,7 @@ function startRunner(kinds: readonly ProgramKind[]): Runner {
   };
 }
 
-type IndexedJob = { id: number; job: ProgramJob };
+type IndexedJob = { id: number; job: LocalJob };
 
 async function runUntilStopped(runner: Runner, jobs: readonly IndexedJob[]): Promise<ProgramRun[]> {
   const [current, ...rest] = jobs;
@@ -176,5 +184,25 @@ async function runBatch(jobs: readonly IndexedJob[]): Promise<ProgramRun[]> {
 
 /** Returns one result per job in input order; throws if the runner cannot start. */
 export async function runPrograms(jobs: readonly ProgramJob[]): Promise<ProgramRun[]> {
-  return runBatch(jobs.map((job, id) => ({ id, job })));
+  const local: IndexedJob[] = [];
+  const cloud: { id: number; job: SandboxJob }[] = [];
+
+  jobs.forEach((job, id) => {
+    if (job.kind === "sql") {
+      local.push({ id, job });
+    } else if (job.kind === "javascript" || job.kind === "python") {
+      local.push({ id, job: { ...job, kind: job.kind } });
+    } else {
+      cloud.push({ id, job: { code: job.code, kind: job.kind } });
+    }
+  });
+
+  const [localRuns, sandboxRuns] = await Promise.all([runBatch(local), runSandboxPrograms(cloud)]);
+
+  return [
+    ...localRuns.map((result, index) => ({ id: local[index]?.id ?? -1, result })),
+    ...sandboxRuns,
+  ]
+    .toSorted((first, second) => first.id - second.id)
+    .map(({ result }) => result);
 }

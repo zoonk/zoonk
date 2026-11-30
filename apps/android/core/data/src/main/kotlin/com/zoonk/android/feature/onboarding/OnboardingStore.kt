@@ -136,6 +136,8 @@ data class AttachedSource(
 
 private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 
+private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
+
 /** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
 val Onboarding.questionsLeft: Boolean get() = steps.any { it != OnboardingStep.PLAN && it.profileQuestion == null }
 
@@ -436,15 +438,23 @@ class OnboardingStore(
         )
     }
 
-    /** The file sits right in the learner's folder, under a name a URL reads as written, and its own id keeps two files of the same name apart. */
+    /**
+     * The file's name stays out of its path, as on the web (`getSourceUploadPathname`): Blob's SDK can't sign a path that
+     * isn't ASCII. A new id names each file, and its extension tells Blob its type.
+     */
     suspend fun attachFile(
         file: PickedFile,
         language: String,
         goalId: UUID? = null,
     ): WriteOutcome<AttachedSource> =
         attach { session ->
-            val name = file.name.replace(Regex("[/\\\\%?#\\p{Cc}]"), "-").trimEnd()
-            val pathname = "sources/${session.accountId}/${UUID.randomUUID()}-$name"
+            val extension =
+                UPLOAD_EXTENSION
+                    .find(file.name.trim())
+                    ?.value
+                    ?.lowercase()
+                    .orEmpty()
+            val pathname = "sources/${session.accountId}/${UUID.randomUUID()}$extension"
             api.uploadFile(session, pathname, file)
             api.attach(
                 session,
@@ -454,6 +464,7 @@ class OnboardingStore(
                         kind = CreateUploadRequestOneOf.Kind.FILE,
                         pathname = pathname,
                         goalId = goalId,
+                        fileName = file.name,
                     ),
                 ),
             )

@@ -135,7 +135,28 @@ function describeRunDays({
   return { describeDay: withMockSchedule(describe, settings.mockSchedule) };
 }
 
-/** Lessons finished today already took part of today's time, so the rest of today holds only what's left. */
+export function getFinishedLessonMinutes<Item extends Parameters<typeof getTaughtDay>[0]["item"]>({
+  input,
+  minutesFor,
+}: {
+  input: Pick<BuildPlanInput, "finishedOn" | "paceFactor" | "today"> & { items: readonly Item[] };
+  minutesFor: (item: Item) => number | undefined;
+}): number {
+  const today = input.today.getTime();
+
+  return input.items
+    .filter(
+      (item) =>
+        item.kind === "lesson" &&
+        item.status === "done" &&
+        getTaughtDay({ input, item })?.getTime() === today,
+    )
+    .reduce(
+      (total, item) => total + (minutesFor(item) ?? DEFAULT_LESSON_MINUTES * input.paceFactor),
+      0,
+    );
+}
+
 function reserveFinishedToday({
   days,
   input,
@@ -148,18 +169,10 @@ function reserveFinishedToday({
   const today = input.today.getTime();
   const byKey = new Map(units.map((unit) => [unit.key, unit]));
 
-  const minutes = input.items
-    .filter(
-      (item) =>
-        item.kind === "lesson" &&
-        item.status === "done" &&
-        getTaughtDay({ input, item })?.getTime() === today,
-    )
-    .reduce(
-      (total, item) =>
-        total + (byKey.get(getItemKey(item))?.minutes ?? DEFAULT_LESSON_MINUTES * input.paceFactor),
-      0,
-    );
+  const minutes = getFinishedLessonMinutes({
+    input,
+    minutesFor: (item) => byKey.get(getItemKey(item))?.minutes,
+  });
 
   if (minutes === 0) {
     return days;

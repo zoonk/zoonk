@@ -9,6 +9,9 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
+    # A syntax profile with a field this build doesn't know still colors, and a language that
+    # doesn't decode is skipped instead of failing the catalog.
+    CodeLanguageCatalog: ZoonkAPI.CodeLanguageCatalog
     LessonMap: LessonSummary
     LessonStepAnswer: LessonAnswer
     LessonStepAnswerOutput: LessonAnswer
@@ -200,6 +203,7 @@ filter:
     - listBuddyConversations
     - listChapterLessonMaps
     - listChapterLessons
+    - listCodeLanguages
     - listCountries
     - listCourseCategoryCounts
     - listCourseChapters
@@ -234,6 +238,7 @@ filter:
     - requestSpeechClip
     - resumeStripeSubscription
     - reviseGoalUnderstanding
+    - runCode
     - saveLesson
     - saveMindMap
     - saveMockAnswer

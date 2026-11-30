@@ -372,6 +372,30 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存する"
 
+#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027", or a year alone, like "2031", when the finish is far.
+#: src/_components/finish-readout.tsx
+msgctxt "XvWNP2"
+msgid "by {month}"
+msgstr "{month}までに"
+
+#. Under '10+ years': how long finishing the plan takes at the time picked.
+#: src/_components/finish-readout.tsx
+msgctxt "fWobMU"
+msgid "to finish"
+msgstr "完了まで"
+
+#. How long finishing the plan takes at the time picked, when it's more than ten years.
+#: src/_components/finish-readout.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "t2dXRJ"
+msgid "10+ years"
+msgstr "10年以上"
+
+#: src/_components/finish-readout.tsx
+msgctxt "x0b1HZ"
+msgid "estimated finish"
+msgstr "完了の目安"
+
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
@@ -382,15 +406,11 @@ msgctxt "kwl__x"
 msgid "Finish to see how it went."
 msgstr "終了すると結果を確認できます。"
 
+#. {date} is a month and year, like "January 2027", or a year, like "2031".
 #: src/_components/finish-sentence.ts
-msgctxt "XhpWxQ"
-msgid "At {time} a day, you reach {level} around {month}."
-msgstr "1日{time}なら、{level}に到達するのは{month}ごろです。"
-
-#: src/_components/finish-sentence.ts
-msgctxt "6Due7K"
-msgid "You finish around {month}."
-msgstr "{month}ごろに完了する予定です。"
+msgctxt "6_LCjp"
+msgid "You finish around {date}."
+msgstr "学習計画は{date}ごろに完了します。"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -433,6 +453,16 @@ msgstr "今日の問題数の上限に達しました"
 msgctxt "GYGZpe"
 msgid "You've used your questions"
 msgstr "問題数の上限に達しました"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "19tT0C"
+msgid "No more code runs today"
+msgstr "今日はこれ以上コードを実行できません"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "JnTk6z"
+msgid "You've used your code runs"
+msgstr "コード実行回数を使い切りました"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "aw2Ukw"
@@ -944,11 +974,6 @@ msgid "{dateKind, select, month {Your date, {date}, has passed.} other {Your dat
 msgstr "{dateKind, select, month {設定した月（{date}）は過ぎています。} other {設定した日（{date}）は過ぎています。}}"
 
 #: src/_components/time-answer-lines.tsx
-msgctxt "wRhIPZ"
-msgid "We can't estimate an end date. Try more time or more study days."
-msgstr "学習が終わる日を予測できません。1日の学習時間や学習する日数を増やしてみてください。"
-
-#: src/_components/time-answer-lines.tsx
 msgctxt "Hy8sTO"
 msgid "Choose at least one study day."
 msgstr "学習する日を1日以上選んでください。"
@@ -965,7 +990,6 @@ msgid "We couldn't work out the time your goal needs."
 msgstr "目標に必要な学習時間を計算できませんでした。"
 
 #: src/_components/time-answer-lines.tsx
-#: src/plan/plan-finish.tsx
 msgctxt "OGpEA-"
 msgid "Working out when you'd finish…"
 msgstr "いつ終わるか計算しています…"
@@ -1647,7 +1671,6 @@ msgstr "ズー"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -3616,7 +3639,6 @@ msgid "All parts handed in"
 msgstr "すべてのパートを提出済み"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -4891,6 +4913,15 @@ msgstr "学習計画を共有する"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/journey-path.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/journey/phase-details.tsx
+#: src/journey/phase-when.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr "その後"
+
+#: src/journey/journey-path-list.tsx
+#: src/journey/journey-path.tsx
 #: src/journey/plan-sections.tsx
 #: src/onboarding/steps/reveal-structure.tsx
 msgctxt "4WP0V_"
@@ -5054,17 +5085,22 @@ msgctxt "yYQBka"
 msgid "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {{done, number}レッスン完了（全#レッスン）} other {{done, number}レッスン完了（#レッスン中）}}"
 
-#. When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it's an estimate.
+#. When a phase of the plan ends, under the plan's phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.
 #: src/journey/phase-when.tsx
-msgctxt "JQlKi_"
-msgid "Ends {date}"
-msgstr "{date}に終了"
+msgctxt "6t40Z0"
+msgid "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}"
+msgstr "{dateKind, select, month {{date}に終了} year {{date}に終了} other {{date}に終了}}"
 
-#. In the month form, {date} is a month, like "Jan"; otherwise a day, like "Dec 12".
 #: src/journey/phase-when.tsx
-msgctxt "fC-Q4J"
-msgid "{dateKind, select, month {Ends around {date}} other {Ends around {date}}}"
-msgstr "{dateKind, select, month {{date}ごろに終了} other {{date}ごろに終了}}"
+msgctxt "e81JkE"
+msgid "Ends later"
+msgstr "それ以降に終了"
+
+#. In the month form, {date} is a month, like "Jan"; in the year form, a year, like "2031"; otherwise a day, like "Dec 12".
+#: src/journey/phase-when.tsx
+msgctxt "NkyTeK"
+msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
+msgstr "{dateKind, select, month {終了は{date}ごろ} year {終了は{date}ごろ} other {終了は{date}ごろ}}"
 
 #: src/journey/plan-roadmap.tsx
 msgctxt "EcisNA"
@@ -5304,31 +5340,6 @@ msgctxt "DuuVCx"
 msgid "That's as many goals as you can study at once. Pause another goal to resume this one."
 msgstr "同時に進められる目標の数が上限に達しています。この目標を再開するには、ほかの目標を一時停止してください。"
 
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "xuAlmp"
-msgid "Exam date"
-msgstr "試験日"
-
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "終了日"
-
-#. In the roadmap's legend, beside the flag at the day the plan finishes when the learner set no end date.
-#: src/journey/roadmap-full.tsx
-msgctxt "VnP0TP"
-msgid "You finish"
-msgstr "完了予定日"
-
 #. In the plan timeline's legend, beside the mark of a phase's challenge: questions on that phase, with no hints. Use the same word for questions as the path row 'Questions on this phase, with no hints'.
 #: src/journey/roadmap-full.tsx
 msgctxt "q5LbXf"
@@ -5391,6 +5402,31 @@ msgid "Here's what to study next."
 msgstr "次に学ぶ内容はこちらです。"
 
 #: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "xuAlmp"
+msgid "Exam date"
+msgstr "試験日"
+
+#: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "終了日"
+
+#. Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings.
+#: src/journey/use-roadmap.ts
+msgctxt "VnP0TP"
+msgid "You finish"
+msgstr "完了予定日"
+
+#: src/journey/use-roadmap.ts
 msgctxt "nO5Gb7"
 msgid "Phase {number, number} of {total, number}"
 msgstr "フェーズ{number, number}（全{total, number}フェーズ）"
@@ -5422,6 +5458,18 @@ msgstr "仕事や勉強で使う"
 msgctxt "uLO8Ma"
 msgid "Speak it fluently"
 msgstr "流暢に話す"
+
+#. Under a language level to aim for, when reaching it takes more than ten years at the learner's time.
+#: src/language-aim/use-aim-words.ts
+msgctxt "lrkwUR"
+msgid "In 10+ years"
+msgstr "10年以上先"
+
+#. When a language level is reached. {year} is a year, like "2031".
+#: src/language-aim/use-aim-words.ts
+msgctxt "PqEMe4"
+msgid "Around {year}"
+msgstr "{year}ごろ"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "7ncC9e"
@@ -7532,12 +7580,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "今日のミッション"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "時間切れです。この問題は不正解として記録され、後の練習でもう一度出てきます。"
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7547,17 +7589,6 @@ msgstr "いい判断です。当てずっぽうで答えるより、自信がな
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "ひっかけ："
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, other {残り#秒}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "残り時間"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7583,11 +7614,6 @@ msgstr "まずポイントを学んでから、実際に使ってみます。"
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "ひっかけがあります。見つけてから答えましょう。"
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "本番と同じく、1問{seconds, number}秒で答えます。"
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7881,6 +7907,11 @@ msgstr "1科目"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "本番と同じように制限時間があります。結果は最後に表示されます。"
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "残り時間"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
@@ -9694,9 +9725,9 @@ msgid "Get an overview"
 msgstr "全体像をつかむ"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "KzC5E1"
-msgid "I want to go from the basics to advanced topics"
-msgstr "基礎から応用まで学びたいです"
+msgctxt "OviO7i"
+msgid "I want to go deeper, one level at a time"
+msgstr "段階を追って、少しずつ深く学びたい"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "70ejro"
@@ -9842,17 +9873,6 @@ msgstr "{days, plural, other {約#日}}"
 msgctxt "UA5qaX"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, other {#日}}"
-
-#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027".
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "XvWNP2"
-msgid "by {month}"
-msgstr "{month}までに"
-
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "x0b1HZ"
-msgid "estimated finish"
-msgstr "完了の目安"
 
 #: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
@@ -10296,6 +10316,12 @@ msgctxt "fW_YDZ"
 msgid "Your plan will end on {after} instead of {before}."
 msgstr "学習計画の終了日は{after}に変わります（変更前：{before}）。"
 
+#. {after} and {before} are a month and year, like "May 2027", or a year, like "2031".
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ctn8Xw"
+msgid "Your plan will end around {after} instead of {before}."
+msgstr "学習計画は{before}ごろではなく、{after}ごろに終了します。"
+
 #. {after} and {before} are days, like "May 5".
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "AVlXD0"
@@ -10523,11 +10549,11 @@ msgctxt "0YytO3"
 msgid "Move your date to {date}"
 msgstr "期日を{date}に変更する"
 
-#. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5".
+#. In the month form, {date} is a month, like "May 2027"; in the year form, a year, like "2031"; otherwise a day, like "May 5".
 #: src/plan/plan-date-text.tsx
-msgctxt "IGvm5x"
-msgid "{dateKind, select, month {About {date}} other {About {date}}}"
-msgstr "{dateKind, select, month {{date}ごろ} other {{date}ごろ}}"
+msgctxt "QYT_yA"
+msgid "{dateKind, select, month {About {date}} year {About {date}} other {About {date}}}"
+msgstr "{dateKind, select, month {{date}ごろ} year {{date}ごろ} other {{date}ごろ}}"
 
 #: src/plan/plan-date.tsx
 msgctxt "3VeTk-"
@@ -13700,27 +13726,10 @@ msgid "Keep it"
 msgstr "このままにする"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "予定を変更する"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "学習する時刻を変更しました。"
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "学習する時刻はそのままです。"
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

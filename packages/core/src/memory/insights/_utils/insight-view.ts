@@ -8,7 +8,6 @@ const insightPayloadSchema = z.object({
   planChangeId: z.string().optional(),
   planChangeStatus: z.enum(["applied", "proposed"]).optional(),
   skillId: z.string().optional(),
-  studyTime: z.string().optional(),
 });
 
 export type InsightPayload = z.infer<typeof insightPayloadSchema>;
@@ -58,6 +57,5 @@ export async function toMemoryInsightView(
     message: insight.message,
     planChange,
     status: insight.status,
-    studyTime: payload.studyTime ?? null,
   };
 }

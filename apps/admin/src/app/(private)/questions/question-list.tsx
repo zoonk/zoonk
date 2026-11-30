@@ -7,6 +7,10 @@ import {
 import { AdminPagination } from "@/components/pagination";
 import { listLessonQuestions } from "@/data/questions/list-lesson-questions";
 import { parseSearchParams } from "@/lib/parse-search-params";
+import {
+  getQuestionListQueryParams,
+  parseQuestionListFilters,
+} from "./_utils/question-list-params";
 import { QuestionRow } from "./question-row";
 
 const QUESTION_COLUMNS: AdminTableColumn[] = [
@@ -23,16 +27,27 @@ export async function QuestionList({
 }) {
   const params = await searchParams;
   const { page, limit, offset, search } = parseSearchParams(params);
+  const { includeExcluded } = parseQuestionListFilters(params);
 
-  return <CachedQuestionList limit={limit} offset={offset} page={page} search={search} />;
+  return (
+    <CachedQuestionList
+      includeExcluded={includeExcluded}
+      limit={limit}
+      offset={offset}
+      page={page}
+      search={search}
+    />
+  );
 }
 
 async function CachedQuestionList({
+  includeExcluded,
   limit,
   offset,
   page,
   search,
 }: {
+  includeExcluded: boolean;
   limit: number;
   offset: number;
   page: number;
@@ -40,14 +55,24 @@ async function CachedQuestionList({
 }) {
   "use cache: private";
 
-  const { questions, total } = await listLessonQuestions({ limit, offset, search });
+  const { questions, total } = await listLessonQuestions({
+    includeExcluded,
+    limit,
+    offset,
+    search,
+  });
+
   const totalPages = Math.ceil(total / limit);
 
   return (
     <>
       <AdminTableColumns
         columns={QUESTION_COLUMNS}
-        emptyLabel={emptyListLabel({ noun: "questions", search })}
+        emptyLabel={
+          includeExcluded
+            ? emptyListLabel({ noun: "questions", search })
+            : `${emptyListLabel({ noun: "questions", search })} People excluded from analytics are hidden.`
+        }
         isEmpty={questions.length === 0}
       >
         {questions.map((question) => (
@@ -59,6 +84,7 @@ async function CachedQuestionList({
         basePath="/questions"
         limit={limit}
         page={page}
+        queryParams={getQuestionListQueryParams({ includeExcluded })}
         search={search}
         totalPages={totalPages}
       />

@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { type CodeToken, highlightCode } from "./highlight-code";
+import * as registry from "@zoonk/core/library/activities/programs/program-languages";
+import { assert, property, string } from "fast-check";
+import { describe, expect, it, vi } from "vitest";
+import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
 
 function colored(line: readonly CodeToken[] | undefined): [string, string][] {
   return (line ?? [])
@@ -12,6 +14,54 @@ function coloredLine(code: string, language: string | null): [string, string][] 
 }
 
 describe(highlightCode, () => {
+  it("keeps every source character through incomplete edits", () => {
+    assert(
+      property(string(), (code) => {
+        const lines = highlightCode(code, "js");
+        expect(lines.map((line) => codeLineText(line))).toStrictEqual(code.split("\n"));
+      }),
+    );
+  });
+
+  it("colors additional languages and aliases from the catalog", () => {
+    expect(coloredLine("display 'hello' *> greeting", "cobol")).toStrictEqual([
+      ["keyword", "display"],
+      ["string", "'hello'"],
+      ["comment", "*> greeting"],
+    ]);
+
+    expect(coloredLine("END-IF", "cobol")).toStrictEqual([["keyword", "END-IF"]]);
+
+    expect(coloredLine("echo 'hello' # greeting", "sh")).toStrictEqual([
+      ["builtin", "echo"],
+      ["string", "'hello'"],
+      ["comment", "# greeting"],
+    ]);
+  });
+
+  it("renders an unsupported scanner requirement as plain text", () => {
+    const language = registry.findLanguage("js");
+
+    if (!language) {
+      throw new Error("Missing JavaScript profile");
+    }
+
+    const lookup = vi.spyOn(registry, "findLanguage");
+
+    try {
+      lookup.mockReturnValueOnce({
+        ...language,
+        syntax: { ...language.syntax, requires: ["futureBoundary"] },
+      });
+
+      expect(highlightCode("const n = 42", "js")).toStrictEqual([
+        [{ kind: "plain", text: "const n = 42" }],
+      ]);
+    } finally {
+      lookup.mockRestore();
+    }
+  });
+
   it("colors Python keywords, built-ins, numbers and comments", () => {
     expect(coloredLine("for n in range(1, 100):  # count", "python")).toStrictEqual([
       ["keyword", "for"],
@@ -139,8 +189,75 @@ describe(highlightCode, () => {
     expect(coloredLine("Total: 3 // done", "output")).toStrictEqual([]);
   });
 
+  it("colors every language the code runner runs on a server", () => {
+    expect(coloredLine('Console.WriteLine($"Hi {name}"); // C#', "csharp")).toStrictEqual([
+      ["builtin", "Console"],
+      ["string", '$"Hi {name}"'],
+      ["comment", "// C#"],
+    ]);
+
+    expect(coloredLine("func main() { fmt.Println(`raw`) }", "go")).toStrictEqual([
+      ["keyword", "func"],
+      ["builtin", "fmt"],
+      ["string", "`raw`"],
+    ]);
+
+    expect(coloredLine('let mut n: i32 = 2; println!("{n}");', "rust")).toStrictEqual([
+      ["keyword", "let"],
+      ["keyword", "mut"],
+      ["builtin", "i32"],
+      ["number", "2"],
+      ["builtin", "println"],
+      ["string", '"{n}"'],
+    ]);
+
+    expect(coloredLine(String.raw`let total: Int = 3; print("\(total)")`, "swift")).toStrictEqual([
+      ["keyword", "let"],
+      ["builtin", "Int"],
+      ["number", "3"],
+      ["builtin", "print"],
+      ["string", String.raw`"\(total)"`],
+    ]);
+
+    expect(coloredLine("fun main() { val c = 'x'; println(c) }", "kotlin")).toStrictEqual([
+      ["keyword", "fun"],
+      ["keyword", "val"],
+      ["string", "'x'"],
+      ["builtin", "println"],
+    ]);
+
+    expect(coloredLine("<?php echo strlen($name); # PHP", "php")).toStrictEqual([
+      ["keyword", "<?php"],
+      ["keyword", "echo"],
+      ["builtin", "strlen"],
+      ["comment", "# PHP"],
+    ]);
+
+    expect(coloredLine('def greet = puts "hi" # Ruby', "ruby")).toStrictEqual([
+      ["keyword", "def"],
+      ["builtin", "puts"],
+      ["string", '"hi"'],
+      ["comment", "# Ruby"],
+    ]);
+  });
+
+  it("takes a PHP attribute for code, not a comment to the line's end", () => {
+    expect(coloredLine("#[Attribute] class Example {}", "php")).toStrictEqual([
+      ["keyword", "class"],
+    ]);
+  });
+
+  it("takes a Rust lifetime for a name, not a string to the line's end", () => {
+    expect(coloredLine("fn first<'a>(s: &'a str) -> char { 'x' }", "rust")).toStrictEqual([
+      ["keyword", "fn"],
+      ["builtin", "str"],
+      ["builtin", "char"],
+      ["string", "'x'"],
+    ]);
+  });
+
   it("colors only strings, numbers and comments in a language it doesn't know", () => {
-    expect(coloredLine('fn main() { let s = "oi"; } // 2 items', "rust")).toStrictEqual([
+    expect(coloredLine('fn main() { let s = "oi"; } // 2 items', "zig")).toStrictEqual([
       ["string", '"oi"'],
       ["comment", "// 2 items"],
     ]);

@@ -60,6 +60,27 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(prompt).toContain("(with `LESSON_BUDGET`, in a skill of its own)");
   });
 
+  it("gives only a learn goal with a band the rules for writing that one band", () => {
+    const banded = buildSkillGraphSystemPrompt({
+      courseLevel: "beginner",
+      goalKind: "learn",
+      language: "en",
+    });
+
+    const whole = buildSkillGraphSystemPrompt({ goalKind: "learn", language: "en" });
+
+    const exam = buildSkillGraphSystemPrompt({
+      courseLevel: "beginner",
+      goalKind: "exam",
+      language: "en",
+    });
+
+    expect(banded).toContain("`COURSE_LEVEL`");
+    expect(banded).toContain("# One band");
+    expect(whole).not.toContain("COURSE_LEVEL");
+    expect(exam).not.toContain("COURSE_LEVEL");
+  });
+
   it("tells only a product goal how to title and fill the product's course", () => {
     const product = { brand: "Acme", courseTitle: "Gizmo", name: "Gizmo" };
     const withProduct = buildSkillGraphSystemPrompt({ goalKind: "learn", language: "en", product });
@@ -98,6 +119,46 @@ describe(buildSkillGraphSystemPrompt, () => {
     const prompt = buildSkillGraphSystemPrompt({ goalKind: "learn", language: "en", ...params });
 
     expect(prompt).not.toContain("Build a progression of subject capabilities");
+    expect(prompt).not.toContain("{{");
+  });
+
+  it.each([undefined, "deep", "overview", "work"] as const)(
+    "gives a bounded learn goal its own path in place of the field's, purpose %s",
+    (purpose) => {
+      const prompt = buildSkillGraphSystemPrompt({
+        breadth: "bounded",
+        courseLevel: "beginner",
+        goalKind: "learn",
+        language: "en",
+        ownLevel: "none",
+        purpose,
+      });
+
+      expect(prompt).toContain("phase 1 already answers what `GOAL` asks in a simple case");
+      expect(prompt).toContain("- `supporting`: true for a skill");
+      expect(prompt).not.toContain("COURSE_LEVEL");
+      expect(prompt).not.toContain("the full path to real mastery");
+      expect(prompt).not.toContain("With `none`, start from what an adult knows");
+      expect(prompt).not.toContain("Build a progression of subject capabilities");
+      expect(prompt).not.toContain("{{");
+    },
+  );
+
+  it.each([
+    { hasMaterial: true },
+    { product: { brand: "Acme", courseTitle: "Gizmo", name: "Gizmo" } },
+    { purpose: "careerChange" },
+  ] as const)("keeps the field's path for a bounded goal with %j", (params) => {
+    const prompt = buildSkillGraphSystemPrompt({
+      breadth: "bounded",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "none",
+      ...params,
+    });
+
+    expect(prompt).toContain("the full path to real mastery");
+    expect(prompt).not.toContain("- `supporting`: true for a skill");
     expect(prompt).not.toContain("{{");
   });
 });

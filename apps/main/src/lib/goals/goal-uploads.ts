@@ -10,7 +10,7 @@ import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getUsageRefusal } from "@zoonk/player/questions/lesson-question-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { getSourceUploadFolder } from "@zoonk/utils/user-blobs";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-headers";
 
@@ -105,10 +105,7 @@ export async function attachGoalFile({
   }
 
   const headers = await getWorkflowAuthHeaders();
-  // The file must sit right in the folder, under a name a URL reads as written. Its own id keeps two
-  // files with the same name apart, since an upload never replaces a stored file.
-  const fileName = file.name.replaceAll(/[/\\%?#\p{Cc}]/gu, "-").trimEnd();
-  const pathname = `${getSourceUploadFolder(session.user.id)}${crypto.randomUUID()}-${fileName}`;
+  const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
   const { data: blob, error } = await safeAsync(() =>
     uploadPresigned(pathname, file, {
@@ -122,7 +119,13 @@ export async function attachGoalFile({
     return { status: "failed" };
   }
 
-  return registerUpload({ goalId, kind: "file", language, pathname: blob.pathname });
+  return registerUpload({
+    fileName: file.name,
+    goalId,
+    kind: "file",
+    language,
+    pathname: blob.pathname,
+  });
 }
 
 /** Null when it couldn't be checked, the source is gone included. */

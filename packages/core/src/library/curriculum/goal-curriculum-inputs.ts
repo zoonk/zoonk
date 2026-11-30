@@ -1,11 +1,13 @@
 import "server-only";
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type Course, type Goal, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
+import { readBreadth } from "../../goals/goal-breadth";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
@@ -29,6 +31,7 @@ import {
 } from "../sources/material-pages";
 import { type StartedCourse, toStartedCourse } from "./course-start-graph";
 import { toExamOutline } from "./exam-curriculum-outline";
+import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
 import { getLessonBudget } from "./lesson-budget";
 import { toExamIdentity, toSharedContext } from "./shared-graph-prompt";
@@ -43,6 +46,8 @@ const SYLLABUS_PURPOSES = new Set<(typeof PURPOSES)[number]>(["deep", "careerCha
 
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
+  "breadth",
+  "courseLevel",
   "courseStart",
   "level",
   "onboardingId",
@@ -120,6 +125,35 @@ function toContext({
   return context || undefined;
 }
 
+/**
+ * Older bounded goals may have researched a field's syllabus. Sending it to the coverage check
+ * would add the field back to the path.
+ */
+function readLearnShape({
+  details,
+  hasMaterial,
+  kind,
+  product,
+  references,
+}: {
+  details: JsonObject;
+  hasMaterial: boolean;
+  kind: GraphPrompt["goalKind"];
+  product: GoalProduct | null;
+  references: GoalCurriculumInputs["references"];
+}) {
+  const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const breadth = kind === "learn" ? readBreadth(details.breadth) : undefined;
+  const bounded = buildsBoundedPath({ breadth, goalKind: kind, hasMaterial, product, purpose });
+
+  return {
+    breadth,
+    courseLevel: bounded ? undefined : getGoalCourseLevel({ details, kind }),
+    coverageReferences: bounded ? [] : references,
+    purpose,
+  };
+}
+
 function toLessonBudget({
   goal,
   hasMaterial,
@@ -163,14 +197,18 @@ export function getReferenceSyllabusNeed(
 
   const details = isJsonObject(goal.details) ? goal.details : {};
   const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const breadth = readBreadth(details.breadth);
 
-  if (purpose) {
-    return SYLLABUS_PURPOSES.has(purpose) ? "needed" : "notNeeded";
+  if (!purpose && getUnansweredQuestions(goal, details).includes("purpose")) {
+    return "awaitingPurpose";
   }
 
-  return getUnansweredQuestions(goal, details).includes("purpose")
-    ? "awaitingPurpose"
-    : "notNeeded";
+  // A field's syllabus is what a bounded goal leaves out, and the coverage check would add it back.
+  if (!purpose || buildsBoundedPath({ breadth, goalKind: goal.kind, purpose })) {
+    return "notNeeded";
+  }
+
+  return SYLLABUS_PURPOSES.has(purpose) ? "needed" : "notNeeded";
 }
 
 function toSourceCourse(
@@ -217,6 +255,15 @@ export async function loadGoalCurriculumInputs(
   ]);
 
   const outline = goal.examBlueprint ? toExamOutline(goal.examBlueprint) : undefined;
+  const product = toGoalProduct(goal);
+
+  const { breadth, courseLevel, coverageReferences, purpose } = readLearnShape({
+    details,
+    hasMaterial: material.length > 0,
+    kind: goal.kind,
+    product,
+    references,
+  });
 
   const blueprint =
     goal.examBlueprint && outline
@@ -224,7 +271,6 @@ export async function loadGoalCurriculumInputs(
       : null;
 
   const exams = toGoalCandidateExams({ blueprint: goal.examBlueprint, kind: goal.kind });
-  const product = toGoalProduct(goal);
   const source = unpinnedCourseSourceId(goal) ? goal.sourceCourse : null;
 
   const country = getContentCountryScope({
@@ -253,7 +299,9 @@ export async function loadGoalCurriculumInputs(
       userId: goal.userId,
     },
     graphPrompt: {
+      breadth,
       context: toContext({ details, material }),
+      courseLevel,
       examBlueprint: outline,
       goal: goal.prompt,
       goalKind: goal.kind,
@@ -265,7 +313,7 @@ export async function loadGoalCurriculumInputs(
         courseTitle: product.courseTitle,
         name: product.name,
       },
-      purpose: readChoice({ allowed: PURPOSES, value: details.purpose }),
+      purpose,
       targetLanguage: goal.targetLanguage ?? undefined,
     },
     hasMaterial: material.length > 0,
@@ -275,7 +323,7 @@ export async function loadGoalCurriculumInputs(
     ownMaterialTest: isOwnMaterialTest(goal.examBlueprint),
     product,
     productChecked: goal.productCheckedAt !== null,
-    references,
+    references: coverageReferences,
     sharedContext: toSharedContext(details),
     sourceCourse: toSourceCourse(source, country),
     startedCourse: toStartedCourse({

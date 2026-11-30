@@ -110,18 +110,23 @@
   "tutor_plan_change_not_now": "b541974701f24af459cda2f3897b3cf4f9df0a64cdcf6fd9304e8aa4b8e9e8d4",
   "tutor_plan_change_replaced": "ae0359b85e4bdf1565d63be58117074e8f641dad5a03a1129df51f01a2e01131",
   "tutor_plan_change_undo": "56cb338b1d96b658bfbf756685f7363691687f60992d7d0a4a60cc8f3b77f765",
+  "tutor_quote": "bb6cb1a17ae3d524bb85d9a915fe0a924dfeb6a4a341fefae291a4df0a55b031",
+  "tutor_quote_answer": "d4225c4cabb3a88050563706a50a35ee4669c10ca5660fec293f56abebaef6df",
   "tutor_retry_last_question": "bf45f188f33c057da0d05eaa233044c5d0cda36562190a07c4b3b0d24f434da6",
   "tutor_send": "b8db02a14c5e8b9430dacec75fb767665814e2fa6bda4dc4e1b13af4524fa773",
   "tutor_sign_in": "625bac0ebf6df9556276839e55438ab5088b8a010256b0dccc330f165eb34f58",
   "tutor_step_closed": "96667183daf2ca3fe2d1b50b9a32cb23b9a8d5b584adb151bbf407c8f6c4eb85",
   "tutor_step_open_failed": "a933c9b6fb0d93660617f83d4e6ac068de6c0722e5fa746e294eee7ac5166a8f",
   "tutor_suggest_chapter": "71f275bd2c2278a9c28e74ecd9556342756fde098a3981a78e5d219d4824a932",
+  "tutor_suggest_deeper": "5366d7aaa004e1a7464b796c61a37373bdc9b5f44a3fb2437c857480a84da8fc",
+  "tutor_suggest_example": "b51e8e41fdbbbeb3fce020b60aeaf98ba6ac8856163c4402e850d12c0f4dbdb9",
   "tutor_suggest_item_asking": "6aeb9a5a480220cf2b55efcc413ba9f6ffda8ed25643716949f4649b62c8b555",
   "tutor_suggest_item_idea": "33db42d100d646c1859e98bcf4c1f38c7862c51e4eab89e6c4b8c91b53ae1905",
   "tutor_suggest_mock_missed": "d6dffae88bee107e3a123bc4613a40938658f265efb5a296b3b796d305e03997",
   "tutor_suggest_mock_practice": "86a228ca23251ed376c7332342837a27d1b18e435115a6f6b5436134208dc9c6",
   "tutor_suggest_plan_next": "70bb42a2a4f64413210ce834b4eb52b359658925a4cb3cf5efdffad3da02e203",
   "tutor_suggest_plan_today": "ad25f45e12e57d79c268a11a6d853c1d50fd32dc668e49d0ad0959f6f8944854",
+  "tutor_suggest_simpler": "ef90cb8bc8ce7895d227cd31a8b70c8770b73009dabaf9d00278b8fe8f0b0a3e",
   "tutor_suggest_subject_cover": "2a5cc59be255a8eb6dd5afbe4125589f23a7b899008ef699afe36b379514b08a",
   "tutor_suggest_subject_left": "5a06a4b798855fd1ce0b557c73e96d8c48e76172cef42600750030d2d7cf22c7",
   "tutor_suggest_walk_through": "6bcaa8d67d49819e18624a1f210759b4e99d2ac74609dee230d0a502b2983123",
@@ -156,6 +161,9 @@
     <string name="tutor_description_module">Fai domande su questo modulo</string>
     <string name="tutor_description_item">Fai una domanda su questo quesito</string>
     <string name="tutor_close">Chiudi il pannello delle domande</string>
+    <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
+    <string name="tutor_quote">Su “%1$s”</string>
+    <string name="tutor_quote_answer">Sulla tua risposta a “%1$s”</string>
     <string name="tutor_about_answer">Sulla tua risposta</string>
     <string name="tutor_about_chapter">Su questo capitolo</string>
     <string name="tutor_about_lesson">Informazioni sulla lezione</string>
@@ -198,6 +206,9 @@
     <string name="tutor_suggest_subject_cover">Il mio piano include tutto?</string>
     <string name="tutor_suggest_item_asking">Cosa mi chiede questa domanda?</string>
     <string name="tutor_suggest_item_idea">Su quale concetto si basa questa domanda?</string>
+    <string name="tutor_suggest_simpler">Spiegalo in modo più semplice</string>
+    <string name="tutor_suggest_deeper">Voglio approfondire</string>
+    <string name="tutor_suggest_example">Fammi un altro esempio</string>
     <string name="tutor_link_title">Vuoi aprire questo link?</string>
     <string name="tutor_link_description">Questo link apre un sito esterno a Zoonk.</string>
     <string name="tutor_link_cancel">Annulla</string>

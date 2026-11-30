@@ -1,11 +1,11 @@
 import "server-only";
-import { type MemoryInsight, type TransactionClient, prisma } from "@zoonk/db";
+import { type MemoryInsight, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { INSIGHT_EVENT_KINDS } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getGoalsCacheTag, getMemoryCacheTag } from "../../cache/tags";
+import { getMemoryCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { decidePlanChange } from "../../plans/decide-plan-change";
 import { getSession } from "../../users/get-session";
@@ -21,23 +21,6 @@ export type MemoryInsightAnswerResult =
   | { status: "alreadyAnswered" | "notFound" | "unauthorized" };
 
 type Answer = MemoryInsightAnswerInput["status"];
-
-async function moveStudyTime({
-  transaction,
-  goalId,
-  studyTime,
-  userId,
-}: {
-  transaction: TransactionClient;
-  goalId: string;
-  studyTime: string;
-  userId: string;
-}): Promise<void> {
-  await transaction.goal.updateMany({
-    data: { studyTime },
-    where: { OR: [{ studyTime: null }, { studyTime: { not: studyTime } }], id: goalId, userId },
-  });
-}
 
 function getPlanDecision({
   answer,
@@ -146,22 +129,6 @@ export async function respondToMemoryInsight({
       return unchanged(null);
     }
 
-    const payload = readInsightPayload(insight.payload);
-
-    if (
-      insight.goalId &&
-      insight.kind === "scheduleIdea" &&
-      input.status === "accepted" &&
-      payload.studyTime
-    ) {
-      await moveStudyTime({
-        goalId: insight.goalId,
-        studyTime: payload.studyTime,
-        transaction: tx,
-        userId,
-      });
-    }
-
     return saved;
   });
 
@@ -182,10 +149,6 @@ export async function respondToMemoryInsight({
   }
 
   revalidateCacheTags([getMemoryCacheTag(userId)]);
-
-  if (insight.goalId && insight.kind === "scheduleIdea" && input.status === "accepted") {
-    revalidateCacheTags([getGoalsCacheTag(userId)]);
-  }
 
   const view = await toMemoryInsightView(updated);
 

@@ -75,13 +75,7 @@ async function setup() {
   } as Awaited<ReturnType<typeof findSessionPatterns>>);
 
   vi.mocked(generateMemoryInsight).mockResolvedValue({
-    data: {
-      kind: "planChange",
-      lessonFocus: "Fractions",
-      message: MESSAGE,
-      skill: 1,
-      studyTime: null,
-    },
+    data: { kind: "planChange", lessonFocus: "Fractions", message: MESSAGE, skill: 1 },
     provenance: PROVENANCE,
   } as Awaited<ReturnType<typeof generateMemoryInsight>>);
 
@@ -165,7 +159,7 @@ describe("gap sizing for plan-change insights", () => {
 
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        kinds: ["tip", "planChange", "scheduleIdea"],
+        kinds: ["tip", "planChange"],
         skills: [
           {
             chapter: null,
@@ -302,7 +296,7 @@ describe("gap sizing for plan-change insights", () => {
     await runAfterSession({ goalId: goal.id, userId: user.id });
 
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ kinds: ["tip", "scheduleIdea"], skills: [] }),
+      expect.objectContaining({ kinds: ["tip"], skills: [] }),
     );
   });
 

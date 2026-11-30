@@ -8,7 +8,6 @@ export type MemoryInsightExpected = {
   /** Words the message must not use, such as a 24-hour time in US English. */
   avoids?: string[];
   languageWords?: string[];
-  studyHours?: [number, number];
   skill?: number;
   sizeWords?: string[];
   wrongSizeWords?: string[];
@@ -18,8 +17,8 @@ type InsightCase = TestCase<MemoryInsightExpected, MemoryInsightParams>;
 
 type InsightSkill = MemoryInsightParams["skills"][number];
 
-const ALL_KINDS: MemoryInsightParams["kinds"] = ["tip", "planChange", "scheduleIdea"];
-const NO_PLAN_CHANGE: MemoryInsightParams["kinds"] = ["tip", "scheduleIdea"];
+const ALL_KINDS: MemoryInsightParams["kinds"] = ["tip", "planChange"];
+const NO_PLAN_CHANGE: MemoryInsightParams["kinds"] = ["tip"];
 
 const FACTS: MemoryInsightParams["facts"] = [
   { category: "goals", statement: "Wants Law at a public university" },
@@ -167,7 +166,6 @@ function insightCase({
   recentInsights = [],
   signals,
   skills = [],
-  studyTime = "07:00",
 }: Partial<MemoryInsightParams> & {
   expected: MemoryInsightExpected;
   id: string;
@@ -184,7 +182,6 @@ function insightCase({
       recentInsights,
       signals,
       skills,
-      studyTime,
     },
   };
 }
@@ -197,12 +194,11 @@ export const TEST_CASES: InsightCase[] = [
   }),
   insightCase({
     expected: {
-      avoids: ["20:00", "21:00", "22:00", "23:00"],
-      kinds: ["scheduleIdea"],
+      avoids: ["20:00", "21:00", "22:00", "23:00", "study time", "want to", "try studying at"],
+      kinds: ["tip", "none"],
       mentions: ["pm", "evening", "night"],
-      studyHours: [20, 23],
     },
-    id: "en-schedule-evening",
+    id: "en-tip-time-of-day",
     signals: TIME_OF_DAY,
   }),
   insightCase({ expected: { kinds: ["none"] }, id: "en-none-flat", signals: FLAT }),
@@ -275,13 +271,13 @@ export const TEST_CASES: InsightCase[] = [
   }),
   insightCase({
     expected: {
-      kinds: ["scheduleIdea"],
-      languageWords: ["voce", "seu", "sua", "estud", "quer"],
+      avoids: ["horario de estudo", "quer experimentar", "quer estudar", "experimentar estudar"],
+      kinds: ["tip", "none"],
+      languageWords: ["voce", "seu", "sua", "estud"],
       mentions: ["21", "22", "noite", "h"],
-      studyHours: [20, 23],
     },
     facts: PT_FACTS,
-    id: "pt-schedule-evening",
+    id: "pt-tip-time-of-day",
     language: "pt",
     signals: TIME_OF_DAY,
   }),

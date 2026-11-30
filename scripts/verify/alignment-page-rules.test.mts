@@ -206,6 +206,26 @@ function helped(title: number, helper: number) {
 }
 
 describe("a helper's text is smaller than its title in the same group", () => {
+  it("uses measured font sizes when an inline symbol prevents reading the helper's capitals", () => {
+    const elements = helped(9.9, 0).map((part) => ({
+      ...part,
+      ...(part.part === "label" ? { fontSize: 14, type: "rowTitle" } : {}),
+      ...(part.part === "note"
+        ? { capTop: "not measured" as const, fontSize: 12, type: "meta" }
+        : {}),
+    }));
+
+    assert.deepEqual(findings("helper", elements), []);
+
+    assert.equal(
+      findings(
+        "helper",
+        elements.map((part) => (part.part === "note" ? { ...part, fontSize: 14 } : part)),
+      )[0],
+      '"Rename": its helper "Change what you call it" is 14 tall, its title 14',
+    );
+  });
+
   it("compares multiword font families even when the script has no measured capitals", () => {
     const elements = helped(0, 0).map((part) => ({
       ...part,

@@ -423,10 +423,6 @@ private fun InsightActions(
                 }
             }
 
-            MemoryInsight.Kind.SCHEDULE_IDEA -> {
-                stringResource(R.string.today_insight_move_time, insight.studyTime.orEmpty()) to stringResource(R.string.today_not_now)
-            }
-
             MemoryInsight.Kind.TIP -> {
                 stringResource(R.string.today_insight_got_it) to null
             }
@@ -464,12 +460,6 @@ private fun insightResult(
 
         MemoryInsight.Kind.PLAN_CHANGE -> {
             if (accepted) planChangeAppliedLine(null) else stringResource(R.string.today_plan_stays)
-        }
-
-        MemoryInsight.Kind.SCHEDULE_IDEA -> {
-            stringResource(
-                if (accepted) R.string.today_insight_time_moved else R.string.today_insight_time_stays,
-            )
         }
 
         MemoryInsight.Kind.TIP -> {

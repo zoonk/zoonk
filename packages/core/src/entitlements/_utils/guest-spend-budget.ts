@@ -80,6 +80,24 @@ export async function claimGuestSpend({
   return true;
 }
 
+export async function refundGuestSpend({
+  costMicros,
+  now,
+  transaction,
+}: {
+  costMicros: number;
+  now: Date;
+  transaction: TransactionClient;
+}): Promise<void> {
+  const day = getUsagePeriodStarts(now).day;
+
+  await transaction.$executeRaw(sql`
+    UPDATE guest_spend_days
+    SET spent_micros = GREATEST(0, spent_micros - ${costMicros})
+    WHERE day = ${day}::date
+  `);
+}
+
 /**
  * For a call that a feature's own cap admits in the caller's transaction, such as a grade: a
  * guest's also takes from the day all guests share. False means the guest must sign up.

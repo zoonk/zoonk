@@ -29,7 +29,7 @@ class CodeLinesTest {
 
     @Test
     fun `sets tabs to four columns and counts them in a line's indentation`() {
-        assertEquals("    x = 1", shown("\tx =\t1", "python"))
+        assertEquals(gluedIndent("    x = 1"), shown("\tx =\t1", "python"))
         assertEquals("a   b", shown("a\tb", "python"))
         assertEquals(6, indentOf(highlightCode("\t  if x:", "python").first()))
     }
@@ -41,5 +41,14 @@ class CodeLinesTest {
             "x = numeros|.append(|valor_muito_grande)",
             withBreakPoints("x = numeros.append(valor_muito_grande)").text.replace('\u200B', '|'),
         )
+    }
+
+    @Test
+    fun `draws each space of indentation a column wide until the deepest line would leave under ten columns for its code`() {
+        assertEquals(10f, indentStep(width = 290f, deepest = 12, column = 10f), 0.001f)
+        assertEquals(5f, indentStep(width = 160f, deepest = 12, column = 10f), 0.001f)
+        assertEquals(4f, indentStep(width = 96f, deepest = 8, column = 10f), 0.001f)
+        assertEquals(10f, indentStep(width = 0f, deepest = 8, column = 10f), 0.001f)
+        assertEquals(10f, indentStep(width = 96f, deepest = 0, column = 10f), 0.001f)
     }
 }

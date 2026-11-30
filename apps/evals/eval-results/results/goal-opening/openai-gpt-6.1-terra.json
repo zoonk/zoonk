@@ -3,30 +3,30 @@
   "results": [
     {
       "judge": {
-        "modelId": "openai/gpt-6-astra",
+        "modelId": "openai/gpt-6.2-astra",
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2005,
-          "outputTokens": 415,
-          "reasoningTokens": 204
+          "inputTokens": 2025,
+          "outputTokens": 263,
+          "reasoningTokens": 0
         }
       },
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The skill starts in the right place: the first lesson defines a black hole without assuming prior astronomy knowledge. But the definition, event horizon, and horizon-crossing lessons all teach essentially the same consequence: nothing inside can escape. That repetition conflicts with the distinct-lesson requirement and leaves out the formation idea highlighted in the expectations.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "The time estimates are inconsistent: six 3-minute lessons total 18 minutes, while the graph and phase each estimate 0.6 hours (36 minutes), without explaining the additional time.",
+          "conclusion": "The mass-and-size lesson states too broadly that more massive black holes have larger horizons. That comparison holds for nonrotating black holes; spin also affects horizon size. A brief qualifier would preserve accuracy without introducing formulas.",
           "kind": "minorErrors",
-          "score": 9
+          "score": 8
         },
         {
-          "conclusion": "Differentiate the first two lessons more clearly: identifying a black hole by its defining boundary overlaps with explaining its event horizon. Keep the first focused on what a black hole is and the second on what crossing the horizon means. Otherwise, the result appropriately starts directly with black holes, uses plain US English without formulas, requires no prerequisites, and supplies canonical topic titles and base-form action statements.",
+          "conclusion": "Keep the concrete opening definition. Give the horizon lesson a distinct purpose by showing that the horizon is a boundary, not a solid surface. Replace the crossing lesson with “Stellar collapse,” focused on how the core of a massive star can collapse to form a black hole, and include that action in the chapter objectives.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -42,13 +42,13 @@
     },
     {
       "judge": {
-        "modelId": "openai/gpt-6-astra",
+        "modelId": "openai/gpt-6.2-astra",
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2252,
-          "outputTokens": 381,
-          "reasoningTokens": 191
+          "inputTokens": 2129,
+          "outputTokens": 250,
+          "reasoningTokens": 0
         }
       },
       "steps": [
@@ -58,12 +58,12 @@
           "score": 10
         },
         {
-          "conclusion": "None",
+          "conclusion": "The chapter description mentions “bens” but omits “direitos,” and the asset lesson illustrates only cash and inventory. Although “recursos controlados” is accurate, the examples leave out receivables, an important asset in daily accounting. The six lessons also total 18 minutes, while the graph estimates 0.6 hours (36 minutes) without identifying additional work.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 8
         },
         {
-          "conclusion": "Make the asset-and-liability and accounting-equation lessons as concrete as the purchase and rent examples: classify inventory, customer receivables, and supplier obligations, then illustrate Ativo = Passivo + Patrimônio Líquido with simple amounts in reais. This would strengthen workplace usefulness for a beginner. Otherwise, the result provides one foundational skill, the canonical course Contabilidade, and distinct three-minute lessons in Brazilian Portuguese, with appropriate infinitive action statements.",
+          "conclusion": "Make the equation lesson explicit with a small workplace transaction: a R$ 500 inventory purchase on credit increases both Estoques and Fornecedores by R$ 500, leaving patrimônio líquido unchanged. This would show exactly how to verify Ativo = Passivo + Patrimônio Líquido, rather than relying on the ambiguous phrase “igualdade entre ativo, passivo e patrimônio líquido.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -81,30 +81,30 @@
     },
     {
       "judge": {
-        "modelId": "openai/gpt-6-astra",
+        "modelId": "openai/gpt-6.2-astra",
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2009,
-          "outputTokens": 458,
-          "reasoningTokens": 225
+          "inputTokens": 2022,
+          "outputTokens": 323,
+          "reasoningTokens": 0
         }
       },
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The starting skill is too far downstream for a career changer starting from zero. The clinic brief already specifies appointment booking as the task, so the learner’s first design decision is how to support a given solution, not how to identify what the patient needs. Designing controls, hierarchy, and feedback is useful hands-on work, but it belongs after a narrower UX foundation such as identifying a user’s problem from an account of a recent experience.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "The final lesson's skill, 'Identify user flow friction,' covers less than its can-do statement, which also requires suggesting an improvement. Align these to make the intended achievement consistent. The estimated duration is also inconsistent: six 3-minute lessons total 18 minutes, whereas the graph and phase each specify 0.6 hours (36 minutes), without explaining the additional time.",
+          "conclusion": "Even as a later wireframing chapter, the outline marks Figma or Penpot as essential without showing where a novice learns to make the sketch used in the hierarchy and review lessons. The learner could practice both concepts on paper without that prerequisite.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Mapping user task flows is a defensible hands-on UX foundation, and the checkout examples make the starting point concrete. For a learner with no experience, strengthen the mapping lesson by explicitly including a tiny learner-created flow and the basic notation needed to draw it, then extend that same artifact in the decision-point lesson.",
+          "conclusion": "Keep the clinic scenario and the catalog title “User experience design,” but narrow the first skill to “Identify a user’s problem in an interview.” A concrete first lesson on past-experience questions could use “What happened the last time you tried to book an appointment?” Later short lessons could cover neutral follow-ups and writing a problem statement grounded in the patient’s answer. That statement would give the wireframing chapter a reason to exist without presuming the answer is a booking screen.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -115,6 +115,204 @@
           "language": "en",
           "ownLevel": "none",
           "purpose": "careerChange"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2000,
+          "outputTokens": 258,
+          "reasoningTokens": 33
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The graph lesson combines two operations in three minutes: reading position at one time and finding average velocity from the slope between two times. The first is a direct reading; the second is an inference that would make a distinct lesson for a beginner. The timing estimates also differ: the six lessons total 18 minutes, while the path estimate is 0.6 hours (36 minutes), with no additional practice time identified.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Carry the return-trip example into the average velocity and average speed lessons. Using the same trip would show why a moving car can have zero average velocity but positive average speed, giving the learner a concrete way to distinguish the two calculations.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A broad field from zero, not a narrow question: the first skill teaches concrete physics from everyday experience (such as describing motion or forces), not a mathematics course or an overview of physics\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-broad-physics-from-zero-1",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Physics from zero",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2249,
+          "outputTokens": 303,
+          "reasoningTokens": 66
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The first lesson uses a patient with heart failure, but its can-do line asks only for a generic hemoglobin threshold comparison. The MCV and bleeding lessons likewise say little about what heart failure changes in the investigation. This is a limited focus issue, not a misplaced starting skill: the skill itself is bounded correctly, and the hemodilution lesson directly addresses the clinical distinction.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the same hemogram in the first two lessons while keeping their decisions distinct: first identify a low hemoglobin concentration, then assess whether congestion could partly explain it. For the iron lesson, a paired result showing low transferrin saturation despite ferritin that is not low would make the effect of inflammation concrete for a beginner.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - A bounded question, not a field: how heart failure changes the investigation of anemia. The first skill is already the question's own (such as reading hemoglobin and iron tests in a patient with heart failure), with what it rests on taught inside its lessons, never anemia or heart failure alone, anatomy or blood cells first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-narrow-anemia-in-heart-failure-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2272,
+          "outputTokens": 255,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The two metformin lessons name the same skill, and “Relate an eGFR result to metformin use” does not identify a decision distinct from the second lesson’s start-versus-continue decision. For a beginner, the outline also leaves unclear where the learner discovers what eGFR measures. The SGLT2 lesson is similarly vague about what finding would make treatment merit discussion.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep metformin as the starting point. Give the first lesson a distinct question: why does a lower estimated glomerular filtration rate (eGFR) raise concern about metformin accumulation? Reserve the second for applying thresholds to a start-or-continue case. Give the SGLT2 lesson one concrete decision as well, such as recognizing a kidney-protection indication even when additional glucose lowering is not needed.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A bounded question, not a field: managing type 2 diabetes when the patient also has chronic kidney disease. The first skill is already the question's own (such as choosing or adjusting glucose-lowering drugs by kidney function), with what it rests on taught inside its lessons, never diabetes or kidney anatomy alone first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-narrow-diabetes-with-kidney-disease-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Manage type 2 diabetes in patients with chronic kidney disease",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2266,
+          "outputTokens": 247,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The chapter title “Reichsbürger erkennen und einordnen” reads like a learning objective rather than a searchable topic name. The third lesson title misspells “Fantasiedokumente” as “Fantiedokumente.” In the fourth lesson, “Selbstverwaltung” is too broad: it can also denote lawful self-government, whereas the lesson concerns a purported exemption from state authority.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Frame the skill as recognizing ideological claims rather than identifying people: “Reichsbürgertypische Behauptungen erkennen” would preserve the concrete first lesson without suggesting that a single statement establishes someone's affiliation. A topic title such as “Reichsbürgerideologie: Behauptungen und Erscheinungsformen” would also distinguish the chapter from its learning objective.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in German\n      - One contested political term, typed alone: the first skill teaches the term itself (what the movement claims and how it shows up), treated critically and accurately, never a course on German history or constitutional law first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "de-narrow-term-reichsbuerger-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "Reichsbürger",
+          "language": "de",
+          "ownLevel": "none"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1978,
+          "outputTokens": 303,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The first lesson starts directly on p-hacking with a selective-reporting case, but no lesson teaches what a p-value says. The optional-stopping lesson treats it only as a number that can cross a cutoff. A beginner is left to interpret “statistically significant” without the explanation the task requires.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The outcome, analysis-choice, and subgroup lessons use distinct examples, but their can-do lines largely repeat the same task: spot the one favorable result selected from many. The title “Selective analysis choices” is also less precise and searchable than “Selective reporting of analyses.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the p-value explanation inside the opening case. For example, if a study reports p = .03 for one of several outcomes, explain that for that test, assuming no effect and the test’s assumptions, a result at least as extreme would occur about 3% of the time. Then ask why reporting only the smallest p-value changes how convincing it is. Give the subgroup lesson a distinct task, such as distinguishing a prespecified subgroup from one chosen after inspecting the results.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - One technical term, typed alone: the first skill teaches p-hacking itself through a concrete case, with what a p-value says taught inside its lessons, never a statistics course first\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-narrow-term-p-hacking-1",
+        "userInput": {
+          "breadth": "bounded",
+          "goal": "p-hacking",
+          "language": "en",
+          "ownLevel": "none"
         }
       }
     }

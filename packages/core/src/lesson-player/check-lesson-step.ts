@@ -18,6 +18,7 @@ import { findClosingAnswer } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./_utils/grade-lesson-answer";
+import { getAnsweredKind, lessonMistakeSnapshot } from "./_utils/lesson-mistake-snapshot";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import {
   findLessonRun,
@@ -25,13 +26,10 @@ import {
   hasAnswerSince,
   lockOpenRun,
 } from "./_utils/lesson-runs";
-import { getMistakeCorrectAnswer } from "./_utils/mistake-correct-answer";
+import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { getStepQuestion } from "./_utils/step-question";
-import {
-  type LessonStepAnswer,
-  type LessonStepCheckInput,
-  type LessonStepCheckResult,
-} from "./contract";
+import { type LessonStepCheckInput, type LessonStepCheckResult } from "./contract";
+import { type PlayableLibraryStep } from "./playable-lesson";
 
 const EXPECTED_ANSWER_MS: Partial<Record<StepKind, number>> = {
   activity: 45_000,
@@ -46,16 +44,6 @@ export type LessonStepCheckOutcome =
   | { status: "notFound" }
   | { status: "runEnded" }
   | { status: "unauthorized" };
-
-/** A spoken screen's fallbacks train what the learner did: typing is writing, listening is listening. */
-const SPOKEN_FALLBACK_KINDS: Partial<Record<LessonStepAnswer["kind"], StepKind>> = {
-  listening: "listening",
-  spokenAnswer: "typedAnswer",
-};
-
-function getAnsweredKind({ answer, kind }: { answer: LessonStepAnswer; kind: StepKind }): StepKind {
-  return kind === "spokenAnswer" ? (SPOKEN_FALLBACK_KINDS[answer.kind] ?? kind) : kind;
-}
 
 /** Model grading is allowed only for answers that can still be recorded and remain under the daily cap. */
 async function gradeRunAnswer({
@@ -93,13 +81,13 @@ async function recordCheck({
   row: PlayableStepRow;
   run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
   skillId: string | null;
-  step: Parameters<typeof getStepQuestion>[0];
+  step: PlayableLibraryStep;
   timeZone: string;
   userId: string;
   verdict: LessonAnswerVerdict;
 }): Promise<LessonStepCheckOutcome> {
-  const questionText = getStepQuestion(step);
   const answeredKind = getAnsweredKind({ answer: input.answer, kind: row.kind });
+  const snapshot = lessonMistakeSnapshot({ answeredKind, lesson: row.lesson, step, verdict });
 
   const evidence = await loadLanguageStepEvidence({
     isCorrect: verdict.isCorrect,
@@ -124,32 +112,7 @@ async function recordCheck({
       itemId: row.itemId,
       language: row.lesson.language,
       lessonRun: { lessonId: row.lessonId, startedAt: run.startedAt },
-      mistake: questionText
-        ? {
-            questionText,
-            snapshot: {
-              answer: verdict.answerText,
-              correctAnswer: getMistakeCorrectAnswer({
-                kind: answeredKind,
-                targetLanguage: row.lesson.targetLanguage,
-                verdict,
-              }),
-              explanation: verdict.feedback,
-              format: answeredKind,
-              question: questionText,
-              replay: {
-                kind: "lesson",
-                lesson: {
-                  language: row.lesson.language,
-                  lessonId: row.lessonId,
-                  level: row.lesson.level,
-                  step,
-                  targetLanguage: row.lesson.targetLanguage,
-                },
-              },
-            },
-          }
-        : null,
+      mistake: snapshot ? { questionText: snapshot.question, snapshot } : null,
       purpose: "learning",
       skillId,
       stepId: row.id,
@@ -209,7 +172,7 @@ async function recordCheck({
   if (outcome.status === "saved") {
     const result = checkSaved({
       fromCode: row.kind !== "typedAnswer",
-      hasQuestion: questionText !== null,
+      hasQuestion: snapshot !== null,
       saved: outcome.saved,
       verdict,
     });
@@ -252,12 +215,8 @@ export async function checkLessonStep({
     return { status: "unauthorized" };
   }
 
-  if (!isUuid(stepId)) {
-    return { status: "notFound" };
-  }
-
   const userId = session.user.id;
-  const row = await findPlayableStepRow({ stepId, userId });
+  const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));
   const run = row && (await findLessonRun({ lessonId: row.lessonId, runId: input.runId, userId }));
 
   if (!row || !run) {
@@ -279,6 +238,17 @@ export async function checkLessonStep({
 
   const { step } = loaded;
 
+  const answer = await resolveMeasuredOutput({
+    answer: input.answer,
+    savedAnswer: saved?.answer,
+    step,
+    userId,
+  });
+
+  if (!answer) {
+    return { status: "invalid" };
+  }
+
   const isRecorded =
     !saved &&
     (await findClosingAnswer({
@@ -289,22 +259,14 @@ export async function checkLessonStep({
       userId,
     })) === null;
 
-  const verdict = await gradeRunAnswer({
-    answer: input.answer,
-    isRecorded,
-    lesson: row.lesson,
-    step,
-    userId,
-  });
+  const verdict = await gradeRunAnswer({ answer, isRecorded, lesson: row.lesson, step, userId });
 
   const excused = saved ? null : await excuseFixedAnswer({ run, screen: row, verdict });
 
-  if (excused) {
-    return { result: toCheckResult({ savedMistake: false, verdict: excused }), status: "checked" };
-  }
-
-  if (!verdict) {
-    return { status: "invalid" };
+  if (excused || !verdict) {
+    return excused
+      ? { result: toCheckResult({ savedMistake: false, verdict: excused }), status: "checked" }
+      : { status: "invalid" };
   }
 
   if (saved) {
@@ -325,7 +287,7 @@ export async function checkLessonStep({
 
   return recordCheck({
     attemptId,
-    input,
+    input: { ...input, answer },
     receivedAt,
     row,
     run,

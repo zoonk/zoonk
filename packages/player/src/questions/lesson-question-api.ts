@@ -10,6 +10,7 @@ import {
   lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import {
   type LessonQuestionUsageRefusal,
   getRefusalError,
@@ -41,7 +42,6 @@ export type LessonQuestionApiResult<Value> =
 const HTTP_STATUS_BAD_REQUEST = 400;
 const HTTP_STATUS_UNAUTHORIZED = 401;
 const HTTP_STATUS_NOT_FOUND = 404;
-const HTTP_STATUS_CONFLICT = 409;
 const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
 
 export async function getApiError(response: Response): Promise<LessonQuestionApiError> {
@@ -57,7 +57,7 @@ export async function getApiError(response: Response): Promise<LessonQuestionApi
     return { kind: "unavailable" };
   }
 
-  if (response.status === HTTP_STATUS_CONFLICT) {
+  if (response.status === httpStatus.conflict) {
     return { kind: "conflict" };
   }
 

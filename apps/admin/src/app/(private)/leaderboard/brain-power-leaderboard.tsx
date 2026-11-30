@@ -1,16 +1,21 @@
-import { AdminSectionEmpty } from "@/components/admin-section";
+import {
+  type AdminTableColumn,
+  AdminTableColumns,
+  AdminTableColumnsSkeleton,
+} from "@/components/admin-table-columns";
+import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { AdminUserAvatar } from "@/components/admin-user-avatar";
-import { BarList } from "@/components/bar-list";
 import { AdminPagination } from "@/components/pagination";
 import {
   type BrainPowerLeader,
   listBrainPowerLeaders,
 } from "@/data/users/list-brain-power-leaders";
+import { formatDay } from "@/lib/format";
+import { formatDuration } from "@/lib/format-duration";
 import { getLearnerLabel } from "@/lib/learner-label";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import Link from "next/link";
+import { TableCell } from "@zoonk/ui/components/table";
 import {
   DEFAULT_LEADERBOARD_PERIOD,
   type LeaderboardPeriod,
@@ -19,7 +24,13 @@ import {
   parseLeaderboardPeriod,
 } from "./leaderboard-period";
 
-const SKELETON_ROWS = 8;
+const COLUMNS: AdminTableColumn[] = [
+  { label: "Learner" },
+  { align: "right", label: "Brain Power" },
+  { align: "right", label: "Lessons" },
+  { align: "right", label: "Time learning" },
+  { align: "right", label: "Last lesson" },
+];
 
 export async function BrainPowerLeaderboard({
   searchParams,
@@ -31,30 +42,6 @@ export async function BrainPowerLeaderboard({
   const period = parseLeaderboardPeriod(params.period);
 
   return <CachedBrainPowerLeaderboard limit={limit} offset={offset} page={page} period={period} />;
-}
-
-/** A learner's place, photo and name; the row opens their page. The place starts on the page's edge. */
-function LeaderName({ leader }: { leader: BrainPowerLeader }) {
-  const label = getLearnerLabel(leader.user);
-
-  return (
-    <Link
-      className="hit-area relative flex min-w-0 items-center gap-3"
-      href={`/users/${leader.user.id}`}
-      prefetch
-    >
-      <span className="text-muted-foreground text-compact w-6 shrink-0 font-mono tabular-nums">
-        {leader.rank.toLocaleString("en")}
-      </span>
-      <AdminUserAvatar user={leader.user} />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate font-medium">{label}</span>
-        {label === leader.user.email ? null : (
-          <span className="text-muted-foreground truncate text-xs">{leader.user.email}</span>
-        )}
-      </span>
-    </Link>
-  );
 }
 
 /** Primitive props make each leaderboard state its own cache entry. */
@@ -82,24 +69,17 @@ async function CachedBrainPowerLeaderboard({
     startDate: currentPeriodStart,
   });
 
-  if (leaders.length === 0) {
-    return (
-      <AdminSectionEmpty>
-        Nobody earned Brain Power {leaderboardPeriodDescriptions[period]}.
-      </AdminSectionEmpty>
-    );
-  }
-
   return (
     <>
-      <BarList
-        rows={leaders.map((leader) => ({
-          display: leader.brainPower.toLocaleString("en"),
-          key: leader.user.id,
-          name: <LeaderName leader={leader} />,
-          value: leader.brainPower,
-        }))}
-      />
+      <AdminTableColumns
+        columns={COLUMNS}
+        emptyLabel={`Nobody earned Brain Power ${leaderboardPeriodDescriptions[period]}.`}
+        isEmpty={leaders.length === 0}
+      >
+        {leaders.map((leader) => (
+          <LeaderRow key={leader.user.id} leader={leader} />
+        ))}
+      </AdminTableColumns>
 
       <AdminPagination
         basePath="/leaderboard"
@@ -112,19 +92,33 @@ async function CachedBrainPowerLeaderboard({
   );
 }
 
-export function BrainPowerLeaderboardSkeleton() {
+function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
   return (
-    <div aria-hidden="true" className="divide-y">
-      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <div className="flex h-14 items-center gap-3" key={index}>
-          <Skeleton className="h-3.5 w-6" />
-          <Skeleton className="size-6 rounded-full" />
-          <span className="flex flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-40" />
-            <Skeleton className="h-3 w-52" />
+    <AdminTableRow>
+      <TableCell>
+        <AdminTableRowLink
+          className="flex min-w-0 items-center gap-3"
+          href={`/users/${leader.user.id}`}
+          prefetch
+        >
+          <span className="text-muted-foreground text-compact w-6 shrink-0 font-mono tabular-nums">
+            {leader.rank.toLocaleString("en")}
           </span>
-        </div>
-      ))}
-    </div>
+          <AdminUserAvatar user={leader.user} />
+          <span className="truncate font-medium">{getLearnerLabel(leader.user)}</span>
+        </AdminTableRowLink>
+      </TableCell>
+
+      <TableCell numeric>{leader.brainPower.toLocaleString("en")}</TableCell>
+      <TableCell numeric>{leader.lessonsCompleted.toLocaleString("en")}</TableCell>
+      <TableCell numeric>{formatDuration(leader.timeSpentSeconds)}</TableCell>
+      <TableCell className="text-muted-foreground">
+        {leader.lastLessonDate ? formatDay(leader.lastLessonDate) : "—"}
+      </TableCell>
+    </AdminTableRow>
   );
+}
+
+export function BrainPowerLeaderboardSkeleton() {
+  return <AdminTableColumnsSkeleton columns={COLUMNS} />;
 }

@@ -372,6 +372,30 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
 
+#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027", or a year alone, like "2031", when the finish is far.
+#: src/_components/finish-readout.tsx
+msgctxt "XvWNP2"
+msgid "by {month}"
+msgstr "{month}까지"
+
+#. Under '10+ years': how long finishing the plan takes at the time picked.
+#: src/_components/finish-readout.tsx
+msgctxt "fWobMU"
+msgid "to finish"
+msgstr "완료까지"
+
+#. How long finishing the plan takes at the time picked, when it's more than ten years.
+#: src/_components/finish-readout.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "t2dXRJ"
+msgid "10+ years"
+msgstr "10년 이상"
+
+#: src/_components/finish-readout.tsx
+msgctxt "x0b1HZ"
+msgid "estimated finish"
+msgstr "예상 완료일"
+
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
@@ -382,15 +406,11 @@ msgctxt "kwl__x"
 msgid "Finish to see how it went."
 msgstr "마치고 결과를 확인해 보세요."
 
+#. {date} is a month and year, like "January 2027", or a year, like "2031".
 #: src/_components/finish-sentence.ts
-msgctxt "XhpWxQ"
-msgid "At {time} a day, you reach {level} around {month}."
-msgstr "하루 {time}씩 공부하면 {level}에 {month}쯤 도달해요."
-
-#: src/_components/finish-sentence.ts
-msgctxt "6Due7K"
-msgid "You finish around {month}."
-msgstr "{month}쯤에 마쳐요."
+msgctxt "6_LCjp"
+msgid "You finish around {date}."
+msgstr "계획을 {date}쯤 마쳐요."
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -433,6 +453,16 @@ msgstr "오늘은 질문을 더 할 수 없어요"
 msgctxt "GYGZpe"
 msgid "You've used your questions"
 msgstr "질문 한도를 다 썼어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "19tT0C"
+msgid "No more code runs today"
+msgstr "오늘은 더 이상 코드를 실행할 수 없어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "JnTk6z"
+msgid "You've used your code runs"
+msgstr "코드 실행 횟수를 다 사용했어요"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "aw2Ukw"
@@ -944,11 +974,6 @@ msgid "{dateKind, select, month {Your date, {date}, has passed.} other {Your dat
 msgstr "{dateKind, select, month {정한 날짜({date})가 지났어요.} other {정한 날짜({date})가 지났어요.}}"
 
 #: src/_components/time-answer-lines.tsx
-msgctxt "wRhIPZ"
-msgid "We can't estimate an end date. Try more time or more study days."
-msgstr "완료 날짜를 예상할 수 없어요. 하루 학습 시간이나 공부하는 날을 늘려 보세요."
-
-#: src/_components/time-answer-lines.tsx
 msgctxt "Hy8sTO"
 msgid "Choose at least one study day."
 msgstr "학습할 요일을 하나 이상 선택하세요."
@@ -965,7 +990,6 @@ msgid "We couldn't work out the time your goal needs."
 msgstr "목표 달성에 필요한 시간을 계산하지 못했어요."
 
 #: src/_components/time-answer-lines.tsx
-#: src/plan/plan-finish.tsx
 msgctxt "OGpEA-"
 msgid "Working out when you'd finish…"
 msgstr "언제 마칠지 계산하고 있어요…"
@@ -1647,7 +1671,6 @@ msgstr "Zu"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -3616,7 +3639,6 @@ msgid "All parts handed in"
 msgstr "모든 파트 제출 완료"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -4891,6 +4913,15 @@ msgstr "계획 공유하기"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/journey-path.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/journey/phase-details.tsx
+#: src/journey/phase-when.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr "나중에"
+
+#: src/journey/journey-path-list.tsx
+#: src/journey/journey-path.tsx
 #: src/journey/plan-sections.tsx
 #: src/onboarding/steps/reveal-structure.tsx
 msgctxt "4WP0V_"
@@ -5054,17 +5085,22 @@ msgctxt "yYQBka"
 msgid "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {레슨 {done, number}개 완료 / 총 #개} other {레슨 {done, number}개 완료 / 전체 #개}}"
 
-#. When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it's an estimate.
+#. When a phase of the plan ends, under the plan's phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.
 #: src/journey/phase-when.tsx
-msgctxt "JQlKi_"
-msgid "Ends {date}"
-msgstr "{date}에 끝나요"
+msgctxt "6t40Z0"
+msgid "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}"
+msgstr "{dateKind, select, month {{date}에 끝나요} year {{date}에 끝나요} other {{date}에 끝나요}}"
 
-#. In the month form, {date} is a month, like "Jan"; otherwise a day, like "Dec 12".
 #: src/journey/phase-when.tsx
-msgctxt "fC-Q4J"
-msgid "{dateKind, select, month {Ends around {date}} other {Ends around {date}}}"
-msgstr "{dateKind, select, month {{date}쯤 종료} other {{date}쯤 종료}}"
+msgctxt "e81JkE"
+msgid "Ends later"
+msgstr "나중에 종료"
+
+#. In the month form, {date} is a month, like "Jan"; in the year form, a year, like "2031"; otherwise a day, like "Dec 12".
+#: src/journey/phase-when.tsx
+msgctxt "NkyTeK"
+msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
+msgstr "{dateKind, select, month {{date}쯤 끝나요} year {{date}쯤 끝나요} other {{date}쯤 끝나요}}"
 
 #: src/journey/plan-roadmap.tsx
 msgctxt "EcisNA"
@@ -5304,31 +5340,6 @@ msgctxt "DuuVCx"
 msgid "That's as many goals as you can study at once. Pause another goal to resume this one."
 msgstr "동시에 공부할 수 있는 목표 수를 모두 채웠어요. 이 목표를 이어서 공부하려면 다른 목표를 일시 중지하세요."
 
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "xuAlmp"
-msgid "Exam date"
-msgstr "시험일"
-
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "종료일"
-
-#. In the roadmap's legend, beside the flag at the day the plan finishes when the learner set no end date.
-#: src/journey/roadmap-full.tsx
-msgctxt "VnP0TP"
-msgid "You finish"
-msgstr "계획 완료"
-
 #. In the plan timeline's legend, beside the mark of a phase's challenge: questions on that phase, with no hints. Use the same word for questions as the path row 'Questions on this phase, with no hints'.
 #: src/journey/roadmap-full.tsx
 msgctxt "q5LbXf"
@@ -5391,6 +5402,31 @@ msgid "Here's what to study next."
 msgstr "다음에 공부할 내용이에요."
 
 #: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "xuAlmp"
+msgid "Exam date"
+msgstr "시험일"
+
+#: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "종료일"
+
+#. Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings.
+#: src/journey/use-roadmap.ts
+msgctxt "VnP0TP"
+msgid "You finish"
+msgstr "계획 완료"
+
+#: src/journey/use-roadmap.ts
 msgctxt "nO5Gb7"
 msgid "Phase {number, number} of {total, number}"
 msgstr "{number, number}단계 (전체 {total, number}단계)"
@@ -5422,6 +5458,18 @@ msgstr "일이나 공부에 쓰기"
 msgctxt "uLO8Ma"
 msgid "Speak it fluently"
 msgstr "유창하게 말하기"
+
+#. Under a language level to aim for, when reaching it takes more than ten years at the learner's time.
+#: src/language-aim/use-aim-words.ts
+msgctxt "lrkwUR"
+msgid "In 10+ years"
+msgstr "10년 이상 후"
+
+#. When a language level is reached. {year} is a year, like "2031".
+#: src/language-aim/use-aim-words.ts
+msgctxt "PqEMe4"
+msgid "Around {year}"
+msgstr "{year}쯤"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "7ncC9e"
@@ -7532,12 +7580,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "오늘의 미션"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "시간이 다 됐어요. 이 문제는 오답으로 처리돼서 나중에 다시 나와요."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7547,17 +7589,6 @@ msgstr "좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 �
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "함정:"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, other {#초 남았어요}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "남은 시간"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7583,11 +7614,6 @@ msgstr "먼저 개념을 익힌 뒤 활용해 보세요."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "함정이 숨어 있어요. 답하기 전에 찾아보세요."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "실제 시험처럼 한 문제당 {seconds, number}초예요."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7881,6 +7907,11 @@ msgstr "한 과목"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "실제 시험처럼 제한 시간이 있어요. 끝나면 결과를 확인할 수 있어요."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "남은 시간"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
@@ -9694,9 +9725,9 @@ msgid "Get an overview"
 msgstr "전체적인 흐름을 알고 싶어요"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "KzC5E1"
-msgid "I want to go from the basics to advanced topics"
-msgstr "기초부터 심화 내용까지 배우고 싶어요"
+msgctxt "OviO7i"
+msgid "I want to go deeper, one level at a time"
+msgstr "한 단계씩 더 깊이 배우고 싶어요"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "70ejro"
@@ -9842,17 +9873,6 @@ msgstr "{days, plural, other {약 #일}}"
 msgctxt "UA5qaX"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, other {#일}}"
-
-#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027".
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "XvWNP2"
-msgid "by {month}"
-msgstr "{month}까지"
-
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "x0b1HZ"
-msgid "estimated finish"
-msgstr "예상 완료일"
 
 #: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
@@ -10296,6 +10316,12 @@ msgctxt "fW_YDZ"
 msgid "Your plan will end on {after} instead of {before}."
 msgstr "계획 종료일이 {after}로 바뀌어요(변경 전: {before})."
 
+#. {after} and {before} are a month and year, like "May 2027", or a year, like "2031".
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ctn8Xw"
+msgid "Your plan will end around {after} instead of {before}."
+msgstr "계획은 {before}쯤이 아니라 {after}쯤 끝날 거예요."
+
 #. {after} and {before} are days, like "May 5".
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "AVlXD0"
@@ -10523,11 +10549,11 @@ msgctxt "0YytO3"
 msgid "Move your date to {date}"
 msgstr "날짜를 {date}로 변경하기"
 
-#. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5".
+#. In the month form, {date} is a month, like "May 2027"; in the year form, a year, like "2031"; otherwise a day, like "May 5".
 #: src/plan/plan-date-text.tsx
-msgctxt "IGvm5x"
-msgid "{dateKind, select, month {About {date}} other {About {date}}}"
-msgstr "{dateKind, select, month {{date}쯤} other {{date}쯤}}"
+msgctxt "QYT_yA"
+msgid "{dateKind, select, month {About {date}} year {About {date}} other {About {date}}}"
+msgstr "{dateKind, select, month {{date}쯤} year {{date}쯤} other {{date}쯤}}"
 
 #: src/plan/plan-date.tsx
 msgctxt "3VeTk-"
@@ -13700,27 +13726,10 @@ msgid "Keep it"
 msgstr "유지하기"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "옮기기"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "알겠어요"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "학습 시간대를 바꿨어요."
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "학습 시간대는 그대로예요."
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

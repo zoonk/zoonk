@@ -84,3 +84,17 @@ describe("notebook tutor identity", () => {
     expect(getLessonQuestionScope(context)).toBe(`mistake:${mistakeId}`);
   });
 });
+
+describe("a whole lesson asked about inside a run of questions", () => {
+  const first = { kind: "lesson", lessonId: "lesson-a" } satisfies LessonQuestionContext;
+  const second = { kind: "lesson", lessonId: "lesson-b" } satisfies LessonQuestionContext;
+
+  it("keeps each lesson's conversation apart and sends only the lesson scope", () => {
+    expect(getLessonQuestionScope(first)).not.toBe(getLessonQuestionScope(second));
+
+    expect(getLessonQuestionContextInput({ context: first, lessonStepIds: [] })).toStrictEqual({
+      kind: "lesson",
+      stepIds: [],
+    });
+  });
+});

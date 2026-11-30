@@ -11,7 +11,7 @@ const DIRECT_FORMAT = new RegExp(
     String.raw`\b(?:Date|Duration)\s*\.\s*(?:FormatStyle|VerbatimFormatStyle|UnitsFormatStyle|TimeFormatStyle)\b|` +
     String.raw`\.\s*formatted\s*\(\s*(?:\.${STYLE}\b|date\s*:)|` +
     String.raw`\bformat\s*:\s*\.${STYLE}\b|` +
-    String.raw`\bText\s*\(\s*(?:timerInterval\s*:|[^,()]+,\s*style\s*:)|` +
+    String.raw`\bText\s*\(\s*(?:timerInterval\s*:|(?!\w+\s*:)[^,()]+,\s*style\s*:)|` +
     String.raw`\b(?:weekdaySymbols|shortWeekdaySymbols|veryShortWeekdaySymbols|standaloneWeekdaySymbols|shortStandaloneWeekdaySymbols|veryShortStandaloneWeekdaySymbols)\b|` +
     String.raw`\.\s*localizedName\s*\(\s*for\s*:|` +
     String.raw`\bString\s*\(\s*format\s*:`,

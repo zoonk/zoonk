@@ -21,10 +21,14 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
@@ -550,6 +554,63 @@ describe("a learn goal's opening", () => {
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
+  it("doesn't open on another skill's lesson when the opening's chapter is one the course has", async () => {
+    const token = crypto.randomUUID().slice(0, 8);
+    const title = `Cellular respiration ${token}`;
+
+    const [user, course, other, skill] = await Promise.all([
+      userFixture(),
+      courseFixture({ title: `Cell biology ${token}` }),
+      skillFixture({ name: `Glycolysis ${token}` }),
+      skillFixture({ name: `Krebs cycle ${token}` }),
+    ]);
+
+    const chapter = await libraryChapterFixture({
+      identityKey: buildChapterIdentityKey({
+        courseId: course.id,
+        level: "beginner",
+        targetLanguage: null,
+        title,
+      }),
+      outlineStatus: "completed",
+      title,
+    });
+
+    const lesson = await libraryLessonFixture({ homeChapterId: chapter.id });
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: other.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+    ]);
+
+    const saved = await openingSteps.saveOpeningChapterStep({
+      chapter: { ...opening.chapter, title },
+      opening: {
+        course: { countrySpecific: false, id: course.id, key: "cell-biology", title: course.title },
+        skill: {
+          area: "Biology",
+          description: skill.description,
+          estimatedLessons: 2,
+          id: skill.id,
+          key: opening.skill.key,
+          level: "beginner",
+          name: skill.name,
+        },
+      },
+      provenance: taskResult(opening).provenance,
+      scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+      userId: user.id,
+      workflowRunId: `opening-run-${token}`,
+    });
+
+    await expect(
+      prisma.chapterSkill.count({ where: { chapterId: chapter.id, skillId: skill.id } }),
+    ).resolves.toBe(1);
+
+    expect(saved.value).toBeNull();
+  });
+
   it("leaves a busy course to the plan without waiting on the opening", async () => {
     const { goal } = await newGoal();
     const claim = outlineSteps.claimCourseOutlineStep;
@@ -599,6 +660,19 @@ describe("a learn goal's opening", () => {
       prompt: `Quero aprender italiano ${crypto.randomUUID().slice(0, 8)}`,
       targetLanguage: "it",
       userId: user.id,
+    });
+
+    const bands = ["beginner", "intermediate", "advanced"] as const;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult({
+        ...graph,
+        skills: graph.skills.map((skill, index) => ({
+          ...skill,
+          level: bands[index % 3] ?? skill.level,
+        })),
+      }),
+      repaired: [],
     });
 
     await goalContentWorkflow({ goalId: goal.id });

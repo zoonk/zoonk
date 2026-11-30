@@ -83,6 +83,10 @@ enum HelpLimit: Hashable, Sendable {
     return nil
   }
 
+  var hasWayOn: Bool {
+    needsAccount || offersSubscription
+  }
+
   /// The way to try is on the screen: a short break passes, and a cap's day has come. The server
   /// decides again.
   func letsTry(at now: Date) -> Bool {
@@ -107,6 +111,12 @@ struct VoiceRefusal: Error, Equatable, Sendable {
 
   var isPlusRequired: Bool {
     code == "PLUS_REQUIRED"
+  }
+
+  var resource: String? {
+    let object = details?.value as? [String: (any Sendable)?]
+    let limit = (object?["limit"] ?? nil) as? [String: (any Sendable)?]
+    return (limit?["resource"] ?? nil) as? String
   }
 
   /// Mirrors main's `readRefusedLimit`: 403 asks a guest to sign up, 402 a free learner to wait or

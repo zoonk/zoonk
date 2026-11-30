@@ -18,7 +18,6 @@ export type VerificationOTPState = {
 };
 
 const CLIENT_ERROR = 400;
-const SERVER_ERROR = 500;
 
 /**
  * Better Auth's server-side email validation is stricter than the browser's, so an email it rejects
@@ -36,13 +35,15 @@ function getExpectedVerificationOTPErrorState(error: unknown): VerificationOTPSt
     return { status: "invalidEmail" };
   }
 
-  const statusCode = authError?.statusCode ?? SERVER_ERROR;
+  const statusCode = authError?.statusCode ?? httpStatus.internalError;
 
   if (statusCode === httpStatus.tooManyRequests) {
     return { status: "rateLimited" };
   }
 
-  return statusCode >= CLIENT_ERROR && statusCode < SERVER_ERROR ? { status: "error" } : null;
+  return statusCode >= CLIENT_ERROR && statusCode < httpStatus.internalError
+    ? { status: "error" }
+    : null;
 }
 
 /** A Server Action has no request URL; Better Auth resolves its host from the headers. */

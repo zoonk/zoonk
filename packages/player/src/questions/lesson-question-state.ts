@@ -46,7 +46,6 @@ export type LessonQuestionState = {
   nextCursor: string | null;
   questions: LessonQuestionResource[];
   requestError: LessonQuestionApiError | null;
-  revealedQuestionId: string | null;
   streamedAnswerIds: string[];
   suggestion: OfferedSuggestion | null;
 };
@@ -108,7 +107,6 @@ export const INITIAL_LESSON_QUESTION_STATE: LessonQuestionState = {
   nextCursor: null,
   questions: [],
   requestError: null,
-  revealedQuestionId: null,
   streamedAnswerIds: [],
   suggestion: null,
 };
@@ -146,7 +144,6 @@ function reduceQuestionCreated({
     error: null,
     questions: mergeCreatedQuestion({ question, questions: state.questions }),
     requestError: null,
-    revealedQuestionId: question.status === "completed" ? question.id : null,
   };
 }
 
@@ -189,7 +186,6 @@ export function lessonQuestionReducer(
             ? state.draft
             : "",
         isOpen: true,
-        revealedQuestionId: null,
       };
     case "close":
       return { ...state, isOpen: false };

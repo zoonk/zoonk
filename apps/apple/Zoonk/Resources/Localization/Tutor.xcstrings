@@ -907,7 +907,7 @@
       }
     },
     "About “%@”" : {
-      "comment" : "The practice question the panel is about",
+      "comment" : "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -924,7 +924,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de « %@ »"
+            "value" : "À propos de « %@ »"
           }
         },
         "it" : {
@@ -1437,7 +1437,6 @@
       }
     },
     "About your answer to “%@”" : {
-      "comment" : "The checked practice question the panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1466,19 +1465,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」への回答について"
+            "value" : "「%@」への答えについて"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”에 대한 내 답변"
+            "value" : "“%@”에 답한 내용에 대해"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twojej odpowiedzi na „%@”"
+            "value" : "O twojej odpowiedzi na pytanie „%@”"
           }
         },
         "pt" : {
@@ -3854,6 +3853,64 @@
         }
       }
     },
+    "Explain it more simply" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklär es einfacher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explícamelo de forma más sencilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explique-moi plus simplement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegalo in modo più semplice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっとわかりやすく教えてほしいです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 쉽게 설명해 주세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjaśnij to prościej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explique de um jeito mais simples"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha basit anlat"
+          }
+        }
+      }
+    },
     "Find which subjects should get more of your study time." : {
       "comment" : "What choosing the plan's focus does",
       "localizations" : {
@@ -4027,6 +4084,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevap al"
+          }
+        }
+      }
+    },
+    "Give me another example" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib mir ein weiteres Beispiel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dame otro ejemplo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne-moi un autre exemple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fammi un altro esempio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの例も教えてほしいです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 예를 들어 주세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj mi inny przykład"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me dê outro exemplo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bana başka bir örnek ver"
+          }
+        }
+      }
+    },
+    "I want to go deeper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich möchte tiefer einsteigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiero profundizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je veux approfondir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voglio approfondire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと詳しく知りたいです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 깊이 알고 싶어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chcę zgłębić temat"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quero me aprofundar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha ayrıntılı öğrenmek istiyorum"
           }
         }
       }

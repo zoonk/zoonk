@@ -13,6 +13,7 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { type CourseStart } from "../course-start-details";
+import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { getCourseGoalIds } from "./find-course-goal";
 import { resolveNewGoalCountry } from "./goal-content-country";
@@ -81,6 +82,8 @@ function toCardColumns(card?: CardPlace) {
 }
 
 type GoalRecord = {
+  /** The reading a goal keeps from the goal it continues; otherwise the onboarding card's. */
+  breadth?: GoalBreadth;
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
   dailyMinutes: number;
@@ -102,6 +105,7 @@ type NewGoalRecord = GoalRecord & {
 export async function insertGoalWithPlan(
   tx: TransactionClient,
   {
+    breadth: keptBreadth,
     card,
     courseStart,
     dailyMinutes,
@@ -128,6 +132,8 @@ export async function insertGoalWithPlan(
     userId,
   });
 
+  const breadth = await resolveNewGoalBreadth({ courseStart, draft, keptBreadth, tx, userId });
+
   const examBlueprintId = await findCountryExamId(tx, {
     contentCountry: country.contentCountry,
     examBlueprintId: draft.examBlueprintId,
@@ -141,6 +147,7 @@ export async function insertGoalWithPlan(
       details: {
         ...withoutCoreDetails(details),
         ...getCountryDetails(country, details),
+        ...(breadth && { breadth }),
         ...(courseStart && { courseStart: courseStart.details }),
       },
       displayName: draft.displayName ?? defaultDisplayName(draft),

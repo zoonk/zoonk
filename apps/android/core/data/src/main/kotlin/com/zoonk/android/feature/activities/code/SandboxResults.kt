@@ -1,46 +1,69 @@
 package com.zoonk.android.feature.activities.code
 
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf16Fields
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsTablesInner
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
-val PlayableLibraryStepAnyOfContentOneOf16Fields.codeLanguage
-    get() =
-        when (language) {
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.UNKNOWN_DEFAULT_OPEN_API -> null
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.JAVASCRIPT -> CodeLanguage.JavaScript
-            PlayableLibraryStepAnyOfContentOneOf16Fields.Language.PYTHON -> CodeLanguage.Python
-        }
-
 @Serializable
-enum class CodeLanguage {
+enum class SandboxLanguage(
+    val displayName: String,
+    val timeLimitSeconds: Int,
+) {
     @SerialName("javascript")
-    JavaScript,
+    JavaScript("JavaScript", 3),
 
     @SerialName("python")
-    Python,
+    Python("Python", 5),
 
     @SerialName("sql")
-    Sql,
+    Sql("SQLite", 3),
     ;
 
-    /** Core's `PROGRAM_TIME_LIMIT_MS`, which the sandbox page stops a run at. */
-    val timeLimitSeconds: Int
-        get() =
-            when (this) {
-                JavaScript, Sql -> 3
-                Python -> 5
-            }
+    val id: String get() = SandboxLanguage.serializer().descriptor.getElementName(ordinal)
+
+    companion object {
+        /** The code runner's own interpreter for core's [id]; the SQL playground runs queries, not programs. */
+        fun forProgram(id: String): SandboxLanguage? = listOf(JavaScript, Python).firstOrNull { it.id == id }
+    }
 }
 
+data class ProgramLanguage(
+    val id: String,
+    val name: String,
+    val fileName: String?,
+    val interpreter: SandboxLanguage?,
+) {
+    companion object {
+        /**
+         * What the step's [descriptor] says, or for a step without one, the [catalog]'s name and the app's interpreter when
+         * it has one. A device language this build has no interpreter for goes to our servers, which say whether they run it.
+         */
+        fun of(
+            id: String,
+            descriptor: CodeLanguageDescriptor?,
+            catalog: CodeLanguages,
+        ) = ProgramLanguage(
+            id = id,
+            name = descriptor?.name ?: catalog.find(id)?.name ?: id,
+            fileName = descriptor?.fileName,
+            interpreter = SandboxLanguage.forProgram(id)?.takeIf { descriptor?.runsOnDevice != false },
+        )
+    }
+}
+
+const val MAX_CODE_BYTES = 65_536
+
+fun isCodeTooLong(code: String): Boolean = code.encodeToByteArray().size > MAX_CODE_BYTES
+
+/** [runId] names a run on our servers, whose output the step's check reads from the server rather than the answer. */
 @Serializable
 data class ProgramRun(
     val error: ProgramError?,
     val errorOutput: String,
     val output: String,
     val stop: ProgramStop,
+    val runId: String? = null,
 ) {
     companion object {
         val Unavailable = ProgramRun(error = null, errorOutput = "", output = "", stop = ProgramStop.Unavailable)

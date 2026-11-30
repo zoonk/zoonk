@@ -12,6 +12,28 @@ extension LearnerSummaryStore {
   }
 }
 
+extension TutorSuggestion {
+  /// A lesson's own suggestions where the lesson wasn't read, such as a drill's screen of ideas.
+  /// Main words them in the app's language too, and the server stores the question in its own
+  /// words whatever the label says.
+  static var lesson: [TutorSuggestion] {
+    let ids: [Components.Schemas.CreateLessonQuestionRequest.SuggestionPayload] = [
+      .simpler, .deeper, .example,
+    ]
+
+    return ids.map { id in
+      let label =
+        switch id {
+        case .simpler: String(localized: "Explain it more simply", table: "Tutor")
+        case .deeper: String(localized: "I want to go deeper", table: "Tutor")
+        case .example: String(localized: "Give me another example", table: "Tutor")
+        }
+
+      return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)
+    }
+  }
+}
+
 extension TutorScope {
   var panelDescription: Text {
     switch self {

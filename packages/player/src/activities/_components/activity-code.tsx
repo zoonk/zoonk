@@ -1,7 +1,16 @@
 "use client";
 
-import { CODE_FIELD_TEXT, CodeLineNumber, CodeTokens } from "@zoonk/learn/code/code-listing";
-import { codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
+import {
+  CODE_FIELD_TEXT,
+  CodeLineNumber,
+  CodeTokens,
+  codeIndent,
+  gluedIndent,
+  gluedTokens,
+  ungluedIndent,
+  wrapIndent,
+} from "@zoonk/learn/code/code-listing";
+import { type CodeToken, codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -11,25 +20,32 @@ import { ACTIVITY_FIELD_CLASS } from "./activity-canvas";
 const FIELD_RESET =
   "col-start-1 row-start-1 m-0 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre text-transparent caret-foreground outline-none selection:bg-viz-accent-soft placeholder:text-muted-foreground";
 
+/**
+ * `tokens` are the line's colors as the whole program reads them, so a comment or string that
+ * opened on an earlier line colors it too.
+ */
 export function ActivityCodeLineInput({
-  language,
   onChange,
+  tokens,
   value,
   ...props
 }: Omit<React.ComponentProps<"textarea">, "onChange" | "value"> & {
-  language: string;
   onChange: (value: string) => void;
+  tokens: readonly CodeToken[];
   value: string;
 }) {
-  const kept = useKeptTyping({ value });
+  const shown = gluedIndent(value);
+  const kept = useKeptTyping({ value: shown });
+  const hang = wrapIndent(codeIndent(value));
 
   return (
     <span className="grid min-w-0 flex-1" data-slot="activity-code-line-input">
       <span
         aria-hidden="true"
         className="col-start-1 row-start-1 wrap-anywhere whitespace-pre-wrap"
+        style={hang}
       >
-        <CodeTokens field tokens={highlightCode(value, language)[0] ?? []} />
+        <CodeTokens field tokens={gluedTokens(tokens)} />
       </span>
 
       {/* Reaches a 44 px tap target into the rows around it, so its own row keeps one line height. */}
@@ -41,10 +57,11 @@ export function ActivityCodeLineInput({
           FIELD_RESET,
           "relative z-10 -my-(--target-pad) w-full py-(--target-pad) wrap-anywhere whitespace-pre-wrap [--target-pad:max(0px,calc((44px-1lh)/2))]",
         )}
-        onChange={(event) => onChange(event.target.value.replaceAll(/[\r\n]/gu, ""))}
+        onChange={(event) => onChange(ungluedIndent(event.target.value.replaceAll(/[\r\n]/gu, "")))}
         rows={1}
         spellCheck={false}
-        value={value}
+        style={hang}
+        value={shown}
         {...props}
         {...kept}
       />
