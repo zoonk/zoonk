@@ -62,6 +62,11 @@ struct TodaySessionSection: View {
       pendingSkip = nil
       skipFocus = pending.skipped ? .doneFold : .options(position: pending.position)
     }
+    .onChange(of: failed) { _, failure in
+      if let pendingSkip, failure == .skip(pendingSkip.position) {
+        self.pendingSkip = nil
+      }
+    }
   }
 
   private var skippedPositions: [Int] {
@@ -177,25 +182,32 @@ struct TodaySessionSection: View {
   private func rowWithOptions<Row: View>(_ block: StudyBlock, @ViewBuilder row: () -> Row)
     -> some View
   {
-    HStack(spacing: 6) {
-      row()
+    VStack(alignment: .blockTitle, spacing: 2) {
+      HStack(spacing: 6) {
+        row()
 
-      if let skip = block.skip {
-        rowMenu(block) {
-          StudySkipButton(noun: StudySkipNoun(block), putBack: skip == .putBack) {
-            pendingSkip = PendingSkip(position: block.position, skipped: skip == .offer)
-            setSkipped(block)
+        if let skip = block.skip {
+          rowMenu(block) {
+            StudySkipButton(noun: StudySkipNoun(block), putBack: skip == .putBack) {
+              pendingSkip = PendingSkip(position: block.position, skipped: skip == .offer)
+              setSkipped(block)
+            }
           }
+          .accessibilityFocused($skipFocus, equals: .options(position: block.position))
+        } else if block.checkpoint?.mock == true, block.status == .pending,
+          let itemId = block.planItemId
+        {
+          rowMenu(block) {
+            MockScheduleLink(planItemId: itemId, today: session.localDate)
+          }
+        } else if !block.isFinished {
+          Color.clear.frame(width: 44).accessibilityHidden(true)
         }
-        .accessibilityFocused($skipFocus, equals: .options(position: block.position))
-      } else if block.checkpoint?.mock == true, block.status == .pending,
-        let itemId = block.planItemId
-      {
-        rowMenu(block) {
-          MockScheduleLink(planItemId: itemId, today: session.localDate)
-        }
-      } else if !block.isFinished {
-        Color.clear.frame(width: 44).accessibilityHidden(true)
+      }
+
+      if failed == .skip(block.position) {
+        FailureLine(message: TodayMainAction.saveFailure)
+          .typeStyle(.note)
       }
     }
     .buttonStyle(.borderless)

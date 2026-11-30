@@ -116,7 +116,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var identity
   @Environment(\.isCoveredByTask) private var isCovered
-  @State private var action = VisitRequest<StudySkipResult>()
+  @State private var action = VisitRequest<MutationResult<StudySkipResult>>()
 
   let source: StudySkipSource?
   let beforeSkip: (() async -> Bool)?
@@ -131,6 +131,14 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
 
     content
       .disabled(action.isRunning)
+      .safeAreaInset(edge: .top, spacing: 0) {
+        if case .failed = action.outcome {
+          FailureLine(message: TodayMainAction.saveFailure)
+            .typeStyle(.note)
+            .scenePadding(.horizontal)
+            .padding(.vertical, 8)
+        }
+      }
       .taskOptions(isShown: showsOptions || skip != nil, label: label) {
         if showsOptions {
           options
@@ -152,6 +160,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       .onChange(of: isCovered) { _, covered in
         if covered { action.leave() }
       }
+      .onChange(of: identity.authenticatedSession) { action.leave() }
       .onDisappear { action.leave() }
   }
 
@@ -203,15 +212,17 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     let owner = identity.authenticatedSession
     action.run {
       if let beforeSkip, !(await beforeSkip()) { return nil }
-      guard !Task.isCancelled, identity.authenticatedSession == owner,
-        case .done(let result) = await today.setBlockSkipped(skip),
-        !Task.isCancelled, identity.authenticatedSession == owner
-      else { return nil }
+      guard !Task.isCancelled, identity.authenticatedSession == owner else { return nil }
+
+      let outcome = await today.setBlockSkipped(skip)
+      guard !Task.isCancelled, identity.authenticatedSession == owner else { return nil }
+      if case .obsolete = outcome { return nil }
+      guard case .done(let result) = outcome else { return outcome }
 
       switch source {
       case .task:
         skip.track(result, surface: .task)
-        if result.removedBlock { return result }
+        if result.removedBlock { return outcome }
       case .next:
         skip.track(result, surface: .nextStop)
       case nil:
@@ -219,9 +230,9 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       }
 
       await session?.load()
-      return identity.authenticatedSession == owner ? result : nil
-    } then: { result in
-      guard result?.removedBlock == true else { return }
+      return identity.authenticatedSession == owner ? outcome : nil
+    } then: { outcome in
+      guard case .done(let result) = outcome, result.removedBlock else { return }
 
       if case .next = source {
         let refreshed = session == nil ? today.freshDay?.session : session?.freshValue

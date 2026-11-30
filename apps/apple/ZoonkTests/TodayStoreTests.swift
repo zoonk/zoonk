@@ -128,6 +128,30 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.day?.session.nextBlock?.skip, .offer)
   }
 
+  func testFailedSkipKeepsTheOfferForRetry() async throws {
+    let pending = try skipBlock(status: "pending", id: "b1", skip: "offer", revision: "r1")
+    let skipped = try skipBlock(status: "skipped", id: "b1", skip: "putBack", revision: "r2")
+    let before = try today(session: day(blocks: [pending], nextPosition: 0, id: "s1"))
+    let after = try today(session: day(blocks: [skipped], nextPosition: nil, id: "s1"))
+    let api = StudyAPIStub(today: .day(before))
+    let store = TodayStore(api: api, cache: signedInCache())
+
+    await store.today.load()
+    let request = try XCTUnwrap(
+      StudySkipRequest(pending, on: before.session, goalID: before.goal.id, timeZone: "UTC"))
+    guard case .failed(.unavailable) = await store.setBlockSkipped(request) else {
+      return XCTFail("Expected a failed save")
+    }
+    XCTAssertEqual(store.freshDay?.session.nextBlock?.skip, .offer)
+    XCTAssertEqual(store.freshDay?.session.nextBlock?.skipRevision, "r1")
+
+    await api.answerSkip(.applied, with: .day(after))
+    guard case .done = await store.setBlockSkipped(request) else {
+      return XCTFail("Expected the retry to save")
+    }
+    XCTAssertEqual(store.day?.session.blocks.first?.skip, .putBack)
+  }
+
   func testExtraWorkNeverLowersTheDaysCountMeterOrTimeLeft() throws {
     var session = try timedDay(left: 0, coming: false, estimates: [8, 8, 9], extras: [2])
     session.blocks[0].status = .completed

@@ -436,7 +436,7 @@ struct TodayDayView: View {
   }
 
   private func setSkipped(_ block: StudyBlock) {
-    guard store.today.freshValue != nil,
+    guard
       let request = StudySkipRequest(
         block, on: view.session, goalID: view.goal.id, timeZone: TimeZone.current.identifier)
     else { return }
