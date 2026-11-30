@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "111ab7b1fbd4c40076e089f6ea543fd38c10d07b04883cd067345d433af8f09d",
   "session_opening_slow": "4b6f50356710d35c756a2a9ce21d829ff9330da21f1cc01b9d011c83b67c0a40",
   "session_opening_very_slow": "e5426a44182d4879e9e8a8fc1e1d3166698eb68cf2c79947aceb2213d4fd576c",
-  "session_review_intro_first_week": "43d6fd7cb98ae06b7a74e0bd3b2be72d41a930178ca4c3cc9ae4b04b9a26935f",
+  "session_review_intro_early": "40b1e94f7933975b0dd728b69f781be68c68206fc4f38e5c14813734c96fa528",
+  "session_review_intro_first_week": "779e7f31d0ce9adaad74de1fead25df2462e2ebc9441485776bea425ff259c2a",
   "session_review_intro_forget": "428953dd9577c1a968dfb1980157e30709502263eca92c9f912d7e632a084bc4",
   "session_review_intro_forget_title": "21d97b2bfe23ff82b90f5406578e767d96450bec6d3912111999e8f7856e5812",
   "session_review_intro_short": "4d27740e604bc975964dee62e1996dc90c8d12b750f508c212e4f9392e76e8a9",
@@ -249,7 +250,8 @@
     <string name="session_review_intro_short">Powtórki rozpoczynają naukę i zajmują tylko jej niewielką część, nawet po kilku dniach przerwy.</string>
     <string name="session_review_intro_weakest_title">Najtrudniejsze dla ciebie tematy na dziś</string>
     <string name="session_review_intro_weakest">Na razie wszystko dobrze pamiętasz, więc ćwiczysz to, co dotąd sprawiało ci najwięcej trudności.</string>
-    <string name="session_review_intro_first_week">Kilka krótkich pytań, żeby sprawdzić, co już wiesz.</string>
+    <string name="session_review_intro_first_week">Krótki test, żeby pominąć w planie to, co już wiesz.</string>
+    <string name="session_review_intro_early">Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać.</string>
     <string name="session_next_writing_note">Zwykle przygotowujemy lekcję w kilka minut.</string>
     <string name="session_next_lesson_ready">Twoja lekcja jest gotowa.</string>
     <string name="session_next_stop">Zakończ na dziś</string>

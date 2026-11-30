@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "c55e5deb1893ad2a5e787196823553dbbdfd5a8363fe038cc910c6ae2b623f09",
   "session_opening_slow": "aa37c18d87444b6d187057ed23d13daddf917d98b2b45364680e2aeaa09f1cb2",
   "session_opening_very_slow": "844133ffa61653d54a2358e31352e77921d6e5325cc126f2c35f4a236ad58264",
-  "session_review_intro_first_week": "3be89569ef0459312154a175e4560fdafe4d27fc5667789b7b6af962e3753da8",
+  "session_review_intro_early": "3627e5f7487de5dbd5553a548f2a49b601e3fc19d31ba66b2271020fd6a0167d",
+  "session_review_intro_first_week": "d3a8cb8098ea04b283fa2ab2b55fdea7056bde68e8b5820cadc0ba70696e87fa",
   "session_review_intro_forget": "cf08805b69b50a6d424a7528ec6a56b71e93f03aaf7e715b03fd91d080cf9b29",
   "session_review_intro_forget_title": "3a8efdbec903124e15cc08bfa779a98e4cb8f5b7a50e16e6f70cf49c5c39253e",
   "session_review_intro_short": "a7218a48c39aeb70aeacbeb1c95b2dc0a467002a69f7f7456105d67d4d0b1a69",
@@ -231,7 +232,8 @@
     <string name="session_review_intro_short">Günlerce ara versen bile tekrarlar çalışmanın başında yer alır ve yalnızca küçük bir kısmını kaplar.</string>
     <string name="session_review_intro_weakest_title">Bugün en çok zorlandığın konular</string>
     <string name="session_review_intro_weakest">Şu an unutmak üzere olduğun bir konu yok, bu yüzden en çok zorlandığın konuları çalışıyorsun.</string>
-    <string name="session_review_intro_first_week">Zaten bildiklerini kontrol etmek için birkaç kısa soru.</string>
+    <string name="session_review_intro_first_week">Planın bildiğin konuları atlasın diye kısa bir test.</string>
+    <string name="session_review_intro_early">Daha önce çalıştığın konuları unutmaman için sorular.</string>
     <string name="session_next_writing_note">Dersin genellikle birkaç dakika içinde hazır olur.</string>
     <string name="session_next_lesson_ready">Dersin hazır.</string>
     <string name="session_next_stop">Bugünlük bitir</string>

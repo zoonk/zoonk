@@ -452,6 +452,7 @@ internal fun NextStop(
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
         val reviewStarts = rememberReviewStarts()
+        val earlyReview = reviewStarts.isEarly(goalId)
         val opening = rememberWaitState(viewModel.busy == SessionAction.Start)
         val instead = alternative?.takeIf { !ready && lesson != NextStopLesson.Unknown && goalId != null }
 
@@ -468,7 +469,15 @@ internal fun NextStop(
         }
         val runWrote = run.status == GenerationRun.Status.Ready && lesson == NextStopLesson.Writing
         LaunchedEffect(runWrote) { if (runWrote) refresh() }
-        val retry = { goalId?.let { viewModel.start(day, step, it) } }
+
+        fun start(
+            target: DayStep,
+            goal: UUID,
+        ) {
+            reviewStarts.note(target, goal)
+            viewModel.start(day, target, goal)
+        }
+        val retry = { goalId?.let { start(step, it) } }
 
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
@@ -509,10 +518,7 @@ internal fun NextStop(
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     Button(
                                         busy = viewModel.busy == SessionAction.Start,
-                                        onClick = {
-                                            reviewStarts.note(step, goal)
-                                            viewModel.start(day, step, goal)
-                                        },
+                                        onClick = { start(step, goal) },
                                         modifier = main.focusMoveTarget(startFocus),
                                         enabled = !busy,
                                     ) {
@@ -532,7 +538,7 @@ internal fun NextStop(
                                 instead?.let { other ->
                                     Button(
                                         busy = viewModel.busy == SessionAction.Start,
-                                        onClick = { goalId?.let { viewModel.start(day, other, it) } },
+                                        onClick = { goalId?.let { start(other, it) } },
                                         modifier = main,
                                         enabled = !busy,
                                     ) {
@@ -582,11 +588,11 @@ internal fun NextStop(
                         Column(Modifier.taskColumn(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Eyebrow(stringResource(R.string.session_next_eyebrow))
                             Text(blockTitle(step), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-                            blockDetail(step)?.let {
+                            reviewLine(step, earlyReview)?.let {
                                 Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                             }
                             StepFacts(step)
-                            ReviewIntro(step, reviewStarts.openAtFirst(goalId), Modifier.padding(top = 16.dp))
+                            ReviewIntro(step, Modifier.padding(top = 16.dp))
                             if (written && !hold.holding) {
                                 Text(
                                     stringResource(R.string.session_next_lesson_ready),

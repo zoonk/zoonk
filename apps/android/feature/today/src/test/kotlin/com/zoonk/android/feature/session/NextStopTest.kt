@@ -181,6 +181,47 @@ class NextStopTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun reviewsIntroduceThemselvesThenShowTheirDetailWithTheDisclosureClosed() {
+        shown = capsuleReview
+        val redraw = show()
+
+        rule.onNodeWithText("Questions on what you studied before, so it stays with you.").assertExists()
+        rule.onNodeWithText("How reviews work").assertExists()
+        rule.onNodeWithText("Just before you forget").assertDoesNotExist()
+        shot("next-stop-review-early", "session.next-stop.review.early")
+
+        rule.onNodeWithText("How reviews work").performClick()
+        rule.onNodeWithText("Just before you forget").assertExists()
+
+        rule.runOnIdle {
+            val starts = ReviewStarts(context)
+            repeat(3) { starts.note(capsuleReview, GOAL) }
+            redraw()
+        }
+
+        rule.onNodeWithText("1 question\u00a0· Percentages").assertExists()
+        rule.onNodeWithText("Questions on what you studied before, so it stays with you.").assertDoesNotExist()
+        rule.onNodeWithText("How reviews work").assertExists()
+        rule.onNodeWithText("Just before you forget").assertDoesNotExist()
+        shot("next-stop-review-experienced", "session.next-stop.review.experienced")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theWarmUpExplainsTheShortTestWithoutAReviewDisclosure() {
+        shown = reviewWarmUp
+        show()
+
+        rule.onNodeWithText("A short test, so your plan skips what you know.").assertExists()
+        rule.onNodeWithText("1 question").assertDoesNotExist()
+        rule.onNodeWithText("How reviews work").assertDoesNotExist()
+        shot("next-stop-review-warm-up", "session.next-stop.review.warm-up")
+    }
+
+    @Test
     fun aLessonWrittenWhileTheLearnerWaitedIsOfferedNotOpened() {
         answer(LessonReadiness.Status.GENERATING)
         show()

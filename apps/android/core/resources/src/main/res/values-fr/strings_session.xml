@@ -54,7 +54,8 @@
   "session_no_catch_up_left": "dc9e05f747153053433791d64c06f4534250941d1322a46f8e93b25cce78a997",
   "session_opening_slow": "a65296b4f88c225dbab5c63ee55dba9a3591d7975d9dfa3b9af9427b869917bc",
   "session_opening_very_slow": "de01cfac0eeee7f3f6f6af6cb448134b18bdcca867bdbb600709db58dd78b4b2",
-  "session_review_intro_first_week": "1e4541d89c2b3485aefe6749486afe61cf2cf771621148f1d2cef64d0a7a2423",
+  "session_review_intro_early": "1eacb65064b586fedd12b30a0210b6ac24cd82a960951e6b420226d4afe671b9",
+  "session_review_intro_first_week": "ae9846af935daee9a0e6e2eacddb06421db7e96e9e22c62792c8ef2e2b4320fe",
   "session_review_intro_forget": "5ddf20fd7339bec013adcc17f431d6760d9dc03cb360777b5c4655e59387d0ed",
   "session_review_intro_forget_title": "c0aa953b97149429401e1325480c968b7f15a65897cdd5c3bab7e3ef45d6a41c",
   "session_review_intro_short": "5af634a2b1bd6fadf9b88f11a8ad1c885b00ea57c609fdf1fe8175d6acea10db",
@@ -240,7 +241,8 @@
     <string name="session_review_intro_short">Les révisions ouvrent ta séance et n’en occupent qu’une petite partie, même après plusieurs jours de pause.</string>
     <string name="session_review_intro_weakest_title">Les sujets les plus difficiles pour toi aujourd’hui</string>
     <string name="session_review_intro_weakest">Tu as encore bien en tête ce que tu as appris, alors tu t’entraînes sur ce qui t’a donné le plus de mal.</string>
-    <string name="session_review_intro_first_week">Quelques questions rapides pour vérifier ce que tu sais déjà.</string>
+    <string name="session_review_intro_first_week">Un test rapide pour que ton plan saute ce que tu sais déjà.</string>
+    <string name="session_review_intro_early">Des questions sur ce que tu as déjà étudié pour mieux le retenir.</string>
     <string name="session_next_writing_note">Ta leçon est généralement prête en quelques minutes.</string>
     <string name="session_next_lesson_ready">Ta leçon est prête.</string>
     <string name="session_next_stop">Arrêter pour aujourd’hui</string>
