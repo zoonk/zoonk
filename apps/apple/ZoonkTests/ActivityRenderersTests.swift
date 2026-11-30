@@ -17,6 +17,55 @@ final class ActivityRenderersTests: XCTestCase {
       SeededShuffle.shuffled(["x", "y", "z", "w"], seed: "évora 🙂 ok"), ["z", "w", "x", "y"])
   }
 
+  func testReadsWrittenMathWithoutChangingCodeStyleExpressions() throws {
+    let cases: [(String, [String: Double], Double)] = [
+      ("5(p + 2)", ["p": 3], 25),
+      ("5 (p + 2)", ["p": 3], 25),
+      ("5p + 10", ["p": 3], 25),
+      ("5×(p+2)", ["p": 3], 25),
+      ("5·(p+2)", ["p": 3], 25),
+      ("5⋅(p+2)", ["p": 3], 25),
+      ("10 ÷ 4 − 1", [:], 1.5),
+      ("p(p + 2)", ["p": 3], 15),
+      ("(p + 2)(p - 1)", ["p": 3], 10),
+      ("(p + 2)p", ["p": 3], 15),
+      ("2lw", ["l": 3, "w": 4], 24),
+      ("2x^2y", ["x": 3, "y": 2], 36),
+      ("3x²", ["x": 2], 12),
+      ("x³", ["x": 2], 8),
+      ("πr²", ["r": 1], .pi),
+      ("2 pi r", ["r": 1], 2 * .pi),
+      ("a1*(1+b1)", ["A1": 100, "B1": 0.2], 120),
+      ("5*(p+2)", ["p": 3], 25),
+      ("sqrt(p + 6)", ["p": 3], 3),
+      ("pq", ["pq": 2, "p": 1, "q": 2], 2),
+      ("ab", ["a": 1, "ab": 5, "b": 2], 5),
+    ]
+
+    for (source, variables, expected) in cases {
+      let expression = try ActivityExpression.parse(source, writtenNames: Array(variables.keys))
+      let value = try XCTUnwrap(expression.evaluate(variables: variables), source)
+      XCTAssertEqual(value, expected, accuracy: 1e-12, source)
+    }
+
+    for source in ["5 3", "(p + 2)3", "sin p"] {
+      XCTAssertThrowsError(try ActivityExpression.parse(source, writtenNames: ["p"]), source)
+    }
+
+    for source in ["2020 (3 + 4)", "5×2", "5p"] {
+      XCTAssertNil(ActivityExpression.evaluate(source, variables: ["p": 3]), source)
+    }
+
+    let ambiguous = try ActivityExpression.parse("abc", writtenNames: ["a", "ab", "bc", "c"])
+    XCTAssertEqual(ambiguous.names, ["abc"])
+    let exactCase = try ActivityExpression.parse("a1", writtenNames: ["A1", "a1"])
+    XCTAssertEqual(exactCase.names, ["a1"])
+    let sameLetters = try ActivityExpression.parse("ab", writtenNames: ["AB", "Ab"])
+    XCTAssertEqual(sameLetters.names, ["ab"])
+    let many = String(repeating: "a", count: 250)
+    XCTAssertEqual(try ActivityExpression.parse(many, writtenNames: ["a", "aa"]).names, [many])
+  }
+
   func testEvaluatesCoreExpressions() {
     XCTAssertEqual(ActivityExpression.evaluate("1000000 / 86400")!, 11.574, accuracy: 0.001)
     XCTAssertEqual(ActivityExpression.evaluate("2 ^ 3 ^ 2"), 512)

@@ -9,8 +9,7 @@ struct PatternTesterCanvas: View {
   @State private var selection: TextSelection?
   @FocusState private var isFocused: Bool
   @ActivityState("hintsShown") private var hintsShown = 0
-  /// The `.task` below tests the kept pattern again whenever the canvas appears.
-  @State private var regexTest: (pattern: String, results: PatternRegex.Results?)?
+  @State private var regexOutcome: PatternRegexPreview.Outcome?
   @State private var regexPreview = PatternRegexPreview()
 
   init(context: ActivityCanvasContext, fields: PatternTesterFields) {
@@ -32,7 +31,22 @@ struct PatternTesterCanvas: View {
     return false
   }
 
+  private var isEmpty: Bool {
+    pattern.trimmingCharacters(in: ActivityExpression.whitespace).isEmpty
+  }
+
+  private var formula: PatternTesterFields.Formula? {
+    if case .formula(let formula) = fields { return formula }
+    return nil
+  }
+
   var body: some View {
+    let reading = formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
+    let results =
+      reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
+    let status = feedback(reading: reading, results: results)
+    let reveals = isChecked && !status.allPass
+
     ChartsCanvas {
       if context.phase != .explore {
         LessonRichText(fields.task, literalNumbers: isRegex)
@@ -53,13 +67,21 @@ struct PatternTesterCanvas: View {
         }
       }
 
-      examples
+      VStack(alignment: .leading, spacing: 8) {
+        Text(verbatim: status.line ?? " ")
+          .typeStyle(.body)
+          .foregroundStyle(status.color)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityHidden(status.line == nil)
 
-      if context.phase != .explore {
-        hints
+        examples(formulaResults: results)
       }
 
-      if isChecked && !passesAll {
+      if context.phase != .explore {
+        hints(reveals: reveals)
+      }
+
+      if reveals {
         VStack(alignment: .leading, spacing: 4) {
           (isRegex
             ? Text(
@@ -71,7 +93,7 @@ struct PatternTesterCanvas: View {
             .typeStyle(.meta.weight(.medium))
             .foregroundStyle(.mutedForeground)
 
-          Text(verbatim: isRegex ? "/\(fields.solution)/" : "=\(fields.solution)")
+          Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
             .typeStyle(.reading.monospaced())
             .textSelection(.enabled)
             .padding(.horizontal, 12)
@@ -80,24 +102,16 @@ struct PatternTesterCanvas: View {
         }
       }
     }
-    .announcesStatus(isRegex ? nil : summary.map(Self.passingLine))
+    .announcesStatus(status.line)
     .task(id: pattern) {
       guard case .regex(let regex) = fields else {
         return
       }
 
-      let pattern = pattern
-      let results =
-        pattern.isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
+      let outcome = isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
 
       if !Task.isCancelled {
-        // The test the canvas opens with reads nothing out: its line shows from the start on main.
-        let before = regexTest.map { _ in regexLine }
-        regexTest = (pattern, results)
-
-        if let before, let line = regexLine, line != before {
-          announcePolitely(line)
-        }
+        regexOutcome = outcome
       }
     }
     .onDisappear {
@@ -114,7 +128,7 @@ struct PatternTesterCanvas: View {
       // Main names its field only to VoiceOver; a SwiftUI field would show its label as a prompt.
       TextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: isRegex ? "" : "=A1*B1").fieldPrompt()
+        prompt: Text(verbatim: formula?.placeholder ?? "").fieldPrompt()
       ) {
         EmptyView()
       }
@@ -123,6 +137,7 @@ struct PatternTesterCanvas: View {
           ? Text("Your pattern", tableName: "ActivitiesCharts", comment: "Label of a regex field")
           : Text("Your formula", tableName: "ActivitiesCharts", comment: "Label of a formula field")
       )
+      .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
@@ -137,11 +152,24 @@ struct PatternTesterCanvas: View {
     .fieldBorder(isFocused: isFocused)
   }
 
-  private var snippetList: [SnippetKey] {
-    if case .formula(let formula) = fields {
-      let names = formula.examples.first?.inputs.map(\.name) ?? []
+  private var textAlternative: Text {
+    guard let formula else {
+      return Text(
+        "A text box for a regular expression, tested live against examples that should and shouldn't match.",
+        tableName: "ActivitiesCharts")
+    }
 
-      return names.map { SnippetKey(label: $0, before: $0, name: $0) } + [
+    return formula.isSpreadsheet
+      ? Text(
+        "A text box for a spreadsheet formula, tested live against example cells.",
+        tableName: "ActivitiesCharts")
+      : Text(
+        "A text box for a formula, tested live against examples.", tableName: "ActivitiesCharts")
+  }
+
+  private var snippetList: [SnippetKey] {
+    if let formula {
+      return formula.names.map { SnippetKey(label: $0, before: $0, name: $0) } + [
         // "Plus sign", not "Plus": that's the subscription's name.
         SnippetKey(
           label: "+", before: "+",
@@ -230,17 +258,10 @@ struct PatternTesterCanvas: View {
   }
 
   @ViewBuilder
-  private var examples: some View {
+  private func examples(formulaResults: [PatternFormula.Result]?) -> some View {
     switch fields {
     case .regex(let regex):
-      let tested = regexTest?.pattern == pattern ? regexTest : nil
-      let results = tested?.results
-
-      if tested != nil, !pattern.isEmpty, results == nil {
-        Text(Self.invalidLine)
-          .typeStyle(.note)
-          .foregroundStyle(.destructiveText)
-      }
+      let results = isEmpty ? nil : regexOutcome?.results
 
       VStack(alignment: .leading, spacing: 20) {
         sampleList(
@@ -254,7 +275,7 @@ struct PatternTesterCanvas: View {
           samples: regex.shouldNotMatch, results: results?.shouldNotMatch, shouldMatch: false)
       }
     case .formula(let formula):
-      formulaExamples(formula)
+      formulaExamples(formula, results: formulaResults)
     }
   }
 
@@ -365,14 +386,12 @@ struct PatternTesterCanvas: View {
   }
 
   /// Main's `FormulaExamples`: a table in a box, a failing example's row tinted.
-  private func formulaExamples(_ formula: PatternTesterFields.Formula) -> some View {
-    let trimmed = pattern.trimmingCharacters(in: .whitespacesAndNewlines)
-    let results = trimmed.isEmpty ? nil : PatternFormula.test(pattern, formula: formula)
-    let names = formula.examples.first?.inputs.map(\.name) ?? []
-
-    return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+  private func formulaExamples(
+    _ formula: PatternTesterFields.Formula, results: [PatternFormula.Result]?
+  ) -> some View {
+    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
-        ForEach(names, id: \.self) { name in
+        ForEach(formula.names, id: \.self) { name in
           formulaCell(Text(verbatim: name).monospaced(), alignment: .leading, vertical: 8)
         }
         formulaCell(
@@ -403,10 +422,9 @@ struct PatternTesterCanvas: View {
             Text(verbatim: ActivityNumberFormat.format(example.output)).fontWeight(.medium),
             alignment: .trailing)
           HStack(spacing: 6) {
-            if let value = result?.value {
-              Text(verbatim: ActivityNumberFormat.format(value))
-            }
-            if let result, result.passes || result.value != nil {
+            if let result {
+              Text(verbatim: result.value.map { ActivityNumberFormat.format($0) } ?? "—")
+
               Image(systemName: result.passes ? "checkmark" : "xmark")
                 .foregroundStyle(result.passes ? Color.successText : .destructiveText)
                 .accessibilityLabel(
@@ -450,8 +468,7 @@ struct PatternTesterCanvas: View {
   /// Main's `PatternHints`: one more at each tap; a checked answer that still fails an example
   /// shows them all.
   @ViewBuilder
-  private var hints: some View {
-    let reveals = isChecked && !passesAll
+  private func hints(reveals: Bool) -> some View {
     let visible = reveals ? fields.hints : Array(fields.hints.prefix(hintsShown))
 
     if !visible.isEmpty {
@@ -503,53 +520,86 @@ struct PatternTesterCanvas: View {
       + LessonRichText.typeset(hint.hint, literalNumbers: isRegex)
   }
 
-  /// The last pattern tested, even while the next one runs, so typing reads a line out only when a
-  /// test changes it.
-  private var regexLine: String? {
-    guard let regexTest, !regexTest.pattern.isEmpty else {
-      return nil
+  private struct Feedback {
+    var line: String?
+    var color: Color = .mutedForeground
+    var allPass = false
+
+    static func passing(_ passing: Int, of total: Int) -> Feedback {
+      let line =
+        passing == 0
+        ? String(
+          localized: "0 of \(total) examples pass.", table: "ActivitiesCharts", locale: .appLanguage
+        )
+        : String(
+          localized: "\(passing) of \(total) examples pass.", table: "ActivitiesCharts",
+          locale: .appLanguage)
+
+      return Feedback(
+        line: line, color: passing == total ? .successText : .mutedForeground,
+        allPass: passing == total)
     }
 
-    return regexTest.results.map { Self.passingLine(Self.tally($0)) } ?? Self.invalidLine
+    static var empty: Feedback {
+      Feedback(line: String(localized: "Results show as you type.", table: "ActivitiesCharts"))
+    }
   }
 
-  private static func passingLine(_ summary: (passing: Int, total: Int)) -> String {
-    String(
-      localized: "\(summary.passing) of \(summary.total) examples pass.", table: "ActivitiesCharts",
-      locale: .appLanguage, comment: "How many examples a pattern gets right")
-  }
+  private func feedback(
+    reading: PatternFormula.Reading?, results: [PatternFormula.Result]?
+  ) -> Feedback {
+    if isEmpty { return .empty }
 
-  private static var invalidLine: String {
-    String(
-      localized:
-        "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside.",
-      table: "ActivitiesCharts", comment: "A regex that doesn't compile or is unsafe")
-  }
-
-  private static func tally(_ results: PatternRegex.Results) -> (passing: Int, total: Int) {
-    let all = results.shouldMatch + results.shouldNotMatch
-    return (all.filter(\.passes).count, all.count)
-  }
-
-  private var passesAll: Bool {
-    summary.map { $0.passing == $0.total } ?? false
-  }
-
-  private var summary: (passing: Int, total: Int)? {
-    switch fields {
-    case .regex:
-      guard regexTest?.pattern == pattern, let results = regexTest?.results else {
-        return nil
+    switch reading {
+    case .openBracket:
+      return Feedback(
+        line: String(localized: "Close the bracket to see your results.", table: "ActivitiesCharts")
+      )
+    case .unfinished:
+      return Feedback(
+        line: String(
+          localized: "Finish the formula to see your results.", table: "ActivitiesCharts"))
+    case .unknownName(let name):
+      let names = (formula?.names ?? []).formatted(.list(type: .and).locale(.appLanguage))
+      return Feedback(
+        line: String(
+          localized: "There's no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
+          comment:
+            "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1."
+        ),
+        color: .destructiveText)
+    case .unreadable(let readUpTo):
+      let suffix = String(decoding: readUpTo.utf16.suffix(12), as: UTF16.self)
+      let start = readUpTo.utf16.count > 12 ? "…\(suffix)" : readUpTo
+      let line =
+        start.isEmpty
+        ? String(localized: "Can't read this formula.", table: "ActivitiesCharts")
+        : String(
+          localized: "Can't read what comes after “\(start)”.", table: "ActivitiesCharts",
+          comment:
+            "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
+        )
+      return Feedback(line: line, color: .destructiveText)
+    case .readable:
+      let rows = results ?? []
+      return .passing(rows.filter(\.passes).count, of: rows.count)
+    case nil:
+      switch regexOutcome {
+      case .tested(let results):
+        let rows = results.shouldMatch + results.shouldNotMatch
+        return .passing(rows.filter(\.passes).count, of: rows.count)
+      case .invalid:
+        return Feedback(
+          line: String(
+            localized:
+              "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside.",
+            table: "ActivitiesCharts"),
+          color: .destructiveText)
+      case .unavailable:
+        return Feedback(line: nil)
+      case nil:
+        return .empty
       }
-
-      return Self.tally(results)
-    case .formula(let formula):
-      guard !pattern.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-        return nil
-      }
-
-      let results = PatternFormula.test(pattern, formula: formula)
-      return (results.filter(\.passes).count, results.count)
     }
   }
 
@@ -560,7 +610,7 @@ struct PatternTesterCanvas: View {
       return
     }
 
-    let trimmed = next.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmed = next.trimmingCharacters(in: ActivityExpression.whitespace)
     context.setAnswer(
       trimmed.isEmpty ? nil : try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
   }

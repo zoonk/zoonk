@@ -61,12 +61,12 @@ struct CodeActivityRunnerTests {
         shouldMatch: ["94103", "94103-1234"], shouldNotMatch: ["9410", "941031", "94103-12"]))
     let preview = PatternRegexPreview(timeLimit: 0.25)
 
-    let solved = try #require(await preview.test("^\\d{5}(-\\d{4})?$", regex: regex))
+    let solved = try #require(await preview.test("^\\d{5}(-\\d{4})?$", regex: regex).results)
     #expect((solved.shouldMatch + solved.shouldNotMatch).allSatisfy { $0.passes })
-    #expect(await preview.test("(\\d+)+", regex: regex) == nil, "an unsafe pattern doesn't run")
-    #expect(await preview.test("(", regex: regex) == nil, "a pattern that doesn't compile")
+    #expect(await preview.test("(\\d+)+", regex: regex).isInvalid, "an unsafe pattern doesn't run")
+    #expect(await preview.test("(", regex: regex).isInvalid, "a pattern that doesn't compile")
 
-    let results = try #require(await preview.test("\\d{5}", regex: regex))
+    let results = try #require(await preview.test("\\d{5}", regex: regex).results)
     #expect(results.shouldMatch.map(\.match) == [0..<5, 0..<5])
     #expect(results.shouldNotMatch.map(\.passes) == [true, false, false])
 
@@ -74,11 +74,11 @@ struct CodeActivityRunnerTests {
       try regexFields(shouldMatch: ["aab"], shouldNotMatch: [String(repeating: "a", count: 32)]))
     let started = ContinuousClock.now
 
-    #expect(await preview.test(String(repeating: "a*", count: 12) + "b", regex: runaway) == nil)
+    #expect(await preview.test(String(repeating: "a*", count: 12) + "b", regex: runaway).isInvalid)
     let stopped = ContinuousClock.now
     #expect(stopped - started < .seconds(3))
 
-    let next = try #require(await preview.test("^a+b$", regex: runaway))
+    let next = try #require(await preview.test("^a+b$", regex: runaway).results)
     #expect((next.shouldMatch + next.shouldNotMatch).allSatisfy { $0.passes })
     #expect(ContinuousClock.now - stopped < .seconds(2))
   }
@@ -163,5 +163,12 @@ struct CodeActivityRunnerTests {
       long
         == .done(
           SQLResult(columns: ["text"], rows: [[.string(String(repeating: "x", count: 10_000))]])))
+  }
+}
+
+extension PatternRegexPreview.Outcome {
+  fileprivate var isInvalid: Bool {
+    if case .invalid = self { return true }
+    return false
   }
 }

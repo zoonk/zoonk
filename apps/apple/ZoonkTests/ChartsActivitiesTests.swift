@@ -6,6 +6,52 @@ import XCTest
 /// Expected values are what main's TypeScript computes for the same inputs, so the app's readouts
 /// agree with grading.
 final class ChartsActivitiesTests: XCTestCase {
+  func testReadsPatternFormulasBeforeEvaluatingExamples() {
+    let cases: [(String, [String], PatternFormula.Reading)] = [
+      ("5(p + 2)", ["p"], .readable),
+      ("=A1*(1+B1)", ["A1", "B1"], .readable),
+      ("5(x + 2)", ["p"], .unknownName("x")),
+      ("5*(p + 2", ["p"], .openBracket),
+      ("5(p + 2))", ["p"], .unreadable(readUpTo: "5(p + 2)")),
+      ("5 3", ["p"], .unreadable(readUpTo: "5")),
+      ("5 + $", ["p"], .unreadable(readUpTo: "5 +")),
+      ("$", ["p"], .unreadable(readUpTo: "")),
+      ("5 +", ["p"], .unfinished),
+      ("=", ["p"], .unfinished),
+      ("sqrt(-1) + p", ["p"], .readable),
+    ]
+
+    for (source, names, expected) in cases {
+      XCTAssertEqual(PatternFormula.readFormula(source, names: names), expected, source)
+    }
+  }
+
+  func testTestsWrittenPatternFormulasOnEachExample() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [],
+      examples: [
+        .init(inputs: [.init(name: "p", value: 3)], output: 25),
+        .init(inputs: [.init(name: "p", value: 8)], output: 50),
+      ],
+      solution: "5(p + 2)", tolerance: .init(kind: .absolute, value: 0))
+    let passing = ["5*(p+2)", "=5*(p+2)", "5*p+10", "5(p+2)", "5 (p + 2)", "5p+10", "5×(p+2)"]
+
+    for source in passing {
+      let rows = PatternFormula.test(source, formula: formula)
+      XCTAssertEqual(rows.map(\.value), [25, 50], source)
+      XCTAssertTrue(rows.allSatisfy(\.passes), source)
+    }
+
+    for source in ["5(x+2)", "5(p+3)", "5(p+2"] {
+      XCTAssertFalse(
+        PatternFormula.test(source, formula: formula).contains(where: \.passes), source)
+    }
+
+    let undefined = PatternFormula.test("5 / (p − 3)", formula: formula)
+    XCTAssertEqual(undefined.map(\.value), [nil, 1])
+    XCTAssertFalse(undefined[0].passes)
+  }
+
   func testGuessMoneyTicksInMillionsShortenAndKeepCurrency() {
     let english = Locale(identifier: "en_US")
     let millions = GuessScale(min: 1_500_000, max: 2_000_000, kind: .linear)

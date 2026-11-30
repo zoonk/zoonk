@@ -34,6 +34,24 @@ enum PatternTesterFields: Decodable, Hashable, Sendable {
     let examples: [Example]
     let solution: String
     let tolerance: ActivityCheck.Tolerance
+
+    var names: [String] { examples.first?.inputs.map(\.name) ?? [] }
+
+    var isSpreadsheet: Bool {
+      !names.isEmpty && names.allSatisfy { $0.wholeMatch(of: /[A-Za-z]{1,3}[0-9]+/) != nil }
+    }
+
+    var placeholder: String {
+      let first = names.first ?? "x"
+      let second = names.dropFirst().first
+
+      if isSpreadsheet { return "=\(first)*\(second ?? "2")" }
+
+      let doubled = first.utf16.count == 1 ? "2\(first)" : "2 × \(first)"
+      return "\(doubled) + \(second ?? "1")"
+    }
+
+    var shownSolution: String { isSpreadsheet ? "=\(solution)" : solution }
   }
 
   case regex(Regex)
@@ -161,17 +179,25 @@ enum PatternRegex {
 /// the server, so it fails there too. Closing the preview, or dropping it, releases the page.
 @MainActor
 final class PatternRegexPreview {
+  enum Outcome {
+    case tested(PatternRegex.Results)
+    case invalid
+    case unavailable
+
+    var results: PatternRegex.Results? {
+      if case .tested(let results) = self { return results }
+      return nil
+    }
+  }
+
   private let page: CodeSandboxPage
 
   init(timeLimit: TimeInterval = 1) {
     page = CodeSandboxPage(html: CodeWorkerSources.regexPage(timeLimit: timeLimit))
   }
 
-  /// Every sample tested; nil when the pattern is unsafe, doesn't compile or runs out of time.
-  func test(_ pattern: String, regex: PatternTesterFields.Regex) async -> PatternRegex.Results? {
-    guard PatternRegex.isSafe(pattern) else {
-      return nil
-    }
+  func test(_ pattern: String, regex: PatternTesterFields.Regex) async -> Outcome {
+    guard PatternRegex.isSafe(pattern) else { return .invalid }
 
     let samples = regex.shouldMatch + regex.shouldNotMatch
 
@@ -179,11 +205,12 @@ final class PatternRegexPreview {
       let result = try? await page.call(
         "return await run({ flags: 'u', samples, source })",
         arguments: ["samples": samples, "source": pattern]) as? [String: Any],
-      result["stop"] as? String == "done",
-      let matches = result["matches"] as? [Any]
+      let stop = result["stop"] as? String, stop != "unavailable"
     else {
-      return nil
+      return .unavailable
     }
+
+    guard stop == "done", let matches = result["matches"] as? [Any] else { return .invalid }
 
     let results = zip(samples, matches).enumerated().map { index, item in
       let (sample, found) = item
@@ -197,10 +224,11 @@ final class PatternRegexPreview {
         sample: sample, match: match, passes: shouldMatch ? match != nil : match == nil)
     }
 
-    return (
-      Array(results.prefix(regex.shouldMatch.count)),
-      Array(results.dropFirst(regex.shouldMatch.count))
-    )
+    return .tested(
+      (
+        Array(results.prefix(regex.shouldMatch.count)),
+        Array(results.dropFirst(regex.shouldMatch.count))
+      ))
   }
 
   func close() {
@@ -208,22 +236,55 @@ final class PatternRegexPreview {
   }
 }
 
-/// Spreadsheet formulas tested as core grades them: a leading "=" is fine, and each example's
-/// output must come out within the tolerance.
 enum PatternFormula {
+  enum Reading: Equatable {
+    case readable
+    case openBracket
+    case unfinished
+    case unknownName(String)
+    case unreadable(readUpTo: String)
+  }
+
   struct Result: Hashable, Sendable {
     let expected: Double
     let value: Double?
     let passes: Bool
   }
 
+  private static func source(_ formula: String) -> String {
+    String(formula.trimmingCharacters(in: ActivityExpression.whitespace).trimmingPrefix("="))
+  }
+
+  static func readFormula(_ formula: String, names: [String]) -> Reading {
+    let source = source(formula)
+
+    do {
+      let parsed = try ActivityExpression.parse(source, writtenNames: names)
+      if let unknown = parsed.names.first(where: { !names.contains($0) }) {
+        return .unknownName(unknown)
+      }
+      return .readable
+    } catch {
+      if error.offset < source.utf16.count {
+        let prefix = String(decoding: source.utf16.prefix(error.offset), as: UTF16.self)
+        let last = prefix.unicodeScalars.lastIndex { !ActivityExpression.whitespace.contains($0) }
+        let readUpTo = last.map { String(prefix.unicodeScalars[...$0]) } ?? ""
+        return .unreadable(readUpTo: readUpTo)
+      }
+
+      let scalars = source.unicodeScalars
+      return scalars.filter { $0 == "(" }.count > scalars.filter { $0 == ")" }.count
+        ? .openBracket : .unfinished
+    }
+  }
+
   static func test(_ formula: String, formula fields: PatternTesterFields.Formula) -> [Result] {
-    let source = String(
-      formula.trimmingCharacters(in: .whitespacesAndNewlines).trimmingPrefix("="))
+    let source = source(formula)
 
     return fields.examples.map { example in
-      let value =
-        source.isEmpty ? nil : ActivityExpression.evaluate(source, variables: example.values)
+      let variables = example.values
+      let parsed = try? ActivityExpression.parse(source, writtenNames: Array(variables.keys))
+      let value = parsed?.evaluate(variables: variables)
 
       return Result(
         expected: example.output, value: value,
