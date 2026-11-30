@@ -38,6 +38,31 @@ const CHANGE: PlanChangeView = {
 };
 
 describe(toPlanChangeModelResult, () => {
+  it("names the topic a deepening card goes into, so the buddy can say it", () => {
+    const result = toPlanChangeModelResult({
+      cautions: [],
+      change: {
+        ...CHANGE,
+        deepen: {
+          donors: [],
+          incoming: [{ day: "2026-10-09", kind: "redo", title: "Pilhas e filas" }],
+          keptArea: "Desenvolvimento de sistemas",
+          topic: "Pilhas e filas",
+        },
+      },
+      leftOut: [],
+      replaced: [],
+      status: "proposed",
+    });
+
+    expect(result).toStrictEqual({
+      keptArea: "Desenvolvimento de sistemas",
+      leftOut: [],
+      status: "deepening",
+      topic: "Pilhas e filas",
+    });
+  });
+
   it("tells the buddy what the change does as the card says it, never the asked-for intent", () => {
     expect(
       toPlanChangeModelResult({

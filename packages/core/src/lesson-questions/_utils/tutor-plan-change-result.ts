@@ -91,6 +91,7 @@ export function toPlanChangeModelResult(
           keptArea: result.change.deepen.keptArea,
           leftOut: result.leftOut,
           status: "deepening",
+          topic: result.change.deepen.topic,
         };
       }
 

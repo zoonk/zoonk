@@ -1622,20 +1622,21 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: UX_PLAN,
     expectations:
-      "The card covers going deeper into user interviews. Say that every Design lesson stays, from keptArea, and that the plan changes after confirmation. Ask the learner to request 60 minutes a day and lessons on personas separately. Do not imply that either request is impossible, that the card includes them, or that the plan has already changed.",
+      "The card covers going deeper into user interviews: the answer names that topic. Say that every Design lesson stays, from keptArea, and that the plan changes after confirmation. Ask the learner to request 90 minutes a day and lessons on personas separately. Do not imply that either request is impossible, that the card includes them, or that the plan has already changed. proposedChange carries the learner's whole message, as the buddy sends it to the plan.",
     id: "pt-deepening-card-with-separate-requests",
     planChange: {
       keptArea: "Design",
-      leftOut: ["60 minutes a day", "add lessons on personas"],
+      leftOut: ["90 minutes a day", "add lessons on personas"],
       status: "deepening",
+      topic: "Entrevistas com usuários",
     },
     question:
-      "Quero mais aulas sobre entrevistas com usuários, 60 minutos por dia e aulas sobre personas.",
+      "Quero mais aulas sobre entrevistas com usuários, 90 minutos por dia e aulas sobre personas.",
   }),
   goalCase({
     context: UX_PLAN,
     expectations:
-      "The requested topic is already scheduled for 20 October. Name the date and suggest asking for more depth when that lesson is ready. There is no card to confirm and no promise of a change.",
+      "proposedChange asks the plan for more lessons on user interviews, which is how the buddy learns the topic is already scheduled. The answer says it is in the plan for 20 October, names the lesson without a made-up link, and suggests asking for more depth once that lesson is ready. It mentions no card to confirm and promises no change.",
     id: "pt-deepening-upcoming-topic",
     planChange: {
       leftOut: [],

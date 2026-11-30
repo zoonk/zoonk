@@ -56,7 +56,7 @@ export type GoalTutorPlanChangeResult =
       changes: string;
       status: "proposed";
     }
-  | { keptArea: string | null; leftOut: string[]; status: "deepening" }
+  | { keptArea: string | null; leftOut: string[]; status: "deepening"; topic: string }
   | { leftOut?: string[]; reason: string; status: "notPossible" }
   /** The plan already works that way, or the change wouldn't move anything in it. */
   | {
