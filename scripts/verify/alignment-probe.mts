@@ -34,6 +34,7 @@ export function readAlignment({
   surfaces: string;
 }): AlignmentPage {
   const LABEL_LENGTH = 32;
+  const FOLD_PANEL = "[data-slot=collapsible-content]";
   // oxlint-disable-next-line no-magic-numbers -- Sample the middle and both sides of the overlap.
   const PINNED_SAMPLE_X = [0.1, 0.5, 0.9];
   const { shown } = globalThis.zoonkPage;
@@ -381,9 +382,11 @@ export function readAlignment({
     return (top + bottom) / 2;
   }
 
-  /** A row that holds a nested group (a phase and its open events) is its own line above it. */
+  /** A row that holds a nested group or an open fold is its own line above that content. */
   function rowMiddle(row: Element, groups: string) {
-    const nested = [...row.querySelectorAll(groups)].find((group) => present(group));
+    const nested = [...row.querySelectorAll(`${groups}, ${FOLD_PANEL}`)].find((part) =>
+      present(part),
+    );
 
     if (!nested) {
       return contentMiddle(row);
@@ -482,11 +485,12 @@ export function readAlignment({
       // `:scope` is the row itself: a top bar's action is its own label.
       const matches = selector === ":scope" ? [row] : [...row.querySelectorAll(selector)];
 
-      // A part inside a nested group (a phase's open events) is that group's, not this row's.
+      // A row's parts stop at its own fold. Rows inside the panel can have parts of their own.
       const found = matches.filter(
         (element) =>
           ownerRow(element, read.rows) === row &&
           element.closest(read.piece.group) === read.group &&
+          !row.contains(element.closest(FOLD_PANEL)) &&
           present(element) &&
           !matches.some((other) => other !== element && other.contains(element)),
       );
