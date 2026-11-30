@@ -798,6 +798,11 @@
   }
 
   enum LayoutHosts {
+    @MainActor
+    static func hidesContent(_ view: UIView) -> Bool {
+      view.isHidden || view.alpha == 0
+    }
+
     /// A record counts while its view is in the window and nothing holding it is hidden, as a list
     /// hides a row it keeps for reuse, and under a screen that covers the window, inside that
     /// screen. A view can leave the window, or stay under a cover, without `onDisappear`, and one
@@ -807,7 +812,7 @@
     @MainActor
     static func isOnScreen(_ host: UIView?, in window: UIWindow, top: UIView) -> Bool {
       guard let host, host.window === window,
-        !sequence(first: host, next: \.superview).contains(where: \.isHidden)
+        !sequence(first: host, next: \.superview).contains(where: hidesContent)
       else { return false }
       let covers = top.convert(top.bounds, to: window).contains(window.bounds)
       return !covers || host.isDescendant(of: top)
@@ -856,7 +861,7 @@
       var seen = Set<ObjectIdentifier>()
 
       func visit(_ view: UIView) {
-        guard !view.isHidden else { return }
+        guard !LayoutHosts.hidesContent(view) else { return }
         if view is LayoutListCellProbe.Marker,
           let list = sequence(first: view, next: \.superview)
             .compactMap({ $0 as? UICollectionView }).first,
