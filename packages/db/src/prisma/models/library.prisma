@@ -120,50 +120,50 @@ model ChapterSkill {
 }
 
 model Lesson {
-  id                     String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  language               String                 @db.VarChar(10)
-  targetLanguage         String?                @map("target_language") @db.VarChar(10)
+  id                     String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  language               String                  @db.VarChar(10)
+  targetLanguage         String?                 @map("target_language") @db.VarChar(10)
   /// Claimed by one generation workflow at a time.
-  identityKey            String                 @map("identity_key")
+  identityKey            String                  @map("identity_key")
   slug                   String
   title                  String
-  normalizedTitle        String                 @map("normalized_title")
+  normalizedTitle        String                  @map("normalized_title")
   description            String
-  canDo                  String?                @map("can_do")
+  canDo                  String?                 @map("can_do")
   level                  CourseLevel
-  estimatedMinutes       Int                    @map("estimated_minutes") @db.SmallInt
-  homeChapterId          String?                @map("home_chapter_id") @db.Uuid
-  homeChapter            Chapter?               @relation(fields: [homeChapterId], references: [id], onDelete: SetNull)
-  visibility             LibraryVisibility      @default(public)
+  estimatedMinutes       Int                     @map("estimated_minutes") @db.SmallInt
+  homeChapterId          String?                 @map("home_chapter_id") @db.Uuid
+  homeChapter            Chapter?                @relation(fields: [homeChapterId], references: [id], onDelete: SetNull)
+  visibility             LibraryVisibility       @default(public)
   /// Private content is deleted with its owner.
-  ownerId                String?                @map("owner_id") @db.Uuid
-  owner                  User?                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId                String?                 @map("owner_id") @db.Uuid
+  owner                  User?                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   spec                   Json?
-  specStatus             GenerationStatus       @default(pending) @map("spec_status")
-  specRunId              String?                @map("spec_run_id")
-  contentStatus          GenerationStatus       @default(pending) @map("content_status")
+  specStatus             GenerationStatus        @default(pending) @map("spec_status")
+  specRunId              String?                 @map("spec_run_id")
+  contentStatus          GenerationStatus        @default(pending) @map("content_status")
   /// Claim held by the running content generation, so one workflow writes the steps.
-  contentRunId           String?                @map("content_run_id")
+  contentRunId           String?                 @map("content_run_id")
   /// Oldest first. The next draft is told what held them back; publishing clears them.
-  heldBackDrafts         Json                   @default("[]") @map("held_back_drafts")
+  heldBackDrafts         Json                    @default("[]") @map("held_back_drafts")
   /// Set when the last allowed draft was held back: nothing writes it again and plans move on.
-  setAsideAt             DateTime?              @map("set_aside_at")
+  setAsideAt             DateTime?               @map("set_aside_at")
   /// Runs that started writing the orders, claimed before each one pays for its model call.
-  sentenceOrdersAttempts Int                    @default(0) @map("sentence_orders_attempts") @db.SmallInt
+  sentenceOrdersAttempts Int                     @default(0) @map("sentence_orders_attempts") @db.SmallInt
   /// Public on SEO pages.
   summary                Json?
   /// The map of the version staged on its steps (`Step.staged`), until it replaces `summary`.
-  stagedSummary          Json?                  @map("staged_summary")
+  stagedSummary          Json?                   @map("staged_summary")
   /// They belong to the lesson, not the goal that first asked, so every reuse gets them.
-  relatedQuestions       String[]               @default([]) @map("related_questions")
-  goFurtherCourseId      String?                @map("go_further_course_id") @db.Uuid
-  goFurtherCourse        Course?                @relation(fields: [goFurtherCourseId], references: [id], onDelete: SetNull)
+  relatedQuestions       String[]                @default([]) @map("related_questions")
+  goFurtherCourseId      String?                 @map("go_further_course_id") @db.Uuid
+  goFurtherCourse        Course?                 @relation(fields: [goFurtherCourseId], references: [id], onDelete: SetNull)
   model                  String
-  promptVersion          String                 @map("prompt_version")
-  runId                  String                 @map("run_id")
-  generatedAt            DateTime               @default(now()) @map("generated_at")
-  createdAt              DateTime               @default(now()) @map("created_at")
-  updatedAt              DateTime               @default(now()) @updatedAt @map("updated_at")
+  promptVersion          String                  @map("prompt_version")
+  runId                  String                  @map("run_id")
+  generatedAt            DateTime                @default(now()) @map("generated_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @default(now()) @updatedAt @map("updated_at")
   chapters               ChapterLesson[]
   steps                  Step[]
   skills                 LessonSkill[]
@@ -217,51 +217,51 @@ model ChapterLesson {
 /// `content` follows core's versioned step contract (`contractVersion`). Learner rows point at
 /// steps with SetNull, so regenerating a lesson never deletes anyone's progress.
 model Step {
-  id                 String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  lessonId           String              @map("lesson_id") @db.Uuid
-  lesson             Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  id                 String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  lessonId           String                  @map("lesson_id") @db.Uuid
+  lesson             Lesson                  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   position           Int
   /// A problem found after publishing publishes a new version; the replaced screens stay, retired,
   /// so learners finish the version they opened.
-  version            Int                 @default(1) @db.SmallInt
+  version            Int                     @default(1) @db.SmallInt
   /// Null for current screens, the only ones lessons read. Retired screens are deleted a day later.
-  retiredAt          DateTime?           @map("retired_at")
+  retiredAt          DateTime?               @map("retired_at")
   /// A fixed version waits unread until its marks and pictures settle, then replaces the current one.
-  staged             Boolean             @default(false)
+  staged             Boolean                 @default(false)
   /// A staged screen's practice question as written. It joins the practice bank as the screen's
   /// item when its version is published, so learners never get it before.
-  stagedItem         Json?               @map("staged_item")
+  stagedItem         Json?                   @map("staged_item")
   kind               StepKind
-  contractVersion    Int                 @default(1) @map("contract_version") @db.SmallInt
+  contractVersion    Int                     @default(1) @map("contract_version") @db.SmallInt
   content            Json
-  skillId            String?             @map("skill_id") @db.Uuid
-  skill              Skill?              @relation(fields: [skillId], references: [id], onDelete: SetNull)
-  itemId             String?             @map("item_id") @db.Uuid
-  item               Item?               @relation(fields: [itemId], references: [id], onDelete: SetNull)
-  wordId             String?             @map("word_id") @db.Uuid
-  word               Word?               @relation(fields: [wordId], references: [id], onDelete: SetNull)
-  sentenceId         String?             @map("sentence_id") @db.Uuid
-  sentence           Sentence?           @relation(fields: [sentenceId], references: [id], onDelete: SetNull)
-  mediaAssetId       String?             @map("media_asset_id") @db.Uuid
-  mediaAsset         MediaAsset?         @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+  skillId            String?                 @map("skill_id") @db.Uuid
+  skill              Skill?                  @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  itemId             String?                 @map("item_id") @db.Uuid
+  item               Item?                   @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  wordId             String?                 @map("word_id") @db.Uuid
+  word               Word?                   @relation(fields: [wordId], references: [id], onDelete: SetNull)
+  sentenceId         String?                 @map("sentence_id") @db.Uuid
+  sentence           Sentence?               @relation(fields: [sentenceId], references: [id], onDelete: SetNull)
+  mediaAssetId       String?                 @map("media_asset_id") @db.Uuid
+  mediaAsset         MediaAsset?             @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
   /// Null on older links; ordinary screen edits never change it.
-  pictureAvailableAt DateTime?           @map("picture_available_at")
+  pictureAvailableAt DateTime?               @map("picture_available_at")
   /// Set when its picture, or an option's, failed its checks and was taken out, so nothing waits for it.
-  pictureRemovedAt   DateTime?           @map("picture_removed_at")
+  pictureRemovedAt   DateTime?               @map("picture_removed_at")
   /// The screen's citation, shown to learners. What its writer read is in `sources`.
-  sourceId           String?             @map("source_id") @db.Uuid
-  source             Source?             @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceId           String?                 @map("source_id") @db.Uuid
+  source             Source?                 @relation(fields: [sourceId], references: [id], onDelete: SetNull)
   /// Starts at 1.
-  sourcePage         Int?                @map("source_page") @db.SmallInt
+  sourcePage         Int?                    @map("source_page") @db.SmallInt
   /// What the tagging step found on a teaching screen (core's `savedStepMarksSchema`); null until
   /// the lesson is tagged.
   marks              Json?
   model              String
-  promptVersion      String              @map("prompt_version")
-  runId              String              @map("run_id")
-  generatedAt        DateTime            @default(now()) @map("generated_at")
-  createdAt          DateTime            @default(now()) @map("created_at")
-  updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at")
+  promptVersion      String                  @map("prompt_version")
+  runId              String                  @map("run_id")
+  generatedAt        DateTime                @default(now()) @map("generated_at")
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @default(now()) @updatedAt @map("updated_at")
   variantGenerations StepVariantGeneration[]
   variants           StepVariant[]
   exampleLines       StepExampleLine[]
@@ -457,25 +457,25 @@ model LessonIcon {
 /// A private chapter's picture stays in its owner's private files. A picture with serious mistakes
 /// is drawn again; when that fails too, `imageUrl` is null and the outline is the map.
 model ChapterMindMap {
-  redrawOwedAt DateTime? @map("redraw_owed_at")
-  redrawAttempts Int @default(0) @map("redraw_attempts") @db.SmallInt
-  id            String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  chapterId     String           @unique @map("chapter_id") @db.Uuid
-  chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  language      String           @db.VarChar(10)
-  status        GenerationStatus @default(pending)
-  runId         String?          @map("run_id")
-  structure     Json?
-  imageUrl      String?          @map("image_url")
-  imageWidth    Int?             @map("image_width")
-  imageHeight   Int?             @map("image_height")
-  thumbnailUrl  String?          @map("thumbnail_url")
-  model         String?
-  imageModel    String?          @map("image_model")
-  promptVersion String?          @map("prompt_version")
-  generatedAt   DateTime?        @map("generated_at")
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at")
+  redrawOwedAt   DateTime?        @map("redraw_owed_at")
+  redrawAttempts Int              @default(0) @map("redraw_attempts") @db.SmallInt
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  chapterId      String           @unique @map("chapter_id") @db.Uuid
+  chapter        Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  language       String           @db.VarChar(10)
+  status         GenerationStatus @default(pending)
+  runId          String?          @map("run_id")
+  structure      Json?
+  imageUrl       String?          @map("image_url")
+  imageWidth     Int?             @map("image_width")
+  imageHeight    Int?             @map("image_height")
+  thumbnailUrl   String?          @map("thumbnail_url")
+  model          String?
+  imageModel     String?          @map("image_model")
+  promptVersion  String?          @map("prompt_version")
+  generatedAt    DateTime?        @map("generated_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
 
   @@map("chapter_mind_maps")
 }
