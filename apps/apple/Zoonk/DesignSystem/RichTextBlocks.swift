@@ -128,8 +128,10 @@ struct RichTextBlocks: View {
   }
 }
 
-/// Main's `RichTable`: the columns share the width the way an HTML table's do, their cells wrapping,
-/// and the table scrolls sideways only when a column would get narrower than a short word.
+/// Main's `RichTable`: a panel with a filled header row and a rule over every other row. The columns
+/// share the width the way an HTML table's do, their cells wrapping, and the table scrolls sideways
+/// inside the panel only when a column would get narrower than a short word. Numbers in trailing or
+/// centered columns, their headers included, line up on their digits.
 private struct RichTable: View {
   let header: [String]
   let alignments: [RichTextBlock.ColumnAlignment]
@@ -139,13 +141,18 @@ private struct RichTable: View {
   @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
   @State private var visibleWidth: CGFloat?
 
-  private let columnSpacing: CGFloat = 16
+  /// Main's `p-2`, and `ps-4`/`pe-4` at the table's edges.
+  private let cellPadding: CGFloat = 8
+  private let edgePadding: CGFloat = 16
 
   var body: some View {
     Group {
       if let visibleWidth, visibleWidth < narrowestWidth {
-        ScrollView(.horizontal) { cells.frame(width: narrowestWidth, alignment: .leading) }
-          .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        HorizontalScroll {
+          cells
+            .frame(width: narrowestWidth, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
       } else {
         cells
       }
@@ -156,37 +163,62 @@ private struct RichTable: View {
     } action: {
       visibleWidth = $0
     }
+    .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+    .panel()
   }
 
   private var cells: some View {
-    Grid(alignment: .leading, horizontalSpacing: columnSpacing, verticalSpacing: 8) {
+    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
-          RichInlineText(inline(cell))
-            .typeStyle(.body.weight(.semibold))
-            .fixedSize(horizontal: false, vertical: true)
+          self.cell(cell, column: index, style: .body.weight(.semibold))
             .gridColumnAlignment(alignments[index].horizontal)
+            .background {
+              GeometryReader {
+                Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
+              }
+            }
         }
       }
 
-      Divider()
-
       ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+        Divider()
+
         GridRow {
           ForEach(Array(row.enumerated()), id: \.offset) { index, cell in
-            RichInlineText(inline(cell))
-              .typeStyle(alignments[index] == .leading ? .body : .body.monospacedDigit())
-              .fixedSize(horizontal: false, vertical: true)
+            self.cell(cell, column: index, style: .body)
           }
         }
       }
     }
-    .padding(.vertical, 4)
+    // A row's cells are as tall as their own lines, so the header's fill spans its tallest cell.
+    .backgroundPreferenceValue(HeaderHeight.self) { height in
+      Color.muted
+        .frame(height: height)
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+  }
+
+  private func cell(_ markup: String, column: Int, style: TypeStyle) -> some View {
+    RichInlineText(inline(markup))
+      .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.vertical, cellPadding)
+      .padding(.leading, column == 0 ? edgePadding : cellPadding)
+      .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)
   }
 
   private var narrowestWidth: CGFloat {
     let columns = CGFloat(header.count)
-    return columns * minimumColumnWidth + (columns - 1) * columnSpacing
+    return columns * minimumColumnWidth + (columns + 1) * 2 * cellPadding
+  }
+}
+
+private struct HeaderHeight: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
   }
 }
 
