@@ -56,30 +56,16 @@ export function passingSummary(
     : null;
 }
 
-function regexState(results: RegexResults | null): PatternStatusState {
-  if (results?.status === "unfinished") {
-    return { kind: "unfinishedPattern" };
-  }
-
-  return results?.status === "unsafe" ? { kind: "unsafePattern" } : { kind: "none" };
-}
-
-/** Regex mode speaks only when a pattern can't run: each list already counts what passes. */
+/** What the line above a formula's examples says about what the learner typed. */
 export function patternState({
   fields,
   pattern,
-  regexResults,
   summary,
 }: {
   fields: Fields;
   pattern: string;
-  regexResults: RegexResults | null;
   summary: Summary | null;
 }): PatternStatusState {
-  if (fields.mode === "regex") {
-    return regexState(regexResults);
-  }
-
   if (!pattern.trim()) {
     return { kind: "empty" };
   }

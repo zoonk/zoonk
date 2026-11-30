@@ -22,7 +22,7 @@ import { type RegexResults, testRegex } from "./pattern-results";
 import { formulaResults, inputNames, passingSummary, patternState } from "./pattern-state";
 import { PatternStatus } from "./pattern-status";
 import { PatternTask } from "./pattern-task";
-import { RegexSampleList } from "./regex-samples";
+import { type RegexProblem, RegexSampleList } from "./regex-samples";
 
 type PatternTesterProps = ActivityRendererProps<"patternTester">;
 type Fields = PatternTesterProps["content"]["fields"];
@@ -124,7 +124,7 @@ export function PatternTesterActivity({
   const formulaSnippets = useFormulaSnippets(fields);
   const regexResults = useRegexResults(fields, pattern);
   const summary = passingSummary(fields, pattern, regexResults);
-  const status = patternState({ fields, pattern, regexResults, summary });
+  const status = patternState({ fields, pattern, summary });
   const passesAll = summary !== null && summary.passing === summary.total;
   const names = inputNames(fields);
 
@@ -196,12 +196,9 @@ export function PatternTesterActivity({
       </div>
 
       <div className="flex flex-col gap-2">
-        <PatternStatus
-          mode={fields.mode}
-          names={names}
-          state={status}
-          total={fields.mode === "formula" ? fields.examples.length : 0}
-        />
+        {fields.mode === "formula" && (
+          <PatternStatus names={names} state={status} total={fields.examples.length} />
+        )}
         <PatternExamples fields={fields} pattern={pattern} regexResults={regexResults} />
       </div>
 
@@ -236,6 +233,12 @@ export function PatternTesterActivity({
   );
 }
 
+function regexProblem(results: RegexResults | null): RegexProblem | undefined {
+  return results?.status === "unfinished" || results?.status === "unsafe"
+    ? results.status
+    : undefined;
+}
+
 function PatternExamples({
   fields,
   pattern,
@@ -257,6 +260,7 @@ function PatternExamples({
     <div className="flex flex-col gap-5">
       <RegexSampleList
         label={t("Should match")}
+        problem={regexProblem(regexResults)}
         results={tested?.shouldMatch ?? null}
         samples={fields.shouldMatch}
         shouldMatch

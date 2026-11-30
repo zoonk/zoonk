@@ -379,17 +379,26 @@ describe("computing activities", () => {
     });
   });
 
-  it("pattern tester: regex mode speaks only when a pattern can't run", async () => {
+  it("pattern tester: a regex that can't run says so in its list, and nothing moves", async () => {
     openActivity({ template: "patternTester" });
-    const pattern = page.getByRole("textbox", { name: "Your pattern" });
-    await expect.element(page.getByText("Results show as you type.")).not.toBeInTheDocument();
-    await pattern.fill(String.raw`(\d`);
-    await expect.element(page.getByText("Finish the pattern to see your results.")).toBeVisible();
-    await pattern.fill(String.raw`^\d{5}$`);
 
-    await expect
-      .element(page.getByText("Finish the pattern to see your results."))
-      .not.toBeInTheDocument();
+    const pattern = page.getByRole("textbox", { name: "Your pattern" });
+    const shouldMatch = page.getByRole("region", { name: "Should match" });
+
+    const firstTop = () =>
+      shouldMatch.getByRole("listitem").first().element().getBoundingClientRect().top;
+
+    const empty = firstTop();
+
+    await pattern.fill(String.raw`(\d`);
+    await expect.element(shouldMatch.getByText("Finish the pattern")).toBeVisible();
+    expect(firstTop()).toBe(empty);
+
+    await pattern.fill(String.raw`^\d{5}$`);
+    await expect.element(shouldMatch).toMatchTextContent("1 of 2 pass");
+    expect(firstTop()).toBe(empty);
+
+    await expect.element(page.getByText("Results show as you type.")).not.toBeInTheDocument();
   });
 });
 
@@ -443,7 +452,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
     const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("Don't repeat a group that already repeats.");
+    const cantRun = page.getByText("Don't repeat a repeating group");
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
     await pattern.fill("^a+b$");

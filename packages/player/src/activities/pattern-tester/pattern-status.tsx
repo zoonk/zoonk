@@ -10,16 +10,9 @@ const SHOWN_START = 12;
 export type PatternStatusState =
   | Exclude<FormulaReading, { kind: "readable" }>
   | { kind: "empty" }
-  | { kind: "none" }
-  | { kind: "passing"; passing: number; total: number }
-  | { kind: "unfinishedPattern" }
-  | { kind: "unsafePattern" };
+  | { kind: "passing"; passing: number; total: number };
 
-const MISTAKES: ReadonlySet<PatternStatusState["kind"]> = new Set([
-  "unknownName",
-  "unreadable",
-  "unsafePattern",
-]);
+const MISTAKES: ReadonlySet<PatternStatusState["kind"]> = new Set(["unknownName", "unreadable"]);
 
 /** The end of what the learner typed, so a long formula still fits on the line. */
 function tail(text: string): string {
@@ -44,10 +37,6 @@ function useStatusText(names: readonly string[]) {
         return t("Close the bracket to see your results.");
       case "unfinished":
         return t("Finish the formula to see your results.");
-      case "unfinishedPattern":
-        return t("Finish the pattern to see your results.");
-      case "unsafePattern":
-        return t("Don't repeat a group that already repeats.");
       case "unknownName":
         return t({
           description:
@@ -64,28 +53,20 @@ function useStatusText(names: readonly string[]) {
               values: { start: tail(state.readUpTo) },
             })
           : t("Can't read this formula.");
-      case "none":
-        return null;
       default:
         return null;
     }
   };
 }
 
-/** Every line the status can show in this mode, so the room it keeps fits the longest. */
+/** Every line the status can show, so the room it keeps fits the longest. */
 function candidateStates({
-  mode,
   names,
   total,
 }: {
-  mode: "formula" | "regex";
   names: readonly string[];
   total: number;
 }): PatternStatusState[] {
-  if (mode === "regex") {
-    return [{ kind: "unfinishedPattern" }, { kind: "unsafePattern" }];
-  }
-
   return [
     { kind: "empty" },
     { kind: "openBracket" },
@@ -97,23 +78,21 @@ function candidateStates({
 }
 
 /**
- * One line above the examples. It keeps the room of its longest line at any text size, so a
- * message never moves the examples.
+ * One line above a formula's examples. It keeps the room of its longest line at any text size, so
+ * a message never moves the examples.
  */
 export function PatternStatus({
-  mode,
   names,
   state,
   total,
 }: {
-  mode: "formula" | "regex";
   names: readonly string[];
   state: PatternStatusState;
   total: number;
 }) {
   const textFor = useStatusText(names);
   const allPass = state.kind === "passing" && state.passing === state.total;
-  const reserved = candidateStates({ mode, names, total }).map((candidate) => textFor(candidate));
+  const reserved = candidateStates({ names, total }).map((candidate) => textFor(candidate));
 
   return (
     <div className="grid text-sm">
