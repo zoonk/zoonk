@@ -1,14 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, totalmem } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./process.mts";
 
@@ -124,21 +116,14 @@ export async function waitForTurn(): Promise<QueueTurn | undefined> {
   return { environment: { ZOONK_QUEUE_TICKET: ticket }, release };
 }
 
+/** `pnpm -w dev:queue` runs from the root, so the queued command goes back to where it was typed. */
+function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string): string {
+  return environment.npm_lifecycle_event === "dev:queue" && environment.INIT_CWD
+    ? environment.INIT_CWD
+    : cwd;
+}
+
 async function runQueue(): Promise<void> {
-  const root = resolve(import.meta.dirname, "../..");
-
-  const invocationDirectory =
-    process.env.npm_lifecycle_event === "dev:queue" ? process.env.INIT_CWD : process.cwd();
-
-  if (realpathSync(invocationDirectory ?? process.cwd()) !== realpathSync(root)) {
-    process.stderr.write(
-      "Run pnpm dev:queue from the repository root. To run the job in another directory, use pnpm dev:queue sh -c 'cd /path/to/directory && your-command'.\n",
-    );
-
-    process.exitCode = 1;
-    return;
-  }
-
   const [command, ...args] = process.argv.slice(2);
   const turn = await waitForTurn();
 
@@ -149,7 +134,7 @@ async function runQueue(): Promise<void> {
       await runForegroundCommand({
         args: [...pnpm.args, "exec", command, ...args],
         command: pnpm.command,
-        currentDirectory: process.cwd(),
+        currentDirectory: getQueuedCommandDirectory(process.env, process.cwd()),
         environment: { ...process.env, ...turn?.environment },
       }),
     );

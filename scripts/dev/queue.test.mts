@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   utimesSync,
   writeFileSync,
@@ -98,17 +99,36 @@ afterEach(() => {
 });
 
 describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
-  it("shows how to queue a command from another directory", () => {
-    const cwd = createDirectory();
+  it("runs a command queued through pnpm in the directory it was typed in", () => {
+    const typedIn = realpathSync(createDirectory());
 
-    const result = spawnSync(process.execPath, [QUEUE_SCRIPT], {
-      encoding: "utf8",
-      env: { ...process.env, CI: "1", INIT_CWD: cwd, npm_lifecycle_event: "dev:queue" },
-    });
+    const result = spawnSync(
+      process.execPath,
+      [QUEUE_SCRIPT, "node", "--eval", "process.stdout.write(process.cwd())"],
+      {
+        encoding: "utf8",
+        env: { ...process.env, CI: "1", INIT_CWD: typedIn, npm_lifecycle_event: "dev:queue" },
+      },
+    );
 
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain("Run pnpm dev:queue from the repository root");
-    expect(result.stderr).toContain("sh -c 'cd");
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toBe(typedIn);
+  });
+
+  it("runs a command queued directly in its own directory", () => {
+    const cwd = realpathSync(createDirectory());
+
+    const result = spawnSync(
+      process.execPath,
+      [QUEUE_SCRIPT, "node", "--eval", "process.stdout.write(process.cwd())"],
+      {
+        cwd,
+        encoding: "utf8",
+        env: { ...process.env, CI: "1", INIT_CWD: "/", npm_lifecycle_event: "android:check" },
+      },
+    );
+
+    expect(result.stdout).toBe(cwd);
   });
 
   it("keeps the limit when jobs arrive at the same moment", async () => {
