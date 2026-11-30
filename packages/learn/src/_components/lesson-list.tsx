@@ -3,13 +3,16 @@
 import { type ChapterLessonView } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
+import { ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
+import { Disclosure } from "./disclosure";
 import {
   CURRENT_ROW_CLASS,
   ListGroup,
   ListRowBody,
   ListRowContent,
+  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowNumberedTitle,
@@ -18,9 +21,20 @@ import {
 import { PageSection, PageSectionDetail, PageSectionHeader, PageSectionTitle } from "./page";
 import { StatusMark } from "./status-mark";
 
-type ListedLesson = Pick<ChapterLessonView, "lessonId" | "minutes" | "state" | "title" | "written">;
+type ListedLesson = Pick<
+  ChapterLessonView,
+  "lessonId" | "minutes" | "plan" | "state" | "title" | "written"
+>;
 
 const LESSONS_TITLE_ID = "lesson-list-title";
+
+/** The lessons the plan counts, which the page's counts, time and meter describe; all of them when it counts none. */
+export function getPlanLessons<Lesson extends Pick<ListedLesson, "plan">>(
+  lessons: readonly Lesson[],
+): readonly Lesson[] {
+  const planned = lessons.filter((lesson) => lesson.plan !== "notPlanned");
+  return planned.length > 0 ? planned : lessons;
+}
 
 function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson }) {
   const t = useExtracted();
@@ -36,6 +50,27 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
   return <StatusMark label={t("Coming up")} status="todo" />;
 }
 
+function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+
+  if (lesson.plan === "setAside" && lesson.state !== "done") {
+    return (
+      <ListRowTrailing>
+        {t({
+          description:
+            "On a lesson the learner's plan still counts but gave no day, so Today won't bring it",
+          message: "Not scheduled",
+        })}
+      </ListRowTrailing>
+    );
+  }
+
+  return lesson.minutes > 0 ? (
+    <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
+  ) : null;
+}
+
 function LessonRow({
   href,
   isNext,
@@ -47,8 +82,6 @@ function LessonRow({
   lesson: ListedLesson;
   position: number;
 }) {
-  const formatDuration = useFormatDuration();
-
   return (
     <ListRowLink
       className={cn(isNext && CURRENT_ROW_CLASS)}
@@ -68,12 +101,55 @@ function LessonRow({
             {lesson.title}
           </ListRowNumberedTitle>
         </ListRowContent>
-        {lesson.minutes > 0 && <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>}
+        <LessonTrailing lesson={lesson} />
       </ListRowBody>
     </ListRowLink>
   );
 }
 
+function LessonRows({
+  lessonHref,
+  lessons,
+  upNext,
+}: {
+  lessonHref: (lessonId: string) => string;
+  lessons: readonly { lesson: ListedLesson; position: number }[];
+  upNext: boolean;
+}) {
+  return (
+    <ListGroup as="ol">
+      {lessons.map(({ lesson, position }) => (
+        <li
+          aria-current={upNext && lesson.state === "next" ? "step" : undefined}
+          data-state={lesson.state}
+          key={lesson.lessonId}
+          value={position}
+        >
+          <LessonRow
+            href={lessonHref(lesson.lessonId)}
+            isNext={upNext && lesson.state === "next"}
+            lesson={lesson}
+            position={position}
+          />
+        </li>
+      ))}
+    </ListGroup>
+  );
+}
+
+function useLessonsTitle(lessons: readonly ListedLesson[]): string {
+  const t = useExtracted();
+
+  if (lessons.every((lesson) => lesson.plan !== "notPlanned")) {
+    return t("Lessons");
+  }
+
+  return lessons.some((lesson) => lesson.plan !== "notPlanned")
+    ? t("In your plan")
+    : t("Not in your plan");
+}
+
+/** The plan's lessons, then the ones it leaves out folded under them, each keeping its number in the chapter. */
 export function LessonList({
   lessonHref,
   lessons,
@@ -84,33 +160,40 @@ export function LessonList({
   upNext?: boolean;
 }) {
   const t = useExtracted();
-  const done = lessons.filter((lesson) => lesson.state === "done").length;
+  const title = useLessonsTitle(lessons);
+  const numbered = lessons.map((lesson, index) => ({ lesson, position: index + 1 }));
+  const shown = getPlanLessons(lessons);
+  const listed = numbered.filter(({ lesson }) => shown.includes(lesson));
+  const left = numbered.filter(({ lesson }) => !shown.includes(lesson));
+  const done = shown.filter((lesson) => lesson.state === "done").length;
 
   return (
     <PageSection aria-labelledby={LESSONS_TITLE_ID}>
       <PageSectionHeader>
-        <PageSectionTitle id={LESSONS_TITLE_ID}>{t("Lessons")}</PageSectionTitle>
+        <PageSectionTitle id={LESSONS_TITLE_ID}>{title}</PageSectionTitle>
         <PageSectionDetail>
-          {t("{done, number} of {total, number}", { done, total: lessons.length })}
+          {t("{done, number} of {total, number}", { done, total: shown.length })}
         </PageSectionDetail>
       </PageSectionHeader>
 
-      <ListGroup as="ol">
-        {lessons.map((lesson, index) => (
-          <li
-            aria-current={upNext && lesson.state === "next" ? "step" : undefined}
-            data-state={lesson.state}
-            key={lesson.lessonId}
+      <LessonRows lessonHref={lessonHref} lessons={listed} upNext={upNext} />
+
+      {left.length > 0 && (
+        <ListGroup>
+          <Disclosure
+            aside={left.length}
+            defaultOpen={left.some(({ lesson }) => lesson.state === "done")}
+            icon={
+              <ListRowIcon>
+                <ListPlusIcon />
+              </ListRowIcon>
+            }
+            title={t("Not in your plan")}
           >
-            <LessonRow
-              href={lessonHref(lesson.lessonId)}
-              isNext={upNext && lesson.state === "next"}
-              lesson={lesson}
-              position={index + 1}
-            />
-          </li>
-        ))}
-      </ListGroup>
+            <LessonRows lessonHref={lessonHref} lessons={left} upNext={false} />
+          </Disclosure>
+        </ListGroup>
+      )}
     </PageSection>
   );
 }
