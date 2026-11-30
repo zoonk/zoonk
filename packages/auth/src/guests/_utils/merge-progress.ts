@@ -9,17 +9,19 @@ export async function mergeDailyProgress({ guestUserId, transaction, userId }: G
     )
     INSERT INTO daily_progress (
       id, user_id, date, day_of_week, correct_answers, incorrect_answers,
-      lessons_completed, brain_power_earned,
+      static_completed, interactive_completed, lessons_completed, brain_power_earned,
       time_spent_seconds, energy_at_end
     )
     SELECT id, ${userId}::uuid, date, day_of_week, correct_answers, incorrect_answers,
-      lessons_completed, brain_power_earned,
+      static_completed, interactive_completed, lessons_completed, brain_power_earned,
       time_spent_seconds, energy_at_end
     FROM guest_days
     ORDER BY date
     ON CONFLICT (user_id, date) DO UPDATE SET
       correct_answers = daily_progress.correct_answers + EXCLUDED.correct_answers,
       incorrect_answers = daily_progress.incorrect_answers + EXCLUDED.incorrect_answers,
+      static_completed = daily_progress.static_completed + EXCLUDED.static_completed,
+      interactive_completed = daily_progress.interactive_completed + EXCLUDED.interactive_completed,
       lessons_completed = daily_progress.lessons_completed + EXCLUDED.lessons_completed,
       brain_power_earned = daily_progress.brain_power_earned + EXCLUDED.brain_power_earned,
       time_spent_seconds = daily_progress.time_spent_seconds + EXCLUDED.time_spent_seconds,

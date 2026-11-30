@@ -17,10 +17,10 @@ model DailyProgress {
   dayOfWeek            Int      @map("day_of_week") @db.SmallInt
   correctAnswers       Int      @default(0) @map("correct_answers")
   incorrectAnswers     Int      @default(0) @map("incorrect_answers")
-  /// Unused. Before dropping, raise lessons_completed to static_completed + interactive_completed where it's lower, for days the previous release wrote.
+  /// Unused. Retire it with interactive_completed: first set lessons_completed = static_completed + interactive_completed where that's higher (finishes the release before this mark wrote while it still served), mark interactive_completed `@ignore` and stop writing it, and drop both a release later.
   staticCompleted      Int      @default(0) @map("static_completed") @ignore
-  /// Unused. Dropped with static_completed.
-  interactiveCompleted Int      @default(0) @map("interactive_completed") @ignore
+  /// Write-only: counts every finish beside lessonsCompleted, so retiring static_completed can add what the previous release wrote. Never read it.
+  interactiveCompleted Int      @default(0) @map("interactive_completed")
   /// Everything the learner finished on this learner-local day (lessons, replays, reviews, practice, calls, mocks and tests), so Activity never reads content tables.
   lessonsCompleted     Int      @default(0) @map("lessons_completed")
   brainPowerEarned     Int      @default(0) @map("brain_power_earned")
