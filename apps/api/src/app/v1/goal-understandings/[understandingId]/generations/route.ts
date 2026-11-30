@@ -1,4 +1,4 @@
-import { accessError } from "@/lib/api-errors";
+import { accessError, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { runSavedDraft } from "@/lib/goal-understanding";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
@@ -7,8 +7,6 @@ import { readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type NextRequest, NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createGoalUnderstandingGeneration(
   _request: NextRequest,
@@ -28,7 +26,7 @@ async function createGoalUnderstandingGeneration(
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(run.draft, { status: ACCEPTED });
+    return NextResponse.json(run.draft, { status: httpStatus.accepted });
   }
 
   if (run.status === "understood") {

@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalSkillPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -9,8 +9,6 @@ import { endSkillOutlineAsk } from "@zoonk/core/lookahead/skill-outline-ask";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
 
-const ACCEPTED = 202;
-
 function writing(generationId: string | null) {
   return NextResponse.json(
     { generationId, status: "writing" },
@@ -18,7 +16,7 @@ function writing(generationId: string | null) {
       headers: generationId
         ? { Location: `/v1/generations/${encodeURIComponent(generationId)}` }
         : undefined,
-      status: ACCEPTED,
+      status: httpStatus.accepted,
     },
   );
 }

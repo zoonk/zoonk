@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -10,8 +10,6 @@ import {
 } from "@/workflows/goals/test-out-questions-workflow";
 import { requestTestOutQuestions } from "@zoonk/core/learner/test-out/request-test-out-questions";
 import { NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createTestOutGeneration(
   _request: Request,
@@ -51,7 +49,7 @@ async function createTestOutGeneration(
     { generationId, status: "generating" },
     {
       headers: { Location: `/v1/generations/${encodeURIComponent(generationId)}` },
-      status: ACCEPTED,
+      status: httpStatus.accepted,
     },
   );
 }

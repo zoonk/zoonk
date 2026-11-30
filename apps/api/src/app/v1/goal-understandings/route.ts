@@ -16,7 +16,6 @@ import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
-const ACCEPTED = 202;
 
 /** A draft no run has recorded was paid for by its start; one whose run already ran is read again as a retry. */
 async function runDraft(draft: OnboardingDraftView) {
@@ -58,7 +57,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   }
 
   if (run.status === "reading") {
-    return NextResponse.json(run.draft, { headers, status: ACCEPTED });
+    return NextResponse.json(run.draft, { headers, status: httpStatus.accepted });
   }
 
   if (run.status === "understood") {

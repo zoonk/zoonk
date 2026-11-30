@@ -1,3 +1,4 @@
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { levelTestError } from "@/lib/level-test-errors";
@@ -6,8 +7,6 @@ import { readPathParams } from "@/lib/request-input";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
 import { prepareLanguageLevelTest } from "@zoonk/core/language/level-test/prepare-language-level-test";
 import { NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createLevelTestGeneration(
   _request: Request,
@@ -39,7 +38,7 @@ async function createLevelTestGeneration(
     { generationId, status: "started" },
     {
       headers: { Location: `/v1/generations/${encodeURIComponent(generationId)}` },
-      status: ACCEPTED,
+      status: httpStatus.accepted,
     },
   );
 }

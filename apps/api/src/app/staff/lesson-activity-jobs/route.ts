@@ -5,8 +5,6 @@ import { NextResponse } from "next/server";
 import { loginRefusal } from "../content-fixes/_utils/response";
 import { runLanes } from "./_utils/run-lanes";
 
-const ACCEPTED = 202;
-
 export const POST = withApiErrorBoundary(async (request: Request) => {
   const result = await startLessonActivitiesJob(() => request.json());
 
@@ -14,7 +12,11 @@ export const POST = withApiErrorBoundary(async (request: Request) => {
     case "started":
     case "joined":
       await runLanes(result.job.id);
-      return NextResponse.json({ job: result.job, status: result.status }, { status: ACCEPTED });
+
+      return NextResponse.json(
+        { job: result.job, status: result.status },
+        { status: httpStatus.accepted },
+      );
     case "busy":
       await runLanes(result.job.id);
 

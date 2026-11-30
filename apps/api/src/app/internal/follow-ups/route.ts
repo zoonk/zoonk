@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { startOnce } from "@/workflows/_shared/run-token";
@@ -10,8 +10,6 @@ import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-const ACCEPTED = 202;
 
 const followUpsRequestSchema = z.union([
   z.object({ userId: uuidSchema() }),
@@ -40,7 +38,7 @@ async function acceptFollowUps(request: Request) {
         )
       : await startOnce(followUpsWorkflow, [input], getFollowUpsToken(input.userId));
 
-  return NextResponse.json({ runId }, { status: ACCEPTED });
+  return NextResponse.json({ runId }, { status: httpStatus.accepted });
 }
 
 export const POST = withApiErrorBoundary(acceptFollowUps);

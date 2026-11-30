@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { plusRequiredError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { challengePathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -10,8 +10,6 @@ import {
 } from "@/workflows/goals/challenge-questions-workflow";
 import { requestChallengeQuestions } from "@zoonk/core/checkpoints/challenge-questions";
 import { NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createChallengeGeneration(
   _request: Request,
@@ -60,7 +58,7 @@ async function createChallengeGeneration(
     { generationId, status: "generating" },
     {
       headers: { Location: `/v1/generations/${encodeURIComponent(generationId)}` },
-      status: ACCEPTED,
+      status: httpStatus.accepted,
     },
   );
 }
