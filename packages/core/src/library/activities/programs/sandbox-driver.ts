@@ -173,7 +173,6 @@ export async function sandboxBase({
       base.status === "stopped" &&
       Boolean(base.currentSnapshotId) &&
       base.tags?.zoonkCodeReady === "yes",
-    alreadyVerified: base.tags?.zoonkCodeForkVerified === "yes",
     install: async (script: string) => {
       const command = await base.runCommand({
         args: ["-euc", script],
@@ -191,11 +190,8 @@ export async function sandboxBase({
 
       return sandboxCommands(base);
     },
-    markVerified: async () => {
-      await base.update({ tags: { zoonkCodeForkVerified: "yes", zoonkCodeReady: "yes" } });
-    },
     seal: async () => {
-      await base.update({ tags: { zoonkCodeForkVerified: "no", zoonkCodeReady: "yes" } });
+      await base.update({ tags: { zoonkCodeReady: "yes" } });
       const { snapshot } = await base.stop();
       const stopped = await Sandbox.get(config);
 

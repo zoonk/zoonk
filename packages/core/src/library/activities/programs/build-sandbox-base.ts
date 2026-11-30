@@ -169,8 +169,9 @@ async function smokeSandboxFork({
 }
 
 /**
- * Builds a language's base when its recipe is new, then checks a fork of it the way a learner's
- * run forks it, until one passes. A base that passed once isn't checked again.
+ * Builds a language's base when its recipe is new, then checks a fork of it the way a learner's run
+ * forks it. The check runs every time, since the code that runs and reads a fork can change without
+ * changing the base.
  */
 export async function buildSandboxBase({
   language,
@@ -186,10 +187,6 @@ export async function buildSandboxBase({
     await buildBase({ base, began, language });
   }
 
-  if (!base.alreadyBuilt || !base.alreadyVerified) {
-    await smokeSandboxFork({ language, options });
-    await base.markVerified();
-  }
-
+  await smokeSandboxFork({ language, options });
   logInfo(`${language} base ready`);
 }

@@ -7,11 +7,9 @@ import { createSandboxDriver, sandboxBase } from "./sandbox-driver";
 vi.mock("./sandbox-driver", () => ({ createSandboxDriver: vi.fn(), sandboxBase: vi.fn() }));
 
 function verifyBashFork({
-  alreadyVerified = false,
   diagnostic = "main.sh: line 3: syntax error near unexpected token `)'",
   helloError = "",
 }: {
-  alreadyVerified?: boolean;
   diagnostic?: string;
   helloError?: string;
 }) {
@@ -20,32 +18,30 @@ function verifyBashFork({
   const isolation = scriptedSandbox({ compile: { exitCode: 137 } });
   const programs = [hello, invalid, isolation].values();
   const active = { program: hello };
-  const markVerified = vi.fn<Awaited<ReturnType<typeof sandboxBase>>["markVerified"]>();
-  const fork = vi.fn<ReturnType<typeof createSandboxDriver>["fork"]>();
   const stop = vi.fn<() => Promise<void>>();
 
-  fork.mockResolvedValue({
-    read: (path) => active.program.read(path),
-    run: (command) => active.program.run(command),
-    stop,
-    write: (files) => {
-      active.program = programs.next().value ?? isolation;
-      return active.program.write(files);
-    },
+  vi.mocked(createSandboxDriver).mockReturnValue({
+    fork: () =>
+      Promise.resolve({
+        read: (path) => active.program.read(path),
+        run: (command) => active.program.run(command),
+        stop,
+        write: (files) => {
+          active.program = programs.next().value ?? isolation;
+          return active.program.write(files);
+        },
+      }),
+    reuse: vi.fn(),
   });
-
-  vi.mocked(createSandboxDriver).mockReturnValue({ fork, reuse: vi.fn() });
 
   vi.mocked(sandboxBase).mockResolvedValue({
     alreadyBuilt: true,
-    alreadyVerified,
     install: vi.fn(),
-    markVerified,
     seal: vi.fn(),
     stop: vi.fn(),
   });
 
-  return { fork, markVerified, smoke: buildSandboxBase({ language: "bash" }), stop };
+  return { smoke: buildSandboxBase({ language: "bash" }), stop };
 }
 
 describe(buildSandboxBase, () => {
@@ -53,26 +49,16 @@ describe(buildSandboxBase, () => {
     [{ diagnostic: "main.sh: line 3: unexpected failure" }, /syntax smoke .*unexpected failure/u],
     [{ helloError: "startup warning" }, /hello smoke .*startup warning/u],
   ] as const)("rejects a fork with %o and deletes it", async (setup, reason) => {
-    const { markVerified, smoke, stop } = verifyBashFork(setup);
+    const { smoke, stop } = verifyBashFork(setup);
 
     await expect(smoke).rejects.toThrow(reason);
-    expect(markVerified).not.toHaveBeenCalled();
     expect(stop).toHaveBeenCalledOnce();
   });
 
-  it("marks a base verified once a fork passes every check", async () => {
-    const { markVerified, smoke, stop } = verifyBashFork({});
+  it("accepts a fork that passes every check and deletes it", async () => {
+    const { smoke, stop } = verifyBashFork({});
 
     await expect(smoke).resolves.toBeUndefined();
-    expect(markVerified).toHaveBeenCalledOnce();
     expect(stop).toHaveBeenCalledOnce();
-  });
-
-  it("doesn't fork a base that already passed", async () => {
-    const { fork, markVerified, smoke } = verifyBashFork({ alreadyVerified: true });
-
-    await expect(smoke).resolves.toBeUndefined();
-    expect(fork).not.toHaveBeenCalled();
-    expect(markVerified).not.toHaveBeenCalled();
   });
 });
