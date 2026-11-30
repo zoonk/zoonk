@@ -1097,6 +1097,7 @@ struct TodayProgressSection: View {
         .contentShape(.rect)
       }
       .tint(.primary)
+      .layoutCellControl("button")
       .accessibilityValue(spoken ?? Text(verbatim: ""))
     } header: {
       SectionTitle(title)

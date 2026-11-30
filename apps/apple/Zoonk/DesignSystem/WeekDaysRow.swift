@@ -5,7 +5,19 @@ import SwiftUI
 /// as `dayWidth` gives it, so a tapped day keeps a 44pt target that reaches into the page's margin
 /// at the ends and shares the room with its neighbors where they're closer than that. Each day says
 /// how wide its mark is with `weekDayMark(width:)`.
-struct WeekDaysRow: Layout {
+struct WeekDaysRow<Content: View>: View {
+  var target: CGFloat?
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    WeekDaysLayout(target: target) {
+      content
+    }
+    .layoutBlock(.rows(.weekRings))
+  }
+}
+
+private struct WeekDaysLayout: Layout {
   /// The target a tapped day keeps; nil where days aren't tapped, so each takes the room to its
   /// neighbors.
   var target: CGFloat?
@@ -61,6 +73,7 @@ extension View {
     frame(maxWidth: .infinity, maxHeight: .infinity)
       .contentShape(.rect)
       .layoutAnchor("week-day")
+      .layoutRow(.weekRings)
       .layoutValue(key: WeekDayMarkWidth.self, value: width)
   }
 }

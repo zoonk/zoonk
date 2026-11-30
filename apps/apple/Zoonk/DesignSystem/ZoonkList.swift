@@ -50,7 +50,7 @@ struct ZoonkList<Content: View>: View {
         .background {
           #if DEBUG
             if LayoutCapture.isOn {
-              LayoutListCellProbe()
+              LayoutListCellProbe(margin: margin)
             }
           #endif
         }

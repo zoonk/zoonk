@@ -319,6 +319,7 @@ private struct PlanWrittenPracticeSection: View {
           "When to practice \(written.parts.formatted(.list(type: .and)))", tableName: "Plan",
           comment: "Setting: when the exam's written parts are practiced")
       }
+      .layoutCellControl("picker")
     } footer: {
       SectionFooter {
         Text(footer)
