@@ -12,7 +12,7 @@ import {
   type WrittenMath,
   fail,
   isSymbol,
-  joinWrittenFactors,
+  readWrittenTokens,
   tokenize,
 } from "./expression-tokens";
 
@@ -207,7 +207,7 @@ function parseCall(tokens: readonly Token[], index: number, depth: number): Pars
   const name = rawName.toLowerCase();
 
   if (!isExpressionFunctionName(name)) {
-    return fail(token.position, `Unknown function "${rawName}"`);
+    return fail(tokenAt(tokens, index + 1).position, `Unknown function "${rawName}"`);
   }
 
   const args = parseArguments(tokens, index + 2, depth + 1, []);
@@ -321,7 +321,7 @@ export function parseExpression(source: string, written?: WrittenMath): ParseExp
     return tokenized;
   }
 
-  const tokens = written ? joinWrittenFactors(tokenized.tokens, written) : tokenized.tokens;
+  const tokens = written ? readWrittenTokens(tokenized.tokens, written) : tokenized.tokens;
   const parsed = parseAdditive(tokens, 0, 0);
 
   if (!parsed.ok) {

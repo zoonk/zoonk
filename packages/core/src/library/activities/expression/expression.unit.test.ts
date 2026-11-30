@@ -59,9 +59,10 @@ describe(parseExpression, () => {
 function writtenValueOf(
   source: string,
   inputs: readonly (readonly [string, number])[],
+  notation: "math" | "spreadsheet" = "math",
 ): number | string {
   const variables = Object.fromEntries(inputs);
-  const result = evaluateFormula(source, variables, { names: Object.keys(variables) });
+  const result = evaluateFormula(source, variables, { names: Object.keys(variables), notation });
   return result.ok ? result.value : result.error;
 }
 
@@ -147,6 +148,18 @@ describe("written math", () => {
     ["sin x", [["x", 1]], `"sin" is a function and needs parentheses`],
   ] as const)("reads %s only where it can mean one thing", (source, variables, expected) => {
     expect(writtenValueOf(source, variables)).toStrictEqual(expected);
+  });
+
+  it("reads a spreadsheet formula as a spreadsheet does: products need *, cells in any case", () => {
+    const cells = [
+      ["A1", 100],
+      ["B1", 0.2],
+    ] as const;
+
+    expect(writtenValueOf("a1*(1+b1)", cells, "spreadsheet")).toBeCloseTo(120);
+    expect(writtenValueOf("A1(1+B1)", cells, "spreadsheet")).toBe('Unknown function "A1"');
+    expect(writtenValueOf("A1×(1+B1)", cells, "spreadsheet")).toBe('Unexpected character "×"');
+    expect(writtenValueOf("A1B1", cells, "spreadsheet")).toBe('Unknown variable "A1B1"');
   });
 
   it("stays fast on a name that splits many ways", () => {

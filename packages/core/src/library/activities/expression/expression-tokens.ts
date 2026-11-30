@@ -14,10 +14,12 @@ export function isSymbol(token: Token, symbol: string): boolean {
 }
 
 /**
- * Math as a person writes it by hand: `5(p + 2)`, `5p`, `2lw`, `(p + 2)(p - 1)`, `5 × p`, `πr²`. The
- * names a formula may use let `lw` read as l times w when there's no input named `lw`.
+ * A formula a learner types, read with the names it may use. `math` reads it as written by hand:
+ * `5(p + 2)`, `5p`, `2lw`, `(p + 2)(p - 1)`, `5 × p`, `πr²`, and `lw` as l times w when there's no
+ * input named `lw`. `spreadsheet` reads it as a spreadsheet does, which needs `*` between factors.
+ * Both match a name typed in the other case when only one input fits (`a1` for `A1`).
  */
-export type WrittenMath = { names: readonly string[] };
+export type WrittenMath = { names: readonly string[]; notation: "math" | "spreadsheet" };
 
 const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
@@ -94,7 +96,8 @@ export function tokenize(
   const invalid = matches.find(
     ({ groups }) =>
       groups?.invalid !== undefined ||
-      (!written && (groups?.written !== undefined || groups?.superscript !== undefined)),
+      (written?.notation !== "math" &&
+        (groups?.written !== undefined || groups?.superscript !== undefined)),
   );
 
   if (invalid) {
@@ -144,7 +147,7 @@ function splitsFrom(start: number, split: NameSplit): string[][] {
 }
 
 /** A name the formula can't use as written, read as the one input it can only mean. */
-function resolveName({ name, names }: { name: string; names: readonly string[] }): string[] {
+function resolveName(name: string, { names, notation }: WrittenMath): string[] {
   if (names.includes(name) || isReservedName(name)) {
     return [name];
   }
@@ -155,14 +158,14 @@ function resolveName({ name, names }: { name: string; names: readonly string[] }
     return sameLetters;
   }
 
-  const splits = splitsFrom(0, { memo: new Map(), name, names });
+  const splits = notation === "math" ? splitsFrom(0, { memo: new Map(), name, names }) : [];
   return splits.length === 1 ? (splits[0] ?? [name]) : [name];
 }
 
-function resolveNames(tokens: readonly Token[], { names }: WrittenMath): Token[] {
+function resolveNames(tokens: readonly Token[], written: WrittenMath): Token[] {
   return tokens.flatMap((token): Token[] =>
     token.kind === "identifier"
-      ? resolveName({ name: token.name, names }).map((name) => ({ ...token, name }))
+      ? resolveName(token.name, written).map((name) => ({ ...token, name }))
       : [token],
   );
 }
@@ -179,9 +182,13 @@ function startsFactor(token: Token): boolean {
   return token.kind === "identifier" || isSymbol(token, "(");
 }
 
-/** Writes out the multiplication that written math leaves out, as in `5(p + 2)`, `2lw` or `)(`. */
-export function joinWrittenFactors(tokens: readonly Token[], written: WrittenMath): Token[] {
+/** Matches names to the inputs and, in math, writes out the products it leaves out (`5(p + 2)`, `2lw`). */
+export function readWrittenTokens(tokens: readonly Token[], written: WrittenMath): Token[] {
   const resolved = resolveNames(tokens, written);
+
+  if (written.notation === "spreadsheet") {
+    return resolved;
+  }
 
   return resolved.flatMap((token, index): Token[] => {
     const next = resolved[index + 1];

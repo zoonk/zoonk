@@ -2,6 +2,7 @@ import { runRegexExamples } from "#regex-examples";
 import { type ActivityFormulaExample } from "../../activity-expected-answer";
 import { type ActivityTolerance } from "../../activity-schemas";
 import { evaluateFormula } from "../../expression/evaluate-expression";
+import { type WrittenMath } from "../../expression/expression-tokens";
 import { parseExpression } from "../../expression/parse-expression";
 import { characters, isClose } from "./template-helpers";
 
@@ -128,11 +129,22 @@ function stripFormulaSign(formula: string): string {
   return formula.trim().replace(/^=/u, "");
 }
 
+const CELL = /^[A-Z]{1,3}\d+$/iu;
+
+/** Inputs named like spreadsheet cells (A1, B2) mean a spreadsheet formula; others are algebra. */
+export function isSpreadsheetFormula(names: readonly string[]): boolean {
+  return names.length > 0 && names.every((name) => CELL.test(name));
+}
+
+function writtenWith(names: readonly string[]): WrittenMath {
+  return { names, notation: isSpreadsheetFormula(names) ? "spreadsheet" : "math" };
+}
+
 export type FormulaExampleResult = { expected: number; passes: boolean; value: number | null };
 
 /**
- * What a formula gives for each example, read as a person writes math (`5(p + 2)`, `5p`, `5 × p`)
- * as well as with `*`.
+ * What a formula gives for each example. An algebra formula reads as a person writes math
+ * (`5(p + 2)`, `5p`, `5 × p`) as well as with `*`; a spreadsheet formula reads as a spreadsheet does.
  */
 export function testFormulaExamples(
   formula: string,
@@ -142,7 +154,7 @@ export function testFormulaExamples(
   const names = Object.keys(expected.examples[0]?.inputs ?? {});
 
   return expected.examples.map((example) => {
-    const result = source ? evaluateFormula(source, example.inputs, { names }) : null;
+    const result = source ? evaluateFormula(source, example.inputs, writtenWith(names)) : null;
 
     const value = result?.ok ? result.value : null;
 
@@ -174,9 +186,13 @@ function countOf(text: string, char: string): number {
   return text.split(char).length - 1;
 }
 
-function readFailure(source: string, position: number): FormulaReading {
+function readFailure({ formula, position }: { formula: string; position: number }): FormulaReading {
+  const typed = formula.trim();
+  const source = stripFormulaSign(formula);
+
   if (position < source.length) {
-    return { kind: "unreadable", readUpTo: source.slice(0, position).trimEnd() };
+    const sign = typed.length - source.length;
+    return { kind: "unreadable", readUpTo: typed.slice(0, sign + position).trimEnd() };
   }
 
   return countOf(source, "(") > countOf(source, ")")
@@ -186,11 +202,10 @@ function readFailure(source: string, position: number): FormulaReading {
 
 /** Whether a formula can be read with these input names, and if not, where it stops making sense. */
 export function readFormula(formula: string, names: readonly string[]): FormulaReading {
-  const source = stripFormulaSign(formula);
-  const parsed = parseExpression(source, { names });
+  const parsed = parseExpression(stripFormulaSign(formula), writtenWith(names));
 
   if (!parsed.ok) {
-    return readFailure(source, parsed.error.position);
+    return readFailure({ formula, position: parsed.error.position });
   }
 
   const unknown = parsed.expression.variables.find((variable) => !names.includes(variable));

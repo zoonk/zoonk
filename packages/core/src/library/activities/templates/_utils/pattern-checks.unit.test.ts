@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import {
   formulaPassesExamples,
+  isSpreadsheetFormula,
   readFormula,
   regexPassesExamples,
   testFormulaExamples,
@@ -136,8 +137,22 @@ describe(readFormula, () => {
     ["5 3", ["p"], { kind: "unreadable", readUpTo: "5" }],
     ["5 + $", ["p"], { kind: "unreadable", readUpTo: "5 +" }],
     ["5 +", ["p"], { kind: "unfinished" }],
+    ["=A1(1+B1)", ["A1", "B1"], { kind: "unreadable", readUpTo: "=A1" }],
+    ["=A1*(1+B1))", ["A1", "B1"], { kind: "unreadable", readUpTo: "=A1*(1+B1)" }],
     ["=", ["p"], { kind: "unfinished" }],
   ] as const)("reads %s", (formula, names, reading) => {
     expect(readFormula(formula, names)).toStrictEqual(reading);
+  });
+});
+
+describe(isSpreadsheetFormula, () => {
+  it.each([
+    [["A1", "B1"], true],
+    [["aa12"], true],
+    [["p"], false],
+    [["A1", "rate"], false],
+    [[], false],
+  ])("reads %j", (names, expected) => {
+    expect(isSpreadsheetFormula(names)).toBe(expected);
   });
 });
