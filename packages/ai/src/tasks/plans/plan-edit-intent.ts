@@ -15,6 +15,11 @@ import {
   normalizePlanEdit,
   toSkillKey,
 } from "./normalize-plan-edit";
+import {
+  DEEPENING_SCOPES,
+  type DeepeningLesson,
+  type OpenDeepeningProposal,
+} from "./plan-edit-deepening";
 import systemPrompt from "./plan-edit-intent.prompt.md";
 import { formatMemory, formatToday, formatWeek } from "./plan-prompt-format";
 
@@ -65,6 +70,7 @@ const changeSchema = z.object({
   parts: z
     .array(z.object({ area: z.string(), name: z.string(), skills: z.array(z.string()) }))
     .nullable(),
+  scope: z.enum(DEEPENING_SCOPES).nullable(),
   start: z.enum(AREA_STARTS).nullable(),
   topics: z
     .array(z.object({ area: z.string().nullable(), description: z.string(), name: z.string() }))
@@ -84,19 +90,8 @@ export type PlanEditInput = {
   areas: string[];
   dailyMinutes: number;
   examStrategyOffered?: boolean;
-  lesson?: {
-    area: string;
-    finished: boolean;
-    skill: string;
-    stepTopic: string | null;
-    title: string;
-  };
-  openProposal?: {
-    area: string;
-    objective: string;
-    payFrom?: string[];
-    status: "proposed" | "declined";
-  };
+  lesson?: DeepeningLesson;
+  openProposal?: OpenDeepeningProposal;
   goalKind: "exam" | "explain" | "language" | "learn";
   language: string;
   /** It fills in what the request leaves open and never adds a change on its own. */
@@ -118,6 +113,11 @@ export type PlanEditParams = PlanEditInput & {
   reasoning?: Reasoning;
   useFallback?: boolean;
 };
+
+/** `step`, not `stepTopic`: a key with "topic" in it reads as the answer to "more on this topic". */
+function formatLesson({ area, finished, skill, stepTopic, title }: DeepeningLesson) {
+  return JSON.stringify({ area, finished, skill, step: stepTopic, title });
+}
 
 function formatAreas(input: PlanEditInput): string {
   if (input.areas.length === 0) {
@@ -153,7 +153,7 @@ function buildUserPrompt(input: PlanEditInput): string {
     WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
 
 ${formatUntrustedInput({
-  ...(input.lesson && { LESSON: JSON.stringify(input.lesson) }),
+  ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
   MEMORY: formatMemory(input.memory),
   ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
   REQUEST: input.request,
@@ -202,7 +202,7 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   return {
     AREAS: input.areas.join("\n") || "none",
     EXAM_STRATEGY_OFFERED: String(input.examStrategyOffered === true),
-    ...(input.lesson && { LESSON: JSON.stringify(input.lesson) }),
+    ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
     ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
     REQUEST: input.request,
     TARGET_DATE: input.targetDate ?? "none",

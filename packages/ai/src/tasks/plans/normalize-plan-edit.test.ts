@@ -26,6 +26,37 @@ function change(attrs: Partial<Parameters<typeof normalizePlanEdit>[0]["raw"]["c
 }
 
 describe(normalizePlanEdit, () => {
+  it.each([
+    { expected: "Operações com pilhas", scope: "step" as const },
+    { expected: null, scope: "lesson" as const },
+  ])(
+    "deepens the step the learner is on only when they ask for it ($scope)",
+    ({ expected, scope }) => {
+      const result = normalizePlanEdit({
+        input: {
+          ...input,
+          lesson: {
+            area: "Mathematics",
+            finished: true,
+            skill: "Estruturas de dados",
+            stepTopic: "Operações com pilhas",
+            title: "Pilhas e filas",
+          },
+          request: "Mais aulas sobre isso",
+        },
+        raw: {
+          changes: [change({ kind: "deepenTopic", scope })],
+          summary: "Mais aulas sobre pilhas",
+          understood: true,
+        },
+      });
+
+      expect(result.operations).toStrictEqual([
+        { kind: "deepenTopic", objective: expected, revise: false },
+      ]);
+    },
+  );
+
   it("keeps the existing topic when changing which areas fund it", () => {
     const result = normalizePlanEdit({
       input: {

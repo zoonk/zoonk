@@ -1,6 +1,6 @@
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { matchAreas, matchNamedAreas } from "./plan-edit-areas";
+import { matchAreas } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -8,6 +8,13 @@ import {
   toDateOperation,
   toTimeOperation,
 } from "./plan-edit-calendar";
+import {
+  type DeepenOperation,
+  type DeepeningLesson,
+  type DeepeningScope,
+  type OpenDeepeningProposal,
+  toDeepenOperation,
+} from "./plan-edit-deepening";
 import { type PlanEditTopic, toTopicsOperation } from "./plan-edit-topics";
 import { keepReducedOutOfFocus } from "./reduced-focus";
 
@@ -33,14 +40,7 @@ type PlanEditOperation =
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
   | { kind: "addExamStrategy" }
-  | {
-      clearDonorRestriction?: true;
-      kind: "deepenTopic";
-      lessons?: number;
-      objective: string | null;
-      payFrom?: string[];
-      revise: boolean;
-    }
+  | DeepenOperation
   | { kind: "addTopics"; startDate: string | null; topics: PlanEditTopic[] };
 
 export type PlanEdit = {
@@ -53,7 +53,6 @@ export type PlanEdit = {
 
 /** A few short phrases are all a reply needs to answer them. */
 const MAX_LEFT_OUT = 3;
-const MAX_DEEPENING_LESSONS = 9;
 
 type RawPart = { area: string; name: string; skills: string[] };
 
@@ -67,6 +66,7 @@ type RawChange = {
   kind: string;
   lessons?: number | null;
   minutes: number | null;
+  scope?: DeepeningScope | null;
   start: (typeof AREA_STARTS)[number] | null;
   topics: readonly PlanEditTopic[] | null;
   weekdays: number[] | null;
@@ -77,19 +77,8 @@ export type PlanEditSkill = { area: string; name: string; skillId: string };
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
   examStrategyOffered?: boolean;
-  lesson?: {
-    area: string;
-    finished: boolean;
-    skill: string;
-    stepTopic: string | null;
-    title: string;
-  };
-  openProposal?: {
-    area: string;
-    objective: string;
-    payFrom?: string[];
-    status: "proposed" | "declined";
-  };
+  lesson?: DeepeningLesson;
+  openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
   request?: string;
@@ -245,36 +234,6 @@ function toTopicsStart({ context, date }: { context: Context; date: string | nul
   return context.targetDate && date >= context.targetDate ? null : date;
 }
 
-function toDeepenOperation({
-  change,
-  context,
-}: {
-  change: RawChange;
-  context: Context;
-}): PlanEditOperation | null {
-  const revise = change.kind === "reviseDeepening";
-  const target = revise ? context.openProposal : context.lesson;
-
-  if (!target) {
-    return null;
-  }
-
-  const payFrom = matchNamedAreas({ ...context, exclude: target.area, values: change.areas });
-
-  const lessons = Math.min(change.lessons ?? 0, MAX_DEEPENING_LESSONS);
-
-  return {
-    ...(revise &&
-      change.areas?.length === 0 &&
-      context.openProposal?.payFrom?.length && { clearDonorRestriction: true as const }),
-    kind: "deepenTopic",
-    ...(lessons > 0 && { lessons }),
-    objective: change.topics?.[0]?.name.trim() || null,
-    ...(payFrom.length > 0 && { payFrom }),
-    revise,
-  };
-}
-
 function toOperation({
   change,
   context,
@@ -307,7 +266,10 @@ function toOperation({
       return context.examStrategyOffered ? { kind: "addExamStrategy" } : null;
     case "deepenTopic":
     case "reviseDeepening":
-      return toDeepenOperation({ change, context });
+      return toDeepenOperation({
+        change: { ...change, revise: change.kind === "reviseDeepening" },
+        context,
+      });
     case "addTopics":
       return toTopicsOperation({
         areas: context.areas,
