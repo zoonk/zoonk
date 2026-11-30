@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.markSize
 
 /** How many rows follow the next one before "+N more" folds the rest, on Today and the plan's reveal. */
 const val UPCOMING_ROWS = 4
@@ -50,7 +50,7 @@ fun FoldRow(
     modifier: Modifier = Modifier,
     skipped: Boolean = false,
 ) {
-    Row(
+    Box(
         modifier =
             modifier
                 .clip(MaterialTheme.shapes.medium)
@@ -62,19 +62,23 @@ fun FoldRow(
                         expand { onToggle().let { true } }
                     }
                 }.heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
-            when {
-                done -> DoneMark()
-                skipped -> StatusMark(MarkStatus.SkippedBlock)
-                else -> FoldChevron(open)
+        // The rows' own mark column, so the fold's mark lines up with theirs.
+        MarkedLine(
+            firstLine = MaterialTheme.typography.titleSmall,
+            mark = {
+                when {
+                    done -> DoneMark()
+                    skipped -> StatusMark(MarkStatus.SkippedBlock)
+                    else -> FoldChevron(open)
+                }
+            },
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+                if (done || skipped) FoldChevron(open)
             }
-        }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
-            if (done || skipped) FoldChevron(open)
         }
     }
 }
