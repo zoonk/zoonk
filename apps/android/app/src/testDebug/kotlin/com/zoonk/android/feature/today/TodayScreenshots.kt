@@ -155,6 +155,14 @@ class TodayScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun mockEve() = captureDay("today-mock-eve", examEveDay(mock = true), signedIn = true)
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun allSkipped() = captureDay("today-all-skipped", allSkippedDay(today = mapOf("weeklyChallenge" to null)))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun allSkippedWithChallenge() = captureDay("today-all-skipped-with-challenge", allSkippedDay())
+
     private fun captureDay(
         name: String,
         read: TodayRead.Day,
@@ -728,6 +736,15 @@ class TodayScreenshots {
             count: Int,
             done: Int = 0,
         ) = (0 until count).map { block(it, status = if (it < done) "completed" else "pending") }
+
+        fun allSkippedDay(today: Map<String, Any?> = emptyMap()) =
+            day(
+                blocks = (0 until 3).map { block(it, status = "skipped", extra = mapOf("skip" to "putBack")) },
+                next = null,
+                extra = mapOf("state" to "ahead"),
+                today = today,
+                studiedToday = 0,
+            )
 
         fun day(
             blocks: List<JsonObject>,
