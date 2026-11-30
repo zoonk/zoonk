@@ -1,11 +1,9 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studyReminderWorkflow } from "@/workflows/reminders/study-reminder-workflow";
 import { listDueStudyReminders } from "@zoonk/core/reminders/send-study-reminders";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
-
-const ACCEPTED = 202;
 
 /**
  * Only Vercel's scheduler can call this: its schedule trigger in `vercel.json` gives it no public
@@ -20,7 +18,7 @@ async function startStudyReminders(request: Request) {
 
   await Promise.all(userIds.map((userId) => start(studyReminderWorkflow, [{ userId }])));
 
-  return NextResponse.json({ started: userIds.length }, { status: ACCEPTED });
+  return NextResponse.json({ started: userIds.length }, { status: httpStatus.accepted });
 }
 
 export const POST = withApiErrorBoundary(startStudyReminders);

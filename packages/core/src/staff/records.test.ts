@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getStaffModels } from "./models";
 import { staffRead, staffTransaction } from "./read";
-import { countStaffRecords, getStaffRecord, listStaffRecords } from "./records";
+import { countStaffRecords, getStaffRecord, groupStaffRecords, listStaffRecords } from "./records";
 import { findStaffUser, searchStaffUsers } from "./users";
 
 const { actor } = vi.hoisted(() => ({
@@ -249,6 +249,116 @@ describe("staff reads", () => {
         }),
       ).count,
     ).toBe(2);
+  });
+
+  it("counts per value of one field, largest groups first, a page at a time", async () => {
+    const name = `staff-groups-${randomUUID()}`;
+    const users = await Promise.all(Array.from({ length: 3 }, () => userFixture({ name })));
+    const [first, second, third] = users.map((user) => user.id);
+
+    await prisma.user.updateMany({
+      data: { role: "admin" },
+      where: { id: { in: [first!, second!] } },
+    });
+
+    await prisma.user.update({ data: { role: null }, where: { id: third! } });
+
+    const where = [{ field: "name", op: "eq", value: name }];
+    const groups = ready(await groupStaffRecords({ by: "role", model: "User", where }));
+
+    expect(groups).toStrictEqual({
+      groups: [
+        { count: 2, value: "admin" },
+        { count: 1, value: null },
+      ],
+      hasMore: false,
+      status: "ready",
+    });
+
+    expect(
+      ready(await groupStaffRecords({ by: "id", limit: 2, model: "User", where })),
+    ).toStrictEqual({
+      groups: [first, second, third]
+        .toSorted((left = "", right = "") => left.localeCompare(right))
+        .slice(0, 2)
+        .map((value) => ({ count: 1, value })),
+      hasMore: true,
+      status: "ready",
+    });
+
+    expect(
+      ready(await groupStaffRecords({ by: "id", limit: 2, model: "User", offset: 2, where })),
+    ).toMatchObject({ groups: [{ count: 1 }], hasMore: false });
+  });
+
+  it.each([
+    { by: "password", model: "Account" },
+    { by: "details", model: "Goal" },
+    { by: "role", limit: 1001, model: "User" },
+    { model: "User" },
+  ])("refuses a grouped count it can't run (%j)", async (input) => {
+    await expect(groupStaffRecords(input)).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it("adds up a number field, in all or per group, and refuses one that isn't a number", async () => {
+    const task = `staff-sum-${randomUUID()}`;
+
+    const call = (model: string, costUsd: number | null) => ({
+      contentScope: "shared",
+      costUsd,
+      latencyMs: 1,
+      model,
+      promptVersion: "v1",
+      provider: "test",
+      requestedModel: model,
+      runId: randomUUID(),
+      task,
+    });
+
+    await prisma.aiCall.createMany({
+      data: [call("a", 0.25), call("a", 0.5), call("b", 1), call("b", null)],
+    });
+
+    const where = [{ field: "task", op: "eq", value: task }];
+
+    await expect(
+      countStaffRecords({ model: "AiCall", sum: "costUsd", where }),
+    ).resolves.toStrictEqual({ count: 4, status: "ready", sum: 1.75 });
+
+    await expect(
+      groupStaffRecords({ by: "model", model: "AiCall", sum: "costUsd", where }),
+    ).resolves.toMatchObject({
+      groups: [
+        { count: 2, sum: 0.75, value: "a" },
+        { count: 2, sum: 1, value: "b" },
+      ],
+    });
+
+    await expect(countStaffRecords({ model: "AiCall", sum: "task", where })).resolves.toMatchObject(
+      { message: expect.stringContaining("costUsd"), status: "invalid" },
+    );
+  });
+
+  it("reads only the fields asked for", async () => {
+    const user = await userFixture({ name: `staff-fields-${randomUUID()}` });
+
+    expect(
+      ready(await getStaffRecord({ fields: ["name"], id: user.id, model: "User" })).record,
+    ).toStrictEqual({ name: user.name });
+
+    expect(
+      ready(
+        await listStaffRecords({
+          fields: ["id"],
+          model: "User",
+          where: [{ field: "id", op: "eq", value: user.id }],
+        }),
+      ).records,
+    ).toStrictEqual([{ id: user.id }]);
+
+    await expect(
+      getStaffRecord({ fields: ["password"], id: user.id, model: "Account" }),
+    ).resolves.toMatchObject({ status: "invalid" });
   });
 
   it("serializes BigInt from the database", async () => {

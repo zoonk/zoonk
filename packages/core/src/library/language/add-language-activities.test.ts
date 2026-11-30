@@ -14,14 +14,15 @@ import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
 import { claimLibraryGeneration } from "../claims/generation-claim";
-import { draftLessonActivities } from "../lessons/add-lesson-activities";
+import { draftLessonActivities } from "../lessons/_test-utils/draft-lesson-activities";
+import { readLessonActivitiesSource } from "../lessons/add-lesson-activities";
 import {
   languageDialogue,
   languageLessonDraft,
   languagePatternTable,
 } from "./_test-utils/language-lesson-draft";
 import { buildLanguageLessonSteps } from "./_utils/language-lesson-steps";
-import { draftLanguageActivities } from "./add-language-activities";
+import { checkLanguageDraft } from "./add-language-activities";
 import {
   publishLanguageLessonDraft,
   writeLanguageLessonDraft,
@@ -123,7 +124,7 @@ function stepsOf(lessonId: string) {
   return prisma.step.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
 }
 
-describe(draftLanguageActivities, () => {
+describe(checkLanguageDraft, () => {
   it("adds both screens where a new lesson has them, keeps every published screen, and drafts once", async () => {
     const draft = uniqueDraft();
     const lesson = await publishedLesson(draft);
@@ -143,6 +144,12 @@ describe(draftLanguageActivities, () => {
     const asJson: typeof result = JSON.parse(JSON.stringify(result));
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(asJson);
+
+    const saved = await prisma.lessonActivityDraft.findFirstOrThrow({
+      where: { lessonId: lesson.id },
+    });
+
+    await expect(readLessonActivitiesSource(lesson.id)).resolves.toBe(saved.base);
     expect(result.setPlan).toBeUndefined();
 
     const newLesson = buildLanguageLessonSteps({

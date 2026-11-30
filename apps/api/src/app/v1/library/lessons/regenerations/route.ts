@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonRegenerationRequestSchema } from "@/lib/openapi/schemas/lesson-regenerations";
 import { readBody } from "@/lib/request-input";
@@ -7,8 +7,6 @@ import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-re
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
 import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate-lessons";
 import { type NextRequest, NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 function refusedRegeneration(status: "forbidden" | "invalid" | "unauthorized") {
   if (status === "unauthorized") {
@@ -37,7 +35,7 @@ async function createLessonRegeneration(request: NextRequest) {
     ),
   );
 
-  return NextResponse.json({ lessonIds: result.lessonIds }, { status: ACCEPTED });
+  return NextResponse.json({ lessonIds: result.lessonIds }, { status: httpStatus.accepted });
 }
 
 export const POST = withApiErrorBoundary(createLessonRegeneration);

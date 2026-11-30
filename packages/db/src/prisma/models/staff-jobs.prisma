@@ -1,0 +1,52 @@
+enum StaffJobKind {
+  /// Drafting the activities older lessons lack, as content fixes.
+  lessonActivities @map("lesson_activities")
+}
+
+enum StaffJobItemStatus {
+  queued
+  running
+  drafted
+  skipped
+  failed
+}
+
+/// One staff command that works through many targets, such as lessons to draft. One job of a kind
+/// runs at a time, and the targets it claims count toward that kind's limit per 24 hours. The
+/// proposer is a plain id: the job outlives it.
+model StaffJob {
+  id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  kind       StaffJobKind
+  proposerId String         @map("proposer_id") @db.Uuid
+  /// sha256 of the sorted target ids, so the same command joins the job it started while it runs.
+  key        String
+  /// Set once no target is queued or running.
+  endedAt    DateTime?      @map("ended_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  items      StaffJobItem[]
+
+  @@index([kind, endedAt])
+  @@index([kind, createdAt])
+  @@map("staff_jobs")
+}
+
+/// A target of a staff job: its place in the staff person's list, and how working on it ended.
+model StaffJobItem {
+  jobId    String             @map("job_id") @db.Uuid
+  job      StaffJob           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  /// The row it works on, such as a lesson. A plain id: the item outlives it.
+  targetId String             @map("target_id") @db.Uuid
+  position Int
+  status   StaffJobItemStatus @default(queued)
+  /// The lane working on it while running.
+  lane     Int?
+  reason   String?
+  /// What its outcome was made from, such as a drafted lesson's fingerprint.
+  source   String?
+  /// What its priced model calls cost.
+  costUsd  Float?             @map("cost_usd")
+
+  @@id([jobId, targetId])
+  @@index([jobId, status, position])
+  @@map("staff_job_items")
+}

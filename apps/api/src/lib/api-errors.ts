@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { type z } from "zod";
 
 export const httpStatus = {
+  accepted: 202,
   badRequest: 400,
   conflict: sharedHttpStatus.conflict,
   created: 201,

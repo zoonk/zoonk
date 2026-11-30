@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 
 const CREATED = 201;
 
-function loginRefusal(status: "forbidden" | "missingScope" | "unauthorized") {
+export function loginRefusal(status: "forbidden" | "missingScope" | "unauthorized") {
   switch (status) {
     case "unauthorized":
       return errors.unauthorized("Run `pnpm zoonk login` to sign in.");
@@ -15,7 +15,7 @@ function loginRefusal(status: "forbidden" | "missingScope" | "unauthorized") {
       return createErrorResponse({
         code: "SCOPE_REQUIRED",
         message:
-          "This login can only read. Run `pnpm zoonk login` again to propose or withdraw content fixes.",
+          "This login can only read. Run `pnpm zoonk login` again to propose fixes or draft lessons.",
         status: httpStatus.forbidden,
       });
     default:

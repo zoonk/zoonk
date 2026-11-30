@@ -79,7 +79,7 @@ export async function reviewActivities({
   valid: ReadonlyMap<number, object>;
   writerModel: string;
 }) {
-  const { data } = await checkLessonQuality({
+  const { data, provenance } = await checkLessonQuality({
     ...context,
     analytics,
     lesson: {
@@ -95,6 +95,7 @@ export async function reviewActivities({
   const flagged = new Set(problems.flatMap(({ screen }) => (onActivity(screen) ? [screen] : [])));
 
   return {
+    costUsd: provenance.costUsd,
     dropped: problems.flatMap(({ problem, screen }) =>
       onActivity(screen) && screen !== null
         ? [`The check flagged screen ${screen + 1}: ${problem}`]

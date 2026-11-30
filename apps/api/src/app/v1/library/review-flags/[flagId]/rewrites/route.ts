@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { reviewFlagPathParamsSchema } from "@/lib/openapi/schemas/review-flags";
 import { readPathParams } from "@/lib/request-input";
@@ -6,8 +6,6 @@ import { startOnce } from "@/workflows/_shared/run-token";
 import { flaggedContentWorkflow } from "@/workflows/review-flags/flagged-content-workflow";
 import { getOpenReviewFlagForAdmin } from "@zoonk/core/library/review-flags/review-flags-admin";
 import { NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createReviewFlagRewrite(
   _request: Request,
@@ -35,7 +33,7 @@ async function createReviewFlagRewrite(
     `review-flag-rewrite:${result.flagId}`,
   );
 
-  return NextResponse.json({ runId }, { status: ACCEPTED });
+  return NextResponse.json({ runId }, { status: httpStatus.accepted });
 }
 
 export const POST = withApiErrorBoundary(createReviewFlagRewrite);

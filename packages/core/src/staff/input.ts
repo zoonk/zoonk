@@ -27,9 +27,24 @@ const staffFilterSchema = z.strictObject({
 const filters = z.array(staffFilterSchema).default([]);
 const model = z.string().min(1);
 
-export const staffGetSchema = z.strictObject({ id: z.json(), model });
-export const staffCountSchema = z.strictObject({ model, where: filters });
+const fields = z.array(z.string()).min(1).optional();
+
+export const staffGetSchema = z.strictObject({ fields, id: z.json(), model });
+const MAX_GROUPS = 1000;
+
+const sum = z.string().min(1).optional();
+
+export const staffCountSchema = z.strictObject({ model, sum, where: filters });
+export const staffGroupSchema = z.strictObject({
+  by: z.string().min(1),
+  limit: z.int().min(1).max(MAX_GROUPS).default(MAX_GROUPS),
+  model,
+  offset: z.int().min(0).max(staffIntegerMax).default(0),
+  sum,
+  where: filters,
+});
 export const staffListSchema = z.strictObject({
+  fields,
   limit: staffLimit,
   model,
   offset: z.int().min(0).max(staffIntegerMax).default(0),

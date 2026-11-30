@@ -29,14 +29,18 @@ pnpm zoonk staff models Goal Plan                  # those models' fields and re
 pnpm zoonk staff get <Model> <id> [--fields id,status]
 pnpm zoonk staff list <Model> --where "userId eq <id>" --order createdAt:desc --limit 10 --fields id,status,createdAt
 pnpm zoonk staff count <Model> --where "userId eq <id>" --where "createdAt gte 2026-11-01T00:00:00Z"
+pnpm zoonk staff count StudySessionBlock --by lessonId --where "lessonId in <id>,<id>"   # rows per lessonId, most first
+pnpm zoonk staff count AiCall --sum costUsd --where "task eq <task>"                     # also adds up a number field
 ```
 
-- Start from the account with `staff users find`, then follow ids: there are no joins, so take a row's `userId`, `goalId` and so on to the next `get` or `list`. For example, a goal's plan is `staff list Plan --where "goalId eq <goal id>"`, and a session's blocks are `staff list StudySessionBlock --where "sessionId eq <session id>"`.
+- Start from the account with `staff users find`, then follow ids: there are no joins, so take a row's `userId`, `goalId` and so on to the next `get` or `list`. For example, a goal's plan is `staff list Plan --where "goalId eq <goal id>"`, and the blocks of a learner's sessions are `staff list StudySessionBlock --where "sessionId in <session ids>"`.
 - Production can run a different schema than your branch. Take model and field names from `staff models <Model>` (Prisma's names, such as `Goal` and `createdAt`), not from the code.
 - `--where "<field> <op> [value]"` repeats, and every condition must hold. Ops: `eq ne gt gte lt lte`; `in notIn` with comma-separated values; `isNull notNull` with no value (`eq null` doesn't match nulls). Dates are ISO strings; ids are UUIDs.
+- Ask each question in one command. To count or rank by a field, use `count --by <field>`: up to 1,000 `{ value, count }` groups, most first, and a value with no rows is absent. `--sum <field>` adds a number field's total, in all or per group. `in` takes up to 1,000 values. When no read answers a question in one command, page the reads it takes and report the missing read under the [finds rule](../../../AGENTS.md#scope-and-completion).
 - Rows can carry large JSON columns, so pass `--fields` with only what the question needs.
 - A wrong model, field, operator or value fails with a message listing the valid ones, enum values included. Correct the command from it rather than guessing.
-- Run staff commands one at a time, never in parallel or in loops: each one holds a connection to the production database next to learners' traffic. Keep filters narrow and limits small: 20 rows by default, 100 at most, `--offset` for the next page. A query that times out needs a narrower filter, such as one learner or a time window.
+- A read is one short query on the API's pooled database connection, stopped after 5 seconds, and a command waiting for an answer holds none, so a few independent reads may run at once. What costs is a wide read: keep filters narrow and limits small (20 rows by default, 100 at most, `--offset` for the next page), and narrow a query that times out, such as to one learner or a time window.
+- Never loop or parallelize a command that calls models. Drafting many lessons is one command: [draft activities](references/draft-activities.md).
 - Every AI call is an `AiCall` row (task, model, tokens, `costUsd`, `latencyMs`, `goalId`, `traceId`). `createdAt` is when it ended, so `createdAt` minus `latencyMs` is its start, and a goal's calls in order rebuild what its learner waited for. Production runs the latest published release (`gh release list`), not `main`.
 - For what a learner saw, what Sentry timed or what the firewall stopped, see [other production signals](references/signals.md).
 
@@ -57,6 +61,7 @@ When shared Library content is wrong (a lesson, screen, question, word, sentence
 ### What a fix can change
 
 - **A lesson** (its plan, screens, words, sentences or map ideas): [fix a lesson](references/fix-a-lesson.md).
+- **The activities older lessons lack, for up to 1,000 lessons at once:** [draft activities](references/draft-activities.md).
 - **Any other model**, and a single screen's words or answer key: [fix operations](references/operations.md).
 
 ### Audit shared clips

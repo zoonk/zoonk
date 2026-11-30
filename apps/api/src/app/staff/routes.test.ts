@@ -8,6 +8,7 @@ import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { GET as getModels } from "./models/route";
 import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
+import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
@@ -29,6 +30,13 @@ const routes = [
     call: () =>
       countRecords(staffRequest({ body: { model: "User" }, path: "/staff/records/count" })),
     path: "/staff/records/count",
+  },
+  {
+    call: () =>
+      groupRecords(
+        staffRequest({ body: { by: "role", model: "User" }, path: "/staff/records/groups" }),
+      ),
+    path: "/staff/records/groups",
   },
   {
     call: () =>

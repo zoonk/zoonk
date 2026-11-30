@@ -18,10 +18,20 @@ import {
   signInApprover,
   signInProposer,
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
-import { draftStaffLessonActivities } from "../../staff/lesson-activities";
+import { readLessonActivitiesProposal } from "../../staff/lesson-activity-proposals";
+import {
+  advanceLessonActivity,
+  claimNextLessonActivity,
+  finishLessonActivity,
+} from "../../staff/lesson-activity-runs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
-import { draftLessonActivities } from "./add-lesson-activities";
+import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
+import {
+  type LessonActivitiesDraftState,
+  advanceLessonActivitiesDraft,
+  saveLessonActivitiesDraft,
+} from "./add-lesson-activities";
 
 /** The temperature lesson's check right after its worked example. */
 const PRACTICE = 3;
@@ -154,7 +164,7 @@ async function publishLesson() {
   return { lesson, skill, steps };
 }
 
-describe(draftLessonActivities, () => {
+describe(advanceLessonActivitiesDraft, () => {
   it("skips a lesson that isn't written", async () => {
     const unwritten = await libraryLessonFixture({ contentStatus: "pending" });
 
@@ -300,30 +310,13 @@ describe(draftLessonActivities, () => {
     });
   });
 
-  it("drafts a lesson once and replays the draft to a repeated or concurrent request", async () => {
+  it("drafts a lesson once and replays the draft until the lesson changes", async () => {
     const { lesson } = await publishLesson();
-    const planning = Promise.withResolvers<null>();
-    const planned = Promise.withResolvers<null>();
-
-    vi.mocked(planLessonActivities).mockImplementationOnce(async () => {
-      planned.resolve(null);
-      await planning.promise;
-      return planResult();
-    });
-
+    mockPlan();
     mockWrite(runner());
     mockReview();
 
-    const first = draftLessonActivities({ lessonId: lesson.id });
-    await planned.promise;
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      status: "running",
-    });
-
-    planning.resolve(null);
-    const drafted = await first;
-
+    const drafted = await draftLessonActivities({ lessonId: lesson.id });
     expect(drafted).toMatchObject({ status: "drafted" });
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(
@@ -332,6 +325,39 @@ describe(draftLessonActivities, () => {
 
     expect(planLessonActivities).toHaveBeenCalledOnce();
     expect(writeLessonActivities).toHaveBeenCalledOnce();
+  });
+
+  it("drops a draft whose lesson changed while it was drafted", async () => {
+    const { lesson, steps } = await publishLesson();
+    mockPlan();
+    mockWrite(runner());
+    mockReview();
+
+    let state: LessonActivitiesDraftState = { costUsd: 0, lessonId: lesson.id, stage: "start" };
+
+    while (state.stage !== "done") {
+      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
+      state = await advanceLessonActivitiesDraft({ state });
+
+      if (state.stage === "review") {
+        // oxlint-disable-next-line no-await-in-loop -- The lesson changes mid-draft, once.
+        await prisma.step.update({
+          data: { content: { text: "Changed while it was drafted." } },
+          where: { id: steps[0]?.id },
+        });
+      }
+    }
+
+    expect(state.outcome).toMatchObject({ status: "drafted" });
+
+    await expect(saveLessonActivitiesDraft(state)).resolves.toMatchObject({
+      reason: expect.stringContaining("changed while it was drafted"),
+      status: "skipped",
+    });
+
+    await expect(
+      prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
+    ).resolves.toBe(0);
   });
 
   it("drafts again after a draft that failed", async () => {
@@ -354,11 +380,38 @@ describe(draftLessonActivities, () => {
     mockPlan();
     mockWrite(runner());
     mockReview();
-    await signInProposer();
+    const proposer = await signInProposer();
 
-    const page = await draftStaffLessonActivities({ input: { lessonIds: [lesson.id] } });
+    // Inserted as a start would, but ended, so no other file's start waits on it.
+    const { id: jobId } = await prisma.staffJob.create({
+      data: {
+        endedAt: new Date(),
+        items: { create: { position: 0, targetId: lesson.id } },
+        key: "test",
+        kind: "lessonActivities",
+        proposerId: proposer.id,
+      },
+    });
 
-    if (page.status !== "ready" || !page.proposal) {
+    const lessonId = await claimNextLessonActivity({ jobId, lane: 0 });
+
+    let state: LessonActivitiesDraftState = {
+      costUsd: 0,
+      lessonId: lessonId ?? "",
+      stage: "start",
+    };
+
+    while (state.stage !== "done") {
+      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
+      state = await advanceLessonActivity(state);
+    }
+
+    await finishLessonActivity({ jobId, state });
+    await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBeNull();
+
+    const page = await readLessonActivitiesProposal({ jobId, page: 1 });
+
+    if (page.status !== "ready") {
       throw new Error(`Expected a proposal, got ${JSON.stringify(page)}`);
     }
 

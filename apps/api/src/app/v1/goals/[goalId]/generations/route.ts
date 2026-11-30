@@ -1,4 +1,4 @@
-import { accessError } from "@/lib/api-errors";
+import { accessError, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalGeneration } from "@/lib/goal-content";
 import { learnerAccessError } from "@/lib/learner-errors";
@@ -10,8 +10,6 @@ import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
 import { getGoalGenerationAccess } from "@zoonk/core/lookahead/goal-generation-access";
 import { type NextRequest, NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function readGoalGeneration(
   _request: Request,
@@ -52,7 +50,7 @@ async function createGoalGeneration(
 
   return NextResponse.json(generation, {
     headers: { Location: `/v1/generations/${encodeURIComponent(generation.generationId)}` },
-    status: ACCEPTED,
+    status: httpStatus.accepted,
   });
 }
 

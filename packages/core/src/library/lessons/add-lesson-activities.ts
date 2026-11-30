@@ -1,23 +1,31 @@
 import "server-only";
 import {
   type PlannedActivityChange,
-  planLessonActivities,
+  type planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { type StepKind, prisma } from "@zoonk/db";
-import { describeActivityTemplates, listPlannerTemplates } from "../activities/writer-templates";
-import { draftLanguageActivities } from "../language/add-language-activities";
-import { readSavedStepMarks } from "../marks/step-marks";
-import { getStepImageRequest } from "../media/_utils/step-image-request";
-import { claimLessonActivitiesDraft } from "./_utils/lesson-activities-draft-claim";
-import { readLessonRepairBase } from "./_utils/lesson-repair-base";
+import { prisma } from "@zoonk/db";
 import {
-  type LessonWritingInputs,
-  loadPublishedLessonInputs,
-  toWritingContext,
-} from "./_utils/lesson-writing-inputs";
-import { type ActivityFinding, keepChanges, reviewActivities } from "./_utils/review-activities";
-import { ACTIVITY_SERVICE_TIER, writeCheckedActivities } from "./_utils/written-activities";
+  type LanguageDraftState,
+  checkLanguageDraft,
+  prepareLanguageDraft,
+  readLanguageDraftKey,
+  writeLanguageDraft,
+} from "../language/add-language-activities";
+import {
+  type StoredLesson,
+  checkStage,
+  done,
+  findLesson,
+  planStage,
+  reviewStage,
+  skipped,
+  writeStage,
+} from "./_utils/lesson-activity-stages";
+import { readLessonRepairBase } from "./_utils/lesson-repair-base";
+import { loadPublishedLessonInputs } from "./_utils/lesson-writing-inputs";
+import { type ActivityFinding } from "./_utils/review-activities";
+import { type WrittenActivity, type writeActivities } from "./_utils/written-activities";
 import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
 type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
@@ -33,7 +41,7 @@ type ScreenEntry =
     };
 
 export type LessonActivitiesDraft =
-  | { lessonId: string; status: "running" | "skipped"; reason: string }
+  | { lessonId: string; status: "skipped"; reason: string }
   | {
       lessonId: string;
       status: "drafted";
@@ -48,28 +56,33 @@ export type LessonActivitiesDraft =
       reason: string;
     };
 
-async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      ownerId: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
-        where: CURRENT_STEPS,
-      },
-      summary: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
-}
+type Plan = { changes: PlannedActivityChange[]; spec: LessonSpec };
 
-const QUESTION_KINDS: ReadonlySet<StepKind> = new Set(["check", "typedAnswer"]);
+/** What a lesson's planned activities were drafted from, carried from one stage to the next. */
+type Source = { key: string; lessonId: string };
 
-type StoredLesson = NonNullable<Awaited<ReturnType<typeof findLesson>>>;
-type StoredStep = StoredLesson["steps"][number];
+/**
+ * Where drafting one lesson stands between model calls. Each `advanceLessonActivitiesDraft` makes
+ * at most one, so a workflow step runs one advance, and `costUsd` adds up what the calls cost.
+ */
+export type LessonActivitiesDraftState = { costUsd: number } & (
+  | { stage: "start"; lessonId: string }
+  | ({ stage: "plan" } & Source)
+  | ({ stage: "write"; plan: Plan; firstTry: WrittenActivity[] | null } & Source)
+  | ({
+      stage: "check";
+      plan: Plan;
+      firstTry: WrittenActivity[] | null;
+      indexes: number[];
+      model: string;
+      written: Awaited<ReturnType<typeof writeActivities>>["written"];
+    } & Source)
+  | ({ stage: "review"; plan: Plan; activities: WrittenActivity[] } & Source)
+  | LanguageDraftState
+  | { stage: "done"; lessonId: string; key: string | null; outcome: LessonActivitiesDraft }
+);
+
+export type FinishedLessonActivitiesDraft = Extract<LessonActivitiesDraftState, { stage: "done" }>;
 
 async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
   if (!lesson || lesson.ownerId || lesson.visibility === "private") {
@@ -85,210 +98,157 @@ async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
     : null;
 }
 
-function toFixScreens({
-  kept,
-  steps,
-}: {
-  kept: ReadonlyMap<number, object>;
-  steps: readonly StoredStep[];
-}): ScreenEntry[] {
-  return steps.map((step, index) => {
-    const content = kept.get(index);
-
-    if (!content) {
-      return { id: step.id };
-    }
-
-    // A new picture is drawn at proposal only when the screen asks for it.
-    const image = getStepImageRequest({ content, kind: "activity" });
-
-    return {
-      content,
-      idea: readSavedStepMarks(step.marks)?.ideaIndex ?? null,
-      kind: "activity",
-      ...(image
-        ? {
-            picture: {
-              alt: image.alt,
-              prompt: image.prompt,
-              ...(image.parts ? { parts: image.parts } : {}),
-            },
-          }
-        : {}),
-      ...(step.skillId ? { skillId: step.skillId } : {}),
-    };
-  });
-}
-
-function describeReason(added: readonly { template: string }[]): string {
-  const templates = [...new Set(added.map(({ template }) => template))].join(" and ");
-
-  return `Lets the learner do the lesson's skill in ${templates}, as lessons written since activities became common do, keeping every other screen.`;
-}
-
-function skipped(lessonId: string, reason: string): LessonActivitiesDraft {
-  return { lessonId, reason, status: "skipped" };
-}
+type Path = { key: string; path: "lesson" | "language" } | { skip: string };
 
 /**
- * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
- * of its practice screens become the activity built for the skill, the writer writes only those,
- * core validates them and runs their programs, and the lesson check reviews the result. Returns the
- * `setPlan` and `setScreens` fix that adds them, keeping every other screen. A language lesson gets
- * the dialogue and pattern table it lacks instead. Nothing is saved: a staff person proposes the fix
- * and another approves it.
+ * What the draft would be made from, or why the lesson can't get one. `key` fingerprints it: a
+ * language lesson's words and sentences count, since its writer reads them.
  */
-export async function draftLessonActivities({
-  analytics,
-  lessonId,
-}: {
-  analytics?: Analytics;
-  lessonId: string;
-}): Promise<LessonActivitiesDraft> {
+async function readPath(lessonId: string): Promise<Path> {
   const lesson = await findLesson(lessonId);
   const skip = await findSkipReason(lessonId, lesson);
 
   if (!lesson || skip) {
-    return skipped(lessonId, skip ?? "Not a Library lesson.");
+    return { skip: skip ?? "Not a Library lesson." };
   }
 
   const base = await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 });
 
   if (!base) {
-    return skipped(lessonId, "Not written yet.");
+    return { skip: "Not written yet." };
   }
 
   if (lesson.targetLanguage) {
-    return draftLanguageActivities({ analytics, base, lessonId });
+    return prepareLanguageDraft({ base, lessonId });
   }
 
   const inputs = await loadPublishedLessonInputs(lessonId);
 
   if (!inputs) {
-    return skipped(lessonId, "Has no lesson plan, as a challenge lesson.");
+    return { skip: "Has no lesson plan, as a challenge lesson." };
   }
 
   if (inputs.spec.screens.length !== lesson.steps.length) {
-    return skipped(lessonId, "Its screens no longer follow its plan one to one.");
+    return { skip: "Its screens no longer follow its plan one to one." };
   }
 
-  return claimLessonActivitiesDraft({
-    base,
-    draft: () => writeDraft({ analytics, inputs, lesson, lessonId }),
-    lessonId,
-  });
+  return { key: base, path: "lesson" };
 }
 
-async function writeDraft({
+/** The key a draft of the lesson would be saved under now, or null when it can't get one. */
+async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
+  const path = await readPath(lessonId);
+  return "key" in path ? path.key : null;
+}
+
+/**
+ * The fingerprint a draft of the lesson would carry now, without the checks drafting it needs: a
+ * draft whose fingerprint differs was made from content that changed since.
+ */
+export async function readLessonActivitiesSource(lessonId: string): Promise<string | null> {
+  const lesson = await prisma.lesson.findUnique({
+    select: {
+      steps: { select: { version: true }, take: 1, where: CURRENT_STEPS },
+      targetLanguage: true,
+    },
+    where: { id: lessonId },
+  });
+
+  const base = lesson
+    ? await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 })
+    : null;
+
+  if (!lesson || !base) {
+    return null;
+  }
+
+  return lesson.targetLanguage ? readLanguageDraftKey({ base, lessonId }) : base;
+}
+
+function isSavedDraft(stored: unknown): stored is LessonActivitiesDraft {
+  return typeof stored === "object" && stored !== null && "status" in stored;
+}
+
+async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
+  const path = await readPath(lessonId);
+
+  if ("skip" in path) {
+    return done({ costUsd: 0, key: null, lessonId, outcome: skipped(lessonId, path.skip) });
+  }
+
+  const saved = await prisma.lessonActivityDraft.findUnique({
+    select: { draft: true },
+    where: { source: { base: path.key, lessonId } },
+  });
+
+  if (isSavedDraft(saved?.draft)) {
+    return done({ costUsd: 0, key: path.key, lessonId, outcome: saved.draft });
+  }
+
+  const stage = path.path === "language" ? "languageWrite" : "plan";
+  return { costUsd: 0, key: path.key, lessonId, stage };
+}
+
+/**
+ * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
+ * of its practice screens become the activity built for the skill, the writer writes only those (once
+ * more those whose content or programs fail), and the lesson check reviews the result. A language
+ * lesson gets the dialogue and pattern table it lacks instead. Each call takes one stage and makes at
+ * most one model call, so a workflow step runs each. A lesson drafted before, unchanged since,
+ * replays its draft. Nothing changes in the lesson: a staff person proposes the fix and another
+ * approves it.
+ */
+export function advanceLessonActivitiesDraft({
   analytics,
-  inputs,
-  lesson,
-  lessonId,
+  state,
 }: {
   analytics?: Analytics;
-  inputs: LessonWritingInputs;
-  lesson: StoredLesson;
-  lessonId: string;
-}): Promise<LessonActivitiesDraft> {
-  const { steps } = lesson;
-  const screens = steps.map((step) => ({ content: step.content, kind: step.kind }));
+  state: LessonActivitiesDraftState;
+}): Promise<LessonActivitiesDraftState> {
+  switch (state.stage) {
+    case "start":
+      return start(state.lessonId);
+    case "plan":
+      return planStage(state, analytics);
+    case "write":
+      return writeStage(state, analytics);
+    case "check":
+      return checkStage(state);
+    case "review":
+      return reviewStage(state, analytics);
+    case "languageWrite":
+      return writeLanguageDraft({ analytics, state });
+    case "languageCheck":
+      return checkLanguageDraft({ analytics, state });
+    case "done":
+      return Promise.resolve(state);
+    default:
+      return state satisfies never;
+  }
+}
 
-  const plan = await planLessonActivities({
-    activityTemplates: listPlannerTemplates(),
-    analytics,
-    chapterTitle: inputs.chapterTitle,
-    courseTitle: inputs.courseTitle,
-    exams: inputs.exams,
-    language: inputs.language,
-    level: inputs.level,
-    screens,
-    serviceTier: ACTIVITY_SERVICE_TIER,
-    spec: inputs.spec,
-  });
+/**
+ * Keeps a finished draft so drafting the lesson again replays it, unless the lesson changed while
+ * it was drafted, which makes it skipped. A draft that failed isn't kept, so it's drafted again.
+ */
+export async function saveLessonActivitiesDraft(
+  state: FinishedLessonActivitiesDraft,
+): Promise<LessonActivitiesDraft> {
+  const { key, lessonId, outcome } = state;
 
-  // A staff fix may have reordered the live screens since the plan was written: only a live question
-  // is replaced, never the explanation that took its place.
-  const changes = plan.data.changes.filter(({ index }) =>
-    QUESTION_KINDS.has(steps[index]?.kind ?? "summary"),
-  );
-
-  if (changes.length === 0) {
-    return skipped(lessonId, "No practice screen fits an activity: its skills aren't done in one.");
+  if (key === null) {
+    return outcome;
   }
 
-  const context = toWritingContext({
-    ...inputs,
-    activityTemplates: describeActivityTemplates(
-      plan.data.spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
-    ),
-    spec: plan.data.spec,
-  });
-
-  const activities = await writeCheckedActivities({
-    analytics,
-    context,
-    indexes: changes.map(({ index }) => index),
-    screens,
-  });
-
-  const valid = new Map(
-    activities.flatMap(({ converted, index, problems }) =>
-      problems.length === 0 && converted.ok ? [[index, converted.content] as const] : [],
-    ),
-  );
-
-  const codeDropped = activities.flatMap(({ index, problems }) =>
-    problems.length > 0 ? [`Screen ${index + 1} was left out: ${problems.join("; ")}`] : [],
-  );
-
-  if (valid.size === 0) {
-    return skipped(lessonId, codeDropped.join(" "));
+  if ((await readLessonActivitiesKey(lessonId)) !== key) {
+    return skipped(lessonId, "It changed while it was drafted. Draft it again.");
   }
 
-  const writerModel = activities.find(({ index }) => valid.has(index))?.model ?? "";
-
-  const review = await reviewActivities({
-    analytics,
-    context: {
-      ...context,
-      spec: keepChanges({
-        kept: new Set(valid.keys()),
-        original: inputs.spec,
-        revised: plan.data.spec,
-      }),
-    },
-    steps,
-    summary: lesson.summary,
-    valid,
-    writerModel,
+  await prisma.lessonActivityDraft.upsert({
+    create: { base: key, draft: outcome, lessonId },
+    update: { draft: outcome },
+    where: { source: { base: key, lessonId } },
   });
 
-  const { findings, kept } = review;
-  const dropped = [...codeDropped, ...review.dropped];
-
-  if (kept.size === 0) {
-    return skipped(lessonId, dropped.join(" "));
-  }
-
-  const added = changes
-    .filter(({ index }) => kept.has(index))
-    .map(({ activityTemplate, index }: PlannedActivityChange) => ({
-      screen: index + 1,
-      template: activityTemplate,
-    }));
-
-  return {
-    added,
-    dropped,
-    findings,
-    lessonId,
-    reason: describeReason(added),
-    setPlan: keepChanges({
-      kept: new Set(kept.keys()),
-      original: inputs.spec,
-      revised: plan.data.spec,
-    }),
-    setScreens: { screens: toFixScreens({ kept, steps }), version: steps[0]?.version ?? 1 },
-    status: "drafted",
-  };
+  return outcome;
 }

@@ -1,11 +1,10 @@
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { requestGoalMindMaps } from "@zoonk/core/mind-maps/request-goal-mind-maps";
 import { NextResponse } from "next/server";
-
-const ACCEPTED = 202;
 
 async function createGoalMindMapGenerations(
   _request: Request,
@@ -19,7 +18,7 @@ async function createGoalMindMapGenerations(
     return learnerAccessError(result.status);
   }
 
-  return NextResponse.json(result.generations, { status: ACCEPTED });
+  return NextResponse.json(result.generations, { status: httpStatus.accepted });
 }
 
 export const POST = withApiErrorBoundary(createGoalMindMapGenerations);

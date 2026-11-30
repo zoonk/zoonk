@@ -52,6 +52,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Skill: ["identityKey"],
   Source: ["identityKey", "contentHash", "unnoticedFromHash"],
   SourceChangeNotice: ["previousHash", "contentHash"],
+  StaffJob: ["key"],
   StepExampleLine: ["contextKey"],
   StepSource: ["contentHash"],
   StepVariant: ["key"],

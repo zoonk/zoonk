@@ -5,9 +5,16 @@ import { examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
+import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
-import { parseFields, parseOrder, parseWhereOptions, parseWholeNumber } from "./query-options.ts";
+import {
+  countCommand,
+  parseFields,
+  parseOrder,
+  parseWhereOptions,
+  parseWholeNumber,
+} from "./query-options.ts";
 import { writingRepairCommand } from "./writing-repair.ts";
 
 export type ApiRequest =
@@ -18,6 +25,7 @@ export type Command =
   | { name: "help" }
   | { name: "login"; repair?: true }
   | { name: "logout" }
+  | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
 type RequestCommand = Extract<Command, { name: "request" }>;
@@ -27,15 +35,20 @@ type Options = {
   apply?: boolean;
   batch?: string;
   breadth?: string;
+  by?: string;
   check?: boolean;
   choice?: string;
   country?: string;
   fields?: string;
+  "ids-file"?: string;
   limit?: string;
   offset?: string;
   order?: string;
+  out?: string;
   reason?: string;
   repair?: boolean;
+  resume?: string;
+  sum?: string;
   "voiced-before"?: string;
   where?: string[];
 };
@@ -102,11 +115,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff lesson-activities",
-    {
-      arguments: "at least one",
-      build: (lessonIds) => post("/staff/lesson-activities", { lessonIds }),
-      options: [],
-    },
+    { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
   ],
   [
     "staff models",
@@ -206,12 +215,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff count",
-    {
-      arguments: 1,
-      build: ([model], { where }) =>
-        post("/staff/records/count", { model, where: parseWhereOptions(where) }),
-      options: ["where"],
-    },
+    { arguments: 1, build: countCommand, options: ["where", "by", "limit", "offset", "sum"] },
   ],
 ]);
 
@@ -283,16 +287,21 @@ function parseCommandLine(argv: string[]) {
         apply: { type: "boolean" },
         batch: { type: "string" },
         breadth: { type: "string" },
+        by: { type: "string" },
         check: { type: "boolean" },
         choice: { type: "string" },
         country: { type: "string" },
         fields: { type: "string" },
         help: { short: "h", type: "boolean" },
+        "ids-file": { type: "string" },
         limit: { type: "string" },
         offset: { type: "string" },
         order: { type: "string" },
+        out: { type: "string" },
         reason: { type: "string" },
         repair: { type: "boolean" },
+        resume: { type: "string" },
+        sum: { type: "string" },
         "voiced-before": { type: "string" },
         where: { multiple: true, type: "string" },
       },
