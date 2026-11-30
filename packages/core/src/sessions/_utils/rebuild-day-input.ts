@@ -1,5 +1,10 @@
 import { type StudySessionBlock } from "@zoonk/db";
-import { getBlockItemIds, isRemedialPractice, readBlockPayload } from "../block-payload";
+import {
+  getBlockItemIds,
+  isMapReview,
+  isRemedialPractice,
+  readBlockPayload,
+} from "../block-payload";
 import { getSessionDayMinutes } from "../fresh-start";
 import { type PlannedLesson, type SessionBuildInput, buildSessionBlocks } from "../session-builder";
 import { getSessionUsedMinutes } from "../session-minutes";
@@ -73,8 +78,15 @@ function withoutKept({
   session: OpenedDay;
 }): SessionBuildInput {
   const kinds = new Set(
-    kept.filter((block) => !isRemedialPractice(readBlockPayload(block))).map(({ kind }) => kind),
+    kept
+      .filter((block) => {
+        const payload = readBlockPayload(block);
+        return !isRemedialPractice(payload) && !isMapReview(payload);
+      })
+      .map(({ kind }) => kind),
   );
+
+  const keptMapReview = kept.some((block) => isMapReview(readBlockPayload(block)));
 
   const mistakes = getSessionUsedMinutes(
     kept.filter((block) => readBlockPayload(block).mistakeIds.length > 0),
@@ -137,6 +149,7 @@ function withoutKept({
       })),
     fillLessons: !replacedOnlyLesson && input.fillLessons ? newLessons(input.fillLessons) : [],
     lessons: replacedOnlyLesson ? [] : newLessons(input.lessons),
+    maps: keptMapReview ? undefined : input.maps,
     openedPractice: getOpenedPractice({ kept, session, teachingMinutes: teaching }),
     placementItemIds: kinds.has("review") ? [] : input.placementItemIds,
     practice: input.practice.filter((item) => !itemIds.has(item.itemId)),
