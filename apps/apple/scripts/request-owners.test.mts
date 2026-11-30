@@ -37,14 +37,14 @@ const OWNERS: Record<string, string> = {
   "Features/Exam/WrittenProjection.swift: writing":
     "Write's own button, in a bottom bar or a sheet's footer, outside any split.",
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
-  "Features/MindMaps/MindMapReader.swift: finishing":
-    "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/GoalContent/ChapterScreen.swift: practicing":
     "The chapter page, which holds its PaneSplit.",
   "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start":
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: restoring":
     "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
+  "Features/MindMaps/MindMapReader.swift: finishing":
+    "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: startingOver": "Goal setup's steps have no split.",
