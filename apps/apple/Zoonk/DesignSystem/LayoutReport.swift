@@ -36,6 +36,22 @@ enum LayoutRole: String {
 /// Debug builds measure what the shared pieces laid out, for a capture of the screen
 /// (`Testing/LayoutCapture.swift`); a release build reports nothing and changes nothing.
 extension View {
+  func layoutCard() -> some View {
+    #if DEBUG
+      modifier(LayoutCardReporter())
+    #else
+      self
+    #endif
+  }
+
+  func layoutCellControl(_ variant: String) -> some View {
+    #if DEBUG
+      modifier(LayoutActionReporter(variant: variant, isCellControl: true))
+    #else
+      self
+    #endif
+  }
+
   /// A row of `piece`: the parts inside it are its parts.
   func layoutRow(_ piece: LayoutPiece) -> some View {
     #if DEBUG

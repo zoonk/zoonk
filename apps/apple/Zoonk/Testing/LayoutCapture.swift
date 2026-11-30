@@ -24,6 +24,7 @@
       case part(LayoutPart)
       case action(String)
       case anchor(String)
+      case card
       case sectionText
       case surface
     }
@@ -39,6 +40,7 @@
       var order: Int
       var row: UUID?
       var surface: UUID?
+      var card: UUID?
       var anchor: String?
       var frame: CGRect = .null
       var baseline: CGFloat?
@@ -58,6 +60,7 @@
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
       var disabled = false
+      var isCellControl = false
       /// A view of UIKit's inside this one, whose superviews are the views that really hold it: the
       /// scroll views and other clipping views that can cut it.
       weak var host: UIView?
@@ -78,6 +81,7 @@
   }
 
   extension EnvironmentValues {
+    @Entry var layoutCardID: UUID?
     @Entry var layoutRowID: UUID?
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
@@ -276,9 +280,28 @@
     }
   }
 
+  struct LayoutCardReporter: ViewModifier {
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+      if LayoutCapture.isOn {
+        content
+          .environment(\.layoutCardID, id)
+          .probes { frame in
+            LayoutRegistry.shared.update(id, kind: .card) { $0.frame = frame }
+          } host: { host in
+            LayoutRegistry.shared.update(id, kind: .card) { $0.host = host }
+          }
+      } else {
+        content
+      }
+    }
+  }
+
   struct LayoutRowReporter: ViewModifier {
     let piece: LayoutPiece
 
+    @Environment(\.layoutCardID) private var card
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutNestID) private var nest
     @State private var id = UUID()
@@ -307,6 +330,7 @@
 
     private func update(_ change: (inout LayoutRegistry.Record) -> Void) {
       LayoutRegistry.shared.update(id, kind: .row(piece)) {
+        $0.card = card
         $0.surface = surface
         $0.nest = nest
         change(&$0)
@@ -390,6 +414,7 @@
 
   struct LayoutActionReporter: ViewModifier {
     let variant: String
+    var isCellControl = false
 
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutAnchor) private var anchor
@@ -405,6 +430,7 @@
               $0.surface = surface
               $0.anchor = anchor
               $0.disabled = !isEnabled
+              $0.isCellControl = isCellControl
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.host = host }
@@ -949,6 +975,12 @@
       let surface: UUID?
     }
 
+    private struct CardCell {
+      let id: UUID
+      let innerFrame: CGRect
+      let piece: LayoutPiece
+    }
+
     mutating func elements() -> [[String: Any]] {
       var out: [[String: Any]] = []
       var groupIDs: [String: String] = [:]
@@ -966,6 +998,17 @@
         return (entry.id, entry.record, piece)
       }
       let inCells = declared.map { cells.cell(containing: $0.1.frame) }
+      let cardFrames = Dictionary(
+        uniqueKeysWithValues: records.filter { $0.record.kind == .card }.map {
+          ($0.id, $0.record.frame)
+        })
+      let cardOfCell = Dictionary(
+        declared.indices.compactMap { index -> (String, CardCell)? in
+          let (_, record, piece) = declared[index]
+          guard let cell = inCells[index], let card = record.card, let frame = cardFrames[card]
+          else { return nil }
+          return (cellKey(cell), CardCell(id: card, innerFrame: frame, piece: piece))
+        }, uniquingKeysWith: { first, _ in first })
       // A fold's open rows are a group of their own in their section, as the web's are.
       let nestOfCell = Dictionary(
         declared.indices.compactMap { index -> (String, UUID)? in
@@ -993,7 +1036,15 @@
       }
 
       func groupKey(_ cell: ListCells.Cell) -> String {
-        nestOfCell[cellKey(cell)].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+        let key = cellKey(cell)
+        let section = nestOfCell[key].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+        guard let card = cardOfCell[key] else { return section }
+        let cardGroup = card.piece == .choiceList ? card.piece.rawValue : card.id.uuidString
+        return "\(section).card.\(cardGroup)"
+      }
+
+      func contentEnd(_ cell: ListCells.Cell) -> CGFloat {
+        cardOfCell[cellKey(cell)]?.innerFrame.maxX ?? cell.contentEnd
       }
 
       func sectionGroup(_ cell: ListCells.Cell, piece: String) -> String {
@@ -1001,7 +1052,7 @@
         let inGroup = cells.cells.filter { $0.section == cell.section && groupKey($0) == key }
         return group(
           key, piece: piece, frames: inGroup.map(\.frame),
-          endEdge: inGroup.map(\.contentEnd).max() ?? cell.frame.maxX, source: nil)
+          endEdge: inGroup.map(contentEnd).max() ?? cell.frame.maxX, source: nil)
       }
 
       let columns = Dictionary(grouping: cells.cells, by: \.section).mapValues {
@@ -1020,7 +1071,9 @@
         var frame = cell.frame
 
         for next in column[(index + 1)...] {
-          guard !around.contains(groupKey(next)), next.frame.minY - frame.maxY <= 0.5 else { break }
+          guard nestOfCell[cellKey(next)] != nil, !around.contains(groupKey(next)),
+            next.frame.minY - frame.maxY <= 0.5
+          else { break }
           frame = frame.union(next.frame)
         }
 
@@ -1059,9 +1112,10 @@
         declaredRows[id] = row
         // A cell with one declared row is that row; nested rows in a cell keep their own frames.
         let alone = declaredPerCell[cellKey(cell)] == 1
+        let rowBounds = cardOfCell[cellKey(cell)] == nil ? held(cell) : cell.frame
         addRow(
-          row, piece: piece.rawValue, bounds: alone ? held(cell) : record.frame,
-          endEdge: cell.contentEnd, flow: cell.section, stacked: record.stacked, cell: cell)
+          row, piece: piece.rawValue, bounds: alone ? rowBounds : record.frame,
+          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked, cell: cell)
       }
 
       for (stackIndex, members) in stacks.enumerated() {
@@ -1118,6 +1172,7 @@
 
       let surfaces = surfaces
       var seenParts = Set<String>()
+      var controlCells = Set<String>()
 
       for (index, (id, record)) in records.enumerated() {
         switch record.kind {
@@ -1145,10 +1200,15 @@
           }
           out.append(element)
         case .action(let variant):
+          if record.isCellControl, let host = record.host,
+            let cell = cells.cells.last(where: { host.isDescendant(of: $0.view) })
+          {
+            controlCells.insert(cellKey(cell))
+          }
           let control: [String: Any] = [
             "id": "control\(index)", "piece": "page", "part": "control",
             "group": NSNull(), "row": NSNull(), "bounds": Self.bounds(record.frame),
-            "ink": Self.bounds(record.frame), "variant": "button",
+            "ink": Self.bounds(record.frame), "variant": record.isCellControl ? variant : "button",
             "surface": record.surface.flatMap { surfaces[$0] } ?? "page",
           ]
           out.append(control)
@@ -1179,12 +1239,13 @@
             "row": NSNull(), "bounds": Self.bounds(record.frame), "ink": "not measured",
             "anchor": name, "name": name,
           ])
-        case .row, .sectionText:
+        case .row, .card, .sectionText:
           continue
         }
       }
 
-      let systemEnds = systemEnds(rowsByCell: rowsByCell, cellKey: cellKey)
+      let systemEnds = systemEnds(
+        rowsByCell: rowsByCell, cardCells: Set(cardOfCell.keys), cellKey: cellKey)
       let nativeEndRows = Set(
         systemEnds.compactMap { end in
           end["ink"] is [Double] ? end["row"] as? String : nil
@@ -1205,7 +1266,8 @@
         }, uniquingKeysWith: { first, _ in first })
       out.append(
         contentsOf: otherCells(
-          reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
+          reported: Set(rowsByCell.keys).union(controlCells), sectionText: sectionText,
+          groups: groupIDs,
           cellKey: cellKey))
       let slots = Self.keptSlots(out)
 
@@ -1381,13 +1443,16 @@
     /// room is read on the right only, so a right-to-left row's end is "not measured" (no language
     /// the app ships is right to left).
     private mutating func systemEnds(
-      rowsByCell: [String: [Row]], cellKey: (ListCells.Cell) -> String
+      rowsByCell: [String: [Row]], cardCells: Set<String>, cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
       let glyphLimit = UIFontMetrics(forTextStyle: .body).scaledValue(
         for: 24, compatibleWith: window.traitCollection)
 
       return cells.cells.compactMap { cell in
-        guard let rows = rowsByCell[cellKey(cell)], !rows.isEmpty else { return nil }
+        let key = cellKey(cell)
+        guard !cardCells.contains(key), let rows = rowsByCell[key], !rows.isEmpty else {
+          return nil
+        }
 
         let contentEnd = records.filter {
           if case .part(let part) = $0.record.kind, part != .holder {

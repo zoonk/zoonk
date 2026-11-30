@@ -80,6 +80,7 @@ private struct PlanExamChoiceSection: View {
       } label: {
         Text(choice.group)
       }
+      .layoutCellControl("picker")
     } header: {
       SectionTitle(Text.examChoiceQuestion(group: choice.group, take: choice.take))
     }
@@ -219,6 +220,7 @@ private struct PlanFocusSection: View {
       }
     }
     .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
+    .layoutCellControl("button")
   }
 
   /// What the area holds, and once it's picked, the part of it the learner named.

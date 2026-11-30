@@ -174,24 +174,4 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/fr/plan",
     words: "Teste tes connaissances",
   },
-  {
-    configuration: "phone touch",
-    issue: 3611,
-    maxMeasured: 32,
-    piece: "list-group",
-    reason:
-      "iOS reads Adjust plan's Focus test card and subject cards as one list: the card's icon puts its title after theirs, on main too",
-    relation: "label-start",
-    scenario: "adjust-exam-full-iphone",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3611,
-    maxMeasured: 16,
-    piece: "list-group",
-    reason:
-      "iOS reads Adjust plan's Focus test card and subject cards as one list: each card ends inside its card, on main too",
-    relation: "end-edge",
-    scenario: "adjust-exam-full-iphone",
-  },
 ];
