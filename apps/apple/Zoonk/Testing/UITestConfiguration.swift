@@ -6,8 +6,12 @@
     let dependencies: AppDependencies
     var fixtureFailure: String?
 
+    nonisolated static var isEnabled: Bool {
+      ProcessInfo.processInfo.arguments.contains("--ui-testing")
+    }
+
     static var current: UITestConfiguration? {
-      guard ProcessInfo.processInfo.arguments.contains("--ui-testing") else {
+      guard isEnabled else {
         return nil
       }
 
@@ -47,15 +51,16 @@
           learnerSummaryAPI: summary.map {
             UITestLearnerSummaryAPI(summary: makeLearnerSummary($0))
           },
-          progressAPI: try progressAPI(from: fixtures),
+          progressAPI: try progressAPI(from: fixtures, clients: clients),
           tutorAPI: buddyStatus.map { _ in UITestTutorAPI() }))
     }
 
-    private static func progressAPI(from fixtures: UITestFixtures) throws -> any ProgressAPIClient {
+    private static func progressAPI(
+      from fixtures: UITestFixtures, clients: APIClientFactory
+    ) throws -> any ProgressAPIClient {
       guard
         let snapshot = try fixtures.decode(UITestProgressSnapshot.self, "ZOONK_UI_TEST_PROGRESS")
       else {
-        let clients = APIClientFactory.live(baseURL: AppConfiguration.current.apiBaseURL)
         return ProgressAPI(clients: clients)
       }
 

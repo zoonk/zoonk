@@ -278,8 +278,6 @@ final class ZoonkUITests: XCTestCase {
   private func makeApp(for scenario: UITestScenario) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments += ["--ui-testing"]
-    // Reads without a fixture fail as offline, whatever runs on the machine.
-    app.launchEnvironment["ZOONK_API_BASE_URL"] = "http://127.0.0.1:1"
     app.launchEnvironment["ZOONK_UI_TEST_ACCOUNT"] = uiTestAccountJSON
     app.launchEnvironment["ZOONK_UI_TEST_SUMMARY"] = learnerSummaryUITestJSON
     app.launchEnvironment["ZOONK_UI_TEST_BUDDY"] = buddyStatusUITestJSON
