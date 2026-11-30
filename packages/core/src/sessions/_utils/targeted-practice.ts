@@ -87,6 +87,7 @@ async function addToLockedSession({
         answeredItemIds: new Set(),
         block: reused,
         blocks: session.blocks,
+        goalKind: session.goal?.kind ?? null,
       }),
       sessionId: session.id,
       status: "ready",

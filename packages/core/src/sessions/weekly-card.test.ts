@@ -62,6 +62,7 @@ describe("Today's arrived weekly card", () => {
 
     const expected = {
       access: card.access,
+      call: card.call,
       date: card.date,
       kind: card.kind,
       planItemId: card.planItemId,

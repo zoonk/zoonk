@@ -13,7 +13,7 @@ import {
 } from "../../language/conversations/conversation-contract";
 import { getCheckpointMinutes } from "../../language/conversations/conversation-rules";
 import { type ChallengeCall } from "../challenge-contract";
-import { type OwnedChallenge, isLanguageCall } from "./owned-challenge";
+import { type OwnedChallenge } from "./owned-challenge";
 
 function toGoals(scenario: ConversationScenario | null): ChallengeCall["goals"] {
   return scenario?.objectives.map(({ description, label }) => ({ description, label })) ?? null;
@@ -49,18 +49,20 @@ async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | n
   };
 }
 
-/** Read-only; returns null for non-language challenges. */
+/** Read-only; returns null for challenges played with questions. */
 export async function loadChallengeCall({
   blockId,
+  call,
   challenge,
 }: {
   blockId: string | null;
+  call: boolean;
   challenge: OwnedChallenge;
 }): Promise<ChallengeCall | null> {
   const { goal, item, userId } = challenge;
   const { targetLanguage } = goal;
 
-  if (!isLanguageCall(challenge) || !targetLanguage) {
+  if (!call || !targetLanguage) {
     return null;
   }
 

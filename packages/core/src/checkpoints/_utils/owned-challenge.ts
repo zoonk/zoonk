@@ -12,6 +12,8 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getSession } from "../../users/get-session";
+import { readSavedWeeklyFormat } from "./load-weekly-challenge";
+import { isWeeklyCall } from "./weekly-call";
 
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint", "mock"];
 
@@ -88,8 +90,26 @@ export async function findOwnedChallenge({
   };
 }
 
-export function isLanguageCall({ goal, item }: Pick<OwnedChallenge, "goal" | "item">): boolean {
-  return goal.kind === "language" && item.kind === "boss";
+/** A weekly challenge is what its saved block was built as; with no block yet, what today's build would decide. */
+export async function isChallengeCall({
+  block,
+  challenge,
+}: {
+  block: Pick<StudySessionBlock, "kind" | "payload" | "status"> | null | undefined;
+  challenge: Pick<OwnedChallenge, "goal" | "item" | "userId">;
+}): Promise<boolean> {
+  const { goal, item, userId } = challenge;
+
+  if (item.kind !== "checkpoint") {
+    return goal.kind === "language" && item.kind === "boss";
+  }
+
+  if (!block) {
+    return isWeeklyCall({ goal, userId });
+  }
+
+  const saved = await readSavedWeeklyFormat({ block, goal });
+  return saved.call;
 }
 
 export type ChallengeBlock = StudySessionBlock & { session: StudySession };

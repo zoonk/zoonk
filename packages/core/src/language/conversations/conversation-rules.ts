@@ -1,6 +1,6 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getPassMark, hasPassedCheckpoint } from "../../checkpoints/checkpoint-rules";
-import { EMPTY_OUTCOME, getOutcomeBonus } from "../../sessions/brain-power";
+import { type CheckpointKind, EMPTY_OUTCOME, getOutcomeBonus } from "../../sessions/brain-power";
 
 const CHECKPOINT_MINUTES: Readonly<Record<CefrLevel, number>> = {
   A1: 2,
@@ -61,7 +61,7 @@ export function getConversationBrainPower({
   checkpoint,
   objectivesMet,
 }: {
-  checkpoint: { kind: "boss" | "finalBoss"; passed: boolean } | null;
+  checkpoint: { kind: CheckpointKind; passed: boolean } | null;
   objectivesMet: number;
 }): number {
   return objectivesMet * POINTS_PER_OBJECTIVE + getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint });

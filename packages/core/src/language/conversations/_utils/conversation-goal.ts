@@ -9,7 +9,7 @@ export async function getSpeakingLevel({
   targetLanguage,
   userId,
 }: {
-  goal: Goal | null;
+  goal: Pick<Goal, "details"> | null;
   targetLanguage: string;
   userId: string;
 }): Promise<CefrLevel> {
@@ -25,7 +25,7 @@ export function toSpeakingLevel({
   goal,
   score,
 }: {
-  goal: Goal | null;
+  goal: Pick<Goal, "details"> | null;
   score: number | null;
 }): CefrLevel {
   return toCefrLevel(score ?? getStartScore({ details: readGoalDetails(goal), skill: "speaking" }));

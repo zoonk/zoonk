@@ -1,6 +1,8 @@
 import "server-only";
 import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { isWeeklyCall } from "../../checkpoints/_utils/weekly-call";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { listClaimed } from "../../learner/_utils/skill-claims";
@@ -137,6 +139,7 @@ export async function loadPlannerInputs({
     startLessonId,
     currentLanguageLevel,
     mockMisses,
+    weeklyCall,
   ] = await Promise.all([
     loadGoalPlannerLessons({ goal, graph, userId }),
     loadSkillPrerequisites(skillIds),
@@ -154,6 +157,7 @@ export async function loadPlannerInputs({
     findWrittenStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
+    isWeeklyCall({ goal, userId }),
   ]);
 
   const { writingNotice, writtenSkillIds, ...examFacts } = exam;
@@ -201,6 +205,8 @@ export async function loadPlannerInputs({
     startLessonId,
     strongAreas: new Set([...strongAreas].toSorted()),
     unprovenWrittenSkillIds,
+    // Absent for a weekly challenge of questions, so those plans keep the inputs key they were saved with.
+    ...(weeklyCall && { weeklyCheckpointMinutes: CHECKPOINT_CALL_BLOCK_MINUTES }),
     writtenSkillIds,
     ...examFacts,
     ...(writing && { writing }),

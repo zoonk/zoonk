@@ -208,6 +208,22 @@ class ChallengeScreenshots {
             ),
         )
 
+    private val call =
+        com.zoonk.api.ApiJson.parseToJsonElement(
+            """{"goals":[{"description":"Ask if the flat is still free","label":"Is it available?"},""" +
+                """{"description":"Set a time to see the flat","label":"Book a viewing"}],""" +
+                """"level":"A2","minutes":2,"targetLanguage":"en","title":"Call to book a viewing"}""",
+        )
+
+    private val weeklyCall =
+        arrayOf<Pair<String, Any?>>(
+            "kind" to "weekly",
+            "passMark" to null,
+            "questions" to 0,
+            "topics" to JsonArray(emptyList()),
+            "call" to call,
+        )
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneTrickster() = show("phone-trickster")
@@ -219,6 +235,34 @@ class ChallengeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneWeekly() = show("phone-weekly", "kind" to "weekly", "startTime" to "09:00", "canMove" to true, "passMark" to null)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWeeklyCall() = show("phone-weekly-call", *weeklyCall)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun tabletWeeklyCall() = show("tablet-weekly-call", *weeklyCall)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWeeklyCallDone() =
+        show(
+            "phone-weekly-call-done",
+            *weeklyCall,
+            "status" to "done",
+            "result" to
+                com.zoonk.api.ApiJson
+                    .parseToJsonElement("""{"correct":2,"passed":true,"total":3}"""),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phonePhaseCallRematch() = show("phone-phase-call-rematch", "questions" to 0, "rematch" to true, "call" to call)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneTricksterRematch() = show("phone-trickster-rematch", "rematch" to true)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

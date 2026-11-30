@@ -180,14 +180,14 @@ describe("Plus challenge call quota", () => {
     });
 
     await expect(getChallenge({ input: {}, planItemId: item.id })).resolves.toMatchObject({
-      challenge: { locked: true, status: "plusRequired" },
+      challenge: { locked: false, status: "tried" },
       status: "ready",
     });
 
     await prisma.planItem.update({ data: { status: "done" }, where: { id: item.id } });
 
     await expect(getChallenge({ input: {}, planItemId: item.id })).resolves.toMatchObject({
-      challenge: { locked: true, status: "done" },
+      challenge: { locked: false, status: "done" },
       status: "ready",
     });
   });
@@ -217,7 +217,7 @@ describe("Plus challenge call quota", () => {
     });
   });
 
-  it("locks a previously opened challenge call after Plus lapses", async () => {
+  it("keeps a started challenge call open but refuses to connect it after Plus lapses", async () => {
     const { block, conversationId, user } = await reachedChallenge();
 
     await prisma.subscription.updateMany({
@@ -226,7 +226,8 @@ describe("Plus challenge call quota", () => {
     });
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
-      status: "plusRequired",
+      conversationId,
+      status: "ready",
     });
 
     await expect(reserveTestCall(conversationId)).resolves.toStrictEqual({

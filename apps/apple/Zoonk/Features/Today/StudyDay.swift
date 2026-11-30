@@ -331,6 +331,7 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
       let fullLength: Bool
     }
 
+    let call: Bool
     let kind: String
     let mock: Bool
     let mockIdentity: MockIdentity?

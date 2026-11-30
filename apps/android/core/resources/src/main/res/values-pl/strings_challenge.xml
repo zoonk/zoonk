@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "challenge_back_to_today": "37466bc899ab5b315af74da80fec59c8553395ded9628aae2d2b3ef75ef6f603",
+  "challenge_beat_trickster": "3a770e77345358963d7099c6bd7a169daa215b3b5a470a7be9ff6ecd2559b2d5",
   "challenge_call_detail": "516c453bad9b0e1bff6a8646f4478b89a606c2d95829d34fcdabb7849db99c3d",
   "challenge_call_gate": "7b0bed6cee9fec67b8866048db5f23061f0919b0e02b84c80b5963613a9a71df",
   "challenge_call_gate_line": "f6d71a69f61ee2cdc096c587aad2f0cccb35b2134227a8ab853260fab0f9e21b",
@@ -33,7 +34,6 @@
   "challenge_penalty_costs": "2b2da457deb081a56a38e9031a87ecec5647d1a7a50975c678104920a807103e",
   "challenge_prize": "a798dd367dc5e07ab49d6cd55bea6545c7986e4b5414dc78bc9e8e7a647f01ed",
   "challenge_questions": "01ae7a1d41b374b0d4aff4abf978e526a4dc766907316a87a10cb287a2299f0b",
-  "challenge_rematch": "1ea048fa4e041771f0f0e7a11a79f46059c55ffbb64bd8d05eb01f2075fa776b",
   "challenge_result_at_end": "b15e31b8b629fe340b5bcf6d8663b736f0afd34aa6e56d9678413994ac6d123f",
   "challenge_result_right": "42180ab5ae05d8f1c7400dea756d298299d3424641d6d6577184fd3700e96077",
   "challenge_section_questions": "d200efd2ce5bf4da329381a88317c40c8b80fe7a6c781d8c693c8850e93307a0",
@@ -47,13 +47,12 @@
   "challenge_topics_asked": "68a6cbfcc9c678935704dcdd78599fd3fd908bb45160e0da639a037480e28a54",
   "challenge_topics_weekly": "66ea06dd87c5b7226e86a23f688003ddbf5fd1dfa8b3e8c933d23832994c9873",
   "challenge_topics_will_ask": "1a60ae89bcb71f58afe74ecff8b4d8dc6aab6294d5e5557631511e39c24e8853",
-  "challenge_trickster_mixed": "29e6022c80f8bbb2bda1a19124cb25a71fadb96bb4fb1bf4d1a2e3ce57a3af92",
-  "challenge_trickster_recording_count": "fe78708ef3683690e7a3372a0ab8bc9f7ae25156b5cc12d565d4ad951f046507",
-  "challenge_trickster_recordings": "6977216279b5fba4d355b199327cc977ecb94c474274f881f1fa275c2667e985",
-  "challenge_trickster_rule": "aba24865f8a2152596c9a2d16e7f5f2fbe8b821ea5f8a07f059848401ad5de69",
+  "challenge_trickster_learned": "75d65842b9082a98b18074bcb312f47202a94bdff3db994a12551c03e0d1ca13",
+  "challenge_trickster_learned_sized": "f88b8f6926bf445eed73624d55c4e3a3c87c7d1e2b84c509a4bdfcf12c87797c",
+  "challenge_trickster_recordings": "d64f3ad18de83511515426956f983b6379a89d77ed7a64f0708b13cfe441eff8",
+  "challenge_trickster_recordings_sized": "9aac6012de3e6ae33ffea1008c128b28adc4957cf94c2b300394e5286d4efb34",
   "challenge_undo": "bb7ef88ec49b7646a504d88706c1eb1c969a125bc05e743898470d6f51f80d7f",
-  "challenge_weekly_detail": "e86f402318a228369957876b8cc5b172831b5f8a55b02115503299c9278e27f3",
-  "challenge_weekly_rule": "3919a36edc28264e9a2761196a35b27a015b3a4898b674db7a1ad29fdfedb7bd",
+  "challenge_weekly_detail": "e28e94268c74ca61c72214e7966d871840366b64177dea9e23ad74da777819de",
   "challenge_writing": "64d4b05757cfba0ecdda55cb9c84d684c96c0e1ba080f4f5804891bfef96b363",
   "challenge_writing_detail": "1f896104e6aef555feed55dcc9e5f5102fe44dcda3c026961a6d621ba39698ff",
   "challenge_writing_line": "db927c8fed930cdcd19dd629f1039a036210484e0c0b0d58eda9a27afd4f6207",
@@ -67,19 +66,27 @@
     <string name="challenge_writing_line">Wybieramy umiejętności do sprawdzenia…</string>
     <string name="challenge_writing_title">Przygotowujemy twoje wyzwanie</string>
     <string name="challenge_writing_detail">Wyzwanie zacznie się tutaj, gdy będzie gotowe.</string>
-    <!-- %1$s is the challenge's name, like "Phase 2 challenge". -->
-    <string name="challenge_rematch">Nowa próba · %1$s</string>
-    <string name="challenge_trickster_recordings">Pytania do nagrań z tego etapu, odtwarzanych tak jak na egzaminie, bez podpowiedzi.</string>
-    <plurals name="challenge_trickster_recording_count">
-        <item quantity="one">Pytania do %d nagrania z tego etapu, odtwarzanego jak na egzaminie, bez podpowiedzi.</item>
-        <item quantity="few">Pytania do %d nagrań z tego etapu, odtwarzanych jak na egzaminie, bez podpowiedzi.</item>
-        <item quantity="many">Pytania do %d nagrań z tego etapu, odtwarzanych jak na egzaminie, bez podpowiedzi.</item>
-        <item quantity="other">Pytania do %d nagrań z tego etapu, odtwarzanych jak na egzaminie, bez podpowiedzi.</item>
+    <!-- Title of a Trickster duel's intro. -->
+    <string name="challenge_beat_trickster">Pokonaj Spryciarza</string>
+    <!-- What a listening Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_recordings">Pytania do nagrań odtwarzanych tak jak na egzaminie.</string>
+    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_recordings_sized">
+        <item quantity="one">%1$d pytanie z nagrania odtwarzanego tak jak na egzaminie. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="few">%1$d pytania z nagrań odtwarzanych tak jak na egzaminie. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="many">%1$d pytań z nagrań odtwarzanych tak jak na egzaminie. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="other">%1$d pytania z nagrań odtwarzanych tak jak na egzaminie. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
     </plurals>
-    <string name="challenge_trickster_mixed">Różnorodne pytania z tego etapu, bez podpowiedzi.</string>
-    <string name="challenge_trickster_rule">Po każdej odpowiedzi zobaczysz, czy jest poprawna, a na koniec poznasz wyjaśnienia i pułapki, które zastawił. Jeśli wygra, następnego dnia możesz rozegrać rewanż.</string>
-    <string name="challenge_weekly_detail">Pytania z materiału przerobionego w tym tygodniu, bez podpowiedzi.</string>
-    <string name="challenge_weekly_rule">Po każdej odpowiedzi zobaczysz, czy jest poprawna, a wyjaśnienia poznasz na koniec.</string>
+    <!-- What a Trickster duel asks, before its count is known. -->
+    <string name="challenge_trickster_learned">Pytania z nowo poznanego materiału.</string>
+    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
+    <plurals name="challenge_trickster_learned_sized">
+        <item quantity="one">%1$d pytanie z tego, czego właśnie się uczysz. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="few">%1$d pytania z tego, czego właśnie się uczysz. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="many">%1$d pytań z tego, czego właśnie się uczysz. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+        <item quantity="other">%1$d pytania z tego, czego właśnie się uczysz. Odpowiedz poprawnie na %2$s pytań, aby wygrać.</item>
+    </plurals>
+    <string name="challenge_weekly_detail">Pytania o to, czego uczysz się w tym tygodniu.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d pytanie</item>
         <item quantity="few">%d pytania</item>

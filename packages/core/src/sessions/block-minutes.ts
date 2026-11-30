@@ -7,3 +7,7 @@ export const MIN_BLOCK_MINUTES = 3;
 export function toMinutes(value: number): number {
   return Math.max(1, Math.round(value));
 }
+
+export function sumBlockMinutes(blocks: readonly { estimatedMinutes: number | null }[]): number {
+  return blocks.reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0);
+}

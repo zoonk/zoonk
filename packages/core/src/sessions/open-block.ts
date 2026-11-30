@@ -67,6 +67,7 @@ async function loadOpenedBlockViews({
         answeredItemIds: new Set(),
         block,
         blocks,
+        goalKind: session.goal?.kind ?? null,
         preparing: preparing.has(block.position),
         writingTasks,
       }),

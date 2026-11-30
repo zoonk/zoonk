@@ -32,11 +32,25 @@ type BlockCopyInput = Pick<
   | "writingUnit"
 >;
 
+export function isWeeklyCall({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): boolean {
+  return checkpoint?.call === true && checkpoint.kind === "weekly";
+}
+
+export function useWeeklyCallLine(): string {
+  const t = useExtracted();
+
+  return t({
+    description:
+      'Under "Weekly challenge": this week\'s challenge is a live voice call in the language being learned, not questions.',
+    message: "A live call",
+  });
+}
+
 /** A challenge's row has one name, from what the learner does in it. */
 function useCheckpointTitle() {
   const t = useExtracted();
 
-  return ({ checkpoint, questions }: Pick<BlockCopyInput, "checkpoint" | "questions">): string => {
+  return ({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): string => {
     if (checkpoint?.mock) {
       return t("Mock exam");
     }
@@ -45,8 +59,7 @@ function useCheckpointTitle() {
       return t("Weekly challenge");
     }
 
-    // A language plan's challenge is a live call, with no questions.
-    if (questions === 0) {
+    if (checkpoint?.call) {
       return t({
         description: "The name of a study step: a live voice call in the language being learned.",
         message: "Call",
@@ -215,6 +228,7 @@ export function useBlockTitle() {
 
 export function useBlockDetail() {
   const t = useExtracted();
+  const weeklyCallLine = useWeeklyCallLine();
   const remedialLine = useRemedialLine();
   const shortList = useShortList();
   const writingLine = useWritingLine();
@@ -259,7 +273,11 @@ export function useBlockDetail() {
       return writingDetail(block);
     }
 
-    // A call has no questions to count, and its name says what it is.
+    if (isWeeklyCall(block)) {
+      return weeklyCallLine;
+    }
+
+    // A phase's call has no questions to count, and its name says what it is.
     if (block.questions === 0) {
       return null;
     }

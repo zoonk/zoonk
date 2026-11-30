@@ -2,7 +2,7 @@ import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { fillCheckpointQuestions } from "../checkpoints/_utils/fill-checkpoint-questions";
-import { arePhaseChallengesRequired } from "../checkpoints/_utils/phase-challenge-access";
+import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-access";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { startScheduledSitting } from "../exams/mocks/_utils/start-scheduled-mock";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -201,15 +201,9 @@ export async function startStudyBlock({
     return { status: "blockFinished" };
   }
 
-  const checkpoint = readBlockPayload(block).checkpoint;
-
   if (
-    block.kind === "checkpoint" &&
-    checkpoint &&
-    !checkpoint.mock &&
-    checkpoint.kind !== "weekly" &&
     session.goal &&
-    !(await arePhaseChallengesRequired({ goalKind: session.goal.kind, userId }))
+    (await isPhaseChallengeLocked({ block, goalKind: session.goal.kind, userId }))
   ) {
     return { status: "plusRequired" };
   }

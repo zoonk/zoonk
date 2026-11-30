@@ -24,6 +24,7 @@
   "session_block_review": "45e1ada82aa3f44adac69ac34845ea6037f9402bf4a9ca53211d1c8aed341e70",
   "session_block_review_topics": "394447d9d1fee650a7d60e07ea921ce280b30b124f50ce757112867111ec3e09",
   "session_block_weakest": "4118e3f8e72191cd18a13ff9559c540daafe1ed3612e88f76a1904c42eaf643a",
+  "session_block_weekly_call": "98b9a5f969a274c46e0b8868823e92a7df39c3b4f748008a4576d1c2dd4f961e",
   "session_block_weekly_challenge": "a71f3801eec48936670e3cce9f0fd9a6ae3e70a38097a9dd5d33eddf6af4975b",
   "session_block_what_you_know": "29d769ef1d128879ac05973a5a2fbe6fbd656be928a1040aa77421b7776b19cc",
   "session_block_writing_draft_saved": "65f1f535c67a30825882bd323193cb31ef3f4dc36224b2c39f91d6dba5105971",
@@ -103,6 +104,8 @@
     <string name="session_block_call">Appel</string>
     <string name="session_block_mock_exam">Examen blanc</string>
     <string name="session_block_weekly_challenge">Défi hebdomadaire</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">Un appel en direct</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Ce que tu sais déjà</string>
     <string name="session_block_new_lesson">Nouvelle leçon</string>

@@ -54,6 +54,7 @@ const KEYED_FIELDS = {
     "Raw day rollover is not news; missed work settles separately and rescue eligibility is keyed.",
   todayShown: "Whether the learner saw today's session: the saved plan's today, as it is.",
   topicLevels: true,
+  weeklyCheckpointMinutes: true,
   writing: true,
 } satisfies Record<keyof BuildPlanInput, string | true>;
 
