@@ -542,12 +542,30 @@ msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "예정"
 
+#. On a lesson the learner's plan still counts but gave no day, so Today won't bring it
+#: src/_components/lesson-list.tsx
+msgctxt "pyXjlj"
+msgid "Not scheduled"
+msgstr "일정 없음"
+
+#: src/_components/lesson-list.tsx
+#: src/journey/phase-details.tsx
+#: src/plan-diff/use-change-rows.ts
+msgctxt "L_oGIZ"
+msgid "Not in your plan"
+msgstr "계획에 없어요"
+
 #: src/_components/lesson-list.tsx
 #: src/appearance/appearance-screen.tsx
 #: src/plan-diff/use-change-rows.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "레슨"
+
+#: src/_components/lesson-list.tsx
+msgctxt "ROJkEB"
+msgid "In your plan"
+msgstr "내 계획에 포함"
 
 #: src/_components/lesson-list.tsx
 #: src/_utils/count-of.ts
@@ -5077,12 +5095,6 @@ msgstr ", 다음 단계"
 msgctxt "sFnTpp"
 msgid "<start></start> – <end></end>"
 msgstr "<start></start>~<end></end>"
-
-#: src/journey/phase-details.tsx
-#: src/plan-diff/use-change-rows.ts
-msgctxt "L_oGIZ"
-msgid "Not in your plan"
-msgstr "계획에 없어요"
 
 #: src/journey/phase-details.tsx
 msgctxt "yYQBka"

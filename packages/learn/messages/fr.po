@@ -542,12 +542,30 @@ msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "À venir"
 
+#. On a lesson the learner's plan still counts but gave no day, so Today won't bring it
+#: src/_components/lesson-list.tsx
+msgctxt "pyXjlj"
+msgid "Not scheduled"
+msgstr "Pas prévue"
+
+#: src/_components/lesson-list.tsx
+#: src/journey/phase-details.tsx
+#: src/plan-diff/use-change-rows.ts
+msgctxt "L_oGIZ"
+msgid "Not in your plan"
+msgstr "Pas dans ton plan"
+
 #: src/_components/lesson-list.tsx
 #: src/appearance/appearance-screen.tsx
 #: src/plan-diff/use-change-rows.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Leçons"
+
+#: src/_components/lesson-list.tsx
+msgctxt "ROJkEB"
+msgid "In your plan"
+msgstr "Dans ton plan"
 
 #: src/_components/lesson-list.tsx
 #: src/_utils/count-of.ts
@@ -5077,12 +5095,6 @@ msgstr ", à suivre"
 msgctxt "sFnTpp"
 msgid "<start></start> – <end></end>"
 msgstr "<start></start> – <end></end>"
-
-#: src/journey/phase-details.tsx
-#: src/plan-diff/use-change-rows.ts
-msgctxt "L_oGIZ"
-msgid "Not in your plan"
-msgstr "Pas dans ton plan"
 
 #: src/journey/phase-details.tsx
 msgctxt "yYQBka"

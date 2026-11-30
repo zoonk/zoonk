@@ -1,14 +1,20 @@
 "use client";
 
 import { type ChapterLessonView } from "@zoonk/core/view-models/chapter/chapter-contract";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FoldChevron,
+} from "@zoonk/ui/components/collapsible";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
-import { Disclosure } from "./disclosure";
 import {
   CURRENT_ROW_CLASS,
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowBody,
   ListRowContent,
@@ -16,7 +22,9 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowNumberedTitle,
+  ListRowTitle,
   ListRowTrailing,
+  ROW_FOLD_CLASS,
 } from "./list-group";
 import { PageSection, PageSectionDetail, PageSectionHeader, PageSectionTitle } from "./page";
 import { StatusMark } from "./status-mark";
@@ -137,6 +145,42 @@ function LessonRows({
   );
 }
 
+/** The lessons the plan leaves out, folded under the plan's, open once the learner finished one. */
+function LeftOutLessons({
+  lessonHref,
+  lessons,
+}: {
+  lessonHref: (lessonId: string) => string;
+  lessons: readonly { lesson: ListedLesson; position: number }[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <ListGroup>
+      <Collapsible defaultOpen={lessons.some(({ lesson }) => lesson.state === "done")}>
+        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
+          <ListRowIcon>
+            <ListPlusIcon />
+          </ListRowIcon>
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle>{t("Not in your plan")}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>{lessons.length}</ListRowTrailing>
+          </ListRowBody>
+          <FoldChevron />
+        </CollapsibleTrigger>
+
+        <CollapsibleContent className={ROW_FOLD_CLASS}>
+          <div className="nested-rows flex flex-col pb-2">
+            <LessonRows lessonHref={lessonHref} lessons={lessons} upNext={false} />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </ListGroup>
+  );
+}
+
 function useLessonsTitle(lessons: readonly ListedLesson[]): string {
   const t = useExtracted();
 
@@ -178,22 +222,7 @@ export function LessonList({
 
       <LessonRows lessonHref={lessonHref} lessons={listed} upNext={upNext} />
 
-      {left.length > 0 && (
-        <ListGroup>
-          <Disclosure
-            aside={left.length}
-            defaultOpen={left.some(({ lesson }) => lesson.state === "done")}
-            icon={
-              <ListRowIcon>
-                <ListPlusIcon />
-              </ListRowIcon>
-            }
-            title={t("Not in your plan")}
-          >
-            <LessonRows lessonHref={lessonHref} lessons={left} upNext={false} />
-          </Disclosure>
-        </ListGroup>
-      )}
+      {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
     </PageSection>
   );
 }
