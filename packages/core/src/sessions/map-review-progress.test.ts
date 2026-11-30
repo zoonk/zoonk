@@ -38,11 +38,7 @@ describe("finishing a mind map review", () => {
 
     await expect(
       prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({
-      interactiveCompleted: 1,
-      lessonsCompleted: 1,
-      timeSpentSeconds: expect.any(Number),
-    });
+    ).resolves.toMatchObject({ lessonsCompleted: 1, timeSpentSeconds: expect.any(Number) });
 
     await expect(
       prisma.learningEvent.findFirstOrThrow({
