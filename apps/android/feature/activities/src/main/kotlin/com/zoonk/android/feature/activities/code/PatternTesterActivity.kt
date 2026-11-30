@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,9 +50,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -529,6 +532,7 @@ private fun FormulaExamples(
     val resultValues = results?.map { it.value?.let { value -> formatAmount(value, locale) } ?: "—" }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val fontResolver = LocalFontFamilyResolver.current
     val scroll = rememberScrollState()
     var focused by remember { mutableStateOf(false) }
 
@@ -546,27 +550,34 @@ private fun FormulaExamples(
                 val valueWidth = inputValues.maxOfOrNull { measurer.measure(it.getOrElse(index) { "" }, number).size.width } ?: 0
                 maxOf(measurer.measure(name, inputHeader).size.width, valueWidth)
             }
-        val expectedWidth =
-            maxOf(
-                measurer.measure(expectedHeader, header).size.width,
-                expectedValues.maxOfOrNull { measurer.measure(it, expectedNumber).size.width } ?: 0,
-            )
+        val inputs = inputWidths.map { with(density) { it.toDp() } }
+        val padding = 12.dp
+        val labelRoom = (maxWidth - inputs.fold(0.dp) { total, width -> total + width } - padding * (inputs.size + 2) * 2) / 2
+
+        fun labelWidth(label: String) =
+            with(density) {
+                val sizes =
+                    ParagraphIntrinsics(
+                        label,
+                        header,
+                        annotations = emptyList(),
+                        density = density,
+                        fontFamilyResolver = fontResolver,
+                        placeholders = emptyList(),
+                        softWrap = true,
+                        defaultLocaleList = LocaleList(locale.toLanguageTag()),
+                    )
+                labelRoom.coerceIn(sizes.minIntrinsicWidth.toDp(), sizes.maxIntrinsicWidth.toDp())
+            }
+        val expectedNumberWidth = expectedValues.maxOfOrNull { measurer.measure(it, expectedNumber).size.width } ?: 0
         val resultNumberWidth = (expectedValues + resultValues.orEmpty()).maxOfOrNull { measurer.measure(it, number).size.width } ?: 0
-        val resultWidth =
-            maxOf(
-                with(density) {
-                    measurer
-                        .measure(resultHeader, header)
-                        .size.width
-                        .toDp()
-                },
-                with(density) { resultNumberWidth.toDp() } + 22.dp,
-            )
-        val widths = (inputWidths + expectedWidth).map { with(density) { it.toDp() } } + resultWidth
-        val minimumWidth = widths.fold(0.dp) { total, width -> total + width + 24.dp }
+        val expectedWidth = maxOf(labelWidth(expectedHeader), with(density) { expectedNumberWidth.toDp() })
+        val resultWidth = maxOf(labelWidth(resultHeader), with(density) { resultNumberWidth.toDp() } + 22.dp)
+        val widths = inputs + expectedWidth + resultWidth
+        val minimumWidth = widths.fold(0.dp) { total, width -> total + width + padding * 2 }
         val tableWidth = maxOf(minimumWidth, maxWidth)
         val extra = (tableWidth - minimumWidth) / widths.size
-        val cells = widths.map { Modifier.width(it + 24.dp + extra).padding(horizontal = 12.dp, vertical = 10.dp) }
+        val cells = widths.map { Modifier.width(it + padding * 2 + extra).padding(horizontal = padding, vertical = 10.dp) }
 
         Column(Modifier.fadingHorizontalScroll(scroll).arrowKeyScroll(scroll) { focused = it }) {
             Row(Modifier.background(tableHeaderColor())) {
