@@ -150,6 +150,7 @@ async function loadDeepeningSpecInputs({
       lessonTitle: anchor.title,
       level: lesson.level,
       skills,
+      targetLanguage,
     },
     scope: { country, generalGoal: null, language, ownerId, targetLanguage },
   };
