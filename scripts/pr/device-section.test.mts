@@ -26,7 +26,8 @@ const emulator: DeviceBridge = {
   appearance: async () => "light",
   describe: async () => "Pixel 9, Android 16",
   installed: async () => ({ installedAt: new Date("2026-11-15T10:00:00.000Z"), version: "1.0" }),
-  screenshot: async (_id, file) => writeFileSync(file, png),
+  scale: async () => 2.625,
+  screenshot: async ({ file }) => writeFileSync(file, png),
 };
 
 /** An emulator's picture with its read, and a measured web picture, in one fixture repository. */
