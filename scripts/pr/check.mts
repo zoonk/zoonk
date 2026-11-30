@@ -17,7 +17,7 @@ import {
   readManifest,
   readOf,
 } from "./media.mts";
-import { commitIncludes, sha256File } from "./provenance.mts";
+import { commitIncludes, latestScreenChange, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
 
 type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
@@ -62,6 +62,7 @@ async function loadManifests(folders: string[]): Promise<Manifest[]> {
 
 type Git = {
   includes: (commit: string, ancestor: string) => Promise<boolean>;
+  lastAndroidChange: (commit: string) => Promise<Date>;
   outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined>;
 };
 
@@ -78,6 +79,7 @@ function cachedGit(repository: string): Git {
 
       return included.get(key) ?? false;
     },
+    lastAndroidChange: async (commit) => latestScreenChange({ app: "android", commit, repository }),
     outdatedBy: outdatedSince(repository),
   };
 }
@@ -113,6 +115,23 @@ async function buildProblems({
   return head === undefined ? [] : [{ detail: head, kind: "stale", picture }];
 }
 
+async function showsFix({ fix, git, item }: { fix: string; git: Git; item: CaptureItem }) {
+  const { commit, id } = buildOf(item);
+
+  if (item.platform !== "android" || !item.device || commit !== "unknown") {
+    return git.includes(commit, fix);
+  }
+
+  const timestamp = /^installed (?<at>\S+), app \S/u.exec(id)?.groups?.at ?? "";
+  const installedAt = new Date(timestamp);
+
+  if (installedAt.toJSON() !== timestamp || !(await git.includes("HEAD", fix))) {
+    return false;
+  }
+
+  return installedAt >= (await git.lastAndroidChange(fix));
+}
+
 async function findingProblems({
   findings,
   git,
@@ -121,7 +140,7 @@ async function findingProblems({
 }: {
   findings: Finding[];
   git: Git;
-  item?: CaptureItem;
+  item: CaptureItem;
   picture: string;
 }): Promise<Problem[]> {
   const problems = await Promise.all(
@@ -133,7 +152,7 @@ async function findingProblems({
       }
 
       if (finding.state === "fixed") {
-        const shown = item && (await git.includes(buildOf(item).commit, finding.commit));
+        const shown = await showsFix({ fix: finding.commit, git, item });
         return shown ? undefined : { detail, kind: "fixed-not-retaken", picture };
       }
 
