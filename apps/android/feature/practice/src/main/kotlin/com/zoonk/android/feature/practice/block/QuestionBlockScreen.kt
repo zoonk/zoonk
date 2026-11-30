@@ -193,7 +193,8 @@ private fun MapReviewBlock(
     close: () -> Unit,
     finished: (@Composable (StudyBlockCompletion) -> Unit)?,
 ) {
-    val review by viewModel.mapReviewFinish.collectAsStateWithLifecycle()
+    val review = viewModel.mapReviewFinish.value
+    val saving by viewModel.mapReviewSaving.collectAsStateWithLifecycle()
     val completion = (review as? MapReviewFinish.Done)?.completion
     if (completion != null) {
         if (finished != null) {
@@ -219,7 +220,7 @@ private fun MapReviewBlock(
                 close = close,
                 finish = if (block.status == StudyBlock.Status.ACTIVE) viewModel::finishMapReview else null,
                 keepPlace = viewModel::keepMapReviewPlace,
-                finishing = review == MapReviewFinish.Saving,
+                finishing = saving,
                 finishFailed = review == MapReviewFinish.Failed,
             )
         }

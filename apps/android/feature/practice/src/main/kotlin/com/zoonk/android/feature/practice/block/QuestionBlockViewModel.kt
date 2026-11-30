@@ -46,11 +46,8 @@ data class BlockQuestions(
     val questions: List<Question>,
 )
 
+/** What a map review's finish owes the visit that asked for it. */
 internal sealed interface MapReviewFinish {
-    data object Reading : MapReviewFinish
-
-    data object Saving : MapReviewFinish
-
     data object Failed : MapReviewFinish
 
     data class Done(
@@ -83,8 +80,10 @@ class QuestionBlockViewModel(
 
     private var closeWhenFinished = false
     private var keepingMapPlace: Job? = null
-    private val mapReview = MutableStateFlow<MapReviewFinish>(MapReviewFinish.Reading)
-    internal val mapReviewFinish: StateFlow<MapReviewFinish> = mapReview.asStateFlow()
+    private val mapReviewSave = MutableStateFlow(false)
+    internal val mapReviewSaving: StateFlow<Boolean> = mapReviewSave.asStateFlow()
+    private var mapReviewFinished = false
+    internal val mapReviewFinish = visit.outcome<MapReviewFinish>()
 
     internal val sessionId get() = key.sessionId
 
@@ -168,7 +167,7 @@ class QuestionBlockViewModel(
         handle: DraftHandle<MapPlace>,
         place: MapPlace,
     ) {
-        if (mapReview.value == MapReviewFinish.Saving || mapReview.value is MapReviewFinish.Done) return
+        if (mapReviewSave.value || mapReviewFinished) return
         val previous = keepingMapPlace
         keepingMapPlace =
             viewModelScope.launch {
@@ -181,8 +180,14 @@ class QuestionBlockViewModel(
 
     private fun finishBlock(place: DraftHandle<MapPlace>? = null) {
         val map = place != null
-        if (finishing?.isActive == true || mapReview.value is MapReviewFinish.Done) return
-        if (map) mapReview.value = MapReviewFinish.Saving else run.update { it?.finishing() }
+        if (finishing?.isActive == true || mapReviewFinished) return
+        val started = visit.number
+        if (map) {
+            mapReviewSave.value = true
+            mapReviewFinish.clear()
+        } else {
+            run.update { it?.finishing() }
+        }
         finishing =
             viewModelScope.launch {
                 if (map) keepingMapPlace?.join()
@@ -190,20 +195,24 @@ class QuestionBlockViewModel(
                     is MutationResult.Done -> {
                         if (place != null) {
                             place.remove()
-                            mapReview.value = MapReviewFinish.Done(result.value)
+                            mapReviewFinished = true
+                            mapReviewFinish.send(started, MapReviewFinish.Done(result.value))
                         } else {
                             run.update { it?.finished(result.value) }
                         }
                     }
 
                     is MutationResult.Failed -> {
-                        if (map) mapReview.value = MapReviewFinish.Failed else run.update { it?.failed(RunPhase.FinishFailed) }
+                        if (map) {
+                            mapReviewFinish.send(started, MapReviewFinish.Failed)
+                        } else {
+                            run.update { it?.failed(RunPhase.FinishFailed) }
+                        }
                     }
 
-                    MutationResult.Obsolete -> {
-                        if (map) mapReview.value = MapReviewFinish.Reading
-                    }
+                    MutationResult.Obsolete -> {}
                 }
+                if (map) mapReviewSave.value = false
                 if (closeWhenFinished) closing.value = true
             }
     }

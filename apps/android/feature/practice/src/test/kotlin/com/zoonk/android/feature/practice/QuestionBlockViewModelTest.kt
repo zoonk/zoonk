@@ -47,6 +47,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -288,6 +289,7 @@ class QuestionBlockViewModelTest {
             viewModel.finishMapReview(handle)
             advanceUntilIdle()
             assertEquals(MapReviewFinish.Failed, viewModel.mapReviewFinish.value)
+            assertFalse(viewModel.mapReviewSaving.value)
             assertEquals(place, handle.value.first())
             assertEquals(1, finishes)
 
@@ -307,6 +309,42 @@ class QuestionBlockViewModelTest {
             assertNull(handle.value.first())
             assertEquals(2, finishes)
             assertTrue(sent.isEmpty())
+        }
+
+    @Test
+    fun aMapReviewFinishThatSucceedsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = true)
+
+    @Test
+    fun aMapReviewFinishThatFailsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = false)
+
+    /** Finish review, then the reader goes (the zoom view over it) before the save answers. */
+    private fun mapReviewLeftWhileFinishing(succeeds: Boolean) =
+        runTest(dispatcher) {
+            val held = CompletableDeferred<Unit>()
+            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
+            finish = {
+                finishes++
+                held.await()
+                if (succeeds) completed else throw ApiException(ApiError.Network)
+            }
+            val viewModel = viewModel()
+            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
+            val account = requireNotNull(session.current)
+            drafts.follow { DraftsChange(account.accountId) }
+            val handle = drafts.open(account, "map-review", MapPlace.serializer())
+            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
+
+            viewModel.finishMapReview(handle)
+            runCurrent()
+            assertTrue(viewModel.mapReviewSaving.value)
+            viewModel.visit.end()
+            held.complete(Unit)
+            advanceUntilIdle()
+
+            assertNull(viewModel.mapReviewFinish.value)
+            assertFalse(viewModel.mapReviewSaving.value)
+            assertEquals(1, finishes)
+            assertEquals(if (succeeds) null else MapPlace(FIRST), handle.value.first())
         }
 
     @Test
