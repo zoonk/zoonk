@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "7c49c9c0d998b83c710caa0035d9db651a03e05793e680c4d1a2c5ba1e810295",
   "questions_drill_open_lesson": "1fa3e18be44e873f3b29f9e218c815ad80af39841d850ad9e8b3c53e6cffe6f4",
   "questions_drill_reteach_ideas": "8a8047a7b7a072923cacc314cebb1b8f143655e750772fbaa6ef4228f1e057a0",
-  "questions_drill_seconds_left": "b048c1924eada91ede8f100ebe99f69ddda079383cbb40dfdd0e08e86c00e113",
   "questions_drill_spot_the_trap": "b3ecd71166f8f01b1ed8c3dd49e3038bc6eca744c1a6429944cef933c3906fc3",
   "questions_drill_start": "5e3dc94b40d150edd3c702eff6fbc3e3f6a0165ead32414ed37acbe634625011",
-  "questions_drill_time_left": "75255af7579470cbdd83fe83e14332d0cc9aa6fbb0251632a1fb8130ae62d44c",
-  "questions_drill_time_up": "5f52605d3cb36772115441acdcec59b00a11f3a9775b049022982758c810b071",
-  "questions_drill_timed": "687f375eb753b67887d75ccc970eecc84a53cf40f3282ce6e44bbe5199e4b20d",
-  "questions_drill_timed_out": "f3638d79bb9bd841fd8cb1227e8f89049182963c591961ecb31f7af925d475f6",
   "questions_drill_trap": "6d3adab94b18c8181dbc186a845e3ac76793d99db46a021180c58a660d036261",
   "questions_entry_decimals": "c248efd4d241fc2a4aa9592d44b2f3a714b1476505870d0465f96b5b1d2dbd40",
   "questions_entry_fraction": "a2a5ba009b9604a0ad0994173a5d4a2b1cd1301838d0bbffa307f7c86f407303",
@@ -131,23 +126,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Question d’un ancien examen · %1$s</string>
     <string name="questions_drill_reteach_ideas">D’abord la notion, puis la mise en pratique.</string>
     <string name="questions_drill_spot_the_trap">Il y a un piège ici. Trouve-le avant de répondre.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">%d seconde par question, comme le jour de l’examen.</item>
-        <item quantity="many">%d secondes par question, comme le jour de l’examen.</item>
-        <item quantity="other">%d secondes par question, comme le jour de l’examen.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Réponds seulement si tu es sûr de toi. Tu peux dire que tu n’es pas sûr.</string>
     <string name="questions_drill_start">Commencer les questions</string>
-    <string name="questions_drill_timed_out">Temps écoulé. Cela compte comme une erreur, donc la question reviendra.</string>
     <string name="questions_drill_not_sure_praise">Bien vu. Mieux vaut dire que tu n’es pas sûr que de répondre au hasard.</string>
     <string name="questions_drill_trap">Le piège :</string>
-    <string name="questions_drill_time_up">Temps écoulé</string>
-    <string name="questions_drill_time_left">Temps restant</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">%d seconde restante</item>
-        <item quantity="many">%d secondes restantes</item>
-        <item quantity="other">%d secondes restantes</item>
-    </plurals>
     <string name="questions_drill_not_sure">Je ne suis pas sûr</string>
     <string name="questions_drill_open_lesson">Revoir la leçon</string>
 </resources>

@@ -10,6 +10,11 @@ import {
   type PlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
+import { type SandboxLanguage } from "@zoonk/core/library/activities/programs/program-languages";
+import {
+  type CodeRunPhase,
+  type CodeRunResult,
+} from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
@@ -102,6 +107,28 @@ export type SpokenAnswerOutcome =
   | { status: "noSpeech" }
   | { retryAfterSeconds: number; status: "slowDown" };
 
+/**
+ * `offline`: the request or its stream broke off; `serverError`: the server failed before it
+ * answered. Either way the same `requestId` may still have run, so it is sent again to retry, and
+ * the server answers it once. `unavailable`: the server answered that it couldn't run it.
+ * `tooLong`: the program is over `MAX_CODE_BYTES`, so it never runs as it is.
+ */
+export type CodeRunOutcome =
+  | { result: CodeRunResult; status: "finished" }
+  | { status: "alreadyRunning" }
+  | { status: "offline" }
+  | { status: "serverError" }
+  | { status: "tooLong" }
+  | { status: "unavailable" }
+  | HelpLimit;
+
+export type RunCode = (input: {
+  code: string;
+  language: SandboxLanguage;
+  onPhase: (phase: CodeRunPhase) => void;
+  requestId: string;
+}) => Promise<CodeRunOutcome>;
+
 export type ExampleLine = { line: string | null };
 
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
@@ -136,6 +163,7 @@ export type LessonPlayerAdapters = {
     micStartupMs?: number;
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
+  runCode?: RunCode;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
   startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;

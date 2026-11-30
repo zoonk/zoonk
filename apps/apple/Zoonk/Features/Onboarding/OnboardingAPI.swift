@@ -82,6 +82,7 @@ struct MaterialInput: Encodable, Sendable {
   var text: String?
   var url: String?
   var pathname: String?
+  var fileName: String?
 
   static func text(_ text: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
     MaterialInput(kind: "text", text: text).attached(to: goal)
@@ -91,10 +92,10 @@ struct MaterialInput: Encodable, Sendable {
     MaterialInput(kind: "link", url: url).attached(to: goal)
   }
 
-  static func file(_ pathname: String, goal: (id: String, language: String)? = nil)
-    -> MaterialInput
-  {
-    MaterialInput(kind: "file", pathname: pathname).attached(to: goal)
+  static func file(
+    _ pathname: String, fileName: String, goal: (id: String, language: String)? = nil
+  ) -> MaterialInput {
+    MaterialInput(kind: "file", pathname: pathname, fileName: fileName).attached(to: goal)
   }
 
   private func attached(to goal: (id: String, language: String)?) -> MaterialInput {
@@ -244,12 +245,18 @@ extension TimeChoice {
 }
 
 struct TimeAdvice: PlanAnswer, Decodable {
-  /// When a goal without a date finishes at this time; nil when the time can't hold it all.
+  /// When a goal without a date finishes at this time.
   let endDate: String?
+  let finishReason: PlanForecast.Reason?
   /// For an exam studying everything: when everything ends at this time, once the plan holds it.
   let fullCourseEndDate: String?
+  let precision: PlanForecast.Precision?
   let readingNotice: Bool
   let ready: Bool
+
+  var forecast: PlanForecast? {
+    PlanForecast(date: endDate, precision: precision, reason: finishReason)
+  }
 }
 
 struct TimeToCover: PlanAnswer, Decodable {

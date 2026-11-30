@@ -1,5 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { logError } from "@zoonk/utils/logger";
 import { isSameOriginRequest } from "./is-same-origin-request";
 
@@ -23,7 +24,7 @@ export function appPostRoute<Params>(
 
     if (error) {
       logError(`[${name}] Failed to respond:`, error);
-      return new Response(null, { status: 500 });
+      return new Response(null, { status: httpStatus.internalError });
     }
 
     return data;

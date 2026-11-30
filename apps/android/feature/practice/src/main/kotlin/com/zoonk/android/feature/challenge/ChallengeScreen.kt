@@ -55,7 +55,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
-import com.zoonk.android.feature.mock.ChangeMockSchedule
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.mock.mockTitle
@@ -749,9 +748,14 @@ private fun ChallengeFooter(
     ui: ChallengeUi,
     actions: ChallengeActions,
 ) {
-    val vm = actions.viewModel
     // A refusal is a fact about the plan this screen can't change, so the move isn't offered again.
-    val movable = !challenge.mock && challenge.canMove && ui.refusal == null
+    val movable =
+        if (challenge.mock) {
+            actions.schedule != null && challenge.access != Challenge.Access.PLUS_REQUIRED && challenge.date != null &&
+                challenge.status in setOf(Challenge.Status.READY, Challenge.Status.UPCOMING, Challenge.Status.WAITING)
+        } else {
+            challenge.canMove && ui.refusal == null
+        }
     val ready = challenge.status == Challenge.Status.READY && challenge.waitReason == null
 
     // A challenge that needs a subscription looks like any other until Start is pressed.
@@ -769,13 +773,6 @@ private fun ChallengeFooter(
         LimitNotice(Limit.SignUpRequired, LimitSubject.Help, onCreateAccount = actions::createAccount, onSubscribe = actions::seePlus)
         return
     }
-    if (challenge.mock && challenge.access != Challenge.Access.PLUS_REQUIRED && challenge.date != null &&
-        challenge.status in setOf(Challenge.Status.READY, Challenge.Status.UPCOMING, Challenge.Status.WAITING)
-    ) {
-        actions.schedule?.let { open ->
-            ChangeMockSchedule(enabled = !ui.starting, onClick = open)
-        }
-    }
     when (challenge.status) {
         Challenge.Status.UNKNOWN_DEFAULT_OPEN_API -> {}
 
@@ -787,7 +784,7 @@ private fun ChallengeFooter(
                 }
 
                 isPreparing(challenge, ui) -> {
-                    PreparingActions(ui, movable, actions)
+                    PreparingActions(challenge, ui, movable, actions)
                 }
 
                 challenge.status == Challenge.Status.READY -> {
@@ -798,7 +795,7 @@ private fun ChallengeFooter(
                     TaskActions { width ->
                         Button(
                             busy = ui.starting,
-                            onClick = vm::start,
+                            onClick = actions.viewModel::start,
                             modifier = width,
                         ) { Text(stringResource(R.string.challenge_continue)) }
                     }
@@ -845,17 +842,7 @@ private fun ChallengeFooter(
     if (!ready) {
         MoveFailed(ui)
         if (movable) {
-            TaskActions { width ->
-                OutlinedButton(
-                    busy = ui.moving,
-                    onClick = vm::moveToMonday,
-                    modifier = width,
-                    enabled = !ui.starting,
-                    leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
-                ) {
-                    Text(stringResource(R.string.challenge_move))
-                }
-            }
+            TaskActions { width -> ScheduleButton(challenge, ui, actions, width) }
         }
     }
 }
@@ -868,7 +855,6 @@ private fun StartActions(
     actions: ChallengeActions,
     onStart: () -> Unit = actions.viewModel::start,
 ) {
-    val vm = actions.viewModel
     val refused = ui.refused?.takeUnless { limitLifted(it) }
     if (refused != null) {
         LimitNotice(
@@ -886,14 +872,7 @@ private fun StartActions(
     }
     MoveFailed(ui)
     TaskActions { width ->
-        if (movable) {
-            OutlinedButton(
-                busy = ui.moving,
-                onClick = vm::moveToMonday,
-                enabled = !ui.starting,
-                leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
-            ) { Text(stringResource(R.string.challenge_move)) }
-        }
+        if (movable) ScheduleButton(challenge, ui, actions)
         Button(
             busy = ui.starting,
             onClick = onStart,
@@ -931,20 +910,42 @@ private fun PreparingNote(
 
 @Composable
 private fun PreparingActions(
+    challenge: Challenge,
     ui: ChallengeUi,
     movable: Boolean,
     actions: ChallengeActions,
 ) {
     MoveFailed(ui)
     TaskActions { width ->
-        if (movable) {
-            OutlinedButton(
-                busy = ui.moving,
-                onClick = actions.viewModel::moveToMonday,
-                leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
-            ) { Text(stringResource(R.string.challenge_move)) }
-        }
+        if (movable) ScheduleButton(challenge, ui, actions)
         Button(onClick = actions::toToday, modifier = width) { Text(stringResource(R.string.mock_preparing_keep_studying)) }
+    }
+}
+
+/** Main's `ScheduleButton`: a mock opens its date sheet, a weekly challenge moves to Monday. */
+@Composable
+private fun ScheduleButton(
+    challenge: Challenge,
+    ui: ChallengeUi,
+    actions: ChallengeActions,
+    modifier: Modifier = Modifier,
+) {
+    val open = actions.schedule
+    if (challenge.mock && open != null) {
+        OutlinedButton(
+            onClick = open,
+            modifier = modifier,
+            enabled = !ui.starting,
+            leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
+        ) { Text(stringResource(R.string.mock_schedule_change)) }
+    } else {
+        OutlinedButton(
+            busy = ui.moving,
+            onClick = actions.viewModel::moveToMonday,
+            modifier = modifier,
+            enabled = !ui.starting,
+            leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
+        ) { Text(stringResource(R.string.challenge_move)) }
     }
 }
 

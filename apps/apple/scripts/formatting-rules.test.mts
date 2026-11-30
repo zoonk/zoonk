@@ -18,6 +18,8 @@ const formats = [
   "duration.formatted(.units(allowed: [.minutes]))",
   "duration.formatted(.time(pattern: .minuteSecond))",
   "date.formatted(date: .abbreviated, time: .omitted)",
+  "Text(date, style: .relative)",
+  "Text(timerInterval: start...end)",
 ];
 
 describe("centralized native formatting", () => {
@@ -40,6 +42,7 @@ describe("centralized native formatting", () => {
 PlanDate.longDay(day, today: today)
 value.formatted(.percent)
 names.formatted(.list(type: .and))
+Text(aimName: aim, style: style, legibility: legibility)
 Date(iso8601String: wire)
 `,
         "Features/Screen.swift",

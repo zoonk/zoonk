@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type MemoryInsightOutput, toMemoryInsight } from "./memory-insight-rules";
 
-const context = {
-  kinds: ["tip", "planChange", "scheduleIdea"] as const,
-  skillCount: 2,
-  studyTime: "07:00",
-};
+const context = { kinds: ["tip", "planChange"] as const, skillCount: 2 };
 
 function output(fields: Partial<MemoryInsightOutput>): MemoryInsightOutput {
   return {
@@ -13,7 +9,6 @@ function output(fields: Partial<MemoryInsightOutput>): MemoryInsightOutput {
     lessonFocus: null,
     message: "Try a two-minute break before the last questions.",
     skill: null,
-    studyTime: null,
     ...fields,
   };
 }
@@ -31,7 +26,7 @@ describe(toMemoryInsight, () => {
     expect(
       toMemoryInsight({
         context: { ...context, kinds: ["tip"] },
-        output: output({ kind: "scheduleIdea", studyTime: "20:00" }),
+        output: output({ kind: "planChange", lessonFocus: "fractions", skill: 1 }),
       }),
     ).toBeNull();
 
@@ -74,20 +69,6 @@ describe(toMemoryInsight, () => {
         context,
         output: output({ kind: "planChange", lessonFocus: " ", skill: 1 }),
       }),
-    ).toBeNull();
-  });
-
-  it("keeps a schedule idea only for a real time that differs from the current one", () => {
-    expect(
-      toMemoryInsight({ context, output: output({ kind: "scheduleIdea", studyTime: "20:00" }) }),
-    ).toMatchObject({ kind: "scheduleIdea", studyTime: "20:00" });
-
-    expect(
-      toMemoryInsight({ context, output: output({ kind: "scheduleIdea", studyTime: "07:00" }) }),
-    ).toBeNull();
-
-    expect(
-      toMemoryInsight({ context, output: output({ kind: "scheduleIdea", studyTime: "24:30" }) }),
     ).toBeNull();
   });
 });

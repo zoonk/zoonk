@@ -157,7 +157,15 @@ extension TypeStyle {
   /// For a font inside an `AttributedString`, which can't read the environment: it grows with
   /// Dynamic Type, but Bold Text doesn't add to it.
   var attributeFont: Font {
-    styled(.custom(family, size: size, relativeTo: relativeTo), weight: weight)
+    runFont(legibility: nil)
+  }
+
+  /// For a run inside a text in another role, such as a level in mono among a row's words: a run
+  /// can't read Bold Text, so its view passes `legibilityWeight`.
+  func runFont(legibility: LegibilityWeight?) -> Font {
+    styled(
+      .custom(family, size: size, relativeTo: relativeTo),
+      weight: legibility == .bold ? weight.withBoldText : weight)
   }
 
   /// For text that can't take `typeStyle(_:)`, such as text a `Canvas` resolves.
@@ -171,17 +179,21 @@ extension TypeStyle {
   func width(of text: String, dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
     -> Double
   {
-    let pointSize = pointSize(dynamicTypeSize)
+    let font = uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+
+    return NSAttributedString(
+      string: isUppercase ? text.uppercased() : text,
+      attributes: [.font: font, .kern: tracking * font.pointSize]
+    ).size().width
+  }
+
+  func uiFont(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> UIFont {
     let weight = legibility == .bold ? weight.withBoldText : weight
     let descriptor = UIFontDescriptor(fontAttributes: [
       .family: family, .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight],
     ])
-    let font = UIFont(descriptor: descriptor, size: pointSize)
 
-    return NSAttributedString(
-      string: isUppercase ? text.uppercased() : text,
-      attributes: [.font: font, .kern: tracking * pointSize]
-    ).size().width
+    return UIFont(descriptor: descriptor, size: pointSize(dynamicTypeSize))
   }
 
   /// From one baseline to the next, as `typeStyle(_:)` sets the role's lines.

@@ -44,12 +44,9 @@ enum PracticeSelect: Hashable, Sendable, Decodable {
   }
 }
 
-/// A blank answer can come from any of them: Leave blank with Check, the not-sure button, or the
-/// clock.
+/// A blank answer can come from either: Leave blank with Check, or the not-sure button.
 enum AnswerSender: Sendable {
-  case check, notSure, timer
-
-  var pressesCheck: Bool { self == .check || self == .timer }
+  case check, notSure
 }
 
 enum PracticeAnswer: Hashable, Sendable, Codable {
@@ -191,7 +188,7 @@ struct PracticeCitation: Hashable, Sendable, Decodable {
 
 struct PracticeDrill: Hashable, Sendable, Decodable {
   enum Kind: String, Decodable, Sendable {
-    case noGuessing, readCarefully, reteach, retry, spotTheTrap, timed
+    case noGuessing, readCarefully, reteach, retry, spotTheTrap
   }
 
   struct Lesson: Hashable, Sendable, Decodable {
@@ -202,7 +199,6 @@ struct PracticeDrill: Hashable, Sendable, Decodable {
 
   let kind: Kind
   let lesson: Lesson?
-  let timeLimitSeconds: Int?
 
   /// A content gap brings its lesson's ideas back on a screen of their own before the questions.
   var isIdeaFirst: Bool { kind == .reteach && !(lesson?.ideas.isEmpty ?? true) }

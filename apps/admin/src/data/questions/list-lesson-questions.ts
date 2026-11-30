@@ -1,11 +1,17 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { prisma } from "@zoonk/db";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
 const cachedListLessonQuestions = cacheAdminData(
-  async (limit: number, offset: number, search?: string) => {
-    const where = getLessonQuestionSearchWhere({ search });
+  async (limit: number, offset: number, includeExcluded: boolean, search?: string) => {
+    const where = {
+      AND: [
+        getLessonQuestionSearchWhere({ search }),
+        includeExcluded ? {} : { thread: { user: trackedAnalyticsUserWhere } },
+      ],
+    };
 
     const [questions, total] = await Promise.all([
       prisma.lessonQuestion.findMany({
@@ -24,20 +30,22 @@ const cachedListLessonQuestions = cacheAdminData(
 );
 
 export async function listLessonQuestions({
+  includeExcluded,
   limit,
   offset,
   search,
 }: {
+  includeExcluded: boolean;
   limit: number;
   offset: number;
   search?: string;
 }) {
-  return cachedListLessonQuestions(limit, offset, search);
+  return cachedListLessonQuestions(limit, offset, includeExcluded, search);
 }
 
 function getLessonQuestionSearchWhere({ search }: { search?: string }) {
   if (!search) {
-    return;
+    return {};
   }
 
   const containsSearch = { contains: search, mode: "insensitive" as const };

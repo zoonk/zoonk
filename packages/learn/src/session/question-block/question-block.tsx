@@ -104,22 +104,9 @@ function isQuestionPhase(phase: QuestionBlockPhase): boolean {
   );
 }
 
-/** A timed drill's clock never waits on a menu, so its question is reported once answered. */
-function getVoteTarget({
-  phase,
-  question,
-}: {
-  phase: QuestionBlockPhase;
-  question: ReturnType<typeof useQuestionBlock>["question"];
-}) {
-  if (!question || (question.drill?.timeLimitSeconds && phase.kind !== "feedback")) {
-    return null;
-  }
+type VoteTarget = { contentId: string; contentKind: "item" } | null;
 
-  return { contentId: question.itemId, contentKind: "item" as const };
-}
-
-function BlockMenu({ target }: { target: ReturnType<typeof getVoteTarget> }) {
+function BlockMenu({ target }: { target: VoteTarget }) {
   const t = useExtracted();
 
   const label = t("Question options");
@@ -188,7 +175,11 @@ export function QuestionBlock({
         index={run.state.index}
         menu={
           <BlockMenu
-            target={blockDrill.stage === "idea" ? null : getVoteTarget({ phase, question })}
+            target={
+              blockDrill.stage === "idea" || !question
+                ? null
+                : { contentId: question.itemId, contentKind: "item" }
+            }
           />
         }
         segments={getQuestionSegments({ detail, state: run.state })}
@@ -219,7 +210,6 @@ export function QuestionBlock({
               answer={phase.answer}
               feedback={phase.feedback}
               question={question}
-              timedOut={blockDrill.timedOut}
               trueFalseLabels={detail.trueFalseLabels}
             >
               <BlockDrillNotes blockDrill={blockDrill} feedback={phase.feedback} phase={phase} />

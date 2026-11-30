@@ -54,8 +54,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import kotlin.math.max
-import kotlin.time.Duration.Companion.seconds
 
 sealed interface MistakePracticeTask {
     val mistakeId: String
@@ -76,6 +74,7 @@ sealed interface MistakePracticeTask {
         val targetLanguage: String?,
         val step: LessonStep,
         val tutorAvailable: Boolean,
+        val missedQuestion: String,
     ) : MistakePracticeTask
 }
 
@@ -254,9 +253,8 @@ class MistakePracticeViewModel(
         question: Question,
         answer: Answer,
         sender: AnswerSender,
-        minDurationMs: Long,
     ) {
-        send(Submission.of(question, answer, sender, max(minDurationMs, now() - shownAt), unsaved = sent))
+        send(Submission.of(question, answer, sender, now() - shownAt, unsaved = sent))
     }
 
     override fun retry() {
@@ -295,14 +293,6 @@ class MistakePracticeViewModel(
         }
     }
 
-    override fun timeUp(
-        question: Question,
-        seconds: Int,
-    ) {
-        updateRun(QuestionRun::timeUp)
-        submit(question, Answer.DontKnow, AnswerSender.Timer, seconds.seconds.inWholeMilliseconds)
-    }
-
     override fun next(questions: List<Question>) {
         if (mutableState.value?.run?.phase !is RunPhase.Checked) return
         shownAt = now()
@@ -315,7 +305,6 @@ class MistakePracticeViewModel(
                             index = index,
                             phase = if (index >= it.read.tasks.size) RunPhase.Finishing else RunPhase.Answering,
                             stage = it.read.openingStage(index),
-                            timedOut = false,
                         ),
                     lesson = restoreLesson(it.read, index),
                     lessonGrade = null,
@@ -395,17 +384,9 @@ class MistakePracticeViewModel(
         mutableState.update { state -> state?.copy(lesson = state.lesson?.continueChallenge()) }
     }
 
-    fun retryLesson() =
-        checkLesson(
-            dontKnow = lessonSent != null && lessonSent?.first == null,
-            timedOut =
-                mutableState.value?.run?.timedOut == true,
-        )
+    fun retryLesson() = checkLesson(dontKnow = lessonSent != null && lessonSent?.first == null)
 
-    fun checkLesson(
-        dontKnow: Boolean = false,
-        timedOut: Boolean = false,
-    ) {
+    fun checkLesson(dontKnow: Boolean = false) {
         val current = mutableState.value ?: return
         val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
         if (!current.run.canAnswer) return
@@ -431,7 +412,7 @@ class MistakePracticeViewModel(
         saved["sent.answer:${task.step.id}"] = input?.let { ApiJson.encodeToString(LessonStepAnswer.serializer(), it) } ?: "dontKnow"
         mutableState.value =
             current.copy(
-                run = current.run.checking(AnswerSender.Check).copy(timedOut = timedOut),
+                run = current.run.checking(AnswerSender.Check),
                 lesson =
                     current.lesson?.copy(
                         phase = LessonPhase.Checking,
@@ -511,7 +492,7 @@ class MistakePracticeViewModel(
         saved.remove<String>("sent.id:${task.step.id}")
         saved.remove<Long>("sent.duration:${task.step.id}")
         saved.remove<String>("sent.answer:${task.step.id}")
-        val notSure = lessonSent != null && lessonSent?.first == null && mutableState.value?.run?.timedOut == false
+        val notSure = lessonSent != null && lessonSent?.first == null
         lessonSent = null
         spokenSent = null
         val result =
@@ -584,7 +565,7 @@ class MistakePracticeViewModel(
     private fun updateRun(change: (QuestionRun) -> QuestionRun) = mutableState.update { it?.copy(run = change(it.run)) }
 }
 
-/** An honest "I don't know" is neither right nor wrong; the clock running out stays a miss. */
+/** An honest "I don't know" is neither right nor wrong. */
 private fun PracticeState.answered(
     mistakeId: String,
     answer: Answer,
@@ -594,7 +575,7 @@ private fun PracticeState.answered(
         run.answered(
             answer,
             feedback.recode<MistakePracticeFeedback, AnswerFeedback>(),
-            blank = answer == Answer.DontKnow && !run.timedOut,
+            blank = answer == Answer.DontKnow,
         ),
     answerIds = answerIds + listOfNotNull(feedback.answerId),
     fixedIds = fixedIds.updatedBy(feedback, mistakeId),
@@ -636,6 +617,7 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
                         lesson.targetLanguage,
                         lesson.step.toLessonStep(),
                         entry.tutorAvailable,
+                        entry.snapshot.question,
                     ),
                 )
             } else {

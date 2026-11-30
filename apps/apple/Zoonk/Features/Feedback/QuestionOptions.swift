@@ -2,8 +2,7 @@ import SwiftUI
 
 extension View {
   /// Main's `ContentFeedbackMenu` on a question's screen: its "…" with Report a problem about the
-  /// question in view. Nil hides it, as on a timed question until it's answered, since its clock
-  /// never waits on a menu.
+  /// question in view.
   func questionOptions(_ target: FeedbackContext?, skip: StudySkipSource? = nil) -> some View {
     modifier(QuestionOptions(target: target, skip: skip))
   }

@@ -26,20 +26,28 @@ extension PracticeHooks {
         }
       },
       askButton: { target in
-        AnyView(
-          TutorAskButton(
-            scope: .item(
-              itemId: target.itemId, blockId: target.blockId, answered: target.answered,
-              mistakeId: target.mistakeId),
-            quote: target.question
-          )
-          .tutorAskIcon())
+        AnyView(TutorAskButton(target).tutorAskIcon())
       },
       checkpointCall: PracticeCheckpointCall(
         read: { blockId, token in
           try await voice.liveCalls.checkpointCall(blockId: blockId, token: token)
         },
         screen: { blockId in AnyView(ConversationScreen(checkpointBlockId: blockId)) }))
+  }
+}
+
+extension TutorAskButton {
+  init(_ target: PracticeAskTarget) {
+    switch target {
+    case .question(let itemId, let question, let blockId, let answered, let mistakeId):
+      self.init(
+        scope: .item(itemId: itemId, blockId: blockId, answered: answered, mistakeId: mistakeId),
+        quote: question)
+    case .lesson(let lesson):
+      self.init(
+        scope: .lesson(lessonId: lesson.id, stepIds: [], suggestions: TutorSuggestion.lesson),
+        quote: lesson.title)
+    }
   }
 }
 

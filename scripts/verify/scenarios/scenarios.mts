@@ -136,7 +136,7 @@ export const SCENARIOS: Scenario[] = [
     id: "plan.adjust.weekends",
     pair: { change: [], with: "plan.adjust" },
     prerequisites: { persona: { flags: ["--free"], name: "pedro" } },
-    proof: "Weekends",
+    proof: "Weekend time",
     proofWithin: SHEET_FRAME.web,
     reach: [
       { click: "Adjust plan" },

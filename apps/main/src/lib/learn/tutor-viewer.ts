@@ -1,6 +1,8 @@
 import "server-only";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getSession } from "@zoonk/core/users/get-session";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
+import { lang } from "next/root-params";
 import { getLearnerBuddy } from "./learner-buddy";
 
 export async function getTutorViewer() {
@@ -14,4 +16,13 @@ export async function getTutorViewer() {
   const goalId = await getActiveGoalId();
 
   return { buddy, canAsk, goalId };
+}
+
+export async function getQuestionTutorViewer() {
+  const [viewer, suggestions] = await Promise.all([
+    getTutorViewer(),
+    lang().then(wordTutorSuggestions),
+  ]);
+
+  return { ...viewer, suggestions };
 }

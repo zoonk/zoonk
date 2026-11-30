@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -45,15 +45,18 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
   return result;
 }
 
+/** False once the ask was done, failed or replaced by a newer one, so its run has nothing to do. */
 export async function isGoalRebuildOwed({
+  db = prisma,
   followUp,
   goalId,
 }: {
+  db?: TransactionClient;
   followUp: GoalRebuildFollowUp;
   goalId: string;
 }): Promise<boolean> {
   return (
-    (await prisma.followUp.count({
+    (await db.followUp.count({
       where: {
         failedAt: null,
         id: followUp.id,

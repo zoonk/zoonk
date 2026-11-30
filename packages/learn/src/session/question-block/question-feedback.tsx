@@ -240,20 +240,18 @@ export function QuestionFeedback({
   children,
   feedback,
   question,
-  timedOut,
   trueFalseLabels,
 }: {
   answer: StudyQuestionAnswer;
   children?: React.ReactNode;
   feedback: StudyAnswerFeedback;
   question: StudyQuestion;
-  timedOut: boolean;
   trueFalseLabels: TrueFalseLabels;
 }) {
   const t = useExtracted();
   const correct = useCorrectAnswerLine({ feedback, question, trueFalseLabels });
   const streak = feedback.isCorrect ? feedback.hyperdrive.streak : 0;
-  const notSure = "dontKnow" in answer && !timedOut;
+  const notSure = "dontKnow" in answer;
   const verdict = useVerdict({ ...feedback, notSure });
 
   return (

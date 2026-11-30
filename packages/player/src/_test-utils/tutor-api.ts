@@ -5,6 +5,7 @@ import {
   type LessonQuestionResource,
   createLessonQuestionInputSchema,
 } from "@zoonk/core/lesson-questions/contract";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { onTestFinished, vi } from "vitest";
 import { getContextSummary, getThreadPage } from "./tutor-api-requests";
 
@@ -15,7 +16,6 @@ export const TUTOR_AUTHORIZATION = "Bearer tutor-test-token";
 
 const HTTP_STATUS_UNAUTHORIZED = 401;
 const HTTP_STATUS_NOT_FOUND = 404;
-const HTTP_STATUS_CONFLICT = 409;
 
 const QUESTION_PATH = /^\/v1\/questions\/(?<questionId>[^/]+)(?<answers>\/answers)?$/u;
 
@@ -241,7 +241,7 @@ export function stubTutorApi({
 
       return isSameRequest && question
         ? Response.json({ ...question, missionMoment: null }, { status: 201 })
-        : errorResponse(HTTP_STATUS_CONFLICT);
+        : errorResponse(httpStatus.conflict);
     }
 
     const question = toPendingQuestion({ createdAt: stamp(), input });

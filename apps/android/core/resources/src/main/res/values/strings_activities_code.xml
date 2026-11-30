@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Getting %1$s ready. This takes a few seconds the first time.</string>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s didn\'t load. Check your connection and try again.</string>
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>
     <string name="activities_code_start_over">Start over</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">Starting…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">Compiling…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">Running…</string>
+    <string name="activities_code_run_offline">Running %1$s code needs a connection.</string>
+    <string name="activities_code_run_failed">We couldn\'t run your code.</string>
+    <string name="activities_code_too_long">This program is too long to run. Shorten it and try again.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Code</string>
 
@@ -30,6 +37,7 @@
         <item quantity="one">Stopped after %d second. Is there a loop that never ends?</item>
         <item quantity="other">Stopped after %d seconds. Is there a loop that never ends?</item>
     </plurals>
+    <string name="activities_code_took_too_long">Stopped because it took too long. Is there a loop that never ends?</string>
     <string name="activities_code_too_much_output">Stopped because it printed too much. Is there a loop that never ends?</string>
     <!-- Before the feedback for a likely mistake the program's output shows. -->
     <string name="activities_code_not_quite">Not quite:</string>
@@ -173,4 +181,14 @@
     <string name="activities_code_you_said_right">You said %1$s, and it was.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">You said %1$s; it was %2$s.</string>
+
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="one">A %1$s program of %2$d line. Run it to see what it prints.</item>
+        <item quantity="other">A %1$s program of %2$d lines. Run it to see what it prints.</item>
+    </plurals>
+
+    <plurals name="activities_code_runner_summary">
+        <item quantity="one">A %1$s program of %2$d line. Edit your lines, run it, and compare its output with the expected output: %3$s</item>
+        <item quantity="other">A %1$s program of %2$d lines. Edit your lines, run it, and compare its output with the expected output: %3$s</item>
+    </plurals>
 </resources>

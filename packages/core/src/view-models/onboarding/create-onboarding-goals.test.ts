@@ -19,6 +19,7 @@ import { getSession } from "../../users/get-session";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { createOnboardingGoals } from "./create-onboarding-goals";
 import { getOnboarding } from "./get-onboarding";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 
 const dayAheadZone = "Pacific/Kiritimati";
 
@@ -132,6 +133,50 @@ describe(createOnboardingGoals, () => {
     });
 
     expect(created).toMatchObject({ goals: [{ targetDate: null }], status: "created" });
+  });
+
+  it("keeps the card's reading of how much a learn goal asks for through an edit, never one a client sends", async () => {
+    const user = await userFixture();
+    const title = "Learn chess";
+    mockSession(user.id);
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [
+          {
+            breadth: "bounded",
+            draft: { details: {}, kind: "learn", language: "en", prompt: title, title },
+            examDates: [],
+          },
+        ],
+        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    await expect(
+      reviseOnboardingDraft({
+        draftId: card.id,
+        edit: { field: "displayName", goal: 0, value: "Chess" },
+      }),
+    ).resolves.toMatchObject({ status: "revised" });
+
+    const [fromCard] = await confirm([
+      { ...cardGoal(card.id, title), details: { breadth: "field", onboardingId: card.id } },
+    ]);
+
+    const [unread] = await confirm([
+      {
+        ...learnGoal({ breadth: "bounded" }),
+        prompt: "Openings",
+        targetDate: undefined,
+        title: "Openings",
+      },
+    ]);
+
+    await expect(findDetails(fromCard)).resolves.toMatchObject({ breadth: "bounded" });
+    await expect(findDetails(unread)).resolves.not.toHaveProperty("breadth");
   });
 
   describe("confirming a card again", () => {

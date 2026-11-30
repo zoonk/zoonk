@@ -3,6 +3,7 @@ import SwiftUI
 extension CodeHighlight {
   /// `code` in main's colors exactly as written, with no room for indentation or break points
   /// added, so it lays out as a field holding the same text does.
+  @MainActor
   static func colored(_ code: String, language: String?) -> AttributedString {
     var text = AttributedString()
 

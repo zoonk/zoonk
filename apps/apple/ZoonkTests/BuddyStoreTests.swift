@@ -220,7 +220,7 @@ private final class RecordedPaths: @unchecked Sendable {
 extension MemoryInsight {
   fileprivate static let fixture = MemoryInsight(
     createdAt: .now, goalId: nil, id: "insight", kind: .tip, message: "Review before bed.",
-    planChange: nil, status: .pending, studyTime: nil)
+    planChange: nil, status: .pending)
 }
 
 extension CurrentAccount {

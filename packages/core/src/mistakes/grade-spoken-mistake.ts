@@ -35,7 +35,7 @@ import {
 } from "./_utils/spoken-practice-grade";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
-import { getDrillKind, getDrillTimeLimitSeconds } from "./mistake-drills";
+import { getDrillKind } from "./mistake-drills";
 import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
 import { readMistakeSnapshot } from "./mistake-snapshot";
 
@@ -219,8 +219,7 @@ async function recordSpokenPractice({
   const kind = getDrillKind(mistake.cause);
 
   const drilled = applyDrillRules({
-    drill: { kind, timeLimitSeconds: getDrillTimeLimitSeconds(kind) },
-    durationMs: fields.practiceDurationMs ?? fields.durationMs,
+    drill: { kind },
     isCorrect: grade.isCorrect,
     misconception: null,
   });
@@ -284,7 +283,6 @@ async function recordSpokenPractice({
           explanation: grade.explanation,
           replay: { kind: "lesson", lesson },
         },
-        timeLimitMs: drilled.timeLimitMs,
       },
       practiceQuestion: { id: step.id, kind: "lesson" },
       skillId: mistake.skillId,

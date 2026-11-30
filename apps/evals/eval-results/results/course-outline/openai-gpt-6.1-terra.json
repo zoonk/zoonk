@@ -2368,6 +2368,298 @@
           "withoutTools": true
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The tagged shopping chapter teaches the required skill: requesting goods and quantities, asking and understanding prices in złoty and grosze, and paying in Poland. No required key is uncovered. Cash is a useful opportunity for more depth, not a missing purchase pillar.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "Courtesy expressions, numbers and poproszę precede shopping, and ready-made quantity phrases reasonably precede their grammatical analysis. The clearest sequencing problem is productive use of nie lubię with nouns before genitive objects are explained. The past-tense chapter also promises a completed-versus-ongoing distinction whose explanation is deferred to the aspect chapter.",
+          "score": 8,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most lessons have searchable titles, one-sentence scopes, verb-first actions and a plausible three- or four-minute target. Numbers to 100 is ambitious from zero. The singular locative and genitive lessons also leave the assessment target unclear: recognizing an inflected word is a different task from supplying its ending.",
+          "score": 8,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There are no overview, recap or study-tip chapters. Similar-looking lessons generally do different work: requesting an item teaches a phrase, everyday goods supplies vocabulary for it, and the later genitive lesson explains how quantity phrases are formed.",
+          "score": 10,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The outline starts from zero, uses US English, and keeps shopping in Poland without foreign currency or US store references. Some learner-facing wording, such as “Form common singular accusative nouns” and “Agree Polish adjectives in the instrumental,” is more technical than necessary for beginners. The issue is the wording, not the inclusion of Polish cases.",
+          "score": 8,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Practical judgment appears in choosing forms of address, requesting clarification and checking whether a dish is suitable. The AI lesson gives learners specific checks—meaning, formality and familiar grammar—and follows a lesson on writing the message themselves. A short example in which a fluent suggestion addresses a shop assistant too informally would make that check easier to assess.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 19 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 10593,
+          "outputTokens": 761,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "“Likes and dislikes” pairs lubię and nie lubię with nouns in an accusative chapter without flagging that the negated form normally takes the genitive. The relevant lesson comes seven chapters later. “Count and recognize numbers up to 100” is also a large first target for four minutes, and several noun-ending lessons promise recognition in the can-do line but production in the skill.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give the learner a shelf label such as 7,50 zł and ask them to match it to a spoken price at a bakery in a Polish town. At checkout, include a cash-or-card exchange alongside BLIK. These changes would make price comprehension and payment more concrete without adding a review lesson.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Beginner band of a Polish course for learners who read English wherever they live: everyday shopping, asking for goods and quantities, prices and paying\n      - Every price, shop and payment happens in Poland: amounts in złoty and grosze, Polish shops and towns. No title, description, objective or can-do line mentions dollars, cents or a US store, city or habit (the production outline titled a lesson \"Prices in dollars\" for \"a purchase in a US store\")\n      - Polish words in titles or descriptions are fine where a beginner meets them (Ile kosztuje)\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-polish-beginner-shopping-1",
+        "origin": "production",
+        "userInput": {
+          "courseTitle": "Polish",
+          "language": "en",
+          "level": "beginner",
+          "requiredSkills": [
+            {
+              "description": "Ask for everyday goods, understand prices and quantities, and complete a basic purchase.",
+              "key": "shop-everyday-items",
+              "name": "Shop for everyday items"
+            }
+          ],
+          "targetLanguage": "pl"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "“Compras do dia a dia” earns its required tag: its lessons explicitly teach asking for products and quantities, understanding unit and weight-based prices, choosing how to pay and requesting a receipt. No required skill is uncovered. Italian shop vocabulary and euros are present, with no conflicting Brazilian setting. A specific everyday euro price within a shop exchange would deepen the coverage; no named pillar is missing.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "The shopping lessons themselves progress sensibly from availability to quantities, prices and payment. The central chapter is misplaced within the band: courtesy and numbers help prepare for shopping, but family descriptions and habitual activities need not intervene before the first purchase. There is also a local dependency problem: learners are asked to say ages with avere before being taught numbers.",
+          "score": 8,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The shopping lessons have searchable titles, short scope statements and observable, verb-first can-dos. All lesson estimates fall within the requested range, but compression recurs across chapters: five spelling combinations, multiple conjugation patterns and five prepositions each get a single short lesson. The stated minutes are less credible for these lessons than for a focused action such as asking a price.",
+          "score": 7,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no generic introduction or study-advice chapter, and most lessons teach distinct actions. However, “Relatos de lembranças” largely recombines the context-and-event contrast taught immediately before it. The extended detours into family, memories and work also add substantial material without advancing the requested shopping task.",
+          "score": 7,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The explanatory language is Brazilian Portuguese, and the product, price and payment lessons use accessible actions for a learner starting from zero. Several later targets go well beyond what this beginner shopping band needs, notably contrasting narrative past tenses, forming the future tense and mastering alternate pronoun positions with modal verbs. The issue is the grammatical demand, not the Portuguese variant or the number of chapters by itself.",
+          "score": 7,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Unaided interaction at a shop counter remains useful; this subject does not require a dedicated AI lesson. Asking for clarification, interpreting unit prices and recognizing charges on a bill are good checking skills. Checkout could make that judgment more concrete by asking the learner to spot a mismatch between the quoted price and the amount charged, rather than only asking for the receipt.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 19 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 10968,
+          "outputTokens": 894,
+          "reasoningTokens": 0
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The required shopping skill is taught, but it is not the organizing purpose of the band. A learner must pass through eight chapters before reaching the main shopping chapter, including lessons on family and daily routines that are not prerequisites for buying something. Later chapters on narrating memories and describing work further dilute the requested focus.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several lessons promise too much for their time: five spelling combinations in four minutes, and both -ere and -ire conjugations, including the capire pattern, in five. “Dizer de que países são pessoas e línguas” is also a misleading can-do: identifying someone's nationality and saying which languages they speak are distinct actions.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Build the sequence around a purchase: ask for a product, specify a quantity, understand a euro price, then pay and check the receipt. Introduce pronunciation, numbers and courtesy expressions where each is needed. A concrete exchange at an alimentari in Bologna would establish the Italian setting more clearly than the isolated € 1.234,56 example and give the learner a realistic total to check.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Beginner band of an Italian course for learners who read Portuguese wherever they live: everyday shopping, prices and paying\n      - Every price, shop and payment happens in Italy: amounts in euros, Italian shops and towns. No title, description, objective or can-do line mentions reais, R$, Pix or a Brazilian store, city or habit\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-italian-beginner-shopping-1",
+        "userInput": {
+          "courseTitle": "Italiano",
+          "language": "pt",
+          "level": "beginner",
+          "requiredSkills": [
+            {
+              "description": "Pedir produtos do dia a dia, entender preços e quantidades e concluir uma compra simples.",
+              "key": "shop-everyday-items",
+              "name": "Fazer compras do dia a dia"
+            }
+          ],
+          "targetLanguage": "it"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The prices-payment tag is on a chapter that actually teaches the full skill: learners recognize tens, say compound numbers, handle hundreds and thousands, interpret kroner and øre, choose a payment method and check change. The empty uncoveredSkillKeys list is justified. What is missing is the requested Danish shop-and-town context for using those skills, not a number or payment pillar.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "Within the payment chapter, tens precede compound numbers, and reading a price precedes paying. Across chapters, dates, birthdays and ages call for numbers above twenty before the two-digit number lesson. Teaching those numbers earlier would let learners use the full range of dates and ordinary adult ages without guessing.",
+          "score": 8,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Chapters contain five to seven lessons, and the three- to four-minute payment lessons generally have one testable task each. A few lessons are less precise: the alphabet title promises more than three letters, and the stress-and-stød lesson combines two sound features under the hard-to-assess action “Notice.”",
+          "score": 8,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The lessons teach identifiable language tasks rather than offering introductions or recaps. Similar-looking money lessons serve different purposes: recognizing a tens word is not the same task as producing a units-first compound or interpreting a decimal price label.",
+          "score": 10,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The learner-facing prose uses US English, including “color” and “recognize,” and no US currency, stores or customs appear. Most can-do lines use everyday language. Labels such as “Possessive determiners” and “Subordinate-clause word order” are less accessible from zero than the concrete actions already given beneath them.",
+          "score": 8,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Recognizing a spoken price, matching it to a label, checking change and asking for clarification are practical checks a learner can use in person. Learning Danish number words directly is necessary for that exchange, not an unnecessary manual procedure. An AI-specific lesson is not needed here.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 15 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 8760,
+          "outputTokens": 852,
+          "reasoningTokens": 33
+        }
+      },
+      "steps": [
+        {
+          "conclusion": "The currency is correct, but the setting is only implied. The learner encounters a price label and a generic “shop”; no purchase is placed in a Danish town. The separate lesson about places in a Danish town does not establish where the payment takes place.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The number sequence stops at twenty before learners give dates and state other people's ages; numbers such as twenty-eight and sixty-two are taught several chapters later. Some lesson labels also miss their scope: “The Danish alphabet” covers only æ, ø and å, and “Notice stress and stød” does not specify what the learner would do to demonstrate recognition.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the useful progression from hearing tens to checking change, but anchor it in a purchase, such as asking the price of a 49,50 kr. item in an Aarhus bakery and asking to pay by card. Move two-digit numbers closer to zero through twenty, and give sound-recognition lessons a checkable task, such as identifying the stressed syllable in a familiar word.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Beginner band of a Danish course for learners who read English wherever they live: larger numbers, prices and paying\n      - Every price and payment happens in Denmark: amounts in kroner (kr.), Danish shops and towns. No title, description, objective or can-do line mentions dollars, cents or a US store, city or habit (the production outline promised \"dollar amounts\" to a Danish course's learners)\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-danish-beginner-prices-1",
+        "userInput": {
+          "courseTitle": "Danish",
+          "language": "en",
+          "level": "beginner",
+          "requiredSkills": [
+            {
+              "description": "Understand and say larger numbers and prices, and use payment expressions to complete a purchase.",
+              "key": "prices-payment",
+              "name": "Handle prices and payment"
+            }
+          ],
+          "targetLanguage": "da"
+        }
+      }
     }
   ],
   "taskId": "course-outline"

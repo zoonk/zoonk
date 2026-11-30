@@ -44,10 +44,7 @@
   "today_insight_got_it": "64cf662ce7eae98cddfd248dab7a2dab433c284452cbe9015d313184852c56dd",
   "today_insight_keep_it": "88373581bbbcfb6a548d8f73d2584b77dd2102e3d01f5e46a004f4b14a3c1590",
   "today_insight_label": "2b38f8d33d313831fcb5270addfdc3a2c338798b0e64fce8ea92335dede8d08d",
-  "today_insight_move_time": "90c6ebad5e109df53889e3ed62f33d052ec0dd1e233a077570c34743ca454062",
   "today_insight_no_thanks": "65c9efecb90aba026da47d7947ca0814b5844c25c441e1560aa22376b0aed5e5",
-  "today_insight_time_moved": "3826212463d3796749199b325baeee1c92927370106bb00d53bcd409b39cf196",
-  "today_insight_time_stays": "2163d829af8f43ce3f30235b087b3085bdce53c7e96cca463ba3572305c5dd9c",
   "today_keep_learning": "2d639f2ed2e6045d2398884e9374caaeca793a0c3b8b0d31ab86d55a6fc7d7bd",
   "today_keep_learning_failed": "b490d3e3466255a5a099902a1b6b67667535d2cbea4a7030d7b7012f9c993599",
   "today_keep_my_time": "cf4d6131b5f808e50fc0c32f232db27c462909143682ddb01d83c4af221c696a",
@@ -314,13 +311,7 @@
     <string name="today_insight_add_it">Adicionar</string>
     <string name="today_insight_no_thanks">Agora não</string>
     <string name="today_insight_keep_it">Manter</string>
-    <!-- %1$s is a time of day, such as "19:00". Moves the time of day the learner studies, not how long they study. -->
-    <string name="today_insight_move_time">Mudar horário</string>
     <string name="today_insight_got_it">Entendi</string>
-    <!-- Confirms that the time of day the learner studies moved, not how long they study. -->
-    <string name="today_insight_time_moved">Horário de estudo alterado.</string>
-    <!-- After declining to move it: the time of day the learner studies stays the same. -->
-    <string name="today_insight_time_stays">Seu horário de estudo continua o mesmo.</string>
     <string name="today_plan_stays">Seu plano continua como estava.</string>
     <string name="today_noted">Anotado.</string>
     <string name="today_undo">Desfazer</string>

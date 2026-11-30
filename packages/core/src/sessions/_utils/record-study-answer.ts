@@ -64,7 +64,7 @@ export async function recordStudyAnswer({
     isPlacement: placement,
     itemId: item.id,
     language: item.language,
-    mistake: getAnswerMistake({ blank, drilled, graded }),
+    mistake: getAnswerMistake({ blank, graded }),
     purpose: placement ? "diagnostic" : "learning",
     skillId: item.skillId,
     studySessionId: sessionId,
@@ -112,18 +112,10 @@ export async function recordStudyAnswer({
   return { created: true, recorded, status: "ready" as const };
 }
 
-function getAnswerMistake({
-  blank,
-  drilled,
-  graded,
-}: Pick<StudyAnswerRecord, "blank" | "drilled" | "graded">) {
+function getAnswerMistake({ blank, graded }: Pick<StudyAnswerRecord, "blank" | "graded">) {
   if (blank) {
     return null;
   }
 
-  return {
-    questionText: graded.snapshot.question,
-    snapshot: graded.snapshot,
-    timeLimitMs: drilled.timeLimitMs,
-  };
+  return { questionText: graded.snapshot.question, snapshot: graded.snapshot };
 }

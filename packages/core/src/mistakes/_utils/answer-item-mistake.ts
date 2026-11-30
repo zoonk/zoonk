@@ -23,7 +23,6 @@ export async function answerItemMistake({
   attemptId,
   saved,
   kind,
-  timeLimitSeconds,
   timeZone,
 }: {
   input: Extract<MistakePracticeAnswerInput, { itemId: string }>;
@@ -33,7 +32,6 @@ export async function answerItemMistake({
   attemptId: string;
   saved: Attempt | null;
   kind: MistakeDrillKind;
-  timeLimitSeconds: number | null;
   timeZone: string;
 }): Promise<MistakePracticeAnswerResult> {
   const { item } = replay;
@@ -92,8 +90,7 @@ export async function answerItemMistake({
 
   const drilled = applyDrillRules({
     dontKnow: "dontKnow" in answer,
-    drill: { kind, timeLimitSeconds },
-    durationMs,
+    drill: { kind },
     isCorrect: verdict.isCorrect,
     misconception: graded.snapshot.misconception ?? null,
   });
@@ -119,7 +116,6 @@ export async function answerItemMistake({
       mistake: {
         questionText: graded.snapshot.question,
         snapshot: { ...canonical.snapshot, explanation: verdict.feedback },
-        timeLimitMs: drilled.timeLimitMs,
       },
       practiceQuestion: { id: replay.item.id, kind: "item" },
       skillId: mistake.skillId,

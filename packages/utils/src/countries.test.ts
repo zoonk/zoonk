@@ -3,6 +3,7 @@ import {
   getContentCurrency,
   getCountryChoices,
   getLanguageCountry,
+  getTaughtCountry,
   isCountryCode,
 } from "./countries";
 import { SUPPORTED_LOCALES } from "./locale";
@@ -45,6 +46,27 @@ describe(getLanguageCountry, () => {
   it("has no country for a language the app doesn't write in", () => {
     expect(getLanguageCountry("ar")).toBeNull();
     expect(getLanguageCountry("not a tag")).toBeNull();
+  });
+});
+
+describe(getTaughtCountry, () => {
+  it.each([
+    ["pl", "PL"],
+    ["da", "DK"],
+    ["sr", "RS"],
+    ["it", "IT"],
+    ["en", "US"],
+    ["pt", "BR"],
+    ["zh-TW", "TW"],
+    ["ca", "ES"],
+    ["cy", "GB"],
+  ])("sets %s lessons in %s, app language or not", (language, country) => {
+    expect(getTaughtCountry(language)).toBe(country);
+  });
+
+  it("has no country for a language taught for no one country", () => {
+    expect(getTaughtCountry("ar")).toBeNull();
+    expect(getTaughtCountry("not a tag")).toBeNull();
   });
 });
 

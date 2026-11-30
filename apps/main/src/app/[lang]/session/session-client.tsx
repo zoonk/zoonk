@@ -1,8 +1,7 @@
 "use client";
 
-import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { SessionCeremony } from "@/components/learn/session-ceremony";
-import { useQuestionTutor } from "@/components/learn/use-question-tutor";
+import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { useRouter } from "@/i18n/navigation";
@@ -65,7 +64,7 @@ export function SessionBlockClient({
   detail: StudyBlockDetail;
   goal: SessionPageView["goal"];
   session: StudySession;
-  tutor: TutorViewer;
+  tutor: QuestionTutorViewer;
 }) {
   const navigation = useStudyNavigation(session.id);
   const router = useRouter();

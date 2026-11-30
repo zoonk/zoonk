@@ -2802,6 +2802,158 @@
         }
       }
     },
+    "/code-languages": {
+      "get": {
+        "operationId": "listCodeLanguages",
+        "security": [],
+        "summary": "List code languages",
+        "tags": [
+          "Code"
+        ],
+        "responses": {
+          "200": {
+            "description": "Programming languages and their syntax profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeLanguageCatalog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/code-runs": {
+      "post": {
+        "description": "Runs one source file in a sandbox for the authenticated learner or guest. Source is limited to 64 KiB in UTF-8. One run can be active per learner across all languages. Repeating a request ID returns its completed result without another charge.",
+        "operationId": "runCode",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Run code",
+        "tags": [
+          "Lessons"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "code",
+                  "language",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zero or more `phase` events with JSON `{ phase }` (`starting`, `compiling` or `running`), then one `result` event with JSON `{ runId, stop, output, errorOutput, error }`. Stops are `done`, `error`, `timeout`, `tooMuchOutput` or `unavailable`. The error is null or `{ line, message }`; the line is one-based or null. The run ID identifies its measured stdout when checking the activity answer.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid (`VALIDATION_ERROR`), or the source is longer than the largest program that runs (`CODE_TOO_LONG`, with `details.maxBytes`, that limit in UTF-8 bytes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A run is already active (`ALREADY_RUNNING`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or `USAGE_LIMIT_REACHED`: the learner reached the day's run ceiling (resource `codeRun`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/completed-lessons": {
       "get": {
         "description": "The goal's completed lessons, one per lesson, newest first by the last time the learner finished it, so a replay moves a lesson to the top. A lesson counts for the goal when the learner finished it and it's in the goal's plan (finishing a lesson checks it off in every plan) or the learner studied it while the goal was active. Review capsules, skipped and tested-out lessons, practice and unfinished runs are left out. `available` indicates whether the lesson can be replayed and saved. Group the rows by `finishedOn`. `group` narrows the list to one of the plan's groups, which `filter` lists with how many completed lessons each has. A replay can shift later pages by one: skip a lesson already shown.",
@@ -19404,7 +19556,7 @@
     },
     "/me/memory/insights/current": {
       "get": {
-        "description": "The insight Today shows after a session (\"From your recent answers\"): a tip, a plan change offer or a schedule idea, until the learner answers it. At most one a day; null when there is none.",
+        "description": "The insight Today shows after a session (\"From your recent answers\"): a tip or a plan change offer, until the learner answers it. At most one a day; null when there is none.",
         "operationId": "getCurrentMemoryInsight",
         "security": [
           {
@@ -19477,7 +19629,7 @@
     },
     "/me/memory/insights/{insightId}": {
       "patch": {
-        "description": "Accepts or dismisses an insight. Accepting a schedule idea moves the goal's study time to the suggested one. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
+        "description": "Accepts or dismisses an insight. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
         "operationId": "answerMemoryInsight",
         "security": [
           {
@@ -31125,6 +31277,11 @@
                       "output": {
                         "type": "string",
                         "maxLength": 10000
+                      },
+                      "runId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
                     "required": [
@@ -33235,7 +33392,7 @@
               "accepted",
               "dismissed"
             ],
-            "description": "accepted applies a plan change or schedule idea; dismissed declines it or closes a tip"
+            "description": "accepted applies a plan change or acknowledges a tip; dismissed declines a plan change, undoes one already applied or closes a tip"
           }
         },
         "required": [
@@ -35175,6 +35332,12 @@
                 "type": "string",
                 "maxLength": 200
               },
+              "fileName": {
+                "description": "The file's name on the learner's device. Titles the source when `title` is empty; an empty name is ignored.",
+                "nullable": true,
+                "type": "string",
+                "maxLength": 1000
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -35293,7 +35456,7 @@
               "pathname": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file (Zoonk's apps start the name with a random UUID). The name can't contain `/`, `\\`, `%`, `?`, `#`, tabs or line breaks, or end with a space."
+                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space."
               }
             },
             "required": [
@@ -37324,7 +37487,6 @@
                   "enum": [
                     "tip",
                     "planChange",
-                    "scheduleIdea",
                     "__unknown_api_value__"
                   ]
                 },
@@ -40779,6 +40941,22 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "endPrecisionAfter": {
+            "description": "The precision of endDateAfter, when available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
+          },
+          "endPrecisionBefore": {
+            "description": "The precision of endDateBefore, when available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
+          },
           "fromPlacement": {
             "description": "For coverageChanged: the learner's placement answers (what they missed, or showed they know) planned it again as placement ended",
             "type": "boolean",
@@ -41002,6 +41180,14 @@
           "lessonsRemoved"
         ],
         "additionalProperties": false
+      },
+      "PlanFinishPrecision": {
+        "type": "string",
+        "enum": [
+          "month",
+          "year",
+          "__unknown_api_value__"
+        ]
       },
       "PlanEffectTopics": {
         "type": "object",
@@ -41598,10 +41784,9 @@
               "reteach",
               "retry",
               "spotTheTrap",
-              "timed",
               "__unknown_api_value__"
             ],
-            "description": "The practice the mistake's cause calls for: reteach (content gap: the lesson's idea first), readCarefully (misread: asked again like a retry), spotTheTrap (trap: only the trap matching a wrong answer is named), timed (ran out of time: a time box per question), noGuessing (guess: an honest \"I'm not sure\" instead of a guess), retry (cause not known yet)"
+            "description": "The practice the mistake's cause calls for: reteach (content gap: the lesson's idea first), readCarefully (misread: asked again like a retry), spotTheTrap (trap: only the trap matching a wrong answer is named), noGuessing (guess: an honest \"I'm not sure\" instead of a guess), retry (cause not known yet, or ran out of time: asked again without a clock)"
           },
           "lesson": {
             "nullable": true,
@@ -41630,19 +41815,11 @@
               "title"
             ],
             "additionalProperties": false
-          },
-          "timeLimitSeconds": {
-            "nullable": true,
-            "description": "Seconds per question in a timed drill. An answer that takes them all counts as wrong; send dontKnow when time runs out",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
           }
         },
         "required": [
           "kind",
-          "lesson",
-          "timeLimitSeconds"
+          "lesson"
         ],
         "additionalProperties": false
       },
@@ -43126,6 +43303,142 @@
         "required": [
           "changeId",
           "date"
+        ],
+        "additionalProperties": false
+      },
+      "CodeLanguageCatalog": {
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "syntax": {
+                  "type": "object",
+                  "properties": {
+                    "blockComments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "close": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "open": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "close",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "builtins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "ignoreCase": {
+                      "type": "boolean"
+                    },
+                    "keywords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "lineComments": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "requires": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Scanner behaviors needed for token boundaries"
+                    },
+                    "strings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "close": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "open": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "escape": {
+                            "description": "How a closing delimiter is escaped: backslash or double",
+                            "type": "string"
+                          },
+                          "multiline": {
+                            "type": "boolean"
+                          },
+                          "prefixes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        },
+                        "required": [
+                          "close",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "blockComments",
+                    "builtins",
+                    "ignoreCase",
+                    "keywords",
+                    "lineComments",
+                    "requires",
+                    "strings"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "aliases",
+                "id",
+                "name",
+                "syntax"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "languages"
         ],
         "additionalProperties": false
       },
@@ -52660,6 +52973,7 @@
               "tutorMessage",
               "upload",
               "conversation",
+              "codeRun",
               "assist",
               "mindMap",
               "outline",
@@ -61265,12 +61579,7 @@
                             "description": "Aim for 40 characters or fewer."
                           },
                           "language": {
-                            "type": "string",
-                            "enum": [
-                              "javascript",
-                              "python",
-                              "__unknown_api_value__"
-                            ]
+                            "type": "string"
                           },
                           "mistakes": {
                             "type": "array",
@@ -61645,12 +61954,7 @@
                             "description": "Aim for 2000 characters or fewer."
                           },
                           "language": {
-                            "type": "string",
-                            "enum": [
-                              "javascript",
-                              "python",
-                              "__unknown_api_value__"
-                            ]
+                            "type": "string"
                           },
                           "pauses": {
                             "minItems": 1,
@@ -68677,6 +68981,31 @@
               "baseMap": {
                 "$ref": "#/components/schemas/ActivityBaseMap"
               },
+              "codeLanguage": {
+                "description": "The code runner or tracer's language and default file name, if present",
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "description": "The language's default program file name"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The language's display name"
+                  },
+                  "runsOnDevice": {
+                    "type": "boolean",
+                    "description": "Whether the program runs on the learner's device"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "name",
+                  "runsOnDevice"
+                ],
+                "additionalProperties": false
+              },
               "minTolerance": {
                 "nullable": true,
                 "description": "How far a `numeric` answer may always be from the right one on this template, when the check's own tolerance is tighter (a guess on a slider can't land closer than its steps): right within either. Null when the template has none",
@@ -73354,12 +73683,7 @@
                                 "description": "Aim for 40 characters or fewer."
                               },
                               "language": {
-                                "type": "string",
-                                "enum": [
-                                  "javascript",
-                                  "python",
-                                  "__unknown_api_value__"
-                                ]
+                                "type": "string"
                               },
                               "mistakes": {
                                 "type": "array",
@@ -73486,12 +73810,7 @@
                                 "description": "Aim for 2000 characters or fewer."
                               },
                               "language": {
-                                "type": "string",
-                                "enum": [
-                                  "javascript",
-                                  "python",
-                                  "__unknown_api_value__"
-                                ]
+                                "type": "string"
                               },
                               "pauses": {
                                 "minItems": 1,
@@ -75606,6 +75925,31 @@
               },
               "baseMap": {
                 "$ref": "#/components/schemas/ActivityBaseMap"
+              },
+              "codeLanguage": {
+                "description": "The code runner or tracer's language and default file name, if present",
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "description": "The language's default program file name"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The language's display name"
+                  },
+                  "runsOnDevice": {
+                    "type": "boolean",
+                    "description": "Whether the program runs on the learner's device"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "name",
+                  "runsOnDevice"
+                ],
+                "additionalProperties": false
               },
               "exploreExpected": {
                 "oneOf": [
@@ -94663,9 +95007,28 @@
             "properties": {
               "endDate": {
                 "nullable": true,
+                "description": "The saved finish forecast for an undated plan, or the last planned date for a dated plan. Null when unavailable (see finishReason).",
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "finishReason": {
+                "description": "Why an undated forecast has no finish date, when a forecast is available",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishReason"
+                  }
+                ]
+              },
+              "precision": {
+                "description": "The precision of the estimated finish date when it is available",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishPrecision"
+                  }
+                ]
               },
               "fullCourseEndDate": {
                 "nullable": true,
@@ -95510,6 +95873,15 @@
         ],
         "additionalProperties": false
       },
+      "PlanFinishReason": {
+        "type": "string",
+        "enum": [
+          "nothingLeft",
+          "noStudyDays",
+          "beyondHorizon",
+          "__unknown_api_value__"
+        ]
+      },
       "ExamChoice": {
         "type": "object",
         "properties": {
@@ -95789,10 +96161,14 @@
             "properties": {
               "date": {
                 "nullable": true,
-                "description": "The approximate phase-challenge date in the Plan, an estimate rather than a fixed day. Never earlier than tomorrow unless today's day holds the challenge (`when` is `nextSession`); weekly challenges and mocks retain their calendar dates.",
+                "description": "The approximate phase-challenge date. Null while the challenge has no placement date. An upcoming date is at least tomorrow unless today's session holds the challenge.",
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "later": {
+                "description": "The upcoming challenge is still owed and has no placement date.",
+                "type": "boolean"
               },
               "locked": {
                 "type": "boolean",
@@ -95800,10 +96176,19 @@
               },
               "planItemId": {
                 "nullable": true,
-                "description": "Its intro is GET /challenges/{planItemId}; null for an unsaved selection, shown without an action link until Open persists it",
+                "description": "Its intro is GET /challenges/{planItemId}. Null before its plan item exists.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "precision": {
+                "description": "The precision shared with the phase's milestone. Null without a date.",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishPrecision"
+                  }
+                ]
               },
               "state": {
                 "type": "string",
@@ -95821,7 +96206,7 @@
                   "queued",
                   "__unknown_api_value__"
                 ],
-                "description": "`date`: an approximate date for a phase challenge, never earlier than tomorrow. `nextSession` means today's session holds it, or the day Today plans holds it before the session is built, so no estimate applies. A challenge tests only finished lessons, and no challenge or lesson waits for another challenge. `queued` is retained for older clients and is never returned. Always `date` once won, while locked."
+                "description": "`date` means a challenge has an approximate date when one is available. `nextSession` means today's session holds it, or the day Today plans holds it before the session is built, so no estimate applies. A challenge tests only finished lessons, and no challenge or lesson waits for another challenge. `queued` is retained for older clients and is never returned. Always `date` once won, while locked."
               }
             },
             "required": [
@@ -95860,6 +96245,10 @@
               "__unknown_api_value__"
             ],
             "description": "Exam phases have no name; clients name them by kind"
+          },
+          "later": {
+            "description": "True when some or all of this phase's work remains owed and has no placement date. Its start and end dates are null.",
+            "type": "boolean"
           },
           "leftOut": {
             "default": [],
@@ -95918,6 +96307,15 @@
           },
           "notPlannedReason": {
             "$ref": "#/components/schemas/NotPlannedReason"
+          },
+          "precision": {
+            "description": "The precision of the phase's end date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "short": {
             "nullable": true,
@@ -96886,11 +97284,29 @@
           },
           "endDate": {
             "default": null,
-            "description": "Estimated finish date for an undated goal at the requested daily time and study week, including practice and milestones. Null for dated goals, while not ready, or when the schedule cannot hold the whole selected curriculum. This estimate does not set a deadline.",
+            "description": "Estimated finish date for an undated goal at the requested daily time and study week. Null for dated goals, while not ready, or when there is no forecast date (see finishReason).",
             "nullable": true,
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "finishReason": {
+            "description": "Why an undated forecast has no finish date, when a forecast is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishReason"
+              }
+            ]
+          },
+          "precision": {
+            "description": "The precision of the estimated finish date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "focusSubjects": {
             "default": [],
@@ -97190,10 +97606,28 @@
           },
           "finishDate": {
             "nullable": true,
-            "description": "When the plan would finish its whole course after the change: null while it's being built, for a plan with a date (it ends on that date whatever it covers), and when the course doesn't fit in the days a plan lays out. Date a language aim's choice by this, as the time advice's `endDate` does",
+            "description": "Estimated finish date for an undated plan after the change, as in time advice. Null while the plan is being built, for dated plans, or when there is no forecast date (see finishReason)",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "finishReason": {
+            "description": "Why an undated forecast has no finish date, when a forecast is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishReason"
+              }
+            ]
+          },
+          "precision": {
+            "description": "The precision of the estimated finish date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "ready": {
             "type": "boolean",
@@ -97439,10 +97873,9 @@
             "enum": [
               "tip",
               "planChange",
-              "scheduleIdea",
               "__unknown_api_value__"
             ],
-            "description": "A study tip, a plan change offer or a schedule idea"
+            "description": "A study tip or a plan change offer"
           },
           "message": {
             "type": "string",
@@ -97501,11 +97934,6 @@
               "dismissed",
               "__unknown_api_value__"
             ]
-          },
-          "studyTime": {
-            "nullable": true,
-            "description": "The suggested study time, such as \"20:00\", for a schedule idea",
-            "type": "string"
           }
         },
         "required": [
@@ -97515,8 +97943,7 @@
           "kind",
           "message",
           "planChange",
-          "status",
-          "studyTime"
+          "status"
         ],
         "additionalProperties": false
       },
@@ -102803,6 +103230,15 @@
       "UnderstoodGoal": {
         "type": "object",
         "properties": {
+          "breadth": {
+            "description": "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+            "type": "string",
+            "enum": [
+              "field",
+              "bounded",
+              "__unknown_api_value__"
+            ]
+          },
           "contentCountry": {
             "nullable": true,
             "allOf": [
@@ -111382,6 +111818,11 @@
                       "output": {
                         "type": "string",
                         "maxLength": 10000
+                      },
+                      "runId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
                     "required": [
@@ -112208,6 +112649,78 @@
           }
         ],
         "type": "object"
+      },
+      "CodeRunPhase": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "starting",
+              "compiling",
+              "running"
+            ]
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "additionalProperties": false
+      },
+      "CodeRunResult": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "line": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "errorOutput": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stop": {
+            "type": "string",
+            "enum": [
+              "done",
+              "error",
+              "timeout",
+              "tooMuchOutput",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "error",
+          "errorOutput",
+          "output",
+          "runId",
+          "stop"
+        ],
+        "additionalProperties": false
       },
       "WritingPromptStep": {
         "type": "string",

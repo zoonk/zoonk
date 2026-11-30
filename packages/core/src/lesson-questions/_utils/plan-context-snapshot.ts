@@ -1,12 +1,9 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Goal, prisma } from "@zoonk/db";
-import { getLanguageCountry } from "@zoonk/utils/countries";
 import { getString } from "@zoonk/utils/json";
 import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
-import { toCountryChoice } from "../../goals/_utils/content-country-view";
-import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
@@ -16,6 +13,7 @@ import { type PlanView } from "../../plans/plan-view-contract";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type PlanStatus } from "../../preparation/plan-status";
 import { loadGoalCutoff } from "./goal-cutoff";
+import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
 import { loadPlanDayContext, toChallengeLink, toPlusMark } from "./plan-day-context";
 
 const NEXT_DAYS = 3;
@@ -218,26 +216,6 @@ function toGoalContext({
   };
 }
 
-async function loadCountryFacts(goal: Goal) {
-  const [profile, blueprint] = await Promise.all([
-    prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } }),
-    goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
-      : null,
-  ]);
-
-  const code =
-    blueprint?.country ?? getGoalContentCountry({ goal }) ?? getLanguageCountry(goal.language);
-
-  return {
-    blueprint,
-    contentCountry: toCountryChoice({ code, language: "en" })?.name,
-    learnerHomeCountry: toCountryChoice({ code: profile?.homeCountry ?? null, language: "en" })
-      ?.name,
-    profile,
-  };
-}
-
 /** A pending plan can answer subject questions but cannot propose plan changes yet. */
 async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> {
   const countries = await loadCountryFacts(goal);
@@ -305,13 +283,11 @@ export async function buildPlanContextSnapshot(
       loadGoalCutoff(goal),
     ]);
 
-  const contentCountry = toCountryChoice({
-    code:
-      countries.blueprint?.country ??
-      getGoalContentCountry({ existingCountry: sourceCountry, goal }) ??
-      getLanguageCountry(goal.language),
-    language: "en",
-  })?.name;
+  const contentCountry = toContentCountryName({
+    blueprintCountry: countries.blueprint?.country,
+    existingCountry: sourceCountry,
+    goal,
+  });
 
   return {
     course,

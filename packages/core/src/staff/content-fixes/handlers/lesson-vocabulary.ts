@@ -121,7 +121,7 @@ async function resolveLessonRow<Model extends LessonRowModel>(
 
   const [row, lesson] = await Promise.all([
     loadLessonRow(db, { id, lessonId, model }),
-    lessonProblem(db, lessonId),
+    lessonProblem(db, { lessonId }),
   ]);
 
   if (!row) {

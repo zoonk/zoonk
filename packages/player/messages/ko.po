@@ -176,9 +176,42 @@ msgid "Don't play this string"
 msgstr "이 줄은 연주하지 않음"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime} 코드를 실행하려면 연결이 필요해요."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "코드를 실행하지 못했어요."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime}을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#. In a code exercise's output box while the program is being started.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "시작하고 있어요…"
+
+#. In a code exercise's output box while the program is being compiled.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "컴파일하고 있어요…"
+
+#. In a code exercise's output box while the program runs.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "실행하고 있어요…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -189,11 +222,6 @@ msgstr "{runtime}을(를) 불러오지 못했어요. 인터넷 연결을 확인�
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "처음부터 다시 시작하기"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -208,9 +236,9 @@ msgid "Run"
 msgstr "실행"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "{runtime}을(를) 준비하고 있어요. 처음에는 몇 초 정도 걸려요."
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -714,14 +742,19 @@ msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Ed
 msgstr "{language} 프로그램은 {count, plural, other {#줄}}로 되어 있어요. 수정할 수 있는 줄을 고치고 실행한 뒤, 출력 결과를 예상 출력과 비교해 보세요: {expected}"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "{line}번째 줄: {error}"
+msgctxt "_4sBFi"
+msgid "Stopped because it took too long. Is there a loop that never ends?"
+msgstr "너무 오래 걸려서 실행이 중지됐어요. 끝나지 않는 반복문이 있나요?"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}초 후에 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "{line}행: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -739,6 +772,11 @@ msgid "Nothing printed"
 msgstr "출력된 내용이 없어요"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "오류"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "출력"
@@ -752,11 +790,6 @@ msgstr "예상 출력"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "코드를 수정했어요. 새 출력 결과를 보려면 다시 실행하세요."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "오류"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -2446,6 +2479,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "비교할 두 자료: {first}, {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?"
@@ -2454,11 +2492,6 @@ msgstr "쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "쿼리 실행 시간이 {seconds}초를 넘어 중단됐어요."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"
@@ -3518,6 +3551,7 @@ msgctxt "RW_YMt"
 msgid "Worked example"
 msgstr "풀이 예시"
 
+#. Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.
 #: src/lesson/tutor/tutor-quote.tsx
 #: src/questions/item-tutor.tsx
 msgctxt "NvBay_"

@@ -18,7 +18,7 @@ vi.mock("ai", async (importOriginal) => {
   return { ...actual, generateText: vi.fn() };
 });
 
-const NO_INSIGHT = { kind: "none", lessonFocus: null, message: null, skill: null, studyTime: null };
+const NO_INSIGHT = { kind: "none", lessonFocus: null, message: null, skill: null };
 
 const FRACTIONS = {
   chapter: null,
@@ -32,12 +32,11 @@ function insightParams(params: Partial<MemoryInsightParams>): MemoryInsightParam
   return {
     facts: [],
     goal: "ENEM 2026",
-    kinds: ["tip", "scheduleIdea"],
+    kinds: ["tip"],
     language: "en",
     recentInsights: [],
     signals: "Answers in the last 7 days: 60 on 5 days, 70% right.",
     skills: [],
-    studyTime: null,
     ...params,
   };
 }
@@ -50,7 +49,7 @@ describe(generateMemoryInsight, () => {
 
   it("sends the plan change rules and the gaps only on a day that allows a plan change", async () => {
     const withGap = await generateMemoryInsight(
-      insightParams({ kinds: ["tip", "planChange", "scheduleIdea"], skills: [FRACTIONS] }),
+      insightParams({ kinds: ["tip", "planChange"], skills: [FRACTIONS] }),
     );
 
     expect(withGap.systemPrompt).toBe("Coach the learner.\nNeutral address.\nSize plan changes.");

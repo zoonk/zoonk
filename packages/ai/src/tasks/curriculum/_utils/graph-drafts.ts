@@ -1,17 +1,18 @@
 import { safeAsync } from "@zoonk/utils/error";
 import { type ExamOutline } from "../exam-outline";
+import { type SkillGraphParams } from "../skill-graph-calls";
+import { type BoundedPathParams, getGraphCourseLevel } from "./bounded-path";
 import { type LibrarySkill, applyLibraryReuse } from "./library-skills";
 import { type RawSkillGraph, type SkillGraph, normalizeSkillGraph } from "./normalize-skill-graph";
 import { type SkillGraphProblem, findSkillGraphProblems } from "./skill-graph-checks";
 import { writesExamExtras } from "./skill-graph-extras";
 import { getSectionCall, joinSections } from "./skill-graph-sections";
 
-type DraftParams = {
-  examBlueprint?: ExamOutline;
-  goalKind: "learn" | "exam" | "language";
-  hasMaterial?: boolean;
-  lessonBudget?: number | null;
-};
+type DraftParams = BoundedPathParams &
+  Pick<SkillGraphParams, "courseLevel"> & {
+    examBlueprint?: ExamOutline;
+    lessonBudget?: number | null;
+  };
 
 /**
  * Normalization repairs these, but evals still report them as the model's flaws. A name or title is
@@ -22,6 +23,7 @@ const REPAIRED_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
   "emDash",
   "markdown",
   "nearDuplicate",
+  "orphanSupport",
 ]);
 
 /** The graph is never failed for what code repaired (`repaired`), but evals report it. */
@@ -58,6 +60,7 @@ export function findRedraftProblems({
   params: DraftParams;
 }): SkillGraphProblem[] {
   return findSkillGraphProblems({
+    courseLevel: getGraphCourseLevel(params),
     exam: params.goalKind === "exam",
     phases: data.phases,
     skills: data.skills,

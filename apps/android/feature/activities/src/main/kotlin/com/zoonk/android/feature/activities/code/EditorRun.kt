@@ -4,47 +4,59 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 
 /**
  * One run at a time of code the learner keeps editing, as main's `useEditorRun`. Run it in the screen's
- * `rememberCoroutineScope()`, so leaving the screen drops the result.
+ * `rememberCoroutineScope()`, so leaving the screen drops the result; a run on our servers is held by [CodeRunModel]
+ * instead, which tells it [showResult].
  */
 @Stable
 class EditorRun(
     stale: Boolean = false,
+    shownCode: String? = null,
 ) {
-    private var revision = 0
+    private var shownCode = shownCode
 
     var isRunning by mutableStateOf(false)
         private set
 
-    /** The learner edited the code since the shown result. */
     var isStale by mutableStateOf(stale)
         private set
 
-    fun edit() {
-        revision += 1
-        isStale = true
-    }
-
-    /** The revision to pass to [finish], or null while another run is going. */
-    fun start(): Int? {
-        if (isRunning) return null
-        isRunning = true
-        return revision
-    }
-
-    /** False when the code changed while it ran, so the result describes older code. */
-    fun finish(startedRevision: Int): Boolean {
-        isRunning = false
-        isStale = revision != startedRevision
+    fun edit(code: String): Boolean {
+        isStale = shownCode != code
         return !isStale
+    }
+
+    fun start(): Boolean {
+        if (isRunning) return false
+        isRunning = true
+        return true
+    }
+
+    fun showResult(
+        ran: String,
+        current: String,
+    ): Boolean {
+        shownCode = ran
+        return edit(current)
+    }
+
+    fun finish() {
+        isRunning = false
+    }
+
+    companion object {
+        val Saver =
+            listSaver<EditorRun, Any?>(
+                save = { listOf(it.isStale, it.shownCode) },
+                restore = { EditorRun(stale = it[0] as Boolean, shownCode = it[1] as String?) },
+            )
     }
 }
 
 @Composable
-fun rememberEditorRun(): EditorRun =
-    rememberSaveable(saver = Saver(save = { it.isStale }, restore = { stale: Boolean -> EditorRun(stale) })) { EditorRun() }
+fun rememberEditorRun(): EditorRun = rememberSaveable(saver = EditorRun.Saver) { EditorRun() }

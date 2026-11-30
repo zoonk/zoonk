@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct CodeActivityRunnerTests {
   @Test func javascriptPrintsLikeNodeWithoutTheNetworkAndPointsAtTheErrorLine() async {
-    let runner = CodeProgramRunner(language: .javascript)
+    let runner = CodeProgramRunner(interpreter: .javascript)
 
     let success = await runner.run("console.log([1, 2], {a: 1}); console.error('warning');")
     #expect(success.stop == .done)
@@ -25,7 +25,7 @@ struct CodeActivityRunnerTests {
   }
 
   @Test func endlessLoopsStopAndTheNextRunWorks() async {
-    let runner = CodeProgramRunner(language: .javascript, timeLimit: 0.25)
+    let runner = CodeProgramRunner(interpreter: .javascript, timeLimit: 0.25)
 
     #expect(await runner.run("while (true) {}").stop == .timeout)
 
@@ -84,7 +84,7 @@ struct CodeActivityRunnerTests {
   }
 
   @Test func aClosedRunnerStartsOverOnTheNextRun() async {
-    let runner = CodeProgramRunner(language: .javascript)
+    let runner = CodeProgramRunner(interpreter: .javascript)
     _ = await runner.run("console.log(1)")
     runner.close()
 

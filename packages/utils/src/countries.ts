@@ -268,14 +268,23 @@ export function isCountryCode(code: string): boolean {
 }
 
 /**
+ * Where a language's own lessons happen: the country whose flag it shows and whose variety they
+ * teach, so a Polish course prices things in złoty whatever language its learners read. A region's
+ * flag counts as its country (Catalan's is Spain); null for a language taught for no one country.
+ */
+export function getTaughtCountry(language: string): string | null {
+  const country = getLanguageFlagCode(language)?.split("-")[0]?.toUpperCase();
+  return country && isCountryCode(country) ? country : null;
+}
+
+/**
  * The country content in this language is written for when nothing names another: the one whose
  * flag the language shows, the same country its lessons' variety comes from. Null for a language
  * the app doesn't write content in.
  */
 export function getLanguageCountry(language: string): string | null {
   const locale = getContentLocale(language);
-  const flag = locale ? getLanguageFlagCode(locale) : null;
-  return flag ? flag.toUpperCase() : null;
+  return locale ? getTaughtCountry(locale) : null;
 }
 
 export function getContentCurrency(country: string): string | null {

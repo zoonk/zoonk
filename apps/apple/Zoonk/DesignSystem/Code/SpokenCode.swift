@@ -68,6 +68,19 @@ enum SpokenCode {
     )
   }
 
+  static func runnerSummary(language: String, lineCount: Int, expectedOutput: String?) -> String {
+    if let expectedOutput {
+      return String(
+        localized:
+          "A \(language) program of \(lineCount) lines. Edit your lines, run it, and compare its output with the expected output: \(expectedOutput)",
+        table: "ActivitiesCode", locale: .appLanguage)
+    }
+
+    return String(
+      localized: "A \(language) program of \(lineCount) lines. Run it to see what it prints.",
+      table: "ActivitiesCode", locale: .appLanguage)
+  }
+
   /// Code the learner presses, such as an answer option: one line reads as written.
   static func snippet(_ code: String) -> String {
     let lines = code.split(separator: "\n", omittingEmptySubsequences: false)

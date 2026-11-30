@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,10 +20,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -31,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
@@ -64,18 +68,34 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
+import com.zoonk.android.ui.code.CodeScanner
+import com.zoonk.android.ui.code.CodeToken
+import com.zoonk.android.ui.code.DrawnIndent
 import com.zoonk.android.ui.code.codeColors
+import com.zoonk.android.ui.code.codeColumnWidth
+import com.zoonk.android.ui.code.codeIndent
+import com.zoonk.android.ui.code.codeLineText
+import com.zoonk.android.ui.code.gluedIndent
+import com.zoonk.android.ui.code.hanging
 import com.zoonk.android.ui.code.highlightCode
+import com.zoonk.android.ui.code.rememberWrapHang
 import com.zoonk.android.ui.code.styledCodeLine
+import com.zoonk.android.ui.code.wrapMarks
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
@@ -87,29 +107,54 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The app's one sandbox; the lesson screen provides it. */
 val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson screen provides the code sandbox") }
 
-internal val CodeLanguage.fenceName: String
-    get() =
-        when (this) {
-            CodeLanguage.JavaScript -> "javascript"
-            CodeLanguage.Python -> "python"
-            CodeLanguage.Sql -> "sql"
-        }
+val LocalCodeRuns = staticCompositionLocalOf<CodeRuns> { error("The lesson screen provides the code runs") }
 
+private fun TextFieldBuffer.addCodeStyles(
+    lines: List<List<CodeToken>>,
+    colors: CodeColors,
+) {
+    var offset = 0
+    lines.forEach { tokens ->
+        val line = styledCodeLine(tokens, colors, field = true)
+        line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
+        offset += line.length + 1
+    }
+}
+
+/** An editor's whole text, colored as it reads. */
 private data class Highlighting(
-    private val language: CodeLanguage,
+    private val scanner: CodeScanner,
     private val colors: CodeColors,
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
-        var offset = 0
-        highlightCode(asCharSequence().toString(), language.fenceName).forEach { tokens ->
-            val line = styledCodeLine(tokens, colors, field = true)
-            line.spanStyles.forEach { span -> addStyle(span.item, offset + span.start, offset + span.end) }
-            offset += line.length + 1
+        addCodeStyles(highlightCode(asCharSequence().toString(), scanner), colors)
+    }
+}
+
+/**
+ * One line of a program in the colors the whole program gives it, while they spell the field's text: as the learner
+ * types, the field changes before the program colors it again.
+ */
+private data class LineHighlighting(
+    private val tokens: List<CodeToken>,
+    private val colors: CodeColors,
+    private val indent: DrawnIndent,
+) : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
+        val text = asCharSequence().toString()
+        val leading = text.takeWhile { it == ' ' || it == '\t' }.length
+        // Shown, never typed, so the line keeps its first word on its first row.
+        gluedIndent(text).forEachIndexed { index, char ->
+            if (char != text[index]) replace(index, index + 1, char.toString())
         }
+        if (codeLineText(tokens) == text) addCodeStyles(listOf(tokens), colors)
+        indent.spacing?.let { spacing -> addStyle(spacing, 0, leading) }
     }
 }
 
@@ -119,51 +164,79 @@ internal val codeKeyboard =
 private fun KeyEvent.isEnter() = key == Key.Enter || key == Key.NumPadEnter
 
 /**
- * Measures a field at a 48 dp touch height but takes only one code [line]'s room, reaching into the lines around it,
- * so an editable line keeps the listing's rhythm.
+ * Measures a field at a 48 dp touch height but takes only its rows' room, at least one code [line]'s, reaching into the
+ * lines around it, so an editable line keeps the listing's rhythm.
  */
 private fun Modifier.reachingNeighbors(line: Dp): Modifier =
     layout { measurable, constraints ->
-        val touch = maxOf(constraints.minHeight, TOUCH_HEIGHT.roundToPx())
+        val rows = maxOf(measurable.minIntrinsicHeight(constraints.maxWidth), line.roundToPx())
+        val touch = maxOf(constraints.minHeight, TOUCH_HEIGHT.roundToPx(), rows)
         val placeable = measurable.measure(constraints.copy(minHeight = touch, maxHeight = maxOf(constraints.maxHeight, touch)))
-        val height = line.roundToPx()
-        layout(placeable.width, height) { placeable.placeRelative(0, (height - placeable.height) / 2) }
+        layout(placeable.width, rows) { placeable.placeRelative(0, (rows - placeable.height) / 2) }
     }
 
 private val TOUCH_HEIGHT = 48.dp
 
-/** Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. */
+/** One line stays one line: a pasted line break goes, as main's field drops it. */
+private val OneLine =
+    InputTransformation {
+        val text = asCharSequence()
+        for (index in text.indices.reversed()) {
+            if (text[index] == '\n' || text[index] == '\r') delete(index, index + 1)
+        }
+    }
+
+/**
+ * Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. Where the listing [wraps], the
+ * line wraps with it: its extra rows hang at its indentation, never past a third of its width, each marked with an arrow
+ * under its number, as the lines around it are. [tokens] are the line's colors as the whole program reads them, so a
+ * comment or string that opened on an earlier line colors it too.
+ */
 @Composable
 internal fun CodeLineField(
     state: TextFieldState,
-    language: CodeLanguage,
+    tokens: List<CodeToken>,
     label: String,
     readOnly: Boolean,
+    wraps: Boolean,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
+    deepest: Int = 0,
 ) {
+    val style = MaterialTheme.zoonkType.codeField
+    val hang = rememberWrapHang()
+    val column = codeColumnWidth(style)
+    val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
+    val drawn = if (wraps) hang.indent(codeIndent(state.text.toString()), deepest, column, fontSize) else DrawnIndent.None
+    var rows by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
+    val arrow = painterResource(R.drawable.ic_corner_down_right)
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+
     BasicTextField(
         state = state,
         modifier =
             modifier
-                .reachingNeighbors(
-                    with(LocalDensity.current) {
-                        MaterialTheme.zoonkType.codeField.lineHeight
-                            .toDp()
-                    },
-                ).semantics { contentDescription = label }
+                .then(hang.measure)
+                .reachingNeighbors(with(LocalDensity.current) { style.lineHeight.toDp() })
+                .semantics { contentDescription = label }
                 .onPreviewKeyEvent { event ->
                     if (event.isEnter() && event.type == KeyEventType.KeyDown) onSubmit()
                     event.isEnter()
                 },
         readOnly = readOnly,
-        textStyle = MaterialTheme.zoonkType.codeField.copy(color = MaterialTheme.colorScheme.onSurface),
-        keyboardOptions = codeKeyboard,
-        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = OneLine,
+        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(drawn),
+        keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Done),
+        lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         onKeyboardAction = { onSubmit() },
-        outputTransformation = Highlighting(language, codeColors()),
+        onTextLayout = { result -> rows = result },
+        outputTransformation = LineHighlighting(tokens, codeColors(), drawn),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        decorator = { field -> Box(contentAlignment = Alignment.CenterStart) { field() } },
+        decorator = { field ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
+            }
+        },
     )
 }
 
@@ -174,7 +247,7 @@ internal fun CodeLineField(
 @Composable
 internal fun CodeEditor(
     state: TextFieldState,
-    language: CodeLanguage,
+    scanner: CodeScanner,
     label: String,
     placeholder: String,
     focusRequester: FocusRequester,
@@ -204,7 +277,7 @@ internal fun CodeEditor(
             readOnly = readOnly,
             textStyle = style,
             keyboardOptions = codeKeyboard,
-            outputTransformation = Highlighting(language, codeColors()),
+            outputTransformation = Highlighting(scanner, codeColors()),
             cursorBrush = SolidColor(colors.primary),
             decorator = { field ->
                 Box {
@@ -281,68 +354,115 @@ internal fun SnippetBar(
 }
 
 /**
- * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out. Runs wait for the
- * runtime, so Run works while it loads.
+ * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out, and comes first, so Start over
+ * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. What a run does and why one didn't
+ * happen read under the bar, where its result appears; a run that didn't happen through no fault of the program's puts Try
+ * again ([onRetry]) in Run's place.
  */
 @Composable
 internal fun SandboxRunBar(
-    runtimeName: String,
-    runtime: SandboxRuntime,
     hasRun: Boolean,
     isExploring: Boolean,
     isRunning: Boolean,
     onRun: () -> Unit,
     onReset: (() -> Unit)? = null,
     canRun: Boolean = true,
+    onRetry: (() -> Unit)? = null,
 ) {
-    if (runtime.status == SandboxRuntimeStatus.Failed) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.activities_code_runtime_failed, runtimeName),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OutlinedButton(onClick = runtime::retry) {
-                Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(18.dp))
-                Text(stringResource(R.string.load_failed_try_again), Modifier.padding(start = 8.dp))
+    // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (onRetry != null) {
+            OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
+                Text(stringResource(R.string.load_failed_try_again))
             }
+            return@FlowRow
         }
-        return
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onReset != null) {
-                OutlinedButton(
-                    onClick = onReset,
-                    enabled = !isRunning,
-                    leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
-                    size = ButtonSize.Large,
-                ) {
-                    Text(stringResource(R.string.activities_code_start_over))
-                }
-            }
+        OutlinedButton(
+            onClick = onRun,
+            enabled = canRun,
+            busy = isRunning,
+            leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+            size = ButtonSize.Large,
+        ) {
+            Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
+        }
+        if (onReset != null) {
             OutlinedButton(
-                onClick = onRun,
-                enabled = canRun,
-                busy = isRunning,
-                leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+                onClick = onReset,
+                enabled = !isRunning,
+                leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
                 size = ButtonSize.Large,
             ) {
-                Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
+                Text(stringResource(R.string.activities_code_start_over))
             }
-        }
-        if (runtime.status == SandboxRuntimeStatus.Loading) {
-            Text(
-                stringResource(R.string.activities_code_runtime_loading, runtimeName),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }
+
+/** Main's `useRunProblem`: why the last run didn't happen, for the one ⊗ row under Run; [mine] when the program is the learner's to fix. */
+internal data class RunProblem(
+    val text: String,
+    val mine: Boolean,
+)
+
+@Composable
+internal fun runtimeFailed(runtimeName: String) =
+    RunProblem(stringResource(R.string.activities_code_runtime_failed, runtimeName), mine = false)
+
+/** A run on this device waits only for its runtime to load. */
+internal fun SandboxRuntimeStatus.runPhase(): CodeRunPhase =
+    if (this == SandboxRuntimeStatus.Loading) CodeRunPhase.Starting else CodeRunPhase.Running
+
+/**
+ * Main's `useRunStatus`: what a run is doing, for the place its result will appear, once it has taken long enough to notice, so a
+ * quick one doesn't flash a line, in words short enough for half a phone's width at any text size.
+ */
+@Composable
+internal fun runStatus(
+    isRunning: Boolean,
+    phase: CodeRunPhase?,
+): String? {
+    val slow by produceState(false, isRunning) {
+        value = false
+        if (isRunning) {
+            delay(RUN_STATUS_DELAY)
+            value = true
+        }
+    }
+    if (!isRunning || !slow) return null
+
+    return when (phase) {
+        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting)
+        CodeRunPhase.Compiling -> stringResource(R.string.activities_code_phase_compiling)
+        CodeRunPhase.Running -> stringResource(R.string.activities_code_phase_running)
+    }
+}
+
+private val RUN_STATUS_DELAY = 400.milliseconds
+
+/**
+ * Main's `RunFailure`: why a run stopped or didn't happen, after the ⊗ mark. The learner's own failures (their program's error,
+ * its loop, its length) are [mine], in the error's red; ours (the connection, our servers, a runtime that didn't load) are in
+ * the muted ink, so they don't read as the learner's mistake. Words are ours; only the program's or compiler's own text is set
+ * in code ([runText]).
+ */
+@Composable
+internal fun RunFailure(
+    text: AnnotatedString,
+    mine: Boolean,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    val ink = if (mine) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LineMarker(style) { Icon(painterResource(R.drawable.ic_cancel), null, Modifier.size(16.dp), tint = ink) }
+        Text(text, color = ink, style = style)
+    }
+}
+
+internal fun runText(text: String): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(text) } }
 
 /** Main's code field: a box on the page's background, its line in ink with a ring outside while it has focus. */
 internal fun Modifier.codeField(

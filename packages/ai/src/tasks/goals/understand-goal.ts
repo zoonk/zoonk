@@ -24,6 +24,7 @@ const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as co
 
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
 const goalSchema = z.object({
+  breadth: z.enum(["field", "bounded"]).nullable(),
   contentCountry: z.string().nullable(),
   countryDependent: z.boolean(),
   displayName: z.string(),

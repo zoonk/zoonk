@@ -7,6 +7,13 @@ import XCTest
 
 @MainActor
 final class OnboardingStoreTests: XCTestCase {
+  func testAnUploadKeepsOnlyTheFileExtensionSoItsPathIsASCII() {
+    XCTAssertEqual(OnboardingStore.uploadExtension("한국사 프린트.PDF"), ".pdf")
+    XCTAssertEqual(OnboardingStore.uploadExtension("  Résumé final.docx  "), ".docx")
+    XCTAssertEqual(OnboardingStore.uploadExtension("사진"), "")
+    XCTAssertEqual(OnboardingStore.uploadExtension("archive.사진"), "")
+  }
+
   func testAFreshReadyDeckOverridesTheFollowingRunsEarlierFailure() async throws {
     let store = makeStore(event: #"{"status":"completed","step":"warmUpFailed"}"#)
     let followed = await store.followDeck(generationID: "follower-run")

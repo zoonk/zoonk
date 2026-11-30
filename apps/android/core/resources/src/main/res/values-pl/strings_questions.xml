@@ -8,13 +8,8 @@
   "questions_drill_not_sure_praise": "3a9b264fa7cc4957b8a979a6ba7e96a0423c68e1974b0982afe4ba092eb3ce9d",
   "questions_drill_open_lesson": "99b0a2e20750905d68ab56c21e44fa1d9ca8182970395151306dc43bef8ff103",
   "questions_drill_reteach_ideas": "d0d97213a1427b755361d854243df071e54bd21954a352043a3fb89081c16e14",
-  "questions_drill_seconds_left": "a531beb915422bc9d4b0f52080108f5308f0f105bb518f263f6002578a237aa6",
   "questions_drill_spot_the_trap": "e34427757027d3932fd5a0544a8aafdfbd651f18c6ccbf3231c5d541653e8c62",
   "questions_drill_start": "7e74b3708e03e6dce6851840fdab68a99b4940da491ffc4fff5d86bf81dbc59c",
-  "questions_drill_time_left": "88104ce2cfa3061d8553a8a70141c009efc29c503e728ad7b512dc1aa00ad48e",
-  "questions_drill_time_up": "93ef0fa9563856b1b24a4f635c970258ea9710a3e41dedcb8a4cf18c5a21b5bc",
-  "questions_drill_timed": "90eebd354689438b39f45e9e8017939a9e69c6fa54d7b5fba90ffd079d7306fd",
-  "questions_drill_timed_out": "4ab5bea05eb2f6f891b5ab71a8b649a344ab22d955beac74d64757a53f3b09fd",
   "questions_drill_trap": "9e52f9227d82ad2125e09607da04342153fbe906d0edca86a3de47b6cbd474e2",
   "questions_entry_decimals": "ac03cdeb2deacd5a033d68b3d21d4d3a8db2a8e7f290737d8faa936c4c580676",
   "questions_entry_fraction": "f9660dabbaae1a52888acff9c6fc5795968fa20ea5c3920c744355034a9753fe",
@@ -135,25 +130,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Pytanie z wcześniejszego egzaminu · %1$s</string>
     <string name="questions_drill_reteach_ideas">Najpierw poznaj zagadnienie, potem je przećwicz.</string>
     <string name="questions_drill_spot_the_trap">Jest tu pułapka. Znajdź ją, zanim odpowiesz.</string>
-    <plurals name="questions_drill_timed">
-        <item quantity="one">Masz %d sekundę na pytanie, tak jak na egzaminie.</item>
-        <item quantity="few">Masz %d sekundy na pytanie, tak jak na egzaminie.</item>
-        <item quantity="many">Masz %d sekund na pytanie, tak jak na egzaminie.</item>
-        <item quantity="other">Masz %d sekundy na pytanie, tak jak na egzaminie.</item>
-    </plurals>
     <string name="questions_drill_no_guessing">Odpowiadaj tylko wtedy, gdy masz pewność. Możesz też powiedzieć, że nie masz pewności.</string>
     <string name="questions_drill_start">Przejdź do pytań</string>
-    <string name="questions_drill_timed_out">Czas minął. Brak odpowiedzi liczy się jako błąd, więc pytanie wróci.</string>
     <string name="questions_drill_not_sure_praise">Dobra decyzja. Lepiej powiedzieć, że nie masz pewności, niż zgadywać.</string>
     <string name="questions_drill_trap">Pułapka:</string>
-    <string name="questions_drill_time_up">Czas minął</string>
-    <string name="questions_drill_time_left">Pozostały czas</string>
-    <plurals name="questions_drill_seconds_left">
-        <item quantity="one">%d sekunda do końca</item>
-        <item quantity="few">%d sekundy do końca</item>
-        <item quantity="many">%d sekund do końca</item>
-        <item quantity="other">%d sekundy do końca</item>
-    </plurals>
     <string name="questions_drill_not_sure">Nie mam pewności</string>
     <string name="questions_drill_open_lesson">Powtórz lekcję</string>
 </resources>

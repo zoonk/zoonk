@@ -257,7 +257,7 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   const { goalId } = input;
   const { workflowRunId } = getWorkflowMetadata();
 
-  await recordGoalRunStep({ generationId: workflowRunId, goalId });
+  await recordGoalRunStep({ followUp: input.followUp, generationId: workflowRunId, goalId });
   await goalProgressStep({ entityId: goalId, status: "started", step: "understandGoal" });
 
   const loaded = await loadInitialCurriculum({ input, workflowRunId });

@@ -81,6 +81,7 @@ export async function startGoalGeneration({
   await recordGoalGeneration({
     clearFailure: false,
     expectedGenerationId: previous.generationId,
+    followUp: goal.followUp,
     generationId: generation.generationId,
     goalId: goal.id,
   });

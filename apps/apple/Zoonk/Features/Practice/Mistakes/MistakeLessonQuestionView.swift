@@ -28,7 +28,6 @@ struct MistakeLessonQuestionView: View {
   @State private var sentDuration: Int?
   @State private var showsIdea: Bool
   @State private var sentDontKnow = false
-  @State private var sentTimedOut = false
   @State private var speechChecking = false
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
   @State private var recordInBar = RecordInBar()
@@ -127,11 +126,6 @@ struct MistakeLessonQuestionView: View {
         if !entry.drill.isIdeaFirst {
           DrillNoteView(drill: entry.drill, isAnswered: grade != nil)
         }
-        if let seconds = entry.drill.timeLimitSeconds, grade == nil, state.phase == .playing {
-          DrillCountdownView(seconds: seconds, start: shownAt) {
-            Task { await send(dontKnow: true, timedOut: true) }
-          }
-        }
         content(.screen)
       }
     } response: {
@@ -143,23 +137,19 @@ struct MistakeLessonQuestionView: View {
         }
       }
     } actions: {
-      if !showsIdea, grade == nil, failures > 0 {
-        PracticeSaveError(
-          failures: failures, onReport: { showsSaveReport = true },
-          retry: { Task { await send(retry: true) } })
-      }
+      if showsIdea {
+        DrillIdeaActions(ask: entry.drill.lesson.map(PracticeAskTarget.lesson)) {
+          showsIdea = false
+          shownAt = .now
+        }
+      } else {
+        if grade == nil, failures > 0 {
+          PracticeSaveError(
+            failures: failures, onReport: { showsSaveReport = true },
+            retry: { Task { await send(retry: true) } })
+        }
 
-      PracticeActionRow {
-        if showsIdea {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Start the questions", table: "Practice",
-              comment: "Starts a content-gap drill's questions after its idea.")
-          ) {
-            showsIdea = false
-            shownAt = .now
-          }
-        } else {
+        PracticeActionRow {
           if grade == nil {
             QuestionDontKnowButton(
               title: entry.drill.kind == .noGuessing
@@ -214,16 +204,17 @@ struct MistakeLessonQuestionView: View {
             }
             .practiceFocus(.check)
           }
-        }
-        if !showsIdea && entry.tutorAvailable {
-          TutorAskButton(
-            scope: .step(
-              lessonId: replay.lessonId, stepId: replay.step.id,
-              stepNumber: replay.step.position + 1,
-              answer: tutorAnswer,
-              suggestions: [], mistakeId: entry.mistakeId)
-          )
-          .tutorAskIcon()
+          if entry.tutorAvailable {
+            TutorAskButton(
+              scope: .step(
+                lessonId: replay.lessonId, stepId: replay.step.id,
+                stepNumber: replay.step.position + 1,
+                answer: tutorAnswer,
+                suggestions: [], mistakeId: entry.mistakeId),
+              quote: entry.missedQuestion
+            )
+            .tutorAskIcon()
+          }
         }
       }
     }
@@ -261,8 +252,7 @@ struct MistakeLessonQuestionView: View {
         notes: AnyView(
           Group {
             DrillAnswerNotes(
-              drill: entry.drill, notSure: grade?.notSure == true,
-              timedOut: sentTimedOut, trap: grade?.trap)
+              drill: entry.drill, notSure: grade?.notSure == true, trap: grade?.trap)
             if let grade { FixedMistakesNote(grade: grade) }
           }))
     }
@@ -309,7 +299,7 @@ struct MistakeLessonQuestionView: View {
 
   private func show(_ feedback: MistakePracticeGrade) {
     var result = feedback
-    result.notSure = sentDontKnow && !sentTimedOut
+    result.notSure = sentDontKnow
     result.lessonResult?.isSampleAnswer = result.notSure
     grade = result
     if let lessonResult = result.lessonResult {
@@ -318,7 +308,7 @@ struct MistakeLessonQuestionView: View {
     answered(result)
   }
 
-  private func send(retry: Bool = false, dontKnow: Bool = false, timedOut: Bool = false) async {
+  private func send(retry: Bool = false, dontKnow: Bool = false) async {
     guard !speechChecking, state.phase == .playing, dontKnow || retry || canCheck else { return }
     let isDontKnow = retry ? sentDontKnow : dontKnow
     let answer = isDontKnow ? nil : (retry ? sent : state.currentAnswer)
@@ -328,7 +318,6 @@ struct MistakeLessonQuestionView: View {
     }
     sent = answer
     sentDontKnow = isDontKnow
-    if !retry { sentTimedOut = timedOut }
     if isDontKnow { state.select(nil, for: replay.step.id) }
     if sentDuration == nil { sentDuration = Int(Date.now.timeIntervalSince(shownAt) * 1000) }
     state.startReplayChecking()

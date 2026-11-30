@@ -20,8 +20,7 @@ enum MemoryFactStatus {
 
 enum MemoryInsightKind {
   tip
-  planChange   @map("plan_change")
-  scheduleIdea @map("schedule_idea")
+  planChange @map("plan_change")
 }
 
 enum MemoryInsightStatus {

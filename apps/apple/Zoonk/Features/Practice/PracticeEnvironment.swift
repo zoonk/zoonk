@@ -19,14 +19,14 @@ enum PracticeDestination: Equatable, Sendable {
   case today
 }
 
-struct PracticeAskTarget: Equatable, Sendable {
-  let itemId: String
-  let question: String
-  /// The study block it's asked in; nil in mistake practice, which isn't a block.
-  let blockId: String?
-  /// The buddy may now talk about the answer, not only the question.
-  let answered: Bool
-  var mistakeId: String? = nil
+enum PracticeAskTarget: Equatable, Sendable {
+  /// `blockId` is the study block it's asked in, nil in mistake practice, which isn't a block. Once
+  /// `answered`, the buddy may talk about the answer, not only the question.
+  case question(
+    itemId: String, question: String, blockId: String?, answered: Bool, mistakeId: String? = nil)
+  /// The lesson a drill's screen of ideas comes from, in the conversation that lesson's own buddy
+  /// keeps.
+  case lesson(PracticeDrill.Lesson)
 }
 
 /// A language unit's checkpoint is a live call, which main's checkpoint page reads before the

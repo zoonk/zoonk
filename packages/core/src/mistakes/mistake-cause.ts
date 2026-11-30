@@ -6,7 +6,7 @@ export type MistakeSignals = {
   dontKnow?: boolean;
   durationMs: number;
   questionText: string;
-  /** Set for timed activities (mocks, timed drills). */
+  /** Set for timed activities (mocks). */
   timeLimitMs?: number | null;
   misconception?: string | null;
   /** Excludes the current answer. */

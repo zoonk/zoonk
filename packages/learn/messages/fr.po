@@ -372,6 +372,30 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Enregistrer"
 
+#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027", or a year alone, like "2031", when the finish is far.
+#: src/_components/finish-readout.tsx
+msgctxt "XvWNP2"
+msgid "by {month}"
+msgstr "d’ici {month}"
+
+#. Under '10+ years': how long finishing the plan takes at the time picked.
+#: src/_components/finish-readout.tsx
+msgctxt "fWobMU"
+msgid "to finish"
+msgstr "pour terminer"
+
+#. How long finishing the plan takes at the time picked, when it's more than ten years.
+#: src/_components/finish-readout.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "t2dXRJ"
+msgid "10+ years"
+msgstr "plus de 10 ans"
+
+#: src/_components/finish-readout.tsx
+msgctxt "x0b1HZ"
+msgid "estimated finish"
+msgstr "fin estimée"
+
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
@@ -382,15 +406,11 @@ msgctxt "kwl__x"
 msgid "Finish to see how it went."
 msgstr "Termine pour voir comment ça s’est passé."
 
+#. {date} is a month and year, like "January 2027", or a year, like "2031".
 #: src/_components/finish-sentence.ts
-msgctxt "XhpWxQ"
-msgid "At {time} a day, you reach {level} around {month}."
-msgstr "Avec {time} par jour, tu atteins le niveau {level} vers {month}."
-
-#: src/_components/finish-sentence.ts
-msgctxt "6Due7K"
-msgid "You finish around {month}."
-msgstr "Tu termines vers {month}."
+msgctxt "6_LCjp"
+msgid "You finish around {date}."
+msgstr "Tu termines vers {date}."
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -433,6 +453,16 @@ msgstr "Tu as atteint ta limite de questions pour aujourd’hui"
 msgctxt "GYGZpe"
 msgid "You've used your questions"
 msgstr "Tu as atteint ta limite de questions"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "19tT0C"
+msgid "No more code runs today"
+msgstr "Plus d’exécutions de code aujourd’hui"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "JnTk6z"
+msgid "You've used your code runs"
+msgstr "Tu as utilisé toutes tes exécutions de code"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "aw2Ukw"
@@ -944,11 +974,6 @@ msgid "{dateKind, select, month {Your date, {date}, has passed.} other {Your dat
 msgstr "{dateKind, select, month {Le mois prévu ({date}) est passé.} other {La date prévue ({date}) est passée.}}"
 
 #: src/_components/time-answer-lines.tsx
-msgctxt "wRhIPZ"
-msgid "We can't estimate an end date. Try more time or more study days."
-msgstr "Impossible d’estimer une date de fin. Essaie avec plus de temps ou de jours d’étude."
-
-#: src/_components/time-answer-lines.tsx
 msgctxt "Hy8sTO"
 msgid "Choose at least one study day."
 msgstr "Choisis au moins un jour d’étude."
@@ -965,7 +990,6 @@ msgid "We couldn't work out the time your goal needs."
 msgstr "Nous n’avons pas pu calculer le temps nécessaire pour ton objectif."
 
 #: src/_components/time-answer-lines.tsx
-#: src/plan/plan-finish.tsx
 msgctxt "OGpEA-"
 msgid "Working out when you'd finish…"
 msgstr "Calcul de ta date de fin…"
@@ -1647,7 +1671,6 @@ msgstr "Zu"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -3563,7 +3586,6 @@ msgid "All parts handed in"
 msgstr "Toutes les parties rendues"
 
 #: src/exam/exam-running-mock.tsx
-#: src/mistakes/drill/drill-countdown.tsx
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
@@ -4838,6 +4860,15 @@ msgstr "Partager le plan"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/journey-path.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/journey/phase-details.tsx
+#: src/journey/phase-when.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr "Plus tard"
+
+#: src/journey/journey-path-list.tsx
+#: src/journey/journey-path.tsx
 #: src/journey/plan-sections.tsx
 #: src/onboarding/steps/reveal-structure.tsx
 msgctxt "4WP0V_"
@@ -4996,17 +5027,22 @@ msgctxt "yYQBka"
 msgid "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {{done, number} sur # leçon} one {{done, number} sur # leçon} other {{done, number} sur # leçons}}"
 
-#. When a phase of the plan ends. {date} is a day, like "Dec 12", shown as "~Dec 12" or "~Jan" when it's an estimate.
+#. When a phase of the plan ends, under the plan's phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.
 #: src/journey/phase-when.tsx
-msgctxt "JQlKi_"
-msgid "Ends {date}"
-msgstr "Fin le {date}"
+msgctxt "6t40Z0"
+msgid "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}"
+msgstr "{dateKind, select, month {Fin en {date}} year {Fin en {date}} other {Fin le {date}}}"
 
-#. In the month form, {date} is a month, like "Jan"; otherwise a day, like "Dec 12".
 #: src/journey/phase-when.tsx
-msgctxt "fC-Q4J"
-msgid "{dateKind, select, month {Ends around {date}} other {Ends around {date}}}"
-msgstr "{dateKind, select, month {Se termine vers {date}} other {Se termine vers {date}}}"
+msgctxt "e81JkE"
+msgid "Ends later"
+msgstr "Se termine plus tard"
+
+#. In the month form, {date} is a month, like "Jan"; in the year form, a year, like "2031"; otherwise a day, like "Dec 12".
+#: src/journey/phase-when.tsx
+msgctxt "NkyTeK"
+msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
+msgstr "{dateKind, select, month {Se termine vers {date}} year {Se termine vers {date}} other {Se termine vers le {date}}}"
 
 #: src/journey/plan-roadmap.tsx
 msgctxt "EcisNA"
@@ -5246,31 +5282,6 @@ msgctxt "DuuVCx"
 msgid "That's as many goals as you can study at once. Pause another goal to resume this one."
 msgstr "Tu as déjà le maximum d’objectifs en cours. Mets un autre objectif en pause pour reprendre celui-ci."
 
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "xuAlmp"
-msgid "Exam date"
-msgstr "Date de l’examen"
-
-#: src/journey/roadmap-full.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/onboarding/understood/understood-date-row.ts
-#: src/plan-diff/use-change-rows.ts
-#: src/plan/plan-date.tsx
-#: src/plan/plan-properties.tsx
-msgctxt "Humfno"
-msgid "End date"
-msgstr "Date de fin"
-
-#. In the roadmap's legend, beside the flag at the day the plan finishes when the learner set no end date.
-#: src/journey/roadmap-full.tsx
-msgctxt "VnP0TP"
-msgid "You finish"
-msgstr "Tu termines"
-
 #. In the plan timeline's legend, beside the mark of a phase's challenge: questions on that phase, with no hints. Use the same word for questions as the path row 'Questions on this phase, with no hints'.
 #: src/journey/roadmap-full.tsx
 msgctxt "q5LbXf"
@@ -5333,6 +5344,31 @@ msgid "Here's what to study next."
 msgstr "Voici ce que tu vas étudier ensuite."
 
 #: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "xuAlmp"
+msgid "Exam date"
+msgstr "Date de l’examen"
+
+#: src/journey/use-roadmap.ts
+#: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-date-row.ts
+#: src/plan-diff/use-change-rows.ts
+#: src/plan/plan-date.tsx
+#: src/plan/plan-properties.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "Date de fin"
+
+#. Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings.
+#: src/journey/use-roadmap.ts
+msgctxt "VnP0TP"
+msgid "You finish"
+msgstr "Tu termines"
+
+#: src/journey/use-roadmap.ts
 msgctxt "nO5Gb7"
 msgid "Phase {number, number} of {total, number}"
 msgstr "Phase {number, number} sur {total, number}"
@@ -5364,6 +5400,18 @@ msgstr "Travailler ou étudier dans cette langue"
 msgctxt "uLO8Ma"
 msgid "Speak it fluently"
 msgstr "La parler couramment"
+
+#. Under a language level to aim for, when reaching it takes more than ten years at the learner's time.
+#: src/language-aim/use-aim-words.ts
+msgctxt "lrkwUR"
+msgid "In 10+ years"
+msgstr "Dans plus de 10 ans"
+
+#. When a language level is reached. {year} is a year, like "2031".
+#: src/language-aim/use-aim-words.ts
+msgctxt "PqEMe4"
+msgid "Around {year}"
+msgstr "Vers {year}"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "7ncC9e"
@@ -7474,12 +7522,6 @@ msgctxt "IFviMa"
 msgid "Today's missions"
 msgstr "Missions du jour"
 
-#. "It" is the question: it comes back in later practice.
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "thfSv-"
-msgid "Time's up. It counts as a miss, so it comes back."
-msgstr "Temps écoulé. Cela compte comme une erreur, donc la question reviendra plus tard."
-
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
@@ -7489,17 +7531,6 @@ msgstr "Bien vu. Mieux vaut dire que tu n’es pas sûr que de répondre au hasa
 msgctxt "AmTEu0"
 msgid "The trap:"
 msgstr "Le piège :"
-
-#: src/mistakes/drill/drill-countdown.tsx
-msgctxt "XYckgX"
-msgid "{seconds, plural, one {# second left} other {# seconds left}}"
-msgstr "{seconds, plural, one {# seconde restante} other {# secondes restantes}}"
-
-#: src/mistakes/drill/drill-countdown.tsx
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Temps restant"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
@@ -7525,11 +7556,6 @@ msgstr "D’abord la notion, puis la mise en pratique."
 msgctxt "QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr "Il y a un piège ici. Trouve-le avant de répondre."
-
-#: src/mistakes/drill/use-drill-line.ts
-msgctxt "jlJrQ9"
-msgid "{seconds, number} seconds a question, like on the day."
-msgstr "{seconds, number} secondes par question, comme le jour de l’examen."
 
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
@@ -7823,6 +7849,11 @@ msgstr "Une matière"
 msgctxt "M9XI2S"
 msgid "Timed like the real exam. You see your result at the end."
 msgstr "Chronométré comme le vrai examen. Tu vois ton résultat à la fin."
+
+#: src/mock/mock-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Temps restant"
 
 #: src/mock/mock-clock.tsx
 msgctxt "_Romna"
@@ -9636,9 +9667,9 @@ msgid "Get an overview"
 msgstr "Avoir une vue d’ensemble"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "KzC5E1"
-msgid "I want to go from the basics to advanced topics"
-msgstr "Je veux partir des bases pour aborder des sujets avancés"
+msgctxt "OviO7i"
+msgid "I want to go deeper, one level at a time"
+msgstr "Je veux approfondir, niveau après niveau"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "70ejro"
@@ -9784,17 +9815,6 @@ msgstr "{days, plural, one {Environ # jour} other {Environ # jours}}"
 msgctxt "UA5qaX"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# jour} other {# jours}}"
-
-#. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027".
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "XvWNP2"
-msgid "by {month}"
-msgstr "d’ici {month}"
-
-#: src/onboarding/steps/reveal-readouts.tsx
-msgctxt "x0b1HZ"
-msgid "estimated finish"
-msgstr "fin estimée"
 
 #: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
@@ -10238,6 +10258,12 @@ msgctxt "fW_YDZ"
 msgid "Your plan will end on {after} instead of {before}."
 msgstr "Ton plan se terminera le {after} au lieu du {before}."
 
+#. {after} and {before} are a month and year, like "May 2027", or a year, like "2031".
+#: src/plan-diff/use-change-consequence.ts
+msgctxt "ctn8Xw"
+msgid "Your plan will end around {after} instead of {before}."
+msgstr "Ton plan se terminera vers {after} au lieu de {before}."
+
 #. {after} and {before} are days, like "May 5".
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "AVlXD0"
@@ -10465,11 +10491,11 @@ msgctxt "0YytO3"
 msgid "Move your date to {date}"
 msgstr "Repousser ta date au {date}"
 
-#. In the month form, {date} is a month, like "May 2027"; otherwise a day, like "May 5".
+#. In the month form, {date} is a month, like "May 2027"; in the year form, a year, like "2031"; otherwise a day, like "May 5".
 #: src/plan/plan-date-text.tsx
-msgctxt "IGvm5x"
-msgid "{dateKind, select, month {About {date}} other {About {date}}}"
-msgstr "{dateKind, select, month {Vers {date}} other {Vers le {date}}}"
+msgctxt "QYT_yA"
+msgid "{dateKind, select, month {About {date}} year {About {date}} other {About {date}}}"
+msgstr "{dateKind, select, month {Vers {date}} year {Vers {date}} other {Vers le {date}}}"
 
 #: src/plan/plan-date.tsx
 msgctxt "3VeTk-"
@@ -13686,27 +13712,10 @@ msgid "Keep it"
 msgstr "Le garder"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "Déplacer"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Compris"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "Horaire d’étude modifié."
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "Ton horaire d’étude reste le même."
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

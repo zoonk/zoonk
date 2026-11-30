@@ -48,7 +48,7 @@ const RULES = {
   Chapter: "Public chapters only. Its address keeps its slug.",
   Course: "Public courses only. Its address keeps its slug.",
   Lesson:
-    "A published public lesson with no new version waiting. summary keeps its shape and its ideas in order; each idea may change only its label and text.",
+    "A public lesson that isn't being written, with no new version waiting. Until it's written, only title, description and canDo, which its writer reads. summary keeps its shape and its ideas in order; each idea may change only its label and text.",
 } as const satisfies Record<TextModel, string>;
 
 function summaryProblem({ after, before }: { after: unknown; before: unknown }): string | null {

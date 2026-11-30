@@ -79,15 +79,13 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  /// Main's `QuestionMenu`: the question or lesson screen in view, once answered on a timed drill.
+  /// Main's `QuestionMenu`: the question or lesson screen in view.
   private var reportTarget: FeedbackContext? {
     guard case .loaded = load, let step = state.step else { return nil }
 
     switch state.phase {
-    case .feedback, .lessonFeedback:
+    case .answering, .checking, .answerFailed, .feedback, .lessonChecking, .lessonFeedback:
       break
-    case .answering, .checking, .answerFailed, .lessonChecking:
-      if step.entry.drill.timeLimitSeconds != nil { return nil }
     case .idea, .ending, .ended:
       return nil
     }
@@ -169,13 +167,6 @@ struct MistakePracticeScreen: View {
         DrillNoteView(drill: drill, isAnswered: graded != nil)
       }
 
-      if let seconds = drill.timeLimitSeconds, state.phase == .answering {
-        DrillCountdownView(seconds: seconds, start: shownAt) {
-          Task { await check(.dontKnow, by: .timer) }
-        }
-        .id("clock-\(state.index)")
-      }
-
       if let question = step.question { asked(question, step: step).stimulus }
     }
   }
@@ -191,7 +182,7 @@ struct MistakePracticeScreen: View {
         PracticeFeedbackPanel(
           verdict: PracticeVerdict(
             isCorrect: graded.grade.isCorrect,
-            notSure: graded.answer.isDontKnow && graded.sender != .timer
+            notSure: graded.answer.isDontKnow
           ),
           misses: step.question.flatMap {
             PracticeAnswerText.misses(for: graded.answer, question: $0)
@@ -200,8 +191,7 @@ struct MistakePracticeScreen: View {
           workedSteps: graded.grade.isCorrect ? [] : graded.grade.workedSteps
         ) {
           DrillAnswerNotes(
-            drill: drill, notSure: graded.answer.isDontKnow, timedOut: graded.sender == .timer,
-            trap: graded.grade.trap)
+            drill: drill, notSure: graded.answer.isDontKnow, trap: graded.grade.trap)
 
           FixedMistakesNote(grade: graded.grade)
         }
@@ -215,12 +205,9 @@ struct MistakePracticeScreen: View {
     }
 
     let verdict = PracticeVerdict(
-      isCorrect: graded.grade.isCorrect,
-      notSure: graded.answer.isDontKnow && graded.sender != .timer)
+      isCorrect: graded.grade.isCorrect, notSure: graded.answer.isDontKnow)
 
-    let lead: [String?] = [
-      graded.sender == .timer ? DrillAnswerNotes.timesUp : nil, String(localized: verdict.label),
-    ]
+    let lead: [String?] = [String(localized: verdict.label)]
     let misses = state.step?.question.flatMap {
       PracticeAnswerText.misses(for: graded.answer, question: $0)?.said
     }
@@ -266,11 +253,7 @@ struct MistakePracticeScreen: View {
   private func stepActions(_ step: MistakePracticeStep) -> some View {
     switch state.phase {
     case .idea:
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Start the questions", table: "Practice",
-          comment: "Starts a content-gap drill's questions after its idea.")
-      ) {
+      DrillIdeaActions(ask: state.askTarget) {
         shownAt = .now
         state.start()
       }
@@ -283,7 +266,7 @@ struct MistakePracticeScreen: View {
           next()
         }
         .practiceFocus(.next)
-        ask(step, answered: true)
+        ask
       }
     case .answering, .checking, .answerFailed:
       let answer = step.question?.answerToSubmit(draft)
@@ -320,7 +303,7 @@ struct MistakePracticeScreen: View {
           PracticeMainButton(
             title: LocalizedStringResource(
               "Check", table: "Practice", comment: "Sends the answer to be graded."),
-            isBusy: checking?.pressesCheck == true,
+            isBusy: checking == .check,
             isDisabled: !state.acceptsAnswer || answer == nil
           ) {
             if let answer {
@@ -331,7 +314,7 @@ struct MistakePracticeScreen: View {
           .practiceFocus(.check)
         }
 
-        ask(step, answered: false)
+        ask
       }
     case .ending, .ended, .lessonChecking, .lessonFeedback:
       EmptyView()
@@ -339,12 +322,9 @@ struct MistakePracticeScreen: View {
   }
 
   @ViewBuilder
-  private func ask(_ step: MistakePracticeStep, answered: Bool) -> some View {
-    if step.entry.tutorAvailable, let question = step.question, let askButton = hooks.askButton {
-      askButton(
-        PracticeAskTarget(
-          itemId: question.itemId, question: question.question, blockId: nil,
-          answered: answered, mistakeId: step.entry.mistakeId))
+  private var ask: some View {
+    if let target = state.askTarget, let askButton = hooks.askButton {
+      askButton(target)
     }
   }
 
@@ -471,12 +451,10 @@ struct MistakePracticeScreen: View {
   }
 
   private func check(_ answer: PracticeAnswer, by sender: AnswerSender) async {
-    let limitMs = (state.step?.entry.drill.timeLimitSeconds ?? 0) * 1000
-    let durationMs = Int(Date.now.timeIntervalSince(shownAt) * 1000)
     await send(
       SentAnswer(
         answer: answer, sender: sender,
-        measuredMs: sender == .timer ? max(durationMs, limitMs) : durationMs,
+        measuredMs: Int(Date.now.timeIntervalSince(shownAt) * 1000),
         failed: state.phase.failed))
   }
 

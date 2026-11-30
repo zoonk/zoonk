@@ -1,5 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
+import { worktreeDatabasePrefix } from "../../packages/db/src/local-database-names.ts";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { postgresEnvironment, query, run, sqlLiteral } from "./postgres.mts";
 
@@ -12,6 +13,20 @@ FROM pg_database WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|e2e)$'
   });
 
   return worktrees.split("\n").filter((path) => path && !existsSync(path));
+}
+
+/** Every worktree git still lists, removed folders included until git prunes them. */
+async function listRegisteredWorktrees(worktree: string): Promise<string[]> {
+  const listing = await run({
+    args: ["worktree", "list", "--porcelain"],
+    command: "git",
+    cwd: worktree,
+  });
+
+  return listing
+    .split("\n")
+    .filter((line) => line.startsWith("worktree "))
+    .map((line) => line.slice("worktree ".length));
 }
 
 export function isInside({ directories, path }: { directories: string[]; path: string }): boolean {
@@ -62,7 +77,8 @@ export async function stopProcessesInRemovedDirectories(directories: string[]): 
 /**
  * A removed worktree's databases go at once unless a setup marked them since. Otherwise
  * inactivity takes two unchanged observations; resets, restarts, reads and writes all extend
- * retention.
+ * retention. A copy without the mark, such as one a Prisma command made before setup could, is
+ * marked without a worktree once no registered worktree has its name, so inactivity removes it too.
  */
 export async function pruneDatabases({
   source,
@@ -75,9 +91,24 @@ export async function pruneDatabases({
   const worktrees = await listRemovedWorktrees(source);
   const removed = worktrees.map((path) => sqlLiteral(path));
 
+  const listed = await listRegisteredWorktrees(worktree);
+
+  // Setup names a worktree's copies after its real path, which git may list through a symlink.
+  const registered = listed
+    .flatMap((path) => (existsSync(path) ? [path, realpathSync(path)] : [path]))
+    .map((path) => sqlLiteral(worktreeDatabasePrefix(path)));
+
   const script = String.raw`
 SELECT pg_try_advisory_lock(hashtext('zoonk-worktree-cleanup')) AS cleanup_lock \gset
 \if :cleanup_lock
+SELECT format('COMMENT ON DATABASE %I IS %L', datname,
+  jsonb_build_object('owner', 'zoonk-worktree-v1', 'source', ${sqlLiteral(source.pathname)})::text)
+FROM pg_database
+WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|e2e)$'
+  AND shobj_description(oid, 'pg_database') IS NULL
+  AND left(datname, 22) <> ALL(ARRAY[${registered.join(", ")}]::text[])
+\gexec
+
 CREATE TEMP VIEW zoonk_worktree_activity AS
 WITH databases AS (
   SELECT d.datname, s.numbackends,
@@ -95,12 +126,12 @@ FROM databases WHERE metadata->>'owner' = 'zoonk-worktree-v1'
 
 SELECT format('DROP DATABASE %I', datname)
 FROM zoonk_worktree_activity
-WHERE numbackends = 0 AND metadata->>'worktree' <> ${sqlLiteral(worktree)}
+WHERE numbackends = 0 AND metadata->>'worktree' IS DISTINCT FROM ${sqlLiteral(worktree)}
   AND ((metadata->>'worktree' = ANY(ARRAY[${removed.join(", ")}]::text[])
       AND observed_at < ${listedAt})
     OR (metadata->>'fingerprint' = fingerprint
       AND observed_at < extract(epoch FROM clock_timestamp()) * 1000 - ${MS_PER_WEEK}))
-  AND pg_try_advisory_lock(hashtext('zoonk-worktree:' || (metadata->>'worktree')))
+  AND pg_try_advisory_lock(hashtext('zoonk-worktree:' || coalesce(metadata->>'worktree', datname)))
 \gexec
 
 SELECT format('COMMENT ON DATABASE %I IS %L', datname,

@@ -5,6 +5,9 @@ struct MockScheduleLink: View {
 
   let planItemId: String
   let today: String
+  /// A row of the list under the mock exam's row, its words on the rows' title edge, as main's
+  /// link sits under the mock's title.
+  var isRow = false
   var open: (() -> Void)?
 
   var body: some View {
@@ -15,9 +18,38 @@ struct MockScheduleLink: View {
         router.present(.mockSchedule(planItemId: planItemId, today: today))
       }
     } label: {
-      Text("Change schedule", tableName: "Today")
+      if isRow {
+        ListRow(words) {
+          // The rows' mark column, left empty.
+          Color.clear.frame(width: 0, height: 0)
+        }
+      } else {
+        words
+      }
     }
     .buttonStyle(.borderless)
+  }
+
+  private var words: Text {
+    Text("Change schedule", tableName: "Today")
+  }
+}
+
+/// The challenge bar's own `MockScheduleLink`: an outlined button beside Start, as "Move to Monday" is.
+struct MockScheduleButton: View {
+  @Environment(AppRouter.self) private var router
+
+  let planItemId: String
+  let today: String
+  var isDisabled = false
+
+  var body: some View {
+    PracticeSecondaryButton(
+      title: LocalizedStringResource("Change schedule", table: "Today"), icon: .setDate,
+      isDisabled: isDisabled
+    ) {
+      router.present(.mockSchedule(planItemId: planItemId, today: today))
+    }
   }
 }
 

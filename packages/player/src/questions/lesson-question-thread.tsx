@@ -13,7 +13,7 @@ import {
 import { MessageScrollerContent, MessageScrollerItem } from "@zoonk/ui/components/message-scroller";
 import { MessageSquareTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import { QuestionErrorAction, RequestErrorMessage } from "./lesson-question-errors";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
@@ -151,43 +151,88 @@ function EmptyThread({
   );
 }
 
+/**
+ * A sent question keeps its sending turn's element once it's saved, so the scroller sees one turn
+ * and moves to it once, when it's sent.
+ */
+function useTurnKeys(state: LessonQuestionController["state"]) {
+  const lastId = state.questions.at(-1)?.id ?? null;
+  const sending = state.creating !== null;
+
+  const [keys, setKeys] = useState({
+    before: lastId,
+    saved: new Map<string, string>(),
+    sending,
+    sends: 0,
+  });
+
+  if (sending !== keys.sending) {
+    const saved = !sending && lastId !== null && lastId !== keys.before;
+
+    setKeys({
+      before: lastId,
+      saved: saved ? new Map(keys.saved).set(lastId, `sent-${keys.sends}`) : keys.saved,
+      sending,
+      sends: sending ? keys.sends + 1 : keys.sends,
+    });
+  }
+
+  return {
+    of: (questionId: string) => keys.saved.get(questionId) ?? questionId,
+    sending: `sent-${keys.sends}`,
+  };
+}
+
 function ThreadTurns({ identity }: { identity: TutorIdentity }) {
   const { renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
   const threadLabel = useThreadLabel(state.context.kind);
+  const keys = useTurnKeys(state);
 
   return (
     <ThreadViewport
       aria-busy={state.questions.some(isLessonQuestionAnswerInProgress)}
       aria-label={threadLabel}
-      revealedQuestionId={state.revealedQuestionId}
       role="log"
     >
+      {/* Outside the turns, so the scroller sees earlier questions arrive before the first one and keeps the reader's place. */}
+      {state.hasMore && (
+        <div className="pb-8">
+          <EarlierTurns />
+        </div>
+      )}
       <MessageScrollerContent role="presentation">
-        <EarlierTurns />
-        {state.questions.map((question, index) => (
-          <MessageScrollerItem
-            className="[content-visibility:visible]"
-            key={question.id}
-            messageId={question.id}
-          >
-            <QuestionTurn
-              identity={identity}
-              planChange={
-                question.planChange &&
-                renderPlanChange?.({ change: question.planChange, onAnswered: answerPlanChange })
-              }
-              previous={state.questions[index - 1] ?? null}
-              question={question}
-              toolOffer={question.toolOffer && renderToolOffer?.(question.toolOffer)}
-            />
-          </MessageScrollerItem>
-        ))}
-        {state.creating && (
-          <MessageScrollerItem className="[content-visibility:visible]" messageId={SENDING_TURN_ID}>
-            <SendingTurn identity={identity} question={state.creating.question} />
-          </MessageScrollerItem>
-        )}
+        {[
+          ...state.questions.map((question, index) => (
+            <MessageScrollerItem
+              className="[content-visibility:visible]"
+              key={keys.of(question.id)}
+              messageId={question.id}
+              scrollAnchor={index === state.questions.length - 1}
+            >
+              <QuestionTurn
+                identity={identity}
+                planChange={
+                  question.planChange &&
+                  renderPlanChange?.({ change: question.planChange, onAnswered: answerPlanChange })
+                }
+                previous={state.questions[index - 1] ?? null}
+                question={question}
+                toolOffer={question.toolOffer && renderToolOffer?.(question.toolOffer)}
+              />
+            </MessageScrollerItem>
+          )),
+          state.creating && (
+            <MessageScrollerItem
+              className="[content-visibility:visible]"
+              key={keys.sending}
+              messageId={SENDING_TURN_ID}
+              scrollAnchor
+            >
+              <SendingTurn identity={identity} question={state.creating.question} />
+            </MessageScrollerItem>
+          ),
+        ]}
       </MessageScrollerContent>
     </ThreadViewport>
   );

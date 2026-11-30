@@ -44,10 +44,7 @@
   "today_insight_got_it": "90d705281063652f16ab6225bf7868a29244e18fedb33c4f0dd91cbc99bd816f",
   "today_insight_keep_it": "372a42f5f5aa013132a6b025f5a12e744c683c6adccdb075d5a419f4650ccbab",
   "today_insight_label": "cef89ba231b8e1193f4240e3be23d7e8bf8d05e0b03025e94499e8766e9c54df",
-  "today_insight_move_time": "bc447e92c76dd16698a62a35b4553ff485be0c74611eb0c134584e8e39d85f7a",
   "today_insight_no_thanks": "92942069d5243fcdc9b96c54a7124e1b0c2dadcf516cf7c632b3d681bbea19bd",
-  "today_insight_time_moved": "76646305250110be46b2320f0255f8436d911d3852cc45bf4c61139437694e1b",
-  "today_insight_time_stays": "8f9b5978c0afc3d7d8d10237019e6a4591db0df41fff98d2ed1c3718bcdfc06e",
   "today_keep_learning": "0622f4ceb71f9844215fa680eef8e9dccdb786a5e11285f92cb9cc748c35c03d",
   "today_keep_learning_failed": "6e1e801a86059aa3a6c9a077b86d2040c0ac748487c5b8b10129d698ac4e5f97",
   "today_keep_my_time": "9d6ce895695f3b4c97c501b3495a812673b6095afd3962500721cf33bc31a2d4",
@@ -307,13 +304,7 @@
     <string name="today_insight_add_it">Ekle</string>
     <string name="today_insight_no_thanks">Hayır, teşekkürler</string>
     <string name="today_insight_keep_it">Koru</string>
-    <!-- %1$s is a time of day, such as "19:00". Moves the time of day the learner studies, not how long they study. -->
-    <string name="today_insight_move_time">Saati değiştir</string>
     <string name="today_insight_got_it">Anladım</string>
-    <!-- Confirms that the time of day the learner studies moved, not how long they study. -->
-    <string name="today_insight_time_moved">Çalışma saatin değiştirildi.</string>
-    <!-- After declining to move it: the time of day the learner studies stays the same. -->
-    <string name="today_insight_time_stays">Çalışma saatin aynı kalıyor.</string>
     <string name="today_plan_stays">Planın olduğu gibi kalıyor.</string>
     <string name="today_noted">Not aldık.</string>
     <string name="today_undo">Geri al</string>

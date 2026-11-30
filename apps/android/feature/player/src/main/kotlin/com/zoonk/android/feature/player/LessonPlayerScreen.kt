@@ -135,6 +135,7 @@ import com.zoonk.android.feature.player.steps.rememberScreenWork
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.tutor.ScreenHelp
 import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -353,7 +354,7 @@ fun LessonPlayer(
         tutor?.takeIf { it.canAsk }?.let { buddy ->
             { simplerOnScreen ->
                 val spread = spreadShows()
-                ScreenHelp(buddy, simplerOnScreen) { suggestion ->
+                ScreenHelp(buddy.identity, buddy.suggestions.filterNot { simplerOnScreen && it.id == SIMPLER_SUGGESTION }) { suggestion ->
                     offerId = suggestion?.id
                     offerAsked = false
                     ask(spread)

@@ -2,7 +2,15 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { type User, prisma } from "@zoonk/db";
 
-export type BrainPowerLeader = { brainPower: number; rank: number; user: User };
+export type BrainPowerLeader = {
+  brainPower: number;
+  /** The last day they finished a lesson, in any period; null when they never have. */
+  lastLessonDate: Date | null;
+  lessonsCompleted: number;
+  rank: number;
+  timeSpentSeconds: number;
+  user: User;
+};
 
 type BrainPowerByUser = Awaited<ReturnType<typeof listBrainPowerByUser>>[number];
 
@@ -19,8 +27,18 @@ const cachedListBrainPowerLeaders = cacheAdminData(
     ]);
 
     const userIds = brainPowerByUser.map((row) => row.userId);
-    const users = await prisma.user.findMany({ where: { id: { in: userIds } } });
-    const leaders = mergeBrainPowerWithUsers({ brainPowerByUser, offset, users });
+
+    const [users, lastLessonDays] = await Promise.all([
+      prisma.user.findMany({ where: { id: { in: userIds } } }),
+      prisma.dailyProgress.groupBy({
+        _max: { date: true },
+        by: ["userId"],
+        where: { lessonsCompleted: { gt: 0 }, userId: { in: userIds } },
+      }),
+    ]);
+
+    const lastLessonDates = new Map(lastLessonDays.map((row) => [row.userId, row._max.date]));
+    const leaders = mergeBrainPowerWithUsers({ brainPowerByUser, lastLessonDates, offset, users });
 
     return { leaders, total };
   },
@@ -48,12 +66,14 @@ function listBrainPowerByUser({
   startDate: Date;
 }) {
   return prisma.dailyProgress.groupBy({
-    _sum: { brainPowerEarned: true },
+    _sum: { brainPowerEarned: true, lessonsCompleted: true, timeSpentSeconds: true },
     by: ["userId"],
+    having: { brainPowerEarned: { _sum: { gt: 0 } } },
     orderBy: [{ _sum: { brainPowerEarned: "desc" } }, { userId: "asc" }],
     skip: offset,
     take: limit,
-    where: getBrainPowerProgressWhere({ startDate }),
+    // Every day in the period, so lessons and time on a day without Brain Power still count.
+    where: { date: { gte: startDate } },
   });
 }
 
@@ -64,37 +84,34 @@ function getBrainPowerProgressWhere({ startDate }: { startDate: Date }) {
 /** Prisma can rank the grouped totals but can't include each user in the same group query. */
 function mergeBrainPowerWithUsers({
   brainPowerByUser,
+  lastLessonDates,
   offset,
   users,
 }: {
-  brainPowerByUser: Awaited<ReturnType<typeof listBrainPowerByUser>>;
+  brainPowerByUser: BrainPowerByUser[];
+  lastLessonDates: Map<string, Date | null>;
   offset: number;
   users: User[];
 }): BrainPowerLeader[] {
   const usersById = new Map(users.map((user) => [user.id, user]));
 
-  return brainPowerByUser.flatMap((row, index) =>
-    createBrainPowerLeader({ index, offset, row, usersById }),
-  );
-}
+  return brainPowerByUser.flatMap((row, index) => {
+    const user = usersById.get(row.userId);
 
-/** An admin can delete a user between the two queries, so a missing account is left out. */
-function createBrainPowerLeader({
-  index,
-  offset,
-  row,
-  usersById,
-}: {
-  index: number;
-  offset: number;
-  row: BrainPowerByUser;
-  usersById: Map<string, User>;
-}): BrainPowerLeader[] {
-  const user = usersById.get(row.userId);
+    // An admin can delete a user between the two queries, so a missing account is left out.
+    if (!user) {
+      return [];
+    }
 
-  if (!user) {
-    return [];
-  }
-
-  return [{ brainPower: row._sum.brainPowerEarned ?? 0, rank: offset + index + 1, user }];
+    return [
+      {
+        brainPower: row._sum.brainPowerEarned ?? 0,
+        lastLessonDate: lastLessonDates.get(row.userId) ?? null,
+        lessonsCompleted: row._sum.lessonsCompleted ?? 0,
+        rank: offset + index + 1,
+        timeSpentSeconds: row._sum.timeSpentSeconds ?? 0,
+        user,
+      },
+    ];
+  });
 }

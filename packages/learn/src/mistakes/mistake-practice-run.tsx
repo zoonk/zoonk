@@ -70,11 +70,9 @@ function EndButton({ backHref, run }: { backHref: string; run: Run }) {
   );
 }
 
-/** A timed drill's clock never waits on a menu, so there it shows once the question is answered. */
 function QuestionMenu({ run }: { run: Run }) {
   const t = useExtracted();
   const { phase } = run.state;
-  const timed = run.step?.entry.drill.timeLimitSeconds !== null;
 
   const label = t("Question options");
 
@@ -82,7 +80,7 @@ function QuestionMenu({ run }: { run: Run }) {
     return null;
   }
 
-  if (phase.kind === "idea" || (timed && phase.kind !== "feedback")) {
+  if (phase.kind === "idea") {
     return <TaskStudyBlockSkipMenu label={label} />;
   }
 
