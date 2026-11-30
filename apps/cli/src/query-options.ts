@@ -1,5 +1,4 @@
 import { usageError } from "./errors.ts";
-import { type OutputShape } from "./output.ts";
 
 const OPERATORS = ["eq", "ne", "in", "notIn", "isNull", "notNull", "gt", "gte", "lt", "lte"];
 const OPERATORS_WITHOUT_VALUE = new Set(["isNull", "notNull"]);
@@ -74,7 +73,7 @@ export function parseWholeNumber(name: string, value: string | undefined) {
   return number;
 }
 
-export function parseFields(fields: string | undefined): OutputShape | undefined {
+export function parseFields(fields: string | undefined): string[] | undefined {
   if (fields === undefined) {
     return;
   }
@@ -85,5 +84,5 @@ export function parseFields(fields: string | undefined): OutputShape | undefined
     throw usageError(`--fields needs comma-separated field names, such as "id,status,createdAt".`);
   }
 
-  return { fields: names, kind: "fields" };
+  return names;
 }

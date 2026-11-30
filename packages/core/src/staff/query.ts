@@ -222,6 +222,43 @@ export function staffId({ model, id }: { model: DatabaseModel; id: unknown }) {
   return { [primary.name]: fieldValue({ field: primary, value: id }) };
 }
 
+function requireScalarField({
+  model,
+  name,
+  use,
+}: {
+  model: DatabaseModel;
+  name: string;
+  use: "grouped" | "sorted";
+}) {
+  const field = requireField({ model, name });
+
+  if (field.isList || field.type === "Json") {
+    throw new StaffInputError(
+      `Field cannot be ${use}. Valid fields: ${readableFields(model)
+        .filter((entry) => !entry.isList && entry.type !== "Json")
+        .map((entry) => entry.name)
+        .join(", ")}`,
+    );
+  }
+
+  return field;
+}
+
+/** Groups by one readable field, the largest groups first; ties keep the field's order. */
+export function staffGroupBy({ by, model }: { by: string; model: DatabaseModel }) {
+  const field = requireScalarField({ model, name: by, use: "grouped" });
+
+  const counted =
+    model.fields.find((entry) => entry.isId)?.name ?? model.primaryKey[0] ?? field.name;
+
+  return {
+    _count: true,
+    by: [field.name],
+    orderBy: [{ _count: { [counted]: "desc" } }, { [field.name]: "asc" }],
+  };
+}
+
 export function staffOrder({
   model,
   orderBy,
@@ -230,16 +267,7 @@ export function staffOrder({
   orderBy?: { field: string; direction: "asc" | "desc" };
 }) {
   if (orderBy) {
-    const field = requireField({ model, name: orderBy.field });
-
-    if (field.isList || field.type === "Json") {
-      throw new StaffInputError(
-        `Field cannot be sorted. Valid fields: ${readableFields(model)
-          .filter((entry) => !entry.isList && entry.type !== "Json")
-          .map((entry) => entry.name)
-          .join(", ")}`,
-      );
-    }
+    requireScalarField({ model, name: orderBy.field, use: "sorted" });
   }
 
   const primary = readableFields(model).filter(
@@ -258,6 +286,7 @@ type StaffDelegate = {
   findMany: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
   findUnique: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>;
   count: (args: Record<string, unknown>) => Promise<number>;
+  groupBy: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
 };
 
 export function staffDelegate({
@@ -268,12 +297,14 @@ export function staffDelegate({
   model: DatabaseModel;
 }) {
   const key = model.name.slice(0, 1).toLowerCase() + model.name.slice(1);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Prisma's per-model signatures share these three operations.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Prisma's per-model signatures share these operations.
   return Reflect.get(client, key) as StaffDelegate;
 }
 
-export function staffSelect(model: DatabaseModel) {
-  return Object.fromEntries(readableFields(model).map((field) => [field.name, true]));
+/** Every readable field, or only the named ones, so a read never loads columns nobody asked for. */
+export function staffSelect({ fields, model }: { fields?: string[]; model: DatabaseModel }) {
+  const selected = fields?.map((name) => requireField({ model, name })) ?? readableFields(model);
+  return Object.fromEntries(selected.map((field) => [field.name, true]));
 }
 
 function prismaOp(op: string) {

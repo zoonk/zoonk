@@ -27,6 +27,7 @@ type Options = {
   apply?: boolean;
   batch?: string;
   breadth?: string;
+  by?: string;
   check?: boolean;
   choice?: string;
   country?: string;
@@ -136,7 +137,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     {
       arguments: 2,
       build: ([model, id], { fields }) =>
-        post("/staff/records/get", { id, model }, parseFields(fields)),
+        post("/staff/records/get", { fields: parseFields(fields), id, model }),
       options: ["fields"],
     },
   ],
@@ -145,17 +146,14 @@ const COMMANDS = new Map<string, CommandSpec>([
     {
       arguments: 1,
       build: ([model], { fields, limit, offset, order, where }) =>
-        post(
-          "/staff/records/list",
-          {
-            limit: parseWholeNumber("limit", limit),
-            model,
-            offset: parseWholeNumber("offset", offset),
-            orderBy: parseOrder(order),
-            where: parseWhereOptions(where),
-          },
-          parseFields(fields),
-        ),
+        post("/staff/records/list", {
+          fields: parseFields(fields),
+          limit: parseWholeNumber("limit", limit),
+          model,
+          offset: parseWholeNumber("offset", offset),
+          orderBy: parseOrder(order),
+          where: parseWhereOptions(where),
+        }),
       options: ["where", "order", "limit", "offset", "fields"],
     },
   ],
@@ -199,9 +197,24 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff count",
     {
       arguments: 1,
-      build: ([model], { where }) =>
-        post("/staff/records/count", { model, where: parseWhereOptions(where) }),
-      options: ["where"],
+      build: ([model], { by, limit, offset, where }) => {
+        if (by === undefined) {
+          if (limit !== undefined || offset !== undefined) {
+            throw usageError("--limit and --offset page the groups of --by.");
+          }
+
+          return post("/staff/records/count", { model, where: parseWhereOptions(where) });
+        }
+
+        return post("/staff/records/groups", {
+          by,
+          limit: parseWholeNumber("limit", limit),
+          model,
+          offset: parseWholeNumber("offset", offset),
+          where: parseWhereOptions(where),
+        });
+      },
+      options: ["where", "by", "limit", "offset"],
     },
   ],
 ]);
@@ -274,6 +287,7 @@ function parseCommandLine(argv: string[]) {
         apply: { type: "boolean" },
         batch: { type: "string" },
         breadth: { type: "string" },
+        by: { type: "string" },
         check: { type: "boolean" },
         choice: { type: "string" },
         country: { type: "string" },

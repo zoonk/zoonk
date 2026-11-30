@@ -18,8 +18,11 @@ Staff (production data)
       --order <field>[:asc|desc]
       --limit <n>                          Default 20, at most 100
       --offset <n>
-      --fields <field>,<field>...          Print only these fields of each record
+      --fields <field>,<field>...          Read and print only these fields of each record
   staff count <model> [--where ...]        Number of records matching every --where
+      --by <field>                         Count per value of the field instead, largest first:
+                                           { groups: [{ value, count }], hasMore }
+      --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
 
 Written exam preparation repair
   staff repair-writing <blueprints|learners> [--after <cursor>] [--apply]

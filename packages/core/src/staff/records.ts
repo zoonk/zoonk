@@ -1,7 +1,8 @@
-import { staffCountSchema, staffGetSchema, staffListSchema } from "./input";
+import { staffCountSchema, staffGetSchema, staffGroupSchema, staffListSchema } from "./input";
 import {
   requireStaffModel,
   staffDelegate,
+  staffGroupBy,
   staffId,
   staffOrder,
   staffSelect,
@@ -19,7 +20,10 @@ export function getStaffRecord(input: unknown) {
       const where = staffId({ id: parsed.id, model });
 
       const record = await staffTransaction((client) =>
-        staffDelegate({ client, model }).findUnique({ select: staffSelect(model), where }),
+        staffDelegate({ client, model }).findUnique({
+          select: staffSelect({ fields: parsed.fields, model }),
+          where,
+        }),
       );
 
       if (record === null) {
@@ -44,7 +48,7 @@ export function listStaffRecords(input: unknown) {
       const records = await staffTransaction((client) =>
         staffDelegate({ client, model }).findMany({
           orderBy,
-          select: staffSelect(model),
+          select: staffSelect({ fields: parsed.fields, model }),
           skip: parsed.offset,
           take: parsed.limit + 1,
           where,
@@ -78,5 +82,40 @@ export function countStaffRecords(input: unknown) {
       return { data: { count }, rows: count };
     },
     schema: staffCountSchema,
+  });
+}
+
+/** How many records match per value of one field, the largest groups first. */
+export function groupStaffRecords(input: unknown) {
+  return staffRead({
+    call: { verb: "group" },
+    input,
+    run: async (parsed) => {
+      const model = requireStaffModel(parsed.model);
+      const where = staffWhere({ filters: parsed.where, model });
+      const groupBy = staffGroupBy({ by: parsed.by, model });
+
+      const groups = await staffTransaction((client) =>
+        staffDelegate({ client, model }).groupBy({
+          ...groupBy,
+          skip: parsed.offset,
+          take: parsed.limit + 1,
+          where,
+        }),
+      );
+
+      return {
+        data: {
+          groups: serializeStaffValue(
+            groups
+              .slice(0, parsed.limit)
+              .map((group) => ({ count: group._count, value: group[parsed.by] })),
+          ),
+          hasMore: groups.length > parsed.limit,
+        },
+        rows: Math.min(groups.length, parsed.limit),
+      };
+    },
+    schema: staffGroupSchema,
   });
 }

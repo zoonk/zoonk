@@ -315,6 +315,35 @@ describe(parseInvocation, () => {
     });
   });
 
+  it("counts per value of one field", () => {
+    expect(
+      sentRequest([
+        "staff",
+        "count",
+        "StudySessionBlock",
+        "--by",
+        "lessonId",
+        "--where",
+        "lessonId in a,b",
+        "--limit",
+        "1000",
+      ]),
+    ).toStrictEqual({
+      body: {
+        by: "lessonId",
+        limit: 1000,
+        model: "StudySessionBlock",
+        where: [{ field: "lessonId", op: "in", value: ["a", "b"] }],
+      },
+      method: "POST",
+      path: "/staff/records/groups",
+    });
+
+    expect(() => sentRequest(["staff", "count", "Goal", "--limit", "5"])).toThrow(
+      /--limit and --offset page the groups of --by/u,
+    );
+  });
+
   it("keeps a value's spaces after the field and operator", () => {
     expect(sentRequest(["staff", "count", "Goal", "--where", "title eq  Learn  "])).toMatchObject({
       body: { where: [{ field: "title", op: "eq", value: " Learn  " }] },
@@ -325,10 +354,18 @@ describe(parseInvocation, () => {
     expect(parseInvocation(["staff", "models", "Goal", "Plan"]).command).toMatchObject({
       shape: { kind: "models", names: ["Goal", "Plan"] },
     });
+  });
 
+  it("asks the server for only the fields to print", () => {
     expect(
-      parseInvocation(["staff", "list", "Goal", "--fields", "id, status,createdAt"]).command,
-    ).toMatchObject({ shape: { fields: ["id", "status", "createdAt"], kind: "fields" } });
+      sentRequest(["staff", "list", "Goal", "--fields", "id, status,createdAt"]),
+    ).toMatchObject({ body: { fields: ["id", "status", "createdAt"] } });
+
+    expect(sentRequest(["staff", "get", "Goal", "g1", "--fields", "status"])).toStrictEqual({
+      body: { fields: ["status"], id: "g1", model: "Goal" },
+      method: "POST",
+      path: "/staff/records/get",
+    });
   });
 
   it("reads --api on any command", () => {

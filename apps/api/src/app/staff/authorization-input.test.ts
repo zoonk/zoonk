@@ -6,6 +6,7 @@ import { staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as count } from "./records/count/route";
 import { POST as get } from "./records/get/route";
+import { POST as groups } from "./records/groups/route";
 import { POST as list } from "./records/list/route";
 import { POST as find } from "./users/find/route";
 import { POST as search } from "./users/search/route";
@@ -14,6 +15,7 @@ const routes = [
   { path: "/staff/records/get", post: get },
   { path: "/staff/records/list", post: list },
   { path: "/staff/records/count", post: count },
+  { path: "/staff/records/groups", post: groups },
   { path: "/staff/users/find", post: find },
   { path: "/staff/users/search", post: search },
 ];

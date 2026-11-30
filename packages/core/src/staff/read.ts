@@ -12,7 +12,13 @@ type ReadFailure =
   | { status: "unauthorized" | "forbidden" | "error" }
   | { status: "invalid" | "timeout" | "notFound"; message: string };
 export type StaffResult<T> = ({ status: "ready" } & T) | ReadFailure;
-type Call = { verb: string; model?: string; id?: unknown; where?: { field: string; op: string }[] };
+type Call = {
+  verb: string;
+  model?: string;
+  id?: unknown;
+  by?: string;
+  where?: { field: string; op: string }[];
+};
 
 type ReadData<T> =
   | { data: T; rows: number }
@@ -101,6 +107,7 @@ function logCall({
   logInfo(
     JSON.stringify({
       actorUserId: actor?.userId ?? null,
+      by: fields.some((field) => field.name === call.by) ? call.by : undefined,
       clientId: actor?.clientId ?? null,
       durationMs: Math.round(performance.now() - started),
       event: "staff.read",
