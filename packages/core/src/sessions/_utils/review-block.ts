@@ -29,7 +29,7 @@ export function buildReviewBlock({
       capsules: [...capsules],
       placementItemIds: [...placementItemIds],
       ...(placementRecheckItemIds && { placementRecheckItemIds }),
-      ...(input.maps?.length && {
+      ...(input.maps && {
         planItemId: input.reviewPlanItemId,
         planItemKey: input.reviewPlanItemKey,
       }),

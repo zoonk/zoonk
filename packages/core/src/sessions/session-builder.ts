@@ -86,6 +86,7 @@ export type SessionBuildInput = {
   freshStart: StudyFreshStart | null;
   lessons: PlannedLesson[];
   fillLessons?: PlannedLesson[];
+  /** The eve's maps still to plan; empty when the day already holds its map review. */
   maps?: StudyMapRef[];
   mockReplacesDay?: boolean;
   /** An exam where a wrong answer cancels a right one: mixed practice is scored net. */

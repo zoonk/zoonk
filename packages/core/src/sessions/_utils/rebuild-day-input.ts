@@ -149,7 +149,7 @@ function withoutKept({
       })),
     fillLessons: !replacedOnlyLesson && input.fillLessons ? newLessons(input.fillLessons) : [],
     lessons: replacedOnlyLesson ? [] : newLessons(input.lessons),
-    maps: keptMapReview ? undefined : input.maps,
+    maps: keptMapReview ? [] : input.maps,
     openedPractice: getOpenedPractice({ kept, session, teachingMinutes: teaching }),
     placementItemIds: kinds.has("review") ? [] : input.placementItemIds,
     practice: input.practice.filter((item) => !itemIds.has(item.itemId)),

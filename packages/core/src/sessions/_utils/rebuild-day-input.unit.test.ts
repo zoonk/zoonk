@@ -220,6 +220,9 @@ describe("an exam eve's map review, kept while the day is rebuilt (refreshDaySes
     });
 
     expect(rebuilt.blocks.filter((block) => isMapReview(block))).toStrictEqual([]);
-    expect(rebuilt.blocks.filter((block) => isQuestionReview(block))).toHaveLength(1);
+
+    expect(rebuilt.blocks.filter((block) => isQuestionReview(block))).toMatchObject([
+      { payload: { planItemId: "review-day" } },
+    ]);
   });
 });
