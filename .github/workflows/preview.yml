@@ -28,22 +28,24 @@ env:
   VERCEL_PROJECT_ID_BLOG: ${{ vars.VERCEL_PROJECT_ID_BLOG }}
 
 jobs:
-  pull-request:
+  preview:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      sha: ${{ steps.read.outputs.sha }}
-      ref: ${{ steps.read.outputs.ref }}
-      blog: ${{ steps.read.outputs.blog }}
-      database-apps: ${{ steps.read.outputs.database-apps }}
+    timeout-minutes: 95
     env:
       PR_NUMBER: ${{ inputs.pr }}
+      DEPLOY_TARGET: preview
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      NEON_PRODUCTION_BRANCH: ${{ vars.NEON_PRODUCTION_BRANCH }}
+      NEON_STAGING_BRANCH: ${{ vars.NEON_STAGING_BRANCH }}
+      NEON_DATABASE: ${{ vars.NEON_DATABASE }}
+      NEON_ROLE: ${{ vars.NEON_ROLE }}
       GH_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       # Secrets deploy this code, so only an open PR from this repository can be previewed.
       - name: Read the pull request and the apps it changes
-        id: read
         run: |
           IFS=$'\t' read -r state repo base sha ref < <(
             gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
@@ -55,10 +57,8 @@ jobs:
             exit 1
           fi
 
-          {
-            echo "sha=$sha"
-            echo "ref=$ref"
-          } >> "$GITHUB_OUTPUT"
+          echo "DEPLOY_SHA=$sha" >> "$GITHUB_ENV"
+          echo "DEPLOY_REF=$ref" >> "$GITHUB_ENV"
 
           # The blog is static and reads no database, so a PR that changes only the blog gets no
           # database branch or other apps. GitHub lists at most 300 of a comparison's files, so a
@@ -67,43 +67,12 @@ jobs:
           capped=$(( $(wc -l <<< "$files") >= 300 ))
 
           if (( capped )) || grep -q '^apps/blog/' <<< "$files"; then
-            echo "blog=true" >> "$GITHUB_OUTPUT"
+            echo "PREVIEW_BLOG=true" >> "$GITHUB_ENV"
           fi
 
           if (( capped )) || grep -qv '^apps/blog/' <<< "$files"; then
-            echo "database-apps=true" >> "$GITHUB_OUTPUT"
+            echo "PREVIEW_DATABASE_APPS=true" >> "$GITHUB_ENV"
           fi
-
-  # The API needs its code runner bases only once a learner runs code, so they build beside the
-  # deploy, under the same lock as CI's builds of the same bases.
-  sandbox-bases:
-    needs: pull-request
-    if: needs.pull-request.outputs.database-apps == 'true'
-    uses: ./.github/workflows/sandbox-bases.yml
-    with:
-      ref: ${{ needs.pull-request.outputs.sha }}
-    secrets: inherit
-
-  preview:
-    needs: pull-request
-    runs-on: ubuntu-latest
-    timeout-minutes: 95
-    env:
-      PR_NUMBER: ${{ inputs.pr }}
-      DEPLOY_TARGET: preview
-      DEPLOY_SHA: ${{ needs.pull-request.outputs.sha }}
-      DEPLOY_REF: ${{ needs.pull-request.outputs.ref }}
-      PREVIEW_BLOG: ${{ needs.pull-request.outputs.blog }}
-      PREVIEW_DATABASE_APPS: ${{ needs.pull-request.outputs.database-apps }}
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-      NEON_PRODUCTION_BRANCH: ${{ vars.NEON_PRODUCTION_BRANCH }}
-      NEON_STAGING_BRANCH: ${{ vars.NEON_STAGING_BRANCH }}
-      NEON_DATABASE: ${{ vars.NEON_DATABASE }}
-      NEON_ROLE: ${{ vars.NEON_ROLE }}
-      GH_TOKEN: ${{ github.token }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.DEPLOY_SHA }}
