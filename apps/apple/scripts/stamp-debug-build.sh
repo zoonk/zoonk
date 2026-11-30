@@ -5,6 +5,7 @@
 # nothing.
 set -eu
 [ "$CONFIGURATION" = "Debug" ] || exit 0
+sh "$SRCROOT/scripts/stamp-string-extraction.sh" finish
 
 cd "$SRCROOT"
 root=$(git rev-parse --show-toplevel 2>/dev/null || echo "")
