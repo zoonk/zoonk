@@ -221,7 +221,7 @@ function buildDayBlocks(day: SessionBuildInput) {
   const available = Math.max(0, getSessionDayMinutes(input) - (input.usedMinutes ?? 0));
   const redos = getAskedRedoBlocks({ input, minutes: available });
 
-  const redoMinutes = sumBlockMinutes(redos);
+  const redoMinutes = redos.reduce((sum, redo) => sum + redo.estimatedMinutes, 0);
   const dayBudget = Math.max(0, available - redoMinutes);
 
   if (dayBudget < MIN_BLOCK_MINUTES && (redos.length === 0 || input.produces.length === 0)) {
@@ -233,10 +233,9 @@ function buildDayBlocks(day: SessionBuildInput) {
   }
 
   const rest = buildMixedDay(input, dayBudget);
-
   const plannedMinutes = redoMinutes + rest.plannedMinutes;
 
-  return { ...rest, blocks: [...redos, ...rest.blocks], plannedMinutes };
+  return redos.length > 0 ? { ...rest, blocks: [...redos, ...rest.blocks], plannedMinutes } : rest;
 }
 
 function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
