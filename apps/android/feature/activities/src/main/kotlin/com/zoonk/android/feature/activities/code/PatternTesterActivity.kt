@@ -401,7 +401,24 @@ private fun RegexExamples(
     fields: RegexFields,
     result: RegexTest?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    val tested = result as? RegexTest.Tested
+    val summary =
+        tested?.let {
+            val all = it.shouldMatch + it.shouldNotMatch
+            val passing = all.count(SampleResult::passes)
+            pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, all.size)
+        }
+
+    // Main's screen-reader summary: the pass total is announced while focus stays in the field.
+    Column(
+        Modifier.semantics {
+            summary?.let {
+                liveRegion = LiveRegionMode.Polite
+                stateDescription = it
+            }
+        },
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
         SampleList(stringResource(R.string.activities_code_should_match), fields.shouldMatch, result, shouldMatch = true)
         SampleList(stringResource(R.string.activities_code_should_not_match), fields.shouldNotMatch, result, shouldMatch = false)
     }
