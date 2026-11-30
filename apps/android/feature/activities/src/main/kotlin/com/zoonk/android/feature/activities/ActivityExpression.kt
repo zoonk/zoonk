@@ -199,7 +199,7 @@ object ActivityExpression {
     internal fun evaluateWritten(
         source: String,
         variables: Map<String, Double>,
-        names: Set<String> = variables.keys,
+        names: Set<String>,
     ): Double? = evaluate(source, variables, names)
 
     private fun evaluate(

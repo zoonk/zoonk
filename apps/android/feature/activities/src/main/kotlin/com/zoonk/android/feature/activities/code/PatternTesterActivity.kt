@@ -302,9 +302,10 @@ private fun regexResults(
 ): RegexTest? {
     val sandbox = LocalCodeSandbox.current
     rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
-    var results by remember(sandbox, fields, pattern) { mutableStateOf<RegexTest?>(null) }
+    // Keyed without the pattern, so the last results stay on screen until the new ones arrive.
+    var results by remember(sandbox, fields) { mutableStateOf<RegexTest?>(null) }
     LaunchedEffect(sandbox, fields, pattern) {
-        if (pattern.isNotEmpty()) results = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
+        results = if (pattern.isEmpty()) null else sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
     }
     return results
 }

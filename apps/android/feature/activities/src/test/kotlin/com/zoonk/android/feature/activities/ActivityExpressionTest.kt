@@ -5,6 +5,11 @@ import org.junit.Test
 
 /** Expected values are what core's `evaluateFormula` returns for the same source. */
 class ActivityExpressionTest {
+    private fun written(
+        source: String,
+        variables: Map<String, Double>,
+    ): Double? = ActivityExpression.evaluateWritten(source, variables, variables.keys)
+
     private val cases: List<Triple<String, Map<String, Double>, Double?>> =
         listOf(
             Triple("1000000 / 86400", emptyMap(), 11.574074074074074),
@@ -75,36 +80,36 @@ class ActivityExpressionTest {
                 Triple("pq", mapOf("pq" to 5.0, "p" to 1.0, "q" to 2.0), 5.0),
             )
         for ((source, variables, expected) in written) {
-            assertEquals(source, expected, checkNotNull(ActivityExpression.evaluateWritten(source, variables)), 1e-12)
+            assertEquals(source, expected, checkNotNull(written(source, variables)), 1e-12)
         }
     }
 
     @Test
     fun readsSpreadsheetFormulasWithExplicitProductsAndCaseInsensitiveCells() {
         val cells = mapOf("A1" to 100.0, "B1" to 0.2)
-        assertEquals(120.0, checkNotNull(ActivityExpression.evaluateWritten("a1*(1+b1)", cells)), 1e-12)
+        assertEquals(120.0, checkNotNull(written("a1*(1+b1)", cells)), 1e-12)
         for (formula in listOf("A1(1+B1)", "2A1", "A1×B1", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π*A1", "A1²", "A1B1")) {
-            assertEquals(formula, null, ActivityExpression.evaluateWritten(formula, cells))
+            assertEquals(formula, null, written(formula, cells))
         }
     }
 
     @Test
     fun prefersDeclaredNamesOverScientificNotation() {
-        assertEquals(11.0, ActivityExpression.evaluateWritten("2E+3", mapOf("E" to 4.0)))
-        assertEquals(2000.0, ActivityExpression.evaluateWritten("2e3", mapOf("E" to 4.0)))
-        assertEquals(2 * Math.E + 3, ActivityExpression.evaluateWritten("2e+3", mapOf("e" to 4.0)))
-        assertEquals(2000.0, ActivityExpression.evaluateWritten("2E3", mapOf("e" to 4.0)))
+        assertEquals(11.0, written("2E+3", mapOf("E" to 4.0)))
+        assertEquals(2000.0, written("2e3", mapOf("E" to 4.0)))
+        assertEquals(2 * Math.E + 3, written("2e+3", mapOf("e" to 4.0)))
+        assertEquals(2000.0, written("2E3", mapOf("e" to 4.0)))
     }
 
     @Test
     fun readsConsecutiveSuperscriptDigitsAsOneExponent() {
-        assertEquals(8388608.0, ActivityExpression.evaluateWritten("p²³", mapOf("p" to 2.0)))
+        assertEquals(8388608.0, written("p²³", mapOf("p" to 2.0)))
     }
 
     @Test
     fun readsSuperscriptDigitsFromZeroToNine() {
         for ((exponent, digit) in "⁰¹²³⁴⁵⁶⁷⁸⁹".withIndex()) {
-            assertEquals("x$digit", (1 shl exponent).toDouble(), ActivityExpression.evaluateWritten("x$digit", mapOf("x" to 2.0)))
+            assertEquals("x$digit", (1 shl exponent).toDouble(), written("x$digit", mapOf("x" to 2.0)))
         }
     }
 
@@ -121,7 +126,7 @@ class ActivityExpressionTest {
                 "a".repeat(250) to mapOf("a" to 1.0, "aa" to 1.0),
             )
         for ((source, variables) in cases) {
-            assertEquals(source, null, ActivityExpression.evaluateWritten(source, variables))
+            assertEquals(source, null, written(source, variables))
         }
     }
 
