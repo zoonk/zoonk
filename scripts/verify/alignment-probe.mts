@@ -13,8 +13,7 @@ export type AlignmentPage = Pick<Capture, "activeSurface" | "elements">;
 
 /**
  * Runs in the browser, so it reads nothing outside itself and its arguments. Positions are page
- * pixels as measured, so a full-page screenshot shows them; the evaluator rounds only what it
- * prints, never what it compares.
+ * pixels as measured, so a full-page screenshot shows them.
  */
 export function readAlignment({
   actions: controls,
@@ -257,19 +256,18 @@ export function readAlignment({
 
   /**
    * A script with no capitals is centered by its ideographic face, the box its glyphs are drawn
-   * in, not by a string's ink, which differs between "一" and "書". The face is read from a
-   * full-frame glyph through the same fonts, so it is the fallback face's: on Chromium it sits
-   * within 0.4 px of the line box's middle at 12 to 24 px, in Japanese and Korean.
+   * in, not by a string's ink, which differs between "一" and "書". The union of several
+   * full-frame glyphs uses the same fallback fonts without depending on where one glyph sits.
    */
   function ideographicFace(text: string, style: CSSStyleDeclaration) {
-    const glyph = HAN_KANA.test(text) ? "国" : HANGUL.test(text) && "국";
+    const glyphs = HANGUL.test(text) ? "국한활" : HAN_KANA.test(text) && "国書鬱";
 
-    if (!pen || !glyph) {
+    if (!pen || !glyphs) {
       return null;
     }
 
     pen.font = fontOf(style);
-    const metrics = pen.measureText(glyph);
+    const metrics = pen.measureText(glyphs);
     return { ascent: metrics.actualBoundingBoxAscent, descent: metrics.actualBoundingBoxDescent };
   }
 

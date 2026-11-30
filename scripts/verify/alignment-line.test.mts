@@ -261,6 +261,11 @@ function atText(capture: Capture, textScale: number): Capture {
 }
 
 describe("line's tolerance", () => {
+  it("compares an offset at the same precision as the reported distance", () => {
+    assert.deepEqual(line(atTwoX("value", 0.5 + 5e-7)), []);
+    assert.equal(line(atTwoX("value", 0.51))[0]?.measured, 0.51);
+  });
+
   it("allows a part read by its ink half a device pixel more, the measurement's resolution", () => {
     assert.deepEqual(line(atTwoX("mark", 0.7)), []);
     assert.equal(line(atTwoX("mark", 0.8))[0]?.level, "fail");

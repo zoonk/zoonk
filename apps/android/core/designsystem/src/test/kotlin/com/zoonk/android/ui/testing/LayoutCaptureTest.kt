@@ -337,10 +337,19 @@ class LayoutCaptureTest {
         val labels =
             capture {
                 ListRow(headline = { Text("日本語の練習") })
+                ListRow(headline = { Text("一") })
                 ListRow(headline = { Text("한국어 연습") })
+                ListRow(headline = { Text("ㅡ") })
             }.elements().filter { it.getString("part") == "label" }
 
-        assertEquals(2, labels.size)
+        assertEquals(4, labels.size)
+        labels.chunked(2).forEach { (words, sparse) ->
+            fun ascent(label: JSONObject) = label.getDouble("baseline") - label.getDouble("capTop")
+
+            fun descent(label: JSONObject) = label.getDouble("capBottom") - label.getDouble("baseline")
+            assertEquals(ascent(words), ascent(sparse), 0.02)
+            assertEquals(descent(words), descent(sparse), 0.02)
+        }
         labels.forEach { label ->
             assertEquals("ideographic face", label.getString("textBox"))
             val top = label.getDouble("capTop")

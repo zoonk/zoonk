@@ -651,9 +651,9 @@ internal object LayoutCapture {
         }
 
         /**
-         * For text in a script with no capitals (Han, kana, Hangul), the box its glyphs are drawn in: a full-frame
-         * glyph ("国", or "국" for Hangul) laid out through the text's own typeface and its fallback, the face that
-         * drew it, as main's reader does. Its top and bottom from the baseline, in dp; null for any other text.
+         * For text in a script with no capitals (Han, kana, Hangul), the box its glyphs are drawn in. As on web,
+         * take the union of several full-frame glyphs laid out through the text's typeface and fallback.
+         * Return its top and bottom from the baseline, in dp; null for any other text.
          * A row's mark a dp off this box is a lead, not a fault: rows center their mark on the label's line box in
          * every script, and the JVM's fallback face isn't the one a device draws with.
          */
@@ -679,9 +679,9 @@ internal object LayoutCapture {
                     this.typeface = typeface
                     textSize = with(layout.layoutInput.density) { style.fontSize.toPx() }
                 }
-            val glyph = if (hangul) "국" else "国"
+            val glyphs = if (hangul) "국한활" else "国書鬱"
             val bounds = android.graphics.Rect()
-            paint.getTextBounds(glyph, 0, glyph.length, bounds)
+            paint.getTextBounds(glyphs, 0, glyphs.length, bounds)
             if (bounds.height() <= 0) return null
             return bounds.top / density to bounds.bottom / density
         }
