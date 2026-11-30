@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
@@ -44,6 +43,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
@@ -140,7 +140,7 @@ class GoalContentScreenshots {
             write("$shot-$name", compose.onRoot().captureRender().asAndroidBitmap())
             // The taps find English words.
             val taps = OPENED[shot]?.takeIf { opens } ?: return@forEach
-            taps.forEach { compose.onNodeWithText(it).performClick() }
+            taps.forEach { compose.onNodeWithText(it).tapForRender() }
             compose.waitForIdle()
             write("$shot-opened-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }

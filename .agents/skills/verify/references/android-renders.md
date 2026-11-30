@@ -12,7 +12,7 @@ Robolectric renders real screens on the JVM in seconds. Use it to check every wi
 
 Use `captureRender()` on one selected Compose root, tagged node, or dialog for JVM captures. When several roots are open, select the intended root explicitly. It settles composition and layout, invalidates the selected Compose view, then lets Compose’s capture idle pass draw before PixelCopy reads the window surface. `captureToImage()` alone can copy an empty first frame on SDK 37 even after `waitForIdle()`; extra waits and repeated captures do not establish that a new frame was drawn.
 
-In a render of a tapped or selected state, tap with `performSemanticsAction(SemanticsActions.OnClick)`: `performClick()` and `performTouchInput { click() }` leave a press tint the device never shows, which changes on every run. Keep pointer input for behavior tests.
+Use `tapForRender()` from `com.zoonk.android.ui.testing` to open or select something in a `*Screenshots*.kt` file. It invokes the click semantics and avoids capturing a ripple that changes between runs. Keep pointer clicks and touch gestures in behavior tests.
 
 Run the test task of the module that owns the screen (`:app` for the gallery and the shell); each module writes its reports under its own `build/`.
 

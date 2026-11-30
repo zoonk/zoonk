@@ -51,6 +51,42 @@ describe("a persona's copy", () => {
     vi.useRealTimers();
   });
 
+  it.each([
+    { reason: "I want to learn how to invest my first paycheck", wordsLanguage: undefined },
+    { reason: "Quero aprender a investir meu primeiro salário", wordsLanguage: "pt" as const },
+  ])(
+    "uses the study locale for Pedro's own words unless overridden ($wordsLanguage)",
+    async ({ reason, wordsLanguage }) => {
+      const { goalId, userId } = await seedPersonaCopy({
+        copyKey: crypto.randomUUID(),
+        email: `pedro-en-${crypto.randomUUID()}@zoonk.test`,
+        language: "en",
+        persona: "stocks",
+        wordsLanguage,
+      });
+
+      const [goal, memory] = await Promise.all([
+        prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+        prisma.memoryFact.findFirstOrThrow({ where: { category: "goals", userId } }),
+      ]);
+
+      expect(goal).toMatchObject({
+        details: { reason },
+        language: "en",
+        prompt: wordsLanguage
+          ? "quero entender como funciona a bolsa de valores"
+          : "I want to understand how the stock market works",
+        title: "Understand the stock market",
+      });
+
+      expect(memory.statement).toBe(
+        wordsLanguage
+          ? "Quer aprender a investir o primeiro salário"
+          : "Wants to learn how to invest his first paycheck",
+      );
+    },
+  );
+
   it("reads Ana's exam facts and existing seven-day schedule through onboarding", async () => {
     vi.mocked(after).mockImplementation(() => {
       throw new Error("No request scope during seed");

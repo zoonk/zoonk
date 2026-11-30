@@ -3,7 +3,7 @@ import { SEEDED_SCREEN_SCENARIOS } from "./seeded-screens.mts";
 import { type Anchor, PHONE_AND_LAPTOP, PINNED_ACTION, type Scenario } from "./shape.mts";
 import { STATE_SCENARIOS } from "./states.mts";
 
-export type { Prerequisites, Scenario, Step } from "./shape.mts";
+export type { Prerequisites, Scenario } from "./shape.mts";
 
 /**
  * The named states a screen can be in, shared by the web, Android and Apple.
@@ -17,7 +17,7 @@ const LAPTOP_TEXT_2X: Scenario["sizes"][number] = { pointer: "keys", size: "lapt
 
 const SHEET_FRAME: Anchor = {
   id: "sheet-frame",
-  web: "[data-slot=drawer-popup], [data-slot=sheet-content]",
+  web: "[data-slot=drawer-popup], [data-slot=side-panel-content]",
 };
 
 export const SCENARIOS: Scenario[] = [
@@ -179,18 +179,22 @@ export const SCENARIOS: Scenario[] = [
   // from a state written on the copy, or listed by what it needs so a run can't skip it unnoticed.
   {
     anchors: [PINNED_ACTION],
-    from: "/today",
     id: "lesson.limit-notice",
-    prerequisites: { persona: { flags: ["--free"], name: "maya" }, state: "lessons-used-up" },
+    prerequisites: {
+      fixture: "lesson-limit",
+      persona: { flags: ["--free"], name: "maya" },
+      state: "lessons-used-up",
+    },
     proof: "You've used your free lessons",
-    reach: [{ click: "Continue" }],
+    reach: [{ click: "Start" }],
     screen: "/learn/[lesson]",
     sizes: PHONE_AND_LAPTOP,
+    writes: true,
   },
   {
     anchors: [PINNED_ACTION],
     id: "today.start",
-    prerequisites: { persona: { name: "maya" } },
+    prerequisites: { fixture: "numbered-practice", persona: { name: "maya" } },
     proof: "Start",
     proofWithin: "[data-slot=bottom-bar] [aria-describedby=today-next-title]",
     reach: [],
@@ -224,8 +228,8 @@ export const SCENARIOS: Scenario[] = [
     id: "mind-maps.offer.stopped",
     pair: { change: ["notice"], with: "mind-maps.offer.lifted" },
     prerequisites: { persona: { flags: ["--free"], name: "maya" }, state: "maps-used-up" },
-    proof: "Subscribe",
-    proofWithin: "[data-slot=maps-not-made] [data-slot=subscribe-gate]",
+    proof: "No more new mind maps today",
+    proofWithin: "[data-slot=maps-not-made] [data-slot=gate-words]",
     reach: [],
     screen: "/mind-maps",
     sizes: PHONE_AND_LAPTOP,

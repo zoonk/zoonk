@@ -22,7 +22,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -44,6 +43,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -479,7 +479,7 @@ class PlanScreenshots {
         }
         shown = "plan-change-diff"
         compose.waitForIdle()
-        compose.onNodeWithText("All changes").performClick()
+        compose.onNodeWithText("All changes").tapForRender()
         compose.waitForIdle()
         write("plan-change-diff-open", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -1122,14 +1122,14 @@ class PlanScreenshots {
         compose.waitForIdle()
         write("$prefix-bases-recommended", compose.onRoot().captureRender().asAndroidBitmap())
 
-        compose.onNodeWithText("One short lesson each").performClick()
+        compose.onNodeWithText("One short lesson each").tapForRender()
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         write("$prefix-bases-changed", compose.onRoot().captureRender().asAndroidBitmap())
 
         sheet = "tool"
         compose.waitForIdle()
-        compose.onNodeWithText("I'll set it up").performClick()
+        compose.onNodeWithText("I'll set it up").tapForRender()
         compose.waitForIdle()
         write("$prefix-tool", compose.onRoot().captureRender().asAndroidBitmap())
     }

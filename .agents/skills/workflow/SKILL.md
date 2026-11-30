@@ -3,10 +3,10 @@ name: workflow
 description: Creates durable, resumable workflows using Vercel's Workflow SDK. Use when building workflows that need to survive restarts, pause for external events, retry on failure, or coordinate multi-step operations over time. Triggers on mentions of "workflow", "durable functions", "resumable", "workflow sdk", "queue", "event", "push", "subscribe", or step-based orchestration.
 metadata:
   author: Vercel Inc.
-  version: "1.18"
+  version: '1.18'
 ---
 
-## _Critical_: Always use correct `workflow` documentation
+## *Critical*: Always use correct `workflow` documentation
 
 Your knowledge of `workflow` is outdated.
 
@@ -49,33 +49,32 @@ Related packages also include bundled docs:
 **Directives:**
 
 ```typescript
-"use workflow"; // First line - makes async function durable
-"use step"; // First line - makes function a cached, retryable unit
+"use workflow";  // First line - makes async function durable
+"use step";      // First line - makes function a cached, retryable unit
 ```
 
 **Essential imports:**
 
 ```typescript
-// AI agent (Workflow 5)
-import { WorkflowAgent, type ModelCallStreamPart } from "@ai-sdk/workflow";
 // Workflow primitives
 import { sleep, fetch, createHook, createWebhook, getWritable } from "workflow";
 import { FatalError, RetryableError } from "workflow";
 import { getWorkflowMetadata, getStepMetadata } from "workflow";
+
 // API operations
 import { start, getRun, resumeHook, resumeWebhook } from "workflow/api";
-import { workflow } from "workflow/astro";
+
+// Observability & data hydration
+import { hydrateResourceIO, observabilityRevivers, parseStepName, parseWorkflowName } from "workflow/observability";
+
 // Framework integrations
 import { withWorkflow } from "workflow/next";
-// Observability & data hydration
-import {
-  hydrateResourceIO,
-  observabilityRevivers,
-  parseStepName,
-  parseWorkflowName,
-} from "workflow/observability";
-// Or use modules: ["workflow/nitro"] for Nitro/Nuxt
 import { workflow } from "workflow/vite";
+import { workflow } from "workflow/astro";
+// Or use modules: ["workflow/nitro"] for Nitro/Nuxt
+
+// AI agent (Workflow 5)
+import { WorkflowAgent, type ModelCallStreamPart } from "@ai-sdk/workflow";
 ```
 
 ## Prefer step functions to avoid sandbox errors
@@ -114,11 +113,11 @@ export async function dataProcessingWorkflow(userId: string) {
 
 When you need logic directly in a workflow function (not in a step), these restrictions apply:
 
-| Limitation                            | Workaround                                                         |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| No `fetch()`                          | `import { fetch } from "workflow"` then `globalThis.fetch = fetch` |
-| No `setTimeout`/`setInterval`         | Use `sleep("5s")` from `"workflow"`                                |
-| No Node.js modules (fs, crypto, etc.) | Move to a step function                                            |
+| Limitation | Workaround |
+|------------|------------|
+| No `fetch()` | `import { fetch } from "workflow"` then `globalThis.fetch = fetch` |
+| No `setTimeout`/`setInterval` | Use `sleep("5s")` from `"workflow"` |
+| No Node.js modules (fs, crypto, etc.) | Move to a step function |
 
 **Example - Using fetch in workflow context:**
 
@@ -127,7 +126,7 @@ import { fetch } from "workflow";
 
 export async function myWorkflow() {
   "use workflow";
-  globalThis.fetch = fetch; // Required for AI SDK and HTTP libraries
+  globalThis.fetch = fetch;  // Required for AI SDK and HTTP libraries
   // Now generateText() and other libraries work
 }
 ```
@@ -176,7 +175,6 @@ export async function myAgentWorkflow(userMessage: string) {
 ```
 
 **Key points:**
-
 - A plain `"provider/model"` string routes through Vercel AI Gateway; `spacexai/grok-4.6` is the default model in Workflow examples
 - `getWritable<ModelCallStreamPart>()` streams durable model-call output; convert it with `createModelCallToUIChunkTransform()` in an HTTP route
 - Tool `execute` functions that need Node.js/npm access should use `"use step"`
@@ -224,11 +222,11 @@ Three things to size, and all three are capped. Do NOT treat any number you reme
 
 **Events per run.** A run's event log is capped, and the run fails with `MAX_EVENTS_EXCEEDED` past the ceiling. Events are not steps: a step that succeeds on the first try records three (`step_created`, `step_started`, `step_completed`), a retry records one or two more, and hooks, sleeps, and webhooks each record their own. Split into child workflows well before the ceiling — the pricing page recommends that past **a few thousand events**, because replay slows down long before the run fails.
 
-**Steps per run.** Capped separately from events, so a long sequential chain _is_ bounded even though it stays narrow. Bundle several items into one step when a chain would otherwise reach five figures.
+**Steps per run.** Capped separately from events, so a long sequential chain *is* bounded even though it stays narrow. Bundle several items into one step when a chain would otherwise reach five figures.
 
 **Concurrency.** A wide fan-out is throttled rather than rejected: event creation is rate-limited per run per second, so a flat `Promise.all` over a few thousand items spends much of its time backing off. Batch or bundle instead — process the list in chunks, or handle several items per step, so fewer and larger units run concurrently. Spawning one child run per item does not by itself narrow the fan-out; it bounds each child's log and isolates failures, which is worth doing for those reasons, but it is not a substitute for chunking.
 
-You cannot raise any of these yourself — `WORKFLOW_MAX_EVENTS_OVERRIDE` only clamps _down_, and on the Vercel World the ceilings are service-owned — but Vercel raises the per-run event and step limits on request, so a genuinely large run is a support question as well as a design one.
+You cannot raise any of these yourself — `WORKFLOW_MAX_EVENTS_OVERRIDE` only clamps *down*, and on the Vercel World the ceilings are service-owned — but Vercel raises the per-run event and step limits on request, so a genuinely large run is a support question as well as a design one.
 
 ```typescript
 const BATCH = 100;
@@ -281,10 +279,10 @@ export async function approvalWorkflow() {
   "use workflow";
 
   const hook = createHook<{ approved: boolean }>({
-    token: "approval-123", // deterministic token for external systems
+    token: "approval-123",  // deterministic token for external systems
   });
 
-  const result = await hook; // Workflow suspends here
+  const result = await hook;  // Workflow suspends here
   return result.approved;
 }
 ```
@@ -299,7 +297,9 @@ import { createHook } from "workflow";
 export async function chatWorkflow(channelId: string) {
   "use workflow";
 
-  const hook = createHook<{ text: string; done?: boolean }>({ token: `chat-${channelId}` });
+  const hook = createHook<{ text: string; done?: boolean }>({
+    token: `chat-${channelId}`,
+  });
 
   for await (const event of hook) {
     await processMessage(event.text);
@@ -383,7 +383,6 @@ export class Point {
 ```
 
 **Critical rules:**
-
 1. **Define serde methods INSIDE the class body** as static methods with computed property syntax (`static [WORKFLOW_SERIALIZE](...)`). The SWC plugin detects them by scanning the class. Do NOT assign them externally (e.g., `(MyClass as any)[WORKFLOW_SERIALIZE] = ...`) -- the compiler will not detect this.
 2. **Serde methods must return only devalue-compatible types** (plain objects, arrays, primitives, Date, Map, Set, Uint8Array, etc.). No functions, no class instances, no Node.js-specific objects.
 3. **Add `"use step"` to Node.js-dependent instance methods.** The SWC plugin strips `"use step"` method bodies from the workflow bundle. This is how you keep Node.js imports (fs, crypto, child_process, etc.) out of the workflow sandbox. The class shell with its serde methods remains in the workflow bundle; only the step method bodies are removed.
@@ -408,7 +407,6 @@ Use these tools to verify classes are correctly set up:
 Use `getWritable()` to stream data from workflows. `getWritable()` can be called in **both** workflow and step contexts, but you **cannot interact with the stream** (call `getWriter()`, `write()`, `close()`) directly in a workflow function. The stream must be passed to step functions for actual I/O, or steps can call `getWritable()` themselves.
 
 **Get the stream in a workflow, pass it to a step:**
-
 ```typescript
 import { getWritable } from "workflow";
 
@@ -430,7 +428,6 @@ async function writeData(writable: WritableStream, chunk: string) {
 ```
 
 **Call `getWritable()` directly inside a step (no need to pass it):**
-
 ```typescript
 import { getWritable } from "workflow";
 
@@ -450,7 +447,6 @@ async function streamData(chunk: string) {
 Use `getWritable({ namespace: 'name' })` to create multiple independent streams for different types of data. This is useful for separating logs from primary output, different log levels, agent outputs, metrics, or any distinct data channels. Long-running workflows benefit from namespaced streams because you can replay only the important events (e.g., final results) while keeping verbose logs in a separate stream.
 
 **Example: Log levels and agent output separation:**
-
 ```typescript
 import { getWritable } from "workflow";
 
@@ -500,20 +496,19 @@ async function emitAgentResult(result: string) {
 
 export async function agentWorkflow(task: string) {
   "use workflow";
-
+  
   await logInfo(`Starting task: ${task}`);
   await logDebug("Initializing agent context");
   await emitAgentThought("Analyzing the task requirements...");
-
+  
   // ... agent processing ...
-
+  
   await emitAgentResult("Task completed successfully");
   await logInfo("Workflow finished");
 }
 ```
 
 **Consuming namespaced streams:**
-
 ```typescript
 import { start, getRun } from "workflow/api";
 import { agentWorkflow } from "./workflows/agent";
@@ -536,11 +531,11 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const runId = searchParams.get("runId")!;
   const startIndex = parseInt(searchParams.get("startIndex") || "0", 10);
-
+  
   const run = getRun(runId);
   // Resume only the important stream, skip verbose debug logs
   const stream = run.getReadable({ startIndex });
-
+  
   return new Response(stream);
 }
 ```
@@ -607,7 +602,6 @@ stdout contains **only** the URL (or the JSON object). All other output goes to
 stderr, so you can capture it directly, for example, `URL=$(npx workflow web <run_id> --backend vercel --url)`.
 
 **Debugging tips:**
-
 - Use `--json` (`-j`) on any command for machine-readable output
 - Use `--web` to open the Vercel Observability dashboard in your browser or `--url` to print the deep link
 - Use `--help` on any command for full usage details
@@ -634,21 +628,24 @@ describe("createUser step", () => {
 **Integration testing:** Use `@workflow/vitest` for workflows using `sleep()`, hooks, webhooks, or retries. Install it next to `workflow` and keep the two on the same major: `npm i -D @workflow/vitest`. The plugin fails the run when its `@workflow/core` major differs from the app's.
 
 ```typescript
-import { workflow } from "@workflow/vitest";
 // vitest.integration.config.ts
 import { defineConfig } from "vitest/config";
+import { workflow } from "@workflow/vitest";
 
 export default defineConfig({
   plugins: [workflow()],
-  test: { include: ["**/*.integration.test.ts"], testTimeout: 60_000 },
+  test: {
+    include: ["**/*.integration.test.ts"],
+    testTimeout: 60_000,
+  },
 });
 ```
 
 ```typescript
-import { waitForHook, waitForSleep } from "@workflow/vitest";
 // approval.integration.test.ts
 import { describe, it, expect } from "vitest";
 import { start, getRun, resumeHook } from "workflow/api";
+import { waitForHook, waitForSleep } from "@workflow/vitest";
 import { approvalWorkflow } from "./approval";
 
 describe("approvalWorkflow", () => {
@@ -672,22 +669,18 @@ describe("approvalWorkflow", () => {
 **Testing webhooks:** Use `resumeWebhook()` with a `Request` object. No HTTP server is needed:
 
 ```typescript
-import { waitForHook } from "@workflow/vitest";
 import { start, resumeWebhook } from "workflow/api";
+import { waitForHook } from "@workflow/vitest";
 
 const run = await start(ingestWorkflow, ["ep-1"]);
-const hook = await waitForHook(run); // Discovers the random webhook token
-await resumeWebhook(
-  hook.token,
-  new Request("https://example.com/webhook", {
-    method: "POST",
-    body: JSON.stringify({ event: "order.created" }),
-  }),
-);
+const hook = await waitForHook(run);  // Discovers the random webhook token
+await resumeWebhook(hook.token, new Request("https://example.com/webhook", {
+  method: "POST",
+  body: JSON.stringify({ event: "order.created" }),
+}));
 ```
 
 **Key APIs:**
-
 - `start()`: Trigger a workflow
 - `run.returnValue`: Await workflow completion
 - `waitForHook(run, { token? })` / `waitForSleep(run)`: Wait for workflow to reach a pause point
@@ -696,7 +689,6 @@ await resumeWebhook(
 - `getWorkflowRef(name)` / `listWorkflowRefs()`: Look a workflow up in the test build's manifest when the test cannot import the function (never hand-write `workflow//...` ids)
 
 **Best practices:**
-
 - Keep unit tests (no plugin) and integration tests (`workflow()` plugin) in separate configs
 - Install `@workflow/vitest` on the same major as `workflow` and upgrade them together
 - Use deterministic hook tokens based on test data for easier resumption
@@ -708,19 +700,12 @@ await resumeWebhook(
 Use `await getWorld()` to build observability dashboards, admin panels, and inspect workflow state. `getWorld()` is asynchronous and returns `Promise<World>` (dynamic import / env-based setup).
 
 **Key imports:**
-
 ```typescript
-import {
-  hydrateResourceIO,
-  observabilityRevivers,
-  parseStepName,
-  parseWorkflowName,
-} from "workflow/observability";
 import { getWorld } from "workflow/runtime";
+import { hydrateResourceIO, observabilityRevivers, parseStepName, parseWorkflowName } from "workflow/observability";
 ```
 
 **Key docs** (grep `node_modules/workflow/docs/` for full details):
-
 - `api-reference/workflow-runtime/world/storage.mdx`: Events, runs, steps, and hooks (events are the source of truth; others are materialized views)
 - `api-reference/workflow-observability/`: Hydration and name parsing
 
@@ -732,25 +717,18 @@ import { getWorld } from "workflow/runtime";
 const world = await getWorld();
 
 // Runs
-const { data, cursor } = await world.runs.list({
-  pagination: { cursor },
-  resolveData: "all" | "none",
-});
-const run = await world.runs.get(runId, { resolveData: "all" | "none" });
+const { data, cursor } = await world.runs.list({ pagination: { cursor }, resolveData: 'all' | 'none' });
+const run = await world.runs.get(runId, { resolveData: 'all' | 'none' });
 // Cancel via event creation (no cancel() method on runs)
-await world.events.create(runId, { eventType: "run_cancelled" });
+await world.events.create(runId, { eventType: 'run_cancelled' });
 
 // Steps: runId is top-level, NOT inside pagination
-const { data, cursor } = await world.steps.list({
-  runId,
-  pagination: { cursor },
-  resolveData: "all" | "none",
-});
-const step = await world.steps.get(runId, stepId, { resolveData: "all" | "none" });
+const { data, cursor } = await world.steps.list({ runId, pagination: { cursor }, resolveData: 'all' | 'none' });
+const step = await world.steps.get(runId, stepId, { resolveData: 'all' | 'none' });
 
 // Events
 const { data, cursor } = await world.events.list({ runId, pagination: { cursor } });
-await world.events.create(runId, { eventType: "run_cancelled" });
+await world.events.create(runId, { eventType: 'run_cancelled' });
 
 // Hooks
 const hook = await world.hooks.get(hookId);
@@ -781,7 +759,7 @@ Controls whether input/output data is **included** in the response. Accepts `'al
 
 ```typescript
 // Lightweight status check with no I/O loaded
-const run = await world.runs.get(runId, { resolveData: "none" });
+const run = await world.runs.get(runId, { resolveData: 'none' });
 console.log(run.status); // 'running' | 'completed' | 'failed' | 'cancelled'
 
 // Full inspection: resolveData includes data, hydrateResourceIO deserializes it
@@ -802,8 +780,8 @@ Step I/O is serialized via [devalue](https://github.com/Rich-Harris/devalue) wit
 ```typescript
 import { hydrateResourceIO, observabilityRevivers } from "workflow/observability";
 
-const { data: steps } = await world.steps.list({ runId, resolveData: "all" });
-const hydrated = steps.map((s) => hydrateResourceIO(s, observabilityRevivers));
+const { data: steps } = await world.steps.list({ runId, resolveData: 'all' });
+const hydrated = steps.map(s => hydrateResourceIO(s, observabilityRevivers));
 // hydrated[0].input → [123, 2] (actual function arguments)
 // hydrated[0].output → 125 (actual return value)
 ```
@@ -825,22 +803,22 @@ const parsed = parseWorkflowName("workflow//./src/workflows/order//processOrder"
 
 Events are the append-only source of truth. Runs/Steps/Hooks are materialized views.
 
-| Category | Types                                                                            |
-| -------- | -------------------------------------------------------------------------------- |
-| Run      | `run_created`, `run_started`, `run_completed`, `run_failed`, `run_cancelled`     |
-| Step     | `step_created`, `step_started`, `step_completed`, `step_failed`, `step_retrying` |
-| Hook     | `hook_created`, `hook_received`, `hook_disposed`, `hook_conflict`                |
-| Wait     | `wait_created`, `wait_completed`                                                 |
+| Category | Types |
+|----------|-------|
+| Run | `run_created`, `run_started`, `run_completed`, `run_failed`, `run_cancelled` |
+| Step | `step_created`, `step_started`, `step_completed`, `step_failed`, `step_retrying` |
+| Hook | `hook_created`, `hook_received`, `hook_disposed`, `hook_conflict` |
+| Wait | `wait_created`, `wait_completed` |
 
 ## Error handling patterns
 
 Three error strategies for different failure modes:
 
-| Error Type           | Use When                                   | Behavior                                  |
-| -------------------- | ------------------------------------------ | ----------------------------------------- |
-| `FatalError`         | Permanent failure (bad input, auth denied) | Terminates workflow immediately, no retry |
-| `RetryableError`     | Transient failure (rate limit, timeout)    | Retries with optional `retryAfter` delay  |
-| `Promise.allSettled` | Parallel steps with mixed criticality      | Continues even if some steps fail         |
+| Error Type | Use When | Behavior |
+|------------|----------|----------|
+| `FatalError` | Permanent failure (bad input, auth denied) | Terminates workflow immediately, no retry |
+| `RetryableError` | Transient failure (rate limit, timeout) | Retries with optional `retryAfter` delay |
+| `Promise.allSettled` | Parallel steps with mixed criticality | Continues even if some steps fail |
 
 ```typescript
 import { FatalError, RetryableError } from "workflow";
@@ -853,9 +831,9 @@ throw new RetryableError("API rate limited", { retryAfter: "5m" });
 
 // Mixed criticality parallel execution
 const results = await Promise.allSettled([
-  criticalStep(data), // Must succeed
-  optionalStep(data), // OK to fail
-  enrichmentStep(data), // OK to fail
+  criticalStep(data),    // Must succeed
+  optionalStep(data),    // OK to fail
+  enrichmentStep(data),  // OK to fail
 ]);
 const [critical, optional, enrichment] = results;
 if (critical.status === "rejected") throw new FatalError(critical.reason);

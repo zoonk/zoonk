@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currencyUnit
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.displayDigits
@@ -98,7 +98,7 @@ fun ActivityGuessScale(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // The real value's row holds its room from the start, so the slider the learner just dragged stays put at Check.
         val shown = actual != null && actualShare != null
-        AtShare(actualShare ?: HALF, if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+        AtShare(actualShare ?: HALF, if (shown) Modifier else Modifier.reservesRoom()) {
             ScaleChip(container = highlight.copy(alpha = SOFT), content = highlight) {
                 Text(
                     stringResource(R.string.activities_guess_real_value, format(actual ?: scale.max)),

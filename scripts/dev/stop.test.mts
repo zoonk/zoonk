@@ -1,3 +1,8 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { expect, test } from "vitest";
 import { findStack } from "./stop.mts";
 
@@ -32,17 +37,42 @@ test("the stack is this checkout's launcher and the app servers it started", () 
     { command: "next build", directory: `${checkout}/apps/main`, parent: 20, pid: 21 },
   ];
 
-  const { launchers, services } = findStack({ checkout, processes });
+  const commands = (pids: number[]) =>
+    new Map(
+      processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
+    );
 
-  const started = (list: typeof processes) =>
-    list.map(({ command, directory }) => `${directory}: ${command}`);
+  const { launchers, services } = findStack({
+    checkout,
+    commands,
+    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
+    rootPids: (root) =>
+      processes.filter(({ directory }) => directory === root).map(({ pid }) => pid),
+  });
 
-  expect(started(launchers)).toStrictEqual([
-    `${checkout}: /usr/local/bin/node scripts/dev/start.mts --production`,
-  ]);
+  expect(launchers).toStrictEqual([1]);
+  expect(services).toStrictEqual([4, 5]);
+});
 
-  expect(started(services)).toStrictEqual([
-    `${checkout}/apps/main: next-server (v16.2.0)`,
-    `${checkout}/apps/api: node ../../scripts/dev/run-service.mts api`,
-  ]);
+test("unrelated process arguments cannot prevent stopping", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "zoonk-stop-"));
+
+  try {
+    await Promise.all([
+      writeFile(
+        join(directory, "ps"),
+        '#!/bin/sh\ncase "$*" in\n  *-axo*command=*) head -c 2097152 /dev/zero ;;\n  *) exit 1 ;;\nesac\n',
+        { mode: 0o755 },
+      ),
+      writeFile(join(directory, "lsof"), "#!/bin/sh\nexit 1\n", { mode: 0o755 }),
+    ]);
+
+    const { stdout } = await promisify(execFile)(process.execPath, ["scripts/dev/stop.mts"], {
+      env: { ...process.env, PATH: `${directory}:${process.env.PATH}` },
+    });
+
+    expect(stdout).toContain("No pnpm dev or pnpm start runs");
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
 });

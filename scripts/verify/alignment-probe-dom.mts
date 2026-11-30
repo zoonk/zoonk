@@ -40,7 +40,12 @@ export function setHitStack(elements: Element[]) {
 }
 
 /** jsdom set up as a page the probe reads: boxes, fonts, a canvas, what shows at a point. */
-export function setUpProbeDom() {
+export function setUpProbeDom(
+  textInk: (text: string) => {
+    actualBoundingBoxAscent: number;
+    actualBoundingBoxDescent?: number;
+  } = () => ({ actualBoundingBoxAscent: 10 }),
+) {
   beforeEach(() => {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function measured(
       this: Element,
@@ -99,8 +104,8 @@ export function setUpProbeDom() {
 
           return { data: [red, green, blue, Math.round(alpha * 255)] };
         },
-        measureText: () => ({
-          actualBoundingBoxAscent: 10,
+        measureText: (text: string) => ({
+          ...textInk(text),
           fontBoundingBoxAscent: 15,
           fontBoundingBoxDescent: 5,
           width: 8,

@@ -44,7 +44,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -81,6 +80,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.liveLimit
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.richtext.RichTextLine
@@ -294,9 +294,7 @@ private fun CodePanel(
                         fields.editableLines.size,
                         formatList(fields.editableLines.map(Long::toString), currentLocale()),
                     ),
-                    Modifier
-                        .alpha(if (isLocked) 0f else 1f)
-                        .then(if (isLocked) Modifier.clearAndSetSemantics {} else Modifier),
+                    if (isLocked) Modifier.reservesRoom() else Modifier,
                     color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -394,7 +392,7 @@ private fun CodeRunnerOutput(
                     ),
                 ) {
                     Box {
-                        Box(if (status == null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+                        Box(if (status == null) Modifier else Modifier.reservesRoom()) {
                             PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
                         }
                         if (status != null) {

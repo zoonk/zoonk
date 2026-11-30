@@ -6,14 +6,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -31,6 +29,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -126,8 +125,8 @@ class MockChooserScreenshots {
             }
         // A tap leaves its ripple drawn in Robolectric's later frames, which a device never shows; the semantics action picks without one.
         capture(name, dark = dark, mocks = mocks) {
-            compose.onNodeWithText(day).performSemanticsAction(SemanticsActions.OnClick)
-            compose.onNodeWithText(start).performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText(day).tapForRender()
+            compose.onNodeWithText(start).tapForRender()
         }
     }
 
@@ -138,7 +137,7 @@ class MockChooserScreenshots {
             "chooser-phone-ready",
             options = """$OPTIONS,"requested":{"shape":{"area":null,"day":1,"kind":"full"},"status":"ready"}""",
         ) {
-            compose.onNodeWithText("Day 1").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText("Day 1").tapForRender()
         }
 
     @Test
@@ -175,7 +174,7 @@ class MockChooserScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
     fun expandedQuestionsOnly() =
         capture("chooser-expanded-day-2") {
-            compose.onNodeWithText("Day 2").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText("Day 2").tapForRender()
         }
 
     @Test
@@ -207,7 +206,7 @@ class MockChooserScreenshots {
         starts.starts = listOf { preparing() }
         capture("chooser-phone-written-preparing", mocks = writingPaperApi(mockOptions(TWO_TESTS))) {
             pickWrittenTest()
-            compose.onNodeWithText("Start").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText("Start").tapForRender()
             compose.onNodeWithText("Keep studying").assertIsDisplayed()
         }
     }
@@ -226,16 +225,16 @@ class MockChooserScreenshots {
             }
         capture("chooser-phone-written-refused", options = TWO_TESTS) {
             pickWrittenTest()
-            compose.onNodeWithText("Start").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText("Start").tapForRender()
             compose.onNodeWithText("Start").assertIsNotEnabled()
         }
     }
 
-    private fun pickWrittenTest() = compose.onNodeWithText("Written test").performSemanticsAction(SemanticsActions.OnClick)
+    private fun pickWrittenTest() = compose.onNodeWithText("Written test").tapForRender()
 
     private fun startLocked() {
-        compose.onNodeWithText("Day 1").performClick()
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Day 1").tapForRender()
+        compose.onNodeWithText("Start").tapForRender()
     }
 
     private val starts = FakeMockStartApi()

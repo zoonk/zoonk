@@ -38,7 +38,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import kotlin.math.roundToInt
 
 private val CELL_PADDING = 8.dp
-private val EDGE_PADDING = 12.dp
+private val EDGE_PADDING = 16.dp
 
 /**
  * A table of data in learner text with its header row (main's `RichTable`). Columns are as wide as

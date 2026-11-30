@@ -9,13 +9,17 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.createBitmap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
+
+fun SemanticsNodeInteraction.tapForRender() = performSemanticsAction(SemanticsActions.OnClick)
 
 /**
  * The node as it's drawn now. Compose skips its pre-capture redraw on Robolectric, and SDK 37 PixelCopy

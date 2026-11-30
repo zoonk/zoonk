@@ -24,6 +24,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -131,7 +132,7 @@ class MistakesNotebookFailureTest {
         compose.onAllNodesWithText("Try again").assertCountEquals(1)
         val before = requests.toMap()
         fixedOffline = false
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText("Try again").tapForRender()
         compose.waitForIdle()
         picture("book-only-open-list-failed")
         assertEquals(before.getValue(false) + 1, requests[false])

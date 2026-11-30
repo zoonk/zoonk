@@ -20,7 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.reservesRoom
 
 @Composable
 fun SpeakCue(
@@ -98,11 +98,11 @@ private fun CueTrack(
     levels: () -> List<Float>,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().alpha(if (visible) 1f else 0f),
+        modifier = Modifier.fillMaxWidth().then(if (visible) Modifier else Modifier.reservesRoom()),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CueLabel(label, labelColor, visible, weight)
+        CueLabel(label, labelColor, weight = weight)
         Track(trackColor, still, levels)
     }
 }
@@ -111,10 +111,10 @@ private fun CueTrack(
 private fun CueLabel(
     text: String,
     color: Color,
-    visible: Boolean,
+    visible: Boolean = true,
     weight: FontWeight? = null,
 ) {
-    val modifier = if (visible) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}
+    val modifier = if (visible) Modifier else Modifier.reservesRoom()
     Text(text, modifier = modifier, color = color, fontWeight = weight, style = MaterialTheme.typography.bodyMedium)
 }
 

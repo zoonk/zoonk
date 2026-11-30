@@ -13,10 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +25,7 @@ import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichInlineText
 
 /** What a drill asks of the learner, in one line; null when it plays like any question. */
@@ -160,7 +159,7 @@ fun NotSureButton(
         contentPadding = PaddingValues(horizontal = if (isWideLayout()) 16.dp else 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            labels.forEach { Text(it, Modifier.alpha(0f).clearAndSetSemantics {}) }
+            labels.forEach { Text(it, Modifier.reservesRoom()) }
             Text(label)
         }
     }

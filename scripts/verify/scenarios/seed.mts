@@ -32,6 +32,12 @@ import { userFixture } from "../../../packages/testing/src/fixtures/users.ts";
 import { MS_PER_DAY } from "../../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { seedClock } from "./seed-clock.mts";
+import {
+  seedCourseMatch,
+  seedFocusMatch,
+  seedLessonLimit,
+  seedNumberedPractice,
+} from "./seed-questions.mts";
 
 async function seed(state: string, email: string) {
   const refusal = getTestLearnerRefusal();
@@ -62,7 +68,7 @@ async function seed(state: string, email: string) {
   return write({ ...seedClock(goal.timezone ?? "UTC"), goal, state, userId });
 }
 
-type SeedContext = ReturnType<typeof seedClock> & {
+export type SeedContext = ReturnType<typeof seedClock> & {
   goal: Goal & { plan: Plan | null };
   state: string;
   userId: string;
@@ -149,31 +155,6 @@ async function seedUploads({ userId }: SeedContext) {
   });
 
   return "/start";
-}
-
-async function seedTwoPractice({ goal, localDate, userId }: SeedContext) {
-  await prisma.studySession.deleteMany({ where: { userId } });
-
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    localDate,
-    planVersion: goal.plan?.version,
-    userId,
-  });
-
-  await Promise.all(
-    [0, 1].map((position) =>
-      studySessionBlockFixture({
-        estimatedMinutes: 3,
-        kind: "practice",
-        payload: { goalId: goal.id, itemIds: [], title: "Practice" },
-        position,
-        sessionId: session.id,
-      }),
-    ),
-  );
-
-  return "/today";
 }
 
 async function seedUnit({ state, userId }: SeedContext) {
@@ -319,14 +300,17 @@ async function seedMock({ goal, userId }: SeedContext) {
 const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   call: seedUnit,
   challenge: seedChallenge,
+  "course-match": seedCourseMatch,
   "failed-plan": seedFailedPlan,
+  "focus-match": seedFocusMatch,
   "goal-limit": seedGoalLimit,
+  "lesson-limit": seedLessonLimit,
   lost: seedChallenge,
   mistakes: seedMistakes,
   mock: seedMock,
+  "numbered-practice": seedNumberedPractice,
   paused: seedPaused,
   suggested: seedSuggested,
-  "two-practice": seedTwoPractice,
   understood: seedUnderstood,
   unit: seedUnit,
   uploads: seedUploads,

@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,6 +31,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.models.ScreenPicture
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -108,8 +108,8 @@ class LessonPicturesScreenshots {
     ) {
         harness.play(listOf(drawnPictureCheck(), summaryStep("end")), pictures = drawnPictures())
         rule.waitForIdle()
-        rule.onAllNodes(isSelectable()).onFirst().performClick()
-        if (check) rule.onNodeWithText("Check").performClick()
+        rule.onAllNodes(isSelectable()).onFirst().tapForRender()
+        if (check) rule.onNodeWithText("Check").tapForRender()
         rule.waitForIdle()
         save(name)
     }

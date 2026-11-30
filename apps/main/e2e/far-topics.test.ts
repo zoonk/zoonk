@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -19,7 +19,7 @@ const START_DAYS = 60;
 
 async function createLearner() {
   const user = await createE2EUser(getBaseURL());
-  const suffix = randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
   const start = new Date(Date.now() + START_DAYS * MS_PER_DAY);
 
   const [goal, course, chapter, now, far] = await Promise.all([

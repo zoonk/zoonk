@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -36,7 +37,7 @@ function getAll({ apiContext, paths }: { apiContext: APIRequestContext; paths: s
 }
 
 async function createLanguageCourse() {
-  const uniqueId = randomUUID().slice(0, 8);
+  const uniqueId = uniqueTag();
   const language = uniqueId;
   const organization = await organizationFixture({ kind: "brand" });
   const courseTitle = `Catalog course ${uniqueId}`;

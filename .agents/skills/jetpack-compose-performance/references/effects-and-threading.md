@@ -11,6 +11,7 @@ on a collection, wrap the calculation in `remember`:
 
 - **Bad (Recalculated on every recomposition pass)**:
 
+
   ```kotlin
   @Composable
   fun FilteredFeed(rawList: List<Post>, query: String) {
@@ -25,6 +26,7 @@ on a collection, wrap the calculation in `remember`:
   <br />
 
 - **Optimized (Cached calculation using remember)**:
+
 
   ```kotlin
   @Composable
@@ -52,6 +54,7 @@ in `remember { ... }` or hoist them out of the Composable.
 
 - **Bad (New date formatter allocated on every frame/recomposition)**:
 
+
   ```kotlin
   @Composable
   fun DateBadge(timestamp: Long) {
@@ -64,6 +67,7 @@ in `remember { ... }` or hoist them out of the Composable.
 
 - **Optimized (Formatter allocated once and reused across timestamp
   updates)**:
+
 
   ```kotlin
   // Reusable formatter allocated once at top-level or remembered
@@ -91,6 +95,7 @@ them to `Dispatchers.IO` using `produceState`:
 
 - **Bad (Blocking I/O on main UI thread)**:
 
+
   ```kotlin
   @Composable
   fun ProfileScreen(fileUri: Uri) {
@@ -105,6 +110,7 @@ them to `Dispatchers.IO` using `produceState`:
   <br />
 
 - **Optimized (Offloaded to IO dispatcher via `produceState`)**:
+
 
   ```kotlin
   @Composable
@@ -132,6 +138,7 @@ effects placed directly in composition run on every recomposition attempt
 
 - **Bad (Side-effect runs directly in composition pass)**:
 
+
   ```kotlin
   @Composable
   fun UserProfile(userId: String, viewModel: ProfileViewModel) {
@@ -144,6 +151,7 @@ effects placed directly in composition run on every recomposition attempt
   <br />
 
 - **Optimized (Wrapped in SideEffect or user event handler)**:
+
 
   ```kotlin
   @Composable
@@ -166,6 +174,7 @@ machinery, and dispatches to a thread even when no suspension occurs.
 
 - **Bad (Unnecessary coroutine allocation for synchronous call)**:
 
+
   ```kotlin
   LaunchedEffect(itemId) {
       analyticsTracker.trackScreenView(itemId) // Non-suspend function!
@@ -176,6 +185,7 @@ machinery, and dispatches to a thread even when no suspension occurs.
 
 - **Optimized (Use `SideEffect` for synchronous execution on successful
   composition)**:
+
 
   ```kotlin
   // Compose 1.12+ (supports keys directly):
@@ -209,9 +219,9 @@ resource leaks, and unnecessary UI updates when the app or screen is stopped.
   - **When to Require `collectAsStateWithLifecycle()`** : Reserve `collectAsStateWithLifecycle()` for cold flows, database observation streams, sensors, location updates, or external polling streams that must halt emission when the screen is not visible.
   - **Non-Android platforms** : In Compose Multiplatform (Desktop, Web, iOS) where the Android `Lifecycle` library is not present, use `collectAsState()`.
   - **Headless / Unit Test environments** : In non-UI scopes or pure unit tests where no `LifecycleOwner` is available.
-
 - **Bad (Continues collecting in background on Android, leaking resources and
   CPU cycles)**:
+
 
   ```kotlin
   @Composable
@@ -225,6 +235,7 @@ resource leaks, and unnecessary UI updates when the app or screen is stopped.
   <br />
 
 - **Optimized (Lifecycle-aware: pauses collection when backgrounded)**:
+
 
   ```kotlin
   // import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -252,6 +263,7 @@ Register a single receiver in a parent or screen-level Composable using
 - **Bad (Registers a separate BroadcastReceiver for every visible item in
   LazyColumn)**:
 
+
   ```kotlin
   @Composable
   fun TimeZoneListItem(timeZoneId: String) {
@@ -274,6 +286,7 @@ Register a single receiver in a parent or screen-level Composable using
   <br />
 
 - **Optimized (Single BroadcastReceiver hoisted to parent container)**:
+
 
   ```kotlin
   @Composable
@@ -324,6 +337,7 @@ type:
 - **Bad (Spawns empty coroutine and effect nodes when callback is null or
   synchronous)**:
 
+
   ```kotlin
   // Avoid: Launches coroutine for synchronous work, runs even if null
   LaunchedEffect(onInit) {
@@ -334,6 +348,7 @@ type:
   <br />
 
 - **Optimized (Synchronous work uses SideEffect; guarded if optional)**:
+
 
   ```kotlin
   if (onInit != null) {
@@ -353,6 +368,7 @@ ensure it always uses the latest value without restarting the effect:
 
 - **Bad (Stale capture if onTick parameter changes during loop lifetime)**:
 
+
   ```kotlin
   @Composable
   fun PeriodicTicker(intervalMs: Long, onTick: () -> Unit) {
@@ -369,6 +385,7 @@ ensure it always uses the latest value without restarting the effect:
 
 - **Optimized (rememberUpdatedState provides latest callback without
   cancelling timer loop)**:
+
 
   ```kotlin
   @Composable
@@ -394,6 +411,7 @@ composition.
 
 - **Bad (Legacy Handler risks memory leak and out-of-lifecycle execution)**:
 
+
   ```kotlin
   DisposableEffect(Unit) {
       val handler = Handler(Looper.getMainLooper())
@@ -406,6 +424,7 @@ composition.
   <br />
 
 - **Optimized (Clean, lifecycle-aware coroutine delay)**:
+
 
   ```kotlin
   LaunchedEffect(Unit) {
@@ -429,6 +448,7 @@ nested `launch { ... }` calls instead of declaring multiple standalone
 
 - **Bad (Multiple separate LaunchedEffects incur redundant effect overhead)**:
 
+
   ```kotlin
   @Composable
   fun ShoppingCartScreen(viewModel: CartViewModel) {
@@ -445,6 +465,7 @@ nested `launch { ... }` calls instead of declaring multiple standalone
 
 - **Optimized (Single LaunchedEffect manages multiple concurrent
   coroutines)**:
+
 
   ```kotlin
   @Composable
@@ -500,11 +521,11 @@ always prefer keyed `SideEffect(keys)` over `LaunchedEffect(keys)`.
 Choose the correct Side Effect API based on the execution context and lifecycle
 requirements:
 
-| Use Case                                       | Recommended API                    | Example                                                                        |
-| ---------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
-| **Coroutine tied to Composable lifecycle**     | `LaunchedEffect(keys)`             | Triggering network calls or animations when an ID changes                      |
-| **Synchronous cleanup on exit**                | `DisposableEffect(keys)`           | Registering and unregistering lifecycle listeners or observers                 |
-| **Launch coroutine from UI callback**          | `rememberCoroutineScope()`         | Triggering a scroll animation on button click or swipe                         |
-| **Convert Compose State into Flow**            | `snapshotFlow { state }`           | Debouncing search queries derived from text field state                        |
-| **Synchronous keyed triggers**                 | `SideEffect` or `SideEffect(keys)` | Updating external imperatively managed views or non-Compose state              |
-| **Viewport visibility or impression tracking** | `Modifier.onVisibilityChanged`     | Sending analytics or : logging impressions when an item enters the viewport \| |
+| Use Case | Recommended API | Example |
+|---|---|---|
+| **Coroutine tied to Composable lifecycle** | `LaunchedEffect(keys)` | Triggering network calls or animations when an ID changes |
+| **Synchronous cleanup on exit** | `DisposableEffect(keys)` | Registering and unregistering lifecycle listeners or observers |
+| **Launch coroutine from UI callback** | `rememberCoroutineScope()` | Triggering a scroll animation on button click or swipe |
+| **Convert Compose State into Flow** | `snapshotFlow { state }` | Debouncing search queries derived from text field state |
+| **Synchronous keyed triggers** | `SideEffect` or `SideEffect(keys)` | Updating external imperatively managed views or non-Compose state |
+| **Viewport visibility or impression tracking** | `Modifier.onVisibilityChanged` | Sending analytics or : logging impressions when an item enters the viewport \| |

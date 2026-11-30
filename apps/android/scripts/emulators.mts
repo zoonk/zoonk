@@ -110,12 +110,25 @@ function getIdleMs({ adb, serial }: { adb: string; serial: string }): number | u
   return running === undefined || guest === undefined ? undefined : Math.min(running, guest);
 }
 
-/**
- * Counts as someone using the emulator, so the sweep leaves it running for `IDLE_EMULATOR_MS`. An
- * unknown key changes nothing on screen, while a wake key doesn't count on an emulator already awake.
- */
-export function markEmulatorUsed({ adb, serial }: { adb: string; serial: string }): void {
+export function prepareEmulatorForLaunch({ adb, serial }: { adb: string; serial: string }): void {
+  // An unknown key refreshes the sweep's idle timer on an awake emulator without changing the screen.
   run(adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_UNKNOWN"]);
+
+  const resets = [
+    ["wm", "size", "reset"],
+    ["wm", "density", "reset"],
+    ["settings", "--user", "current", "put", "system", "font_scale", "1.0"],
+  ];
+
+  for (const reset of resets) {
+    const args = ["-s", serial, "shell", ...reset];
+
+    if (run(adb, args) === undefined) {
+      throw new Error(
+        `Couldn't restore the emulator's display defaults. Check adb ${args.join(" ")} and retry.`,
+      );
+    }
+  }
 }
 
 /**

@@ -1,9 +1,9 @@
-import { randomUUID } from "node:crypto";
 import { type Browser, type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -41,7 +41,7 @@ async function createLearnerFollowing(count: number) {
 }
 
 async function typeCard({ page, userId }: { page: Page; userId: string }) {
-  const words = `learn english and statistics, 30 min a day ${randomUUID().slice(0, 8)}`;
+  const words = `learn english and statistics, 30 min a day ${uniqueTag()}`;
 
   await goalUnderstandingFixture({
     goal: words,
@@ -73,7 +73,7 @@ async function openCard({ browser, user }: { browser: Browser; user: E2EUser }) 
 
 async function createLearnerWithWaitingGoal() {
   const { user } = await createLearnerFollowing(2);
-  const prompt = `learn english and statistics ${randomUUID().slice(0, 8)}`;
+  const prompt = `learn english and statistics ${uniqueTag()}`;
 
   const draft = await prisma.onboardingDraft.create({
     data: { language: "en", prompt, status: "understood", timeZone: "UTC", userId: user.id },

@@ -1,10 +1,7 @@
 import "server-only";
 import { type LanguageConversationKind, prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
-import { type FollowUp } from "../follow-ups/follow-up-contract";
-import { findActiveGoalId } from "../goals/_utils/goal-view";
 import {
   type ConversationTurn,
   conversationScenarioSchema,
@@ -17,38 +14,6 @@ import { saveMemoryCandidate } from "./remember-candidate";
 import { type ProposedMemoryUpdate, proposeMemoryUpdate } from "./update-memory-from-activity";
 
 type SessionEnd = { endedAt: string; goalId: string; sessionId: string; timeZone: string };
-
-/**
- * Memory reads a session once, at its first stop or end, as of that moment. A session without a
- * goal is read for the learner's active goal.
- */
-export async function getSessionMemoryFollowUps({
-  endedAt,
-  goalId,
-  sessionId,
-  timeZone,
-  userId,
-}: {
-  endedAt: Date;
-  goalId: string | null;
-  sessionId: string;
-  timeZone: string;
-  userId: string;
-}): Promise<FollowUp[]> {
-  const readGoalId = goalId ?? (await findActiveGoalId(userId));
-
-  if (!readGoalId) {
-    return [];
-  }
-
-  const date = getDateInTimeZone({ date: endedAt, timeZone }).toISOString().slice(0, 10);
-  const end = { endedAt: endedAt.toISOString(), goalId: readGoalId, timeZone };
-
-  return [
-    { input: { ...end, sessionId }, kind: "rememberSession" },
-    { input: { ...end, date }, kind: "checkDailyInsight" },
-  ];
-}
 
 /** Internal, for the follow-up a session's end owes. */
 export async function proposeSessionMemory({

@@ -190,18 +190,19 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
   const planId = seedId(`learner:${learner.key}:goal:${goal.key}:plan`);
 
   const title = localizeText(goal.title, learner.language);
+  const wordsLanguage = learner.wordsLanguage ?? learner.language;
 
   const goalData = {
     createdAt: daysFrom(now, goal.createdDay),
     dailyMinutes: goal.dailyMinutes,
-    details: goal.details,
+    details: localizeObject(goal.details, wordsLanguage),
     displayName: title,
     examBlueprintId: goal.exam ? libraryIds.blueprint(goal.exam, learner.language) : null,
     kind: goal.kind,
     language: learner.language,
     planRevealedAt: daysFrom(now, goal.createdDay),
     primaryCourseId: lookup.courseId,
-    prompt: goal.prompt,
+    prompt: localizeText(goal.prompt, wordsLanguage),
     status: goal.status ?? "active",
     studyTime: goal.studyTime,
     targetDate: goal.targetDate ?? null,

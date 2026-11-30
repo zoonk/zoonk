@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.LayoutNoWordsKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
+import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.theme.Geist
 import com.zoonk.android.ui.theme.GeistMono
 import java.io.File
@@ -85,8 +86,7 @@ internal object LayoutCapture {
         val density = owner.density.density
         val origin = top.positionInRoot
         val reader = Reader(density, origin.x, origin.y, bitmap, surface(view), view.resources)
-        reader.elements(top)
-        reader.anchors(top, anchors)
+        reader.elements(top, anchors)
         val config = view.resources.configuration
         return Json.obj(
             "version" to 2,
@@ -144,14 +144,21 @@ internal object LayoutCapture {
         private val hidden = mutableListOf<Map<String, Any?>>()
         val anchorElements = mutableListOf<Map<String, Any?>>()
 
-        fun elements(top: SemanticsNode) {
+        fun elements(
+            top: SemanticsNode,
+            anchors: Map<String, SemanticsMatcher>,
+        ) {
+            if (generateSequence(top) { it.parent }.any { it.config.contains(ReservedRoomKey) }) return
             walk(top, group = null, row = null)
             stackGroups()
+            captureAnchors(top, anchors)
         }
 
         private val pageElements = mutableListOf<Map<String, Any?>>()
 
         fun json(): List<Map<String, Any?>> = written.map { it.json() } + hidden + anchorElements + pageElements
+
+        private fun SemanticsNode.visibleChildren(): List<SemanticsNode> = children.filterNot { it.config.contains(ReservedRoomKey) }
 
         private fun pageNode(node: SemanticsNode) {
             fun record(part: String): MutableMap<String, Any?> =
@@ -270,7 +277,7 @@ internal object LayoutCapture {
         ) {
             pageNode(node)
             val unread =
-                node.config.isClearingSemantics && node.children.isEmpty() && textLayout(node) == null && !drawsNoWords(node)
+                node.config.isClearingSemantics && node.visibleChildren().isEmpty() && textLayout(node) == null && !drawsNoWords(node)
             // Only a main action's fill counts toward one filled action per surface, so other buttons aren't written.
             val part =
                 node.config.getOrNull(LayoutPartKey)?.takeUnless {
@@ -307,7 +314,7 @@ internal object LayoutCapture {
                     else -> {}
                 }
             }
-            node.children.forEach { walk(it, nextGroup, nextRow) }
+            node.visibleChildren().forEach { walk(it, nextGroup, nextRow) }
         }
 
         /**
@@ -358,7 +365,7 @@ internal object LayoutCapture {
 
         private fun ancestors(layout: LayoutInfo): List<LayoutInfo> = generateSequence(layout.parentInfo) { it.parentInfo }.toList()
 
-        fun anchors(
+        private fun captureAnchors(
             top: SemanticsNode,
             anchors: Map<String, SemanticsMatcher>,
         ) {
@@ -367,7 +374,7 @@ internal object LayoutCapture {
 
                 fun visit(node: SemanticsNode) {
                     if (matcher.matches(node)) nodes += node
-                    node.children.forEach(::visit)
+                    node.visibleChildren().forEach(::visit)
                 }
                 visit(top)
                 val node = nodes.singleOrNull()
@@ -620,14 +627,17 @@ internal object LayoutCapture {
         private fun drawnDescriptions(node: SemanticsNode): Int? = node.config.getOrNull(DrawnDescriptionsKey)?.invoke()
 
         /** The part's own text, or the texts inside it, in order. */
-        private fun drawsNoWords(node: SemanticsNode): Boolean =
-            node.config.getOrNull(LayoutNoWordsKey) == true || (node.children.isNotEmpty() && node.children.all { drawsNoWords(it) })
+        private fun drawsNoWords(node: SemanticsNode): Boolean {
+            if (node.config.getOrNull(LayoutNoWordsKey) == true) return true
+            val children = node.visibleChildren()
+            return children.isNotEmpty() && children.all { drawsNoWords(it) }
+        }
 
         private fun textNodes(node: SemanticsNode): List<SemanticsNode> =
             if (node.config.getOrNull(SemanticsActions.GetTextLayoutResult) != null) {
                 listOf(node)
             } else {
-                node.children.flatMap { textNodes(it) }
+                node.visibleChildren().flatMap { textNodes(it) }
             }
 
         private fun textLayout(node: SemanticsNode): TextLayoutResult? {
@@ -644,16 +654,16 @@ internal object LayoutCapture {
 
             fun visit(node: SemanticsNode) {
                 node.config.getOrNull(SemanticsProperties.Text)?.forEach { words += it.text }
-                node.children.forEach(::visit)
+                node.visibleChildren().forEach(::visit)
             }
             visit(node)
             return words.joinToString(" ")
         }
 
         /**
-         * For text in a script with no capitals (Han, kana, Hangul), the box its glyphs are drawn in: a full-frame
-         * glyph ("国", or "국" for Hangul) laid out through the text's own typeface and its fallback, the face that
-         * drew it, as main's reader does. Its top and bottom from the baseline, in dp; null for any other text.
+         * For text in a script with no capitals (Han, kana, Hangul), the box its glyphs are drawn in. As on web,
+         * take the union of several full-frame glyphs laid out through the text's typeface and fallback.
+         * Return its top and bottom from the baseline, in dp; null for any other text.
          * A row's mark a dp off this box is a lead, not a fault: rows center their mark on the label's line box in
          * every script, and the JVM's fallback face isn't the one a device draws with.
          */
@@ -679,9 +689,9 @@ internal object LayoutCapture {
                     this.typeface = typeface
                     textSize = with(layout.layoutInput.density) { style.fontSize.toPx() }
                 }
-            val glyph = if (hangul) "국" else "国"
+            val glyphs = if (hangul) "국한활" else "国書鬱"
             val bounds = android.graphics.Rect()
-            paint.getTextBounds(glyph, 0, glyph.length, bounds)
+            paint.getTextBounds(glyphs, 0, glyphs.length, bounds)
             if (bounds.height() <= 0) return null
             return bounds.top / density to bounds.bottom / density
         }
@@ -806,16 +816,16 @@ internal object LayoutCapture {
         private fun isDimmed(node: SemanticsNode): Boolean {
             fun disabled(each: SemanticsNode) = each.config.contains(SemanticsProperties.Disabled)
 
-            fun below(each: SemanticsNode): Boolean = each.children.any { disabled(it) || below(it) }
+            fun below(each: SemanticsNode): Boolean = each.visibleChildren().any { disabled(it) || below(it) }
             return disabled(node) || generateSequence(node.parent) { it.parent }.any(::disabled) || below(node)
         }
 
         private fun contentClipped(node: SemanticsNode): Boolean =
-            node.children.any { child ->
+            node.visibleChildren().any { child ->
                 val layout = textLayout(child)
                 when {
                     layout != null -> !linesShown(child, layout)
-                    child.children.isEmpty() -> isClipped(child)
+                    child.visibleChildren().isEmpty() -> isClipped(child)
                     else -> contentClipped(child)
                 }
             }

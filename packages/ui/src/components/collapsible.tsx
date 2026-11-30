@@ -40,7 +40,7 @@ function FoldChevron({ className, inline = false }: { className?: string; inline
         !inline && "text-muted-foreground edge ms-(--edge-pull) -me-(--edge-pull)",
         className,
       )}
-      data-slot="fold-chevron"
+      data-slot={inline ? "inline-fold-chevron" : "fold-chevron"}
     >
       <ChevronDownIcon
         aria-hidden="true"

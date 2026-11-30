@@ -6,6 +6,14 @@ enum LayoutPiece: String {
   case listGroup = "list-group"
   case choiceList = "choice-list"
   case planRoadmap = "plan-roadmap"
+  case statTiles = "stat-tiles"
+  case weekRings = "week-rings"
+}
+
+enum LayoutBlock: Equatable {
+  case card
+  case heading
+  case rows(LayoutPiece)
 }
 
 /// A part of a shared piece's row, as every platform's layout captures name it.
@@ -36,6 +44,38 @@ enum LayoutRole: String {
 /// Debug builds measure what the shared pieces laid out, for a capture of the screen
 /// (`Testing/LayoutCapture.swift`); a release build reports nothing and changes nothing.
 extension View {
+  func layoutBlock(_ block: LayoutBlock, text: Text? = nil) -> some View {
+    #if DEBUG
+      modifier(LayoutBlockReporter(block: block, text: text))
+    #else
+      self
+    #endif
+  }
+
+  func layoutFlowRow() -> some View {
+    #if DEBUG
+      modifier(LayoutFlowRowReporter())
+    #else
+      self
+    #endif
+  }
+
+  func layoutCard() -> some View {
+    #if DEBUG
+      modifier(LayoutCardReporter())
+    #else
+      self
+    #endif
+  }
+
+  func layoutCellControl(_ variant: String) -> some View {
+    #if DEBUG
+      modifier(LayoutActionReporter(variant: variant, isCellControl: true))
+    #else
+      self
+    #endif
+  }
+
   /// A row of `piece`: the parts inside it are its parts.
   func layoutRow(_ piece: LayoutPiece) -> some View {
     #if DEBUG
@@ -56,9 +96,9 @@ extension View {
   }
 
   /// A section label or footer that a plain list may draw in a cell of its own.
-  func layoutSectionText() -> some View {
+  func layoutSectionText(_ text: Text? = nil) -> some View {
     #if DEBUG
-      modifier(LayoutSectionTextReporter())
+      modifier(LayoutSectionTextReporter(text: text ?? (self as? Text)))
     #else
       self
     #endif

@@ -113,6 +113,9 @@ const CAPTURE = z
     }),
     elements: z.array(ELEMENT),
     marketing: z.boolean().optional(),
+    measured: z
+      .object({ notMeasured: z.int().nonnegative(), parts: z.int().nonnegative() })
+      .optional(),
     measuredRules: z.array(z.enum(PAGE_RULES)).optional(),
     notMeasurable: z.partialRecord(z.enum(PAGE_RULES), z.string().trim().min(1)).optional(),
     platform: z.enum(["android", "apple", "web"]),

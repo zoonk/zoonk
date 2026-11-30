@@ -9,7 +9,12 @@ import {
   UNDECLARED_SCENARIO,
 } from "./alignment-capture.mts";
 import { heightLeads } from "./alignment-controls.mts";
-import { coverageLeads, isOneStack } from "./alignment-coverage.mts";
+import {
+  captureCoverageLeads,
+  coverageLeads,
+  isOneStack,
+  sectionTextLeads,
+} from "./alignment-coverage.mts";
 import { cutLeads } from "./alignment-cut.mts";
 import { axisLeads, endLeads, stackedLeads, startLeads } from "./alignment-edges.mts";
 import { evenLeads } from "./alignment-even.mts";
@@ -297,6 +302,8 @@ export function evaluateCapture(capture: Capture): AlignmentFinding[] {
 
   return [
     ...missingMeasurements(context),
+    ...captureCoverageLeads(context),
+    ...sectionTextLeads(context),
     ...groupsOf(capture).flatMap((group) => groupLeads(context, group)),
     ...filledLeads(context),
     // A gallery's specimens each draw in a frame of their own, not on the page's column.

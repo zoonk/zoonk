@@ -116,7 +116,14 @@ export async function waitForTurn(): Promise<QueueTurn | undefined> {
   return { environment: { ZOONK_QUEUE_TICKET: ticket }, release };
 }
 
-if (import.meta.main) {
+/** `pnpm -w dev:queue` runs from the root, so the queued command goes back to where it was typed. */
+function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string): string {
+  return environment.npm_lifecycle_event === "dev:queue" && environment.INIT_CWD
+    ? environment.INIT_CWD
+    : cwd;
+}
+
+async function runQueue(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   const turn = await waitForTurn();
 
@@ -127,9 +134,13 @@ if (import.meta.main) {
       await runForegroundCommand({
         args: [...pnpm.args, "exec", command, ...args],
         command: pnpm.command,
-        currentDirectory: process.cwd(),
+        currentDirectory: getQueuedCommandDirectory(process.env, process.cwd()),
         environment: { ...process.env, ...turn?.environment },
       }),
     );
   }
+}
+
+if (import.meta.main) {
+  await runQueue();
 }

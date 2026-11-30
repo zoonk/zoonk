@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { createGuest } from "./helpers/bearer";
 
 test.describe("Guests API", () => {
@@ -41,7 +41,7 @@ test.describe("Guests API", () => {
       where: { buddyKind: "otto", user: { isAnonymous: true, sessions: { some: { token } } } },
     });
 
-    const email = `e2e-guest-${randomUUID().slice(0, 8)}@zoonk.test`;
+    const email = `e2e-guest-${uniqueTag()}@zoonk.test`;
 
     const signUp = await guestApi.post("/v1/auth/sign-up/email", {
       data: { email, name: "E2E Guest", password: "password123" },

@@ -1,72 +1,106 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
+import { userInfo } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
-import { listProcessDirectories } from "../worktree/cleanup.mts";
 
 const LAUNCHER_EXIT_MS = 60_000;
 const SERVICE_EXIT_MS = 15_000;
 const POLL_MS = 250;
 
-type RunningProcess = { command: string; directory: string; parent: number; pid: number };
+type ProcessCommands = ReadonlyMap<number, string>;
 
-/**
- * A checkout's stack is the `start.mts` launcher running at its root, which `pnpm dev`, `pnpm start`
- * and their variants run, and the app servers it started. pnpm's `sh -c` wrapper ignores signals,
- * so the launcher is the process to stop. An app server another command started in the same
- * checkout, such as a `next build` for E2E, isn't part of it.
- */
-export function findStack({
-  checkout,
-  processes,
-}: {
-  checkout: string;
-  processes: RunningProcess[];
-}) {
-  const launchers = processes.filter(
-    ({ command, directory }) =>
-      directory === checkout && /(?:^|\/)node\s+scripts\/dev\/start\.mts\b/u.test(command),
-  );
+function processRows({ args, command }: { args: string[]; command: string }): string[] {
+  const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: Infinity });
 
-  const parents = new Map(processes.map(({ parent, pid }) => [pid, parent]));
-  const launcherPids = new Set(launchers.map(({ pid }) => pid));
+  if (result.error) {
+    throw result.error;
+  }
 
-  const descends = (pid: number, seen = new Set<number>()): boolean => {
-    const parent = parents.get(pid);
+  const output = result.stdout.trim();
+  const noMatches = result.status === 1 && !output && !result.stderr.trim();
 
-    if (parent === undefined || seen.has(pid)) {
-      return false;
-    }
+  if (result.status !== 0 && !noMatches) {
+    throw new Error(`${command} failed: ${result.stderr.trim() || result.signal || result.status}`);
+  }
 
-    return launcherPids.has(parent) || descends(parent, seen.add(pid));
-  };
-
-  return {
-    launchers,
-    services: processes.filter(
-      ({ command, pid }) =>
-        /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u.test(command) && descends(pid),
-    ),
-  };
+  return output ? output.split("\n") : [];
 }
 
-async function listProcesses(): Promise<RunningProcess[]> {
-  const table = new Map(
-    execFileSync("ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8" })
-      .split("\n")
-      .map((line) => /^(?<pid>\d+)\s+(?<parent>\d+)\s+(?<command>.*)$/u.exec(line.trim())?.groups)
-      .filter((groups) => groups !== undefined)
-      .map(
-        ({ command, parent, pid }) =>
-          [Number(pid), { command: command ?? "", parent: Number(parent) }] as const,
-      ),
+function readCommands(pids: number[]): ProcessCommands {
+  if (pids.length === 0) {
+    return new Map();
+  }
+
+  const rows = processRows({
+    args: ["-ww", "-o", "pid=,command=", "-p", pids.join(",")],
+    command: "ps",
+  });
+
+  return new Map(
+    rows.flatMap((line) => {
+      const match = /^(?<pid>\d+)\s+(?<command>.*)$/u.exec(line.trim())?.groups;
+      return match ? [[Number(match.pid), match.command ?? ""]] : [];
+    }),
+  );
+}
+
+function readParents(): Map<number, number> {
+  return new Map(
+    processRows({ args: ["-axo", "pid=,ppid="], command: "ps" }).map((line) => {
+      const [pid, parent] = line.trim().split(/\s+/u);
+      return [Number(pid), Number(parent)];
+    }),
+  );
+}
+
+export function findStack({
+  checkout,
+  commands = readCommands,
+  parents = readParents,
+  rootPids = listRootPids,
+}: {
+  checkout: string;
+  commands?: (pids: number[]) => ProcessCommands;
+  parents?: () => ReadonlyMap<number, number>;
+  rootPids?: (checkout: string) => number[];
+}) {
+  const launchers = new Set(
+    [...commands(rootPids(checkout))].flatMap(([pid, command]) =>
+      /^(?:\S*\/)?node\s+scripts\/dev\/start\.mts(?:\s|$)/u.test(command) ? [pid] : [],
+    ),
   );
 
-  const listed = await listProcessDirectories();
-  const directories = new Map(listed.map(({ directory, pid }) => [pid, directory]));
+  if (launchers.size === 0) {
+    return { launchers: [], services: [] };
+  }
 
-  return [...table]
-    .filter(([pid]) => pid !== process.pid)
-    .map(([pid, row]) => ({ ...row, directory: directories.get(pid) ?? "", pid }));
+  const table = parents();
+
+  const descends = (pid: number, seen = new Set<number>()): boolean => {
+    const parent = table.get(pid);
+
+    return (
+      parent !== undefined &&
+      parent > 0 &&
+      !seen.has(pid) &&
+      (launchers.has(parent) || descends(parent, seen.add(pid)))
+    );
+  };
+
+  const descendants = [...table.keys()].filter((pid) => !launchers.has(pid) && descends(pid));
+
+  const services = [...commands(descendants)].flatMap(([pid, command]) =>
+    /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u.test(command) ? [pid] : [],
+  );
+
+  return { launchers: [...launchers], services };
+}
+
+function listRootPids(checkout: string): number[] {
+  return processRows({
+    args: ["-t", "-a", "-d", "cwd", "-u", userInfo().username, "--", checkout],
+    command: "lsof",
+  }).map(Number);
 }
 
 function isRunning(pid: number): boolean {
@@ -90,27 +124,27 @@ async function waitForExit(pids: number[], deadline: number): Promise<number[]> 
 }
 
 async function stop(checkout: string): Promise<void> {
-  const { launchers, services } = findStack({ checkout, processes: await listProcesses() });
+  const { launchers, services } = findStack({ checkout });
 
   if (launchers.length === 0) {
     process.stdout.write(`No pnpm dev or pnpm start runs in ${checkout}.\n`);
     return;
   }
 
-  for (const { pid } of launchers) {
-    process.kill(pid, "SIGTERM");
+  for (const pid of launchers) {
+    try {
+      process.kill(pid, "SIGTERM");
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) {
+        throw error;
+      }
+    }
   }
 
-  const launchersLeft = await waitForExit(
-    launchers.map(({ pid }) => pid),
-    Date.now() + LAUNCHER_EXIT_MS,
-  );
+  const launchersLeft = await waitForExit(launchers, Date.now() + LAUNCHER_EXIT_MS);
 
   // Each service stops on its own within seconds of its launcher; see `stop-with-launcher.mts`.
-  const servicesLeft = await waitForExit(
-    services.map(({ pid }) => pid),
-    Date.now() + SERVICE_EXIT_MS,
-  );
+  const servicesLeft = await waitForExit(services, Date.now() + SERVICE_EXIT_MS);
 
   const left = [...launchersLeft, ...servicesLeft];
 

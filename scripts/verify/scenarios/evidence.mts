@@ -1,4 +1,4 @@
-import { type Locator, type Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { type Scenario } from "./shape.mts";
 
 type EvidencePage = {
@@ -50,4 +50,25 @@ export async function hasProof({
   }
 
   return matches === 1;
+}
+
+export async function waitForProof({
+  page,
+  scenario,
+  timeout,
+  words,
+}: {
+  page: Page;
+  scenario: Scenario;
+  timeout: number;
+  words: string;
+}): Promise<void> {
+  await expect
+    .poll(
+      async () =>
+        (await hasEvidence(page, scenario.evidence ?? [])) &&
+        (await hasProof({ page, scenario, words })),
+      { timeout },
+    )
+    .toBe(true);
 }

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.app.AppSnackbars
@@ -26,6 +25,7 @@ import com.zoonk.android.feature.savedlessons.SavedLessonsStore
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -133,7 +133,7 @@ class CompletedLessonsScreenshots {
         if (fold) rule.unfoldBook(folds)
         group?.let {
             rule.waitForIdle()
-            rule.onAllNodesWithText(it).onFirst().performClick()
+            rule.onAllNodesWithText(it).onFirst().tapForRender()
         }
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()

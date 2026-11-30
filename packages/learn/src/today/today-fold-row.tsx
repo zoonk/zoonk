@@ -2,6 +2,7 @@
 
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
+import { ListRowTitle } from "../_components/list-group";
 import { DoneMark } from "../_components/status-mark";
 import { type getFoldedRows } from "./today-queue";
 
@@ -47,7 +48,7 @@ export function FoldRow({
         {done ? <DoneMark className="size-3.5" /> : <FoldChevron inline />}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
-        <span className="min-w-0 text-balance">{label}</span>
+        <ListRowTitle className="min-w-0">{label}</ListRowTitle>
         {done && <FoldChevron inline />}
       </span>
     </button>

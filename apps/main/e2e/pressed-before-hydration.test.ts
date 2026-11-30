@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Request, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
@@ -155,7 +156,7 @@ test.describe("Presses made before the page hydrates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const statement = `Practices on the train ${randomUUID().slice(0, 6)}`;
+    const statement = `Practices on the train ${uniqueTag(6)}`;
     await memoryFactFixture({ statement, userId: noProgressUser.id });
     const usageSaves = count(page, isActionOn("/settings/privacy"));
     const releasePrivacy = await holdScripts(page);

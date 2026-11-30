@@ -55,8 +55,8 @@ model Course {
   categories            CourseCategory[]
   courseChapters        CourseChapter[]
   homeChapters          Chapter[]
-  goals                 Goal[]                     @relation("PrimaryCourse")
-  starts                 Goal[]                     @relation("CourseStartSource")
+  goals                 Goal[]               @relation("PrimaryCourse")
+  starts                Goal[]               @relation("CourseStartSource")
   examSkillGraphs       ExamSkillGraph[]
   languageSkillGraphs   LanguageSkillGraph[]
   goFurtherLessons      Lesson[]

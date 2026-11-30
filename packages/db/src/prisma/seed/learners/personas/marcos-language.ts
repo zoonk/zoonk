@@ -1,4 +1,5 @@
 import { daysFrom } from "../../_utils/dates";
+import { t } from "../../_utils/localize";
 import { englishCourse } from "../../library/english/english-course";
 import { type SeedLearner } from "../types";
 import { marcosLanguageHistory } from "./marcos-language-history";
@@ -70,7 +71,10 @@ const marcos: SeedLearner = {
     details: {
       answered: ["reason", "targetDate", "level", "buddy", "placement", "schedule"],
       level: "A2",
-      reason: "Mudança para Toronto com a esposa",
+      reason: t(
+        "I’m moving to Toronto with my wife",
+        "Vou me mudar pra Toronto com a minha esposa",
+      ),
       skillLevels: { listening: "A2", reading: "B1", speaking: "A2", writing: "A2" },
       targetScore: "B1+",
     },
@@ -121,7 +125,10 @@ const marcos: SeedLearner = {
         "there-is-are": 20,
       },
     },
-    prompt: "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
+    prompt: t(
+      "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
+      "preciso falar inglês, vou me mudar pra Toronto em seis meses com a minha esposa. acho que tô no A2",
+    ),
     studyTime: "07:00",
     title: "Inglês para Toronto",
   },
@@ -133,11 +140,22 @@ const marcos: SeedLearner = {
     {
       category: "goals",
       origin: "said",
-      statement: "Vai se mudar para Toronto em março com a esposa",
+      statement: t(
+        "Moving to Toronto in March with his wife",
+        "Vai se mudar para Toronto em março com a esposa",
+      ),
     },
-    { category: "background", origin: "said", statement: "Trabalha com TI" },
-    { category: "routine", origin: "said", statement: "Estuda às 7h, antes do trabalho" },
-    { category: "learning", origin: "noticed", statement: "Lê melhor do que fala" },
+    { category: "background", origin: "said", statement: t("Works in IT", "Trabalha com TI") },
+    {
+      category: "routine",
+      origin: "said",
+      statement: t("Studies at 7 AM before work", "Estuda às 7h, antes do trabalho"),
+    },
+    {
+      category: "learning",
+      origin: "noticed",
+      statement: t("Reads better than he speaks", "Lê melhor do que fala"),
+    },
   ],
   milestones: [],
   name: "Marcos Oliveira",

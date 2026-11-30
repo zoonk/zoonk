@@ -14,6 +14,7 @@ or
 
 - **Bad (Recomposes on every animation frame)**:
 
+
   ```kotlin
   val alpha by animateFloatAsState(targetValue = targetAlpha, label = "Alpha")
   // Reading alpha here registers a composition dependency on every frame
@@ -23,6 +24,7 @@ or
   <br />
 
 - **Optimized (Bypasses Composition and Layout, evaluates in Draw phase)**:
+
 
   ```kotlin
   val alpha by animateFloatAsState(targetValue = targetAlpha, label = "Alpha")
@@ -40,6 +42,7 @@ or
 
 - **Bad (Recomposes on every pixel shift)**:
 
+
   ```kotlin
   val animatedOffset by animateDpAsState(
       targetValue = targetOffset,
@@ -51,6 +54,7 @@ or
   <br />
 
 - **Optimized (Skips Composition, goes straight to Layout phase)**:
+
 
   ```kotlin
   val animatedOffset by animateIntAsState(
@@ -76,6 +80,7 @@ Use layout-phase constraint animation or Lookahead bounds animation instead:
 
 - **Bad (Recomposes entire subtree on every animation frame)**:
 
+
   ```kotlin
   val animatedSize by animateDpAsState(
       targetValue = targetSize,
@@ -88,6 +93,7 @@ Use layout-phase constraint animation or Lookahead bounds animation instead:
 
 - **Optimized (Phase Deferral with `Modifier.layout`)**: Animate constraints
   in the layout pass without re-triggering composition:
+
 
   ```kotlin
   val animatedWidth by animateIntAsState(
@@ -114,6 +120,7 @@ Use layout-phase constraint animation or Lookahead bounds animation instead:
 - **Optimized (Lookahead Scope with `animateBounds`)** : Inside a
   `LookaheadScope`, animate size changes smoothly using `animateBounds`:
 
+
   ```kotlin
   with(lookaheadScope) {
       Box(modifier = Modifier.animateBounds(this, Modifier.size(finalSize)))
@@ -132,6 +139,7 @@ reading the state in Composition and allows the child to defer the read to
 
 - **Bad (Caller must read state in Composition to pass Float)**:
 
+
   ```kotlin
   @Composable
   fun AnimatedCard(alpha: Float) {
@@ -143,6 +151,7 @@ reading the state in Composition and allows the child to defer the read to
 
 - **Optimized (Caller passes lambda; read is deferred until child's Draw
   phase)**:
+
 
   ```kotlin
   @Composable
@@ -170,7 +179,6 @@ unconditionally attaching shared transition modifiers introduces modifier
 instantiation and state observation overhead for **pre-fetched items that may
 never end up on screen** during fast scroll flings. Deferring attachment until
 visible avoids this instantiation cost for offscreen items.
-
 > **Note:**
 > This recommendation applies to current versions of Compose. Upstream platform
 > performance optimizations to make `Modifier.sharedBounds` and
@@ -179,6 +187,7 @@ visible avoids this instantiation cost for offscreen items.
 
 - **Before (Instantiation runs on all pre-fetched items even if never
   displayed)**:
+
 
   ```kotlin
   @Composable
@@ -204,6 +213,7 @@ visible avoids this instantiation cost for offscreen items.
 
 - **Optimized (Shared transition modifier deferred until item enters
   viewport)**:
+
 
   ```kotlin
   @Composable
@@ -247,6 +257,7 @@ When building custom animated modifiers, do not use `composed { ... }` with
 
 Store `Animatable` directly as a member property on the `Modifier.Node` and
 launch the animation in `onAttach()` using the node's built-in `coroutineScope`:
+
 
 ```kotlin
 private class FadeRevealNode(

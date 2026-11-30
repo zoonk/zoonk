@@ -63,7 +63,8 @@ export type SeededToday = {
   timeZone: string;
   /** The id the block at `position` gets: a math problem's numbers depend on its block. */
   blockId: (position: number) => string;
-  write: (day: BuiltDay) => Promise<FinishedBlock[]>;
+  sessionId: string;
+  write: (day: BuiltDay, deferCompletion?: boolean) => Promise<FinishedBlock[]>;
 };
 
 function todaySessionId(learner: SeedLearner): string {
@@ -135,8 +136,16 @@ function orderOfStudy({
   };
 }
 
-function getSessionStatus(session: SeedSession, blocks: readonly BuiltBlock[]): StudySessionStatus {
-  if (blocks.length > 0 && session.finished >= blocks.length) {
+function getSessionStatus({
+  blocks,
+  deferCompletion,
+  session,
+}: {
+  blocks: readonly BuiltBlock[];
+  deferCompletion: boolean;
+  session: SeedSession;
+}): StudySessionStatus {
+  if (!deferCompletion && blocks.length > 0 && session.finished >= blocks.length) {
     return "completed";
   }
 
@@ -243,14 +252,19 @@ function toBlockAttempts(
 /** The id is stable, so each run moves the seeded session to today. */
 async function writeDay(
   scope: LearnerScope,
-  { day, goalId, session }: { day: BuiltDay; goalId: string; session: SeedSession },
+  {
+    day,
+    deferCompletion,
+    goalId,
+    session,
+  }: { day: BuiltDay; deferCompletion: boolean; goalId: string; session: SeedSession },
 ): Promise<FinishedBlock[]> {
   const { learner, prisma, userId } = scope;
   const id = todaySessionId(learner);
   const reached = await stopAtUnwrittenLesson(scope, { blocks: day.blocks, session });
   const { order, progress: seedProgress } = orderOfStudy({ blocks: day.blocks, session: reached });
   const placed = placeBlocks(scope, { blocks: day.blocks, order, progress: seedProgress });
-  const status = getSessionStatus(seedProgress, day.blocks);
+  const status = getSessionStatus({ blocks: day.blocks, deferCompletion, session: seedProgress });
   const startedAt = status === "planned" ? null : studyMoment(scope, 0);
 
   const finished = placed.flatMap(({ block, completedAt, position, startedAt: blockStart }) =>
@@ -307,7 +321,9 @@ export function toSeededToday(
     blockId: (position) => todayBlockId(scope.learner, position),
     localDate: scopeDay(scope, 0),
     now: scope.now,
+    sessionId: todaySessionId(scope.learner),
     timeZone: scope.learner.timeZone,
-    write: (day) => writeDay(scope, { day, goalId, session }),
+    write: (day, deferCompletion = false) =>
+      writeDay(scope, { day, deferCompletion, goalId, session }),
   };
 }

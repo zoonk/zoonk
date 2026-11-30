@@ -74,6 +74,7 @@ async function CompletedLessonsSkeleton() {
     <DetailSkeleton
       aside={false}
       bar={<CompletedLessonsBar listed />}
+      measure="list"
       title={t("Completed lessons")}
     />
   );

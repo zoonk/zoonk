@@ -16,7 +16,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
@@ -41,6 +40,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -243,7 +243,7 @@ class BuddyScreenshots {
         compose.waitForIdle()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         if (sheet) {
-            compose.onNodeWithContentDescription(compose.activity.getString(R.string.buddy_page_conversations)).performClick()
+            compose.onNodeWithContentDescription(compose.activity.getString(R.string.buddy_page_conversations)).tapForRender()
             compose.waitForIdle()
             writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
             return
@@ -252,7 +252,7 @@ class BuddyScreenshots {
             val buddy = status.buddy.name ?: compose.activity.getString(R.string.buddy_name_zu)
             compose
                 .onNodeWithContentDescription(compose.activity.getString(R.string.buddy_page_energy_named, buddy), substring = true)
-                .performClick()
+                .tapForRender()
             compose.waitForIdle()
             writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
             return

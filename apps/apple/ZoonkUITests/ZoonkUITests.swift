@@ -102,10 +102,7 @@ final class ZoonkUITests: XCTestCase {
     for category in [
       "UICTContentSizeCategoryAccessibilityL", "UICTContentSizeCategoryAccessibilityXXXL",
     ] {
-      let app = makeApp(for: .freeSubscription)
-      app.launchArguments += [
-        "-UIPreferredContentSizeCategoryName", category,
-      ]
+      let app = makeApp(for: .freeSubscription, textSize: category)
       addTeardownBlock { app.terminate() }
       launch(app)
       XCTAssertTrue(app.buttons["Plant growth"].firstMatch.waitForExistence(timeout: 10))
@@ -274,12 +271,13 @@ final class ZoonkUITests: XCTestCase {
     }
   }
 
+  /// A shared simulator keeps the text size its last user picked, so every run sets its own.
   @MainActor
-  private func makeApp(for scenario: UITestScenario) -> XCUIApplication {
+  private func makeApp(
+    for scenario: UITestScenario, textSize: String = "UICTContentSizeCategoryL"
+  ) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments += ["--ui-testing"]
-    // Reads without a fixture fail as offline, whatever runs on the machine.
-    app.launchEnvironment["ZOONK_API_BASE_URL"] = "http://127.0.0.1:1"
+    app.launchArguments += ["--ui-testing", "-UIPreferredContentSizeCategoryName", textSize]
     app.launchEnvironment["ZOONK_UI_TEST_ACCOUNT"] = uiTestAccountJSON
     app.launchEnvironment["ZOONK_UI_TEST_SUMMARY"] = learnerSummaryUITestJSON
     app.launchEnvironment["ZOONK_UI_TEST_BUDDY"] = buddyStatusUITestJSON

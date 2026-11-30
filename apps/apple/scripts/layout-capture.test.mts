@@ -119,6 +119,39 @@ const shot = (out: string) => readFile(path.join(out, "plan.after.png"), "utf8")
 const saved = (out: string) => readFile(path.join(out, "alignment.json"), "utf8");
 
 describe(saveCapture, () => {
+  it("refuses a portrait capture requested as landscape before saving any files", async () => {
+    const { app, out } = await folders();
+    const portrait = await answer(app, "portrait", { orientation: "portrait" });
+
+    await assert.rejects(
+      saveCapture({ ...portrait, orientation: "landscape", out, scenario: "plan", side: "after" }),
+      /reported portrait.*asks for landscape/u,
+    );
+
+    assert.equal(existsSync(path.join(out, "plan.after.png")), false);
+    assert.equal(existsSync(path.join(out, "alignment.json")), false);
+  });
+
+  it("saves a verified landscape capture with its window dimensions", async () => {
+    const { app, out } = await folders();
+
+    const landscape = await answer(app, "landscape", {
+      configuration: { height: 1032, size: "tablet", width: 1376 },
+      orientation: "landscape",
+    });
+
+    const result = await saveCapture({
+      ...landscape,
+      orientation: "landscape",
+      out,
+      scenario: "plan",
+      side: "after",
+    });
+
+    assert.equal(result.orientation, "landscape");
+    assert.deepEqual(result.configuration, { height: 1032, size: "tablet", width: 1376 });
+  });
+
   it("leaves the shot it would replace when it refuses another screen", async () => {
     const { app, out } = await folders();
     await saveCapture({ ...(await answer(app, "plan")), out, scenario: "plan", side: "after" });

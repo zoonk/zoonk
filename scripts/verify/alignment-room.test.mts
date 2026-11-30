@@ -66,6 +66,28 @@ describe("a bottom bar's note sits as far from its line as its buttons sit from 
     ]);
   });
 
+  it("measures from its line to the top of what it draws, a button beside its words included", () => {
+    const capture = bar(16, 16);
+
+    // The mock's retry note: a 30 px outline button 16 under the line and 16 over the buttons, its
+    // words centered on it.
+    const withButton = {
+      ...capture,
+      elements: capture.elements.map((item) =>
+        item.id === "note"
+          ? element({
+              ...item,
+              bounds: [0, 654, 390, 46],
+              firstLine: [16, 676, 347, 18],
+              ink: [16, 670, 358, 30],
+            })
+          : item,
+      ),
+    };
+
+    assert.deepEqual(room(withButton), []);
+  });
+
   it("fails a note that draws nothing and still holds its room over the bar (the course start)", () => {
     const capture = bar(16, 16);
 

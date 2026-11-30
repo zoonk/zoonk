@@ -146,8 +146,12 @@ function misses(context: Context, row: CaptureElement, own: CaptureElement[]): M
   });
 }
 
+function hundredths(value: number) {
+  return Math.round(value * 100) / 100;
+}
+
 function describe(miss: Miss) {
-  return `the ${miss.part} ${Math.round(Math.abs(miss.off) * 100) / 100} ${miss.off > 0 ? "below" : "above"} ${miss.to}`;
+  return `the ${miss.part} ${hundredths(Math.abs(miss.off))} ${miss.off > 0 ? "below" : "above"} ${miss.to}`;
 }
 
 export function lineLeads(context: Context, read: Group): AlignmentFinding[] {
@@ -173,7 +177,8 @@ export function lineLeads(context: Context, read: Group): AlignmentFinding[] {
     const resolution = 0.5 / context.capture.scale;
 
     const off = found.filter(
-      (miss) => Math.abs(miss.off) > allowed + (miss.inked ? resolution : 0),
+      (miss) =>
+        hundredths(Math.abs(miss.off)) > hundredths(allowed + (miss.inked ? resolution : 0)),
     );
 
     if (off.length === 0) {
@@ -192,7 +197,7 @@ export function lineLeads(context: Context, read: Group): AlignmentFinding[] {
         detail: `${rowName(read, row.id)}: ${off.map((miss) => describe(miss)).join("; ")}${faced}`,
         level: "fail",
         measured: Math.max(...off.map((miss) => Math.abs(miss.off))),
-        message: `a row of ${groupName(read)} is off one line by more than ${allowed}`,
+        message: `a row of ${groupName(read)} is off one line by more than ${hundredths(allowed)}`,
         piece: group.piece,
         rule: "line",
       }),

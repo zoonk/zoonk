@@ -1,5 +1,5 @@
 /**
- * Asks a Debug build running with `-ZOONK_LAYOUT_CAPTURE 1` for a capture of what's on screen. The
+ * Asks a Debug build with layout capture enabled for a capture of what's on screen. The
  * app draws its window once, measures that frame and returns it as the picture, so the picture and
  * the capture are one frame of one build. Adds the capture to a capture folder's `alignment.json`
  * and the picture's item to its `capture.json`. One process writes a folder at a time: two saves
@@ -7,22 +7,24 @@
  * check` refuses ("changed since its capture"); a retake fixes it.
  *
  * node apps/apple/scripts/layout-capture.mts --udid <simulator> --scenario <id> --side before|after
- *   --out <folder> [--screen <path or name>]
+ *   --out <folder> [--screen <path or name>] [--orientation portrait|landscape]
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { carryReads } from "../../../scripts/pr/carry.mts";
 import { type CaptureItem } from "../../../scripts/pr/media.mts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
-import { readCommand } from "./simulators.mts";
+import {
+  enableLayoutCapture,
+  relaunchCommand,
+  requestCapture,
+} from "./layout-capture-requests.mts";
 
-const BUNDLE_ID = "com.zoonk.dev";
-const WAIT_MS = 15_000;
-const POLL_MS = 200;
+type Orientation = "portrait" | "landscape";
 
 export type Capture = {
   version: 1 | 2;
@@ -35,6 +37,7 @@ export type Capture = {
   screen: string;
   side?: string;
   configuration: Record<string, unknown> & { size: string; width: number; height: number };
+  orientation?: Orientation | "unknown";
   scale: number;
   build: { commit: string; dirty?: boolean; changesDigest?: string };
   picture: { file: string; sha256: string; pixels?: number[] };
@@ -52,6 +55,7 @@ export function mergeCapture(captures: Capture[], capture: Capture): Capture[] {
   if (
     same &&
     (same.screen !== capture.screen ||
+      (same.orientation && capture.orientation && same.orientation !== capture.orientation) ||
       JSON.stringify(same.configuration) !== JSON.stringify(capture.configuration))
   ) {
     throw new Error(
@@ -62,47 +66,6 @@ export function mergeCapture(captures: Capture[], capture: Capture): Capture[] {
   return [...captures.filter((existing) => existing !== same), capture];
 }
 
-async function appFolder(udid: string): Promise<string> {
-  const container = readCommand({
-    arguments: ["simctl", "get_app_container", udid, BUNDLE_ID, "data"],
-    command: "xcrun",
-  }).trim();
-
-  const folder = path.join(container, "Documents", "layout-capture");
-  await mkdir(folder, { recursive: true });
-  return folder;
-}
-
-/** The app checks for a request a few times a second and writes its answer whole. */
-async function answerOf(answer: string, deadline: number): Promise<unknown> {
-  const written = existsSync(answer) ? await stat(answer) : null;
-
-  if (written && written.size > 0) {
-    return JSON.parse(await readFile(answer, "utf8"));
-  }
-
-  if (Date.now() > deadline) {
-    throw new Error(
-      "The app didn't answer. Is a Debug build running with -ZOONK_LAYOUT_CAPTURE 1, and on screen?",
-    );
-  }
-
-  await new Promise((resolve) => {
-    setTimeout(resolve, POLL_MS);
-  });
-
-  return answerOf(answer, deadline);
-}
-
-async function requestCapture(folder: string, scenario: string, screen: string): Promise<unknown> {
-  const answer = path.join(folder, `${scenario}.json`);
-  await rm(answer, { force: true });
-  await rm(path.join(folder, `${scenario}.png`), { force: true });
-  await writeFile(path.join(folder, "request.json"), JSON.stringify({ scenario, screen }));
-
-  return answerOf(answer, Date.now() + WAIT_MS);
-}
-
 const sha256 = async (file: string) =>
   createHash("sha256")
     .update(await readFile(file))
@@ -111,6 +74,8 @@ const sha256 = async (file: string) =>
 async function main() {
   const { values } = parseArgs({
     options: {
+      enable: { type: "boolean" },
+      orientation: { type: "string" },
       out: { type: "string" },
       scenario: { type: "string" },
       screen: { type: "string" },
@@ -119,16 +84,36 @@ async function main() {
     },
   });
 
-  const { out, scenario, side, udid } = values;
+  const { enable, orientation, out, scenario, side, udid } = values;
+
+  if (orientation !== undefined && orientation !== "portrait" && orientation !== "landscape") {
+    throw new Error("Use --orientation portrait or --orientation landscape.");
+  }
+
+  if (udid && enable) {
+    await enableLayoutCapture(udid);
+
+    process.stdout.write(
+      `Layout capture enabled for future Debug launches. Relaunch: ${relaunchCommand(udid)}\n`,
+    );
+
+    return;
+  }
 
   if (!udid || !scenario || !out || (side !== "before" && side !== "after")) {
     throw new Error(
-      "Usage: layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>]",
+      "Usage: layout-capture.mts --udid <simulator> --enable\n       layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>] [--orientation portrait|landscape]",
     );
   }
 
-  const folder = await appFolder(udid);
-  const answered = await requestCapture(folder, scenario, values.screen ?? scenario);
+  const folder = await enableLayoutCapture(udid);
+
+  const answered = await requestCapture({
+    folder,
+    scenario,
+    screen: values.screen ?? scenario,
+    udid,
+  });
 
   if (isJsonObject(answered) && typeof answered.error === "string") {
     throw new Error(`The app couldn't capture the screen: ${answered.error}`);
@@ -138,6 +123,7 @@ async function main() {
 
   const capture = await saveCapture({
     answer,
+    orientation,
     out,
     picture: path.join(folder, answer.picture.file),
     scenario,
@@ -155,12 +141,28 @@ async function main() {
 /** What the app answered, checked before anything counts it or lands in a capture folder. */
 const missing = (what: string) => new Error(`The app's answer isn't a capture: ${what}.`);
 
+function hasValidOrientation(value: unknown): boolean {
+  return (
+    value === undefined || value === "portrait" || value === "landscape" || value === "unknown"
+  );
+}
+
 export function parseCapture(value: unknown): Capture {
   if (!isJsonObject(value)) {
     throw missing("not an object");
   }
 
-  const { build, configuration, elements, picture, platform, scale, scenario, screen } = value;
+  const {
+    build,
+    configuration,
+    elements,
+    orientation,
+    picture,
+    platform,
+    scale,
+    scenario,
+    screen,
+  } = value;
 
   if ((value.version !== 1 && value.version !== 2) || platform !== "apple" || value.unit !== "pt") {
     throw missing("its version, platform or unit isn't 1 or 2, apple and pt");
@@ -168,6 +170,10 @@ export function parseCapture(value: unknown): Capture {
 
   if (!Array.isArray(elements) || typeof scenario !== "string" || typeof screen !== "string") {
     throw missing("no elements, scenario or screen");
+  }
+
+  if (!hasValidOrientation(orientation)) {
+    throw missing("invalid orientation");
   }
 
   if (
@@ -194,6 +200,22 @@ export function parseCapture(value: unknown): Capture {
   return value as Capture;
 }
 
+function checkOrientation(capture: Capture, requested?: Orientation) {
+  if (!requested || capture.orientation === requested) {
+    return;
+  }
+
+  if (!capture.orientation) {
+    throw new Error(
+      "This Debug build doesn't record its app window orientation. Rebuild and reinstall it, then capture again.",
+    );
+  }
+
+  throw new Error(
+    `The app window reported ${capture.orientation}, but this capture asks for ${requested}. Set Device > Orientation in Xcode's Device Hub, wait for the app to lay out, then capture again.`,
+  );
+}
+
 /** A capture folder's file, or `empty` when there's none; one that isn't its shape is refused. */
 async function readFolderFile<T>(file: string, empty: T, isShape: (value: unknown) => boolean) {
   if (!existsSync(file)) {
@@ -218,18 +240,22 @@ async function readFolderFile<T>(file: string, empty: T, isShape: (value: unknow
  */
 export async function saveCapture({
   answer,
+  orientation,
   out,
   picture,
   scenario,
   side,
 }: {
   answer: unknown;
+  orientation?: Orientation;
   out: string;
   picture: string;
   scenario: string;
   side: string;
 }): Promise<Capture> {
   const checked = parseCapture(answer);
+  checkOrientation(checked, orientation);
+
   const file = `${scenario}.${side}.png`;
   const capture: Capture = { ...checked, picture: { ...checked.picture, file }, side };
 

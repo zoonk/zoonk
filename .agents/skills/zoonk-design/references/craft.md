@@ -215,10 +215,10 @@ Geist for words, Geist Mono for data, a math face only in a formula. Weights are
 
 ### T4. Numbers line up
 
-Numbers that are compared are Geist Mono with tabular figures and end on one edge.
+Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face in a lesson table, whose number columns also hold words ("R$10 off"); both with tabular figures.
 
-- **Check.** A column's values end together (ink rights within 1px) and line up digit under digit. A sentence in mono, or a phrase in two faces, is a finding.
-- **Usual break.** A percentage column in the text face, ragged on the right.
+- **Check.** A column's values end together (ink rights within 1px). A sentence in mono, or a phrase in two faces, is a finding.
+- **Usual break.** A percentage column ragged on the right.
 
 ### T5. A measure you can read
 
@@ -496,7 +496,7 @@ Zoonk's own, never findings on a screen. If one looks wrong, report it once as `
 - A control with no outline hangs its hover box past the column so its glyph's ink sits on the edge (`edge`).
 - In every task (a lesson, practice, a mock, a challenge, an essay, a call, a level test, a mind map), ✕ holds the window's start corner and the header's end controls ("…", a bookmark) end at the content's end edge, never on the reading column, however wide the content under them is; the main action sits in the bottom-right corner on wide screens, last in its bar. Where a task has a side panel, the panel's toggle holds the window's right corner, on the panel's header row while it's open, and never moves when pressed; "…" stays at the end of the task's own header, so its menu opens over the task, and moves with the content when the panel opens or closes. Left to right it's always "…", then the toggle.
 - Onboarding, the player and the buddy's conversation center one column; pages that are worked in never do.
-- Content is flat: no shadows, few boxes. Body text is 14px in the app.
+- Content is flat: no shadows, few boxes.
 - Colored marks and words are soft until the device asks for more contrast. The main action is the text color.
 - Facts lines are mono, uppercase where the role says so.
 - A switch is a pill; meters are 6px with 3px corners.

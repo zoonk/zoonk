@@ -83,6 +83,7 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .panel()
+        .layoutBlock(.card)
     } else {
       stack
     }
@@ -206,6 +207,7 @@ struct DividedRows<Content: View>: View {
           row
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutFlowRow()
 
           if index < rows.count - 1, !row.containerValues.hidesSeparatorBelow {
             let next = rows[index + 1]
@@ -218,5 +220,6 @@ struct DividedRows<Content: View>: View {
         }
       }
     }
+    .layoutBlock(.rows(.listGroup))
   }
 }

@@ -19,12 +19,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -45,6 +43,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
+import com.zoonk.android.ui.components.reservesRoom
 import java.util.UUID
 
 /** What a screen's listen buttons read and do; the clip is asked for only in [speak], from a tap. */
@@ -111,8 +110,8 @@ fun ListenButton(
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
         val stop = stringResource(R.string.audio_record_stop)
         Box(contentAlignment = Alignment.Center) {
-            Text(label, Modifier.alpha(0f).clearAndSetSemantics {})
-            Text(stop, Modifier.alpha(0f).clearAndSetSemantics {})
+            Text(label, Modifier.reservesRoom())
+            Text(stop, Modifier.reservesRoom())
             Text(if (state == SpeechState.Playing) stop else label)
         }
     }

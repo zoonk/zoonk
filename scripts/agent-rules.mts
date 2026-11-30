@@ -4,6 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { committedSourceProblems } from "./verify/committed-source.mts";
 import { instructionFileProblems } from "./verify/instruction-files.mts";
+import { thirdPartySkillProblems } from "./verify/third-party-skills.mts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -75,6 +76,12 @@ if (process.argv.includes("--check")) {
 
   if (instructionProblems.length > 0) {
     throw new Error(`Instruction file checks failed:\n${instructionProblems.join("\n")}`);
+  }
+
+  const skillProblems = thirdPartySkillProblems(ROOT);
+
+  if (skillProblems.length > 0) {
+    throw new Error(`Third-party skill checks failed:\n${skillProblems.join("\n")}`);
   }
 
   const stale = findStaleAgentRules();

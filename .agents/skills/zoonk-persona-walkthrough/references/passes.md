@@ -24,7 +24,7 @@ How to put a learner at a chosen point of a plan without calling a model, and ho
 - A copy's day is the date it was made: the next calendar day it shows an ordinary unstarted day, so check its state, or make a fresh copy, before retaking a picture tied to its date.
 - A state written by hand (in the seed, a fixture or SQL) can be one core never builds. Before chasing a bug in a picture of one, check it against the data that made it.
 - A headless walk can make a real practice call: make `navigator.mediaDevices.getUserMedia` reject in the page, then pick "Type instead". A free learner's call minutes run out fast, so use a `--plus` copy.
-- A `tsx` script that imports core code reaching `@zoonk/ai` tasks fails on their `.md` prompts. Load it with `--import ./scripts/register-markdown.mts` from `apps/evals` (core's `revalidateTag` also needs `next/cache` stubbed outside Next), or make the write with SQL on the checkout's development database.
+- A `tsx` script that imports core code reaching `@zoonk/ai` tasks' `.md` prompts or `next/cache` loads them with `--import <repo>/scripts/dev/register-core-imports.mts`. Prefer a `pnpm dev:persona --state` over writing a state by hand.
 - To act as a phone in Playwright, use a phone device from Playwright's `devices` (touch, a mobile user agent): a resized desktop window isn't a phone. A `fullPage` screenshot ends touch emulation until the next navigation, so take viewport shots, or load the page again after a full-page one.
 
 ### Copies of an onboarded learner

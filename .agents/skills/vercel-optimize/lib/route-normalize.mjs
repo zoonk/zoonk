@@ -4,103 +4,101 @@
 //
 // This module is the ONLY place we touch Next.js metric path encoding — every gate calls canonicalizeRoute before aggregating.
 
-export const ROUTE_SHAPE_RE =
-  /(?:^.{200,}$)|[\s'"`,;&=<>(){}!\\^|\u0000-\u001F]|%(?:22|5B|5C|7B|7D|20|3C|3E|26)|localhost:|https?:\/|\/\/(?!$)|[:,\$\s]$|\.segments?\/|__PAGE__|@[a-z]/i;
+export const ROUTE_SHAPE_RE = /(?:^.{200,}$)|[\s'"`,;&=<>(){}!\\^|\u0000-\u001F]|%(?:22|5B|5C|7B|7D|20|3C|3E|26)|localhost:|https?:\/|\/\/(?!$)|[:,\$\s]$|\.segments?\/|__PAGE__|@[a-z]/i;
 
 export function isSegmentTreePath(route) {
-  if (typeof route !== "string") return false;
+  if (typeof route !== 'string') return false;
   return /\.segments(\/|$)/.test(route);
 }
 
 export function canonicalizeRoute(route) {
-  if (typeof route !== "string" || route.length === 0) return route;
+  if (typeof route !== 'string' || route.length === 0) return route;
   if (!isSegmentTreePath(route)) return stripRouteGroups(replaceBase64WithDynamic(route));
 
   // Discard prefix (flag-state + dynamic value, both noise). Tail is the segment-tree node.
-  const idx = route.indexOf(".segments");
+  const idx = route.indexOf('.segments');
   if (idx < 0) return route;
-  const segmentTail = route.slice(idx + ".segments".length).replace(/^\//, "");
+  const segmentTail = route.slice(idx + '.segments'.length).replace(/^\//, '');
 
   // _tree.segment / _index.segment have no per-segment tail — fall back to static head of prefix.
-  if (segmentTail === "_tree.segment" || segmentTail === "_index.segment") {
+  if (segmentTail === '_tree.segment' || segmentTail === '_index.segment') {
     return canonicalizeBranchPrefix(route, idx);
   }
 
-  const parts = segmentTail.split("/").filter((p) => p && !isMetricLeaf(p));
+  const parts = segmentTail.split('/').filter((p) => p && !isMetricLeaf(p));
   if (parts.length === 0) return canonicalizeBranchPrefix(route, idx);
   const decoded = parts.map(decodeSegmentToken).filter(Boolean);
   if (decoded.length === 0) return canonicalizeBranchPrefix(route, idx);
   // scan-codebase's routePath enumeration drops route groups — match it or the route→file lookup breaks.
-  return stripRouteGroups("/" + decoded.join("/"));
+  return stripRouteGroups('/' + decoded.join('/'));
 }
 
 function canonicalizeBranchPrefix(route, segmentsIdx) {
   const prefix = route.slice(0, segmentsIdx);
-  const parts = prefix.split("/").filter(Boolean);
+  const parts = prefix.split('/').filter(Boolean);
   // Drop trailing dynamic value (e.g. "london") and base64 flag-state — neither is a route segment.
-  const cleaned = parts.filter((p) => !isBase64FlagState(p)).slice(0, -1);
-  if (cleaned.length === 0) return prefix || "/";
-  return "/" + cleaned.join("/");
+  const cleaned = parts
+    .filter((p) => !isBase64FlagState(p))
+    .slice(0, -1);
+  if (cleaned.length === 0) return prefix || '/';
+  return '/' + cleaned.join('/');
 }
 
 function isMetricLeaf(token) {
   return (
-    token === "__PAGE__.segment" ||
-    token === "_tree.segment" ||
-    token === "_index.segment" ||
-    token === "__page__.segment" ||
-    (token.endsWith(".segment") && token.startsWith("_"))
+    token === '__PAGE__.segment' ||
+    token === '_tree.segment' ||
+    token === '_index.segment' ||
+    token === '__page__.segment' ||
+    token.endsWith('.segment') && token.startsWith('_')
   );
 }
 
 // Conservative heuristic for `eyJoYXNTZXNzaW9uIjpmYWxzZX0`-shape tokens: URL-safe base64 alphabet, length ≥16, mixed case.
 function isBase64FlagState(token) {
-  if (typeof token !== "string") return false;
+  if (typeof token !== 'string') return false;
   if (token.length < 16) return false;
   return /^[A-Za-z0-9_-]+$/.test(token) && /[A-Z]/.test(token) && /[a-z]/.test(token);
 }
 
 // `/event/<base64>/teaser` → `/event/[*]/teaser`. Stripping entirely (old behavior) corrupted segment count and broke route→file lookup.
 function replaceBase64WithDynamic(route) {
-  if (typeof route !== "string" || !route.startsWith("/")) return route;
-  const parts = route.split("/");
+  if (typeof route !== 'string' || !route.startsWith('/')) return route;
+  const parts = route.split('/');
   let mutated = false;
   const replaced = parts.map((p, i) => {
     if (i === 0) return p;
-    if (isBase64FlagState(p)) {
-      mutated = true;
-      return "[*]";
-    }
+    if (isBase64FlagState(p)) { mutated = true; return '[*]'; }
     return p;
   });
   if (!mutated) return route;
-  return replaced.join("/") || "/";
+  return replaced.join('/') || '/';
 }
 
 // Route groups `(default)` never appear in rendered URLs — scan-codebase drops them, so canonical form must match.
 function stripRouteGroups(route) {
-  if (typeof route !== "string" || !route.includes("(")) return route;
-  const parts = route.split("/");
+  if (typeof route !== 'string' || !route.includes('(')) return route;
+  const parts = route.split('/');
   const kept = parts.filter((p) => !/^\([^)]+\)$/.test(p));
-  const joined = kept.join("/");
-  return joined.startsWith("/") ? joined || "/" : "/" + joined;
+  const joined = kept.join('/');
+  return joined.startsWith('/') ? (joined || '/') : '/' + joined;
 }
 
 // $d$X → [X] · $oc$X → [[...X]] · $c$X → [...X] · !K…p → (group) · metric-leaves → dropped.
 function decodeSegmentToken(token) {
-  if (isMetricLeaf(token)) return "";
+  if (isMetricLeaf(token)) return '';
 
-  let t = token.endsWith(".segment") ? token.slice(0, -".segment".length) : token;
+  let t = token.endsWith('.segment') ? token.slice(0, -'.segment'.length) : token;
 
   if (/^\$d\$/.test(t)) return `[${t.slice(3)}]`;
   if (/^\$oc\$/.test(t)) return `[[...${t.slice(4)}]]`;
   if (/^\$c\$/.test(t)) return `[...${t.slice(3)}]`;
 
   // `!` is segment-tree marker; body is base64 of `(default)` etc. Accept only when decoded looks like `(name)`.
-  if (t.startsWith("!") && t.length > 1) {
+  if (t.startsWith('!') && t.length > 1) {
     const body = t.slice(1);
     try {
-      const decoded = Buffer.from(body, "base64").toString("utf-8");
+      const decoded = Buffer.from(body, 'base64').toString('utf-8');
       if (/^\(.*\)$/.test(decoded)) return decoded;
     } catch {
       /* fall through on decode failure */
@@ -112,8 +110,8 @@ function decodeSegmentToken(token) {
 
 export function candidateKey(candidate) {
   const route = candidate?.route ?? candidate?.hostname ?? null;
-  const kind = candidate?.kind ?? "?";
-  const canonical = route ? canonicalizeRoute(route) : "<account>";
+  const kind = candidate?.kind ?? '?';
+  const canonical = route ? canonicalizeRoute(route) : '<account>';
   return `${kind}::${canonical}`;
 }
 
@@ -143,7 +141,7 @@ export function dedupeCandidates(candidates) {
   const order = [];
   const dropped = [];
   for (const c of candidates) {
-    if (!c || c.scope === "account" || (!c.route && !c.hostname)) {
+    if (!c || c.scope === 'account' || (!c.route && !c.hostname)) {
       order.push(c);
       continue;
     }
@@ -154,7 +152,7 @@ export function dedupeCandidates(candidates) {
       dropped.push({
         candidate: c,
         mergedInto: key,
-        reason: "duplicate of higher-priority sibling (same source route after canonicalization)",
+        reason: 'duplicate of higher-priority sibling (same source route after canonicalization)',
       });
     } else {
       byKey.set(key, { ...c, route: c.route ? canonicalizeRoute(c.route) : c.route });
@@ -166,7 +164,7 @@ export function dedupeCandidates(candidates) {
 }
 
 export function isLikelyNextRouteShape(route) {
-  return typeof route === "string" && route.length > 0 && !ROUTE_SHAPE_RE.test(route);
+  return typeof route === 'string' && route.length > 0 && !ROUTE_SHAPE_RE.test(route);
 }
 
 export function routeShapeWarning(route, signals = {}) {
@@ -174,9 +172,9 @@ export function routeShapeWarning(route, signals = {}) {
 }
 
 export function routeShapeWarnings(route, signals = {}) {
-  if (typeof route !== "string" || route.length === 0) return [];
+  if (typeof route !== 'string' || route.length === 0) return [];
   const warnings = [];
-  if (ROUTE_SHAPE_RE.test(route)) warnings.push("route-shape:suspicious-metric-label");
+  if (ROUTE_SHAPE_RE.test(route)) warnings.push('route-shape:suspicious-metric-label');
   const first = firstRouteSegment(canonicalizeRoute(route));
   if (first && shouldWarnUnknownFirstSegment(first, signals)) {
     warnings.push(`route-shape:unknown-first-segment:${first}`);
@@ -189,19 +187,17 @@ export function withRouteShapeWarnings(candidate, signals = {}) {
   if (warnings.length === 0) return candidate;
   return {
     ...candidate,
-    warnings: [
-      ...new Set([...(Array.isArray(candidate.warnings) ? candidate.warnings : []), ...warnings]),
-    ],
+    warnings: [...new Set([...(Array.isArray(candidate.warnings) ? candidate.warnings : []), ...warnings])],
   };
 }
 
 function firstRouteSegment(route) {
-  if (typeof route !== "string") return null;
-  return route.split("/").filter(Boolean)[0] ?? null;
+  if (typeof route !== 'string') return null;
+  return route.split('/').filter(Boolean)[0] ?? null;
 }
 
 function shouldWarnUnknownFirstSegment(first, signals) {
-  const exempt = new Set(["_next", "_vercel", "api", ".well-known"]);
+  const exempt = new Set(['_next', '_vercel', 'api', '.well-known']);
   if (exempt.has(first)) return false;
   const known = knownFirstSegments(signals);
   if (known.size === 0) return false;

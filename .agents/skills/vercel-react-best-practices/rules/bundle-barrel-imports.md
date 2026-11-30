@@ -16,23 +16,28 @@ Popular icon and component libraries can have **up to 10,000 re-exports** in the
 **Incorrect (imports entire library):**
 
 ```tsx
-import { Button, TextField } from "@mui/material";
-// Loads 2,225 modules, takes ~4.2s extra in dev
+import { Check, X, Menu } from 'lucide-react'
 // Loads 1,583 modules, takes ~2.8s extra in dev
 // Runtime cost: 200-800ms on every cold start
-import { Check, X, Menu } from "lucide-react";
+
+import { Button, TextField } from '@mui/material'
+// Loads 2,225 modules, takes ~4.2s extra in dev
 ```
 
 **Correct - Next.js 13.5+ (recommended):**
 
 ```js
 // next.config.js - automatically optimizes barrel imports at build time
-module.exports = { experimental: { optimizePackageImports: ["lucide-react", "@mui/material"] } };
+module.exports = {
+  experimental: {
+    optimizePackageImports: ['lucide-react', '@mui/material']
+  }
+}
 ```
 
 ```tsx
 // Keep the standard imports - Next.js transforms them to direct imports
-import { Check, X, Menu } from "lucide-react";
+import { Check, X, Menu } from 'lucide-react'
 // Full TypeScript support, no manual path wrangling
 ```
 
@@ -41,8 +46,8 @@ This is the recommended approach because it preserves TypeScript type safety and
 **Correct - Direct imports (non-Next.js projects):**
 
 ```tsx
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
+import Button from '@mui/material/Button'
+import TextField from '@mui/material/TextField'
 // Loads only what you use
 ```
 

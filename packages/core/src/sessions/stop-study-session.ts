@@ -1,8 +1,10 @@
 import "server-only";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { getSessionMemoryFollowUps } from "../memory/memory-follow-ups";
-import { oweSessionPlanSettlement } from "./_utils/owe-session-plan-settlement";
+import {
+  getSessionMemoryFollowUps,
+  oweSessionPlanSettlement,
+} from "./_utils/owe-session-plan-settlement";
 import { refreshPlanAroundSession } from "./_utils/refresh-plan";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { settleSessionDay } from "./_utils/settle-session-day";

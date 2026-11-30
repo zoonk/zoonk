@@ -47,6 +47,13 @@ struct ZoonkList<Content: View>: View {
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
       content
+        .background {
+          #if DEBUG
+            if LayoutCapture.isOn {
+              LayoutListCellProbe(margin: margin)
+            }
+          #endif
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .listRowInsets(.vertical, 12)
         .listRowInsets(.horizontal, margin)

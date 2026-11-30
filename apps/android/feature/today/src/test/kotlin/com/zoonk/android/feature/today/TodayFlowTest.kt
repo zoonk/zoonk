@@ -56,6 +56,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LessonReadiness
@@ -336,7 +337,7 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderSegmentPopoverOnAPhone() =
-        renderPopover("today-segment-popover-phone", descriptionContaining(": 8 min")) {
+        renderPopover("today-segment-popover-phone", descriptionContaining(": Up next")) {
             show("lessonsComing" to true)
         }
 
@@ -375,7 +376,7 @@ class TodayFlowTest {
         shown()
         rule.waitForIdle()
         save(rule.onRoot(), File(folder, "$name-closed.png"))
-        rule.onNode(anchor and hasClickAction()).performClick()
+        rule.onNode(anchor and hasClickAction()).tapForRender()
         rule.waitForIdle()
         val roots = rule.onAllNodes(isRoot())
         val bitmap = roots[0].captureRender().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)

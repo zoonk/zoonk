@@ -1,10 +1,10 @@
-import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
 import { type Response } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -53,7 +53,7 @@ async function createChapter(goalSuffix: string, position: number) {
 /** A learner whose plan has two chapters (or three), each with one written lesson and no map. */
 async function createLearner({ chapters = 2 }: { chapters?: number } = {}) {
   const user = await createE2EUser(getBaseURL());
-  const suffix = randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
 
   const [goal, ...made] = await Promise.all([
     goalFixture({ timezone: "UTC", title: `Understand atoms ${suffix}`, userId: user.id }),
