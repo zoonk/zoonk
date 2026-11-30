@@ -88,6 +88,15 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   [
+    "staff repair-language-bands",
+    {
+      arguments: 1,
+      build: ([goalId], { apply }) =>
+        post("/staff/language-bands-repair", { apply: apply === true, goalId }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["after", "limit", "voiced-before"] },
   ],
