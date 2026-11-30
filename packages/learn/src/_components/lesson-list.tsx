@@ -61,22 +61,20 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
 function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
+  const duration = lesson.minutes > 0 ? formatDuration(lesson.minutes) : null;
 
-  if (lesson.plan === "setAside" && lesson.state !== "done") {
-    return (
-      <ListRowTrailing>
-        {t({
-          description:
-            "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it",
-          message: "Anytime",
-        })}
-      </ListRowTrailing>
-    );
-  }
+  const anytime =
+    lesson.plan === "setAside" &&
+    lesson.state !== "done" &&
+    t({
+      description:
+        "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it",
+      message: "Anytime",
+    });
 
-  return lesson.minutes > 0 ? (
-    <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
-  ) : null;
+  const parts = [anytime, duration].filter(Boolean);
+
+  return parts.length > 0 ? <ListRowTrailing>{parts.join(" · ")}</ListRowTrailing> : null;
 }
 
 function LessonRow({
@@ -119,16 +117,17 @@ function LessonRow({
 }
 
 function LessonRows({
+  highest,
   lessonHref,
   lessons,
   upNext,
 }: {
+  /** The chapter's highest number, so both lists' titles start on one edge. */
+  highest: number;
   lessonHref: (lessonId: string) => string;
   lessons: readonly { lesson: ListedLesson; position: number }[];
   upNext: boolean;
 }) {
-  const highest = Math.max(...lessons.map(({ position }) => position));
-
   return (
     <ListGroup as="ol">
       {lessons.map(({ lesson, position }) => (
@@ -153,9 +152,11 @@ function LessonRows({
 
 /** The lessons the plan leaves out, folded under the plan's, open once the learner finished one. */
 function LeftOutLessons({
+  highest,
   lessonHref,
   lessons,
 }: {
+  highest: number;
   lessonHref: (lessonId: string) => string;
   lessons: readonly { lesson: ListedLesson; position: number }[];
 }) {
@@ -179,7 +180,12 @@ function LeftOutLessons({
 
         <CollapsibleContent className={ROW_FOLD_CLASS}>
           <div className="nested-rows flex flex-col pb-2">
-            <LessonRows lessonHref={lessonHref} lessons={lessons} upNext={false} />
+            <LessonRows
+              highest={highest}
+              lessonHref={lessonHref}
+              lessons={lessons}
+              upNext={false}
+            />
           </div>
         </CollapsibleContent>
       </Collapsible>
@@ -226,9 +232,16 @@ export function LessonList({
         </PageSectionDetail>
       </PageSectionHeader>
 
-      <LessonRows lessonHref={lessonHref} lessons={listed} upNext={upNext} />
+      <LessonRows
+        highest={lessons.length}
+        lessonHref={lessonHref}
+        lessons={listed}
+        upNext={upNext}
+      />
 
-      {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
+      {left.length > 0 && (
+        <LeftOutLessons highest={lessons.length} lessonHref={lessonHref} lessons={left} />
+      )}
     </PageSection>
   );
 }
