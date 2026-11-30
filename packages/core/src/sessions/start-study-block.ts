@@ -20,6 +20,7 @@ import { oweStartedDaySettlements } from "./_utils/owe-started-day-settlements";
 import { trackSessionStarted } from "./_utils/session-events";
 import { recordSessionStart } from "./_utils/session-ledger";
 import { type SessionSnapshot } from "./_utils/session-snapshot";
+import { type SessionCompletionEffects } from "./_utils/settle-session-day";
 import {
   type OwnedStudyBlock,
   STUDY_SESSION_INCLUDE,
@@ -199,15 +200,15 @@ export async function startStudyBlock({
   return startStudyBlockFor({ input, owned });
 }
 
-/** Starts an already-owned block. Seed copies record follow-ups without dispatching them. */
+/** Starts an already-owned block; seeds pass their effects. */
 export async function startStudyBlockFor({
   input,
   owned: { block, session, userId },
   owe = oweFollowUps,
-}: {
+  trackAnalytics = true,
+}: SessionCompletionEffects & {
   input: StudyBlockStartInput;
   owned: Extract<OwnedStudyBlock, { status: "ready" }>;
-  owe?: typeof oweFollowUps;
 }): Promise<StartStudyBlockResult> {
   if (block.status === "completed" || block.status === "skipped") {
     return { status: "blockFinished" };
@@ -221,8 +222,7 @@ export async function startStudyBlockFor({
   }
 
   const snapshotAt = new Date();
-  const blockId = block.id;
-  const sessionId = session.id;
+  const [blockId, sessionId] = [block.id, session.id];
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   /** Snapshot reads use the global client; finish them before owning any transition locks. */
@@ -357,7 +357,7 @@ export async function startStudyBlockFor({
     return result;
   }
 
-  if (result.opened && owe === oweFollowUps) {
+  if (result.opened && trackAnalytics) {
     trackSessionStarted(result.session);
   }
 

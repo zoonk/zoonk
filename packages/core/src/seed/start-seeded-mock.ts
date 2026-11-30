@@ -29,6 +29,7 @@ export async function startSeededMock({
     input: {},
     owe: recordFollowUps,
     owned: { ...owned, block },
+    trackAnalytics: false,
   });
 
   if (started.status !== "ready") {

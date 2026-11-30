@@ -234,7 +234,8 @@ async function completeIfFinished({
   return completed.status === "completed";
 }
 
-type SessionCompletionEffects = { owe?: typeof oweFollowUps; trackAnalytics?: boolean };
+/** Seeds run outside a request: they record owed work without starting it and send no analytics. */
+export type SessionCompletionEffects = { owe?: typeof oweFollowUps; trackAnalytics?: boolean };
 
 type SettledSessionDay = {
   fullMealPaid: boolean;
