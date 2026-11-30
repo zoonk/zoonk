@@ -1,29 +1,23 @@
 import "server-only";
 import { resolveDayBlock } from "@zoonk/core/sessions/day-block";
 import { getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
-import { type StudyBlock } from "@zoonk/learn/session/session-types";
+import { getStudyBlockSkipOffer } from "@zoonk/core/sessions/get-study-block-skip-offer";
 import { type LessonOpening } from "./lesson-opening";
 import { type StudyBlockSkip, toStudyBlockSkip } from "./study-block-skip";
 
+type SkipOfferBlock = NonNullable<Awaited<ReturnType<typeof getStudyBlockSkipOffer>>>["block"];
+
 export async function readStudyBlockSkip(
   blockId: string | null | undefined,
-  matches?: (block: StudyBlock) => boolean,
+  matches?: (block: SkipOfferBlock) => boolean,
 ): Promise<StudyBlockSkip | null> {
   if (!blockId) {
     return null;
   }
 
-  const day = await getSessionPageView({ blockId });
+  const offer = await getStudyBlockSkipOffer(blockId);
 
-  if (day.status !== "ready") {
-    return null;
-  }
-
-  const block = day.session.blocks.find((row) => row.id === blockId);
-
-  return block?.skip === "offer" && (!matches || matches(block))
-    ? toStudyBlockSkip(block, { goalId: day.goal.id, localDate: day.localDate })
-    : null;
+  return offer && (!matches || matches(offer.block)) ? toStudyBlockSkip(offer.block, offer) : null;
 }
 
 async function readPlannedLessonSkip({

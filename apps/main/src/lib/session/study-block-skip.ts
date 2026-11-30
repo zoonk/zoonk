@@ -6,7 +6,7 @@ export type StudyBlockSkip = Pick<SetStudyBlockSkippedInput, "skipRevision" | "t
   Pick<DayStep, "kind" | "skip">;
 
 export function toStudyBlockSkip(
-  block: DayStep,
+  block: DayStep | (Pick<DayStep, "kind" | "skip" | "skipRevision"> & { id: string }),
   { goalId, localDate }: { goalId: string; localDate: Date },
 ): StudyBlockSkip {
   const shownDate = localDate.toISOString().slice(0, 10);

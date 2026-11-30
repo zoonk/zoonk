@@ -713,6 +713,7 @@
     "./sessions/finish-study-block": "./src/sessions/finish-study-block.ts",
     "./sessions/get-session-page-view": "./src/sessions/get-session-page-view.ts",
     "./sessions/get-study-block": "./src/sessions/get-study-block.ts",
+    "./sessions/get-study-block-skip-offer": "./src/sessions/get-study-block-skip-offer.ts",
     "./sessions/get-study-session": "./src/sessions/get-study-session.ts",
     "./sessions/get-study-session-summary": "./src/sessions/get-study-session-summary.ts",
     "./sessions/missions": "./src/sessions/missions.ts",

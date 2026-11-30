@@ -107,7 +107,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
       mockId: scope.mockId,
       skillId: scope.skillId,
     }),
-    readStudyBlockSkip(scope.blockId, (block) => block.screen === "mistakesPractice"),
+    readStudyBlockSkip(scope.blockId, (block) => block.mistakesPractice),
   ]);
 
   if (result.status !== "ready") {
