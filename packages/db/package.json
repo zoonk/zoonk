@@ -16,6 +16,7 @@
     "./local-database": "./src/local-database.ts",
     "./prisma/seed": "./src/prisma/seed/index.ts",
     "./prisma/seed/_utils/localize": "./src/prisma/seed/_utils/localize.ts",
+    "./prisma/seed/_utils/seed-id": "./src/prisma/seed/_utils/seed-id.ts",
     "./prisma/seed/emails": "./src/prisma/seed/emails.ts",
     "./prisma/seed/learners/seed-personas": "./src/prisma/seed/learners/seed-personas.ts",
     "./schema": "./src/schema.ts",

@@ -13,6 +13,9 @@ export const SCENARIO_STATES = [
   "reveal",
   "placement",
   "onboarding-level",
+  "plan-building",
+  "lesson-writing",
+  "mock-in-progress",
   "day-done",
   "rest-day",
   "lessons-used-up",
@@ -62,7 +65,7 @@ export async function writeScenarioState({
   userId,
 }: {
   goalId: string;
-  state: Exclude<ScenarioState, "onboarding-level" | "day-done" | "rest-day">;
+  state: "reveal" | "placement" | "lessons-used-up" | "maps-used-up";
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {

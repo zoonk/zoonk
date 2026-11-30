@@ -10,9 +10,11 @@ import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
+import { createSeededLessonWait } from "./create-seeded-lesson-wait";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, writeScenarioState } from "./scenario-states";
+import { startSeededMock } from "./start-seeded-mock";
 
 /** Seed tooling only: the persona scripts read them. @internal */
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
@@ -69,7 +71,12 @@ export async function seedPersonaCopy({
   ...options
 }: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "finishToday"> & {
   state?: ScenarioState;
-}): Promise<{ email: string; goalId: string; userId: string }> {
+}): Promise<{
+  email: string;
+  goalId: string;
+  opening?: { id: string; kind: "lesson-writing" | "mock-in-progress" | "plan-building" };
+  userId: string;
+}> {
   const finishToday = state === "day-done";
   const restToday = state === "rest-day";
 
@@ -79,6 +86,15 @@ export async function seedPersonaCopy({
 
   if (restToday && options.day === 1) {
     throw new Error("--state rest-day requires a day after the plan starts. Use --day 2 or later.");
+  }
+
+  if (
+    state === "mock-in-progress" &&
+    (options.persona !== "exam" || options.plus === false || options.awayDays)
+  ) {
+    throw new Error(
+      "--state mock-in-progress needs Ana with Plus studying today. Use pnpm dev:persona ana --state mock-in-progress.",
+    );
   }
 
   const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, {
@@ -95,9 +111,24 @@ export async function seedPersonaCopy({
     todayMinutes: scenarioMinutes(state),
   });
 
-  if (state === "onboarding-level") {
-    const goalId = await createSeededOnboardingGoal(copy.goalId);
-    return { ...copy, goalId };
+  if (state === "onboarding-level" || state === "plan-building") {
+    const goalId = await createSeededOnboardingGoal({ sourceId: copy.goalId, state });
+    const opening = state === "plan-building" ? { id: goalId, kind: state } : undefined;
+    return { ...copy, goalId, opening };
+  }
+
+  if (state === "lesson-writing") {
+    const id = await createSeededLessonWait(copy);
+    return { ...copy, opening: { id, kind: state } };
+  }
+
+  if (state === "mock-in-progress") {
+    if (!today) {
+      throw new Error("The mock needs today's study session. Try Ana without --away.");
+    }
+
+    const id = await startSeededMock({ ...copy, sessionId: today.sessionId });
+    return { ...copy, opening: { id, kind: state } };
   }
 
   if (state && state !== "day-done" && state !== "rest-day") {

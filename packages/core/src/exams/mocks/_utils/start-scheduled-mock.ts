@@ -182,9 +182,15 @@ async function releaseExpiredSitting({
 export async function startScheduledSitting({
   goal,
   now,
+  owe = oweFollowUps,
   timeZone,
   ...start
-}: Omit<ScheduledStart, "goal"> & { goal: Goal | null; now: Date; timeZone: string }): Promise<
+}: Omit<ScheduledStart, "goal"> & {
+  goal: Goal | null;
+  now: Date;
+  owe?: typeof oweFollowUps;
+  timeZone: string;
+}): Promise<
   | "created"
   | "ready"
   | "preparing"
@@ -245,7 +251,7 @@ export async function startScheduledSitting({
     return "preparing";
   }
 
-  await oweFollowUps({
+  await owe({
     db: tx,
     followUps: [
       {

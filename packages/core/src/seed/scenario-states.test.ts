@@ -2,6 +2,8 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
+import { getMock } from "../exams/mocks/get-mock";
+import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { seedPersonaCopy } from "./seed";
@@ -19,6 +21,76 @@ async function seedPedro(state: "day-done" | "rest-day" | "onboarding-level") {
 }
 
 describe("a persona's copy in a named scenario state", () => {
+  it("opens an active mock with questions from the exam's reserve", async () => {
+    const { goalId, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID(),
+      email: `mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-in-progress",
+    });
+
+    const sitting = await prisma.mockExam.findFirstOrThrow({ where: { goalId, status: "active" } });
+
+    mockSession(userId);
+    const view = await getMock(sitting.blockId ?? "");
+
+    expect(view.status === "ready" && view.mock.status).toBe("running");
+    expect(view.status === "ready" ? view.mock.questions : 0).toBeGreaterThan(0);
+
+    await expect(
+      prisma.mockItemUse.count({ where: { mockExamId: sitting.id } }),
+    ).resolves.toBeGreaterThan(0);
+  });
+
+  it("opens the schedule question while an empty plan is being built", async () => {
+    const { goalId, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID(),
+      email: `plan-${crypto.randomUUID()}@zoonk.test`,
+      persona: "stocks",
+      state: "plan-building",
+    });
+
+    mockSession(userId);
+
+    await expect(getOnboarding({ goalId })).resolves.toMatchObject({
+      onboarding: { generationId: `persona-wait-${goalId}`, steps: ["schedule", "plan"] },
+      status: "ready",
+    });
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ include: { items: true }, where: { goalId } }),
+    ).resolves.toMatchObject({ items: [] });
+  });
+
+  it("keeps a private lesson in the learner's plan while its writer runs", async () => {
+    const { goalId, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID(),
+      email: `lesson-${crypto.randomUUID()}@zoonk.test`,
+      persona: "stocks",
+      state: "lesson-writing",
+    });
+
+    const item = await prisma.planItem.findFirstOrThrow({
+      include: { lesson: true },
+      where: { lesson: { ownerId: userId }, plan: { goalId } },
+    });
+
+    const lessonId = item.lessonId ?? "";
+
+    expect(item.lesson).toMatchObject({
+      contentRunId: `persona-wait-${lessonId}`,
+      contentStatus: "running",
+      visibility: "private",
+    });
+
+    mockSession(userId);
+
+    await expect(getLessonWaitingState({ lessonId })).resolves.toMatchObject({
+      state: { status: "generating" },
+      status: "ready",
+    });
+  });
+
   it("lands on Today with a settled study day", async () => {
     const { goalId } = await seedPedro("day-done");
 

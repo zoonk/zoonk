@@ -21,6 +21,7 @@ import { trackSessionStarted } from "./_utils/session-events";
 import { recordSessionStart } from "./_utils/session-ledger";
 import { type SessionSnapshot } from "./_utils/session-snapshot";
 import {
+  type OwnedStudyBlock,
   STUDY_SESSION_INCLUDE,
   type StudySessionRow,
   findOwnedStudyBlock,
@@ -195,8 +196,19 @@ export async function startStudyBlock({
     return owned;
   }
 
-  const { block, session, userId } = owned;
+  return startStudyBlockFor({ input, owned });
+}
 
+/** Starts an already-owned block. Seed copies record follow-ups without dispatching them. */
+export async function startStudyBlockFor({
+  input,
+  owned: { block, session, userId },
+  owe = oweFollowUps,
+}: {
+  input: StudyBlockStartInput;
+  owned: Extract<OwnedStudyBlock, { status: "ready" }>;
+  owe?: typeof oweFollowUps;
+}): Promise<StartStudyBlockResult> {
   if (block.status === "completed" || block.status === "skipped") {
     return { status: "blockFinished" };
   }
@@ -209,6 +221,8 @@ export async function startStudyBlock({
   }
 
   const snapshotAt = new Date();
+  const blockId = block.id;
+  const sessionId = session.id;
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   /** Snapshot reads use the global client; finish them before owning any transition locks. */
@@ -246,6 +260,7 @@ export async function startStudyBlock({
         block: current,
         goal: locked.goal,
         now,
+        owe,
         sessionDate: locked.localDate,
         timeZone,
         tx,
@@ -322,11 +337,7 @@ export async function startStudyBlock({
         where: { id: current.id },
       });
 
-      await oweFollowUps({
-        db: tx,
-        followUps: [{ input: { sessionId }, kind: "prepareSession" }],
-        userId,
-      });
+      await owe({ db: tx, followUps: [{ input: { sessionId }, kind: "prepareSession" }], userId });
 
       return { block: started, opened, session: locked, status: "ready" as const };
     }),
@@ -346,7 +357,7 @@ export async function startStudyBlock({
     return result;
   }
 
-  if (result.opened) {
+  if (result.opened && owe === oweFollowUps) {
     trackSessionStarted(result.session);
   }
 
