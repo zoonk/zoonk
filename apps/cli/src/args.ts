@@ -137,7 +137,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     {
       arguments: 2,
       build: ([model, id], { fields }) =>
-        post("/staff/records/get", { fields: parseFields(fields), id, model }),
+        post("/staff/records/get", { id, model }, parseFields(fields)),
       options: ["fields"],
     },
   ],
@@ -146,14 +146,17 @@ const COMMANDS = new Map<string, CommandSpec>([
     {
       arguments: 1,
       build: ([model], { fields, limit, offset, order, where }) =>
-        post("/staff/records/list", {
-          fields: parseFields(fields),
-          limit: parseWholeNumber("limit", limit),
-          model,
-          offset: parseWholeNumber("offset", offset),
-          orderBy: parseOrder(order),
-          where: parseWhereOptions(where),
-        }),
+        post(
+          "/staff/records/list",
+          {
+            limit: parseWholeNumber("limit", limit),
+            model,
+            offset: parseWholeNumber("offset", offset),
+            orderBy: parseOrder(order),
+            where: parseWhereOptions(where),
+          },
+          parseFields(fields),
+        ),
       options: ["where", "order", "limit", "offset", "fields"],
     },
   ],

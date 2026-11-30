@@ -354,18 +354,10 @@ describe(parseInvocation, () => {
     expect(parseInvocation(["staff", "models", "Goal", "Plan"]).command).toMatchObject({
       shape: { kind: "models", names: ["Goal", "Plan"] },
     });
-  });
 
-  it("asks the server for only the fields to print", () => {
     expect(
-      sentRequest(["staff", "list", "Goal", "--fields", "id, status,createdAt"]),
-    ).toMatchObject({ body: { fields: ["id", "status", "createdAt"] } });
-
-    expect(sentRequest(["staff", "get", "Goal", "g1", "--fields", "status"])).toStrictEqual({
-      body: { fields: ["status"], id: "g1", model: "Goal" },
-      method: "POST",
-      path: "/staff/records/get",
-    });
+      parseInvocation(["staff", "list", "Goal", "--fields", "id, status,createdAt"]).command,
+    ).toMatchObject({ shape: { fields: ["id", "status", "createdAt"], kind: "fields" } });
   });
 
   it("reads --api on any command", () => {
