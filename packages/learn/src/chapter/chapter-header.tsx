@@ -4,7 +4,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { DetailContinueLink } from "../_components/detail-page";
-import { getPlanLessons } from "../_components/lesson-list";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatDuration } from "../_utils/time-format";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
@@ -15,7 +14,7 @@ function ChapterFacts() {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { chapter } = useChapterScreen();
-  const lessons = getPlanLessons(chapter.lessons);
+  const { lessons } = chapter;
   const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
   const facts = [

@@ -32,7 +32,7 @@ export async function getLessonRouting({
   const index = lessons.findIndex((lesson) => lesson.lessonId === lessonId);
 
   const next =
-    lessons[index]?.plan === "planned"
+    lessons[index] && lessons[index].plan !== "notPlanned"
       ? lessons
           .slice(index + 1)
           .find((lesson) => lesson.plan === "planned" && lesson.state !== "done")

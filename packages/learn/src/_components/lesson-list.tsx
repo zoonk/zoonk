@@ -9,7 +9,7 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ListPlusIcon } from "lucide-react";
+import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 import {
@@ -166,7 +166,7 @@ function LeftOutLessons({
       <Collapsible defaultOpen={lessons.some(({ lesson }) => lesson.state === "done")}>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
           <ListRowIcon>
-            <ListPlusIcon />
+            <BookOpenIcon />
           </ListRowIcon>
           <ListRowBody>
             <ListRowContent>
