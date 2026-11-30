@@ -87,6 +87,31 @@ describe(buildPlanLessonRows, () => {
     ]);
   });
 
+  it("counts a lesson placed in two chapters only in the chapter its plan item names", () => {
+    const items = [{ ...lessonItem("localizacao", "todo"), chapterId: "outra-unidade" }];
+
+    expect(rows({ deadline: false, items })[0]).toStrictEqual([
+      "localizacao",
+      "notPlanned",
+      "upcoming",
+    ]);
+  });
+
+  it("gives a whole-chapter item's lessons its place, so one it set aside offers no Continue", () => {
+    const chapter = { chapterId: CHAPTER, kind: "chapter" as const, lessonId: null };
+    const items = [{ ...chapter, status: "skipped" as const }];
+
+    expect(rows({ deadline: true, items }).map(([, plan, state]) => [plan, state])).toStrictEqual(
+      LESSONS.map(() => ["setAside", "upcoming"]),
+    );
+
+    expect(rows({ deadline: false, items })[0]).toStrictEqual([
+      "localizacao",
+      "notPlanned",
+      "upcoming",
+    ]);
+  });
+
   it("plans every lesson when the goal has no plan", () => {
     expect(rows({ deadline: false, items: [] }).map(([, plan]) => plan)).toStrictEqual(
       LESSONS.map(() => "planned"),

@@ -17,4 +17,4 @@ FROM (
     AND ("run"."lesson_kind" IS NULL OR "run"."lesson_kind" <> 'capsule')
   GROUP BY "item"."id"
 ) AS "finish"
-WHERE "item"."id" = "finish"."id";
+WHERE "item"."id" = "finish"."id" AND "item"."status" = 'skipped';

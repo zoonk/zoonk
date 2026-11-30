@@ -25,33 +25,42 @@ function getRowState({ done, next }: { done: boolean; next: boolean }): PlanLess
   return next ? "next" : "upcoming";
 }
 
-function getPlanPlace({
+/** Where the Plan's chapter row has an item: out of its count, set aside to keep the date, or planned. */
+function getItemPlace({
   counted,
-  hasChapterItem,
-  hasPlan,
   item,
 }: {
   counted: ReadonlySet<RowItem>;
-  hasChapterItem: boolean;
-  hasPlan: boolean;
-  item: RowItem | undefined;
+  item: RowItem;
 }): LessonPlanPlace {
-  if (!hasPlan || hasChapterItem) {
-    return "planned";
-  }
-
-  if (!item || !counted.has(item)) {
+  if (!counted.has(item)) {
     return "notPlanned";
   }
 
   return item.status === "skipped" ? "setAside" : "planned";
 }
 
+function getRowPlace({
+  counted,
+  hasPlan,
+  item,
+}: {
+  counted: ReadonlySet<RowItem>;
+  hasPlan: boolean;
+  item: RowItem | undefined;
+}): LessonPlanPlace {
+  if (!hasPlan) {
+    return "planned";
+  }
+
+  return item ? getItemPlace({ counted, item }) : "notPlanned";
+}
+
 /**
  * A chapter's or unit's lessons as the Plan counts them: a lesson with a plan item counts when the
  * Plan's chapter row does (`withinLessonScope`), and is done when that item is; a lesson the plan
- * leaves out is done once the learner finished it. A whole-chapter item, or no plan at all, puts
- * every lesson in the plan. Up next is only ever a planned lesson, so Continue never opens one the
+ * leaves out is done once the learner finished it. A lesson without its own item takes the
+ * whole-chapter item's place, and with no plan at all every lesson is planned. Up next is only ever a planned lesson, so Continue never opens one the
  * plan set aside or left out.
  */
 export function buildPlanLessonRows({
@@ -79,21 +88,21 @@ export function buildPlanLessonRows({
   const chapterItem = items.find((item) => item.kind === "chapter" && item.chapterId === chapterId);
   const counted = new Set<RowItem>(withinLessonScope({ deadline, items }));
 
+  // A lesson placed in several chapters counts only in the chapter its plan item names, as on the Plan.
   const lessonItems = new Map(
     items.flatMap((item) =>
-      item.kind === "lesson" && item.lessonId ? [[item.lessonId, item]] : [],
+      item.kind === "lesson" && item.lessonId && item.chapterId === chapterId
+        ? [[item.lessonId, item]]
+        : [],
     ),
   );
 
   const rows = lessons.map((lesson) => {
-    const item = lessonItems.get(lesson.id);
+    const item = lessonItems.get(lesson.id) ?? chapterItem;
 
-    const plan = getPlanPlace({
-      counted,
-      hasChapterItem: chapterItem !== undefined,
-      hasPlan: items.length > 0,
-      item,
-    });
+    const plan = getRowPlace({ counted, hasPlan: items.length > 0, item });
+
+    const own = lessonItems.get(lesson.id);
 
     const studied =
       chapterItem !== undefined &&
@@ -102,10 +111,10 @@ export function buildPlanLessonRows({
           lesson.skillIds.every((skillId) => studiedSkillIds.has(skillId))));
 
     const done =
-      item && plan !== "notPlanned"
-        ? isWorkFinished(item.status)
+      own && plan !== "notPlanned"
+        ? isWorkFinished(own.status)
         : finishedLessonIds.has(lesson.id) ||
-          (item !== undefined && isWorkFinished(item.status)) ||
+          (own !== undefined && isWorkFinished(own.status)) ||
           studied;
 
     return { done, lessonId: lesson.id, plan };
