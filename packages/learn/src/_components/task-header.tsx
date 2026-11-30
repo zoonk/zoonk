@@ -119,7 +119,7 @@ export function TaskHeaderMenu({
   onOpenChange,
   row = false,
   ...content
-}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "className" | "finalFocus"> & {
+}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "finalFocus"> & {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
@@ -153,6 +153,7 @@ export function TaskHeaderMenu({
         align="end"
         finalFocus={() => getFocusAfterMenu(trigger.current)}
         {...content}
+        className="w-64"
       >
         {children}
       </DropdownMenuContent>

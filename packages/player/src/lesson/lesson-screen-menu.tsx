@@ -98,11 +98,7 @@ export function LessonScreenMenu() {
 
   return (
     <>
-      <TaskHeaderMenu
-        onOpenChange={mapSheet.onMenuOpenChange}
-        className="w-64"
-        finalFocus={getLessonFocusTarget}
-      >
+      <TaskHeaderMenu onOpenChange={mapSheet.onMenuOpenChange} finalFocus={getLessonFocusTarget}>
         <DropdownMenuGroup>
           <AiNote />
         </DropdownMenuGroup>

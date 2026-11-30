@@ -24,7 +24,7 @@ export function MindMapReaderMenu({
   const t = useExtracted();
 
   return (
-    <TaskHeaderMenu className="w-64">
+    <TaskHeaderMenu>
       <DropdownMenuItem disabled={isFirst} onClick={onRestart}>
         <RotateCcwIcon aria-hidden="true" />
         {t("Start from the first map")}

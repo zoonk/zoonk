@@ -30,7 +30,7 @@ export function ContentFeedbackMenu({
   const onOpenChange = (open: boolean) => feedback?.setMenuOpen({ menuId, open });
 
   return (
-    <TaskHeaderMenu className="w-60" label={label} onOpenChange={onOpenChange}>
+    <TaskHeaderMenu label={label} onOpenChange={onOpenChange}>
       {feedback && <ReportProblemItem screen={screen} target={target} />}
       {children}
     </TaskHeaderMenu>
@@ -46,7 +46,7 @@ export function ReportProblemMenu({ label, screen }: { label: string; screen: st
   }
 
   return (
-    <TaskHeaderMenu className="w-60" label={label}>
+    <TaskHeaderMenu label={label}>
       <ReportProblemItem screen={screen} />
     </TaskHeaderMenu>
   );
