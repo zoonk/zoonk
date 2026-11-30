@@ -27,6 +27,7 @@ const FIXTURES: Fixture[] = [
       "export const A = <button className='outline-none focus-visible:outline-3' />;",
       "export const B = cn('outline-none', 'focus-visible:outline-2');",
       "export const C = `outline-none focus-visible:outline-[2px]`;",
+      "export const D = 'outline-hidden focus-visible:outline-2';",
     ],
     good: [
       "export const A = <button className='outline-none focus-visible:outline-3 focus-visible:outline-solid' />;",

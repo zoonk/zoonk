@@ -11,6 +11,12 @@ const files = roots.flatMap((root) =>
   globSync(root.endsWith(".swift") ? root : `${root}/**/*.swift`),
 );
 
+if (files.length === 0) {
+  throw new Error(
+    `No Swift files under ${roots.join(", ")}. Run it from apps/apple through \`make formatting-check\`.`,
+  );
+}
+
 const byName = Map.groupBy(new Set(files), (file) => path.basename(file));
 
 for (const [name, matches] of byName) {

@@ -26,7 +26,7 @@ export default defineRule({
       const classes = text.split(/\s+/u);
 
       if (
-        classes.includes("outline-none") &&
+        (classes.includes("outline-none") || classes.includes("outline-hidden")) &&
         classes.some((token) => OUTLINE_WIDTH.test(token)) &&
         !classes.some((token) => OUTLINE_STYLE.test(token))
       ) {
@@ -54,7 +54,7 @@ export default defineRule({
     docs: { description: "Ensure a focus-visible outline can draw after outline-none." },
     messages: {
       outlineStyle:
-        "Add focus-visible:outline-solid. outline-none hides the outline even when focus-visible sets its width.",
+        "Add focus-visible:outline-solid. outline-none and outline-hidden hide the outline even when focus-visible sets its width.",
     },
     schema: [],
     type: "problem",

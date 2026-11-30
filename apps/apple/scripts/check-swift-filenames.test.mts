@@ -50,6 +50,13 @@ describe("the Apple Swift filename check", () => {
     expect(result.stderr).toContain("ZoonkTests/Example.swift");
   });
 
+  it("fails when it finds no Swift sources to check", () => {
+    const result = checkAppleFormatting(["README.md"]);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("No Swift files");
+  });
+
   it("passes when sources have unique basenames", () => {
     const result = checkAppleFormatting(["Zoonk/First/Example.swift", "Zoonk/Second/Other.swift"]);
 
