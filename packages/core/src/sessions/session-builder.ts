@@ -5,7 +5,6 @@ import {
   getProduceMinutes,
   toProduceBlock,
 } from "../exams/essays/produce-block";
-import { MINUTES_PER_REVIEW, REVIEW_SHARE_OF_DAY } from "../learner/review-load";
 import { type AskedRedos, getAskedRedoBlocks } from "./_utils/asked-redo-blocks";
 import { listDayStretch, placePutOffChallenges } from "./_utils/day-stretch";
 import { fillRemainingLessonTime, getWritingMinutes } from "./_utils/fill-session-time";
@@ -14,7 +13,7 @@ import { fundSessionChallenges } from "./_utils/phase-challenge-day";
 import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-block";
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
 import { type RemedialWork, fundRemedialBlocks } from "./_utils/remedial-blocks";
-import { buildReviewBlock } from "./_utils/review-block";
+import { fillReview, planDayReview } from "./_utils/review-block";
 import {
   getLessonMinutes,
   getNewLessons,
@@ -24,15 +23,11 @@ import {
   toLessonBlock,
 } from "./_utils/session-lessons";
 import { type PlannedTime } from "./_utils/unwritten-time";
-import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, sumBlockMinutes } from "./block-minutes";
+import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION } from "./block-minutes";
 import { type BlockCapsule, type BlockCheckpoint, type BlockPayload } from "./block-payload";
-import { takeReviewCapsules } from "./capsules";
 import { getSessionDayMinutes } from "./fresh-start";
 import { countFullReviewQuestions } from "./full-review";
 import { type StudyMapRef } from "./map-review-contract";
-
-/** Fresh starts reduce review backlog rather than carrying missed reviews into the new day. */
-const FRESH_START_REVIEW_FACTOR = 0.5;
 
 export type PlannedLesson = {
   drill?: PlannedProduce;
@@ -119,39 +114,6 @@ export type PlannedBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"
   payload: BlockPayload;
 };
 
-/** Review-only days use remaining time rather than a fixed share; weakest-topic reviews stay brief. */
-function fillReview({
-  blocks,
-  budget,
-  input,
-  writingMinutes,
-}: {
-  blocks: readonly PlannedBlock[];
-  budget: number;
-  input: SessionBuildInput;
-  writingMinutes: number;
-}): PlannedBlock[] {
-  const others = blocks.filter((block) => block.kind !== "review");
-
-  const left = budget - writingMinutes - sumBlockMinutes(others);
-
-  const fillsDay =
-    !input.weakestReview &&
-    !others.some((block) => block.kind === "learn" || block.payload.itemIds.length > 0);
-
-  const review =
-    fillsDay &&
-    buildReviewBlock({
-      capsules: takeReviewCapsules({
-        capsules: input.capsules,
-        room: Math.floor(left / MINUTES_PER_REVIEW) - input.placementItemIds.length,
-      }),
-      input,
-    });
-
-  return blocks.map((block) => (review && block.kind === "review" ? review : block));
-}
-
 /** Full reviews cover every skill and welcome-back days otherwise stay lighter. */
 export function buildSessionBlocks(day: SessionBuildInput): {
   blocks: PlannedBlock[];
@@ -217,8 +179,6 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
     return { blocks: input.produces.map(toProduceBlock), plannedMinutes: produceMinutes };
   }
 
-  const reviewFactor = input.freshStart ? FRESH_START_REVIEW_FACTOR : 1;
-
   const { available, calendar, checkpoints, leading, planItems } = fundSessionChallenges(
     input,
     budget,
@@ -236,24 +196,7 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
 
   const checkpointMinutes = checkpoints.reduce((total, entry) => total + entry.minutes, 0);
 
-  // Checkpoint funding takes priority over the review share.
-  const reviewInput = {
-    ...input,
-    placementItemIds: input.placementItemIds.slice(
-      0,
-      Math.max(0, Math.floor((budget - checkpointMinutes) / MINUTES_PER_REVIEW)),
-    ),
-  };
-
-  const capsules = takeReviewCapsules({
-    capsules: input.capsules,
-    maxQuestions: Math.floor((budget * REVIEW_SHARE_OF_DAY * reviewFactor) / MINUTES_PER_REVIEW),
-    room:
-      Math.floor((budget - checkpointMinutes) / MINUTES_PER_REVIEW) -
-      reviewInput.placementItemIds.length,
-  });
-
-  const review = buildReviewBlock({ capsules, input: reviewInput });
+  const { review, reviewInput } = planDayReview({ budget, checkpointMinutes, input });
 
   const base = (review?.estimatedMinutes ?? 0) + checkpointMinutes;
 
