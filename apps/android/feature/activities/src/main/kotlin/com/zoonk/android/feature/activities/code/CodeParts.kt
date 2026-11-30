@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -89,6 +90,7 @@ import com.zoonk.android.ui.code.codeColors
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
 import com.zoonk.android.ui.code.codeLineText
+import com.zoonk.android.ui.code.gluedIndent
 import com.zoonk.android.ui.code.hanging
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberWrapHang
@@ -146,10 +148,13 @@ private data class LineHighlighting(
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
         val text = asCharSequence().toString()
-        if (codeLineText(tokens) == text) addCodeStyles(listOf(tokens), colors)
-        indent.spacing?.let { spacing ->
-            addStyle(spacing, 0, text.takeWhile { it == ' ' || it == '\t' }.length)
+        val leading = text.takeWhile { it == ' ' || it == '\t' }.length
+        // Shown, never typed, so the line keeps its first word on its first row.
+        gluedIndent(text).forEachIndexed { index, char ->
+            if (char != text[index]) replace(index, index + 1, char.toString())
         }
+        if (codeLineText(tokens) == text) addCodeStyles(listOf(tokens), colors)
+        indent.spacing?.let { spacing -> addStyle(spacing, 0, leading) }
     }
 }
 
@@ -364,12 +369,13 @@ internal fun SandboxRunBar(
     canRun: Boolean = true,
     onRetry: (() -> Unit)? = null,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onRetry != null) {
             OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
                 Text(stringResource(R.string.load_failed_try_again))
             }
-            return@Row
+            return@FlowRow
         }
         OutlinedButton(
             onClick = onRun,
@@ -409,13 +415,12 @@ internal fun SandboxRuntimeStatus.runPhase(): CodeRunPhase =
 
 /**
  * Main's `useRunStatus`: what a run is doing, for the place its result will appear, once it has taken long enough to notice, so a
- * quick one doesn't flash a line.
+ * quick one doesn't flash a line, in words short enough for half a phone's width at any text size.
  */
 @Composable
 internal fun runStatus(
     isRunning: Boolean,
     phase: CodeRunPhase?,
-    runtimeName: String,
 ): String? {
     val slow by produceState(false, isRunning) {
         value = false
@@ -427,7 +432,7 @@ internal fun runStatus(
     if (!isRunning || !slow) return null
 
     return when (phase) {
-        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting, runtimeName)
+        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting)
         CodeRunPhase.Compiling -> stringResource(R.string.activities_code_phase_compiling)
         CodeRunPhase.Running -> stringResource(R.string.activities_code_phase_running)
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.ui.code.gluedIndent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +41,7 @@ class CodeRunnerLinesTest {
             answer = { outputAnswer("5050\n") },
         )
 
-        field.assertTextEquals(SOLUTION_LINE)
+        field.assertTextEquals(gluedIndent(SOLUTION_LINE))
     }
 
     @Test
@@ -55,7 +56,7 @@ class CodeRunnerLinesTest {
         phase = ActivityPhase.Checked
         rule.waitForIdle()
 
-        field.assertTextEquals(OWN_LINE)
+        field.assertTextEquals(gluedIndent(OWN_LINE))
     }
 
     @Test
@@ -73,7 +74,7 @@ class CodeRunnerLinesTest {
         val word = shown.text.indexOf("return")
         val styles = shown.spanStyles.filter { it.start <= word && word < it.end }.map { it.item.fontStyle }
 
-        assertEquals("    return total;", shown.text)
+        assertEquals(gluedIndent("    return total;"), shown.text)
         assertEquals(listOf(FontStyle.Italic), styles)
     }
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
@@ -189,7 +193,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             else -> null
         }
     val isRunning = server?.isRunning ?: editorRun.isRunning
-    val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase(), language.name)
+    val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
     ActivityCanvas(description = summary) {
         CodePanel(
             fields,
@@ -240,7 +244,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
             if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
         }
-        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale, status, problem)
+        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale, isRunning, status, problem)
     }
 }
 
@@ -360,55 +364,72 @@ private fun CodeRunnerOutput(
     matches: Boolean,
     mistake: String?,
     isStale: Boolean,
+    isRunning: Boolean,
     status: String?,
     problem: RunProblem?,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
+        // Main's `@3xs`: side by side while each half has room for its words, at any text size; stacked when not.
+        BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
                 .clip(shape)
                 .background(colors.surface)
                 .border(1.dp, colors.outlineVariant, shape),
         ) {
-            OutputCell(
-                stringResource(R.string.activities_code_output),
-                Modifier.weight(1f).alpha(
-                    if (isStale &&
-                        run != null
-                    ) {
-                        STALE_ALPHA
-                    } else {
-                        1f
-                    },
-                ),
-            ) {
-                Box {
-                    Box(if (status == null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
-                        PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
-                    }
-                    if (status != null) {
-                        Text(
-                            status,
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            color = colors.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+            val sideBySide = expectedOutput != null && maxWidth >= with(LocalDensity.current) { REM.toDp() } * SIDE_BY_SIDE_REMS
+            val output: @Composable (Modifier) -> Unit = { modifier ->
+                OutputCell(
+                    stringResource(R.string.activities_code_output),
+                    modifier.alpha(
+                        if (isStale &&
+                            run != null
+                        ) {
+                            STALE_ALPHA
+                        } else {
+                            1f
+                        },
+                    ),
+                ) {
+                    Box {
+                        Box(if (status == null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+                            PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
+                        }
+                        if (status != null) {
+                            Text(
+                                status,
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                color = colors.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
             }
-            if (expectedOutput != null) {
-                VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
-                OutputCell(stringResource(R.string.activities_code_expected), Modifier.weight(1f)) {
-                    OutputText(expectedOutput.trimEnd())
+            val expected: @Composable (Modifier) -> Unit = { modifier ->
+                if (expectedOutput != null) {
+                    OutputCell(stringResource(R.string.activities_code_expected), modifier) { OutputText(expectedOutput.trimEnd()) }
+                }
+            }
+            if (sideBySide) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    output(Modifier.weight(1f))
+                    VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
+                    expected(Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.fillMaxWidth()) {
+                    output(Modifier.fillMaxWidth())
+                    if (expectedOutput != null) HorizontalDivider(color = colors.outlineVariant)
+                    expected(Modifier.fillMaxWidth())
                 }
             }
         }
 
-        if (isStale && run != null) {
+        // A run answers the note, which comes back only if the code changes again after it.
+        if (isStale && run != null && !isRunning) {
             Text(
                 stringResource(R.string.activities_code_changed_code),
                 color = colors.onSurfaceVariant,
@@ -564,3 +585,10 @@ private fun NotQuite(mistake: String) {
         RichTextLine(SpokenText(line, why.spoken?.let { "$lead $it" }), Modifier, style)
     }
 }
+
+/**
+ * Main's `@3xs` (16rem): the width at which Output and Expected fit side by side, in units of the root text size, converted
+ * small since Android scales large sizes in sp less than the text.
+ */
+private val REM = 16.sp
+private const val SIDE_BY_SIDE_REMS = 16

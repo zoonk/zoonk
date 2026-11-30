@@ -24,9 +24,9 @@
   "activities_code_pass_count": "3a44e7385f8675554d298fe3250cee93d18e8ea176ef18739af87655b509b4f5",
   "activities_code_pattern_cant_run": "4d80c2a5aeccca0c2a54dadc5972561785cd5d61b8afdb39133156d52eb77563",
   "activities_code_pattern_that_works": "0bb7c5e9d527997c02783c45f2e299cef3356e047ec3a7fc501db4bbbabf6857",
-  "activities_code_phase_compiling": "82e7124902fe59debd2e738e271c6dcef47305981189d5552670ce801799201c",
-  "activities_code_phase_running": "7a326dcebf8e51bf2977798ddeccc2fc816e0d2a6e526babad5d9b1eb2baef33",
-  "activities_code_phase_starting": "4307349c049552af92f9265ef356bab4101055c27a4bc0ff793e43d9821780c1",
+  "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
+  "activities_code_phase_running": "07bbbd9d4ea6701e45cff1a060de4843ce881b8f15064c39c8d03905ed9f0d80",
+  "activities_code_phase_starting": "97d24822c242b286f75ce2d01682645e67ad7fe987b52e28109c5c1ee56676cd",
   "activities_code_predict_ahead": "686be035b964adc1f2279674baf5e81769e89c8196b9f809612ddc0af2ea894a",
   "activities_code_predict_first": "76cdbff41a57741352756a95730fbf5f75120ca7ae51860e1253e425e73f87ce",
   "activities_code_query": "ec322ce8cb684a69f130bff439fedab755e21beeb6d54435f0b0216aa2cd69c5",
@@ -104,9 +104,12 @@
     <string name="activities_code_run">실행</string>
     <string name="activities_code_run_again">다시 실행하기</string>
     <string name="activities_code_start_over">처음부터 다시 시작하기</string>
-    <string name="activities_code_phase_starting">%1$s을(를) 준비하고 있어요…</string>
-    <string name="activities_code_phase_compiling">코드를 컴파일하고 있어요…</string>
-    <string name="activities_code_phase_running">코드를 실행하고 있어요…</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">시작하고 있어요…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">컴파일하고 있어요…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">실행하고 있어요…</string>
     <string name="activities_code_run_offline">%1$s 코드를 실행하려면 연결이 필요해요.</string>
     <string name="activities_code_run_failed">코드를 실행하지 못했어요.</string>
     <string name="activities_code_too_long">이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요.</string>

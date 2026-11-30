@@ -5,9 +5,12 @@
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>
     <string name="activities_code_start_over">Start over</string>
-    <string name="activities_code_phase_starting">Getting %1$s ready…</string>
-    <string name="activities_code_phase_compiling">Compiling your code…</string>
-    <string name="activities_code_phase_running">Running your code…</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">Starting…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">Compiling…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">Running…</string>
     <string name="activities_code_run_offline">Running %1$s code needs a connection.</string>
     <string name="activities_code_run_failed">We couldn\'t run your code.</string>
     <string name="activities_code_too_long">This program is too long to run. Shorten it and try again.</string>

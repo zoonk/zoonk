@@ -24,9 +24,9 @@
   "activities_code_pass_count": "2dc8ad703e83fb3a6d2e62d2786abee42441a876d6a6e6354f440c7584e9c3de",
   "activities_code_pattern_cant_run": "5954c263cecfa73d2d61c08780050843475a634cb2bbefdc3c5a62a1e41fb515",
   "activities_code_pattern_that_works": "81e8a44d9a1cadb5e36ef1a6aa54677f2588f6d6d165400b6a993fdf1443f6a4",
-  "activities_code_phase_compiling": "e1d12cf94cf9173d896936893ba49b6b2eda774c7d6802855da01b392db1559e",
-  "activities_code_phase_running": "0ed6d48551d0a846ee88708a50b01045c3f5613db751afc3dac88b098312aed9",
-  "activities_code_phase_starting": "9c3b6828ae0faeccc5e322ae7b78cd007fff0aa45e348fb9ac6d3133d6967d5f",
+  "activities_code_phase_compiling": "ab17257a9b07a2918836940280101a0f85e888bfdea718f3008a2673fb12f2ec",
+  "activities_code_phase_running": "6dc0e200730fa76502ef04fd104238f24d1852dcc94addcbd11dab6176a73caa",
+  "activities_code_phase_starting": "4c58d05f5050910cc816e4bce16e5f93c486764f22e46b6676555645f283afe3",
   "activities_code_predict_ahead": "5a8248ee3b5cabe2e5f88d98fa656f23221eb46c6dbb947cff347ac3b548ca5a",
   "activities_code_predict_first": "91a25293e3e755340e1e6eb5cb39fdf912eb9c03a39561d55affefe71b19f7a9",
   "activities_code_query": "b434b306f327b85418a0e0ea5c0a6d7ebaccba1118e51691b973ab6b32f2256a",
@@ -104,9 +104,12 @@
     <string name="activities_code_run">実行する</string>
     <string name="activities_code_run_again">もう一度実行する</string>
     <string name="activities_code_start_over">最初からやり直す</string>
-    <string name="activities_code_phase_starting">%1$sを準備しています…</string>
-    <string name="activities_code_phase_compiling">コードをコンパイルしています…</string>
-    <string name="activities_code_phase_running">コードを実行しています…</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">起動しています…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">コンパイルしています…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">実行しています…</string>
     <string name="activities_code_run_offline">%1$sのコードを実行するには、インターネット接続が必要です。</string>
     <string name="activities_code_run_failed">コードを実行できませんでした。</string>
     <string name="activities_code_too_long">このプログラムは長すぎて実行できません。短くしてもう一度お試しください。</string>

@@ -186,7 +186,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
         }
 
         // What a run did, under Run, where its result appears.
-        val status = runStatus(editorRun.isRunning, runtime.status.runPhase(), SandboxLanguage.Sql.displayName)
+        val status = runStatus(editorRun.isRunning, runtime.status.runPhase())
         val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
         when {
             runtime.status == SandboxRuntimeStatus.Failed -> {

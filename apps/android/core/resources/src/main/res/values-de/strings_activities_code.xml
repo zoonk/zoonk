@@ -24,9 +24,9 @@
   "activities_code_pass_count": "035c93235b5718a796b6078d463c86ab990a68d8efee5235df47c26f2d7cc5d3",
   "activities_code_pattern_cant_run": "b41e4c0715a5be504f1b7b377280f3ac2b427fbba343c7420d2a28cf237e2e7a",
   "activities_code_pattern_that_works": "fb9f56a1781edf4d60fba5afed1d45ebf8f1441a0743e1f1c1c8a7d669a48f84",
-  "activities_code_phase_compiling": "5669d739dff53455372ddb2992f2e55900655f8c3c3a5418d8c15a2d2239e024",
-  "activities_code_phase_running": "53bd194b99c56c7baf8c4bfcd79e1a1a3e5c16c55b2670216810df99a42a084b",
-  "activities_code_phase_starting": "943b26565d62dfe3260a2f5f2b29d6631ed8939d0d338ada0c4042dcb1de5118",
+  "activities_code_phase_compiling": "110f86b3aaaaaefedc072bc49725bbc494b012ae10a3c021b0fe2ffa674e7825",
+  "activities_code_phase_running": "465115c3a32041d5c565c07842413ec6d80df63d98579a552d42be67d9837670",
+  "activities_code_phase_starting": "587b2a80f5614050f3ab78b6cb6214fb295e4122d0a325343af7f38eef278726",
   "activities_code_predict_ahead": "f18e36bc322ad796e09f55413d1b09df2dfff1eada642953b5335c16cd388876",
   "activities_code_predict_first": "88a1b49fdb99313761c2d538d51253aa53b5db107ea203bf9d49fb1ed08fefaf",
   "activities_code_query": "d4ded41f80ef1fa67fec2b973bb6a4302754df68a62ee8a46b851a6bccc834db",
@@ -104,9 +104,12 @@
     <string name="activities_code_run">Ausführen</string>
     <string name="activities_code_run_again">Noch einmal ausführen</string>
     <string name="activities_code_start_over">Von vorn beginnen</string>
-    <string name="activities_code_phase_starting">%1$s wird vorbereitet…</string>
-    <string name="activities_code_phase_compiling">Dein Code wird kompiliert…</string>
-    <string name="activities_code_phase_running">Dein Code wird ausgeführt…</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">Wird gestartet…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">Wird kompiliert…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">Wird ausgeführt…</string>
     <string name="activities_code_run_offline">Zum Ausführen von %1$s-Code ist eine Verbindung erforderlich.</string>
     <string name="activities_code_run_failed">Wir konnten deinen Code nicht ausführen.</string>
     <string name="activities_code_too_long">Dieses Programm ist zu lang, um ausgeführt zu werden. Kürze es und versuch es noch einmal.</string>

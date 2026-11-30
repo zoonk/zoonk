@@ -24,9 +24,9 @@
   "activities_code_pass_count": "0946d253a88862b1217a91816061dd50028c01f55f1d516cf30ca9de985213f5",
   "activities_code_pattern_cant_run": "3ffde1734bc34cc39e907cd90f62fa48d54c204582a653df473721b077cb7d15",
   "activities_code_pattern_that_works": "394f1fb7d267ccb65bd69f93281a69a11ccee03c4f313d119565744de07fd318",
-  "activities_code_phase_compiling": "d343b4f65f54fcffdc708ab8cc9362ac0ec9578a72d534931778487e1b7ab497",
-  "activities_code_phase_running": "a0088f15384f34999e6834e6bbad0c2ea497c8461cf39e1bb38fc02a3ee5c2fd",
-  "activities_code_phase_starting": "b81a0e6245676a144566f361969c84aed925cfa07dfb6842a8bfb2bfd92082ed",
+  "activities_code_phase_compiling": "ea6af2ca1cd715e9a6a3ca743c03c8f460c52108f100ca0f5280c1dbdcb8b351",
+  "activities_code_phase_running": "afe7369ced922478d733d83d5296a980f4c4e6c7d0741e4d7ac3b58d614e3b1c",
+  "activities_code_phase_starting": "0bf2b6ae585c19de56a819b86b7b6eb30938511a876e49c5ed520fb5c6f977ff",
   "activities_code_predict_ahead": "c5e5418a21619c598edbb8e368803c2c6d5616fd27e5e25eba513496e38776ba",
   "activities_code_predict_first": "45229a8cd18930abdb524fde6561383050f2860382a59483a4411bf957bd152f",
   "activities_code_query": "4615bfb261331a733ecba4dffa01f152f04fc5f3b3b40d638431a728f24ebe7b",
@@ -104,9 +104,12 @@
     <string name="activities_code_run">Çalıştır</string>
     <string name="activities_code_run_again">Yeniden çalıştır</string>
     <string name="activities_code_start_over">Baştan başla</string>
-    <string name="activities_code_phase_starting">%1$s için hazırlık yapıyoruz…</string>
-    <string name="activities_code_phase_compiling">Kodunu derliyoruz…</string>
-    <string name="activities_code_phase_running">Kodunu çalıştırıyoruz…</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">Başlatılıyor…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">Derleniyor…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">Çalışıyor…</string>
     <string name="activities_code_run_offline">%1$s kodunu çalıştırmak için internet bağlantısı gerekiyor.</string>
     <string name="activities_code_run_failed">Kodunu çalıştıramadık.</string>
     <string name="activities_code_too_long">Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene.</string>

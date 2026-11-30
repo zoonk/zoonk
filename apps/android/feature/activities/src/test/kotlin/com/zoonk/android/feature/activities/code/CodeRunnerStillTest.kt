@@ -56,17 +56,26 @@ class CodeRunnerStillTest {
         rule.onNodeWithText("Run").performClick()
         rule.mainClock.advanceTimeBy(PAST_THE_PHASE_DELAY)
         rule.waitForIdle()
-        rule.onNodeWithText("Running your code…").assertExists()
+        rule.onNodeWithText("Running…").assertExists()
         assertEquals("a run's phase holds the panel's height", height, panel().height)
 
         held.complete(Unit)
         rule.waitForIdle()
-        rule.onNodeWithText("Running your code…").assertDoesNotExist()
+        rule.onNodeWithText("Running…").assertDoesNotExist()
         assertEquals("the result holds the panel's height", height, panel().height)
 
         editLine(LOOP)
         rule.onNodeWithText(CHANGED_CODE).assertExists()
         assertEquals("an edit after a run leaves Run where it was", runAt, run())
+
+        val again = CompletableDeferred<Unit>()
+        runs.gate = again
+        rule.onNodeWithText("Run").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
+        again.complete(Unit)
+        rule.waitForIdle()
+        rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
     }
 
     private companion object {

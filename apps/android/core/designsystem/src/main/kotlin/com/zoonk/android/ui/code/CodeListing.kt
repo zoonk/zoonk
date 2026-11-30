@@ -192,6 +192,7 @@ fun styledCodeLine(
     buildAnnotatedString {
         var column = 0
         var previous: Char? = null
+        var leading = true
 
         tokens.forEach { token ->
             withStyle(colors.style(token.kind)) {
@@ -199,12 +200,15 @@ fun styledCodeLine(
                     val splittable = index == 0 || token.kind == CodeTokenKind.Plain
                     if (!field && splittable && previous?.let { breaksBetween(it, char) } == true) appendBreakPoint()
 
+                    leading = leading && (char == ' ' || char == '\t')
+                    // Main's `gluedIndent`: a read line never wraps between its indentation and its code.
+                    val space = if (leading && !field) NO_BREAK_SPACE else ' '
                     if (char == '\t' && !field) {
                         val spaces = TAB_SIZE - column % TAB_SIZE
-                        append(" ".repeat(spaces))
+                        append(space.toString().repeat(spaces))
                         column += spaces
                     } else {
-                        append(char)
+                        append(if (char == ' ') space else char)
                         column++
                     }
 
@@ -213,6 +217,15 @@ fun styledCodeLine(
             }
         }
     }
+
+/** Joins a line's indentation to its code, so a wrapped line's first row is never its indentation alone. */
+const val NO_BREAK_SPACE = '\u00A0'
+
+/** Main's `gluedIndent`: [text] with its leading spaces as [NO_BREAK_SPACE]s, one for one, as a field shows it. */
+fun gluedIndent(text: String): String {
+    val leading = text.takeWhile { it == ' ' || it == '\t' }
+    return leading.replace(' ', NO_BREAK_SPACE) + text.substring(leading.length)
+}
 
 internal fun indentOf(tokens: List<CodeToken>): Int = codeIndent(codeLineText(tokens))
 

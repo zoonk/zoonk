@@ -29,7 +29,7 @@ class CodeLinesTest {
 
     @Test
     fun `sets tabs to four columns and counts them in a line's indentation`() {
-        assertEquals("    x = 1", shown("\tx =\t1", "python"))
+        assertEquals(gluedIndent("    x = 1"), shown("\tx =\t1", "python"))
         assertEquals("a   b", shown("a\tb", "python"))
         assertEquals(6, indentOf(highlightCode("\t  if x:", "python").first()))
     }
