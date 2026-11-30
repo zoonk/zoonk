@@ -7,6 +7,7 @@ import { loadPlanContext } from "../plans/_utils/plan-context";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
 import { computePlan } from "../plans/_utils/replan";
 import { countLessons } from "../plans/_utils/stand-in-lessons";
+import { applyPlanOperations } from "../plans/planner/plan-operations";
 import { type PlanGraph, parsePlanGraph } from "../plans/planner/plan-state";
 import {
   type PlannerLesson,
@@ -140,7 +141,15 @@ async function prepareHistory(goal: Goal): Promise<void> {
 }
 
 /** Preserves persona history and this week's work; never calls a model. */
-export async function planSeededGoal({ goalId, now }: { goalId: string; now: Date }) {
+export async function planSeededGoal({
+  goalId,
+  now,
+  todayMinutes,
+}: {
+  goalId: string;
+  now: Date;
+  todayMinutes?: number;
+}) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
   await prepareHistory(goal);
@@ -151,7 +160,27 @@ export async function planSeededGoal({ goalId, now }: { goalId: string; now: Dat
     throw new Error(`The seeded goal ${goalId} has no plan.`);
   }
 
-  const computed = await computePlan({ context, mode: "automatic", now });
+  const schedule = applyPlanOperations({
+    goalKind: goal.kind,
+    operations:
+      todayMinutes === undefined
+        ? []
+        : [
+            {
+              kind: "setWeekdayMinutes",
+              minutes: todayMinutes,
+              weekdays: [context.today.getUTCDay()],
+            },
+          ],
+    state: context.state,
+    today: context.today,
+  });
+
+  if ("error" in schedule) {
+    throw new Error(`The persona's schedule could not be set: ${schedule.error}`);
+  }
+
+  const computed = await computePlan({ context, mode: "automatic", now, state: schedule.state });
 
   await commitPlan({ change: null, computed, context, owe: recordFollowUps, revalidation: "skip" });
 }

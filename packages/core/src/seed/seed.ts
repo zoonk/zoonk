@@ -6,9 +6,11 @@ import {
   writeSeed,
   writeSeedPersonaCopy,
 } from "@zoonk/db/prisma/seed";
+import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
+import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, writeScenarioState } from "./scenario-states";
 
@@ -16,22 +18,26 @@ import { type ScenarioState, writeScenarioState } from "./scenario-states";
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
 
 async function planSeededLearner({
+  finishToday = false,
   goalId,
   now,
   past,
   today,
+  todayMinutes,
 }: {
+  finishToday?: boolean;
   goalId: string;
   now: Date;
   past: SeededPast;
   today: SeededToday | null;
+  todayMinutes?: number;
 }): Promise<void> {
-  await planSeededGoal({ goalId, now });
+  await planSeededGoal({ goalId, now, todayMinutes });
   await buildSeededPast({ goalId, past });
   await buildSeededPastMissions(goalId);
 
   if (today) {
-    await buildSeededDay({ goalId, today });
+    await buildSeededDay({ finishToday, goalId, today });
   }
 }
 
@@ -49,19 +55,52 @@ export async function seed() {
   return { learners };
 }
 
+function scenarioMinutes(state: ScenarioState | undefined): number | undefined {
+  if (state === "rest-day") {
+    return 0;
+  }
+
+  return state === "day-done" ? MIN_DAILY_MINUTES : undefined;
+}
+
 /** Run seed first: copies reference its shared Library content. @internal */
 export async function seedPersonaCopy({
   state,
   ...options
-}: Parameters<typeof writeSeedPersonaCopy>[1] & { state?: ScenarioState }): Promise<{
-  email: string;
-  goalId: string;
-  userId: string;
-}> {
-  const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, options);
-  await planSeededLearner({ goalId: copy.goalId, now, past, today });
+}: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "finishToday"> & {
+  state?: ScenarioState;
+}): Promise<{ email: string; goalId: string; userId: string }> {
+  const finishToday = state === "day-done";
+  const restToday = state === "rest-day";
 
-  if (state) {
+  if ((finishToday || restToday) && options.persona === "explain") {
+    throw new Error(`--state ${state} needs a persona with a study plan. Try Pedro or Lucas.`);
+  }
+
+  if (restToday && options.day === 1) {
+    throw new Error("--state rest-day requires a day after the plan starts. Use --day 2 or later.");
+  }
+
+  const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, {
+    ...options,
+    finishToday,
+  });
+
+  await planSeededLearner({
+    finishToday,
+    goalId: copy.goalId,
+    now,
+    past,
+    today: restToday ? null : today,
+    todayMinutes: scenarioMinutes(state),
+  });
+
+  if (state === "onboarding-level") {
+    const goalId = await createSeededOnboardingGoal(copy.goalId);
+    return { ...copy, goalId };
+  }
+
+  if (state && state !== "day-done" && state !== "rest-day") {
     await writeScenarioState({ goalId: copy.goalId, state, userId: copy.userId });
   }
 

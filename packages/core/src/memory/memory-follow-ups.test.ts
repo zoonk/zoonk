@@ -21,13 +21,10 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { getSessionMemoryFollowUps } from "../sessions/_utils/owe-session-plan-settlement";
 import { runSessionFollowUps } from "./_test-utils/session-follow-ups";
 import { claimDailyInsight } from "./insights/daily-insight";
-import {
-  getSessionMemoryFollowUps,
-  proposeCallMemory,
-  rememberMemoryCandidate,
-} from "./memory-follow-ups";
+import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { updateMemoryFact } from "./update-memory-fact";
 
 const NO_PATTERNS: SessionPattern[] = [];

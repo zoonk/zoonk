@@ -3,9 +3,60 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { getTodayView } from "../view-models/today/get-today-view";
 import { seedPersonaCopy } from "./seed";
 
+async function seedPedro(state: "day-done" | "rest-day" | "onboarding-level") {
+  const copy = await seedPersonaCopy({
+    copyKey: crypto.randomUUID(),
+    email: `${state}-${crypto.randomUUID()}@zoonk.test`,
+    persona: "stocks",
+    state,
+  });
+
+  mockSession(copy.userId);
+  return copy;
+}
+
 describe("a persona's copy in a named scenario state", () => {
+  it("lands on Today with a settled study day", async () => {
+    const { goalId } = await seedPedro("day-done");
+
+    await expect(getTodayView({ goalId })).resolves.toMatchObject({
+      status: "ready",
+      today: { session: { state: "done" } },
+    });
+
+    await expect(
+      prisma.studySession.findFirst({ orderBy: { localDate: "desc" }, where: { goalId } }),
+    ).resolves.toMatchObject({
+      endSnapshot: expect.objectContaining({ brainPower: expect.any(Number) }),
+      endedAt: expect.any(Date),
+      status: "completed",
+    });
+  });
+
+  it("lands on Today with a rest day", async () => {
+    const { goalId } = await seedPedro("rest-day");
+
+    await expect(getTodayView({ goalId })).resolves.toMatchObject({
+      status: "ready",
+      today: { session: { state: "rest" } },
+    });
+  });
+
+  it("opens the level question before the learner begins studying this goal", async () => {
+    const { goalId, userId } = await seedPedro("onboarding-level");
+    const result = await getOnboarding({ goalId });
+
+    expect(result.status === "ready" && result.onboarding.steps[0]).toBe("level");
+    await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
+
+    await expect(
+      prisma.goal.findMany({ select: { id: true }, where: { status: "active", userId } }),
+    ).resolves.toStrictEqual([{ id: goalId }]);
+  });
+
   it("is past its reveal: onboarding owes the plan's reveal again", async () => {
     const { goalId } = await seedPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),

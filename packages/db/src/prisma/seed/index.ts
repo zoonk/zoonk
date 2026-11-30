@@ -71,6 +71,7 @@ export async function writeSeedPersonaCopy(
     copyKey,
     day,
     email,
+    finishToday = false,
     language,
     persona,
     plus,
@@ -82,6 +83,7 @@ export async function writeSeedPersonaCopy(
     copyKey: string;
     day?: number;
     email: string;
+    finishToday?: boolean;
     language?: SeedLanguage;
     persona: SeedPersonaName;
     plus?: boolean;
@@ -108,6 +110,7 @@ export async function writeSeedPersonaCopy(
       key: `${learner.key}:copy:${copyKey}`,
       language: copyLanguage,
       plus: plus ?? learner.plus,
+      session: finishToday ? { finished: Infinity } : learner.session,
       timeZone: timeZone ?? learner.timeZone,
       username,
       wordsLanguage,

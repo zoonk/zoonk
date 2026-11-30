@@ -5,11 +5,19 @@ import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contrac
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 
 /**
- * The named states a screen's scenario needs and no learner's day reaches by itself: written on a
- * persona's copy after it's laid out, by `createE2EPersona` and `pnpm dev:persona --state` alike.
+ * The named states a screen's scenario needs and no learner's day reaches by itself. Both
+ * `createE2EPersona` and `pnpm dev:persona --state` apply them to private copies.
  * A state a learner's answer decides is reached by a scenario's steps, not written here.
  */
-export const SCENARIO_STATES = ["reveal", "placement", "lessons-used-up", "maps-used-up"] as const;
+export const SCENARIO_STATES = [
+  "reveal",
+  "placement",
+  "onboarding-level",
+  "day-done",
+  "rest-day",
+  "lessons-used-up",
+  "maps-used-up",
+] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];
 
@@ -54,7 +62,7 @@ export async function writeScenarioState({
   userId,
 }: {
   goalId: string;
-  state: ScenarioState;
+  state: Exclude<ScenarioState, "onboarding-level" | "day-done" | "rest-day">;
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {

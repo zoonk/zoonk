@@ -5,8 +5,8 @@ import {
   arePhaseChallengesRequired,
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
+import { type oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
-import { getSessionMemoryFollowUps } from "../../memory/memory-follow-ups";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { readBlockPayload } from "../block-payload";
 import { isDayBlock } from "../day-blocks";
@@ -15,7 +15,7 @@ import { type BlockMissionResult } from "../missions/block-mission-result";
 import { getDayMissions } from "../missions/get-day-missions";
 import { type MissionCompletionSource, settleMissions } from "../missions/settle-missions";
 import { measureSessionState } from "./capture-snapshot";
-import { oweSessionPlanSettlement } from "./owe-session-plan-settlement";
+import { getSessionMemoryFollowUps, oweSessionPlanSettlement } from "./owe-session-plan-settlement";
 import { refitSessionLessons } from "./refit-session-lessons";
 import { refreshPlanAroundSession } from "./refresh-plan";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
@@ -45,13 +45,20 @@ async function keepSessionEnd(
   await tx.studySession.update({ data: { endSnapshot: end }, where: { id: sessionId } });
 }
 
+function isUnfinishedDayBlock(block: StudySessionRow["blocks"][number]): boolean {
+  return isDayBlock(block) && (block.status === "active" || block.status === "pending");
+}
+
 /** Completes only when no work remains; concurrent block finishes may close the session only once. */
 async function completeIfFinished({
   answers,
+  owe,
   session,
   timeZone,
+  trackAnalytics,
   userId,
-}: SessionDay & { answers: readonly SessionAnswer[] }): Promise<boolean> {
+}: SessionDay &
+  SessionCompletionEffects & { answers: readonly SessionAnswer[] }): Promise<boolean> {
   const required =
     !session.goal || (await arePhaseChallengesRequired({ goalKind: session.goal.kind, userId }));
 
@@ -105,11 +112,7 @@ async function completeIfFinished({
         where: { id: session.id },
       });
 
-      if (
-        eligible(locked.blocks).some(
-          (block) => isDayBlock(block) && (block.status === "active" || block.status === "pending"),
-        )
-      ) {
+      if (eligible(locked.blocks).some((block) => isUnfinishedDayBlock(block))) {
         throw new SessionCompletionUnchangedError("open");
       }
 
@@ -126,11 +129,7 @@ async function completeIfFinished({
 
       const visible = eligible(current.blocks);
 
-      if (
-        visible.some(
-          (block) => isDayBlock(block) && (block.status === "active" || block.status === "pending"),
-        )
-      ) {
+      if (visible.some((block) => isUnfinishedDayBlock(block))) {
         return null;
       }
 
@@ -198,6 +197,7 @@ async function completeIfFinished({
           ...(firstEnd ? memoryFollowUps : []),
         ],
         goal: session.goal,
+        owe,
         session: current,
         timeZone,
       });
@@ -223,7 +223,7 @@ async function completeIfFinished({
   }
 
   // "10 more minutes" reopens a finished session; finishing it again isn't a new session.
-  if (!completed.session.endedAt) {
+  if (trackAnalytics && !completed.session.endedAt) {
     trackSessionCompleted({ ...session, ...completed.session });
   }
 
@@ -233,6 +233,8 @@ async function completeIfFinished({
 
   return completed.status === "completed";
 }
+
+type SessionCompletionEffects = { owe?: typeof oweFollowUps; trackAnalytics?: boolean };
 
 type SettledSessionDay = {
   fullMealPaid: boolean;
@@ -246,12 +248,14 @@ type SettledSessionDay = {
 /** Settles missions and completes the session when nothing remains; the full-meal reward pays once per goal's day. */
 export async function settleSessionDay({
   blockId,
+  owe,
   rewardMissions = true,
   sessionId,
   source,
   timeZone,
+  trackAnalytics = true,
   userId,
-}: {
+}: SessionCompletionEffects & {
   blockId?: string;
   /** Ending an unasked challenge closes the session without paying a completion reward. */
   rewardMissions?: boolean;
@@ -270,7 +274,15 @@ export async function settleSessionDay({
     loadSessionAnswers({ blocks: session.blocks, sessionId, userId }),
     // Server Action tag expiry would replace the block's earned-mission moment before its screen closes.
     rewardMissions
-      ? settleMissions({ blockId, revalidation: "skip", sessionId, source, timeZone, userId })
+      ? settleMissions({
+          blockId,
+          revalidation: "skip",
+          sessionId,
+          source,
+          timeZone,
+          trackAnalytics,
+          userId,
+        })
       : getDayMissions({ session, timeZone }).then((missions) => ({
           blockResult: null,
           fullMealPaid: false,
@@ -282,7 +294,7 @@ export async function settleSessionDay({
   const { missions, fullMealPaid } = settled;
   const paidReward = settled.fullMealPaid ? settled.fullMealReward : null;
   const day = { session, timeZone, userId };
-  const sessionCompleted = await completeIfFinished({ ...day, answers });
+  const sessionCompleted = await completeIfFinished({ ...day, answers, owe, trackAnalytics });
 
   return {
     fullMealPaid,
