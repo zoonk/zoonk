@@ -94,7 +94,7 @@ struct LessonPlayerScreen: View {
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
           sessionStarted: player.sessionStarted, runStarting: player.runStarting),
-        ending: ending, savesLesson: host == nil,
+        ending: ending, isHosted: host != nil,
         skipSource: (opening?.skipTarget ?? blockId.map(StudySkipTarget.block)).map {
           .task($0, sessionID: sessionId)
         }
@@ -114,20 +114,23 @@ private struct LessonPlayerContent: View {
   @Environment(SavedLessonsStore.self) private var savedLessons: SavedLessonsStore?
   @State private var store: LessonPlayerStore
   let ending: LessonEndSlot?
-  /// False where a host plays the lesson its own way, as an explanation.
-  let savesLesson: Bool
+  /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
+  /// reports no screen, as main's.
+  let isHosted: Bool
   let skipSource: StudySkipSource?
   @State private var isLeaving = false
   @State private var isShowingMap = false
+  /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
+  @State private var reportedStep: FeedbackContext?
   @State private var soundOwner = UUID().uuidString
 
   init(
-    store: LessonPlayerStore, ending: LessonEndSlot?, savesLesson: Bool,
+    store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool,
     skipSource: StudySkipSource?
   ) {
     _store = State(initialValue: store)
     self.ending = ending
-    self.savesLesson = savesLesson
+    self.isHosted = isHosted
     self.skipSource = skipSource
   }
 
@@ -186,6 +189,14 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
+    .feedbackSheet(
+      isPresented: Binding {
+        reportedStep != nil
+      } set: {
+        if !$0 { reportedStep = nil }
+      },
+      context: reportedStep ?? FeedbackContext(screen: "lesson-step"), isReport: true
+    )
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {
@@ -453,6 +464,19 @@ private struct LessonPlayerContent: View {
         }
       }
     }
+
+    if !isHosted, let step = state.currentStep {
+      Button {
+        reportedStep = FeedbackContext(
+          contentID: step.id, contentKind: .step, screen: "lesson-step")
+      } label: {
+        Label {
+          Text("Report a problem", tableName: "Feedback")
+        } icon: {
+          Image(systemName: "flag")
+        }
+      }
+    }
   }
 
   /// A host's end titles the screen with the lesson's own name, as main's `completionTitled`.
@@ -488,7 +512,7 @@ private struct LessonPlayerContent: View {
   /// goal, so there's none without one. It holds its place while the run says whether the learner
   /// saved the lesson (`saved` nil), so the bar never moves as it answers.
   private var lessonSave: (target: LessonSaveTarget, goalId: String, saved: Bool?)? {
-    guard savesLesson, !isRefused, let goalId = store.goalID, let lesson = store.lesson else {
+    guard !isHosted, !isRefused, let goalId = store.goalID, let lesson = store.lesson else {
       return nil
     }
 
