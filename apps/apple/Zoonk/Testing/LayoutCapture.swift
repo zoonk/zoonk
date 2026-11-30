@@ -592,6 +592,7 @@
         "scenario": scenario,
         "screen": screen,
         "configuration": configuration(window),
+        "orientation": orientation(window),
         "unit": "pt",
         "scale": window.screen.scale,
         "activeSurface": writer.activeSurface,
@@ -599,6 +600,13 @@
         "build": buildStamp,
         "measured": LayoutCounts.of(elements),
       ]
+    }
+
+    private static func orientation(_ window: UIWindow) -> String {
+      let orientation = window.windowScene?.effectiveGeometry.interfaceOrientation
+      if orientation?.isLandscape == true { return "landscape" }
+      if orientation?.isPortrait == true { return "portrait" }
+      return "unknown"
     }
 
     private static func configuration(_ window: UIWindow) -> [String: Any] {

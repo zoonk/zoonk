@@ -7,7 +7,7 @@
  * check` refuses ("changed since its capture"); a retake fixes it.
  *
  * node apps/apple/scripts/layout-capture.mts --udid <simulator> --scenario <id> --side before|after
- *   --out <folder> [--screen <path or name>]
+ *   --out <folder> [--screen <path or name>] [--orientation portrait|landscape]
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -24,6 +24,8 @@ import {
   requestCapture,
 } from "./layout-capture-requests.mts";
 
+type Orientation = "portrait" | "landscape";
+
 export type Capture = {
   version: 1 | 2;
   measuredRules?: AlignmentCapture["measuredRules"];
@@ -35,6 +37,7 @@ export type Capture = {
   screen: string;
   side?: string;
   configuration: Record<string, unknown> & { size: string; width: number; height: number };
+  orientation?: Orientation | "unknown";
   scale: number;
   build: { commit: string; dirty?: boolean; changesDigest?: string };
   picture: { file: string; sha256: string; pixels?: number[] };
@@ -52,6 +55,7 @@ export function mergeCapture(captures: Capture[], capture: Capture): Capture[] {
   if (
     same &&
     (same.screen !== capture.screen ||
+      (same.orientation && capture.orientation && same.orientation !== capture.orientation) ||
       JSON.stringify(same.configuration) !== JSON.stringify(capture.configuration))
   ) {
     throw new Error(
@@ -71,6 +75,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       enable: { type: "boolean" },
+      orientation: { type: "string" },
       out: { type: "string" },
       scenario: { type: "string" },
       screen: { type: "string" },
@@ -79,7 +84,11 @@ async function main() {
     },
   });
 
-  const { enable, out, scenario, side, udid } = values;
+  const { enable, orientation, out, scenario, side, udid } = values;
+
+  if (orientation !== undefined && orientation !== "portrait" && orientation !== "landscape") {
+    throw new Error("Use --orientation portrait or --orientation landscape.");
+  }
 
   if (udid && enable) {
     await enableLayoutCapture(udid);
@@ -93,7 +102,7 @@ async function main() {
 
   if (!udid || !scenario || !out || (side !== "before" && side !== "after")) {
     throw new Error(
-      "Usage: layout-capture.mts --udid <simulator> --enable\n       layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>]",
+      "Usage: layout-capture.mts --udid <simulator> --enable\n       layout-capture.mts --udid <simulator> --scenario <id> --side before|after --out <folder> [--screen <name>] [--orientation portrait|landscape]",
     );
   }
 
@@ -114,6 +123,7 @@ async function main() {
 
   const capture = await saveCapture({
     answer,
+    orientation,
     out,
     picture: path.join(folder, answer.picture.file),
     scenario,
@@ -131,12 +141,28 @@ async function main() {
 /** What the app answered, checked before anything counts it or lands in a capture folder. */
 const missing = (what: string) => new Error(`The app's answer isn't a capture: ${what}.`);
 
+function hasValidOrientation(value: unknown): boolean {
+  return (
+    value === undefined || value === "portrait" || value === "landscape" || value === "unknown"
+  );
+}
+
 export function parseCapture(value: unknown): Capture {
   if (!isJsonObject(value)) {
     throw missing("not an object");
   }
 
-  const { build, configuration, elements, picture, platform, scale, scenario, screen } = value;
+  const {
+    build,
+    configuration,
+    elements,
+    orientation,
+    picture,
+    platform,
+    scale,
+    scenario,
+    screen,
+  } = value;
 
   if ((value.version !== 1 && value.version !== 2) || platform !== "apple" || value.unit !== "pt") {
     throw missing("its version, platform or unit isn't 1 or 2, apple and pt");
@@ -144,6 +170,10 @@ export function parseCapture(value: unknown): Capture {
 
   if (!Array.isArray(elements) || typeof scenario !== "string" || typeof screen !== "string") {
     throw missing("no elements, scenario or screen");
+  }
+
+  if (!hasValidOrientation(orientation)) {
+    throw missing("invalid orientation");
   }
 
   if (
@@ -170,6 +200,22 @@ export function parseCapture(value: unknown): Capture {
   return value as Capture;
 }
 
+function checkOrientation(capture: Capture, requested?: Orientation) {
+  if (!requested || capture.orientation === requested) {
+    return;
+  }
+
+  if (!capture.orientation) {
+    throw new Error(
+      "This Debug build doesn't record its app window orientation. Rebuild and reinstall it, then capture again.",
+    );
+  }
+
+  throw new Error(
+    `The app window reported ${capture.orientation}, but this capture asks for ${requested}. Set Device > Orientation in Xcode's Device Hub, wait for the app to lay out, then capture again.`,
+  );
+}
+
 /** A capture folder's file, or `empty` when there's none; one that isn't its shape is refused. */
 async function readFolderFile<T>(file: string, empty: T, isShape: (value: unknown) => boolean) {
   if (!existsSync(file)) {
@@ -194,18 +240,22 @@ async function readFolderFile<T>(file: string, empty: T, isShape: (value: unknow
  */
 export async function saveCapture({
   answer,
+  orientation,
   out,
   picture,
   scenario,
   side,
 }: {
   answer: unknown;
+  orientation?: Orientation;
   out: string;
   picture: string;
   scenario: string;
   side: string;
 }): Promise<Capture> {
   const checked = parseCapture(answer);
+  checkOrientation(checked, orientation);
+
   const file = `${scenario}.${side}.png`;
   const capture: Capture = { ...checked, picture: { ...checked.picture, file }, side };
 
