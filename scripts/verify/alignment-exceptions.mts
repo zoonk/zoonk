@@ -174,4 +174,33 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/fr/plan",
     words: "Teste tes connaissances",
   },
+  {
+    configuration: "laptop keys text ×2",
+    issue: 3636,
+    maxMeasured: 720,
+    piece: "page",
+    reason: "Today's two-column cards leave a lone last card in half a row at 2× text, on main too",
+    relation: "column",
+    scenario: "today.start",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3175,
+    maxMeasured: 8.76,
+    piece: "list-group",
+    reason:
+      "The exam's day rows set their duration on the title's line, not the row's center, on main too",
+    relation: "line",
+    scenario: "exam.detail",
+  },
+  {
+    configuration: "laptop keys",
+    issue: 3175,
+    maxMeasured: 16.76,
+    piece: "list-group",
+    reason:
+      "The exam's day rows set their duration on the title's line, not the row's center, on main too",
+    relation: "line",
+    scenario: "exam.detail",
+  },
 ];
