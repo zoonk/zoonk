@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Examples are tested as the learner types, the same way grading tests them.
 struct PatternTesterCanvas: View {
+  private static let shownStart = 12
+
   let context: ActivityCanvasContext
   let fields: PatternTesterFields
 
@@ -45,7 +47,12 @@ struct PatternTesterCanvas: View {
     let results =
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = feedback(reading: reading, results: results)
-    let reveals = isChecked && !status.allPass
+    let regexResults = isEmpty ? nil : regexOutcome?.results
+    let allPass =
+      regexResults.map {
+        $0.shouldMatch.allSatisfy(\.passes) && $0.shouldNotMatch.allSatisfy(\.passes)
+      } ?? status.allPass
+    let reveals = isChecked && !allPass
 
     ChartsCanvas {
       if context.phase != .explore {
@@ -68,13 +75,9 @@ struct PatternTesterCanvas: View {
       }
 
       VStack(alignment: .leading, spacing: 8) {
-        Text(verbatim: status.line ?? " ")
-          .typeStyle(.body)
-          .foregroundStyle(status.color)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityHidden(status.line == nil)
+        statusLine(status)
 
-        examples(formulaResults: results)
+        examples(formulaResults: results, regexResults: regexResults)
       }
 
       if context.phase != .explore {
@@ -258,21 +261,21 @@ struct PatternTesterCanvas: View {
   }
 
   @ViewBuilder
-  private func examples(formulaResults: [PatternFormula.Result]?) -> some View {
+  private func examples(
+    formulaResults: [PatternFormula.Result]?, regexResults: PatternRegex.Results?
+  ) -> some View {
     switch fields {
     case .regex(let regex):
-      let results = isEmpty ? nil : regexOutcome?.results
-
       VStack(alignment: .leading, spacing: 20) {
         sampleList(
           Text(
             "Should match", tableName: "ActivitiesCharts", comment: "Examples a regex should match"),
-          samples: regex.shouldMatch, results: results?.shouldMatch, shouldMatch: true)
+          samples: regex.shouldMatch, results: regexResults?.shouldMatch, shouldMatch: true)
         sampleList(
           Text(
             "Should not match", tableName: "ActivitiesCharts",
             comment: "Examples a regex should not match"),
-          samples: regex.shouldNotMatch, results: results?.shouldNotMatch, shouldMatch: false)
+          samples: regex.shouldNotMatch, results: regexResults?.shouldNotMatch, shouldMatch: false)
       }
     case .formula(let formula):
       formulaExamples(formula, results: formulaResults)
@@ -538,13 +541,73 @@ struct PatternTesterCanvas: View {
     static var empty: Feedback {
       Feedback(line: String(localized: "Results show as you type.", table: "ActivitiesCharts"))
     }
+
+    static var unfinishedPattern: Feedback {
+      Feedback(
+        line: String(
+          localized: "Finish the pattern to see your results.", table: "ActivitiesCharts"))
+    }
+
+    static var unsafePattern: Feedback {
+      Feedback(
+        line: String(
+          localized: "Don't repeat a group that already repeats.", table: "ActivitiesCharts"),
+        color: .destructiveText)
+    }
+  }
+
+  private var statusCandidates: [Feedback] {
+    guard let formula else { return [.unfinishedPattern, .unsafePattern] }
+    let total = formula.examples.count
+
+    return [
+      .empty,
+      formulaFeedback(.openBracket),
+      formulaFeedback(.unfinished),
+      .passing(total, of: total),
+      formulaFeedback(.unknownName(formula.names.last ?? "x")),
+      formulaFeedback(.unreadable(readUpTo: String(repeating: "x", count: Self.shownStart + 1))),
+    ]
+  }
+
+  private func statusLine(_ status: Feedback) -> some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(statusCandidates.compactMap(\.line), id: \.self) { line in
+        Text(verbatim: line)
+          .fixedSize(horizontal: false, vertical: true)
+          .hidden()
+          .accessibilityHidden(true)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .overlay(alignment: .topLeading) {
+      if let line = status.line {
+        Text(verbatim: line)
+          .foregroundStyle(status.color)
+      }
+    }
+    .typeStyle(.body)
   }
 
   private func feedback(
     reading: PatternFormula.Reading?, results: [PatternFormula.Result]?
   ) -> Feedback {
-    if isEmpty { return .empty }
+    if let reading {
+      return isEmpty ? .empty : formulaFeedback(reading, results: results)
+    }
 
+    if isEmpty { return Feedback(line: nil) }
+
+    switch regexOutcome {
+    case .unfinished: return .unfinishedPattern
+    case .unsafe: return .unsafePattern
+    default: return Feedback(line: nil)
+    }
+  }
+
+  private func formulaFeedback(
+    _ reading: PatternFormula.Reading, results: [PatternFormula.Result]? = nil
+  ) -> Feedback {
     switch reading {
     case .openBracket:
       return Feedback(
@@ -564,8 +627,8 @@ struct PatternTesterCanvas: View {
         ),
         color: .destructiveText)
     case .unreadable(let readUpTo):
-      let suffix = String(decoding: readUpTo.utf16.suffix(12), as: UTF16.self)
-      let start = readUpTo.utf16.count > 12 ? "…\(suffix)" : readUpTo
+      let suffix = String(decoding: readUpTo.utf16.suffix(Self.shownStart), as: UTF16.self)
+      let start = readUpTo.utf16.count > Self.shownStart ? "…\(suffix)" : readUpTo
       let line =
         start.isEmpty
         ? String(localized: "Can't read this formula.", table: "ActivitiesCharts")
@@ -578,23 +641,6 @@ struct PatternTesterCanvas: View {
     case .readable:
       let rows = results ?? []
       return .passing(rows.filter(\.passes).count, of: rows.count)
-    case nil:
-      switch regexOutcome {
-      case .tested(let results):
-        let rows = results.shouldMatch + results.shouldNotMatch
-        return .passing(rows.filter(\.passes).count, of: rows.count)
-      case .invalid:
-        return Feedback(
-          line: String(
-            localized:
-              "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside.",
-            table: "ActivitiesCharts"),
-          color: .destructiveText)
-      case .unavailable:
-        return Feedback(line: nil)
-      case nil:
-        return .empty
-      }
     }
   }
 

@@ -38,7 +38,7 @@ enum PatternTesterFields: Decodable, Hashable, Sendable {
     var names: [String] { examples.first?.inputs.map(\.name) ?? [] }
 
     var isSpreadsheet: Bool {
-      !names.isEmpty && names.allSatisfy { $0.wholeMatch(of: /[A-Za-z]{1,3}[0-9]+/) != nil }
+      PatternFormula.notation(for: names) == .spreadsheet
     }
 
     var placeholder: String {
@@ -184,7 +184,8 @@ enum PatternRegex {
 final class PatternRegexPreview {
   enum Outcome {
     case tested(PatternRegex.Results)
-    case invalid
+    case unfinished
+    case unsafe
     case unavailable
 
     var results: PatternRegex.Results? {
@@ -200,20 +201,23 @@ final class PatternRegexPreview {
   }
 
   func test(_ pattern: String, regex: PatternTesterFields.Regex) async -> Outcome {
-    guard PatternRegex.isSafe(pattern) else { return .invalid }
-
     let samples = regex.shouldMatch + regex.shouldNotMatch
 
     guard
       let result = try? await page.call(
-        "return await run({ flags: 'u', samples, source })",
-        arguments: ["samples": samples, "source": pattern]) as? [String: Any],
+        """
+        try { new RegExp(source, "u"); } catch { return { stop: "unfinished" }; }
+        return safe ? await run({ flags: "u", samples, source }) : { stop: "unsafe" };
+        """,
+        arguments: ["safe": PatternRegex.isSafe(pattern), "samples": samples, "source": pattern]
+      ) as? [String: Any],
       let stop = result["stop"] as? String, stop != "unavailable"
     else {
       return .unavailable
     }
 
-    guard stop == "done", let matches = result["matches"] as? [Any] else { return .invalid }
+    if stop == "unfinished" { return .unfinished }
+    guard stop == "done", let matches = result["matches"] as? [Any] else { return .unsafe }
 
     let results = zip(samples, matches).enumerated().map { index, item in
       let (sample, found) = item
@@ -258,18 +262,26 @@ enum PatternFormula {
     String(formula.trimmingCharacters(in: ActivityExpression.whitespace).trimmingPrefix("="))
   }
 
+  fileprivate static func notation(for names: [String]) -> ActivityExpression.Notation {
+    !names.isEmpty && names.allSatisfy { $0.wholeMatch(of: /[A-Za-z]{1,3}[0-9]+/) != nil }
+      ? .spreadsheet : .math
+  }
+
   static func readFormula(_ formula: String, names: [String]) -> Reading {
     let source = source(formula)
 
     do {
-      let parsed = try ActivityExpression.parse(source, writtenNames: names)
+      let parsed = try ActivityExpression.parse(
+        source, writtenNames: names, notation: notation(for: names))
       if let unknown = parsed.names.first(where: { !names.contains($0) }) {
         return .unknownName(unknown)
       }
       return .readable
     } catch {
       if error.offset < source.utf16.count {
-        let prefix = String(decoding: source.utf16.prefix(error.offset), as: UTF16.self)
+        let typed = formula.trimmingCharacters(in: ActivityExpression.whitespace)
+        let signLength = typed.utf16.count - source.utf16.count
+        let prefix = String(decoding: typed.utf16.prefix(signLength + error.offset), as: UTF16.self)
         let last = prefix.unicodeScalars.lastIndex { !ActivityExpression.whitespace.contains($0) }
         let readUpTo = last.map { String(prefix.unicodeScalars[...$0]) } ?? ""
         return .unreadable(readUpTo: readUpTo)
@@ -282,8 +294,9 @@ enum PatternFormula {
   }
 
   static func test(_ formula: String, formula fields: PatternTesterFields.Formula) -> [Result] {
-    let names = fields.examples.first.map { Array($0.values.keys) } ?? []
-    let parsed = try? ActivityExpression.parse(source(formula), writtenNames: names)
+    let names = fields.names
+    let parsed = try? ActivityExpression.parse(
+      source(formula), writtenNames: names, notation: notation(for: names))
 
     return fields.examples.map { example in
       let value = parsed?.evaluate(variables: example.values)

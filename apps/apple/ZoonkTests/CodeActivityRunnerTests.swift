@@ -63,8 +63,16 @@ struct CodeActivityRunnerTests {
 
     let solved = try #require(await preview.test("^\\d{5}(-\\d{4})?$", regex: regex).results)
     #expect((solved.shouldMatch + solved.shouldNotMatch).allSatisfy { $0.passes })
-    #expect(await preview.test("(\\d+)+", regex: regex).isInvalid, "an unsafe pattern doesn't run")
-    #expect(await preview.test("(", regex: regex).isInvalid, "a pattern that doesn't compile")
+    guard case .unsafe = await preview.test("(\\d+)+", regex: regex) else {
+      Issue.record("Expected a valid but unsafe pattern")
+      return
+    }
+    for pattern in ["(", "(\\d+)+[", #"\q"#] {
+      guard case .unfinished = await preview.test(pattern, regex: regex) else {
+        Issue.record("Expected a pattern JavaScript cannot compile with the u flag: \(pattern)")
+        return
+      }
+    }
 
     let results = try #require(await preview.test("\\d{5}", regex: regex).results)
     #expect(results.shouldMatch.map(\.match) == [0..<5, 0..<5])
@@ -74,7 +82,12 @@ struct CodeActivityRunnerTests {
       try regexFields(shouldMatch: ["aab"], shouldNotMatch: [String(repeating: "a", count: 32)]))
     let started = ContinuousClock.now
 
-    #expect(await preview.test(String(repeating: "a*", count: 12) + "b", regex: runaway).isInvalid)
+    guard
+      case .unsafe = await preview.test(String(repeating: "a*", count: 12) + "b", regex: runaway)
+    else {
+      Issue.record("Expected a timed-out pattern to be unsafe")
+      return
+    }
     let stopped = ContinuousClock.now
     #expect(stopped - started < .seconds(3))
 
@@ -163,12 +176,5 @@ struct CodeActivityRunnerTests {
       long
         == .done(
           SQLResult(columns: ["text"], rows: [[.string(String(repeating: "x", count: 10_000))]])))
-  }
-}
-
-extension PatternRegexPreview.Outcome {
-  fileprivate var isInvalid: Bool {
-    if case .invalid = self { return true }
-    return false
   }
 }

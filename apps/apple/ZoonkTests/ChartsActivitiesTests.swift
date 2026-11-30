@@ -10,6 +10,10 @@ final class ChartsActivitiesTests: XCTestCase {
     let cases: [(String, [String], PatternFormula.Reading)] = [
       ("5(p + 2)", ["p"], .readable),
       ("=A1*(1+B1)", ["A1", "B1"], .readable),
+      ("=A1(1+B1)", ["A1", "B1"], .unreadable(readUpTo: "=A1")),
+      ("=A1(", ["A1", "B1"], .unreadable(readUpTo: "=A1")),
+      ("  =A1*(1+B1))  ", ["A1", "B1"], .unreadable(readUpTo: "=A1*(1+B1)")),
+      ("=A1B1", ["A1", "B1"], .unknownName("A1B1")),
       ("5(x + 2)", ["p"], .unknownName("x")),
       ("z+a", ["p"], .unknownName("a")),
       ("5*(p + 2", ["p"], .openBracket),
@@ -475,8 +479,16 @@ final class ChartsActivitiesTests: XCTestCase {
       return XCTFail("A formula tester")
     }
 
-    XCTAssertTrue(PatternFormula.test("=A1*(1+B1)", formula: formula).allSatisfy(\.passes))
+    let rows = PatternFormula.test("=a1*(1+b1)", formula: formula)
+    XCTAssertEqual(rows[0].value ?? .nan, 120, accuracy: 1e-10)
+    XCTAssertTrue(rows.allSatisfy(\.passes))
     XCTAssertFalse(PatternFormula.test("A1*B1", formula: formula).allSatisfy(\.passes))
+
+    for source in ["A1(1+B1)", "A1×(1+B1)", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π", "A1²", "A1B1"]
+    {
+      XCTAssertEqual(
+        PatternFormula.test(source, formula: formula).map(\.value), [nil, nil], source)
+    }
   }
 
   func testAreaModelSplitsKeepTheirParts() {

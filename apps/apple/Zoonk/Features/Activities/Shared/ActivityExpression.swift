@@ -63,13 +63,22 @@ enum ActivityExpression {
     }
   }
 
-  static func parse(_ source: String, writtenNames: [String]? = nil) throws(ReadError) -> Parsed {
+  enum Notation {
+    case math
+    case spreadsheet
+  }
+
+  static func parse(
+    _ source: String, writtenNames: [String]? = nil, notation: Notation = .math
+  ) throws(ReadError) -> Parsed {
     let length = source.utf16.count
     guard length <= maxLength else { throw ReadError(offset: maxLength) }
 
-    var tokens = try tokenize(source, writtenNames: writtenNames)
+    var tokens = try tokenize(
+      source, writtenNames: writtenNames,
+      allowsWrittenSymbols: writtenNames != nil && notation == .math)
     if let writtenNames {
-      tokens = joinWrittenFactors(tokens, names: writtenNames)
+      tokens = readWrittenTokens(tokens, names: writtenNames, notation: notation)
     }
 
     var parser = Parser(tokens: tokens, end: length)
@@ -102,9 +111,9 @@ enum ActivityExpression {
     let offset: Int
   }
 
-  private static func tokenize(_ source: String, writtenNames: [String]?) throws(ReadError)
-    -> [PositionedToken]
-  {
+  private static func tokenize(
+    _ source: String, writtenNames: [String]?, allowsWrittenSymbols: Bool
+  ) throws(ReadError) -> [PositionedToken] {
     var tokens: [PositionedToken] = []
     let scalars = source.unicodeScalars
     var index = scalars.startIndex
@@ -142,10 +151,10 @@ enum ActivityExpression {
       } else if "(),*+/^-".contains(character) {
         found = [.symbol(character)]
         end = next
-      } else if writtenNames != nil, let symbol = writtenSymbols[character] {
+      } else if allowsWrittenSymbols, let symbol = writtenSymbols[character] {
         found = [symbol]
         end = next
-      } else if writtenNames != nil,
+      } else if allowsWrittenSymbols,
         let match = rest.prefixMatch(of: #/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/#.matchingSemantics(.unicodeScalar)),
         let value = Double(match.output.compactMap(\.wholeNumberValue).map(String.init).joined())
       {
@@ -182,13 +191,14 @@ enum ActivityExpression {
     }
   }
 
-  private static func resolve(_ name: String, names: [String]) -> [String] {
+  private static func resolve(_ name: String, names: [String], notation: Notation) -> [String] {
     if names.contains(name) || constant(name) != nil || functions[name.lowercased()] != nil {
       return [name]
     }
 
     let sameLetters = names.filter { $0.lowercased() == name.lowercased() }
     if sameLetters.count == 1 { return sameLetters }
+    guard notation == .math else { return [name] }
 
     // Keep at most two splits per suffix. Two are enough to establish ambiguity.
     var splits: [String.Index: [[String]]] = [name.endIndex: [[]]]
@@ -207,15 +217,17 @@ enum ActivityExpression {
     return matches.count == 1 ? matches[0] : [name]
   }
 
-  private static func joinWrittenFactors(_ tokens: [PositionedToken], names: [String])
-    -> [PositionedToken]
-  {
+  private static func readWrittenTokens(
+    _ tokens: [PositionedToken], names: [String], notation: Notation
+  ) -> [PositionedToken] {
     let resolved = tokens.flatMap { positioned in
       guard case .identifier(let name) = positioned.token else { return [positioned] }
-      return resolve(name, names: names).map {
+      return resolve(name, names: names, notation: notation).map {
         PositionedToken(token: .identifier($0), offset: positioned.offset)
       }
     }
+
+    guard notation == .math else { return resolved }
 
     var joined: [PositionedToken] = []
     for current in resolved {
@@ -326,8 +338,9 @@ enum ActivityExpression {
       case .identifier(let name):
         index += 1
         let function = name.lowercased()
-        if take("(") {
-          guard let spec = functions[function] else { throw start }
+        if current == .symbol("(") {
+          guard let spec = functions[function] else { throw error }
+          index += 1
           let arguments = try arguments(depth: depth + 1)
           guard (spec.minArguments...spec.maxArguments).contains(arguments.count) else {
             throw start
