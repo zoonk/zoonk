@@ -579,6 +579,26 @@ describe("a code runner in a language our servers run", () => {
       }
     });
 
+    it("keeps a character from beyond the basic plane whole after a line's indentation", async () => {
+      const mathLine = {
+        ...javaRunner,
+        fields: {
+          ...javaRunner.fields,
+          solution: javaRunner.fields.solution.replace("    }", "        𝑥̂ = 1;\n    }"),
+          starterCode: javaRunner.fields.starterCode.replace("    }", "        𝑥̂ = 1;\n    }"),
+        },
+      };
+
+      openJava(async () => printed("Hello\n"), mathLine);
+      await expect.element(page.getByText("Main.java")).toBeVisible();
+      const line = document.querySelectorAll('[data-slot="code-line"]')[3];
+      const runs = [...(line?.querySelectorAll("span") ?? [])].map((run) => run.textContent ?? "");
+
+      expect(line?.textContent).toContain("𝑥̂ = 1;");
+      expect(runs.every((run) => run.isWellFormed())).toBe(true);
+      expect(runs.some((run) => run.endsWith("𝑥̂"))).toBe(true);
+    });
+
     it("keeps each level's depth and whole words at 200% text", async () => {
       await page.viewport(390, 844);
       document.documentElement.style.fontSize = "200%";

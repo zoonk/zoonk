@@ -38,6 +38,13 @@ function splitTokens(
   return [head, tail];
 }
 
+const CHARACTERS = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** The first character as a reader sees it: a letter outside the BMP or one with its accents. */
+function firstCharacterLength(text: string): number {
+  return CHARACTERS.segment(text)[Symbol.iterator]().next().value?.segment.length ?? 0;
+}
+
 /** A field's runs as `gluedIndent` spells its text. */
 export function gluedTokens(tokens: readonly CodeToken[]): readonly CodeToken[] {
   const glued = gluedIndent(tokens.map((token) => token.text).join(""));
@@ -91,13 +98,14 @@ export function CodeTokens({
     return <span> </span>;
   }
 
-  const indent = indentLength(tokens.map((token) => token.text).join(""));
+  const text = tokens.map((token) => token.text).join("");
+  const indent = indentLength(text);
 
   if (field || indent === 0) {
     return <Runs field={field} tokens={tokens} />;
   }
 
-  const [head, tail] = splitTokens(tokens, indent + 1);
+  const [head, tail] = splitTokens(tokens, indent + firstCharacterLength(text.slice(indent)));
 
   return (
     <>
