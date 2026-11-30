@@ -3,12 +3,16 @@ import SwiftUI
 /// Every `DisclosureGroup` ends its label with the app's fold `DisclosureChevron`, down and turned
 /// up while open, where the system's points forward in the ink tint, heavier than a
 /// `NavigationLink` row's.
-/// What it opens follows indented, as the system's does; in a list, as rows of their own.
+/// What it opens follows indented, as the system's does; in a list, as rows of their own, whose
+/// hairlines start at the indent under a row with a mark.
 struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
   var opensUnderLabel = false
+  /// The fold is a list of its own under the rows above it, its row and what it opens one entry
+  /// in it: no hairline joins its row to the rows above or to its own.
+  var startsList = false
 
   func makeBody(configuration: Configuration) -> some View {
-    Fold(configuration: configuration, opensUnderLabel: opensUnderLabel)
+    Fold(configuration: configuration, opensUnderLabel: opensUnderLabel, startsList: startsList)
   }
 }
 
@@ -18,11 +22,16 @@ extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   /// For a row with a mark that holds rows with marks, as main's path holds a phase's chapters:
   /// what it opens starts its marks where the row's words start.
   static var foldUnderLabel: Self { Self(opensUnderLabel: true) }
+
+  /// `foldUnderLabel` as a list of its own under the rows above, as main's lessons outside the
+  /// plan fold under the plan's.
+  static var foldUnderLabelStartingList: Self { Self(opensUnderLabel: true, startsList: true) }
 }
 
 private struct Fold: View {
   let configuration: DisclosureGroupStyleConfiguration
   let opensUnderLabel: Bool
+  let startsList: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.rowIndent) private var rowIndent
@@ -56,13 +65,18 @@ private struct Fold: View {
     .accessibilityValue(
       configuration.isExpanded
         ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
-        : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
+        : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
+    )
+    .listRowSeparator(startsList ? .hidden : .automatic)
 
     if configuration.isExpanded {
+      let separatorStart = opensUnderLabel ? contentIndent : 0
+
       // A style's content gets the system's style back, so a fold inside one keeps this one.
       configuration.content
         .disclosureGroupStyle(.fold)
         .padding(.leading, contentIndent)
+        .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)
         .layoutNest()
     }

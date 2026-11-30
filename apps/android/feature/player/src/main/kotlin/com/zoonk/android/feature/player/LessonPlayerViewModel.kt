@@ -63,7 +63,6 @@ import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.ChapterLesson
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
@@ -1296,16 +1295,10 @@ class LessonPlayerViewModel(
         if (sessions.current == session) mutableEnding.value = ending
     }
 
-    /** Main's: the first lesson after this one in its chapter that the learner hasn't finished. */
     private suspend fun nextLessonIn(chapterId: String): String? {
         val goalId = activeGoalId() ?: return null
         val lessons = chapters?.lessons(ChapterKey(UUID.fromString(goalId), UUID.fromString(chapterId))) ?: return null
-        val index = lessons.indexOfFirst { it.lessonId.toString() == lessonId }
-        return lessons
-            .drop(index + 1)
-            .firstOrNull { it.state != ChapterLesson.State.DONE }
-            ?.lessonId
-            ?.toString()
+        return nextPlannedLesson(lessons, lessonId)?.lessonId?.toString()
     }
 
     /** The work for one learner's run, cancelled when another session opens the lesson. */

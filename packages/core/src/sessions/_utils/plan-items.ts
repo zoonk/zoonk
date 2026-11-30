@@ -95,7 +95,7 @@ export type CheckedLanguageGoal = { id: string };
 
 export type CompletedLessonItems = { languageGoals: CheckedLanguageGoal[]; planItemIds: string[] };
 
-/** Completes all owned plan occurrences of the lesson; scheduleLessonCanDos must run after commit for returned language goals. */
+/** Completes all owned plan occurrences of the lesson, set-aside ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
 export async function completeLessonPlanItems(
   tx: TransactionClient,
   { lessonId, now, userId }: { lessonId: string; now: Date; userId: string },
@@ -112,7 +112,7 @@ export async function completeLessonPlanItems(
     select: { id: true, kind: true, lessonId: true, phase: true, planId: true },
     where: {
       OR: [
-        { status: "todo" },
+        { status: { in: ["todo", "skipped"] } },
         { id: { in: provisional.map((item) => item.id) }, status: "testedOut" },
       ],
       lessonId,

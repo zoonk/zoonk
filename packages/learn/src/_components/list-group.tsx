@@ -248,12 +248,15 @@ export function ListRowNumberedTitle({
   children,
   className,
   description,
+  highest,
   number,
   textClassName,
 }: {
   children: React.ReactNode;
   className?: string;
   description?: React.ReactNode;
+  /** The list's highest number: shorter numbers pad to its width, so every title starts on one edge. */
+  highest?: number;
   number: number;
   textClassName?: string;
 }) {
@@ -263,7 +266,7 @@ export function ListRowNumberedTitle({
         className="text-muted-foreground flex h-5 shrink-0 items-center font-mono text-xs whitespace-pre tabular-nums"
         data-slot="list-row-lead"
       >
-        {`${number}. `}
+        {`${number}. `.padStart(String(highest ?? number).length + 2)}
       </span>
       <span className="flex min-w-0 flex-col">
         <ListRowTitle className={textClassName}>{children}</ListRowTitle>

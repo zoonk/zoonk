@@ -50605,6 +50605,16 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "plan": {
+                  "type": "string",
+                  "enum": [
+                    "planned",
+                    "setAside",
+                    "notPlanned",
+                    "__unknown_api_value__"
+                  ],
+                  "description": "Where the learner's plan has it, as `ChapterLesson.plan` says: `planned` and `setAside` count in the Plan's unit row, `notPlanned` is one the plan leaves out"
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -50613,7 +50623,7 @@
                     "upcoming",
                     "__unknown_api_value__"
                   ],
-                  "description": "`next`: the one to open next, the lesson Today opens next when it's in this unit, else the plan's next"
+                  "description": "`next`: the one to open next, always a `planned` one: the lesson Today opens next when it's in this unit, else the plan's next"
                 },
                 "title": {
                   "type": "string"
@@ -50627,6 +50637,7 @@
                 "done",
                 "lessonId",
                 "minutes",
+                "plan",
                 "state",
                 "title",
                 "written"
@@ -93927,6 +93938,16 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "setAside",
+              "notPlanned",
+              "__unknown_api_value__"
+            ],
+            "description": "Where the learner's plan has it: `planned` counts in the Plan's chapter row; `setAside` still counts there but has no day, to keep the plan's date; `notPlanned` is a lesson the plan leaves out, which the learner can still study. Every lesson is `planned` when the goal has no plan or plans the whole chapter"
+          },
           "skillIds": {
             "type": "array",
             "items": {
@@ -93944,7 +93965,7 @@
               "upcoming",
               "__unknown_api_value__"
             ],
-            "description": "`next` is the lesson to open now; at most one lesson has it"
+            "description": "`next` is the lesson to open now, always a `planned` one; at most one lesson has it"
           },
           "title": {
             "type": "string"
@@ -93957,6 +93978,7 @@
         "required": [
           "lessonId",
           "minutes",
+          "plan",
           "skillIds",
           "state",
           "title",

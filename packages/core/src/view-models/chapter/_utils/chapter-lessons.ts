@@ -2,8 +2,7 @@ import "server-only";
 import { type Lesson, type PlanItem, prisma } from "@zoonk/db";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../../library/lessons/lesson-minutes";
-import { isWorkFinished } from "../../../plans/_utils/work-progress";
-import { findUpNextLessonId } from "../../_utils/up-next-lesson";
+import { buildPlanLessonRows } from "../../_utils/plan-lesson-rows";
 import { type ChapterView } from "../chapter-contract";
 
 type ChapterItem = Pick<PlanItem, "chapterId" | "kind" | "lessonId" | "status">;
@@ -44,46 +43,19 @@ export async function loadChapterLessons(chapterId: string): Promise<ChapterLess
   }));
 }
 
-/** Counts studied skills while a chapter is ahead, consistent with session lesson selection. */
-function isLessonDone({
-  chapterItem,
-  lesson,
-  lessonItem,
-  studied,
-}: {
-  chapterItem: ChapterItem | undefined;
-  lesson: ChapterLessonRow;
-  lessonItem: ChapterItem | undefined;
-  studied: ReadonlySet<string>;
-}): boolean {
-  if (lessonItem) {
-    return isWorkFinished(lessonItem.status);
-  }
-
-  if (chapterItem && isWorkFinished(chapterItem.status)) {
-    return true;
-  }
-
-  return lesson.skillIds.length > 0 && lesson.skillIds.every((skillId) => studied.has(skillId));
-}
-
-function getLessonState({ isDone, isNext }: { isDone: boolean; isNext: boolean }) {
-  if (isDone) {
-    return "done" as const;
-  }
-
-  return isNext ? ("next" as const) : ("upcoming" as const);
-}
-
-/** Chapter items include all chapter lessons; otherwise only selected lessons, with next selection shared with Today. */
+/** Every lesson of the chapter, split as the Plan counts them, with next selection shared with Today. */
 export function buildChapterLessons({
   chapterId,
+  deadline,
+  finishedLessonIds,
   items,
   lessons,
   sessionLessonIds,
   studied,
 }: {
   chapterId: string;
+  deadline: boolean;
+  finishedLessonIds: ReadonlySet<string>;
   /** The plan's items, in its order. */
   items: readonly ChapterItem[];
   lessons: readonly ChapterLessonRow[];
@@ -91,31 +63,22 @@ export function buildChapterLessons({
   sessionLessonIds: readonly string[];
   studied: ReadonlySet<string>;
 }): ChapterView["lessons"] {
-  const chapterItem = items.find((item) => item.kind === "chapter" && item.chapterId === chapterId);
-
-  const lessonItems = new Map(
-    items.flatMap((item) => (item.lessonId ? [[item.lessonId, item]] : [])),
-  );
-
-  const planned = lessons.filter((lesson) => chapterItem || lessonItems.has(lesson.id));
-
-  const done = planned.map((lesson) =>
-    isLessonDone({ chapterItem, lesson, lessonItem: lessonItems.get(lesson.id), studied }),
-  );
-
-  const nextId = findUpNextLessonId({
-    lessons: planned.map((lesson, index) => ({ done: done[index] ?? false, lessonId: lesson.id })),
-    planLessonIds: items.flatMap((item) =>
-      item.lessonId && item.status === "todo" ? [item.lessonId] : [],
-    ),
+  const rows = buildPlanLessonRows({
+    chapterId,
+    deadline,
+    finishedLessonIds,
+    items,
+    lessons,
     sessionLessonIds,
+    studiedSkillIds: studied,
   });
 
-  return planned.map((lesson, index) => ({
+  return lessons.map((lesson, index) => ({
     lessonId: lesson.id,
     minutes: lesson.estimatedMinutes,
+    plan: rows[index]?.plan ?? "planned",
     skillIds: lesson.skillIds,
-    state: getLessonState({ isDone: done[index] ?? false, isNext: lesson.id === nextId }),
+    state: rows[index]?.state ?? "upcoming",
     title: lesson.title,
     written: lesson.contentStatus === "completed",
   }));

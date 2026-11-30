@@ -60,7 +60,7 @@ struct ZoonkList<Content: View>: View {
         // No fill of a row's own: the list's surface is the row's, so no row bands across a sheet.
         .listRowBackground(Color.clear)
         .listSectionSeparator(.hidden)
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
         // With a margin of its own, a row's hairline ends where its content does, not at the
         // system's.
         .alignmentGuide(.listRowSeparatorTrailing) {
@@ -90,6 +90,16 @@ extension View {
   func pageColumnFrame() -> some View {
     modifier(PageColumnFrame())
   }
+}
+
+extension HorizontalAlignment {
+  private enum RowSeparatorStart: AlignmentID {
+    static func defaultValue(in context: ViewDimensions) -> CGFloat { 0 }
+  }
+
+  /// Where a `ZoonkList` row's hairline starts, when not at the column's edge: a fold's rows start
+  /// theirs where their content does, as main's `nested-rows` do.
+  static let rowSeparatorStart = HorizontalAlignment(RowSeparatorStart.self)
 }
 
 extension EnvironmentValues {

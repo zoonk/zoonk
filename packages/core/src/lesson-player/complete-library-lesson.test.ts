@@ -903,6 +903,27 @@ describe(completeLibraryLesson, () => {
     ).resolves.toMatchObject({ reps: 2 });
   });
 
+  it("counts a lesson the plan set aside as studied once the learner finishes it outside Today", async () => {
+    const setup = await setupPlayableLesson({ steps: ["explanation"] });
+    const goal = await goalFixture({ timezone: TIME_ZONE, userId: setup.user.id });
+    const plan = await planFixture({ goalId: goal.id });
+
+    const setAside = await planItemFixture({
+      kind: "lesson",
+      lessonId: setup.lesson.id,
+      planId: plan.id,
+      scheduledFor: new Date(Date.now() - 3 * MS_PER_DAY),
+      skillId: setup.skill.id,
+      status: "skipped",
+    });
+
+    await finishStaticLesson(setup.lesson.id);
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: setAside.id } }),
+    ).resolves.toMatchObject({ completedAt: expect.any(Date), status: "done" });
+  });
+
   it("finishes a quick explanation with its lesson, and the tabs move to a goal with a plan", async () => {
     const setup = await setupPlayableLesson({ steps: ["explanation", "check"] });
     const other = await userFixture();

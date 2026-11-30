@@ -5,7 +5,8 @@
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
   /// section names open at that section; `=challenge` plays a case with a chart; `=composer` opens
-  /// the buddy's composer, ready to type in.
+  /// the buddy's composer, ready to type in; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
+  /// lessons out (one of them done).
   struct DebugComponentGallery: ViewModifier {
     /// Also a launch argument (`-ZOONK_DEBUG_GALLERY lists`), which device tools can pass.
     private let section = debugLaunchValue("ZOONK_DEBUG_GALLERY")
@@ -28,6 +29,8 @@
               DebugComposer()
             } else if section == "lessonBar" {
               DebugLessonBar()
+            } else if section == "unitPlan" || section == "unitPlanDone" {
+              DebugUnitPlan(doneLeftOut: section == "unitPlanDone")
             } else if let writing = DebugLessonWait.writing(section) {
               DebugLessonWait(
                 writing: writing, kind: section.hasPrefix("challenge") ? .challenge : .lesson)
