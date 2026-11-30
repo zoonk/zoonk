@@ -28,7 +28,9 @@ import { lockSessionQueue } from "./session-queue-lock";
 import { type StudyBlockView, toStudyBlockView } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";
 
-type ExtraDay = Pick<StudySessionRow, "goal" | "goalId"> & { blocks: readonly DayBlockInput[] };
+type ExtraDay = Pick<StudySessionRow, "endedAt" | "goal" | "goalId"> & {
+  blocks: readonly DayBlockInput[];
+};
 
 async function loadPracticePlan(goalId: string | null) {
   const plan = goalId
@@ -114,11 +116,10 @@ const EXTRA_LESSON_WINDOW = 6;
 
 export type ExtraBlocks = [PlannedBlock, ...PlannedBlock[]];
 
-/** Lessons today already holds, done or skipped by the learner: "Put back today" is their way back. */
 function getHeldToday(session: ExtraDay): Set<string> {
   return new Set(
     session.blocks.flatMap((block) =>
-      block.status === "completed" || isLearnerSkipped(block)
+      block.status === "completed" || (!session.endedAt && isLearnerSkipped(block))
         ? [block.lessonId, readBlockPayload(block).planItemId].filter((id) => id !== null)
         : [],
     ),
