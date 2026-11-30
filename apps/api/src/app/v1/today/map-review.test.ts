@@ -16,7 +16,9 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { mockSession } from "../../../../../../packages/core/src/_test-utils/mock-session";
+import { POST as decideChange } from "../goals/[goalId]/plan/changes/[changeId]/route";
 import { PATCH as editGoal } from "../goals/[goalId]/route";
 import { POST as openDay } from "../goals/[goalId]/study-sessions/route";
 import { POST as finish } from "../study-sessions/[sessionId]/blocks/[blockId]/completions/route";
@@ -213,6 +215,58 @@ describe("exam eve mind map review", () => {
     const reread = await today(goal.id);
 
     expect(reread.session.blocks.filter((block) => block.maps)).toStrictEqual([]);
+  });
+
+  it("brings the map review back when the date move is undone after a question review started", async () => {
+    const { goal } = await setupEve();
+
+    const opened = await openDay(
+      request(`/goals/${goal.id}/study-sessions`, {
+        body: { shownDate: SHOWN_DATE, timeZone: "UTC" },
+      }),
+      { params: Promise.resolve({ goalId: goal.id }) },
+    );
+
+    const day = openedStudyDayResponseSchema.parse(await opened.json());
+    const maps = day.session.blocks.flatMap((block) => (block.maps ? [block.maps] : []));
+    expect(maps).toHaveLength(1);
+
+    const moved = await editGoal(
+      request(`/goals/${goal.id}`, { body: { targetDate: "2026-12-15" }, method: "PATCH" }),
+      { params: Promise.resolve({ goalId: goal.id }) },
+    );
+
+    const { change } = z.object({ change: z.object({ id: z.string() }) }).parse(await moved.json());
+
+    const rebuilt = await today(goal.id);
+    expect(rebuilt.session.blocks.filter((block) => block.maps)).toStrictEqual([]);
+
+    const { id: sessionId } = await prisma.studySession.findFirstOrThrow({
+      where: { goalId: goal.id, localDate: EVE },
+    });
+
+    await studySessionBlockFixture({
+      kind: "review",
+      payload: { skillIds: [] },
+      sessionId,
+      startedAt: NOW,
+      status: "active",
+    });
+
+    const undone = await decideChange(
+      request(`/goals/${goal.id}/plan/changes/${change.id}`, {
+        body: { status: "undone", timeZone: "UTC" },
+      }),
+      { params: Promise.resolve({ changeId: change.id, goalId: goal.id }) },
+    );
+
+    expect(undone.status).toBe(200);
+
+    const back = await today(goal.id);
+
+    expect(back.session.blocks.flatMap((block) => (block.maps ? [block.maps] : []))).toStrictEqual(
+      maps,
+    );
   });
 
   it("offers and starts maps once after a finished mock", async () => {
