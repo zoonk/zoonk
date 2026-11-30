@@ -12,12 +12,23 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { getItemKey } from "../../plans/planner/plan-items";
 import { type PlanSettings } from "../../plans/planner/plan-state";
 import { type SessionPlanItem } from "../../sessions/_utils/session-plan-item";
-import { type BlockCheckpoint, type BlockPayload } from "../../sessions/block-payload";
+import {
+  type BlockCheckpoint,
+  type BlockPayload,
+  isCallCheckpoint,
+  readBlockPayload,
+} from "../../sessions/block-payload";
 import { type PlannedCheckpoint } from "../../sessions/session-builder";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import { getPassMark, getPlannedQuestions, selectCheckpointItems } from "../checkpoint-rules";
+import {
+  MIN_CHECKPOINT_QUESTIONS,
+  getPassMark,
+  getPlannedQuestions,
+  selectCheckpointItems,
+} from "../checkpoint-rules";
 import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
+import { isPhaseChallengeLocked } from "./phase-challenge-access";
 import { isWeeklyCall } from "./weekly-call";
 
 const WEEK_DAYS = 7;
@@ -147,7 +158,7 @@ export async function loadMixedItems({
   };
 }
 
-/** A weekly call not started yet, turned into the week's questions on the skills it was planned on. */
+/** A weekly call not started yet as the week's questions on its planned skills; null when they hold too few to play. */
 export async function loadWeeklyQuiz({
   checkpoint: { call: _call, ...checkpoint },
   examBlueprintId,
@@ -160,13 +171,17 @@ export async function loadWeeklyQuiz({
   now: Date;
   payload: BlockPayload;
   userId: string;
-}): Promise<Pick<StudySessionBlock, "estimatedMinutes"> & { payload: BlockPayload }> {
+}): Promise<(Pick<StudySessionBlock, "estimatedMinutes"> & { payload: BlockPayload }) | null> {
   const { itemIds, minutes } = await loadMixedItems({
     examBlueprintId,
     now,
     skillIds: payload.skillIds,
     userId,
   });
+
+  if (itemIds.length < MIN_CHECKPOINT_QUESTIONS) {
+    return null;
+  }
 
   return {
     estimatedMinutes: Math.max(1, Math.round(minutes)),
@@ -176,6 +191,45 @@ export async function loadWeeklyQuiz({
       itemIds,
     },
   };
+}
+
+export type SavedWeeklyFormat = { call: boolean; plusRequired: boolean };
+
+/**
+ * A saved weekly challenge keeps the format its day was built with. Once Plus lapses, a call not
+ * started yet becomes the week's questions when its skills hold enough, and otherwise stays a call
+ * that needs Plus.
+ */
+export async function readSavedWeeklyFormat({
+  block,
+  goal,
+  readSubscription,
+}: {
+  block: Pick<StudySessionBlock, "kind" | "payload" | "status">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "userId">;
+  readSubscription?: typeof findActiveSubscription;
+}): Promise<SavedWeeklyFormat> {
+  const payload = readBlockPayload(block);
+  const { checkpoint } = payload;
+  const { userId } = goal;
+
+  if (!checkpoint || !isCallCheckpoint({ checkpoint, goalKind: goal.kind })) {
+    return { call: false, plusRequired: false };
+  }
+
+  if (!(await isPhaseChallengeLocked({ block, goalKind: goal.kind, readSubscription, userId }))) {
+    return { call: true, plusRequired: false };
+  }
+
+  const quiz = await loadWeeklyQuiz({
+    checkpoint,
+    examBlueprintId: goal.examBlueprintId,
+    now: new Date(),
+    payload,
+    userId,
+  });
+
+  return quiz ? { call: false, plusRequired: false } : { call: true, plusRequired: true };
 }
 
 export type SessionWeeklyChallenge = {

@@ -1,6 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { findNextWeeklyItem } from "../../../checkpoints/_utils/load-weekly-challenge";
+import {
+  type SavedWeeklyFormat,
+  findNextWeeklyItem,
+} from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
 import { getChallengeAccess } from "../../../checkpoints/challenge-contract";
 import { MIN_CHECKPOINT_QUESTIONS } from "../../../checkpoints/checkpoint-rules";
@@ -8,7 +11,9 @@ import {
   type WeeklyChallengeResult,
   getWeeklyChallenge,
   loadWeeklySize,
+  readTodayWeeklyFormat,
 } from "../../../checkpoints/get-weekly-challenge";
+import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
@@ -37,12 +42,12 @@ function toWeeklyChallenge(result: WeeklyChallengeResult): TodayView["weeklyChal
 /** Use the same authorized selection for the card's date, identity, and funding. */
 async function readSelectedCard({
   item,
-  savedCall,
+  saved,
   selection,
   session,
 }: {
   item: SessionPlanItem;
-  savedCall: boolean | undefined;
+  saved: SavedWeeklyFormat | null;
   selection: SelectedDayPlan;
   session: DayView;
 }): Promise<TodayView["weeklyChallenge"]> {
@@ -66,13 +71,13 @@ async function readSelectedCard({
     conditions: card?.conditions,
     goal,
     item,
-    savedCall,
+    savedCall: saved?.call,
     userId: goal.userId,
   });
 
   return {
     access: getChallengeAccess({
-      plusRequired: isMock && !session.examAccess.includesMockExams,
+      plusRequired: isMock ? !session.examAccess.includesMockExams : Boolean(saved?.plusRequired),
       preparing: card?.preparing,
     }),
     ...size,
@@ -82,6 +87,29 @@ async function readSelectedCard({
     timeLimitMinutes: card?.conditions.timeLimitMinutes ?? null,
     title: item.titleSnapshot.trim() || null,
   };
+}
+
+/** A language day hides a weekly call its learner can't start, so its format comes from the saved day. */
+function readHiddenWeeklyFormat({
+  item,
+  selection,
+  timeZone,
+}: {
+  item: SessionPlanItem;
+  selection: SelectedDayPlan;
+  timeZone: string | undefined;
+}): Promise<SavedWeeklyFormat | null> {
+  const { goal } = selection.context;
+
+  if (goal.kind !== "language" || !item.id) {
+    return Promise.resolve(null);
+  }
+
+  return readTodayWeeklyFormat({
+    goal,
+    planItemId: item.id,
+    timeZone: getAnswerTimeZone({ goal, timeZone }),
+  });
 }
 
 /** Internal: Today already resolved the owned goal and its authoritative day. */
@@ -133,7 +161,13 @@ export async function readTodayWeeklyChallenge({
     };
   }
 
-  return selection
-    ? readSelectedCard({ item, savedCall: block?.checkpoint?.call, selection, session })
-    : toWeeklyChallenge(await getWeeklyChallenge({ goalId, timeZone }));
+  if (!selection) {
+    return toWeeklyChallenge(await getWeeklyChallenge({ goalId, timeZone }));
+  }
+
+  const saved = block?.checkpoint
+    ? { call: block.checkpoint.call, plusRequired: false }
+    : await readHiddenWeeklyFormat({ item, selection, timeZone });
+
+  return readSelectedCard({ item, saved, selection, session });
 }

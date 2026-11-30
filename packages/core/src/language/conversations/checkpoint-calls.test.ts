@@ -203,13 +203,6 @@ describe("language checkpoint calls", () => {
 
     await connectTestCall(call.conversationId);
 
-    const unstarted = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: readBlockPayload(block),
-      position: 1,
-      sessionId: block.sessionId,
-    });
-
     await prisma.subscription.updateMany({
       data: { status: "canceled" },
       where: { referenceId: user.id },
@@ -227,6 +220,13 @@ describe("language checkpoint calls", () => {
     await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
       challenge: { locked: false },
       status: "ready",
+    });
+
+    const unstarted = await studySessionBlockFixture({
+      kind: "checkpoint",
+      payload: readBlockPayload(block),
+      position: 1,
+      sessionId: block.sessionId,
     });
 
     await expect(

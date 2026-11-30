@@ -13,9 +13,13 @@ import { getExamPrepAccess } from "../sessions/_utils/exam-access";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { getOfferQuestions, readBossOffer } from "./_utils/challenge-offer";
-import { findNextWeeklyItem } from "./_utils/load-weekly-challenge";
+import {
+  type SavedWeeklyFormat,
+  findNextWeeklyItem,
+  readSavedWeeklyFormat,
+} from "./_utils/load-weekly-challenge";
 import { loadMockCard } from "./_utils/mock-card";
-import { isSavedWeeklyCall, isWeeklyCall } from "./_utils/weekly-call";
+import { isWeeklyCall } from "./_utils/weekly-call";
 import { getChallengeAccess } from "./challenge-contract";
 import {
   EXAM_DAY_CHECKLIST,
@@ -73,18 +77,17 @@ export async function loadWeeklySize({
   return { call, questions: call ? 0 : getWeeklyQuestions({ conditions, item }) };
 }
 
-async function readSavedCall({
+/** The format of the item's block on today's saved day, when it holds one. */
+export async function readTodayWeeklyFormat({
   goal,
   planItemId,
   timeZone,
-  userId,
 }: {
-  goal: Pick<Goal, "id" | "kind">;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "userId">;
   planItemId: string;
   timeZone: string;
-  userId: string;
-}): Promise<boolean | undefined> {
-  const day = await readTodayPlanSession(userId, goal.id, timeZone);
+}): Promise<SavedWeeklyFormat | null> {
+  const day = await readTodayPlanSession(goal.userId, goal.id, timeZone);
 
   const block = day?.blocks.find(
     (candidate) =>
@@ -92,13 +95,33 @@ async function readSavedCall({
   );
 
   return block
-    ? isSavedWeeklyCall({
-        block,
-        goalKind: goal.kind,
-        readSubscription: readActiveSubscription,
-        userId,
-      })
-    : undefined;
+    ? readSavedWeeklyFormat({ block, goal, readSubscription: readActiveSubscription })
+    : null;
+}
+
+async function loadSavedWeeklySize({
+  conditions,
+  goal,
+  item,
+  timeZone,
+}: {
+  conditions: MockConditions | null;
+  goal: Parameters<typeof readTodayWeeklyFormat>[0]["goal"] &
+    Parameters<typeof isWeeklyCall>[0]["goal"];
+  item: Pick<PlanItem, "facts" | "id" | "kind">;
+  timeZone: string;
+}) {
+  const saved = await readTodayWeeklyFormat({ goal, planItemId: item.id, timeZone });
+
+  const size = await loadWeeklySize({
+    conditions,
+    goal,
+    item,
+    savedCall: saved?.call,
+    userId: goal.userId,
+  });
+
+  return { plusRequired: Boolean(saved?.plusRequired), size };
 }
 
 export type WeeklyChallengeResult =
@@ -150,14 +173,12 @@ export async function getWeeklyChallenge({
     : null;
 
   const conditions = card?.conditions ?? null;
-  const userId = owned.userId;
-  const savedCall = await readSavedCall({ goal, planItemId: item.id, timeZone, userId });
-  const size = await loadWeeklySize({ conditions, goal, item, savedCall, userId });
+  const { plusRequired, size } = await loadSavedWeeklySize({ conditions, goal, item, timeZone });
 
   return {
     challenge: {
       access: getChallengeAccess({
-        plusRequired: isMock && !access.includesMockExams,
+        plusRequired: isMock ? !access.includesMockExams : plusRequired,
         preparing: card?.preparing,
       }),
       brainPower: BRAIN_POWER_BONUS.weeklyChallenge,

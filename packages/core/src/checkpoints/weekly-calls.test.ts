@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -26,8 +27,10 @@ import {
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { getTodayView } from "../view-models/today/get-today-view";
+import { CHECKPOINT_QUESTIONS } from "./checkpoint-rules";
 import { getChallenge } from "./get-challenge";
 import { getWeeklyChallenge } from "./get-weekly-challenge";
+import { startChallenge } from "./start-challenge";
 
 function plusFixture(userId: string) {
   return prisma.subscription.create({
@@ -64,6 +67,16 @@ async function readTodayWeekly({ goalId, planItemId }: { goalId: string; planIte
     block: today.today.session.blocks.find((block) => block.planItemId === planItemId),
     card: today.today.weeklyChallenge,
   };
+}
+
+function bankQuestions(skillIds: readonly string[]) {
+  return Promise.all(
+    skillIds.flatMap((skillId) =>
+      Array.from({ length: CHECKPOINT_QUESTIONS }, () =>
+        itemFixture({ content: choiceItemContent(), skillId }),
+      ),
+    ),
+  );
 }
 
 async function weeklyLanguageFixture({ plus, speaking }: { plus: boolean; speaking: number }) {
@@ -266,6 +279,7 @@ describe("the weekly challenge as a call", () => {
 
     expect(readBlockPayload(row).checkpoint).toMatchObject({ call: true });
 
+    await bankQuestions(readBlockPayload(row).skillIds);
     await cancelPlus(user.id);
 
     const preview = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
@@ -295,7 +309,7 @@ describe("the weekly challenge as a call", () => {
 
     await expect(
       startStudyBlock({ blockId: row.id, input: {}, sessionId: row.sessionId }),
-    ).resolves.not.toMatchObject({ status: "plusRequired" });
+    ).resolves.toMatchObject({ status: "ready" });
   });
 
   it("keeps a started weekly call on Today and its screen once Plus lapses", async () => {
@@ -329,6 +343,7 @@ describe("the weekly challenge as a call", () => {
     await prisma.attempt.deleteMany({ where: { userId: user.id } });
     const { row } = await openWeeklyBlock(goal.id);
 
+    await bankQuestions(readBlockPayload(row).skillIds);
     await cancelPlus(user.id);
 
     const preview = await readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
@@ -347,6 +362,58 @@ describe("the weekly challenge as a call", () => {
     });
 
     expect(readBlockPayload(reopened).checkpoint).not.toHaveProperty("call");
+
+    await expect(
+      startStudyBlock({ blockId: row.id, input: {}, sessionId: row.sessionId }),
+    ).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("gives a pending weekly call's time to lessons once Plus lapses when its skills have too few questions for a quiz", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+    const { row } = await openWeeklyBlock(goal.id);
+
+    await cancelPlus(user.id);
+
+    const today = await getTodayStudySession({ goalId: goal.id });
+
+    if (today.status !== "ready") {
+      throw new Error(`Expected today's session, got ${today.status}`);
+    }
+
+    expect(today.session.blocks.some((block) => block.planItemId === weekly.id)).toBe(false);
+
+    expect(today.session.blocks).toContainEqual(
+      expect.objectContaining({ kind: "learn", status: "pending" }),
+    );
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: row.id } }),
+    ).resolves.toMatchObject({
+      payload: expect.objectContaining({ checkpoint: expect.objectContaining({ call: true }) }),
+      status: "pending",
+    });
+
+    await expect(
+      startStudyBlock({ blockId: row.id, input: {}, sessionId: row.sessionId }),
+    ).resolves.toStrictEqual({ status: "plusRequired" });
+
+    const { card } = await readTodayWeekly({ goalId: goal.id, planItemId: weekly.id });
+
+    expect(card).toMatchObject({ access: "plusRequired", call: true, planItemId: weekly.id });
+
+    await expect(getWeeklyChallenge({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      challenge: { access: "plusRequired", call: true, planItemId: weekly.id },
+      status: "ready",
+    });
+
+    await expect(getChallenge({ input: {}, planItemId: weekly.id })).resolves.toMatchObject({
+      challenge: { blockId: row.id, call: { level: "A2" }, locked: true },
+      status: "ready",
+    });
+
+    await expect(startChallenge({ input: {}, planItemId: weekly.id })).resolves.toStrictEqual({
+      status: "plusRequired",
+    });
   });
 
   it("keeps a saved quiz a quiz when the learner upgrades mid-day", async () => {

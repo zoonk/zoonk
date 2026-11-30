@@ -31,11 +31,7 @@ class RefillInputsChangedError extends Error {
   override name = "RefillInputsChangedError";
 }
 
-function isWeekly(block: StudySessionBlock): boolean {
-  return readBlockPayload(block).checkpoint?.kind === "weekly";
-}
-
-function toWeeklyQuizzes({
+async function toWeeklyQuizzes({
   calls,
   goal,
 }: {
@@ -44,7 +40,7 @@ function toWeeklyQuizzes({
 }): Promise<EntitlementRefill["quizzes"]> {
   const now = new Date();
 
-  return Promise.all(
+  const quizzes = await Promise.all(
     calls.flatMap((call) => {
       const payload = readBlockPayload(call);
       const { checkpoint } = payload;
@@ -59,9 +55,11 @@ function toWeeklyQuizzes({
         now,
         payload,
         userId: goal.userId,
-      }).then((quiz) => ({ ...call, ...quiz }));
+      }).then((quiz) => (quiz ? { ...call, ...quiz } : null));
     }),
   );
+
+  return quizzes.filter((quiz) => quiz !== null);
 }
 
 /** Only an entitlement lapse may refill an already-shown day; preview and Open must share the plan. */
@@ -112,8 +110,10 @@ export async function planEntitlementLapseRefill({
 
   const keptIds = new Set(kept.map((block) => block.id));
   const locked = session.blocks.filter((block) => !keptIds.has(block.id));
-  const calls = locked.filter((block) => isWeekly(block));
-  const lockedIds = locked.filter((block) => !isWeekly(block)).map((block) => block.id);
+  const quizzes = await toWeeklyQuizzes({ calls: locked, goal });
+
+  const quizIds = new Set(quizzes.map((block) => block.id));
+  const lockedIds = locked.filter((block) => !quizIds.has(block.id)).map((block) => block.id);
 
   const replaced = new Set(
     session.blocks.flatMap((block) => readBlockPayload(block).entitlementReplacementFor),
@@ -121,7 +121,7 @@ export async function planEntitlementLapseRefill({
 
   const replacesTime = !lockedIds.every((id) => replaced.has(id));
 
-  if (!replacesTime && calls.length === 0) {
+  if (!replacesTime && quizzes.length === 0) {
     return null;
   }
 
@@ -133,8 +133,6 @@ export async function planEntitlementLapseRefill({
   if (!basis) {
     return null;
   }
-
-  const quizzes = await toWeeklyQuizzes({ calls, goal });
 
   const { blocks: planned, plannedMinutes } = replacesTime
     ? await planRestOfDayWithPlan({
@@ -155,7 +153,6 @@ export async function planEntitlementLapseRefill({
     return null;
   }
 
-  const quizIds = new Set(quizzes.map((block) => block.id));
   const firstPosition = Math.max(-1, ...session.blocks.map((block) => block.position)) + 1;
 
   return {
@@ -179,7 +176,7 @@ export async function planEntitlementLapseRefill({
             session.blocks.filter((block) => !keptIds.has(block.id) && !quizIds.has(block.id)),
           )
         : session.plannedMinutes -
-          sumBlockMinutes(calls.filter((block) => quizIds.has(block.id))) +
+          sumBlockMinutes(locked.filter((block) => quizIds.has(block.id))) +
           sumBlockMinutes(quizzes),
     quizzes,
   };
