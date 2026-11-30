@@ -5,6 +5,9 @@ import {
   CodeLineNumber,
   CodeTokens,
   codeIndent,
+  gluedIndent,
+  gluedTokens,
+  ungluedIndent,
   wrapIndent,
 } from "@zoonk/learn/code/code-listing";
 import { type CodeToken, codeLineText, highlightCode } from "@zoonk/learn/code/highlight-code";
@@ -31,7 +34,8 @@ export function ActivityCodeLineInput({
   tokens: readonly CodeToken[];
   value: string;
 }) {
-  const kept = useKeptTyping({ value });
+  const shown = gluedIndent(value);
+  const kept = useKeptTyping({ value: shown });
   const hang = wrapIndent(codeIndent(value));
 
   return (
@@ -41,7 +45,7 @@ export function ActivityCodeLineInput({
         className="col-start-1 row-start-1 wrap-anywhere whitespace-pre-wrap"
         style={hang}
       >
-        <CodeTokens field tokens={tokens} />
+        <CodeTokens field tokens={gluedTokens(tokens)} />
       </span>
 
       {/* Reaches a 44 px tap target into the rows around it, so its own row keeps one line height. */}
@@ -53,11 +57,11 @@ export function ActivityCodeLineInput({
           FIELD_RESET,
           "relative z-10 -my-(--target-pad) w-full py-(--target-pad) wrap-anywhere whitespace-pre-wrap [--target-pad:max(0px,calc((44px-1lh)/2))]",
         )}
-        onChange={(event) => onChange(event.target.value.replaceAll(/[\r\n]/gu, ""))}
+        onChange={(event) => onChange(ungluedIndent(event.target.value.replaceAll(/[\r\n]/gu, "")))}
         rows={1}
         spellCheck={false}
         style={hang}
-        value={value}
+        value={shown}
         {...props}
         {...kept}
       />

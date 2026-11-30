@@ -2,14 +2,14 @@ import { findLanguage } from "@zoonk/core/library/activities/programs/program-la
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Fragment } from "react";
-import { BreakPoint, breaksBetween, withBreakPoints, withWordBreakPoints } from "./code-breaks";
+import { withWordBreakPoints } from "./code-breaks";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
-import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
+import { CodeTokens } from "./code-tokens";
+import { codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
-import { type CodeTokenKind } from "./syntax-scanner";
 
-export { codeIndent, wrapIndent } from "./code-indent";
+export { codeIndent, gluedIndent, ungluedIndent, wrapIndent } from "./code-indent";
+export { CodeTokens, gluedTokens } from "./code-tokens";
 
 /**
  * Code is set a step under the text around it, as a table is (`text-block`). Every character is one
@@ -21,15 +21,6 @@ const CODE_TEXT = "font-mono text-block tracking-normal text-wrap [tab-size:4]";
 /** Code with a field in it: below 16px, iOS zooms in when the field takes focus. */
 export const CODE_FIELD_TEXT =
   "font-mono text-base leading-7 tracking-normal text-wrap sm:text-sm sm:leading-6 [tab-size:4]";
-
-const TOKEN_CLASSES: Record<CodeTokenKind, string> = {
-  builtin: "text-viz-secondary-text",
-  comment: "text-muted-foreground italic",
-  keyword: "text-viz-accent-text",
-  number: "text-viz-highlight-text",
-  plain: "",
-  string: "text-viz-highlight-text",
-};
 
 const CONTINUATION_ARROW =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>';
@@ -58,36 +49,6 @@ function SnippetContinuationMarks({ indent }: { indent: number }) {
       }}
     />
   );
-}
-
-/**
- * A line's colored runs. A `field`'s mirror wraps exactly where the field's own text does, so it
- * gets no extra break points.
- */
-export function CodeTokens({
-  field = false,
-  tokens,
-}: {
-  field?: boolean;
-  tokens: readonly CodeToken[];
-}) {
-  if (tokens.length === 0) {
-    return <span> </span>;
-  }
-
-  return tokens.map((token, index) => {
-    const key = `${index}:${token.text}`;
-    const breaksBefore = !field && breaksBetween(tokens[index - 1]?.text ?? "", token.text);
-
-    return (
-      <Fragment key={key}>
-        {breaksBefore && <BreakPoint />}
-        <span className={TOKEN_CLASSES[token.kind]}>
-          {token.kind === "plain" && !field ? withBreakPoints(token.text) : token.text}
-        </span>
-      </Fragment>
-    );
-  });
 }
 
 /**

@@ -195,20 +195,23 @@ msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime}을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
+#. In a code exercise's output box while the program is being started.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "evmUu7"
-msgid "Getting {runtime} ready…"
-msgstr "{runtime}을(를) 준비하고 있어요…"
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "시작하고 있어요…"
 
+#. In a code exercise's output box while the program is being compiled.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "xWwz6u"
-msgid "Compiling your code…"
-msgstr "코드를 컴파일하고 있어요…"
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "컴파일하고 있어요…"
 
+#. In a code exercise's output box while the program runs.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "yP7nBA"
-msgid "Running your code…"
-msgstr "코드를 실행하고 있어요…"
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "실행하고 있어요…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -769,6 +772,11 @@ msgid "Nothing printed"
 msgstr "출력된 내용이 없어요"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "오류"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "출력"
@@ -782,11 +790,6 @@ msgstr "예상 출력"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "코드를 수정했어요. 새 출력 결과를 보려면 다시 실행하세요."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "오류"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"

@@ -17,19 +17,32 @@ import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { type RunProblem } from "../_sandbox/sandbox-run-bar";
 
+/**
+ * What a run is doing (`status`) covers the last output, in its room, until the new one comes, and
+ * wraps at the cell's width rather than scrolling with the output.
+ */
 function OutputCell({
   children,
   className,
   label,
+  status,
 }: {
   children: React.ReactNode;
   className?: string;
   label: string;
+  status?: string | null;
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-0.5 px-3 py-3", className)}>
       <p className="text-muted-foreground text-xs font-medium">{label}</p>
-      <SidewaysScroll label={label}>{children}</SidewaysScroll>
+
+      <div aria-live={status === undefined ? undefined : "polite"} className="grid grid-cols-1">
+        <div className={cn("min-w-0 [grid-area:1/1]", status && "invisible")}>
+          <SidewaysScroll label={label}>{children}</SidewaysScroll>
+        </div>
+
+        {status && <p className="text-muted-foreground py-1 text-sm [grid-area:1/1]">{status}</p>}
+      </div>
     </div>
   );
 }
@@ -118,18 +131,35 @@ function PrintedOutput({
   );
 }
 
-/** What a run is doing covers the last output, in its room, until the new one comes. */
-function RunningOutput({ children, status }: { children: React.ReactNode; status: string | null }) {
+/** What the program printed to its errors when no line says it, and the likely mistake behind it. */
+function ProgramNotes({ mistake, run }: { mistake: string | null; run: ProgramRun }) {
+  const t = useExtracted();
+
   return (
-    <div aria-live="polite" className="grid">
-      <div className={cn("[grid-area:1/1]", status && "invisible")}>{children}</div>
-      {status && <p className="text-muted-foreground py-1 text-sm [grid-area:1/1]">{status}</p>}
-    </div>
+    <>
+      {run.errorOutput && (run.error?.line ?? null) === null && (
+        <SidewaysScroll label={t("Error")}>
+          <pre className="text-muted-foreground min-w-max font-mono text-xs whitespace-pre">
+            {run.errorOutput}
+          </pre>
+        </SidewaysScroll>
+      )}
+
+      {mistake && (
+        <p className="flex gap-2.5 text-sm leading-relaxed">
+          <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
+          <span>
+            <NotQuiteLead /> <LessonRichText text={mistake} />
+          </span>
+        </p>
+      )}
+    </>
   );
 }
 
 export function CodeRunnerOutput({
   expectedOutput,
+  isRunning,
   isStale,
   language,
   matches,
@@ -139,6 +169,7 @@ export function CodeRunnerOutput({
   status,
 }: {
   expectedOutput: string | null;
+  isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
   matches: boolean;
@@ -150,32 +181,36 @@ export function CodeRunnerOutput({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-3">
+      {/* Side by side while each half has room for its words, at any text size; stacked when not. */}
       <div
         className={cn(
           ACTIVITY_BOX_CLASS,
-          "grid overflow-hidden",
-          expectedOutput !== null && "grid-cols-2",
+          "grid grid-cols-1 overflow-hidden",
+          expectedOutput !== null && "@3xs:grid-cols-2",
         )}
       >
-        <OutputCell className={cn(isStale && run && "opacity-60")} label={t("Output")}>
-          <RunningOutput status={status}>
-            <PrintedOutput
-              hasTarget={expectedOutput !== null && !isStale}
-              matches={matches}
-              run={run}
-            />
-          </RunningOutput>
+        <OutputCell
+          className={cn(isStale && run && "opacity-60")}
+          label={t("Output")}
+          status={status}
+        >
+          <PrintedOutput
+            hasTarget={expectedOutput !== null && !isStale}
+            matches={matches}
+            run={run}
+          />
         </OutputCell>
 
         {expectedOutput !== null && (
-          <OutputCell className="border-l" label={t("Expected")}>
+          <OutputCell className="border-t @3xs:border-t-0 @3xs:border-l" label={t("Expected")}>
             <OutputText text={expectedOutput.trimEnd()} />
           </OutputCell>
         )}
       </div>
 
-      {isStale && run && (
+      {/* A run answers the note, which comes back only if the code changes again after it. */}
+      {isStale && run && !isRunning && (
         <p className="text-muted-foreground text-xs">
           {t("You changed the code. Run it again to see the new output.")}
         </p>
@@ -189,22 +224,7 @@ export function CodeRunnerOutput({
 
       {run && !isStale && !problem && <StopNotice language={language} run={run} />}
 
-      {run?.errorOutput && (run.error?.line ?? null) === null && !isStale && (
-        <SidewaysScroll label={t("Error")}>
-          <pre className="text-muted-foreground min-w-max font-mono text-xs whitespace-pre">
-            {run.errorOutput}
-          </pre>
-        </SidewaysScroll>
-      )}
-
-      {mistake && !isStale && (
-        <p className="flex gap-2.5 text-sm leading-relaxed">
-          <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
-          <span>
-            <NotQuiteLead /> <LessonRichText text={mistake} />
-          </span>
-        </p>
-      )}
+      {run && !isStale && <ProgramNotes mistake={mistake} run={run} />}
     </div>
   );
 }

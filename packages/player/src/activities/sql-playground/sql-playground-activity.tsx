@@ -89,11 +89,7 @@ export function SqlPlaygroundActivity({
     runtimeStatus: runtime.status,
   });
 
-  const status = useRunStatus({
-    isRunning,
-    runtimeName: RUNTIME_NAME,
-    runtimeStatus: runtime.status,
-  });
+  const status = useRunStatus({ isRunning, runtimeStatus: runtime.status });
 
   const failure = state && state.status !== "done" && !isStale ? state : null;
 

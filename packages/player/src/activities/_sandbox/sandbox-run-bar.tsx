@@ -69,18 +69,16 @@ export function useRunProblem({
 
 /**
  * What a run is doing, once it has taken long enough to notice, for the place its result will
- * appear. A run on this device waits only for its runtime to load; one on our servers names its
+ * appear, in words short enough for half a phone's width at any text size. A run on this device waits only for its runtime to load; one on our servers names its
  * phase.
  */
 export function useRunStatus({
   isRunning,
   phase,
-  runtimeName,
   runtimeStatus,
 }: {
   isRunning: boolean;
   phase?: CodeRunPhase;
-  runtimeName: string;
   runtimeStatus: SandboxRuntimeStatus;
 }): string | null {
   const t = useExtracted();
@@ -93,11 +91,20 @@ export function useRunStatus({
 
   switch (current) {
     case "starting":
-      return t("Getting {runtime} ready…", { runtime: runtimeName });
+      return t({
+        description: "In a code exercise's output box while the program is being started.",
+        message: "Starting…",
+      });
     case "compiling":
-      return t("Compiling your code…");
+      return t({
+        description: "In a code exercise's output box while the program is being compiled.",
+        message: "Compiling…",
+      });
     case "running":
-      return t("Running your code…");
+      return t({
+        description: "In a code exercise's output box while the program runs.",
+        message: "Running…",
+      });
     default:
       return current satisfies never;
   }
@@ -132,7 +139,7 @@ export function SandboxRunBar({
 
   if (needsRetry({ problem, runtimeStatus })) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           icon={<RotateCcw aria-hidden="true" />}
           onClick={onRetry}
@@ -146,7 +153,7 @@ export function SandboxRunBar({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         busy={isRunning}
         disabled={!canRun || isRunning}

@@ -100,7 +100,6 @@ export function CodeRunnerActivity({
   const status = useRunStatus({
     isRunning,
     phase: codeRun.phase,
-    runtimeName,
     runtimeStatus: codeRun.runtimeStatus,
   });
 
@@ -200,6 +199,7 @@ export function CodeRunnerActivity({
 
       <CodeRunnerOutput
         expectedOutput={isExploring ? null : fields.expectedOutput}
+        isRunning={isRunning}
         isStale={isStale}
         language={language}
         matches={matches}

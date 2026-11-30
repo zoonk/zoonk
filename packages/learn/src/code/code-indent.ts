@@ -45,6 +45,27 @@ export function wrapIndent(indent: number, hang = 0): React.CSSProperties | unde
   };
 }
 
+const NO_BREAK_SPACE = "\u00A0";
+const INDENT = /^[ \t]*/u;
+const GLUED_INDENT = /^[ \t\u00A0]*/u;
+
+/**
+ * A field's line with its leading spaces as no-break spaces, one for one, so it never wraps between
+ * its indentation and its code: its first row keeps its first word, which breaks inside itself when
+ * it can't fit. `ungluedIndent` turns them back into the spaces the learner typed.
+ */
+export function gluedIndent(text: string): string {
+  return text.replace(INDENT, (indent) => indent.replaceAll(" ", NO_BREAK_SPACE));
+}
+
+export function ungluedIndent(text: string): string {
+  return text.replace(GLUED_INDENT, (indent) => indent.replaceAll(NO_BREAK_SPACE, " "));
+}
+
+export function indentLength(text: string): number {
+  return INDENT.exec(text)?.[0].length ?? 0;
+}
+
 export function deepestIndent(lines: readonly string[]): number {
   return Math.max(0, ...lines.map((line) => codeIndent(line)));
 }

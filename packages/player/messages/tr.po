@@ -195,20 +195,23 @@ msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime} yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
+#. In a code exercise's output box while the program is being started.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "evmUu7"
-msgid "Getting {runtime} ready…"
-msgstr "{runtime} için hazırlık yapıyoruz…"
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "Başlatılıyor…"
 
+#. In a code exercise's output box while the program is being compiled.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "xWwz6u"
-msgid "Compiling your code…"
-msgstr "Kodunu derliyoruz…"
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "Derleniyor…"
 
+#. In a code exercise's output box while the program runs.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "yP7nBA"
-msgid "Running your code…"
-msgstr "Kodunu çalıştırıyoruz…"
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "Çalışıyor…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -769,6 +772,11 @@ msgid "Nothing printed"
 msgstr "Çıktı yok"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "Hata"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "Çıktı"
@@ -782,11 +790,6 @@ msgstr "Beklenen"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "Hata"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"

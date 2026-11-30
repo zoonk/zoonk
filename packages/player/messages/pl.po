@@ -195,20 +195,23 @@ msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "Nie udało się wczytać środowiska: {runtime}. Sprawdź połączenie i spróbuj ponownie."
 
+#. In a code exercise's output box while the program is being started.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "evmUu7"
-msgid "Getting {runtime} ready…"
-msgstr "Przygotowujemy {runtime}…"
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "Uruchamianie…"
 
+#. In a code exercise's output box while the program is being compiled.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "xWwz6u"
-msgid "Compiling your code…"
-msgstr "Kompilujemy twój kod…"
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "Kompilowanie…"
 
+#. In a code exercise's output box while the program runs.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "yP7nBA"
-msgid "Running your code…"
-msgstr "Uruchamiamy twój kod…"
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -769,6 +772,11 @@ msgid "Nothing printed"
 msgstr "Nic nie wypisano"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "Błąd"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "Wynik"
@@ -782,11 +790,6 @@ msgstr "Oczekiwany wynik"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "W kodzie są zmiany. Uruchom go ponownie, aby zobaczyć nowy wynik."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "Błąd"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"

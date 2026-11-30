@@ -1,5 +1,6 @@
 import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/programs/program-languages";
 import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
@@ -76,6 +77,21 @@ const loopRunner = {
   },
 };
 
+const longFirstWord = {
+  ...javaRunner,
+  fields: {
+    ...javaRunner.fields,
+    solution: javaRunner.fields.solution.replace(
+      "    }",
+      "        greetingsForEveryLanguageWeTeach.add(1);\n    }",
+    ),
+    starterCode: javaRunner.fields.starterCode.replace(
+      "    }",
+      "        greetingsForEveryLanguageWeTeach.add(1);\n    }",
+    ),
+  },
+};
+
 function rowsOf(element: Element): { start: number; text: string }[] {
   const rows = new Map<number, { start: number; text: string }>();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -89,7 +105,7 @@ function rowsOf(element: Element): { start: number; text: string }[] {
       range.setEnd(node, index + 1);
       const { left, top, width } = range.getBoundingClientRect();
       const row = rows.get(Math.round(top));
-      const visible = text[index] !== " " && width > 0;
+      const visible = (text[index] ?? "").trim() !== "" && width > 0;
 
       if (row) {
         row.text += text[index];
@@ -168,14 +184,14 @@ describe("a code runner in a language our servers run", () => {
     await lineThree().fill('        System.out.println("Hello, Java");');
     await runButton().click();
 
-    await expect.element(page.getByText("Getting Java ready…")).toBeVisible();
+    await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
     compiled.resolve(null);
-    await expect.element(page.getByText("Compiling your code…")).toBeVisible();
+    await expect.element(page.getByText("Compiling…", { exact: true })).toBeVisible();
     ran.resolve(null);
-    await expect.element(page.getByText("Running your code…")).toBeVisible();
+    await expect.element(page.getByText("Running…", { exact: true })).toBeVisible();
     finished.resolve(printed("Hello, Java\n"));
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
-    await expect.element(page.getByText("Running your code…")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Running…", { exact: true })).not.toBeInTheDocument();
 
     await checkActivity();
     await expectVerdict("Correct!");
@@ -213,21 +229,41 @@ describe("a code runner in a language our servers run", () => {
     const height = panel();
 
     await runButton().click();
-    await expect.element(page.getByText("Getting Java ready…")).toBeVisible();
+    await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
     compiled.resolve(null);
-    await expect.element(page.getByText("Compiling your code…")).toBeVisible();
+    await expect.element(page.getByText("Compiling…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
     ran.resolve(null);
-    await expect.element(page.getByText("Running your code…")).toBeVisible();
+    await expect.element(page.getByText("Running…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
     finished.resolve(printed("Hello, Java\n"));
-    await expect.element(page.getByText("Running your code…")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Running…", { exact: true })).not.toBeInTheDocument();
     expect(panel()).toBe(height);
 
     await lineThree().fill('        System.out.println("Hi, Java");');
     await expect.element(page.getByText(STALE)).toBeVisible();
     expect(run(), "an edit after a run leaves Run where it was").toStrictEqual(runAt);
+  });
+
+  it("hides the note that the code changed once Run answers it, and shows it again after a later edit", async () => {
+    const finished = Promise.withResolvers<CodeRunOutcome>();
+    const outcomes = [async () => printed("Hello\n"), async () => finished.promise];
+    openJava(async () => (outcomes.shift() ?? (async () => printed("")))());
+
+    await runButton().click();
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+    await lineThree().fill('        System.out.println("Hi");');
+    await expect.element(page.getByText(STALE)).toBeVisible();
+
+    await runButton().click();
+    await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
+    finished.resolve(printed("Hi\n"));
+    await expect.element(page.getByText("Hi", { exact: true }).first()).toBeVisible();
+    await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
+
+    await lineThree().fill('        System.out.println("Hey");');
+    await expect.element(page.getByText(STALE)).toBeVisible();
   });
 
   it("marks the line a build error names and names the error once, and says a run took too long without a time", async () => {
@@ -473,7 +509,7 @@ describe("a code runner in a language our servers run", () => {
     };
 
     openJava(async () => printed("Hello\n"), commented);
-    await expect.element(lineThree()).toHaveValue("    return total;");
+    await expect.element(lineThree()).toHaveValue(gluedIndent("    return total;"));
     expect(returnColor()).toContain("italic");
 
     await lineThree().fill("    return total; } */");
@@ -488,6 +524,59 @@ describe("a code runner in a language our servers run", () => {
 
       await expectWrappedLoop();
       expect(lineRows(3)[0]?.start).toBeCloseTo((lineRows(2)[0]?.start ?? 0) + 4 * column(), 0);
+    });
+
+    it("keeps a wrapped line's indentation and first word together on its first row", async () => {
+      await page.viewport(390, 844);
+      openJava(async () => printed("Hello\n"), longFirstWord);
+      await lineThree().fill('        System.out.println("Hello, Java");');
+
+      await expect.poll(() => lineRows(3).length).toBeGreaterThan(1);
+      expect(lineRows(3)[0]?.text.trim(), "the line to edit").not.toBe("");
+      expect(lineRows(4).length).toBeGreaterThan(1);
+      expect(lineRows(4)[0]?.text.trim(), "a line to read").not.toBe("");
+    });
+
+    it("shows each phase of a run whole, on one row and in the output's room, at 200% text", async () => {
+      await page.viewport(390, 844);
+      document.documentElement.style.fontSize = "200%";
+      const compiled = Promise.withResolvers<null>();
+      const finished = Promise.withResolvers<CodeRunOutcome>();
+
+      try {
+        openJava(async ({ onPhase }) => {
+          onPhase("starting");
+          await compiled.promise;
+          onPhase("compiling");
+          return finished.promise;
+        });
+
+        await lineThree().fill('        System.out.println("Hello, Java");');
+        const height = panel();
+        await runButton().click();
+
+        for (const phase of ["Starting…", "Compiling…"]) {
+          if (phase === "Compiling…") {
+            compiled.resolve(null);
+          }
+
+          const line = page.getByText(phase, { exact: true });
+          // oxlint-disable-next-line no-await-in-loop -- Each phase shows in turn.
+          await expect.element(line).toBeVisible();
+          const shown = line.element();
+          const text = document.createRange();
+          text.selectNodeContents(shown);
+          const cell = shown.parentElement?.getBoundingClientRect();
+          expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(cell?.right ?? 0);
+          expect(text.getClientRects()).toHaveLength(1);
+          expect(panel()).toBe(height);
+        }
+
+        finished.resolve(printed("Hello, Java\n"));
+        await expect.element(page.getByText("Compiling…", { exact: true })).not.toBeInTheDocument();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
     });
 
     it("keeps each level's depth and whole words at 200% text", async () => {
