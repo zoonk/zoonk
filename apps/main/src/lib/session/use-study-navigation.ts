@@ -162,8 +162,8 @@ function useOpenUnwrittenLesson() {
         }
 
         if (written.answer?.kind === "lesson") {
-          const { lessonId, sessionId } = written.answer;
-          router.push(`/learn/${lessonId}?session=${sessionId}`);
+          const { blockId, lessonId, sessionId } = written.answer;
+          router.push(`/learn/${lessonId}?session=${sessionId}&block=${blockId}`);
           return true;
         }
 
