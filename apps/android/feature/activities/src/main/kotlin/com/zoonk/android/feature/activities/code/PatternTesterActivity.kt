@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -37,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +52,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -61,9 +65,12 @@ import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
+import com.zoonk.android.ui.components.focusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -102,12 +109,8 @@ private fun regexSnippets() =
     )
 
 @Composable
-private fun formulaSnippets(fields: FormulaFields) =
-    fields.examples
-        .firstOrNull()
-        ?.inputs
-        .orEmpty()
-        .map { CodeSnippet(it.name, it.name, it.name) } +
+private fun formulaSnippets(names: List<String>) =
+    names.map { CodeSnippet(it, it, it) } +
         listOf(
             CodeSnippet("+", stringResource(R.string.activities_code_snippet_plus), "+"),
             CodeSnippet("−", stringResource(R.string.activities_code_snippet_minus), "-"),
@@ -117,22 +120,64 @@ private fun formulaSnippets(fields: FormulaFields) =
             CodeSnippet("( )", stringResource(R.string.activities_code_snippet_parentheses), "(", ")"),
         )
 
+private val CELL = Regex("[A-Za-z]{1,3}[0-9]+")
+
+private fun formulaPlaceholder(
+    names: List<String>,
+    spreadsheet: Boolean,
+): String {
+    val first = names.firstOrNull() ?: "x"
+    val second = names.getOrNull(1)
+    if (spreadsheet) return "=$first*${second ?: "2"}"
+    val doubled = if (first.length == 1) "2$first" else "2 × $first"
+    return "$doubled + ${second ?: "1"}"
+}
+
 @Composable
 private fun PatternTesterActivity(props: ActivityProps) {
     val fields = (props.content as PatternTesterContent).value.fields
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
+    val names =
+        formula
+            ?.examples
+            ?.firstOrNull()
+            ?.inputs
+            .orEmpty()
+            .map { it.name }
+    val spreadsheet = names.isNotEmpty() && names.all(CELL::matches)
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
     val value =
         rememberTextFieldState(if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty())
+    val pattern = value.text.toString()
+    val isEmpty = pattern.jsTrim().isEmpty()
+    val reading = remember(formula, pattern) { if (formula == null || isEmpty) null else readFormula(pattern, names) }
+    val formulaResults =
+        remember(formula, pattern, reading) {
+            if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
+        }
+    val regexResults = if (regex == null) null else regexResults(regex, pattern)
+    val tested = regexResults as? RegexTest.Tested
+    val regexSamples = tested?.let { it.shouldMatch + it.shouldNotMatch }
+    val passing = formulaResults?.count(FormulaResult::passes) ?: regexSamples?.count(SampleResult::passes)
+    val total = formulaResults?.size ?: regexSamples?.size ?: 0
+    val passesAll = !isEmpty && passing == total
+    val description =
+        stringResource(
+            when {
+                regex != null -> R.string.activities_code_regex_alternative
+                spreadsheet -> R.string.activities_code_spreadsheet_alternative
+                else -> R.string.activities_code_formula_alternative
+            },
+        )
     LaunchedEffect(value) {
         snapshotFlow { value.text.toString() }.drop(1).collect { text ->
             onAnswerChange(text.takeIf { it.jsTrim().isNotEmpty() }?.let(::patternAnswer))
         }
     }
 
-    ActivityCanvas(gap = 16.dp) {
+    ActivityCanvas(description = description, gap = 16.dp) {
         if (!props.isExploring) {
             RichText(
                 regex?.task ?: formula?.task.orEmpty(),
@@ -141,10 +186,16 @@ private fun PatternTesterActivity(props: ActivityProps) {
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PatternField(value, isRegex = regex != null, props.isLocked || props.isChecked, focus)
+            PatternField(
+                value,
+                isRegex = regex != null,
+                readOnly = props.isLocked || props.isChecked,
+                focus = focus,
+                placeholder = if (formula == null) null else formulaPlaceholder(names, spreadsheet),
+            )
             // Main keeps a checked answer's keys, disabled, so nothing under them moves.
             SnippetBar(
-                snippets = if (formula != null) formulaSnippets(formula) else regexSnippets(),
+                snippets = if (formula != null) formulaSnippets(names) else regexSnippets(),
                 label = stringResource(R.string.activities_code_symbols),
                 enabled = !props.isLocked && !props.isChecked,
                 onInsert = { snippet ->
@@ -153,19 +204,24 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 },
             )
         }
-        if (regex != null) RegexExamples(regex, value.text.toString())
-        if (formula != null) FormulaExamples(formula, value.text.toString())
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PatternStatus(isEmpty, reading, names, regexResults, passing, total, passesAll)
+            if (regex != null) {
+                RegexExamples(regex, tested)
+            }
+            if (formula != null) FormulaExamples(formula, names, formulaResults)
+        }
         if (!props.isExploring) {
             PatternHints(
                 regex?.hints ?: formula?.hints.orEmpty(),
                 props.isChecked,
                 props.isLocked,
-                props.isCorrect,
+                passesAll,
                 literalNumbers =
                     regex != null,
             )
         }
-        if (props.isChecked && props.isCorrect != true) {
+        if (props.isChecked && !passesAll) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ActivityCanvasLabel(
                     stringResource(
@@ -175,7 +231,11 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 val colors = MaterialTheme.colorScheme
                 val shape = RoundedCornerShape(ZoonkRadius.xl)
                 Text(
-                    if (regex != null) "/${regex.solution}/" else "=${formula?.solution.orEmpty()}",
+                    when {
+                        regex != null -> "/${regex.solution}/"
+                        spreadsheet -> "=${formula?.solution.orEmpty()}"
+                        else -> formula?.solution.orEmpty()
+                    },
                     Modifier
                         .clip(shape)
                         .background(colors.surface)
@@ -194,6 +254,7 @@ private fun PatternField(
     isRegex: Boolean,
     readOnly: Boolean,
     focus: FocusRequester,
+    placeholder: String?,
 ) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.zoonkType.codeField.copy(color = colors.onSurface)
@@ -226,8 +287,8 @@ private fun PatternField(
             cursorBrush = SolidColor(colors.primary),
             decorator = { field ->
                 Box {
-                    if (!isRegex && value.text.isEmpty()) {
-                        Text(stringResource(R.string.activities_code_formula_placeholder), color = colors.onSurfaceVariant, style = style)
+                    if (placeholder != null && value.text.isEmpty()) {
+                        Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1, softWrap = false)
                     }
                     field()
                 }
@@ -237,41 +298,99 @@ private fun PatternField(
     }
 }
 
-/** Main's `PatternExamples` for a regex: each sample tested with JavaScript's engine as core grades it. */
+@Composable
+private fun regexResults(
+    fields: RegexFields,
+    pattern: String,
+): RegexTest? {
+    val sandbox = LocalCodeSandbox.current
+    rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
+    var results by remember(sandbox, fields, pattern) { mutableStateOf<RegexTest?>(null) }
+    LaunchedEffect(sandbox, fields, pattern) {
+        if (pattern.isNotEmpty()) results = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
+    }
+    return results
+}
+
+private const val SHOWN_START = 12
+
+@Composable
+private fun PatternStatus(
+    empty: Boolean,
+    reading: FormulaReading?,
+    names: List<String>,
+    regex: RegexTest?,
+    passing: Int?,
+    total: Int,
+    passesAll: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val mistake = !empty && (reading is FormulaReading.UnknownName || reading is FormulaReading.Unreadable || regex == RegexTest.Invalid)
+    val status =
+        when {
+            empty -> stringResource(R.string.activities_code_results_as_you_type)
+            passing != null -> pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, total)
+            regex == RegexTest.Invalid -> stringResource(R.string.activities_code_pattern_cant_run)
+            regex == RegexTest.Unavailable -> ""
+            else -> formulaStatus(reading, names)
+        }
+    Text(
+        status,
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        minLines = 1,
+        color =
+            when {
+                mistake -> colors.error
+                passesAll -> colors.onTertiaryContainer
+                else -> colors.onSurfaceVariant
+            },
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+@Composable
+private fun formulaStatus(
+    reading: FormulaReading?,
+    names: List<String>,
+): String =
+    when (reading) {
+        FormulaReading.OpenBracket -> {
+            stringResource(R.string.activities_code_formula_open_bracket)
+        }
+
+        FormulaReading.Unfinished -> {
+            stringResource(R.string.activities_code_formula_unfinished)
+        }
+
+        is FormulaReading.UnknownName -> {
+            stringResource(R.string.activities_code_formula_unknown_name, reading.name, formatList(names, currentLocale()))
+        }
+
+        is FormulaReading.Unreadable -> {
+            val start = reading.readUpTo
+            when {
+                start.isEmpty() -> {
+                    stringResource(R.string.activities_code_formula_unreadable)
+                }
+
+                else -> {
+                    val tail = if (start.length > SHOWN_START) "…${start.takeLast(SHOWN_START)}" else start
+                    stringResource(R.string.activities_code_formula_stopped_at, tail)
+                }
+            }
+        }
+
+        else -> {
+            stringResource(R.string.activities_code_results_as_you_type)
+        }
+    }
+
 @Composable
 private fun RegexExamples(
     fields: RegexFields,
-    pattern: String,
+    tested: RegexTest.Tested?,
 ) {
-    val sandbox = LocalCodeSandbox.current
-    rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
-    var results by remember { mutableStateOf<RegexTest?>(null) }
-    LaunchedEffect(sandbox, pattern) { results = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch) }
-    val tested = results as? RegexTest.Tested
-    val summary =
-        tested?.let {
-            val all = it.shouldMatch + it.shouldNotMatch
-            val passing = all.count(SampleResult::passes)
-            pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, all.size)
-        }
-
-    Column(
-        Modifier.semantics {
-            summary?.let {
-                liveRegion = LiveRegionMode.Polite
-                stateDescription = it
-            }
-        },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (results == RegexTest.Invalid) {
-            Text(
-                stringResource(R.string.activities_code_pattern_cant_run),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         SampleList(stringResource(R.string.activities_code_should_match), fields.shouldMatch, tested?.shouldMatch, shouldMatch = true)
         SampleList(
             stringResource(R.string.activities_code_should_not_match),
@@ -392,75 +511,106 @@ private fun SampleRow(
 @Composable
 private fun FormulaExamples(
     fields: FormulaFields,
-    formula: String,
+    names: List<String>,
+    results: List<FormulaResult>?,
 ) {
     val colors = MaterialTheme.colorScheme
     val locale = currentLocale()
     val shape = RoundedCornerShape(ZoonkRadius.option)
-    val names =
-        fields.examples
-            .firstOrNull()
-            ?.inputs
-            ?.map { it.name }
-            .orEmpty()
-    val results = if (formula.jsTrim().isEmpty()) null else testFormula(formula, fields.examples, fields.tolerance)
-    val passing = results?.count(FormulaResult::passes)
-    val summary = passing?.let { pluralStringResource(R.plurals.activities_code_examples_pass, it, it, fields.examples.size) }
-    val cell = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+    val caption = stringResource(R.string.activities_code_formula_examples)
+    val header = MaterialTheme.typography.labelMedium
+    val inputHeader = header.copy(fontFamily = GeistMono)
     val number = MaterialTheme.typography.bodyMedium
+    val expectedNumber = number.copy(fontWeight = FontWeight.Medium)
+    val expectedHeader = stringResource(R.string.activities_code_should_give)
+    val resultHeader = stringResource(R.string.activities_code_your_result)
+    val inputValues = fields.examples.map { example -> example.inputs.map { formatAmount(it.`value`, locale) } }
+    val expectedValues = fields.examples.map { formatAmount(it.output, locale) }
+    val resultValues = results?.map { it.value?.let { value -> formatAmount(value, locale) } ?: "—" }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val scroll = rememberScrollState()
+    var focused by remember { mutableStateOf(false) }
 
-    Column(
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape)
-            .semantics {
-                summary?.let {
-                    liveRegion = LiveRegionMode.Polite
-                    stateDescription = it
-                }
-            },
+            .focusRing(focused, shape)
+            .semantics { contentDescription = caption },
     ) {
-        Row(Modifier.background(tableHeaderColor())) {
-            val header = MaterialTheme.typography.labelMedium
-            val muted = colors.onSurfaceVariant
-            names.forEach { Text(it, cell.weight(1f), color = muted, style = header.copy(fontFamily = GeistMono)) }
-            listOf(R.string.activities_code_should_give, R.string.activities_code_your_result).forEach {
-                Text(stringResource(it), cell.weight(1f), color = muted, textAlign = TextAlign.End, style = header)
+        val inputWidths =
+            names.mapIndexed { index, name ->
+                val valueWidth = inputValues.maxOfOrNull { measurer.measure(it.getOrElse(index) { "" }, number).size.width } ?: 0
+                maxOf(measurer.measure(name, inputHeader).size.width, valueWidth)
             }
-        }
-        fields.examples.forEachIndexed { index, example ->
-            val result = results?.getOrNull(index)
-            HorizontalDivider(color = colors.outlineVariant)
-            Row(
-                Modifier
-                    .background(if (result?.passes == false) MaterialTheme.zoonk.destructive.copy(alpha = SOFT_ALPHA) else colors.surface)
-                    .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                example.inputs.forEach { Text(formatAmount(it.`value`, locale), cell.weight(1f), style = number) }
-                Text(
-                    formatAmount(example.output, locale),
-                    cell.weight(1f),
-                    textAlign = TextAlign.End,
-                    style = number.copy(fontWeight = FontWeight.Medium),
-                )
+        val expectedWidth =
+            maxOf(
+                measurer.measure(expectedHeader, header).size.width,
+                expectedValues.maxOfOrNull { measurer.measure(it, expectedNumber).size.width } ?: 0,
+            )
+        val resultNumberWidth = (expectedValues + resultValues.orEmpty()).maxOfOrNull { measurer.measure(it, number).size.width } ?: 0
+        val resultWidth =
+            maxOf(
+                with(density) {
+                    measurer
+                        .measure(resultHeader, header)
+                        .size.width
+                        .toDp()
+                },
+                with(density) { resultNumberWidth.toDp() } + 22.dp,
+            )
+        val widths = (inputWidths + expectedWidth).map { with(density) { it.toDp() } } + resultWidth
+        val minimumWidth = widths.fold(0.dp) { total, width -> total + width + 24.dp }
+        val tableWidth = maxOf(minimumWidth, maxWidth)
+        val extra = (tableWidth - minimumWidth) / widths.size
+        val cells = widths.map { Modifier.width(it + 24.dp + extra).padding(horizontal = 12.dp, vertical = 10.dp) }
+
+        Column(Modifier.fadingHorizontalScroll(scroll).arrowKeyScroll(scroll) { focused = it }) {
+            Row(Modifier.background(tableHeaderColor())) {
+                val muted = colors.onSurfaceVariant
+                names.forEachIndexed { index, name -> Text(name, cells[index], color = muted, style = inputHeader) }
+                Text(expectedHeader, cells[names.size], color = muted, textAlign = TextAlign.End, style = header)
+                Text(resultHeader, cells.last(), color = muted, textAlign = TextAlign.End, style = header)
+            }
+            fields.examples.forEachIndexed { index, _ ->
+                val result = results?.getOrNull(index)
+                HorizontalDivider(Modifier.width(tableWidth), color = colors.outlineVariant)
                 Row(
-                    cell.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                    Modifier
+                        .background(
+                            if (result?.passes ==
+                                false
+                            ) {
+                                MaterialTheme.zoonk.destructive.copy(alpha = SOFT_ALPHA)
+                            } else {
+                                colors.surface
+                            },
+                        ).semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    result?.value?.let { Text(formatAmount(it, locale), style = number) }
-                    if (result?.value != null) {
-                        val verdict =
-                            if (result.passes) R.string.activities_code_sample_matches else R.string.activities_code_sample_doesnt_match
-                        Icon(
-                            painterResource(if (result.passes) R.drawable.ic_check else R.drawable.ic_close),
-                            contentDescription = stringResource(verdict),
-                            modifier = Modifier.size(16.dp),
-                            tint = if (result.passes) colors.tertiary else colors.error,
-                        )
+                    names.indices.forEach { column ->
+                        Text(inputValues[index].getOrElse(column) { "" }, cells[column], style = number)
+                    }
+                    Text(expectedValues[index], cells[names.size], textAlign = TextAlign.End, style = expectedNumber)
+                    Row(
+                        cells.last(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (result != null && resultValues != null) {
+                            Text(resultValues[index], style = number)
+                            val verdict =
+                                if (result.passes) R.string.activities_code_sample_matches else R.string.activities_code_sample_doesnt_match
+                            Icon(
+                                painterResource(if (result.passes) R.drawable.ic_check else R.drawable.ic_close),
+                                contentDescription = stringResource(verdict),
+                                modifier = Modifier.size(16.dp),
+                                tint = if (result.passes) colors.onTertiaryContainer else colors.error,
+                            )
+                        }
                     }
                 }
             }

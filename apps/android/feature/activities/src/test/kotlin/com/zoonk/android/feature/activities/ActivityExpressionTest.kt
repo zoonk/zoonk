@@ -50,6 +50,61 @@ class ActivityExpressionTest {
         )
 
     @Test
+    fun evaluatesWrittenMath() {
+        val p = mapOf("p" to 3.0)
+        val written =
+            listOf(
+                Triple("5(p + 2)", p, 25.0),
+                Triple("5 (p + 2)", p, 25.0),
+                Triple("5p", p, 15.0),
+                Triple("5×(p+2)", p, 25.0),
+                Triple("5·(p+2)", p, 25.0),
+                Triple("5⋅(p+2)", p, 25.0),
+                Triple("10 ÷ 4 − 1", emptyMap(), 1.5),
+                Triple("p(p + 2)", p, 15.0),
+                Triple("(p + 2)(p - 1)", p, 10.0),
+                Triple("(p + 2)p", p, 15.0),
+                Triple("2lw", mapOf("l" to 3.0, "w" to 4.0), 24.0),
+                Triple("2x^2y", mapOf("x" to 3.0, "y" to 2.0), 36.0),
+                Triple("3x²", mapOf("x" to 2.0), 12.0),
+                Triple("x³", mapOf("x" to 2.0), 8.0),
+                Triple("πr²", mapOf("r" to 1.0), Math.PI),
+                Triple("2 pi r", mapOf("r" to 1.0), 2 * Math.PI),
+                Triple("a1*(1+b1)", mapOf("A1" to 100.0, "B1" to 0.2), 120.0),
+                Triple("5*(p+2)", p, 25.0),
+                Triple("2sqrt(p + 6)", p, 6.0),
+                Triple("pq", mapOf("pq" to 5.0, "p" to 1.0, "q" to 2.0), 5.0),
+            )
+        for ((source, variables, expected) in written) {
+            assertEquals(source, expected, checkNotNull(ActivityExpression.evaluateWritten(source, variables)), 1e-12)
+        }
+    }
+
+    @Test
+    fun rejectsAmbiguousNamesAndNumbersWithoutAnOperator() {
+        val cases =
+            listOf(
+                "5 3" to emptyMap(),
+                "(5)3" to emptyMap(),
+                "5x" to mapOf("p" to 3.0),
+                "sin x" to mapOf("x" to 1.0),
+                "abc" to mapOf("a" to 1.0, "ab" to 5.0, "bc" to 3.0, "c" to 2.0),
+                "AB" to mapOf("ab" to 1.0, "Ab" to 2.0),
+                "a".repeat(250) to mapOf("a" to 1.0, "aa" to 1.0),
+            )
+        for ((source, variables) in cases) {
+            assertEquals(source, null, ActivityExpression.evaluateWritten(source, variables))
+        }
+    }
+
+    @Test
+    fun keepsCodeStyleReadingStrict() {
+        assertEquals(null, ActivityExpression.evaluate("2020 (3 + 4)"))
+        assertEquals(null, ActivityExpression.evaluate("5×2"))
+        assertEquals(null, ActivityExpression.evaluate("5p", mapOf("p" to 3.0)))
+    }
+
+    @Test
     fun keepsTheTrigOfAHugeAngle() {
         assertEquals(1.0, ActivityExpression.evaluate("sin(1e16)^2 + cos(1e16)^2")!!, 1e-12)
     }

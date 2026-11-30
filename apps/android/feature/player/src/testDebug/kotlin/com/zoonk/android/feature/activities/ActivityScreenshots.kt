@@ -80,10 +80,11 @@ private val shots =
         Shot("guessReveal", numericAnswer(1.0), false, "guess-one"),
         Shot("guessReveal", numericAnswer(10.0), false, "guess-off"),
         Shot("guessReveal.money", numericAnswer(900.0), false, "guess-money"),
-        Shot("patternTester.algebra", patternAnswer("5(p + 2)"), false, "patternTester.algebra-written", entered = true),
+        Shot("patternTester.algebra", patternAnswer("5(p + 2)"), true, "patternTester.algebra-written", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(p + 2"), false, "patternTester.algebra-open", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(x + 2)"), false, "patternTester.algebra-unknown", entered = true),
         Shot("patternTester.algebra", patternAnswer("p/(p - 3)"), false, "patternTester.algebra-no-value", entered = true),
+        Shot("patternTester", patternAnswer("["), false, "patternTester.regex-invalid", entered = true),
     ) +
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }

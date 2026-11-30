@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities
 
+import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlin.math.E
 import kotlin.math.PI
 import kotlin.math.abs
@@ -59,7 +60,10 @@ object ActivityExpression {
 
     fun tangent(radians: Double) = trig(tan(radians), radians)
 
-    private val tokenPattern = Regex("""(\s+)|((?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?)|([A-Z_a-z]\w*)|([(),*+/^-])|(.)""")
+    private val tokenPattern =
+        Regex(
+            """([$SPACE_CHARS]+)|((?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?)|([A-Z_a-z][A-Z_a-z0-9]*)|([(),*+/^-])|([×·⋅÷−π²³])|([\s\S])""",
+        )
 
     private val constants = mapOf("e" to E, "pi" to PI)
 
@@ -127,53 +131,172 @@ object ActivityExpression {
     }
 
     private sealed interface Token {
+        val position: Int
+
         data class Number(
             val value: Double,
+            override val position: Int,
         ) : Token
 
         data class Identifier(
             val name: String,
+            override val position: Int,
         ) : Token
 
         data class Symbol(
             val symbol: Char,
+            override val position: Int,
         ) : Token
 
-        data object End : Token
+        data class End(
+            override val position: Int,
+        ) : Token
     }
 
-    private class Invalid : Exception()
+    private class Invalid(
+        val position: Int = 0,
+    ) : Exception()
+
+    private data class Parsed(
+        val tree: Node,
+        val variables: Set<String>,
+    )
+
+    internal sealed interface Reading {
+        data class Readable(
+            val variables: Set<String>,
+        ) : Reading
+
+        data class Error(
+            val position: Int,
+        ) : Reading
+    }
+
+    internal fun readWritten(
+        source: String,
+        names: Set<String>,
+    ): Reading =
+        try {
+            Reading.Readable(parse(source, names).variables)
+        } catch (error: Invalid) {
+            Reading.Error(error.position)
+        }
 
     fun evaluate(
         source: String,
         variables: Map<String, Double> = emptyMap(),
-    ): Double? {
-        val tree = parse(source) ?: return null
-        // Core's +0 for a zero result, since -sin(π) would otherwise read "−0".
-        return runCatching { evaluate(tree, variables) }.getOrNull()?.takeIf { it.isFinite() }?.let { if (it == 0.0) 0.0 else it }
+    ): Double? = evaluate(source, variables, names = null)
+
+    internal fun evaluateWritten(
+        source: String,
+        variables: Map<String, Double>,
+    ): Double? = evaluate(source, variables, names = variables.keys)
+
+    private fun evaluate(
+        source: String,
+        variables: Map<String, Double>,
+        names: Set<String>?,
+    ): Double? =
+        try {
+            val value = evaluate(parse(source, names).tree, variables)
+            // Core's +0 for a zero result, since -sin(π) would otherwise read "−0".
+            if (value == 0.0) 0.0 else value
+        } catch (_: Invalid) {
+            null
+        }
+
+    private fun parse(
+        source: String,
+        names: Set<String>?,
+    ): Parsed {
+        if (source.length > MAX_LENGTH) throw Invalid(MAX_LENGTH)
+        val tokens = tokenize(source, written = names != null)
+        val parser = Parser(if (names == null) tokens else joinWrittenFactors(tokens, names))
+        val tree = parser.additive(0)
+        val end = parser.peek()
+        if (end !is Token.End) throw Invalid(end.position)
+        return Parsed(tree, parser.variables)
     }
 
-    private fun parse(source: String): Node? {
-        if (source.length > MAX_LENGTH) return null
-        val tokens = tokenize(source) ?: return null
-        return runCatching {
-            val parser = Parser(tokens)
-            parser.additive(0).also { if (parser.peek() != Token.End) throw Invalid() }
-        }.getOrNull()
+    private fun tokenize(
+        source: String,
+        written: Boolean,
+    ): List<Token> =
+        buildList {
+            for (match in tokenPattern.findAll(source)) {
+                val (_, number, identifier, symbol, notation, invalid) = match.destructured
+                val position = match.range.first
+                when {
+                    invalid.isNotEmpty() || (!written && notation.isNotEmpty()) -> throw Invalid(position)
+                    number.isNotEmpty() -> add(Token.Number(number.toDouble(), position))
+                    identifier.isNotEmpty() -> add(Token.Identifier(identifier, position))
+                    symbol.isNotEmpty() -> add(Token.Symbol(symbol.single(), position))
+                    notation.isNotEmpty() -> addAll(writtenTokens(notation.single(), position))
+                }
+            }
+            add(Token.End(source.length))
+        }
+
+    private fun writtenTokens(
+        symbol: Char,
+        position: Int,
+    ): List<Token> =
+        when (symbol) {
+            'π' -> listOf(Token.Identifier("pi", position))
+            '²', '³' -> listOf(Token.Symbol('^', position), Token.Number(if (symbol == '²') 2.0 else 3.0, position))
+            '÷' -> listOf(Token.Symbol('/', position))
+            '−' -> listOf(Token.Symbol('-', position))
+            else -> listOf(Token.Symbol('*', position))
+        }
+
+    private fun resolveName(
+        name: String,
+        names: Set<String>,
+    ): List<String> {
+        if (name in names || name in constants || name.lowercase() in functions) return listOf(name)
+        val sameLetters = names.filter { it.lowercase() == name.lowercase() }
+        if (sameLetters.size == 1) return sameLetters
+
+        // Two splits are enough to know this name is ambiguous.
+        val splits = mutableMapOf(name.length to listOf(emptyList<String>()))
+
+        fun splitsFrom(start: Int): List<List<String>> =
+            splits.getOrPut(start) {
+                names
+                    .asSequence()
+                    .filter { it.isNotEmpty() && name.startsWith(it, start) }
+                    .flatMap { part -> splitsFrom(start + part.length).map { listOf(part) + it } }
+                    .take(2)
+                    .toList()
+            }
+        return splitsFrom(0).singleOrNull() ?: listOf(name)
     }
 
-    private fun tokenize(source: String): List<Token>? {
-        val tokens = mutableListOf<Token>()
-        for (match in tokenPattern.findAll(source)) {
-            val (_, number, identifier, symbol, invalid) = match.destructured
-            when {
-                invalid.isNotEmpty() -> return null
-                number.isNotEmpty() -> tokens += Token.Number(number.toDouble())
-                identifier.isNotEmpty() -> tokens += Token.Identifier(identifier)
-                symbol.isNotEmpty() -> tokens += Token.Symbol(symbol.single())
+    private fun joinWrittenFactors(
+        tokens: List<Token>,
+        names: Set<String>,
+    ): List<Token> {
+        val resolved =
+            tokens.flatMap { token ->
+                if (token is Token.Identifier) resolveName(token.name, names).map { token.copy(name = it) } else listOf(token)
+            }
+
+        return buildList {
+            resolved.forEachIndexed { index, token ->
+                add(token)
+                val next = resolved.getOrNull(index + 1) ?: return@forEachIndexed
+                val opensGroup = (next as? Token.Symbol)?.symbol == '('
+                val startsFactor = next is Token.Identifier || opensGroup
+                val endsFactor =
+                    when (token) {
+                        is Token.Identifier -> !(opensGroup && token.name.lowercase() in functions)
+                        is Token.Number -> true
+                        is Token.Symbol -> token.symbol == ')'
+                        is Token.End -> false
+                    }
+                if (startsFactor && endsFactor) add(Token.Symbol('*', next.position))
             }
         }
-        return tokens + Token.End
     }
 
     private class Parser(
@@ -181,12 +304,14 @@ object ActivityExpression {
     ) {
         private var index = 0
 
-        fun peek(): Token = tokens.getOrElse(index) { Token.End }
+        val variables = sortedSetOf<String>()
+
+        fun peek(): Token = tokens[index]
 
         private fun isSymbol(symbol: Char) = (peek() as? Token.Symbol)?.symbol == symbol
 
         private fun expect(symbol: Char) {
-            if (!isSymbol(symbol)) throw Invalid()
+            if (!isSymbol(symbol)) throw Invalid(peek().position)
             index++
         }
 
@@ -208,7 +333,7 @@ object ActivityExpression {
         }
 
         private fun unary(depth: Int): Node {
-            if (depth > MAX_DEPTH) throw Invalid()
+            if (depth > MAX_DEPTH) throw Invalid(peek().position)
             return when {
                 isSymbol('+') -> {
                     index++
@@ -241,31 +366,34 @@ object ActivityExpression {
                 }
 
                 is Token.Identifier -> {
-                    identifier(token.name, depth)
+                    identifier(token, depth)
                 }
 
                 is Token.Symbol -> {
-                    if (token.symbol != '(') throw Invalid()
+                    if (token.symbol != '(') throw Invalid(token.position)
                     index++
                     additive(depth + 1).also { expect(')') }
                 }
 
-                Token.End -> {
-                    throw Invalid()
+                is Token.End -> {
+                    throw Invalid(token.position)
                 }
             }
 
         private fun identifier(
-            name: String,
+            token: Token.Identifier,
             depth: Int,
         ): Node {
             index++
+            val name = token.name
             val function = functions[name.lowercase()]
             if (!isSymbol('(')) {
-                if (function != null) throw Invalid()
-                return constants[name]?.let(Node::Constant) ?: Node.Variable(name)
+                if (function != null) throw Invalid(token.position)
+                constants[name]?.let { return Node.Constant(it) }
+                variables += name
+                return Node.Variable(name)
             }
-            if (function == null) throw Invalid()
+            if (function == null) throw Invalid(token.position)
             index++
             val args = mutableListOf<Node>()
             if (isSymbol(')')) {
@@ -281,7 +409,7 @@ object ActivityExpression {
                     }
                 }
             }
-            if (args.size !in function.minArgs..function.maxArgs) throw Invalid()
+            if (args.size !in function.minArgs..function.maxArgs) throw Invalid(token.position)
             return Node.Call(function, args)
         }
     }
