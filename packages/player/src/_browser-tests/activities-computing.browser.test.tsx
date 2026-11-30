@@ -399,6 +399,10 @@ describe("computing activities", () => {
     expect(firstTop()).toBe(empty);
 
     await expect.element(page.getByText("Results show as you type.")).not.toBeInTheDocument();
+    await expect.element(page.getByText("4 of 5 examples pass.")).toBeInTheDocument();
+
+    await pattern.fill(String.raw`^\d{5}(-\d{4})?$`);
+    await expect.element(page.getByText("5 of 5 examples pass.")).toBeInTheDocument();
   });
 });
 
