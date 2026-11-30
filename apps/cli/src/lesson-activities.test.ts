@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -81,6 +81,8 @@ describe(runLessonActivities, () => {
 
   it("resumes the job it follows now and then, so a lane that stopped starts again", async () => {
     const out = mkdtempSync(join(tmpdir(), "zoonk-drafts-"));
+    writeFileSync(join(out, "proposal-1.json"), "{}");
+    writeFileSync(join(out, "notes.md"), "kept");
     const running = { job: job({ running: 1 }, null) };
 
     const { send, sent } = fakeApi(
@@ -106,6 +108,7 @@ describe(runLessonActivities, () => {
       "GET",
     ]);
 
-    expect(readdirSync(out)).toStrictEqual([]);
+    // Every draft went stale since the earlier export, so its file is gone; other files stay.
+    expect(readdirSync(out)).toStrictEqual(["notes.md"]);
   });
 });

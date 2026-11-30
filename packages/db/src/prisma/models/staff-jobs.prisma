@@ -18,7 +18,7 @@ model StaffJob {
   id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
   kind       StaffJobKind
   proposerId String         @map("proposer_id") @db.Uuid
-  /// sha256 of the sorted target ids, so the same command finds the job it started.
+  /// sha256 of the sorted target ids, so the same command joins the job it started while it runs.
   key        String
   /// Set once no target is queued or running.
   endedAt    DateTime?      @map("ended_at")
@@ -26,7 +26,6 @@ model StaffJob {
   items      StaffJobItem[]
 
   @@index([kind, endedAt])
-  @@index([kind, proposerId, key, createdAt])
   @@index([kind, createdAt])
   @@map("staff_jobs")
 }

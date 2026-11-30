@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
@@ -8,6 +8,7 @@ import { commandUsage } from "./help.ts";
 
 const LESSON_ID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 const POLL_MS = 5000;
+const PROPOSAL_FILE = /^proposal-\d+\.json$/u;
 const PATH = "/staff/lesson-activity-jobs";
 
 export type LessonActivitiesCommand = { name: "lessonActivities"; out: string } & (
@@ -144,6 +145,13 @@ export async function runLessonActivities({
   }
 
   mkdirSync(command.out, { recursive: true });
+
+  // A page whose drafts all went stale since an earlier export must not leave its old file behind.
+  for (const file of readdirSync(command.out)) {
+    if (PROPOSAL_FILE.test(file)) {
+      rmSync(join(command.out, file));
+    }
+  }
 
   const pages = await Promise.all(
     Array.from({ length: job.proposals }, (_, index) =>

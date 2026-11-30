@@ -77,7 +77,7 @@ describe(startLessonActivitiesJob, () => {
     });
   });
 
-  it("returns an ended job to a rerun unless a lesson in it failed", async () => {
+  it("starts a new job for a rerun once the last one ended, so changed lessons draft again", async () => {
     await signInProposer();
     const lessonIds = ids(2);
     const first = await started(lessonIds);
@@ -88,16 +88,6 @@ describe(startLessonActivitiesJob, () => {
     });
 
     await endLessonActivitiesJob(first.id);
-
-    await expect(startLessonActivitiesJob({ lessonIds })).resolves.toMatchObject({
-      job: { id: first.id },
-      status: "joined",
-    });
-
-    await prisma.staffJobItem.updateMany({
-      data: { status: "failed" },
-      where: { jobId: first.id, targetId: lessonIds[0] },
-    });
 
     const again = await started(lessonIds);
     expect(again.id).not.toBe(first.id);

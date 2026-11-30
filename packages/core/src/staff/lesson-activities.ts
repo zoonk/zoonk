@@ -89,10 +89,11 @@ type Admission =
   | { status: "limited"; message: string };
 
 /**
- * One short transaction, under one lock so two starts take turns: the same staff person's job for
- * the same lessons is joined while it runs, or while it's recent and nothing in it failed (a lost
- * answer to the first start); any other running job makes this one wait; otherwise the lessons count
- * toward the day's limit and the job is claimed, all or nothing.
+ * One short transaction, under one lock so two starts take turns. The job running now is joined by
+ * the same staff person's command for the same lessons and makes any other start wait. Otherwise the
+ * lessons count toward the day's limit and a new job claims them, all or nothing; lessons drafted
+ * before and unchanged since replay their drafts, so rerunning a command after its job ended drafts
+ * again only what changed.
  */
 function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: string }) {
   const key = lessonsKey(lessonIds);
@@ -101,27 +102,14 @@ function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: str
   return prisma.$transaction(async (db): Promise<Admission> => {
     await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('staff_jobs:lesson_activities'))`;
 
-    const same = await db.staffJob.findFirst({
-      orderBy: { createdAt: "desc" },
-      select: {
-        endedAt: true,
-        id: true,
-        items: { select: { jobId: true }, take: 1, where: { status: "failed" } },
-      },
-      where: { createdAt: { gte: since }, key, kind: LESSON_ACTIVITIES, proposerId },
-    });
-
-    if (same && (!same.endedAt || same.items.length === 0)) {
-      return { jobId: same.id, status: "joined" };
-    }
-
     const running = await db.staffJob.findFirst({
-      select: { id: true },
+      select: { id: true, key: true, proposerId: true },
       where: { endedAt: null, kind: LESSON_ACTIVITIES },
     });
 
     if (running) {
-      return { jobId: running.id, status: "busy" };
+      const same = running.key === key && running.proposerId === proposerId;
+      return { jobId: running.id, status: same ? "joined" : "busy" };
     }
 
     const limit = await readLimit({ db, lessons: lessonIds.length, since });

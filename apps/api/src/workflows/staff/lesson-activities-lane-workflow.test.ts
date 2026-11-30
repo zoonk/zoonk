@@ -11,11 +11,13 @@ vi.mock(import("@zoonk/core/staff/lesson-activity-runs"), async (original) => {
   return { ...actual, advanceLessonActivity: vi.fn(actual.advanceLessonActivity) };
 });
 
+/** Already ended, so it never makes another test file's start wait; claiming doesn't read it. */
 async function jobFixture(lessonIds: string[]) {
   const proposer = await userFixture({ role: "admin" });
 
   return prisma.staffJob.create({
     data: {
+      endedAt: new Date(),
       items: { create: lessonIds.map((targetId, position) => ({ position, targetId })) },
       key: randomUUID(),
       kind: "lessonActivities",
@@ -33,7 +35,7 @@ function itemsOf(jobId: string) {
 }
 
 describe(lessonActivitiesLaneWorkflow, () => {
-  it("drafts every queued lesson, records a lesson that keeps failing, and ends the job", async () => {
+  it("drafts every queued lesson, records a lesson that keeps failing", async () => {
     const [unwritten, failing] = await Promise.all([
       libraryLessonFixture({ contentStatus: "pending" }),
       libraryLessonFixture({ contentStatus: "pending" }),
@@ -58,10 +60,6 @@ describe(lessonActivitiesLaneWorkflow, () => {
       { reason: "Not a Library lesson.", status: "skipped", targetId: missing },
       { reason: expect.stringContaining("Retry"), status: "failed", targetId: failing.id },
     ]);
-
-    await expect(
-      prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date) });
   });
 
   it("starts again from the lesson it held when it stopped mid-lesson", async () => {

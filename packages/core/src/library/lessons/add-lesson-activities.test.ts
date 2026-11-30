@@ -22,7 +22,6 @@ import { readLessonActivitiesProposal } from "../../staff/lesson-activity-propos
 import {
   advanceLessonActivity,
   claimNextLessonActivity,
-  endLessonActivitiesJob,
   finishLessonActivity,
 } from "../../staff/lesson-activity-runs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
@@ -383,9 +382,10 @@ describe(advanceLessonActivitiesDraft, () => {
     mockReview();
     const proposer = await signInProposer();
 
-    // Inserted as a start would, so this test never waits on another file's job.
+    // Inserted as a start would, but ended, so no other file's start waits on it.
     const { id: jobId } = await prisma.staffJob.create({
       data: {
+        endedAt: new Date(),
         items: { create: { position: 0, targetId: lesson.id } },
         key: "test",
         kind: "lessonActivities",
@@ -408,7 +408,6 @@ describe(advanceLessonActivitiesDraft, () => {
 
     await finishLessonActivity({ jobId, state });
     await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBeNull();
-    await endLessonActivitiesJob(jobId);
 
     const page = await readLessonActivitiesProposal({ jobId, page: 1 });
 

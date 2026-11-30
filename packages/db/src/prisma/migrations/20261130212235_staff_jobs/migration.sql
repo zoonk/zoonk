@@ -37,9 +37,6 @@ CREATE TABLE "staff_job_items" (
 CREATE INDEX "staff_jobs_kind_ended_at_idx" ON "staff_jobs"("kind", "ended_at");
 
 -- CreateIndex
-CREATE INDEX "staff_jobs_kind_proposer_id_key_created_at_idx" ON "staff_jobs"("kind", "proposer_id", "key", "created_at");
-
--- CreateIndex
 CREATE INDEX "staff_jobs_kind_created_at_idx" ON "staff_jobs"("kind", "created_at");
 
 -- CreateIndex
