@@ -171,17 +171,21 @@ extension TypeStyle {
   func width(of text: String, dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
     -> Double
   {
-    let pointSize = pointSize(dynamicTypeSize)
+    let font = uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+
+    return NSAttributedString(
+      string: isUppercase ? text.uppercased() : text,
+      attributes: [.font: font, .kern: tracking * font.pointSize]
+    ).size().width
+  }
+
+  func uiFont(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> UIFont {
     let weight = legibility == .bold ? weight.withBoldText : weight
     let descriptor = UIFontDescriptor(fontAttributes: [
       .family: family, .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight],
     ])
-    let font = UIFont(descriptor: descriptor, size: pointSize)
 
-    return NSAttributedString(
-      string: isUppercase ? text.uppercased() : text,
-      attributes: [.font: font, .kern: tracking * pointSize]
-    ).size().width
+    return UIFont(descriptor: descriptor, size: pointSize(dynamicTypeSize))
   }
 
   /// From one baseline to the next, as `typeStyle(_:)` sets the role's lines.

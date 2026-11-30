@@ -80,10 +80,15 @@ function scrollToEnd(event: React.KeyboardEvent<HTMLDivElement>) {
 function SidewaysScroll({
   children,
   className,
+  description,
   label,
   role = "group",
   ...props
-}: Omit<React.ComponentProps<"div">, "role"> & { label: string; role?: "group" | "region" }) {
+}: Omit<React.ComponentProps<"div">, "role"> & {
+  description?: string;
+  label: string;
+  role?: "group" | "region";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const takesFocus = useTakesFocus(ref);
 
@@ -98,6 +103,7 @@ function SidewaysScroll({
     >
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Its role is `group` or `region`. */}
       <div
+        aria-description={description}
         aria-label={label}
         className="scroll-fade-x overflow-x-auto overflow-y-hidden outline-none"
         data-slot="sideways-scroll"

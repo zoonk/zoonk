@@ -3,6 +3,7 @@ import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
+import { codeLanguageDescriptorSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
@@ -134,8 +135,14 @@ const baseMapSchema = baseMapViewSchema
     id: "ActivityBaseMap",
   });
 
+const codeLanguageSchema = codeLanguageDescriptorSchema
+  .nullable()
+  .optional()
+  .meta({ description: "The code runner or tracer's language and default file name, if present" });
+
 const activityStepSchema = teachingStepSchema("activity").extend({
   baseMap: baseMapSchema,
+  codeLanguage: codeLanguageSchema,
   minTolerance: toleranceSchema
     .nullable()
     .meta({
@@ -165,6 +172,7 @@ const activityStepSchema = teachingStepSchema("activity").extend({
 // A ref to the named union needs an allOf wrapper to be optional, which strict clients can't decode; its options stay refs.
 const explanationStepSchema = teachingStepSchema("explanation").extend({
   baseMap: baseMapSchema,
+  codeLanguage: codeLanguageSchema,
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 

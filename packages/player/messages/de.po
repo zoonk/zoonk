@@ -176,9 +176,42 @@ msgid "Don't play this string"
 msgstr "Diese Saite nicht spielen"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "Zum Ausführen von {runtime}-Code ist eine Verbindung erforderlich."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "Wir konnten deinen Code nicht ausführen."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "Dieses Programm ist zu lang, um ausgeführt zu werden. Kürze es und versuch es noch einmal."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime} konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal."
+
+#. In a code exercise's output box while the program is being started.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "Wird gestartet…"
+
+#. In a code exercise's output box while the program is being compiled.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "Wird kompiliert…"
+
+#. In a code exercise's output box while the program runs.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "Wird ausgeführt…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -189,11 +222,6 @@ msgstr "{runtime} konnte nicht geladen werden. Prüf deine Verbindung und versuc
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Noch einmal versuchen"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Von vorn beginnen"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -208,9 +236,9 @@ msgid "Run"
 msgstr "Ausführen"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "Wir bereiten {runtime} vor. Beim ersten Mal dauert das ein paar Sekunden."
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Von vorn beginnen"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -714,14 +742,19 @@ msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Ed
 msgstr "Ein {language}-Programm mit {count, plural, one {# Zeile} other {# Zeilen}}. Bearbeite deine Zeilen, führe das Programm aus und vergleiche seine Ausgabe mit der erwarteten Ausgabe: {expected}"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "Zeile {line}: {error}"
+msgctxt "_4sBFi"
+msgid "Stopped because it took too long. Is there a loop that never ends?"
+msgstr "Gestoppt, weil es zu lange gedauert hat. Gibt es eine Schleife, die nie endet?"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "Nach {seconds} Sekunden gestoppt. Gibt es eine Schleife, die nicht endet?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "Zeile {line}: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -739,6 +772,11 @@ msgid "Nothing printed"
 msgstr "Keine Ausgabe"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "Fehler"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "Ausgabe"
@@ -752,11 +790,6 @@ msgstr "Erwartet"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Du hast den Code geändert. Führ ihn noch einmal aus, um die neue Ausgabe zu sehen."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "Fehler"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -2446,6 +2479,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Zwei Quellen zum Vergleichen: {first} und {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Die Abfrage hat zu viele Zeilen zurückgegeben. Fehlt bei einer Verknüpfung die Bedingung?"
@@ -2454,11 +2492,6 @@ msgstr "Die Abfrage hat zu viele Zeilen zurückgegeben. Fehlt bei einer Verknüp
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Die Abfrage hat länger als {seconds} Sekunden gedauert und wurde gestoppt."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

@@ -122,6 +122,8 @@ struct LimitNotice: View {
   /// Read at the gate's clock, so words about a day or a short break's wait follow it while the
   /// notice is open.
   let words: (Date) -> LimitWords
+  /// `.large` where its way on takes a large action's place, such as Run.
+  var actionSize = ControlSize.small
 
   init(limit: HelpLimit, words: @escaping (Date) -> LimitWords) {
     self.limit = limit
@@ -132,8 +134,9 @@ struct LimitNotice: View {
     self.init(limit: limit) { _ in words }
   }
 
-  init(limit: HelpLimit, kind: HelpLimit.Kind? = nil) {
+  init(limit: HelpLimit, kind: HelpLimit.Kind? = nil, actionSize: ControlSize = .small) {
     self.init(limit: limit) { now in limit.words(kind, now: now) }
+    self.actionSize = actionSize
   }
 
   var body: some View {
@@ -152,7 +155,7 @@ struct LimitNotice: View {
         if !isOpen {
           LimitWayOn(limit: limit)
             .buttonStyle(.outline)
-            .controlSize(.small)
+            .controlSize(actionSize)
         }
       }
     }
@@ -201,6 +204,7 @@ extension HelpLimit {
     case uploads
     case questions
     case callTime
+    case runs
   }
 
   /// Main's limit words: what ran out as the title, when more comes back as the line. A monthly
@@ -306,6 +310,8 @@ extension HelpLimit {
       LocalizedStringResource("You've used your questions", table: "Subscriptions")
     case .callTime:
       LocalizedStringResource("You've used your call time", table: "Subscriptions")
+    case .runs:
+      LocalizedStringResource("You've used your code runs", table: "Subscriptions")
     case nil:
       LocalizedStringResource("You've reached your limit", table: "Subscriptions")
     }
@@ -338,7 +344,13 @@ extension HelpLimit {
     case .callTime:
       LocalizedStringResource(
         "No more calls today", table: "Subscriptions", comment: "The plan's call time is used")
-    case .quickExplanations, .goals, .uploads, .questions, nil:
+    case .runs:
+      LocalizedStringResource("No more code runs today", table: "Subscriptions")
+    case .questions:
+      LocalizedStringResource("No more questions today", table: "Subscriptions")
+    case .uploads:
+      LocalizedStringResource("No more material today", table: "Subscriptions")
+    case .quickExplanations, .goals, nil:
       LocalizedStringResource(
         "You've reached today's limit", table: "Subscriptions",
         comment: "The learner used today's AI checks, clips and similar")

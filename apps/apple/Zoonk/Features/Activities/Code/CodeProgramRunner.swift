@@ -1,29 +1,6 @@
 import Foundation
 import WebKit
 
-extension CodeLanguage {
-  var runtimeName: String {
-    switch self {
-    case .javascript: "JavaScript"
-    case .python: "Python"
-    }
-  }
-
-  var defaultFileName: String {
-    switch self {
-    case .javascript: "main.js"
-    case .python: "main.py"
-    }
-  }
-
-  var timeLimitSeconds: Int {
-    switch self {
-    case .javascript: 3
-    case .python: 5
-    }
-  }
-}
-
 struct CodeProgramRun: Equatable, Sendable {
   enum Stop: String, Sendable {
     case done, error, timeout, tooMuchOutput, unavailable
@@ -34,6 +11,16 @@ struct CodeProgramRun: Equatable, Sendable {
   var errorOutput = ""
   var error: String?
   var errorLine: Int?
+  /// A run on our servers, whose output the server grades: the answer names it.
+  var runID: String?
+
+  /// Byte for byte, as core grades output, so a run that printed "é" another way replaces the last.
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.stop == rhs.stop && lhs.output.isSameProgram(as: rhs.output)
+      && lhs.errorOutput.isSameProgram(as: rhs.errorOutput)
+      && (lhs.error.map(\.utf8).map(Array.init) == rhs.error.map(\.utf8).map(Array.init))
+      && lhs.errorLine == rhs.errorLine && lhs.runID == rhs.runID
+  }
 }
 
 /// Runs a learner's program on the device, never on our servers, in main's sandbox
@@ -42,10 +29,10 @@ struct CodeProgramRun: Equatable, Sendable {
 final class CodeProgramRunner {
   private let page: CodeSandboxPage
 
-  init(language: CodeLanguage, timeLimit: TimeInterval? = nil) {
+  init(interpreter: DeviceInterpreter, timeLimit: TimeInterval? = nil) {
     page = CodeSandboxPage(
       html: CodeWorkerSources.page(
-        language, timeLimit: timeLimit ?? TimeInterval(language.timeLimitSeconds)))
+        interpreter, timeLimit: timeLimit ?? TimeInterval(interpreter.timeLimitSeconds)))
   }
 
   /// False when the runtime didn't load, like when offline.

@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -60,6 +61,7 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.ui.code.CodeListing
+import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -88,8 +90,6 @@ val sqlPlaygroundRenderer =
         showsData = { true },
     )
 
-private const val SQLITE = "SQLite"
-
 /** SQL's own word, never translated. */
 private const val NULL_TEXT = "NULL"
 
@@ -103,7 +103,7 @@ private val RunSaver = jsonSaver(sandboxJson, QueryRun.serializer())
 private fun SqlPlaygroundActivity(props: ActivityProps) {
     val fields = (props.content as SqlPlaygroundContent).value.fields
     val sandbox = LocalCodeSandbox.current
-    val runtime = rememberSandboxRuntime(sandbox, CodeLanguage.Sql)
+    val runtime = rememberSandboxRuntime(sandbox, SandboxLanguage.Sql)
     val editorRun = rememberEditorRun()
     val scope = rememberCoroutineScope()
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
@@ -114,6 +114,10 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value
     val result = (run as? QueryRun.Done)?.result
 
+    fun settle(current: Boolean) {
+        onAnswerChange((run as? QueryRun.Done)?.takeIf { current }?.let { rowsAnswer(it.result) })
+    }
+
     fun runQuery() {
         if (isLocked ||
             query.text
@@ -123,21 +127,20 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
         ) {
             return
         }
-        val revision = editorRun.start() ?: return
+        if (!editorRun.start()) return
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
-            val current = editorRun.finish(revision)
+            editorRun.finish()
             if (isLocked) return@launch
             run = next
-            onAnswerChange(if (next is QueryRun.Done && current) rowsAnswer(next.result) else null)
+            settle(editorRun.showResult(text, query.text.toString()))
         }
     }
 
     LaunchedEffect(query) {
-        snapshotFlow { query.text.toString() }.drop(1).collect {
-            editorRun.edit()
-            onAnswerChange(null)
+        snapshotFlow { query.text.toString() }.drop(1).collect { text ->
+            if (!isLocked) settle(editorRun.edit(text))
         }
     }
 
@@ -151,7 +154,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                 CodeEditor(
                     state = query,
-                    language = CodeLanguage.Sql,
+                    scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
                     label = label,
                     placeholder = "SELECT",
                     focusRequester = focus,
@@ -167,8 +170,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     focus.requestFocus()
                 }
                 SandboxRunBar(
-                    SQLITE,
-                    runtime,
                     isExploring = props.isExploring,
                     canRun =
                         !props.isChecked &&
@@ -179,39 +180,57 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     hasRun = run != null,
                     isRunning = editorRun.isRunning,
                     onRun = ::runQuery,
+                    onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
                 )
             }
         }
 
+        // What a run did, under Run, where its result appears.
+        val status = runStatus(editorRun.isRunning, runtime.status.runPhase())
         val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
-        if (failure != null) {
-            Text(
-                when (failure) {
-                    is QueryRun.Error -> {
-                        failure.message
-                    }
+        when {
+            runtime.status == SandboxRuntimeStatus.Failed -> {
+                val problem = runtimeFailed(SandboxLanguage.Sql.displayName)
+                RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+            }
 
-                    QueryRun.Timeout -> {
-                        val seconds = CodeLanguage.Sql.timeLimitSeconds
-                        pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)
-                    }
+            status != null && result == null -> {
+                ActivityCanvasLabel(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
 
-                    QueryRun.TooManyRows -> {
-                        stringResource(R.string.activities_code_query_too_many_rows)
-                    }
-
-                    else -> {
-                        stringResource(R.string.activities_code_runtime_failed, SQLITE)
-                    }
-                },
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
-            )
+            failure != null && status == null -> {
+                QueryFailure(failure)
+            }
         }
 
-        if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale)
+        if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale, status)
         if (props.isChecked && expected != null) SqlReview(fields, expected, props.isCorrect == true, result)
+    }
+}
+
+/** Main's `QueryFailure`: the engine's own error in the code's font; SQLite not loading is ours, not the query's. */
+@Composable
+private fun QueryFailure(failure: QueryRun) {
+    when (failure) {
+        is QueryRun.Error -> {
+            RunFailure(runText(failure.message), mine = true)
+        }
+
+        QueryRun.Timeout -> {
+            val seconds = SandboxLanguage.Sql.timeLimitSeconds
+            RunFailure(AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)), mine = true)
+        }
+
+        QueryRun.TooManyRows -> {
+            RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
+        }
+
+        else -> {
+            RunFailure(
+                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, SandboxLanguage.Sql.displayName)),
+                mine = false,
+            )
+        }
     }
 }
 
@@ -391,6 +410,7 @@ private fun SqlResult(
     result: QueryResult,
     expected: ActivityExpectedRows?,
     isStale: Boolean,
+    status: String?,
 ) {
     val states =
         expected?.let {
@@ -401,7 +421,7 @@ private fun SqlResult(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.alpha(if (isStale) STALE_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ActivityCanvasLabel(
-                if (result.columns.isEmpty()) {
+                status ?: if (result.columns.isEmpty()) {
                     stringResource(R.string.activities_code_no_table)
                 } else if (result.rows.isEmpty()) {
                     stringResource(R.string.activities_code_result_no_rows)
@@ -477,7 +497,7 @@ private fun SqlReview(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
-                    CodeListing(it, CodeLanguage.Sql.fenceName, label)
+                    CodeListing(it, SandboxLanguage.Sql.id, label)
                 }
             }
         }

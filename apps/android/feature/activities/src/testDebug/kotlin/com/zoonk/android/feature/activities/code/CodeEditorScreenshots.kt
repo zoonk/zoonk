@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -47,7 +48,7 @@ class CodeEditorScreenshots {
                 Surface {
                     CodeEditor(
                         state = rememberTextFieldState(LONG_QUERY),
-                        language = CodeLanguage.Sql,
+                        scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
                         label = "Query",
                         placeholder = "SELECT",
                         focusRequester = remember { FocusRequester() },

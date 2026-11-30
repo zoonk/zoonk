@@ -46,12 +46,13 @@ fun LimitNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    actionSize: ButtonSize = ButtonSize.Small,
 ) {
     val words = limitWords(limit, subject)
     val buttons: (@Composable () -> Unit)? =
         when {
             action != null -> action
-            limit.hasWayOn && !words.opened -> ({ LimitActions(limit, onCreateAccount, onSubscribe) })
+            limit.hasWayOn && !words.opened -> ({ LimitActions(limit, onCreateAccount, onSubscribe, actionSize) })
             else -> null
         }
     // Its day coming while it shows changes its words and its one action in place: nothing moves for that.
@@ -59,16 +60,17 @@ fun LimitNotice(
     HeldSlot(gated = gated, modifier) { GateLayout(words.title, words.line, wordsGated = gated, said = words.said, buttons = buttons) }
 }
 
-/** The limit's way on, for a screen that draws its own words. */
+/** The limit's way on, for a screen that draws its own words; [size] is [ButtonSize.Large] where it takes a large action's place, such as Run. */
 @Composable
 fun LimitActions(
     limit: Limit,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
+    size: ButtonSize = ButtonSize.Small,
 ) {
     when {
-        limit.needsAccount -> CreateAccountButton(onCreateAccount)
-        limit.hasWayOn -> SubscribeButton(onSubscribe)
+        limit.needsAccount -> CreateAccountButton(onCreateAccount, size)
+        limit.hasWayOn -> SubscribeButton(onSubscribe, size = size)
     }
 }
 
@@ -77,7 +79,10 @@ val Limit.needsAccount: Boolean
 
 /** A guest can create an account and a free learner can subscribe; a subscriber or a slow-down only waits. */
 val Limit.hasWayOn: Boolean
-    get() = needsAccount || (this is Limit.Reached && tier == LimitTier.Free)
+    get() = needsAccount || (this is Limit.Reached && subscribing)
+
+private val Limit.Reached.subscribing: Boolean
+    get() = tier == LimitTier.Free && liftedByPlus
 
 /** Counted over the last 30 days, "a month" to the learner: each use comes back 30 days after it was made. */
 private val Limit.Reached.rolling: Boolean
@@ -93,14 +98,14 @@ private val Limit.Reached.freeLessons: Boolean
 /**
  * When more comes back: the day of [Limit.Reached.availableAt] in the learner's calendar, "later today" or
  * "tomorrow" when it's that close, following the clock while it shows; a day's cap comes back tomorrow. Only a
- * free learner is offered to subscribe. None for a guest, whose way on is an account, for a cap used up for good,
+ * free learner whose cap Plus raises is offered to subscribe. None for a guest, whose way on is an account, for a cap used up for good,
  * or when the API gave no day (never a guessed one).
  */
 @Composable
 fun comesBackLine(limit: Limit.Reached): String? {
     val daily = limit.period == null || limit.period == LimitPeriod.Day
     val day = if (daily) OpeningDay.Tomorrow else rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
-    val free = limit.tier == LimitTier.Free
+    val free = limit.subscribing
     return when {
         limit.tier == LimitTier.Guest || day == null -> {
             null
@@ -139,6 +144,12 @@ fun gateSentence(
 @Composable
 fun limitLifted(limit: Limit?): Boolean =
     limit is Limit.Reached && limit.rolling && rememberOpeningDay(limit.availableAt) == OpeningDay.Open
+
+@Composable
+fun liveLimit(limit: Limit?): Limit? {
+    val over = if (limit is Limit.SlowDown) rememberSecondsLeft(limit.until) <= 0 else limitLifted(limit)
+    return limit.takeUnless { over }
+}
 
 /** Whether a free learner's next lesson has opened since the refusal: the server then gets asked again (main's `useFreeLessonReady`). */
 @Composable
@@ -368,6 +379,16 @@ private fun reachedTitle(
                 R.string.limit_questions_used
             } else {
                 R.string.limit_questions_day
+            }
+        }
+
+        LimitSubject.Runs -> {
+            if (guest) {
+                R.string.limit_help_guest
+            } else if (used) {
+                R.string.limit_runs_used
+            } else {
+                R.string.limit_runs_day
             }
         }
 

@@ -17,8 +17,9 @@ describe("runtime startup", () => {
 
     try {
       openActivity({ template: "codeRunner" });
-      await expect.element(page.getByText(/Getting Python ready/u)).toBeVisible();
       await page.getByRole("button", { name: "Run" }).click();
+      await vi.advanceTimersByTimeAsync(400);
+      await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
       await vi.advanceTimersByTimeAsync(180_000);
       vi.useRealTimers();
 

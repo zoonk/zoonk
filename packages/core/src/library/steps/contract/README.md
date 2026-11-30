@@ -30,3 +30,7 @@ Every parse first repairs generated JSON (malformed `\u00005c` escapes and NUL c
 ## Changing the contract
 
 Adding an optional field is backwards compatible. Anything else bumps `STEP_CONTRACT_VERSION` and needs a migration of stored steps, because readers throw on content they can't parse.
+
+## Code language identifiers
+
+Code runner and tracer `fields.language` are string IDs in the public API. The authoring and publication schemas validate the IDs against the runtime registry (runners) or the JavaScript and Python trace engines (tracers). Playable runner and tracer steps include `codeLanguage` with the display name, default file name and execution location. A runner's `fields.fileName` is a display override.

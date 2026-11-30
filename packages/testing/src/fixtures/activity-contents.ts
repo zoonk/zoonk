@@ -29,3 +29,4 @@ export const activityContentFixtures = {
 };
 
 export { engineModeFixtures } from "./activity-contents/engine-modes";
+export { sandboxCodeRunnerFixtures } from "./activity-contents/sandbox-code-runners";

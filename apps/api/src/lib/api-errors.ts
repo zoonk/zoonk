@@ -1,12 +1,13 @@
+import { httpStatus as sharedHttpStatus } from "@zoonk/utils/http-status";
 import { NextResponse } from "next/server";
 import { type z } from "zod";
 
 export const httpStatus = {
   badRequest: 400,
-  conflict: 409,
+  conflict: sharedHttpStatus.conflict,
   created: 201,
   forbidden: 403,
-  internalError: 500,
+  internalError: sharedHttpStatus.internalError,
   notFound: 404,
   ok: 200,
   paymentRequired: 402,

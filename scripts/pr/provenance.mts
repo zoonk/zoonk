@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { inlineRscPayload } from "../verify/requests.mts";
 import { type Build } from "./media.mts";
 
@@ -29,6 +30,23 @@ export async function git(repository: string, args: string[]): Promise<string> {
  */
 export function screenSources(app: string): string[] {
   return [`apps/${app}`, "packages", ".gitattributes", ":(top,exclude,attr:never-on-screen)"];
+}
+
+export async function latestScreenChange({
+  app,
+  commit,
+  repository,
+}: {
+  app: string;
+  commit: string;
+  repository: string;
+}): Promise<Date> {
+  const log = ["log", "-1", "--format=%ct", commit];
+
+  const changed =
+    (await git(repository, [...log, "--", ...screenSources(app)])) || (await git(repository, log));
+
+  return new Date(Number(changed) * MS_PER_SECOND);
 }
 
 export async function sha256File(path: string): Promise<string> {
