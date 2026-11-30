@@ -24,16 +24,8 @@ import {
   toLessonBlock,
 } from "./_utils/session-lessons";
 import { type PlannedTime } from "./_utils/unwritten-time";
-import {
-  MIN_BLOCK_MINUTES,
-  PRACTICE_MINUTES_PER_QUESTION,
-  sumBlockMinutes,
-} from "./block-minutes";
-import {
-  type BlockCapsule,
-  type BlockCheckpoint,
-  type BlockPayload,
-} from "./block-payload";
+import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, sumBlockMinutes } from "./block-minutes";
+import { type BlockCapsule, type BlockCheckpoint, type BlockPayload } from "./block-payload";
 import { takeReviewCapsules } from "./capsules";
 import { getSessionDayMinutes } from "./fresh-start";
 import { countFullReviewQuestions } from "./full-review";
