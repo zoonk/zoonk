@@ -1,13 +1,12 @@
-import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { glob, readFile } from "node:fs/promises";
 import { z } from "zod";
 import { github } from "./api.mts";
-import { requiredEnv } from "./config.mts";
 
-const POSTS_PATH = "apps/blog/src/app/posts.json";
+const BLOG_APP = "apps/blog/src/app";
 
-const postsSchema = z.array(z.object({ id: z.string(), title: z.string() }));
-
-type Post = z.infer<typeof postsSchema>[number];
+const ANNOUNCEMENT =
+  /(?:^# |title"?:\s*")(?<title>Zoonk (?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?:[^"\n]*)/gmu;
 
 const releaseRunsSchema = z.object({
   workflow_runs: z.array(
@@ -24,22 +23,34 @@ type ReleaseRun = z.infer<typeof releaseRunsSchema>["workflow_runs"][number];
 
 type Version = [number, number, number];
 
-function parseVersion(text: string, pattern: RegExp): Version | null {
-  const groups = pattern.exec(text)?.groups;
+type Announcement = { path: string; title: string; version: Version };
 
-  if (!groups) {
-    return null;
-  }
-
-  return [Number(groups.major), Number(groups.minor), Number(groups.patch ?? 0)];
+function isAnnouncementFile(path: string): boolean {
+  return path === `${BLOG_APP}/posts.json` || path.endsWith(".mdx");
 }
 
-function releasePostVersion(title: string): Version | null {
-  return parseVersion(title, /^Zoonk (?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?:/u);
+function toAnnouncement({ match, path }: { match: RegExpMatchArray; path: string }): Announcement {
+  const groups = match.groups ?? {};
+
+  return {
+    path,
+    title: groups.title ?? "",
+    version: [Number(groups.major), Number(groups.minor), Number(groups.patch ?? 0)],
+  };
+}
+
+/** Release titles in the index (`posts.json`) and in a post's page (its H1 and metadata). */
+function announcementsIn({ content, path }: { content: string; path: string }): Announcement[] {
+  const announcements = [...content.matchAll(ANNOUNCEMENT)].map((match) =>
+    toAnnouncement({ match, path }),
+  );
+
+  return [...new Map(announcements.map((item) => [item.title, item])).values()];
 }
 
 function tagVersion(tag: string): Version | null {
-  return parseVersion(tag, /^v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$/u);
+  const groups = /^v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$/u.exec(tag)?.groups;
+  return groups ? [Number(groups.major), Number(groups.minor), Number(groups.patch ?? 0)] : null;
 }
 
 function compareVersions(left: Version, right: Version): number {
@@ -51,8 +62,8 @@ function isRunForMinor({ run, version }: { run: ReleaseRun; version: Version }):
   return tag !== null && tag[0] === version[0] && tag[1] === version[1];
 }
 
-function newestVersion(versions: Version[]): Version | null {
-  return versions.toSorted(compareVersions).at(-1) ?? null;
+function isDeployedRelease(run: ReleaseRun): boolean {
+  return run.conclusion === "success" && tagVersion(run.head_branch) !== null;
 }
 
 function runOutcome(run: ReleaseRun | undefined): string {
@@ -68,33 +79,25 @@ function runOutcome(run: ReleaseRun | undefined): string {
 }
 
 function aheadMessage({
+  announcement,
   deployed,
-  post,
   runs,
-  version,
 }: {
-  deployed: Version | null;
-  post: Post;
+  announcement: Announcement;
+  deployed: string;
   runs: ReleaseRun[];
-  version: Version;
 }): string {
-  const newest = deployed ? `v${deployed.join(".")}` : "no release";
-  const run = runs.find((item) => isRunForMinor({ run: item, version }));
-
-  return `"${post.title}" (${post.id}) announces a release production doesn't have: production's newest deployed release is ${newest}, and ${runOutcome(run)}.`;
+  const run = runs.find((item) => isRunForMinor({ run: item, version: announcement.version }));
+  return `"${announcement.title}" (${announcement.path}) announces a release production doesn't have: production runs ${deployed}, and ${runOutcome(run)}.`;
 }
 
 /**
  * A release post must not go live before production serves the release it announces. Production
- * has a version once a Production Release run for that version, or a newer one, succeeded.
+ * runs the tag of the newest successful Production Release run, which can be older than a tag
+ * deployed before it, since a rollback redeploys an older release.
  */
-async function assertReleasePostsLive(posts: Post[]): Promise<void> {
-  const releasePosts = posts.flatMap((post) => {
-    const version = releasePostVersion(post.title);
-    return version ? [{ post, version }] : [];
-  });
-
-  if (releasePosts.length === 0) {
+async function assertAnnouncementsLive(announcements: Announcement[]): Promise<void> {
+  if (announcements.length === 0) {
     return;
   }
 
@@ -102,56 +105,72 @@ async function assertReleasePostsLive(posts: Post[]): Promise<void> {
     await github("actions/workflows/production.yml/runs?event=release&per_page=100"),
   );
 
-  const deployed = newestVersion(
-    runs
-      .filter((run) => run.conclusion === "success")
-      .map((run) => tagVersion(run.head_branch))
-      .filter((version) => version !== null),
-  );
+  const current = runs.find((run) => isDeployedRelease(run));
+  const version = current ? tagVersion(current.head_branch) : null;
+  const deployed = current?.head_branch ?? "no release";
 
-  const ahead = releasePosts.filter(
-    ({ version }) => deployed === null || compareVersions(version, deployed) > 0,
+  const ahead = announcements.filter(
+    (announcement) => version === null || compareVersions(announcement.version, version) > 0,
   );
 
   if (ahead.length > 0) {
-    const reasons = ahead.map(({ post, version }) =>
-      aheadMessage({ deployed, post, runs, version }),
-    );
+    const reasons = ahead.map((announcement) => aheadMessage({ announcement, deployed, runs }));
 
     throw new Error(
       `${reasons.join("\n")}\nPublish the announcement only after that version's Production Release succeeds, then run this check again.`,
     );
   }
 
-  process.stdout.write(
-    `Production has every release the blog announces (newest: v${deployed?.join(".")})\n`,
+  process.stdout.write(`Production runs ${deployed}, which every release post announces\n`);
+}
+
+async function readAnnouncements(path: string): Promise<Announcement[]> {
+  return announcementsIn({ content: await readFile(path, "utf8"), path });
+}
+
+function baseContent(path: string): string {
+  try {
+    return execFileSync("git", ["show", `HEAD^1:${path}`], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return "";
+  }
+}
+
+async function addedAnnouncements(path: string): Promise<Announcement[]> {
+  const base = new Set(
+    announcementsIn({ content: baseContent(path), path }).map(({ title }) => title),
   );
+
+  const head = await readAnnouncements(path);
+  return head.filter(({ title }) => !base.has(title));
 }
 
-async function readPosts(): Promise<Post[]> {
-  return postsSchema.parse(JSON.parse(await readFile(POSTS_PATH, "utf8")));
-}
-
-const contentsSchema = z.object({ content: z.string() });
-
-async function readBasePosts(): Promise<Post[]> {
-  const response = contentsSchema.parse(
-    await github(`contents/${POSTS_PATH}?ref=${requiredEnv("BASE_SHA")}`),
-  );
-
-  return postsSchema.parse(JSON.parse(Buffer.from(response.content, "base64").toString("utf8")));
-}
-
-function isNewOrRetitled({ base, post }: { base: Post[]; post: Post }): boolean {
-  return !base.some((item) => item.id === post.id && item.title === post.title);
-}
-
-/** Checks the release posts a pull request adds or retitles, so a post already on main doesn't fail unrelated PRs. */
+/**
+ * Checks only what the pull request adds, so a post already on main doesn't fail unrelated PRs.
+ * A pull request's CI checks out its merge commit, whose first parent is the base branch.
+ */
 export async function assertPullRequestReleasePostsLive(): Promise<void> {
-  const [posts, base] = await Promise.all([readPosts(), readBasePosts()]);
-  await assertReleasePostsLive(posts.filter((post) => isNewOrRetitled({ base, post })));
+  const changed = execFileSync(
+    "git",
+    ["diff", "--name-only", "--diff-filter=AMR", "HEAD^1", "HEAD", "--", BLOG_APP],
+    { encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((path) => isAnnouncementFile(path));
+
+  const added = await Promise.all(changed.map((path) => addedAnnouncements(path)));
+  await assertAnnouncementsLive(added.flat());
 }
 
 export async function assertBlogReleasePostsLive(): Promise<void> {
-  await assertReleasePostsLive(await readPosts());
+  const paths = [
+    `${BLOG_APP}/posts.json`,
+    ...(await Array.fromAsync(glob(`${BLOG_APP}/**/*.mdx`))),
+  ];
+
+  const announcements = await Promise.all(paths.map((path) => readAnnouncements(path)));
+  await assertAnnouncementsLive(announcements.flat());
 }
