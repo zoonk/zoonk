@@ -23,6 +23,7 @@ import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.activities.code.ScriptedSandbox
+import com.zoonk.android.feature.activities.code.patternAnswer
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
@@ -69,6 +70,7 @@ private class Shot(
     val answer: ActivityAnswer?,
     val isCorrect: Boolean,
     val name: String = fixture,
+    val entered: Boolean = false,
 )
 
 /** Every fixture of a template with a renderer, checked right, and one wrong guess to show a miss. */
@@ -78,6 +80,10 @@ private val shots =
         Shot("guessReveal", numericAnswer(1.0), false, "guess-one"),
         Shot("guessReveal", numericAnswer(10.0), false, "guess-off"),
         Shot("guessReveal.money", numericAnswer(900.0), false, "guess-money"),
+        Shot("patternTester.algebra", patternAnswer("5(p + 2)"), false, "patternTester.algebra-written", entered = true),
+        Shot("patternTester.algebra", patternAnswer("5(p + 2"), false, "patternTester.algebra-open", entered = true),
+        Shot("patternTester.algebra", patternAnswer("5(x + 2)"), false, "patternTester.algebra-unknown", entered = true),
+        Shot("patternTester.algebra", patternAnswer("p/(p - 3)"), false, "patternTester.algebra-no-value", entered = true),
     ) +
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
@@ -118,6 +124,17 @@ class ActivityScreenshots {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp-night-xxhdpi")
+    fun patternTesterDarkAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("phone-dark-font200", dark = true, filter = "^patternTester")
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1400dp-xhdpi")
+    fun patternTesterMedium() = capture("medium", filter = "^patternTester")
+
+    @Test
     @Config(qualifiers = "w1280dp-h1000dp-land-xhdpi")
     fun tablet() = capture("tablet")
 
@@ -147,13 +164,14 @@ class ActivityScreenshots {
                     counts = true,
                 ),
             ).fold(answered) { state, action -> reduce(state, action, 0) }
-        return listOf("${shot.fixture}-answering" to started, "${shot.fixture}-checked" to checked)
+        return listOf("${shot.fixture}-answering" to if (shot.entered) answered else started, "${shot.fixture}-checked" to checked)
     }
 
     private fun capture(
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
+        filter: String = "",
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -166,7 +184,7 @@ class ActivityScreenshots {
                 val step = ActivityFixtures.exploreStep(name, id = "explore")
                 Triple("$name-explore", playable(listOf(step)), started(step))
             }
-        val captureFilter = System.getenv("ZOONK_ACTIVITY_CAPTURE_FILTER")?.toRegex()
+        val captureFilter = (System.getenv("ZOONK_ACTIVITY_CAPTURE_FILTER") ?: filter).toRegex()
         val screens =
             (
                 shots.flatMap { shot ->
@@ -178,7 +196,7 @@ class ActivityScreenshots {
                         )
                     }
                 } + explored
-            ).filter { captureFilter?.containsMatchIn(it.first) != false }
+            ).filter { captureFilter.containsMatchIn(it.first) }
         val viewModel =
             LessonPlayerViewModel(
                 LESSON_ID,
@@ -218,7 +236,8 @@ class ActivityScreenshots {
         screens.indices.forEach { screen ->
             index = screen
             compose.waitForIdle()
-            write("${screens[screen].first}-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            val scenario = screens[screen].first
+            write("$scenario-$name", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
         }
     }
 
