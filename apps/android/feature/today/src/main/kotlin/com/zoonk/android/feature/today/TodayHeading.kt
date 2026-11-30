@@ -261,17 +261,16 @@ internal fun TodayStatusLine(
                 Text(
                     text =
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(sentence) }
+                            append(sentence)
                             if (clause != null) {
                                 append(spaceAfterSentence(sentence))
-                                withStyle(SpanStyle(color = muted)) { append(clause) }
+                                withStyle(SpanStyle(color = muted, fontWeight = FontWeight.Normal)) { append(clause) }
                             }
                             if (link != null) {
                                 append(spaceAfterSentence(clause ?: sentence))
                                 append(link)
                             }
                         },
-                    style = MaterialTheme.typography.bodyMedium,
                 )
             },
         )
