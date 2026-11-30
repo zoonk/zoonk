@@ -14,6 +14,7 @@ const releaseRunsSchema = z.object({
       conclusion: z.string().nullable(),
       head_branch: z.string(),
       html_url: z.string(),
+      run_started_at: z.string(),
       status: z.string(),
     }),
   ),
@@ -62,6 +63,11 @@ function isRunForMinor({ run, version }: { run: ReleaseRun; version: Version }):
   return tag !== null && tag[0] === version[0] && tag[1] === version[1];
 }
 
+/** A rerun keeps its run's place in the list, so the newest attempt is found by when it started. */
+function newestAttemptFirst(left: ReleaseRun, right: ReleaseRun): number {
+  return right.run_started_at.localeCompare(left.run_started_at);
+}
+
 function isDeployedRelease(run: ReleaseRun): boolean {
   return run.conclusion === "success" && tagVersion(run.head_branch) !== null;
 }
@@ -93,8 +99,8 @@ function aheadMessage({
 
 /**
  * A release post must not go live before production serves the release it announces. Production
- * runs the tag of the newest successful Production Release run, which can be older than a tag
- * deployed before it, since a rollback redeploys an older release.
+ * runs the tag of the most recently started successful Production Release attempt, which can be
+ * older than a tag deployed before it, since a rollback redeploys an older release.
  */
 async function assertAnnouncementsLive(announcements: Announcement[]): Promise<void> {
   if (announcements.length === 0) {
@@ -105,7 +111,11 @@ async function assertAnnouncementsLive(announcements: Announcement[]): Promise<v
     await github("actions/workflows/production.yml/runs?event=release&per_page=100"),
   );
 
-  const current = runs.find((run) => isDeployedRelease(run));
+  const current = runs
+    .filter((run) => isDeployedRelease(run))
+    .toSorted(newestAttemptFirst)
+    .at(0);
+
   const version = current ? tagVersion(current.head_branch) : null;
   const deployed = current?.head_branch ?? "no release";
 

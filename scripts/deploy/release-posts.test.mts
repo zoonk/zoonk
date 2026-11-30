@@ -19,10 +19,20 @@ function page(title: string): string {
   return `export const metadata = {\n  title: "${title}",\n};\n\n# ${title}\n`;
 }
 
-type Run = { conclusion: string | null; head_branch: string; status?: string };
+type Run = {
+  conclusion: string | null;
+  head_branch: string;
+  run_started_at?: string;
+  status?: string;
+};
 
-function run({ conclusion, head_branch, status = "completed" }: Run) {
-  return { conclusion, head_branch, html_url: `${RUN_URL}/${head_branch}`, status };
+function run({
+  conclusion,
+  head_branch,
+  run_started_at = "2026-11-01T00:00:00Z",
+  status = "completed",
+}: Run) {
+  return { conclusion, head_branch, html_url: `${RUN_URL}/${head_branch}`, run_started_at, status };
 }
 
 function intercept(runs: Run[]): URL[] {
@@ -139,6 +149,17 @@ describe(assertBlogReleasePostsLive, () => {
     ]);
 
     await expect(assertBlogReleasePostsLive()).rejects.toThrow("production runs v2.5.4");
+  });
+
+  it("follows a rollback that reran an older release's run", async () => {
+    files({ [INDEX]: index(["Zoonk 2.6: code"]) });
+
+    intercept([
+      { conclusion: "success", head_branch: "v2.6.0", run_started_at: "2026-11-30T17:00:00Z" },
+      { conclusion: "success", head_branch: "v2.5.3", run_started_at: "2026-11-30T18:00:00Z" },
+    ]);
+
+    await expect(assertBlogReleasePostsLive()).rejects.toThrow("production runs v2.5.3");
   });
 
   it("refuses while the announced release is still deploying", async () => {
