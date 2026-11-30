@@ -103,7 +103,8 @@ struct LessonListSection: View {
     _ rows: [LessonListParts.Numbered], upNext: Bool, endsList: Bool = false,
     startsUnderLabel: Bool = false
   ) -> some View {
-    let highest = rows.last?.number
+    // The chapter's highest number, so both lists' titles start on one edge.
+    let highest = lessons.count
 
     return ForEach(rows) { row in
       let isNext = upNext && row.lesson.state == .next
@@ -134,7 +135,7 @@ struct LessonListSection: View {
   }
 }
 
-/// Main's lesson list row: numbered in the chapter or unit, its minutes at the trailing edge, or
+/// Main's lesson list row: numbered in the chapter or unit, its minutes at the trailing edge, after
 /// "Anytime" for a lesson the plan set aside.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
@@ -150,19 +151,27 @@ struct LessonRow: View {
     ) {
       StatusMark(status: status)
     } trailing: {
-      if lesson.plan == .setAside && lesson.state != .done {
-        Text(
-          "Anytime", tableName: "Plan",
-          comment:
-            "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it"
-        )
-      } else if lesson.minutes > 0 {
-        Text(planDurationText(minutes: Double(lesson.minutes)))
+      if let trailing {
+        Text(verbatim: trailing)
       }
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(state)
     .disclosureChevron()
+  }
+
+  private var trailing: String? {
+    let anytime =
+      lesson.plan == .setAside && lesson.state != .done
+      ? String(
+        localized: "Anytime", table: "Plan", locale: .appLanguage,
+        comment:
+          "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it"
+      ) : nil
+    let duration = lesson.minutes > 0 ? planDurationText(minutes: Double(lesson.minutes)) : nil
+    let parts = [anytime, duration].compactMap { $0 }
+
+    return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
   private var status: StatusMark.Status {
