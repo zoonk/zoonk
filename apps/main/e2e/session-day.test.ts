@@ -334,6 +334,13 @@ test.describe("Today's session", () => {
 
     await page.goto("/today");
 
+    const missionRow = page
+      .getByRole("main")
+      .locator('[data-slot="today-row-open"]')
+      .filter({ hasText: "counts toward a mission" });
+
+    await expect(missionRow).toHaveAccessibleName(/^Practice.*, counts toward a mission$/u);
+
     const missions = page.getByRole("region", { name: "Today's missions" });
     const showMissions = missions.getByRole("button", { name: "Today's missions" });
 

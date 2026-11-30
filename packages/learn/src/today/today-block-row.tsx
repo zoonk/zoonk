@@ -93,17 +93,16 @@ function useRowStatus(status: DayStep["status"]): string {
 function RowName({
   block,
   isNext,
+  mission,
   status,
   title,
 }: {
   block: DayStep;
   isNext: boolean;
+  mission: string;
   status: string;
   title: string;
 }) {
-  const t = useExtracted();
-  const countsTowardMission = useCountsTowardMission()(block);
-
   return (
     <span
       className={cn(
@@ -114,7 +113,7 @@ function RowName({
     >
       {title}
       {status && <span className="sr-only">{status}</span>}
-      {countsTowardMission && <span className="sr-only">{t(", counts toward a mission")}</span>}
+      {mission && <span className="sr-only">{mission}</span>}
     </span>
   );
 }
@@ -167,10 +166,15 @@ function RowTarget({
   lessonAgainId: string | null;
   opens: boolean;
 }) {
+  const t = useExtracted();
   const title = useBlockTitle()(block);
   const status = useRowStatus(block.status);
-  const label = `${title}${status}`;
-  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
+  const mission = useCountsTowardMission()(block) ? t(", counts toward a mission") : "";
+  const label = `${title}${status}${mission}`;
+
+  const name = (
+    <RowName block={block} isNext={isNext} mission={mission} status={status} title={title} />
+  );
 
   if (lessonAgainId) {
     return (
