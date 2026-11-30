@@ -9,6 +9,7 @@ import {
   type LanguageDraftState,
   checkLanguageDraft,
   prepareLanguageDraft,
+  readLanguageDraftKey,
   writeLanguageDraft,
 } from "../language/add-language-activities";
 import {
@@ -25,7 +26,7 @@ import { readLessonRepairBase } from "./_utils/lesson-repair-base";
 import { loadPublishedLessonInputs } from "./_utils/lesson-writing-inputs";
 import { type ActivityFinding } from "./_utils/review-activities";
 import { type WrittenActivity, type writeActivities } from "./_utils/written-activities";
-import { readStagedLessonVersion } from "./lesson-versions";
+import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
 type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 
@@ -135,9 +136,33 @@ async function readPath(lessonId: string): Promise<Path> {
 }
 
 /** The key a draft of the lesson would be saved under now, or null when it can't get one. */
-export async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
+async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
   const path = await readPath(lessonId);
   return "key" in path ? path.key : null;
+}
+
+/**
+ * The fingerprint a draft of the lesson would carry now, without the checks drafting it needs: a
+ * draft whose fingerprint differs was made from content that changed since.
+ */
+export async function readLessonActivitiesSource(lessonId: string): Promise<string | null> {
+  const lesson = await prisma.lesson.findUnique({
+    select: {
+      steps: { select: { version: true }, take: 1, where: CURRENT_STEPS },
+      targetLanguage: true,
+    },
+    where: { id: lessonId },
+  });
+
+  const base = lesson
+    ? await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 })
+    : null;
+
+  if (!lesson || !base) {
+    return null;
+  }
+
+  return lesson.targetLanguage ? readLanguageDraftKey({ base, lessonId }) : base;
 }
 
 function isSavedDraft(stored: unknown): stored is LessonActivitiesDraft {

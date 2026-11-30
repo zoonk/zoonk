@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readLessonActivitiesKey } from "../library/lessons/add-lesson-activities";
+import { readLessonActivitiesSource } from "../library/lessons/add-lesson-activities";
 import { signInProposer } from "./content-fixes/_test-utils/content-fix-steps";
 import {
   LESSONS_PER_DAY,
@@ -27,7 +27,7 @@ function draft(lessonId: string) {
 
 vi.mock(import("../library/lessons/add-lesson-activities"), async (original) => ({
   ...(await original()),
-  readLessonActivitiesKey: vi.fn(),
+  readLessonActivitiesSource: vi.fn(),
 }));
 
 const byId = (left: string, right: string) => left.localeCompare(right);
@@ -221,7 +221,7 @@ describe(readLessonActivitiesProposal, () => {
     const lessonIds = ids(3);
     const changed = randomUUID();
 
-    vi.mocked(readLessonActivitiesKey).mockImplementation(async (lessonId) =>
+    vi.mocked(readLessonActivitiesSource).mockImplementation(async (lessonId) =>
       lessonId === changed ? "newer" : "base",
     );
 

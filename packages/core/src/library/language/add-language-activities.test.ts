@@ -15,6 +15,7 @@ import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fi
 import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { draftLessonActivities } from "../lessons/_test-utils/draft-lesson-activities";
+import { readLessonActivitiesSource } from "../lessons/add-lesson-activities";
 import {
   languageDialogue,
   languageLessonDraft,
@@ -143,6 +144,12 @@ describe(checkLanguageDraft, () => {
     const asJson: typeof result = JSON.parse(JSON.stringify(result));
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(asJson);
+
+    const saved = await prisma.lessonActivityDraft.findFirstOrThrow({
+      where: { lessonId: lesson.id },
+    });
+
+    await expect(readLessonActivitiesSource(lesson.id)).resolves.toBe(saved.base);
     expect(result.setPlan).toBeUndefined();
 
     const newLesson = buildLanguageLessonSteps({

@@ -5,7 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
   type LessonActivitiesDraft,
-  readLessonActivitiesKey,
+  readLessonActivitiesSource,
 } from "../library/lessons/add-lesson-activities";
 import { readJob } from "./_utils/lesson-activity-job";
 import { MAX_BATCH_FIXES } from "./content-fixes/batches";
@@ -32,7 +32,7 @@ async function readCurrentKeys(lessonIds: readonly string[]) {
   for (const group of chunk([...lessonIds], KEYS_AT_ONCE)) {
     // oxlint-disable-next-line no-await-in-loop -- One group at a time keeps the pool free.
     const read = await Promise.all(
-      group.map(async (id) => [id, await readLessonActivitiesKey(id)] as const),
+      group.map(async (id) => [id, await readLessonActivitiesSource(id)] as const),
     );
 
     read.forEach(([id, key]) => keys.set(id, key));

@@ -154,6 +154,18 @@ type Finished = {
   stage: "done";
 };
 
+/** The key a draft of the lesson is saved under: its screens' fingerprint and its rows. */
+export async function readLanguageDraftKey({
+  base,
+  lessonId,
+}: {
+  base: string;
+  lessonId: string;
+}): Promise<string | null> {
+  const lesson = await findLesson(lessonId);
+  return lesson ? draftKey({ base, lesson }) : null;
+}
+
 /** Whether the lesson can get the screens, and the key its draft is saved under. */
 export async function prepareLanguageDraft({
   base,
