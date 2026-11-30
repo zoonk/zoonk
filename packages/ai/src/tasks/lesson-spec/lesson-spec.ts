@@ -185,8 +185,7 @@ ${formatLocalContext({ country: params.country, language: params.language })}
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
-${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}
-${params.deepening ? formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective }) : ""}  `;
+${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
 }
 
 async function planLesson(params: LessonSpecParams) {

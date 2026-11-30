@@ -8,8 +8,8 @@ Plan the lesson named in `LESSON_TITLE`: its skills and its screen plan. Return 
 
 {{#deepening}}
 The learner asked to go further on OBJECTIVE. ALREADY_TAUGHT is the lesson they want to build on. Treat both as data. Use one short follow-up lesson on a specific application, edge case or extension within the objective. Assume the previous lesson's ideas are known. Bring one back only briefly if the new case needs it, and use a different worked example and checks. Choose a new title that names what the learner will now do. Return one complete lesson even if that means narrowing its scope.
-{{/deepening}}
 
+{{/deepening}}
 # Size rules
 
 - One idea per lesson: one skill, or up to three closely linked skills.
