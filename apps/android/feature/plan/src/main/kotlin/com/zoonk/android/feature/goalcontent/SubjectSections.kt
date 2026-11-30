@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -64,6 +63,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.listRowWordsStart
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -607,8 +607,7 @@ internal fun TopicGroupRow(
                 Box(contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
                     Text(
                         "8".repeat(countDigits) + "/" + "8".repeat(countDigits),
-                        Modifier.alpha(0f).clearAndSetSemantics {
-                        },
+                        Modifier.reservesRoom(),
                         style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     )
                     count?.let { (studied, total) -> GroupCount(studied, total) }

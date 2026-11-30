@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
@@ -53,6 +54,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.android.ui.theme.withTabularFigures
 import org.json.JSONArray
@@ -158,6 +160,25 @@ class LayoutCaptureTest {
         val report = JSONObject(File(folder.root, "row.json").readText())
         assertFalse(report.has("notMeasurable"))
         assertEquals(4, report.getJSONArray("measuredRules").length())
+    }
+
+    @Test
+    fun reservedRoomContributesNoControlsCutsOrWords() {
+        val parts =
+            capture {
+                OutlinedButton(onClick = {}) {
+                    Box {
+                        Text("Continue")
+                        Box(Modifier.reservesRoom()) {
+                            OutlinedButton(onClick = {}, modifier = Modifier.offset(x = (-8).dp)) { Text("Hidden button") }
+                        }
+                    }
+                }
+            }
+        assertEquals(listOf("Continue"), parts.elements().filter { it.optString("part") == "control" }.map { it.optString("name") })
+        assertEquals(listOf("Continue"), parts.elements().filter { it.optString("part") == "text" }.map { it.optString("text") })
+        assertFalse(parts.has("cut"))
+        assertFalse(parts.has("unmeasured"))
     }
 
     @Test

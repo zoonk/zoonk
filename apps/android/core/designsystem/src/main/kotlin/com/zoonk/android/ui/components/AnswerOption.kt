@@ -33,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
@@ -175,8 +174,7 @@ fun AnswerOption(
                     OptionKey(
                         marker,
                         picked && result == null && !marked,
-                        Modifier
-                            .alpha(if (key == AnswerKey.Visible || result != null) 1f else 0f)
+                        (if (key == AnswerKey.Visible || result != null) Modifier else Modifier.reservesRoom())
                             .then(
                                 if (stacked) {
                                     Modifier.background(

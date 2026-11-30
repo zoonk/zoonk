@@ -55,6 +55,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf20FieldsRowsInner
@@ -113,7 +114,7 @@ private fun PatternTableActivity(props: ActivityProps) {
                                 else -> {
                                     val stem = blankStem(fields.choices, row.answer)
                                     Box(contentAlignment = Alignment.CenterStart) {
-                                        BlankRoom(row, stem, fields.choices)
+                                        BlankRoom(stem, fields.choices)
                                         if (props.isChecked) {
                                             InColumnWidth { CheckedBlank(stem, filled["$index"], expected["$index"]) }
                                         } else {
@@ -296,16 +297,32 @@ private fun OpenBlank(
     val label = stringResource(R.string.activities_pattern_blank, row.label, stem + (chosen ?: "…"))
     val shape = RoundedCornerShape(ZoonkRadius.option)
 
-    Row(
+    BlankFace(
+        stem,
+        chosen,
+        isActive,
         Modifier
             .offset(x = (-8).dp)
-            .heightIn(min = 48.dp)
-            .widthIn(min = 96.dp)
+            .blankSize()
             .clip(shape)
             .border(2.dp, if (isActive) accent else Color.Transparent, shape)
             .selectable(selected = isActive, enabled = enabled, role = Role.Button, onClick = onSelect)
-            .clearAndSetSemantics { contentDescription = label }
-            .padding(horizontal = 8.dp),
+            .clearAndSetSemantics { contentDescription = label },
+    )
+}
+
+private fun Modifier.blankSize(): Modifier = heightIn(min = 48.dp).widthIn(min = 96.dp)
+
+@Composable
+private fun BlankFace(
+    stem: String,
+    chosen: String?,
+    isActive: Boolean,
+    modifier: Modifier,
+) {
+    val accent = MaterialTheme.zoonk.vizAccent
+    Row(
+        modifier.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -329,18 +346,16 @@ private fun OpenBlank(
 }
 
 /**
- * The open blank with every ending it can take, measured but never placed, so its cell is sized for
- * all of them and picking an ending moves no column and no row.
+ * Size the cell for every ending so picking one moves no column or row.
  */
 @Composable
 private fun BlankRoom(
-    row: PatternRow,
     stem: String,
     choices: List<String>,
 ) {
     Layout(
-        content = { (listOf(null) + choices).forEach { OpenBlank(row, stem, it, isActive = false, enabled = false) {} } },
-        modifier = Modifier.clearAndSetSemantics {},
+        content = { (listOf(null) + choices).forEach { BlankFace(stem, it, isActive = false, modifier = Modifier.blankSize()) } },
+        modifier = Modifier.reservesRoom(),
     ) { measurables, constraints ->
         val sizes = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         layout(sizes.maxOf { it.width }, sizes.maxOf { it.height }) {}
