@@ -217,7 +217,7 @@ export const planEditKindClassifier = {
     addExamStrategy: "Add the optional exam strategy lessons currently offered by the plan.",
     addLightWeek: "A lighter week at half the time: a trip, a busy or tiring week.",
     addTopics:
-      "Add topics or a project the plan doesn't teach yet, such as more of the learner's field or a portfolio project.",
+      "Add topics or a project the plan doesn't teach yet, or more lessons on a topic it teaches, such as more of the learner's field or a portfolio project.",
     clearTargetDate: "Remove the goal's date or deadline.",
     deepenTopic: "Add more lessons about the lesson or step the learner is studying.",
     focusAreas: "More time and depth for some areas of the plan, which come first.",

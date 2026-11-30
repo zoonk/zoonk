@@ -189,6 +189,11 @@ function deepeningInput(request: string) {
 
 export const TEST_CASES: PlanEditTestCase[] = [
   editCase({
+    changes: [{ kind: "addTopics", topics: [DEVELOPMENT] }],
+    id: "pt-more-lessons-on-planned-topic",
+    userInput: deepeningInput("Quero mais aulas sobre pilhas e filas."),
+  }),
+  editCase({
     changes: [{ kind: "deepenTopic", objective: null, payFrom: null, revise: false }],
     id: "pt-deepen-lesson-topic",
     userInput: {
