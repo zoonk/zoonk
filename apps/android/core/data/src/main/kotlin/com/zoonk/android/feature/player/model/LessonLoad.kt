@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityBaseMap
@@ -198,6 +199,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                             baseMap,
                             roundedAnswer,
                             minTolerance,
+                            codeLanguage,
                         ),
                     image = image,
                     imagePending = imagePending,
@@ -252,7 +254,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                 teaching(
                     id.toString(),
                     skillId?.toString(),
-                    StepContent.Explanation(content, content.explore?.let { exploredActivity(it, exploreExpected, baseMap) }),
+                    StepContent.Explanation(content, content.explore?.let { exploredActivity(it, exploreExpected, baseMap, codeLanguage) }),
                     image,
                     imagePending,
                     pictureWaitStartedAt,
@@ -412,6 +414,7 @@ private fun exploredActivity(
     explore: PlayableLibraryStepAnyOf3ContentExplore,
     expected: PlayableLibraryStepAnyOf3ExploreExpected?,
     baseMap: ActivityBaseMap?,
+    codeLanguage: CodeLanguageDescriptor?,
 ): ExploredActivity? {
     val written = ApiJson.encodeToJsonElement(PlayableLibraryStepAnyOf3ContentExplore.serializer(), explore).jsonObject
     val content = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(written + NOTHING_TO_ASK))
@@ -420,6 +423,7 @@ private fun exploredActivity(
         activityFrame(content)?.takeIf { it.hasSupportedCanvas } ?: return null,
         expected?.recode<PlayableLibraryStepAnyOf3ExploreExpected, ActivityExpected>(),
         baseMap,
+        codeLanguage,
     )
 }
 

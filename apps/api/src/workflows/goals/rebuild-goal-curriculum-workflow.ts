@@ -1,4 +1,5 @@
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
+import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
@@ -13,6 +14,7 @@ import {
   isGoalResearchPendingStep,
   readGoalGraphStateStep,
 } from "./steps/goal-build-outcome-steps";
+import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
 
 const RESEARCH_POLL = "10s";
@@ -58,26 +60,39 @@ function waitForGoalResearch(goalId: string): Promise<boolean> {
   });
 }
 
+/**
+ * A run can start for an ask that was just done or replaced (a retry that read the row as its run
+ * ended), so a run whose ask is no longer owed ends as ready and leaves the ask's row to its owner.
+ */
 export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculumInput) {
   "use workflow";
 
   const { followUp, goalId } = input;
   const { workflowRunId: generationId } = getWorkflowMetadata();
-  let failed = true;
+  let outcome: "failed" | "finished" | "notOwed" = "failed";
 
   try {
-    await recordGoalRunStep({ clearFailure: false, generationId, goalId });
+    await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
     await waitForGoalResearch(goalId);
 
     if (!(await isGoalRebuildOwedStep({ followUp, goalId }))) {
-      throw new Error("This curriculum rebuild is no longer owed.");
+      outcome = "notOwed";
+
+      await goalProgressStep(
+        { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
+        { last: true },
+      );
+
+      return { goalId, speculativeLessonIds: [], status: "ready" as const };
     }
 
     const result = await goalContentWorkflow({ ...input, rebuild: state === "saved" });
-    failed = false;
+    outcome = "finished";
     return result;
   } finally {
-    await finishGoalRebuildStep({ failed, followUp, generationId, goalId });
+    if (outcome !== "notOwed") {
+      await finishGoalRebuildStep({ failed: outcome === "failed", followUp, generationId, goalId });
+    }
   }
 }

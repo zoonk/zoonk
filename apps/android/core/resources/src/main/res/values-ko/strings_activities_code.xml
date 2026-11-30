@@ -24,6 +24,9 @@
   "activities_code_pass_count": "3a44e7385f8675554d298fe3250cee93d18e8ea176ef18739af87655b509b4f5",
   "activities_code_pattern_cant_run": "4d80c2a5aeccca0c2a54dadc5972561785cd5d61b8afdb39133156d52eb77563",
   "activities_code_pattern_that_works": "0bb7c5e9d527997c02783c45f2e299cef3356e047ec3a7fc501db4bbbabf6857",
+  "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
+  "activities_code_phase_running": "07bbbd9d4ea6701e45cff1a060de4843ce881b8f15064c39c8d03905ed9f0d80",
+  "activities_code_phase_starting": "97d24822c242b286f75ce2d01682645e67ad7fe987b52e28109c5c1ee56676cd",
   "activities_code_predict_ahead": "686be035b964adc1f2279674baf5e81769e89c8196b9f809612ddc0af2ea894a",
   "activities_code_predict_first": "76cdbff41a57741352756a95730fbf5f75120ca7ae51860e1253e425e73f87ce",
   "activities_code_query": "ec322ce8cb684a69f130bff439fedab755e21beeb6d54435f0b0216aa2cd69c5",
@@ -35,9 +38,12 @@
   "activities_code_row_missing": "177b455da2e3ba4dc93e33505f38be9219d6f6d4625dcbc6f578d64dc28752b6",
   "activities_code_run": "b624643dc4b03998eba1704f157113b5e1213324d47812d676f75943f8366a5d",
   "activities_code_run_again": "0360bfe01e6006d4f3aa7535c337073bf32f5e8d4b1c5decf220f630a53c7e51",
+  "activities_code_run_failed": "4ccae1ab6aa204bcd925100c192c0128a82e9b6686c94ad79cc51f2ba77ab344",
+  "activities_code_run_offline": "88fb68e20df2248b00ebc437ee9f7516d018d68484c948584f6f4aa64a3eff5d",
   "activities_code_run_to_see": "2e1290bc2c742bea1681ecc2402240e02bed2e5911d43fe3c31e58aebad90fe6",
+  "activities_code_runner_explore_summary": "a097f9926b217ef9f1967f732dcb5bc46096a78c4fd6f5ef30cfb09b50b93520",
+  "activities_code_runner_summary": "25fb67576c2a5c70c9f113d3db7d58bd229c2cc72efacf1e36fcb9773d255bc4",
   "activities_code_runtime_failed": "ce52b75ac6bf6ac784bfa077edada8cf516616722c09c407ea1a53560504a608",
-  "activities_code_runtime_loading": "79f99af8b4612fe2f36fed54033d8f20a335194e4fadf47013572e79946df9c6",
   "activities_code_sample_doesnt_match": "b7df0137c34c430853fa5cb0eddc0811005b385900bb666ea2044eee0d2b1e7f",
   "activities_code_sample_matched": "9088137794671b705647c783454e6ecf12e5c1904ee04b96c6162d19c89c741c",
   "activities_code_sample_matches": "6e0635fd62399dec457291263057a6ce5066eee29d0561af1bc1001bd52333b8",
@@ -76,7 +82,9 @@
   "activities_code_symbols": "f50c37253c0f2908b6cd3a2c2473127497ff0ef8d5c963fcc91d8c727d92b0fb",
   "activities_code_table_named": "5c4e90bafbb29747af6cb8e4b3331ca8f315d472a8857c1ee9e9700db07caf32",
   "activities_code_table_rows": "646df18c8be60a053b8e65eafcab2a706394ba391f9a60a508d2ce836511f788",
+  "activities_code_too_long": "3601f6eeb65abd215b49f7bcead5822e61f7aa2a04efc0c6d4352fdbec2ceb98",
   "activities_code_too_much_output": "75a8f2a38d1a53a5b9f5b3d574ec58f776d48fdd2efae864a4b1c83bf682d3fc",
+  "activities_code_took_too_long": "a6c3623129c7f8655d958f6244158d4f7456f06820aaf112914155b6b7e592e2",
   "activities_code_value_was": "c39dfeb968560570dfe0b57538bc3466510926bbfc0cb59ac2d5bff4e4962be6",
   "activities_code_variables": "59772e3028afe10390bb01e0c51f21fd1c20d983833608a960aa2cef895733c7",
   "activities_code_whole_run": "4d5eab0b24df7b56d0e0c2107fb756dfff692e7b38ebc420e8727086e67bf22d",
@@ -92,12 +100,19 @@
 -->
 <resources>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">%1$s 실행 환경을 준비하고 있어요. 처음에는 몇 초 걸려요.</string>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s 실행 환경을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run">실행</string>
     <string name="activities_code_run_again">다시 실행하기</string>
     <string name="activities_code_start_over">처음부터 다시 시작하기</string>
+    <!-- In a code exercise's output box while the program is being started. -->
+    <string name="activities_code_phase_starting">시작하고 있어요…</string>
+    <!-- In a code exercise's output box while the program is being compiled. -->
+    <string name="activities_code_phase_compiling">컴파일하고 있어요…</string>
+    <!-- In a code exercise's output box while the program runs. -->
+    <string name="activities_code_phase_running">실행하고 있어요…</string>
+    <string name="activities_code_run_offline">%1$s 코드를 실행하려면 연결이 필요해요.</string>
+    <string name="activities_code_run_failed">코드를 실행하지 못했어요.</string>
+    <string name="activities_code_too_long">이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요.</string>
     <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">코드</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
@@ -118,6 +133,7 @@
     <plurals name="activities_code_stopped_after">
         <item quantity="other">%d초 후에 실행이 중단됐어요. 끝나지 않는 반복문이 있나요?</item>
     </plurals>
+    <string name="activities_code_took_too_long">너무 오래 걸려서 실행이 중지됐어요. 끝나지 않는 반복문이 있나요?</string>
     <string name="activities_code_too_much_output">출력이 너무 많아 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?</string>
     <!-- Before the feedback for a likely mistake the program's output shows. -->
     <string name="activities_code_not_quite">아직 맞지 않아요:</string>
@@ -251,4 +267,10 @@
     <string name="activities_code_you_said_right">예상대로 %1$s(이)가 나왔어요.</string>
     <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$s(으)로 예상했지만, 실제로는 %2$s(이)가 나왔어요.</string>
+    <plurals name="activities_code_runner_explore_summary">
+        <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 실행해서 무엇이 출력되는지 확인해 보세요.</item>
+    </plurals>
+    <plurals name="activities_code_runner_summary">
+        <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 수정할 수 있는 줄을 고치고 실행한 뒤, 출력 결과를 예상 출력과 비교해 보세요: %3$s</item>
+    </plurals>
 </resources>

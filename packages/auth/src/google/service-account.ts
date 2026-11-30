@@ -1,3 +1,4 @@
+import { httpStatus } from "@zoonk/utils/http-status";
 import { SignJWT, importPKCS8 } from "jose";
 import { z } from "zod";
 
@@ -22,7 +23,6 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const TOKEN_LIFETIME_SECONDS = 3600;
 const TOKEN_EXPIRY_MARGIN_MS = 60_000;
 const HTTP_UNAUTHORIZED = 401;
-const HTTP_SERVER_ERROR = 500;
 
 export type GoogleApiErrorReason = "configuration" | "unavailable";
 
@@ -114,7 +114,7 @@ async function requestAccessToken({
 
   if (!response.ok) {
     throw new GoogleApiError(
-      response.status >= HTTP_SERVER_ERROR ? "unavailable" : "configuration",
+      response.status >= httpStatus.internalError ? "unavailable" : "configuration",
     );
   }
 

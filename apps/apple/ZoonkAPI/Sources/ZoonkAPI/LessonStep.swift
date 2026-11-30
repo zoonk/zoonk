@@ -19,7 +19,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   public var kind: LessonStepKind { content.kind }
 
   private enum CodingKeys: String, CodingKey {
-    case baseMap, citation, content, exercise, id, image, imagePending, kind, listening, marks
+    case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
+      listening, marks
     case minTolerance, optionPictures, picture, pictureWaitStartedAt, position, roundedAnswer
     case skillId, wordHints
   }
@@ -86,6 +87,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case "explanation":
       var explanation = try container.decode(ExplanationContent.self, forKey: .content)
       explanation.explore?.baseMap = Self.baseMap(in: container)
+      explanation.explore?.codeLanguage = Self.codeLanguage(in: container)
       content = .explanation(explanation)
     case "workedExample":
       content = .workedExample(try container.decode(WorkedExampleContent.self, forKey: .content))
@@ -104,6 +106,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       activity.roundedAnswer = try container.decodeIfPresent(
         ActivityRoundedAnswer.self, forKey: .roundedAnswer)
       activity.baseMap = Self.baseMap(in: container)
+      activity.codeLanguage = Self.codeLanguage(in: container)
       content = .activity(activity)
     case "summary":
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
@@ -122,6 +125,13 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   private static func baseMap(in container: KeyedDecodingContainer<CodingKeys>) -> ActivityBaseMap?
   {
     (try? container.decodeIfPresent(ActivityBaseMap.self, forKey: .baseMap)) ?? nil
+  }
+
+  /// The code runner and tracer work without it, from the step's language alone.
+  private static func codeLanguage(in container: KeyedDecodingContainer<CodingKeys>)
+    -> CodeLanguageDescriptor?
+  {
+    (try? container.decodeIfPresent(CodeLanguageDescriptor.self, forKey: .codeLanguage)) ?? nil
   }
 
   public func encode(to encoder: any Encoder) throws {
@@ -154,6 +164,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case .explanation(let value):
       try container.encode(value, forKey: .content)
       try container.encode(value.explore?.baseMap, forKey: .baseMap)
+      try container.encodeIfPresent(value.explore?.codeLanguage, forKey: .codeLanguage)
     case .workedExample(let value): try container.encode(value, forKey: .content)
     case .check(let value): try container.encode(value, forKey: .content)
     case .typedAnswer(let value): try container.encode(value, forKey: .content)
@@ -165,6 +176,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.minTolerance, forKey: .minTolerance)
       try container.encode(value.roundedAnswer, forKey: .roundedAnswer)
       try container.encode(value.baseMap, forKey: .baseMap)
+      try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
     case .summary(let value): try container.encode(value, forKey: .content)
     case .challenge(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break

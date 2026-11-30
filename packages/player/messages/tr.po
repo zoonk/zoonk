@@ -176,9 +176,42 @@ msgid "Don't play this string"
 msgstr "Bu teli çalma"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime} kodunu çalıştırmak için internet bağlantısı gerekiyor."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "Kodunu çalıştıramadık."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene."
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime} yüklenemedi. Bağlantını kontrol edip tekrar dene."
+
+#. In a code exercise's output box while the program is being started.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "Başlatılıyor…"
+
+#. In a code exercise's output box while the program is being compiled.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "Derleniyor…"
+
+#. In a code exercise's output box while the program runs.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "Çalışıyor…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -189,11 +222,6 @@ msgstr "{runtime} yüklenemedi. Bağlantını kontrol edip tekrar dene."
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Baştan başla"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -208,9 +236,9 @@ msgid "Run"
 msgstr "Çalıştır"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "{runtime} ortamını hazırlıyoruz. Bu işlem ilk seferde birkaç saniye sürer."
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Baştan başla"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -714,14 +742,19 @@ msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Ed
 msgstr "{language} dilinde {count, plural, other {# satırlık}} bir program. Sana ayrılan satırları düzenle, programı çalıştır ve çıktısını beklenen çıktıyla karşılaştır: {expected}"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "Satır {line}: {error}"
+msgctxt "_4sBFi"
+msgid "Stopped because it took too long. Is there a loop that never ends?"
+msgstr "Çok uzun sürdüğü için durduruldu. Hiç bitmeyen bir döngü mü var?"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds} saniye sonra durduruldu. Hiç bitmeyen bir döngü mü var?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "Satır {line}: <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -739,6 +772,11 @@ msgid "Nothing printed"
 msgstr "Çıktı yok"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "Hata"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "Çıktı"
@@ -752,11 +790,6 @@ msgstr "Beklenen"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır."
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "Hata"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -2446,6 +2479,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Karşılaştırılacak iki kaynak: {first} ve {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir mi?"
@@ -2454,11 +2492,6 @@ msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Sorgu {seconds} saniyeden uzun sürdüğü için durduruldu."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

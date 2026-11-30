@@ -24,6 +24,7 @@ struct ActivityCanvasContext {
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
+  var codeLanguage: CodeLanguageDescriptor? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try (payload["fields"] ?? .null).decode(as: type)

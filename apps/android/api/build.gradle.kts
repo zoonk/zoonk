@@ -95,8 +95,16 @@ openApiGenerate {
     generateModelTests = false
 }
 
+// `pnpm openapi:generate` writes the code language catalog next to the contract; the app ships it so code colors offline.
+val bundleCodeLanguages =
+    tasks.register<Sync>("bundleCodeLanguages") {
+        from(layout.projectDirectory.file("code-languages.json")) { into("com/zoonk/api") }
+        into(layout.buildDirectory.dir("generated/codeLanguages"))
+    }
+
 sourceSets.main {
     kotlin.srcDir(tasks.openApiGenerate.map { it.outputDir.dir("src/main/kotlin") })
+    resources.srcDir(bundleCodeLanguages)
 }
 
 dependencies {

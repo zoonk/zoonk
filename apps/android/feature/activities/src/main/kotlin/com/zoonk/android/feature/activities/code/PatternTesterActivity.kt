@@ -244,7 +244,7 @@ private fun RegexExamples(
     pattern: String,
 ) {
     val sandbox = LocalCodeSandbox.current
-    rememberSandboxRuntime(sandbox, CodeLanguage.JavaScript)
+    rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
     var results by remember { mutableStateOf<RegexTest?>(null) }
     LaunchedEffect(sandbox, pattern) { results = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch) }
     val tested = results as? RegexTest.Tested

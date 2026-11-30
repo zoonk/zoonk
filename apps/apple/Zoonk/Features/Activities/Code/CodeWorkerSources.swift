@@ -17,8 +17,8 @@ enum CodeWorkerSources {
 
   /// The page that hosts the language's worker. `warmUp()` loads the runtime; `run({ code })`
   /// resolves with how the run ended and what it printed.
-  static func page(_ language: CodeLanguage, timeLimit: TimeInterval) -> String {
-    language == .python
+  static func page(_ interpreter: DeviceInterpreter, timeLimit: TimeInterval) -> String {
+    interpreter == .python
       ? page(kind: "python", worker: python, runtime: pyodideIndexURL, timeLimit: timeLimit)
       : page(kind: "javascript", worker: javascript, runtime: "", timeLimit: timeLimit)
   }

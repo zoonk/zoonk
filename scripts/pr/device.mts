@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
-import { MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { carryReads } from "./carry.mts";
 import { REFERENCE, captionWords, unwritablePath } from "./device-section.mts";
 import {
@@ -16,7 +15,7 @@ import {
   readManifest,
   registerItems,
 } from "./media.mts";
-import { readCheckoutBuild, screenSources, sha256File, sha256Text } from "./provenance.mts";
+import { latestScreenChange, readCheckoutBuild, sha256File, sha256Text } from "./provenance.mts";
 
 const run = promisify(execFile);
 
@@ -171,11 +170,6 @@ async function pictureHash(file: string): Promise<string> {
   return sha256File(file);
 }
 
-async function git(repository: string, args: string[]) {
-  const { stdout } = await run("git", args, { cwd: repository });
-  return stdout.trim();
-}
-
 /**
  * Why the installed build isn't this checkout's head, or null when it is. A simulator's stamp
  * names its commit; an emulator's app is held to having been installed after the head's last
@@ -206,18 +200,7 @@ async function refusal({
     return "This checkout has uncommitted changes to the app or packages/: commit, rebuild and install it.";
   }
 
-  // The head's last change to the app, or the head itself when no commit touched it.
-  const changed =
-    (await git(repository, [
-      "log",
-      "-1",
-      "--format=%ct",
-      "HEAD",
-      "--",
-      ...screenSources("android"),
-    ])) || (await git(repository, ["log", "-1", "--format=%ct", "HEAD"]));
-
-  const since = new Date(Number(changed) * MS_PER_SECOND);
+  const since = await latestScreenChange({ app: "android", commit: head, repository });
 
   return installed.installedAt >= since
     ? null

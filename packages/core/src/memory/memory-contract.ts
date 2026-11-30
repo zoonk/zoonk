@@ -2,6 +2,7 @@ import {
   MemoryCategory,
   type MemoryFact,
   type MemoryFactStatus,
+  type MemoryInsightKind,
   MemoryInsightStatus,
   type MemoryOrigin,
 } from "@zoonk/db";
@@ -149,21 +150,17 @@ export type MemoryExport = {
   })[];
   insights: {
     id: string;
-    kind: MemoryInsightKindShown;
+    kind: MemoryInsightKind;
     message: string;
     status: MemoryInsightStatus;
     createdAt: Date;
   }[];
 };
 
-export const memoryInsightKindSchema = z.enum(["tip", "planChange"]);
-
-type MemoryInsightKindShown = z.infer<typeof memoryInsightKindSchema>;
-
 export type MemoryInsightView = {
   id: string;
   goalId: string | null;
-  kind: MemoryInsightKindShown;
+  kind: MemoryInsightKind;
   message: string;
   status: MemoryInsightStatus;
   planChange: {

@@ -55,9 +55,11 @@ dependencies {
 
 val nativeMathFixtures = rootProject.file("../../packages/utils/src/math-spans-native-fixtures.json")
 val nativeTutorMathFixtures = rootProject.file("../../packages/player/src/questions/tutor-math-native-fixtures.json")
+val syntaxGolden = rootProject.file("../../packages/learn/src/code/fixtures/syntax-golden.json")
 
 tasks.withType<Test>().configureEach {
-    inputs.files(nativeMathFixtures, nativeTutorMathFixtures)
+    inputs.files(nativeMathFixtures, nativeTutorMathFixtures, syntaxGolden)
     systemProperty("zoonk.mathFixtures", nativeMathFixtures.absolutePath)
     systemProperty("zoonk.tutorMathFixtures", nativeTutorMathFixtures.absolutePath)
+    systemProperty("zoonk.syntaxGolden", syntaxGolden.absolutePath)
 }

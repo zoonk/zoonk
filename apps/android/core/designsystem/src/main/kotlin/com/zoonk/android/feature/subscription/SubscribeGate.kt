@@ -62,10 +62,13 @@ fun SubscribeButton(
 
 /** A guest's way on, where a subscriber's would be [SubscribeButton]. */
 @Composable
-fun CreateAccountButton(onClick: () -> Unit) {
+fun CreateAccountButton(
+    onClick: () -> Unit,
+    size: ButtonSize = ButtonSize.Small,
+) {
     OutlinedButton(
         onClick = onClick,
-        size = ButtonSize.Small,
+        size = size,
         leadingIcon = { ButtonIcon(R.drawable.ic_person_add) },
     ) { Text(stringResource(R.string.limit_create_account)) }
 }

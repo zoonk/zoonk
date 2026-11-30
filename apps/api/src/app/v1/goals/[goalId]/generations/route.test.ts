@@ -83,6 +83,34 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     expect(saved.generationRunId).toBe("wrun_newer");
   });
 
+  it("keeps the goal on the run that finished the rebuild a late retry asked for", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ generationRunId: "wrun_owner", userId: user.id });
+    await planFixture({ goalId: goal.id });
+    mockSession(user.id);
+
+    const owed = await prisma.followUp.create({
+      data: {
+        input: { goalId: goal.id },
+        key: goal.id,
+        kind: "rebuildGoalCurriculum",
+        userId: user.id,
+      },
+    });
+
+    vi.mocked(start).mockImplementationOnce(async () => {
+      await prisma.followUp.delete({ where: { id: owed.id } });
+      return { runId: "wrun_late" } as Awaited<ReturnType<typeof start>>;
+    });
+
+    const response = await startRequest(goal.id);
+
+    expect(response.status).toBe(202);
+    expect(vi.mocked(start).mock.calls[0]?.[0]).toBe(rebuildGoalCurriculumWorkflow);
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    expect(saved.generationRunId).toBe("wrun_owner");
+  });
+
   it.each([true, false])(
     "preserves a workflow failure recorded before its start receipt (same run: %s)",
     async (sameRun) => {

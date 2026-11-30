@@ -83,7 +83,8 @@ struct ActivityStepView: View {
         if !context.isLocked {
           context.complete(.activity(value))
         }
-      }, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer)
+      }, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
+      codeLanguage: content.codeLanguage)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
     // picture is drawn.

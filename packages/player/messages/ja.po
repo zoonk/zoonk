@@ -176,9 +176,42 @@ msgid "Don't play this string"
 msgstr "この弦は弾かない"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "sPp3x1"
+msgid "Running {runtime} code needs a connection."
+msgstr "{runtime}のコードを実行するには、インターネット接続が必要です。"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Gu9UFI"
+msgid "We couldn't run your code."
+msgstr "コードを実行できませんでした。"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "bLesV5"
+msgid "This program is too long to run. Shorten it and try again."
+msgstr "このプログラムは長すぎて実行できません。短くしてもう一度お試しください。"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "eYmsAC"
 msgid "{runtime} didn't load. Check your connection and try again."
 msgstr "{runtime}を読み込めませんでした。接続を確認して、もう一度試してください。"
+
+#. In a code exercise's output box while the program is being started.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "RFCwI6"
+msgid "Starting…"
+msgstr "起動しています…"
+
+#. In a code exercise's output box while the program is being compiled.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "TkdTxO"
+msgid "Compiling…"
+msgstr "コンパイルしています…"
+
+#. In a code exercise's output box while the program runs.
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "Vebvte"
+msgid "Running…"
+msgstr "実行しています…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -189,11 +222,6 @@ msgstr "{runtime}を読み込めませんでした。接続を確認して、も
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -208,9 +236,9 @@ msgid "Run"
 msgstr "実行する"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "6k80XR"
-msgid "Getting {runtime} ready. This takes a few seconds the first time."
-msgstr "{runtime}を準備しています。初回は数秒かかります。"
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -714,14 +742,19 @@ msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Ed
 msgstr "{language}で書かれた{count, plural, other {#行のプログラムです}}。編集できる行を書き換えて実行し、出力が次の内容と一致するか確かめてください：{expected}"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "qpwrn5"
-msgid "Line {line}: {error}"
-msgstr "{line}行目：{error}"
+msgctxt "_4sBFi"
+msgid "Stopped because it took too long. Is there a loop that never ends?"
+msgstr "時間がかかりすぎたため停止しました。終わらないループがありますか？"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}秒で停止しました。終わらないループはありませんか？"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "BToKcU"
+msgid "Line {line}: <error></error>"
+msgstr "{line}行目：<error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "wzki3Y"
@@ -739,6 +772,11 @@ msgid "Nothing printed"
 msgstr "何も出力されていません"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "KN7zKn"
+msgid "Error"
+msgstr "エラー"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "fio5op"
 msgid "Output"
 msgstr "出力"
@@ -752,11 +790,6 @@ msgstr "期待される出力"
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "コードを変更しました。もう一度実行して、新しい出力を確認してください。"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "KN7zKn"
-msgid "Error"
-msgstr "エラー"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -2446,6 +2479,11 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "{first}と{second}の2つの資料を比べます。"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "ubVY3z"
+msgid "SQLite didn't load. Check your connection and try again."
+msgstr "SQLiteを読み込めませんでした。接続を確認して、もう一度試してください。"
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "クエリの結果の行数が多すぎます。結合条件が抜けていませんか？"
@@ -2454,11 +2492,6 @@ msgstr "クエリの結果の行数が多すぎます。結合条件が抜けて
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "クエリの実行時間が{seconds}秒を超えたため停止しました。"
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
-msgstr "SQLiteを読み込めませんでした。接続を確認して、もう一度試してください。"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "qj71j1"

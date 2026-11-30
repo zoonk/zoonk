@@ -4,7 +4,9 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -30,6 +32,23 @@ class LimitTest {
             ),
         )
         assertEquals(Limit.Reached(LimitTier.Guest), refused("USAGE_LIMIT_REACHED", """{"limit":{"tier":"guest"}}"""))
+    }
+
+    @Test
+    fun theDaysCodeRunCeilingOffersNoSubscriptionSincePlusDoesntLiftIt() {
+        val free =
+            refused(
+                "USAGE_LIMIT_REACHED",
+                """{"limit":{"limit":300,"period":"day","resource":"codeRun","tier":"free"}}""",
+                429,
+            )
+        val guest =
+            refused("USAGE_LIMIT_REACHED", """{"limit":{"limit":60,"period":"day","resource":"codeRun","tier":"guest"}}""")
+
+        assertEquals(Limit.Reached(LimitTier.Free, LimitPeriod.Day, liftedByPlus = false), free)
+        assertFalse(free!!.hasWayOn)
+        assertTrue(guest!!.needsAccount)
+        assertTrue(refused("USAGE_LIMIT_REACHED", """{"limit":{"resource":"aiSpend","tier":"free"}}""", 402)!!.hasWayOn)
     }
 
     @Test

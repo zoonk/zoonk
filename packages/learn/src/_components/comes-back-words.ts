@@ -19,10 +19,15 @@ import {
   type LessonLimit,
   type LimitWords,
   type MindMapLimit,
+  type NoticeLimit,
 } from "./help-limit-notice";
 
 export function isRollingCap(limit: HelpLimit | LessonLimit): limit is FreeLessonsUsed {
   return "period" in limit && limit.period === "rolling30Days";
+}
+
+export function subscribingLifts(limit: NoticeLimit): boolean {
+  return limit.status === "limitReached" && limit.tier === "free" && !limit.ceiling;
 }
 
 /** Also tells the screen when the tab is seen again (a computer that slept). */
@@ -168,7 +173,7 @@ function useLineFor() {
       return undefined;
     }
 
-    const lines = limit.tier === "plus" ? wait : subscribe;
+    const lines = subscribingLifts(limit) ? subscribe : wait;
 
     if (!isRollingCap(limit)) {
       return lines.tomorrow();
