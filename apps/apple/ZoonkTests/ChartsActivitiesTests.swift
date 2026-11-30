@@ -11,6 +11,7 @@ final class ChartsActivitiesTests: XCTestCase {
       ("5(p + 2)", ["p"], .readable),
       ("=A1*(1+B1)", ["A1", "B1"], .readable),
       ("5(x + 2)", ["p"], .unknownName("x")),
+      ("z+a", ["p"], .unknownName("a")),
       ("5*(p + 2", ["p"], .openBracket),
       ("5(p + 2))", ["p"], .unreadable(readUpTo: "5(p + 2)")),
       ("5 3", ["p"], .unreadable(readUpTo: "5")),
@@ -50,6 +51,28 @@ final class ChartsActivitiesTests: XCTestCase {
     let undefined = PatternFormula.test("5 / (p − 3)", formula: formula)
     XCTAssertEqual(undefined.map(\.value), [nil, 1])
     XCTAssertFalse(undefined[0].passes)
+  }
+
+  func testPatternFormulaUsesFirstExampleNamesForEveryRow() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [],
+      examples: [
+        .init(inputs: [.init(name: "p", value: 3)], output: 6),
+        .init(inputs: [.init(name: "P", value: 4)], output: 8),
+      ],
+      solution: "2p", tolerance: .init(kind: .absolute, value: 0))
+
+    let rows = PatternFormula.test("2p", formula: formula)
+    XCTAssertEqual(rows.map(\.value), [6, nil])
+    XCTAssertEqual(rows.map(\.passes), [true, false])
+  }
+
+  func testSpreadsheetSolutionStartsWithOneEqualsSign() {
+    let formula = PatternTesterFields.Formula(
+      task: "", hints: [], examples: [.init(inputs: [.init(name: "A1", value: 100)], output: 15)],
+      solution: "=A1*0.15", tolerance: .init(kind: .absolute, value: 0))
+
+    XCTAssertEqual(formula.shownSolution, "=A1*0.15")
   }
 
   func testGuessMoneyTicksInMillionsShortenAndKeepCurrency() {

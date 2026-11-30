@@ -101,6 +101,32 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertNil(ActivityExpression.evaluate("(1 + 2"))
   }
 
+  func testWrittenNumbersKeepDeclaredExponentLetters() throws {
+    let written = try ActivityExpression.parse("2E+3", writtenNames: ["E"])
+    XCTAssertEqual(written.evaluate(variables: ["E": 4]), 11)
+
+    let scientific = try ActivityExpression.parse("2e3", writtenNames: ["p"])
+    XCTAssertEqual(scientific.evaluate(variables: ["p": 1]), 2_000)
+    XCTAssertEqual(ActivityExpression.evaluate("2E+3", variables: ["E": 4]), 2_000)
+
+    let lowercase = try ActivityExpression.parse("2e+3", writtenNames: ["e"])
+    XCTAssertEqual(lowercase.evaluate(variables: ["e": 4]), 2 * M_E + 3)
+  }
+
+  func testWrittenSuperscriptDigitsMakeOneExponent() throws {
+    let cases: [(String, Double)] = [("p²³", 8_388_608), ("p⁴", 16), ("p⁰¹", 2)]
+
+    for (source, expected) in cases {
+      let written = try ActivityExpression.parse(source, writtenNames: ["p"])
+      XCTAssertEqual(written.evaluate(variables: ["p": 2]), expected, source)
+      XCTAssertThrowsError(try ActivityExpression.parse(source), source)
+    }
+  }
+
+  func testRoundKeepsTheDoubleJustBelowAHalf() {
+    XCTAssertEqual(ActivityExpression.evaluate("round(0.49999999999999994)"), 0)
+  }
+
   func testFormatsNumbersWithUnitsLikeMain() {
     XCTAssertEqual(ActivityNumberFormat.fractionDigits(1234), 0)
     XCTAssertEqual(ActivityNumberFormat.fractionDigits(12.34), 1)

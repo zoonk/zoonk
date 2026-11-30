@@ -67,7 +67,7 @@ enum ActivityExpression {
     let length = source.utf16.count
     guard length <= maxLength else { throw ReadError(offset: maxLength) }
 
-    var tokens = try tokenize(source, written: writtenNames != nil)
+    var tokens = try tokenize(source, writtenNames: writtenNames)
     if let writtenNames {
       tokens = joinWrittenFactors(tokens, names: writtenNames)
     }
@@ -75,7 +75,7 @@ enum ActivityExpression {
     var parser = Parser(tokens: tokens, end: length)
     let root = try parser.additive(depth: 0)
     guard parser.isAtEnd else { throw parser.error }
-    return Parsed(root: root, names: parser.names)
+    return Parsed(root: root, names: parser.names.sorted())
   }
 
   private enum Token: Equatable {
@@ -102,7 +102,7 @@ enum ActivityExpression {
     let offset: Int
   }
 
-  private static func tokenize(_ source: String, written: Bool) throws(ReadError)
+  private static func tokenize(_ source: String, writtenNames: [String]?) throws(ReadError)
     -> [PositionedToken]
   {
     var tokens: [PositionedToken] = []
@@ -122,10 +122,18 @@ enum ActivityExpression {
         found = []
         end = next
       } else if let match = rest.prefixMatch(
-        of: #/(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?/#.matchingSemantics(.unicodeScalar)
-      ), let value = Double(match.output) {
+        of: #/[0-9]+\.?[0-9]*|\.[0-9]+/#.matchingSemantics(.unicodeScalar))
+      {
+        let decimalEnd = match.range.upperBound
+        let exponent = source[decimalEnd...].prefixMatch(
+          of: #/([Ee])[+-]?[0-9]+/#.matchingSemantics(.unicodeScalar))
+        if let exponent, writtenNames?.contains(String(exponent.output.1)) != true {
+          end = exponent.range.upperBound
+        } else {
+          end = decimalEnd
+        }
+        guard let value = Double(source[index..<end]) else { throw ReadError(offset: offset) }
         found = [.number(value)]
-        end = match.range.upperBound
       } else if let match = rest.prefixMatch(
         of: #/[A-Z_a-z][A-Z_a-z0-9]*/#.matchingSemantics(.unicodeScalar))
       {
@@ -134,9 +142,15 @@ enum ActivityExpression {
       } else if "(),*+/^-".contains(character) {
         found = [.symbol(character)]
         end = next
-      } else if written, let symbols = writtenSymbols[character] {
-        found = symbols
+      } else if writtenNames != nil, let symbol = writtenSymbols[character] {
+        found = [symbol]
         end = next
+      } else if writtenNames != nil,
+        let match = rest.prefixMatch(of: #/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/#.matchingSemantics(.unicodeScalar)),
+        let value = Double(match.output.compactMap(\.wholeNumberValue).map(String.init).joined())
+      {
+        found = [.symbol("^"), .number(value)]
+        end = match.range.upperBound
       } else {
         throw ReadError(offset: offset)
       }
@@ -149,11 +163,16 @@ enum ActivityExpression {
     return tokens
   }
 
-  private static let writtenSymbols: [Character: [Token]] = [
-    "×": [.symbol("*")], "·": [.symbol("*")], "⋅": [.symbol("*")],
-    "÷": [.symbol("/")], "−": [.symbol("-")], "π": [.identifier("pi")],
-    "²": [.symbol("^"), .number(2)], "³": [.symbol("^"), .number(3)],
+  private static let writtenSymbols: [Character: Token] = [
+    "×": .symbol("*"), "·": .symbol("*"), "⋅": .symbol("*"),
+    "÷": .symbol("/"), "−": .symbol("-"), "π": .identifier("pi"),
   ]
+
+  private static func jsRound(_ value: Double) -> Double {
+    guard value.isFinite else { return value }
+    let whole = value.rounded(.down)
+    return value - whole >= 0.5 ? whole + 1 : whole
+  }
 
   private static func constant(_ name: String) -> Double? {
     switch name {
@@ -249,7 +268,7 @@ enum ActivityExpression {
     let tokens: [PositionedToken]
     let end: Int
     var index = 0
-    var names: [String] = []
+    var names: Set<String> = []
 
     var isAtEnd: Bool { index == tokens.count }
     var error: ReadError { ReadError(offset: isAtEnd ? end : tokens[index].offset) }
@@ -318,7 +337,7 @@ enum ActivityExpression {
 
         guard functions[function] == nil else { throw start }
         if let value = constant(name) { return .number(value) }
-        names.append(name)
+        names.insert(name)
         return .variable(name)
       case .symbol("("):
         index += 1
@@ -379,8 +398,7 @@ enum ActivityExpression {
       }
 
       let factor = pow(10, digits)
-      // JavaScript's Math.round rounds halves up, toward positive infinity.
-      return (arguments[0] * factor + 0.5).rounded(.down) / factor
+      return jsRound(arguments[0] * factor) / factor
     },
     "sign": .unary { $0 == 0 ? 0 : $0 > 0 ? 1 : -1 },
     "sin": .unary(sine),

@@ -51,7 +51,10 @@ enum PatternTesterFields: Decodable, Hashable, Sendable {
       return "\(doubled) + \(second ?? "1")"
     }
 
-    var shownSolution: String { isSpreadsheet ? "=\(solution)" : solution }
+    var shownSolution: String {
+      let source = PatternFormula.source(solution)
+      return isSpreadsheet ? "=\(source)" : source
+    }
   }
 
   case regex(Regex)
@@ -251,7 +254,7 @@ enum PatternFormula {
     let passes: Bool
   }
 
-  private static func source(_ formula: String) -> String {
+  fileprivate static func source(_ formula: String) -> String {
     String(formula.trimmingCharacters(in: ActivityExpression.whitespace).trimmingPrefix("="))
   }
 
@@ -279,12 +282,11 @@ enum PatternFormula {
   }
 
   static func test(_ formula: String, formula fields: PatternTesterFields.Formula) -> [Result] {
-    let source = source(formula)
+    let names = fields.examples.first.map { Array($0.values.keys) } ?? []
+    let parsed = try? ActivityExpression.parse(source(formula), writtenNames: names)
 
     return fields.examples.map { example in
-      let variables = example.values
-      let parsed = try? ActivityExpression.parse(source, writtenNames: Array(variables.keys))
-      let value = parsed?.evaluate(variables: variables)
+      let value = parsed?.evaluate(variables: example.values)
 
       return Result(
         expected: example.output, value: value,
