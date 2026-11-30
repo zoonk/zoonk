@@ -292,6 +292,7 @@
   }
 
   struct LayoutFlowRowReporter: ViewModifier {
+    @Environment(\.layoutBlockID) private var block
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
@@ -299,7 +300,10 @@
         content
           .environment(\.layoutFlowRowID, id)
           .probes { frame in
-            LayoutRegistry.shared.update(id, kind: .flowRow) { $0.frame = frame }
+            LayoutRegistry.shared.update(id, kind: .flowRow) {
+              $0.block = block
+              $0.frame = frame
+            }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .flowRow) { $0.host = host }
           }
@@ -1142,10 +1146,11 @@
         }
       ) { declared[$0].1.block }
       let scopedRows = Set(blockRows.values.joined())
-      let flowFrames = Dictionary(
-        uniqueKeysWithValues: records.filter { $0.record.kind == .flowRow }.map {
-          ($0.id, $0.record.frame)
-        })
+      let flowRows = LayoutFlowRows(
+        rows: Dictionary(
+          uniqueKeysWithValues: records.filter { $0.record.kind == .flowRow }.map {
+            ($0.id, $0.record)
+          }))
       let cardFrames = Dictionary(
         uniqueKeysWithValues: records.filter { $0.record.kind == .card }.map {
           ($0.id, $0.record.frame)
@@ -1295,9 +1300,10 @@
             id: "\(groupID).r\(out.count)", group: groupID, frame: record.frame,
             surface: record.surface)
           declaredRows[id] = row
-          let bounds = record.flowRow.flatMap { flowFrames[$0] } ?? record.frame
-          if let flowRow = record.flowRow {
-            rowsByFlow[flowRow] = row
+          let enclosing = flowRows.enclosing(record)
+          let bounds = enclosing?.frame ?? record.frame
+          if let enclosing {
+            rowsByFlow[enclosing.id] = row
           }
           addRow(
             row, piece: piece.rawValue, bounds: bounds, endEdge: bounds.maxX,
@@ -1328,7 +1334,9 @@
       /// surface (a chevron a modifier puts beside the row), else its cell.
       func rowOf(_ record: LayoutRegistry.Record) -> Row? {
         if let id = record.row, let row = declaredRows[id] { return row }
-        if let id = record.flowRow, let row = rowsByFlow[id] { return row }
+        if let enclosing = flowRows.enclosing(record), let row = rowsByFlow[enclosing.id] {
+          return row
+        }
 
         let center = CGPoint(x: record.frame.midX, y: record.frame.midY)
         let level = { (row: Row) in row.frame.minY <= center.y && center.y <= row.frame.maxY }
@@ -1797,6 +1805,25 @@
         return .unreadable(clipped: false)
       }
       return .glyph(ink)
+    }
+  }
+
+  struct LayoutFlowRows {
+    let rows: [UUID: LayoutRegistry.Record]
+
+    func enclosing(_ record: LayoutRegistry.Record) -> (id: UUID, frame: CGRect)? {
+      if let id = record.flowRow, let row = rows[id] {
+        return (id, row.frame)
+      }
+
+      guard let block = record.block,
+        let (id, row) = rows.first(where: {
+          $0.value.block == block
+            && $0.value.frame.insetBy(dx: -0.5, dy: -0.5).contains(record.frame)
+        })
+      else { return nil }
+
+      return (id, row.frame)
     }
   }
 
