@@ -50,4 +50,4 @@ Capture from the running app (`pnpm start`), using sample learners only (`pnpm d
 - A release post's title is "Zoonk <version>: <what the reader gets>". The intro is one or two sentences stating straight what's new for the reader, with no release-calendar recap.
 - End with `<StartCta />`, as the 2.0 post does.
 - The components are in `apps/blog/src/components`: `Cover`, `Screens` and `Screen`, `CardLinks` and `StartCta`.
-- Open the PR with [zoonk-pull-request](../zoonk-pull-request/SKILL.md).
+- Open the PR with [zoonk-pull-request](../zoonk-pull-request/SKILL.md). A release post goes live only once production has that version: its PR fails code quality, and the blog won't deploy, until that version's Production Release run succeeds. A failed release isn't the post's to work around: say it in the PR and the handoff, and rerun the check after a release of that version deploys.

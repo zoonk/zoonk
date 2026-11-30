@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: quality-${{ github.event.pull_request.number || github.run_id }}
@@ -96,3 +97,10 @@ jobs:
 
       - name: Test deployment orchestration
         run: pnpm test:deploy
+
+      - name: Check release posts announce only what production has
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm deploy check-release-posts

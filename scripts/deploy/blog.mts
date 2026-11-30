@@ -2,11 +2,10 @@ import { z } from "zod";
 import { vercel } from "./api.mts";
 import { requiredEnv } from "./config.mts";
 import { assertPullRequestOpen, waitForDeployment } from "./deployment.mts";
+import { assertBlogReleasePostsLive } from "./release-posts.mts";
 
 export async function deployBlog(target: "preview" | "production"): Promise<void> {
-  if (target === "preview") {
-    await assertPullRequestOpen();
-  }
+  await (target === "preview" ? assertPullRequestOpen() : assertBlogReleasePostsLive());
 
   const response = await vercel({
     body: {

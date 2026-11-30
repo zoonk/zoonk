@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { deployBlog } from "./blog.mts";
+import { assertBlogReleasePostsLive } from "./release-posts.mts";
+
+vi.mock("./release-posts.mts", () => ({ assertBlogReleasePostsLive: vi.fn() }));
 
 beforeEach(() => {
   vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
@@ -79,6 +82,14 @@ describe(deployBlog, () => {
   it("starts no preview for a closed PR", async () => {
     const submissions = intercept({ prState: "closed", readyState: "READY" });
     await expect(deployBlog("preview")).rejects.toThrow("closed");
+    expect(submissions).toHaveLength(0);
+  });
+
+  it("deploys nothing while a release post announces a release production doesn't have", async () => {
+    vi.mocked(assertBlogReleasePostsLive).mockRejectedValueOnce(new Error("announces a release"));
+    const submissions = intercept({ readyState: "READY" });
+
+    await expect(deployBlog("production")).rejects.toThrow("announces a release");
     expect(submissions).toHaveLength(0);
   });
 
