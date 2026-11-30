@@ -3,22 +3,20 @@
 // verify-and-regen. Sub-agent hosts often wrap JSON in prose or markdown fences,
 // so extraction is permissive while candidateRef coverage stays strict.
 
-import { readFile, readdir, stat, writeFile, mkdir } from "node:fs/promises";
-import { dirname, resolve, basename } from "node:path";
+import { readFile, readdir, stat, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve, basename } from 'node:path';
 
-const log = (...a) => console.error("[collect-sub-agent-outputs]", ...a);
+const log = (...a) => console.error('[collect-sub-agent-outputs]', ...a);
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.inputs.length === 0 && !args.manifestPath) {
-    console.error(
-      "usage: node scripts/collect-sub-agent-outputs.mjs [--manifest briefs/manifest.json] <output-file-or-dir...> [--out recommendations.json] [--strict]",
-    );
+    console.error('usage: node scripts/collect-sub-agent-outputs.mjs [--manifest briefs/manifest.json] <output-file-or-dir...> [--out recommendations.json] [--strict]');
     process.exit(1);
   }
 
   const manifest = args.manifestPath
-    ? JSON.parse(await readFile(args.manifestPath, "utf-8"))
+    ? JSON.parse(await readFile(args.manifestPath, 'utf-8'))
     : null;
   const expected = manifest ? readExpectedBriefs(manifest) : [];
   const preResolvedRecords = manifest ? readPreResolvedRecords(manifest) : [];
@@ -35,7 +33,7 @@ async function main() {
   const errors = [];
 
   for (const file of files) {
-    const raw = await readFile(file, "utf-8");
+    const raw = await readFile(file, 'utf-8');
     const extracted = extractJsonValue(raw);
     if (!extracted.ok) {
       summary.parseFailed++;
@@ -55,8 +53,7 @@ async function main() {
     }
 
     for (const record of records) {
-      const candidateRef =
-        record.candidateRef ?? inferCandidateRefFromFile(file, expected, records.length);
+      const candidateRef = record.candidateRef ?? inferCandidateRefFromFile(file, expected, records.length);
       if (!candidateRef) {
         summary.missingCandidateRef++;
         errors.push(`${file}: output is missing candidateRef`);
@@ -100,32 +97,30 @@ async function main() {
     process.exit(2);
   }
   if (records.length === 0) {
-    log("error: no recommendation or abstention records collected");
+    log('error: no recommendation or abstention records collected');
     process.exit(2);
   }
 
-  const serialized = JSON.stringify(records, null, 2) + "\n";
+  const serialized = JSON.stringify(records, null, 2) + '\n';
   if (args.outPath) {
     await mkdir(dirname(args.outPath), { recursive: true });
-    await writeFile(args.outPath, serialized, "utf-8");
+    await writeFile(args.outPath, serialized, 'utf-8');
     log(`wrote ${serialized.length}B → ${args.outPath}`);
   } else {
     process.stdout.write(serialized);
   }
-  log(
-    `done: ${summary.files} files, ${summary.kept} recommendation draft(s), ${summary.abstained} found no supported change, ${summary.parseFailed} parse failed, ${summary.nonObject} invalid output(s)`,
-  );
+  log(`done: ${summary.files} files, ${summary.kept} recommendation draft(s), ${summary.abstained} found no supported change, ${summary.parseFailed} parse failed, ${summary.nonObject} invalid output(s)`);
 }
 
 function parseArgs(argv) {
   const out = { inputs: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--manifest") out.manifestPath = resolve(argv[++i]);
-    else if (a.startsWith("--manifest=")) out.manifestPath = resolve(a.slice("--manifest=".length));
-    else if (a === "--out") out.outPath = resolve(argv[++i]);
-    else if (a.startsWith("--out=")) out.outPath = resolve(a.slice("--out=".length));
-    else if (a === "--strict") out.strict = true;
+    if (a === '--manifest') out.manifestPath = resolve(argv[++i]);
+    else if (a.startsWith('--manifest=')) out.manifestPath = resolve(a.slice('--manifest='.length));
+    else if (a === '--out') out.outPath = resolve(argv[++i]);
+    else if (a.startsWith('--out=')) out.outPath = resolve(a.slice('--out='.length));
+    else if (a === '--strict') out.strict = true;
     else out.inputs.push(resolve(a));
   }
   return out;
@@ -135,7 +130,7 @@ async function collectInputFiles(paths) {
   const out = [];
   for (const p of paths) {
     const s = await stat(p);
-    if (s.isDirectory()) out.push(...(await walkDir(p)));
+    if (s.isDirectory()) out.push(...await walkDir(p));
     else if (s.isFile()) out.push(p);
   }
   return out.sort((a, b) => a.localeCompare(b));
@@ -145,21 +140,25 @@ async function walkDir(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const out = [];
   for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    if (e.name.startsWith(".")) continue;
+    if (e.name.startsWith('.')) continue;
     const p = resolve(dir, e.name);
-    if (e.isDirectory()) out.push(...(await walkDir(p)));
+    if (e.isDirectory()) out.push(...await walkDir(p));
     else if (e.isFile()) out.push(p);
   }
   return out;
 }
 
 function readExpectedBriefs(manifest) {
-  if (!manifest || typeof manifest !== "object" || !Array.isArray(manifest.briefs)) {
-    throw new TypeError("manifest must contain a briefs array");
+  if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.briefs)) {
+    throw new TypeError('manifest must contain a briefs array');
   }
   return manifest.briefs.map((b, i) => {
     if (!b?.candidateRef) throw new TypeError(`manifest.briefs[${i}].candidateRef is required`);
-    return { group: b.group ?? null, index: b.index ?? i, candidateRef: b.candidateRef };
+    return {
+      group: b.group ?? null,
+      index: b.index ?? i,
+      candidateRef: b.candidateRef,
+    };
   });
 }
 
@@ -167,9 +166,7 @@ function readPreResolvedRecords(manifest) {
   if (!manifest || !Array.isArray(manifest.preResolvedRecords)) return [];
   return manifest.preResolvedRecords.map((r, i) => {
     if (!isRecordObject(r)) {
-      throw new TypeError(
-        `manifest.preResolvedRecords[${i}] must be a recommendation or no-recommendation record`,
-      );
+      throw new TypeError(`manifest.preResolvedRecords[${i}] must be a recommendation or no-recommendation record`);
     }
     if (!r.candidateRef) {
       throw new TypeError(`manifest.preResolvedRecords[${i}].candidateRef is required`);
@@ -189,7 +186,7 @@ function extractJsonValue(raw) {
     const parsed = tryParseJson(span);
     if (parsed.ok) return parsed;
   }
-  return { ok: false, reason: "no valid JSON object or array found" };
+  return { ok: false, reason: 'no valid JSON object or array found' };
 }
 
 function extractFenceBlocks(raw) {
@@ -212,8 +209,8 @@ function findBalancedJsonSpans(raw) {
   const spans = [];
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
-    if (ch !== "{" && ch !== "[") continue;
-    const closeFor = ch === "{" ? "}" : "]";
+    if (ch !== '{' && ch !== '[') continue;
+    const closeFor = ch === '{' ? '}' : ']';
     const stack = [closeFor];
     let inString = false;
     let escape = false;
@@ -221,7 +218,7 @@ function findBalancedJsonSpans(raw) {
       const c = raw[j];
       if (inString) {
         if (escape) escape = false;
-        else if (c === "\\") escape = true;
+        else if (c === '\\') escape = true;
         else if (c === '"') inString = false;
         continue;
       }
@@ -229,9 +226,9 @@ function findBalancedJsonSpans(raw) {
         inString = true;
         continue;
       }
-      if (c === "{") stack.push("}");
-      else if (c === "[") stack.push("]");
-      else if (c === "}" || c === "]") {
+      if (c === '{') stack.push('}');
+      else if (c === '[') stack.push(']');
+      else if (c === '}' || c === ']') {
         if (stack.at(-1) !== c) break;
         stack.pop();
         if (stack.length === 0) {
@@ -249,10 +246,9 @@ function normalizeOutput(value) {
   const unwrapped = unwrapEnvelope(value);
   if (Array.isArray(unwrapped)) return unwrapped.filter(isRecordObject);
   if (isRecordObject(unwrapped)) return [unwrapped];
-  if (unwrapped && typeof unwrapped === "object") {
+  if (unwrapped && typeof unwrapped === 'object') {
     if (isRecordObject(unwrapped.recommendation)) return [unwrapped.recommendation];
-    if (Array.isArray(unwrapped.recommendations))
-      return unwrapped.recommendations.filter(isRecordObject);
+    if (Array.isArray(unwrapped.recommendations)) return unwrapped.recommendations.filter(isRecordObject);
   }
   return [];
 }
@@ -260,12 +256,10 @@ function normalizeOutput(value) {
 function unwrapEnvelope(value) {
   let current = value;
   for (let depth = 0; depth < 2; depth++) {
-    if (!current || typeof current !== "object" || Array.isArray(current)) return current;
+    if (!current || typeof current !== 'object' || Array.isArray(current)) return current;
     if (Array.isArray(current.recommendations) || current.recommendation) return current;
     const keys = Object.keys(current);
-    const envelopeKey = ["data", "result", "insights"].find(
-      (k) => keys.length === 1 && k in current,
-    );
+    const envelopeKey = ['data', 'result', 'insights'].find((k) => keys.length === 1 && k in current);
     if (!envelopeKey) return current;
     current = current[envelopeKey];
   }
@@ -273,9 +267,9 @@ function unwrapEnvelope(value) {
 }
 
 function isRecordObject(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   if (value.abstain === true) return true;
-  return ["what", "why", "fix", "bucket", "affectedFiles", "citations"].some((k) => k in value);
+  return ['what', 'why', 'fix', 'bucket', 'affectedFiles', 'citations'].some((k) => k in value);
 }
 
 function inferCandidateRefFromFile(file, expected, recordCount) {
@@ -284,7 +278,7 @@ function inferCandidateRefFromFile(file, expected, recordCount) {
   const name = basename(file);
   const matches = expected.filter((b) => {
     if (!b.group && b.index == null) return false;
-    const group = escapeRegExp(String(b.group ?? ""));
+    const group = escapeRegExp(String(b.group ?? ''));
     const index = escapeRegExp(String(b.index));
     return new RegExp(`(?:^|[^A-Za-z0-9])${group}[-_.]?${index}(?:[^A-Za-z0-9]|$)`).test(name);
   });
@@ -292,11 +286,11 @@ function inferCandidateRefFromFile(file, expected, recordCount) {
 }
 
 function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 main().catch((err) => {
-  console.error("[collect-sub-agent-outputs] FAILED:", err.message);
+  console.error('[collect-sub-agent-outputs] FAILED:', err.message);
   console.error(err.stack);
   process.exit(1);
 });

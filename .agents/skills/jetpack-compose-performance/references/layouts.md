@@ -15,6 +15,7 @@ Use **`Modifier.onVisibilityChanged`** (with `minFractionVisible` and optional
 - **Impression Logging**: Ensures analytics fire only when an item actually enters the viewport and stays visible for a minimum duration (preventing premature logging on pre-fetched lazy items).
 - **Deferring Lookahead Shared Transitions** : Attaches `Modifier.sharedBounds` or `Modifier.sharedElement` only when an item enters the viewport, eliminating Lookahead passes on offscreen items.
 
+
 ```kotlin
 // Optimized: Viewport entry with dwell threshold
 Box(
@@ -54,6 +55,7 @@ writes.
 - **Query inside Event Handlers** : In custom modifier nodes (such as `PointerInputModifierNode` or `DrawModifierNode`), call `requireLayoutCoordinates()` directly inside gesture, touch, or draw callbacks at the moment the event occurs.
 - **Eliminates continuous listeners** : You do not need to implement `LayoutAwareModifierNode` or listen to `onGloballyPositioned` continuously just to have coordinates available when an interaction happens.
 
+
 ```kotlin
 // In a custom PointerInputModifierNode:
 class InteractiveTooltipNode : Modifier.Node(), PointerInputModifierNode {
@@ -82,6 +84,7 @@ coordinates to its `onClick: () -> Unit` lambda:
 
 - **Standard clicks (`Modifier.clickable`)** : If your click handler does not require exact screen coordinates, use `Modifier.clickable` directly without attaching any coordinate listeners.
 - **Position-aware gestures (`Modifier.pointerInput`)** : If you need the exact tap position in composable code (for example, to anchor a drop-down menu at the touch point), use `Modifier.pointerInput` with `detectTapGestures` to receive the tap `Offset` directly on the event, rather than storing `onGloballyPositioned` bounds in `MutableState`:
+
 
 ```kotlin
 // Optimized: Captures touch offset on event without onGloballyPositioned
@@ -129,6 +132,7 @@ phase entirely on state changes:
 
 - **Bad (Recomposes on every offset change)**:
 
+
   ```kotlin
   val offset = scrollState.value
   Box(modifier = Modifier.offset(x = offset.dp, y = 0.dp))
@@ -137,6 +141,7 @@ phase entirely on state changes:
   <br />
 
 - **Optimized (Skips Composition, evaluates in Layout phase)**:
+
 
   ```kotlin
   Box(modifier = Modifier.offset { IntOffset(scrollState.value, 0) })

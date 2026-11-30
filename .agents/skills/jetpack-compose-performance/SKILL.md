@@ -6,29 +6,29 @@ description: Diagnose and optimize Android Jetpack Compose UI code. Use this ski
 license: Complete terms in LICENSE.txt
 metadata:
   author: Google LLC
-  last-updated: "2026-11-10"
+  last-updated: '2026-11-10'
   keywords:
-    - Jetpack Compose
-    - performance
-    - UI development
-    - optimization
-    - recomposition
-    - lazy layouts
-    - graphics
-    - stability
-    - memory
-    - allocation
-    - jank
-    - rendering
-    - state computation
-    - state derivation
-    - snapshotFlow
-    - produceState
-    - derivedStateOf
-    - computedStateOf
-    - sharedElement
-    - sharedBounds
-    - CompositionLocal
+  - Jetpack Compose
+  - performance
+  - UI development
+  - optimization
+  - recomposition
+  - lazy layouts
+  - graphics
+  - stability
+  - memory
+  - allocation
+  - jank
+  - rendering
+  - state computation
+  - state derivation
+  - snapshotFlow
+  - produceState
+  - derivedStateOf
+  - computedStateOf
+  - sharedElement
+  - sharedBounds
+  - CompositionLocal
 ---
 
 ## Foundational prerequisites
@@ -156,6 +156,7 @@ place:
   `SemanticsModifierNode`, `CompositionLocalConsumerModifierNode` using
   `currentValueOf(...)`) to eliminate per-node subcomposition overhead and
   enable node reuse (see [Create custom modifiers with Modifier.Node](references/android/develop/ui/compose/custom-modifiers.md)):
+
 
   ```kotlin
   // Modifier factory

@@ -18,12 +18,13 @@ flexibility.
 ## Chain existing modifiers together
 
 It is often possible to create custom modifiers by using existing modifiers. For
-example, [`Modifier.clip()`](<https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).clip(androidx.compose.ui.graphics.Shape)>) is implemented using the `graphicsLayer`
+example, [`Modifier.clip()`](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).clip(androidx.compose.ui.graphics.Shape)) is implemented using the `graphicsLayer`
 modifier. This strategy uses existing modifier elements, and you provide your
 own custom modifier factory.
 
 Before implementing your own custom modifier, see if you can use the same
 strategy.
+
 
 ```kotlin
 fun Modifier.clip(shape: Shape) = graphicsLayer(shape = shape, clip = true)
@@ -33,6 +34,7 @@ fun Modifier.clip(shape: Shape) = graphicsLayer(shape = shape, clip = true)
 
 Or, if you find you are repeating the same group of modifiers often, you can
 wrap them into your own modifier:
+
 
 ```kotlin
 fun Modifier.myBackground(color: Color) = padding(16.dp)
@@ -55,6 +57,7 @@ higher level compose APIs, such as [`animate*AsState`](https://developer.android
 state backed animation APIs](https://developer.android.com/develop/ui/compose/animation/choose-api). For example, the following snippet shows a
 modifier that animates an alpha change when enabled/disabled:
 
+
 ```kotlin
 @Composable
 fun Modifier.fade(enable: Boolean): Modifier {
@@ -71,6 +74,7 @@ fun Modifier.fade(enable: Boolean): Modifier {
 If your custom modifier is a convenience method to provide default values from a
 `CompositionLocal`, the easiest way to implement this is to use a composable
 modifier factory:
+
 
 ```kotlin
 @Composable
@@ -91,6 +95,7 @@ locals take the value from the composition tree where they are created, not
 used. This can lead to unexpected results. For example, consider the
 composition local modifier example mentioned previously, implemented slightly
 differently using a composable function:
+
 
 ```kotlin
 @Composable
@@ -136,6 +141,7 @@ never be hoisted out of composition. In comparison, non-composable modifier
 factories can be hoisted out of composable functions to allow easier reuse and
 improve performance:
 
+
 ```kotlin
 val extractedModifier = Modifier.background(Color.Red) // Hoisted to save allocations
 
@@ -160,7 +166,7 @@ is the same API that Compose implements its own modifiers in and is the most
 performant way to create custom modifiers.
 
 > [!NOTE]
-> **Note:** There is another API for creating custom modifiers, [`composed {}`](<https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).composed(kotlin.Function1,kotlin.Function1)>). This API is no longer recommended due to the performance issues it created. `Modifier.Node` was designed from the ground up to be far more performant than composed modifiers. For more details on the problems with composed modifiers, see the Android Dev Summit talk [Compose Modifiers Deep Dive](https://www.youtube.com/watch?v=BjGX2RftXsU).
+> **Note:** There is another API for creating custom modifiers, [`composed {}`](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).composed(kotlin.Function1,kotlin.Function1)). This API is no longer recommended due to the performance issues it created. `Modifier.Node` was designed from the ground up to be far more performant than composed modifiers. For more details on the problems with composed modifiers, see the Android Dev Summit talk [Compose Modifiers Deep Dive](https://www.youtube.com/watch?v=BjGX2RftXsU).
 
 ### Implement a custom modifier using `Modifier.Node`
 
@@ -181,6 +187,7 @@ custom modifier to draw a circle.
 
 The `Modifier.Node` implementation (in this example, `CircleNode`) implements
 the functionality of your custom modifier.
+
 
 ```kotlin
 // Modifier.Node
@@ -228,6 +235,7 @@ is possible to opt out of auto-invalidation, as detailed in the
 A `ModifierNodeElement` is an immutable class that holds the data to create or
 update your custom modifier:
 
+
 ```kotlin
 // ModifierNodeElement
 private data class CircleElement(val color: Color) : ModifierNodeElement<CircleNode>() {
@@ -265,6 +273,7 @@ data classes for binary compatibility reasons, then you can manually implement
 This is the public API surface of your modifier. Most implementations create the
 modifier element and add it to the modifier chain:
 
+
 ```kotlin
 // Modifier factory
 fun Modifier.circle(color: Color) = this then CircleElement(color)
@@ -276,6 +285,7 @@ fun Modifier.circle(color: Color) = this then CircleElement(color)
 
 These three parts come together to create the custom modifier to draw a circle
 using the `Modifier.Node` APIs:
+
 
 ```kotlin
 // Modifier factory
@@ -311,6 +321,7 @@ If your modifier has no parameters, then it never needs to update and,
 furthermore, doesn't need to be a data class. The following is a sample
 implementation of a modifier that applies a fixed amount of padding to a
 composable:
+
 
 ```kotlin
 fun Modifier.fixedPadding() = this then FixedPaddingElement
@@ -350,7 +361,7 @@ class FixedPaddingNode : LayoutModifierNode, Modifier.Node() {
 objects, like `CompositionLocal`. The advantage `Modifier.Node` modifiers have
 over modifiers that are just created with a composable factory is that they can
 read the value of the composition local from where the modifier is used in your
-UI tree, not where the modifier is allocated, using [`currentValueOf`](<https://developer.android.com/reference/kotlin/androidx/compose/ui/node/CompositionLocalConsumerModifierNode#(androidx.compose.ui.node.CompositionLocalConsumerModifierNode).currentValueOf(androidx.compose.runtime.CompositionLocal)>).
+UI tree, not where the modifier is allocated, using [`currentValueOf`](https://developer.android.com/reference/kotlin/androidx/compose/ui/node/CompositionLocalConsumerModifierNode#(androidx.compose.ui.node.CompositionLocalConsumerModifierNode).currentValueOf(androidx.compose.runtime.CompositionLocal)).
 
 However, modifier node instances don't automatically observe state changes. To
 automatically react to a composition local changing, you can read its current
@@ -363,6 +374,7 @@ value inside a scope:
 This example observes the value of `LocalContentColor` to draw a background
 based on its color. As `ContentDrawScope` does observe snapshot changes, this
 automatically redraws when the value of `LocalContentColor` changes:
+
 
 ```kotlin
 class BackgroundColorConsumerNode :
@@ -385,6 +397,7 @@ modifier, use an [`ObserverModifierNode`](https://cs.android.com/androidx/platfo
 For example, [`Modifier.scrollable`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/gestures/Scrollable.kt;l=269) uses this technique to
 observe changes in `LocalDensity`. A simplified example is shown in the
 following example:
+
 
 ```kotlin
 class ScrollableNode :
@@ -421,7 +434,8 @@ for use of the [Compose Animatable APIs](https://developer.android.com/develop/u
 the `CircleNode` shown previously to fade in and out repeatedly:
 
 > [!NOTE]
-> **Note:** `Modifier.Node` can be reused in a composable. You can set the new state either by setting it in [`onAttach`](<https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier.Node#onAttach()>), or by resetting in [`onReset`](<https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier.Node#onReset()>).
+> **Note:** `Modifier.Node` can be reused in a composable. You can set the new state either by setting it in [`onAttach`](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier.Node#onAttach()), or by resetting in [`onReset`](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier.Node#onReset()).
+
 
 ```kotlin
 class CircleNode(var color: Color) : Modifier.Node(), DrawModifierNode {
@@ -456,6 +470,7 @@ but it can also be used to share common state across modifiers.
 For example, a basic implementation of a clickable modifier node that shares
 interaction data:
 
+
 ```kotlin
 class ClickableNode : DelegatingNode() {
     val interactionData = InteractionData()
@@ -485,6 +500,7 @@ layout and can improve your modifier's performance.
 A hypothetical example of this is shown in the following example with a modifier
 that has a `color`, `size`, and `onClick` lambda as properties. This modifier
 invalidates only what is required, skipping any unneeded invalidation:
+
 
 ```kotlin
 class SampleInvalidatingNode(

@@ -8,36 +8,30 @@
 // `buildYear` constant, and removing dates passed as `'use cache'` function
 // arguments, prevents repeated writes when the rendered output is otherwise stable.
 
-import { lineOf } from "../util.mjs";
+import { lineOf } from '../util.mjs';
 
 export const metadata = {
-  id: "use-cache-date-stamp",
+  id: 'use-cache-date-stamp',
   title: "new Date() / Date.now() / Math.random() inside a 'use cache' file",
-  severity: "high",
-  billingDimension: "isr",
+  severity: 'high',
+  billingDimension: 'isr',
   trafficIndependent: false,
   description:
     "`'use cache'` memoizes by argument identity AND prerender output. A timestamp baked into the cached output (`new Date().getFullYear()` in a footer, `Date.now()` in a payload field) forces a fresh ISR write on every regeneration even when the underlying data is unchanged. Random values have the same failure mode.",
-  fix: "Replace module-scope `new Date()` with a build-time constant (`const buildYear = new Date().getFullYear()`) or move per-request timestamps into a client component inside `useEffect`. Do not pass dates as arguments to `'use cache'` functions — they invalidate the cache every call.",
+  fix:
+    "Replace module-scope `new Date()` with a build-time constant (`const buildYear = new Date().getFullYear()`) or move per-request timestamps into a client component inside `useEffect`. Do not pass dates as arguments to `'use cache'` functions — they invalidate the cache every call.",
   citations: [
-    "https://nextjs.org/docs/app/api-reference/directives/use-cache",
-    "https://nextjs.org/docs/app/api-reference/functions/cacheLife",
+    'https://nextjs.org/docs/app/api-reference/directives/use-cache',
+    'https://nextjs.org/docs/app/api-reference/functions/cacheLife',
   ],
-  excludeGlobs: [
-    "node_modules/**",
-    ".next/**",
-    "dist/**",
-    "__tests__/**",
-    "**/*.test.*",
-    "**/*.spec.*",
-  ],
+  excludeGlobs: ['node_modules/**', '.next/**', 'dist/**', '__tests__/**', '**/*.test.*', '**/*.spec.*'],
   includeGlobs: [
-    "**/page.{ts,tsx,js,jsx}",
-    "**/layout.{ts,tsx,js,jsx}",
-    "**/route.{ts,tsx,js,jsx}",
-    "**/lib/**/*.{ts,tsx,js,jsx}",
-    "**/app/**/*.{ts,tsx,js,jsx}",
-    "**/components/**/*.{ts,tsx,js,jsx}",
+    '**/page.{ts,tsx,js,jsx}',
+    '**/layout.{ts,tsx,js,jsx}',
+    '**/route.{ts,tsx,js,jsx}',
+    '**/lib/**/*.{ts,tsx,js,jsx}',
+    '**/app/**/*.{ts,tsx,js,jsx}',
+    '**/components/**/*.{ts,tsx,js,jsx}',
   ],
 };
 
@@ -74,7 +68,7 @@ function collectRanges(content, hookRe) {
   hookRe.lastIndex = 0;
   let m;
   while ((m = hookRe.exec(content)) !== null) {
-    const open = content.indexOf("(", m.index);
+    const open = content.indexOf('(', m.index);
     if (open < 0) continue;
     const close = findMatchingParen(content, open);
     if (close < 0) continue;
@@ -87,8 +81,8 @@ function findMatchingParen(content, openIdx) {
   let depth = 0;
   for (let i = openIdx; i < content.length; i++) {
     const c = content[i];
-    if (c === "(") depth++;
-    else if (c === ")") {
+    if (c === '(') depth++;
+    else if (c === ')') {
       depth--;
       if (depth === 0) return i;
     }
@@ -107,6 +101,6 @@ function isInsideAnyRange(idx, ranges) {
 // `in-cache-fn` otherwise (likely inside a render or helper function body).
 function classifySubtype(content, idx) {
   const head = content.slice(0, idx);
-  if (!/\bfunction\b|\bclass\b|=>\s*\{/.test(head)) return "module-scope";
-  return "in-cache-fn";
+  if (!/\bfunction\b|\bclass\b|=>\s*\{/.test(head)) return 'module-scope';
+  return 'in-cache-fn';
 }

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { ROOT_ENTRIES } from "../committed-source.mts";
-import { installedSkills } from "../instruction-files.mts";
+import { installedSkills } from "../third-party-skills.mts";
 import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
 
 const KNOWN_ROOT = [...ROOT_ENTRIES].map((entry) => RegExp.escape(entry)).join("|");

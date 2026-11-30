@@ -8,6 +8,7 @@ expensive Composition phase entirely and avoids unnecessary recompositions.
 
 - **Bad (Recomposes on every pixel change)**:
 
+
   ```kotlin
   val offset = scrollState.value
   Box(modifier = Modifier.offset(x = offset.dp, y = 0.dp))
@@ -16,6 +17,7 @@ expensive Composition phase entirely and avoids unnecessary recompositions.
   <br />
 
 - **Optimized (Skips Composition, goes straight to Layout)**:
+
 
   ```kotlin
   Box(modifier = Modifier.offset { IntOffset(scrollState.value, 0) })
@@ -27,6 +29,7 @@ expensive Composition phase entirely and avoids unnecessary recompositions.
 
 - **Bad (Recomposes on every animation frame)**:
 
+
   ```kotlin
   val alpha by animateFloatAsState(targetValue)
   Box(modifier = Modifier.alpha(alpha))
@@ -35,6 +38,7 @@ expensive Composition phase entirely and avoids unnecessary recompositions.
   <br />
 
 - **Optimized (Skips Composition and Layout, goes straight to Draw)**:
+
 
   ```kotlin
   val alpha by animateFloatAsState(targetValue)
@@ -51,6 +55,7 @@ directly to avoid lambda allocation overhead.
 
 - **Read in Composition (Pass value directly)**:
 
+
   ```kotlin
   @Composable
   fun TitleText(text: String) {
@@ -61,6 +66,7 @@ directly to avoid lambda allocation overhead.
   <br />
 
 - **Read in Layout or Draw (Pass lambda provider)**:
+
 
   ```kotlin
   @Composable
@@ -107,6 +113,7 @@ unoptimized recomposition loop.
 - **Bad (`Read -> Write`: Mutating state after reading it triggers immediate
   recomposition loop)**:
 
+
   ```kotlin
   @Composable
   fun BadCounter() {
@@ -123,6 +130,7 @@ unoptimized recomposition loop.
 
 - **Not a Backwards Write, but Redundant/Fragile (`Write -> Read` in
   Composition)**:
+
 
   ```kotlin
   // NOT a backwards write because the write happens BEFORE any read in
@@ -157,6 +165,7 @@ unoptimized recomposition loop.
 - **Bad (Layout writes to state read in Composition, causing first-frame
   popping)**:
 
+
   ```kotlin
   @Composable
   fun BadLayout() {
@@ -179,6 +188,7 @@ unoptimized recomposition loop.
   <br />
 
 - **Optimized (Defer sizing to Layout phase or hoist to Window level)**:
+
 
   ```kotlin
   @Composable
@@ -209,6 +219,7 @@ collection with a standard `MutableList` wrapped in `mutableStateOf(list,
 neverEqualPolicy())` and trigger recomposition using a load-bearing assignment
 (`state.value = list`).
 
+
 ```kotlin
 class ActiveQueueManager {
     private val list = mutableListOf<Item>()
@@ -237,6 +248,7 @@ of the scope and perform operations on that read-only snapshot:
 - **Bad (Repeated contains queries inside loop register fine-grained
   dependencies on every element)**:
 
+
   ```kotlin
   @Composable
   fun ItemSelector(
@@ -256,6 +268,7 @@ of the scope and perform operations on that read-only snapshot:
   <br />
 
 - **Optimized (Take a read-only snapshot Set once for `O(1)` queries)**:
+
 
   ```kotlin
   @Composable
@@ -285,6 +298,7 @@ top of the block.
 
 - **Bad (Repeated snapshot state reads)**:
 
+
   ```kotlin
   val label = when (transition.currentState) {
       State.Idle -> "Idle"
@@ -296,6 +310,7 @@ top of the block.
   <br />
 
 - **Optimized (Single read cached in local variable)**:
+
 
   ```kotlin
   val currentState = transition.currentState
@@ -333,6 +348,7 @@ In Compose 1.13+, **`computedStateOf`** is introduced alongside
    `build.gradle(.kts)` for the project's Compose version before using
    `computedStateOf`:
 
+
    ```kotlin
    @Composable
    fun ScrollToTopButton(scrollState: ScrollState) {
@@ -355,10 +371,10 @@ In Compose 1.13+, **`computedStateOf`** is introduced alongside
    heavy and is read multiple times across the composition pass, so that the
    benefits of multi-read caching outweigh the invalidation cost.
 
-   - _Read frequency nuance for trivial calculations_ : `derivedStateOf` can also outperform `computedStateOf` for trivial calculations if read frequently enough per composition pass. Specifically, `derivedStateOf` starts to make up for the invalidation cost for trivial calculations when read about `10 / numberOfStatesReadPerCalculation` times per composition (assuming the calculation never invalidates between reads).
-
+   - *Read frequency nuance for trivial calculations* : `derivedStateOf` can also outperform `computedStateOf` for trivial calculations if read frequently enough per composition pass. Specifically, `derivedStateOf` starts to make up for the invalidation cost for trivial calculations when read about `10 / numberOfStatesReadPerCalculation` times per composition (assuming the calculation never invalidates between reads).
 3. **Prefer plain Kotlin getters (`get()`)** for trivial property lookups or
    inverted booleans where invalidation dampening is not needed:
+
 
    ```kotlin
    var isLocked by mutableStateOf(false)
@@ -374,6 +390,7 @@ In Compose 1.13+, **`computedStateOf`** is introduced alongside
 
    - **Bad (Unnecessary coroutine and flow dispatch)**:
 
+
      ```kotlin
      val isScrolledToTop by produceState(initialValue = true, scrollState) {
          snapshotFlow { scrollState.firstVisibleItemIndex == 0 }
@@ -384,6 +401,7 @@ In Compose 1.13+, **`computedStateOf`** is introduced alongside
      <br />
 
    - **Optimized (Synchronous snapshot derivation)**:
+
 
      ```kotlin
      // Compose 1.13+:
@@ -491,6 +509,7 @@ However, when a parent `@Composable` receives a `data class` containing a large
 `ImmutableList` and passes the unwrapped `ImmutableList` to a child
 `@Composable`, **Compose runs `O(N)` structural equality twice**:
 
+
 ```kotlin
 // Bad: Both HomeScreen (via data class .equals()) and HomeContent evaluate
 // O(N) structural equality on the same ImmutableList in a single frame
@@ -524,7 +543,7 @@ compiler treats as stable and compares with `.equals()`) inside a `data class`:
 1. `HomeScreen` evaluates `model.equals(oldModel)`, which traverses `model.items.equals(oldModel.items)` in `O(N)` time.
 2. `HomeContent` receives `model.items` rather than `model`, so the compiler cannot propagate `model`'s `$dirty` flag and calls `contentList.equals(oldContentList)` a second time (`O(N)`).
 
-#### Scope guard: when parameter unwrapping is _not_ an issue
+#### Scope guard: when parameter unwrapping is *not* an issue
 
 Do **not** flag parameter unwrapping unless **all** of the following conditions
 are met:
@@ -557,6 +576,7 @@ occurs.
 
 - **Optimized (Remove `@Immutable` on large lazy-layout models to rely on fast
   `===` instance equality, and pass lightweight primitives)**:
+
 
   ```kotlin
   // Unstable model skips using === pointer check when instance is unchanged
@@ -600,6 +620,7 @@ variable or parameter referenced inside the `remember` block as a key.
   **not** pass the snapshot state properties read inside the calculation
   lambda as `remember` keys:
 
+
   ```kotlin
   // Bad: passing snapshot state property as a key breaks derivedStateOf
   val showButton by remember(scrollState.firstVisibleItemIndex) {
@@ -620,9 +641,9 @@ variable or parameter referenced inside the `remember` block as a key.
   single state mutation, completely destroying `derivedStateOf`'s ability to
   skip recompositions. Only pass the `State` holder instance as a key if the
   instance itself can change.
-
 - **Bad (Omitting keys for standard calculation returns stale value upon
   parameter change)**:
+
 
   ```kotlin
   @Composable
@@ -637,6 +658,7 @@ variable or parameter referenced inside the `remember` block as a key.
   <br />
 
 - **Optimized (Pass referenced calculation parameters as keys)**:
+
 
   ```kotlin
   @Composable
