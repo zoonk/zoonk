@@ -2027,7 +2027,7 @@ msgstr "Pokaż kolejną podpowiedź"
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "yD0VZj"
 msgid "Results show as you type."
-msgstr ""
+msgstr "Wyniki pojawiają się podczas pisania."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "naQh_0"
@@ -2042,29 +2042,29 @@ msgstr "Nie można uruchomić tego wzorca. Sprawdź, czy nawiasy są zamknięte,
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
 msgid "Close the bracket to see your results."
-msgstr ""
+msgstr "Zamknij nawias, aby zobaczyć wyniki."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
-msgstr ""
+msgstr "Dokończ formułę, aby zobaczyć wyniki."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "eqf4iQ"
 msgid "There's no {name} in this task. Use {names}."
-msgstr ""
+msgstr "W tym zadaniu nie ma {name}. Użyj {names}."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "TcEdiz"
 msgid "Can't read what comes after “{start}”."
-msgstr ""
+msgstr "Nie można odczytać tego, co znajduje się po „{start}”."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "ANWDnL"
 msgid "Can't read this formula."
-msgstr ""
+msgstr "Nie można odczytać tej formuły."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
@@ -2170,7 +2170,7 @@ msgstr "Pole do wpisania formuły arkusza kalkulacyjnego. Sprawdzamy ją na bie�
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "9KWv0L"
 msgid "A text box for a formula, tested live against examples."
-msgstr ""
+msgstr "Pole tekstowe do wpisania formuły, sprawdzanej na bieżąco na przykładach."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"

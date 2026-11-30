@@ -2027,7 +2027,7 @@ msgstr "Mostra un altro suggerimento"
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "yD0VZj"
 msgid "Results show as you type."
-msgstr ""
+msgstr "I risultati compaiono mentre scrivi."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "naQh_0"
@@ -2042,29 +2042,29 @@ msgstr "Questa espressione non può essere eseguita. Controlla che le parentesi 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
 msgid "Close the bracket to see your results."
-msgstr ""
+msgstr "Chiudi la parentesi per vedere i risultati."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
-msgstr ""
+msgstr "Completa la formula per vedere i risultati."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "eqf4iQ"
 msgid "There's no {name} in this task. Use {names}."
-msgstr ""
+msgstr "In questo esercizio non c’è {name}. Usa {names}."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "TcEdiz"
 msgid "Can't read what comes after “{start}”."
-msgstr ""
+msgstr "Non riesco a leggere cosa viene dopo «{start}»."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "ANWDnL"
 msgid "Can't read this formula."
-msgstr ""
+msgstr "Non riesco a leggere questa formula."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
@@ -2170,7 +2170,7 @@ msgstr "Un campo di testo per una formula di foglio di calcolo, verificata in te
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "9KWv0L"
 msgid "A text box for a formula, tested live against examples."
-msgstr ""
+msgstr "Casella di testo per una formula, verificata in tempo reale con esempi."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"

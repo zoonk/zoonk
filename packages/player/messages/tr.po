@@ -2027,7 +2027,7 @@ msgstr "Bir ipucu daha göster"
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "yD0VZj"
 msgid "Results show as you type."
-msgstr ""
+msgstr "Sonuçlar yazdıkça gösterilir."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "naQh_0"
@@ -2042,29 +2042,29 @@ msgstr "Bu desen çalıştırılamıyor. Parantezlerin kapalı olduğundan emin 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "o0JOc-"
 msgid "Close the bracket to see your results."
-msgstr ""
+msgstr "Sonuçlarını görmek için parantezi kapat."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
-msgstr ""
+msgstr "Sonuçlarını görmek için formülü tamamla."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "eqf4iQ"
 msgid "There's no {name} in this task. Use {names}."
-msgstr ""
+msgstr "Bu etkinlikte {name} yok. {names} kullan."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "TcEdiz"
 msgid "Can't read what comes after “{start}”."
-msgstr ""
+msgstr "“{start}” ifadesinden sonrası okunamıyor."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "ANWDnL"
 msgid "Can't read this formula."
-msgstr ""
+msgstr "Bu formül okunamıyor."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
@@ -2170,7 +2170,7 @@ msgstr "Hesap tablosu formülünü örnek hücrelerle anında test eden bir meti
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "9KWv0L"
 msgid "A text box for a formula, tested live against examples."
-msgstr ""
+msgstr "Formülü örneklerle anlık olarak test eden bir metin kutusu."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
