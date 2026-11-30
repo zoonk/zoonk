@@ -2044,16 +2044,6 @@ msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
 msgstr "Termine la formule pour afficher tes résultats."
 
-#: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "lwi3SK"
-msgid "Finish the pattern to see your results."
-msgstr "Termine le motif pour voir tes résultats."
-
-#: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "D-AKbK"
-msgid "Don't repeat a group that already repeats."
-msgstr "Ne répète pas un groupe qui se répète déjà."
-
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "eqf4iQ"
@@ -2226,6 +2216,16 @@ msgstr "ne correspond pas"
 msgctxt "69rkma"
 msgid "matched"
 msgstr "correspond"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "ZZjn6Y"
+msgid "Don't repeat a repeating group"
+msgstr "Ne répète pas un groupe répétitif"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "F8rLv8"
+msgid "Finish the pattern"
+msgstr "Termine l’expression régulière"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "w8hCjj"

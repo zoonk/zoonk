@@ -2044,16 +2044,6 @@ msgctxt "zCp04o"
 msgid "Finish the formula to see your results."
 msgstr "수식을 완성해 결과를 확인해 보세요."
 
-#: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "lwi3SK"
-msgid "Finish the pattern to see your results."
-msgstr "패턴을 완성하면 결과를 확인할 수 있어요."
-
-#: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "D-AKbK"
-msgid "Don't repeat a group that already repeats."
-msgstr "이미 반복되는 그룹을 다시 반복하지 마세요."
-
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "eqf4iQ"
@@ -2226,6 +2216,16 @@ msgstr "일치하지 않음"
 msgctxt "69rkma"
 msgid "matched"
 msgstr "일치함"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "ZZjn6Y"
+msgid "Don't repeat a repeating group"
+msgstr "반복 그룹을 다시 반복하지 마세요"
+
+#: src/activities/pattern-tester/regex-samples.tsx
+msgctxt "F8rLv8"
+msgid "Finish the pattern"
+msgstr "패턴을 완성하세요"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "w8hCjj"
