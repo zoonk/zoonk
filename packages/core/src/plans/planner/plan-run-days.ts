@@ -1,6 +1,7 @@
 import { MAX_PLAN_DAYS } from "../target-date-range";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type BuildPlanInput } from "./build-plan";
+import { reserveLessonRedoTime } from "./lesson-redo-time";
 import { listTakenMockDays } from "./mock-days";
 import { fundMocks } from "./mock-funding";
 import { type MockResolution } from "./mock-identity";
@@ -11,6 +12,7 @@ import {
   daysBetween,
   fromIsoDate,
   getWeeklyEventWeekday,
+  listPlanDays,
   toIsoDate,
 } from "./plan-calendar";
 import { createExamDays, createLearnDays } from "./plan-days";
@@ -19,7 +21,7 @@ import { findExamWindow, getKeptExamWindows } from "./plan-phases";
 import { type PlanSettings } from "./plan-state";
 import { DEFAULT_LESSON_MINUTES, type QueueUnit } from "./plan-units";
 import { findPromisedLesson, listPromisedLessonMinutes } from "./promised-minutes";
-import { type FixedEvent, type PlanDay, listPlanDays } from "./schedule-units";
+import { type FixedEvent, type PlanDay } from "./schedule-units";
 import { getTaughtDay } from "./whole-boss";
 import { allocateWriting } from "./writing-allocation";
 
@@ -133,7 +135,28 @@ function describeRunDays({
   return { describeDay: withMockSchedule(describe, settings.mockSchedule) };
 }
 
-/** Lessons finished today already took part of today's time, so the rest of today holds only what's left. */
+export function getFinishedLessonMinutes<Item extends Parameters<typeof getTaughtDay>[0]["item"]>({
+  input,
+  minutesFor,
+}: {
+  input: Pick<BuildPlanInput, "finishedOn" | "paceFactor" | "today"> & { items: readonly Item[] };
+  minutesFor: (item: Item) => number | undefined;
+}): number {
+  const today = input.today.getTime();
+
+  return input.items
+    .filter(
+      (item) =>
+        item.kind === "lesson" &&
+        item.status === "done" &&
+        getTaughtDay({ input, item })?.getTime() === today,
+    )
+    .reduce(
+      (total, item) => total + (minutesFor(item) ?? DEFAULT_LESSON_MINUTES * input.paceFactor),
+      0,
+    );
+}
+
 function reserveFinishedToday({
   days,
   input,
@@ -146,18 +169,10 @@ function reserveFinishedToday({
   const today = input.today.getTime();
   const byKey = new Map(units.map((unit) => [unit.key, unit]));
 
-  const minutes = input.items
-    .filter(
-      (item) =>
-        item.kind === "lesson" &&
-        item.status === "done" &&
-        getTaughtDay({ input, item })?.getTime() === today,
-    )
-    .reduce(
-      (total, item) =>
-        total + (byKey.get(getItemKey(item))?.minutes ?? DEFAULT_LESSON_MINUTES * input.paceFactor),
-      0,
-    );
+  const minutes = getFinishedLessonMinutes({
+    input,
+    minutesFor: (item) => byKey.get(getItemKey(item))?.minutes,
+  });
 
   if (minutes === 0) {
     return days;
@@ -220,9 +235,20 @@ export function listFundedPlanDays({
     resolution,
   });
 
+  const redos = reserveLessonRedoTime({
+    days: funded.days,
+    settings: {
+      ...input.settings,
+      writingSchedule: allocation?.schedule ?? input.settings.writingSchedule,
+    },
+  });
+
   return {
     ...funded,
+    days: redos.days,
+    redoDates: redos.dates,
     teachingMinutes: allocation?.teachingMinutes,
+    unscheduledRedos: redos.unscheduled,
     writingRequirement: allocation?.writingRequirement,
     writingSchedule: allocation?.schedule,
   };

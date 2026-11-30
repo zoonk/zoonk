@@ -1,7 +1,7 @@
 import "server-only";
-import { isDeepStrictEqual } from "node:util";
 import { type PlanChange, prisma } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
+import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { keepTestFocus } from "../learner/placement/_utils/focus-test-record";
@@ -12,17 +12,13 @@ import { followPlanToday } from "./_utils/follow-plan-today";
 import { proposesNoticeGraph } from "./_utils/notice-graph-proposal";
 import { findOwnedPlan, loadPlanChangeView } from "./_utils/owned-plan";
 import { applyChangeOperations } from "./_utils/part-areas";
-import {
-  type PlanChangePayload,
-  parsePlanChangePayload,
-  toPlanChangePayload,
-} from "./_utils/plan-change-payload";
+import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
 import { getPlanChangeQuote } from "./_utils/plan-change-quote";
 import { canUndoChange } from "./_utils/plan-change-view";
 import { type PlanContext } from "./_utils/plan-context";
-import { getPlanPreviewBasis, isCurrentPlanPreview } from "./_utils/plan-preview-basis";
 import { replaceWaitingProposals } from "./_utils/replace-waiting-proposals";
 import { revalidatePlanTags } from "./_utils/replan";
+import { REPRICED, repriceProposal } from "./_utils/reprice-proposal";
 import { getChangePlanning } from "./_utils/steered-areas";
 import { undoChange } from "./_utils/undo-change";
 import { MAX_PICKABLE_DAILY_MINUTES } from "./daily-minutes";
@@ -37,49 +33,6 @@ export type PlanChangeDecisionResult =
   | { status: "conflict" | "notFound" | "unauthorized" };
 
 type Decision = { change: PlanChange; context: PlanContext };
-
-/** Nothing was applied: the proposal now holds today's numbers, for the learner to answer again. */
-const REPRICED = { status: "repriced" } as const;
-
-/**
- * A proposal's numbers were worked out for one study day and one version of the plan. Accepted
- * later, it applies only when today's numbers are the ones the learner saw.
- */
-async function repriceProposal({
-  change,
-  context,
-  effect,
-}: Decision & { effect: PlanChangePayload["effect"] }) {
-  const payload = parsePlanChangePayload(change.payload);
-
-  const priced = parsePlanChangePayload(
-    toPlanChangePayload({ ...payload, effect, previewBasis: getPlanPreviewBasis(context) }),
-  );
-
-  if (
-    isCurrentPlanPreview({ basis: payload.previewBasis, context }) ||
-    isDeepStrictEqual(priced.effect, payload.effect)
-  ) {
-    return null;
-  }
-
-  const refusal = await writeLearnerChange({ userId: context.goal.userId }, async (tx) => {
-    const { count } = await tx.planChange.updateMany({
-      data: { payload: toPlanChangePayload(priced) },
-      where: { id: change.id, planId: context.plan.id, status: "proposed" },
-    });
-
-    return count === 0 ? unchanged({ status: "conflict" as const }) : null;
-  });
-
-  if (refusal) {
-    return refusal;
-  }
-
-  revalidatePlanTags(context.goal.userId);
-
-  return REPRICED;
-}
 
 /**
  * Applies only the numbers the learner saw: `quote` must be the proposal's current one, so another
@@ -122,19 +75,25 @@ async function acceptProposal({
     return { ...checked, status: "invalid" as const };
   }
 
-  const { bringsBackSetAside, computed, effect, unchanged: changesNothing } = checked;
+  const { bringsBackSetAside, computed, deepen, effect, unchanged: changesNothing } = checked;
+  const operations = checked.operation ? [checked.operation] : payload.operations;
 
   const repriced = await repriceProposal({
     change,
     context,
+    deepen,
     effect: changesNothing ? null : effect,
+    operations,
   });
 
   if (repriced) {
     return repriced;
   }
 
-  if (quote !== getPlanChangeQuote(payload.effect)) {
+  if (
+    quote !== getPlanChangeQuote(payload.effect, payload.deepen, payload.operations) ||
+    (changesNothing && operations.some((operation) => operation.kind === "deepenTopic"))
+  ) {
     return REPRICED;
   }
 
@@ -147,8 +106,10 @@ async function acceptProposal({
         data: {
           payload: toPlanChangePayload({
             ...payload,
+            ...(deepen && { deepen }),
             effect,
             fromProposal: true,
+            operations,
             versionAfter: context.plan.version + 1,
           }),
           status: "applied",
@@ -163,13 +124,28 @@ async function acceptProposal({
       await replaceWaitingProposals({
         applied: true,
         except: change.id,
-        operations: payload.operations,
+        operations,
         planId: context.plan.id,
         source: payload.source,
         tx,
       });
 
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      const deepening = operations.find((operation) => operation.kind === "deepenTopic");
+
+      if (deepening?.write) {
+        await oweFollowUps({
+          db: tx,
+          followUps: [
+            {
+              input: { deepeningChangeId: change.id, goalId: context.goal.id },
+              kind: "writeLesson",
+            },
+          ],
+          userId: context.goal.userId,
+        });
+      } else if (!deepening) {
+        await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      }
 
       if (payload.source === FOCUS_TEST_SOURCE) {
         await keepTestFocus({

@@ -91,7 +91,7 @@ export async function findLessonFinish({
   });
 
   // A bound completion must not be reassigned to a different replay of the same lesson.
-  if (bound) {
+  if (bound || readBlockPayload(block).returning === "asked") {
     return bound;
   }
 

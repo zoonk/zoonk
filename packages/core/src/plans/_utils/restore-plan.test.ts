@@ -91,7 +91,14 @@ describe(restorePlan, () => {
 
     await prisma.$transaction(async (tx) => {
       const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
-      await restorePlan({ context: writeContext, items: snapshot.items, snapshot, tx });
+
+      await restorePlan({
+        changeId: change.id,
+        context: writeContext,
+        items: snapshot.items,
+        snapshot,
+        tx,
+      });
     });
 
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
@@ -215,7 +222,14 @@ describe(restorePlan, () => {
 
     await prisma.$transaction(async (tx) => {
       const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
-      await restorePlan({ context: writeContext, items: snapshot.items, snapshot, tx });
+
+      await restorePlan({
+        changeId: change.id,
+        context: writeContext,
+        items: snapshot.items,
+        snapshot,
+        tx,
+      });
     });
 
     const after = await prisma.plan.findUniqueOrThrow({

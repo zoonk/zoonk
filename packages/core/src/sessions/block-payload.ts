@@ -73,6 +73,7 @@ const blockPayloadSchema = z.object({
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  lessonRedoId: z.string().optional(),
   maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z

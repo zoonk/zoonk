@@ -6,6 +6,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-acti
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
+import { planDeepeningSchema } from "./deepening-settings";
 import { PACE_FAMILIES } from "./plan-pace";
 
 const PLAN_PHASE_KINDS = [
@@ -38,6 +39,7 @@ export const DAYS_PER_WEEK = 7;
 const isoDateSchema = z.iso.date();
 
 const graphPhaseSchema = z.object({
+  later: z.literal(true).optional(),
   milestone: z.string().nullable().default(null),
   name: z.string(),
 });
@@ -46,6 +48,7 @@ const graphPhaseSchema = z.object({
 const graphSkillSchema = z.object({
   area: z.string().nullable().default(null),
   courseIds: z.array(z.string()).optional(),
+  deferredLessons: z.int().positive().optional(),
   domain: z
     .object({ estimate: z.int().positive(), name: z.string(), share: z.number().min(0).max(1) })
     .optional(),
@@ -80,6 +83,21 @@ export const planGraphSchema = z.object({
   optionSkills: z.array(optionSkillSchema).optional(),
   phases: z.array(graphPhaseSchema).default([]),
   skills: z.array(graphSkillSchema).default([]),
+  /**
+   * A language plan's lessons for bands its aim reaches that have no situations yet: counted in
+   * the forecast, never placed. Only the planned graph has it, never the saved one.
+   */
+  unwrittenLessons: z.int().min(1).optional(),
+});
+
+const lessonRedoSchema = z.object({
+  completedOn: isoDateSchema.optional(),
+  from: isoDateSchema,
+  id: z.string(),
+  lessonId: z.string(),
+  minutes: z.number().positive(),
+  scheduledFor: isoDateSchema.optional(),
+  status: z.enum(["pending", "done"]),
 });
 
 const lightWeekSchema = z.object({ endDate: isoDateSchema, startDate: isoDateSchema });
@@ -134,6 +152,7 @@ const planSettingsSchema = z.object({
   checkpointOverflow: z
     .array(z.object({ date: isoDateSchema, minutes: z.number().positive() }))
     .default([]),
+  deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),
@@ -141,6 +160,7 @@ const planSettingsSchema = z.object({
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  lessonRedos: z.array(lessonRedoSchema).optional(),
   lightWeeks: z.array(lightWeekSchema).default([]),
   mockFunding: z.array(mockFundingSchema).default([]),
   /**
@@ -199,6 +219,7 @@ const planPhaseSchema = z.object({
   challengeLeftOut: z.boolean().optional(),
   endDate: isoDateSchema.nullable().default(null),
   kind: z.enum(PLAN_PHASE_KINDS).default("learn"),
+  later: z.literal(true).optional(),
   milestone: z.string().nullable().default(null),
   minutes: z.number().min(0).default(0),
   name: z.string().default(""),
@@ -210,6 +231,7 @@ export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type PlanPhase = z.infer<typeof planPhaseSchema>;
+export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type LightWeek = z.infer<typeof lightWeekSchema>;
 export type MovedEvent = z.infer<typeof movedEventSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;

@@ -25704,6 +25704,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -25937,6 +25938,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -30429,6 +30431,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -30662,6 +30665,7 @@
                                     "enum": [
                                       "again",
                                       "anotherWay",
+                                      "asked",
                                       "missed"
                                     ]
                                   },
@@ -40646,6 +40650,22 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "endPrecisionAfter": {
+            "description": "The precision of endDateAfter, when available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
+          },
+          "endPrecisionBefore": {
+            "description": "The precision of endDateBefore, when available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
+          },
           "fromPlacement": {
             "description": "For coverageChanged: the learner's placement answers (what they missed, or showed they know) planned it again as placement ended",
             "type": "boolean",
@@ -40869,6 +40889,14 @@
           "lessonsRemoved"
         ],
         "additionalProperties": false
+      },
+      "PlanFinishPrecision": {
+        "type": "string",
+        "enum": [
+          "month",
+          "year",
+          "__unknown_api_value__"
+        ]
       },
       "PlanEffectTopics": {
         "type": "object",
@@ -46147,6 +46175,215 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "deepen": {
+            "type": "object",
+            "properties": {
+              "donors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "area": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "priority"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "correct": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "strength"
+                              ]
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "correct",
+                            "kind",
+                            "total"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "priority",
+                                "strength",
+                                "__unknown_api_union_tag__"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "type": "object"
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "lessons": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "area",
+                    "evidence",
+                    "lessons"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "incoming": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "redo"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ready"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "new"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null,
+                            "__unknown_api_value__"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "kind",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "redo",
+                            "ready",
+                            "new",
+                            "__unknown_api_union_tag__"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              "keptArea": {
+                "nullable": true,
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "donors",
+              "incoming",
+              "keptArea",
+              "topic"
+            ],
+            "additionalProperties": false
+          },
           "effect": {
             "nullable": true,
             "description": "What applying the change does, previewed against the current plan; Today carries no proposal whose preview would change nothing. Null when the plan is not ready or its operations cannot apply, and then the change can't be applied",
@@ -46261,6 +46498,98 @@
                   "required": [
                     "kind",
                     "skills"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "anchorLessonId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "donorLessonIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "deepenTopic"
+                      ]
+                    },
+                    "lessonIds": {
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "objective": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "payFrom": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "redo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "minutes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "minutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "skillId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "write": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "anchorLessonId",
+                    "kind",
+                    "lessonIds",
+                    "objective",
+                    "redo",
+                    "requestId",
+                    "skillId",
+                    "write"
                   ],
                   "additionalProperties": false
                 },
@@ -46440,6 +46769,7 @@
                         "setAreaStart",
                         "setExtras",
                         "addSkills",
+                        "deepenTopic",
                         "setTools",
                         "followNotice",
                         "setNoticeDate",
@@ -47098,6 +47428,7 @@
                   "setAreaStart",
                   "setExtras",
                   "addSkills",
+                  "deepenTopic",
                   "setTools",
                   "followNotice",
                   "setNoticeDate",
@@ -86031,6 +86362,7 @@
             "enum": [
               "again",
               "anotherWay",
+              "asked",
               "missed",
               "__unknown_api_value__"
             ]
@@ -94686,9 +95018,28 @@
             "properties": {
               "endDate": {
                 "nullable": true,
+                "description": "The saved finish forecast for an undated plan, or the last planned date for a dated plan. Null when unavailable (see finishReason).",
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "finishReason": {
+                "description": "Why an undated forecast has no finish date, when a forecast is available",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishReason"
+                  }
+                ]
+              },
+              "precision": {
+                "description": "The precision of the estimated finish date when it is available",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishPrecision"
+                  }
+                ]
               },
               "fullCourseEndDate": {
                 "nullable": true,
@@ -95023,6 +95374,39 @@
                 "$ref": "#/components/schemas/OwnLevel"
               }
             ]
+          },
+          "pendingRedos": {
+            "description": "Requested lesson replays still pending and their next study day, when one is scheduled.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "lessonId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "lessonTitle": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "id",
+                "lessonId",
+                "lessonTitle"
+              ],
+              "additionalProperties": false
+            }
           },
           "phases": {
             "type": "array",
@@ -95533,6 +95917,15 @@
         ],
         "additionalProperties": false
       },
+      "PlanFinishReason": {
+        "type": "string",
+        "enum": [
+          "nothingLeft",
+          "noStudyDays",
+          "beyondHorizon",
+          "__unknown_api_value__"
+        ]
+      },
       "ExamChoice": {
         "type": "object",
         "properties": {
@@ -95812,10 +96205,14 @@
             "properties": {
               "date": {
                 "nullable": true,
-                "description": "The approximate phase-challenge date in the Plan, an estimate rather than a fixed day. Never earlier than tomorrow unless today's day holds the challenge (`when` is `nextSession`); weekly challenges and mocks retain their calendar dates.",
+                "description": "The approximate phase-challenge date. Null while the challenge has no placement date. An upcoming date is at least tomorrow unless today's session holds the challenge.",
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "later": {
+                "description": "The upcoming challenge is still owed and has no placement date.",
+                "type": "boolean"
               },
               "locked": {
                 "type": "boolean",
@@ -95823,10 +96220,19 @@
               },
               "planItemId": {
                 "nullable": true,
-                "description": "Its intro is GET /challenges/{planItemId}; null for an unsaved selection, shown without an action link until Open persists it",
+                "description": "Its intro is GET /challenges/{planItemId}. Null before its plan item exists.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "precision": {
+                "description": "The precision shared with the phase's milestone. Null without a date.",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PlanFinishPrecision"
+                  }
+                ]
               },
               "state": {
                 "type": "string",
@@ -95844,7 +96250,7 @@
                   "queued",
                   "__unknown_api_value__"
                 ],
-                "description": "`date`: an approximate date for a phase challenge, never earlier than tomorrow. `nextSession` means today's session holds it, or the day Today plans holds it before the session is built, so no estimate applies. A challenge tests only finished lessons, and no challenge or lesson waits for another challenge. `queued` is retained for older clients and is never returned. Always `date` once won, while locked."
+                "description": "`date` means a challenge has an approximate date when one is available. `nextSession` means today's session holds it, or the day Today plans holds it before the session is built, so no estimate applies. A challenge tests only finished lessons, and no challenge or lesson waits for another challenge. `queued` is retained for older clients and is never returned. Always `date` once won, while locked."
               }
             },
             "required": [
@@ -95883,6 +96289,10 @@
               "__unknown_api_value__"
             ],
             "description": "Exam phases have no name; clients name them by kind"
+          },
+          "later": {
+            "description": "True when some or all of this phase's work remains owed and has no placement date. Its start and end dates are null.",
+            "type": "boolean"
           },
           "leftOut": {
             "default": [],
@@ -95941,6 +96351,15 @@
           },
           "notPlannedReason": {
             "$ref": "#/components/schemas/NotPlannedReason"
+          },
+          "precision": {
+            "description": "The precision of the phase's end date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "short": {
             "nullable": true,
@@ -96909,11 +97328,29 @@
           },
           "endDate": {
             "default": null,
-            "description": "Estimated finish date for an undated goal at the requested daily time and study week, including practice and milestones. Null for dated goals, while not ready, or when the schedule cannot hold the whole selected curriculum. This estimate does not set a deadline.",
+            "description": "Estimated finish date for an undated goal at the requested daily time and study week. Null for dated goals, while not ready, or when there is no forecast date (see finishReason).",
             "nullable": true,
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "finishReason": {
+            "description": "Why an undated forecast has no finish date, when a forecast is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishReason"
+              }
+            ]
+          },
+          "precision": {
+            "description": "The precision of the estimated finish date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "focusSubjects": {
             "default": [],
@@ -97213,10 +97650,28 @@
           },
           "finishDate": {
             "nullable": true,
-            "description": "When the plan would finish its whole course after the change: null while it's being built, for a plan with a date (it ends on that date whatever it covers), and when the course doesn't fit in the days a plan lays out. Date a language aim's choice by this, as the time advice's `endDate` does",
+            "description": "Estimated finish date for an undated plan after the change, as in time advice. Null while the plan is being built, for dated plans, or when there is no forecast date (see finishReason)",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "finishReason": {
+            "description": "Why an undated forecast has no finish date, when a forecast is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishReason"
+              }
+            ]
+          },
+          "precision": {
+            "description": "The precision of the estimated finish date when it is available",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFinishPrecision"
+              }
+            ]
           },
           "ready": {
             "type": "boolean",
@@ -104879,6 +105334,7 @@
                   "enum": [
                     "again",
                     "anotherWay",
+                    "asked",
                     "missed",
                     "__unknown_api_value__"
                   ]
@@ -105346,6 +105802,7 @@
                                   "enum": [
                                     "again",
                                     "anotherWay",
+                                    "asked",
                                     "missed",
                                     "__unknown_api_value__"
                                   ]

@@ -416,7 +416,7 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         preparing = preparing,
         mockPreparationReview = mockPreparationReview == true,
         maps = maps,
-        returning = returning?.let { shown -> StudyBlock.Returning.entries.first { it.value == shown.value } },
+        returning = returning?.let { shown -> StudyBlock.Returning.entries.firstOrNull { it.value == shown.value } },
         patternId = patternId,
     )
 

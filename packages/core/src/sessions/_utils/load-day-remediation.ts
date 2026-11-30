@@ -89,7 +89,11 @@ function teachingKey({ option }: TeachingCandidate): string {
     return input.skillId;
   }
 
-  return "quickSkillId" in input ? input.quickSkillId : input.lessonId;
+  if ("quickSkillId" in input) {
+    return input.quickSkillId;
+  }
+
+  return "lessonId" in input ? input.lessonId : "";
 }
 
 export async function loadDayRemediation({

@@ -4,6 +4,7 @@ import { getAreaRates } from "./area-rates";
 import { findBeyondNoticeSkillIds } from "./beyond-notice-skills";
 import { type BossMinutes, getPlannedBossMinutes } from "./boss-minutes";
 import { markChapterInProgress, putChapterInProgressFirst } from "./chapter-in-progress";
+import { buildDeepeningLessonUnits } from "./deepen-units";
 import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "./graph-areas";
 import { addPhaseCheckpoints } from "./phase-checkpoints";
 import { type PlanBase } from "./plan-bases";
@@ -16,7 +17,6 @@ import {
   type PlannerLesson,
   type QueueUnit,
   assignLessonSkills,
-  buildLessonUnits,
 } from "./plan-units";
 import { getSettledSkillIds } from "./settled-skills";
 import {
@@ -35,6 +35,7 @@ type QueueInput = {
   announcements?: readonly string[];
   bases?: readonly PlanBase[];
   bossMinutes?: BossMinutes;
+  deepeningKeep?: ReadonlySet<string>;
   goal: { kind: GoalKind; targetDate: Date | null };
   graph: PlanGraph;
   items: readonly Pick<
@@ -273,10 +274,8 @@ export function buildPlanQueue(queueInput: QueueInput): {
     announcements: input.announcements ?? [],
     lessons: input.lessons,
     skills: input.graph.skills,
-    units: buildLessonUnits({
-      lessons: input.lessons,
-      paceFactor: input.paceFactor,
-      prerequisites: input.prerequisites,
+    units: buildDeepeningLessonUnits({
+      ...input,
       preserveCourseOrder: input.goal.targetDate === null,
       skills: ordered,
     }),
@@ -299,7 +298,9 @@ export function buildPlanQueue(queueInput: QueueInput): {
   });
 
   const units = (
-    isExam ? keepWrittenTestsIn({ graph: input.graph, units: lessonUnits }) : lessonUnits
+    input.goal.kind === "exam"
+      ? keepWrittenTestsIn({ graph: input.graph, units: lessonUnits })
+      : lessonUnits
   ).map((unit) => (coreOnly.has(unit.skillId ?? "") ? { ...unit, coreOnly: true } : unit));
 
   const followsCourse =

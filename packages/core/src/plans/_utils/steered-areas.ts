@@ -31,6 +31,16 @@ export function getChangePlanning(operations: readonly PlanOperation[]) {
   const setsExtrasOnly =
     operations.length > 0 && operations.every((operation) => operation.kind === "setExtras");
 
+  if (operations.some((operation) => operation.kind === "deepenTopic")) {
+    return {
+      bringBackExtras: false,
+      bringBackSetAside: false,
+      keepPhaseDates: true,
+      mode: "forced" as const,
+      todayExceptAreas: [],
+    };
+  }
+
   return {
     bringBackExtras: true,
     bringBackSetAside: !movesWeeklyOnly && !setsExtrasOnly,

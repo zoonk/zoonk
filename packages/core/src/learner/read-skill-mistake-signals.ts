@@ -52,7 +52,7 @@ export async function readSkillMistakeSignals({
       SELECT candidate.skill_id,
         MIN(lesson.ended_at) FILTER (WHERE lesson.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}) AS first_at,
         MAX(lesson.ended_at) FILTER (
-          WHERE (lesson.kind = 'review' OR lesson.returning = 'missed')
+          WHERE (lesson.kind = 'review' OR lesson.returning IN ('asked', 'missed'))
             AND lesson.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}
         ) AS replayed_at,
         MAX(lesson.ended_at) FILTER (

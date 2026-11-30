@@ -26,6 +26,108 @@ function change(attrs: Partial<Parameters<typeof normalizePlanEdit>[0]["raw"]["c
 }
 
 describe(normalizePlanEdit, () => {
+  it.each([
+    { expected: "Operações com pilhas", scope: "step" as const },
+    { expected: null, scope: "lesson" as const },
+  ])(
+    "deepens the step the learner is on only when they ask for it ($scope)",
+    ({ expected, scope }) => {
+      const result = normalizePlanEdit({
+        input: {
+          ...input,
+          lesson: {
+            area: "Mathematics",
+            finished: true,
+            skill: "Estruturas de dados",
+            stepTopic: "Operações com pilhas",
+            title: "Pilhas e filas",
+          },
+          request: "Mais aulas sobre isso",
+        },
+        raw: {
+          changes: [change({ kind: "deepenTopic", scope })],
+          summary: "Mais aulas sobre pilhas",
+          understood: true,
+        },
+      });
+
+      expect(result.operations).toStrictEqual([
+        { kind: "deepenTopic", objective: expected, revise: false },
+      ]);
+    },
+  );
+
+  it("keeps the existing topic when changing which areas fund it", () => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: { area: "Mathematics", objective: "Ratios", status: "declined" },
+        request: "Make room in natural sciences",
+      },
+      raw: {
+        changes: [
+          change({
+            areas: ["  Natural sciences ", "Mathematics", "an area outside the plan"],
+            kind: "reviseDeepening",
+          }),
+        ],
+        summary: "Make room in natural sciences",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { kind: "deepenTopic", objective: null, payFrom: ["Natural sciences"], revise: true },
+    ]);
+  });
+
+  it.each([
+    { areas: [] },
+    { areas: ["Mathematics", "unknown"] },
+    { areas: ["Natural sciences", "Língua Portuguesa"] },
+  ])("does not restrict donors to areas the learner did not name (%j)", ({ areas }) => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: { area: "Mathematics", objective: "Ratios", status: "declined" },
+        request: "Take it from the other areas",
+      },
+      raw: {
+        changes: [change({ areas, kind: "reviseDeepening" })],
+        summary: "Take it from other areas",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { kind: "deepenTopic", objective: null, revise: true },
+    ]);
+  });
+
+  it("lets the plan choose donors when a learner broadens a previously restricted trade", () => {
+    const result = normalizePlanEdit({
+      input: {
+        ...input,
+        openProposal: {
+          area: "Mathematics",
+          objective: "Ratios",
+          payFrom: ["Natural sciences"],
+          status: "declined",
+        },
+        request: "Take it from any other area.",
+      },
+      raw: {
+        changes: [change({ areas: [], kind: "reviseDeepening" })],
+        summary: "Take it from any other area",
+        understood: true,
+      },
+    });
+
+    expect(result.operations).toStrictEqual([
+      { clearDonorRestriction: true, kind: "deepenTopic", objective: null, revise: true },
+    ]);
+  });
+
   it("uses the caller's time limits and preserves days off", () => {
     const result = normalizePlanEdit({
       input: { ...input, dailyMinutesLimits: { max: 90, min: 10 } },

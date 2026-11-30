@@ -16,9 +16,10 @@ import { type PlanState } from "../planner/plan-state";
 import { isShortExam } from "../planner/short-exam-plan";
 import { planPhaseDatesMove } from "./moved-phase-dates";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
+import { readSavedFinish } from "./plan-summary";
 import { getGoalUpdate, hasSameItems } from "./plan-unchanged";
 import { type ComputedChange, type ComputedPlan, computePlan } from "./replan";
-import { getSeenEffect } from "./seen-effect";
+import { getChangeFinish, getSeenEffect } from "./seen-effect";
 import { pickSetAsidePlans, plansSetAsideBothWays } from "./set-aside-plans";
 import {
   contradictsSteering,
@@ -93,10 +94,6 @@ function hasNoEffect({
   );
 }
 
-function toIsoOrNull(date: Date | null): string | null {
-  return date ? toIsoDate(date) : null;
-}
-
 function getEventWeekday(plan: ComputedPlan): number {
   return getWeeklyEventWeekday({
     dailyMinutes: plan.state.goal.dailyMinutes,
@@ -126,19 +123,25 @@ function getWeeklyEventMove({
 function getChangeEffect({
   baseline,
   computed,
+  context,
   operations,
   reviewDate,
-  shown,
-  today,
 }: {
   baseline: ComputedPlan;
   computed: ComputedPlan;
+  context: PlanContext;
   operations: readonly PlanOperation[];
   reviewDate: string | null;
-  shown: PlanContext["items"];
-  today: Date;
 }): PlanEffect {
-  const seen = getSeenEffect({ computed, fallback: baseline, shown });
+  const { items: shown, today } = context;
+
+  const seen = getSeenEffect({
+    computed,
+    fallback: baseline,
+    savedGraph: context.state.graph,
+    shown,
+  });
+
   const focus = getChangeFocus({ computed, operations });
   const areaEnds = getSteeredEnds({ baseline, computed, focus, operations, shown });
   const areaLessons = getUnnamedAreaLessons({ baseline, computed, operations, shown });
@@ -160,6 +163,8 @@ function getChangeEffect({
   });
 
   const beforeBasics = startsBeforeBasics({ items: computed.built.items, skillIds: addedSkillIds });
+  const after = getChangeFinish({ plan: computed, today });
+  const before = readSavedFinish(context) ?? getChangeFinish({ plan: baseline, today });
 
   return {
     ...seen,
@@ -174,8 +179,10 @@ function getChangeEffect({
       reviewDate && { reviewFirst: { areas: focus.areas, date: reviewDate } }),
     ...(weeklyEvents && { weeklyEvents }),
     ...(nextMock && { nextMock }),
-    endDateAfter: toIsoOrNull(computed.feasibility.endDate),
-    endDateBefore: toIsoOrNull(baseline.feasibility.endDate),
+    endDateAfter: after?.date ?? null,
+    endDateBefore: before?.date ?? null,
+    ...(after?.precision && { endPrecisionAfter: after.precision }),
+    ...(before?.precision && { endPrecisionBefore: before.precision }),
   };
 }
 
@@ -215,8 +222,10 @@ async function findReviewAhead({
 
 async function planWithAndWithout({
   context,
+  deepeningKeep,
   baseline: suppliedBaseline,
   operations,
+  openedKeys,
   state,
 }: Parameters<typeof computeChange>[0]): Promise<{
   baseline: ComputedPlan;
@@ -249,7 +258,7 @@ async function planWithAndWithout({
     return { baseline, bringsBackSetAside: planning.bringBackSetAside, computed };
   }
 
-  const request = { ...getChangePlanning(operations), context };
+  const request = { ...getChangePlanning(operations), context, deepeningKeep, openedKeys };
 
   const plan = async (planning: typeof request) => {
     const [baseline, computed] = await Promise.all([
@@ -275,11 +284,15 @@ async function planWithAndWithout({
 export async function computeChange({
   baseline,
   context,
+  deepeningKeep,
   operations,
+  openedKeys,
   state,
 }: {
   context: PlanContext;
+  deepeningKeep?: ReadonlySet<string>;
   operations: readonly PlanOperation[];
+  openedKeys?: readonly string[];
   baseline?: ComputedPlan;
   state: PlanState;
 }): Promise<ComputedChange> {
@@ -287,7 +300,7 @@ export async function computeChange({
     baseline: compared,
     bringsBackSetAside,
     computed,
-  } = await planWithAndWithout({ baseline, context, operations, state });
+  } = await planWithAndWithout({ baseline, context, deepeningKeep, openedKeys, operations, state });
 
   const reviewDate = await findReviewAhead({ computed, context });
 
@@ -305,14 +318,7 @@ export async function computeChange({
     computed,
     contradicts,
     effect: {
-      ...getChangeEffect({
-        baseline: compared,
-        computed,
-        operations,
-        reviewDate,
-        shown: context.items,
-        today: context.today,
-      }),
+      ...getChangeEffect({ baseline: compared, computed, context, operations, reviewDate }),
       ...(computed.effect.phaseEnds && { phaseEnds: computed.effect.phaseEnds }),
       ...(operations.some((operation) => operation.kind === "fitPhaseDates") &&
         getPhaseDatesEffect({

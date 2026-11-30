@@ -112,6 +112,10 @@ export function useRemedialLine() {
       return t("A pattern in your mistakes");
     }
 
+    if (block.returning === "asked") {
+      return t("You asked to do this lesson again");
+    }
+
     if (block.returning === "again") {
       return t({
         description:

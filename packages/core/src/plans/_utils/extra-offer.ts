@@ -6,6 +6,7 @@ import { LEARN_KINDS } from "../planner/plan-item-rules";
 import { getItemKey } from "../planner/plan-items";
 import { type PlanState } from "../planner/plan-state";
 import { computeChange } from "./compute-change";
+import { computeDeepening } from "./compute-deepening";
 import { loadFitOffer } from "./fit-offer";
 import { type PlanContext } from "./plan-context";
 import { readShownFeasibility } from "./plan-feasibility-view";
@@ -150,8 +151,23 @@ async function extrasAreUnavailable({
 }
 
 export async function computeCheckedChange(
-  request: Parameters<typeof computeChange>[0] & { fitOffer?: boolean },
+  request: Parameters<typeof computeChange>[0] & {
+    allowDeepeningShrink?: boolean;
+    fitOffer?: boolean;
+    suggestDeepeningMinutes?: boolean;
+  },
 ) {
+  const deepen = request.operations.find((operation) => operation.kind === "deepenTopic");
+
+  if (deepen) {
+    return computeDeepening({
+      allowShrink: request.allowDeepeningShrink,
+      context: request.context,
+      operation: deepen,
+      suggestMinutes: request.suggestDeepeningMinutes,
+    });
+  }
+
   const change = await computeChange(request);
   const unavailable = await extrasAreUnavailable({ ...request, ...change });
 

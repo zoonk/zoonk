@@ -9,6 +9,7 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
+import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
@@ -47,11 +48,10 @@ function toSpecData(spec: LessonSpec) {
 }
 
 /**
- * A second take is created under its first lesson's name, and its plan names it from its own
- * angle, so learners don't see the lesson they already did twice under the same title.
+ * Follow-up lessons start with the topic as a placeholder. The spec names the new lesson.
  */
-function toLessonData({ identityKey, spec }: { identityKey: string; spec: LessonSpec }) {
-  return isSecondTakeIdentityKey(identityKey)
+function toLessonData({ rename, spec }: { rename: boolean; spec: LessonSpec }) {
+  return rename
     ? {
         ...toSpecData(spec),
         description: spec.description,
@@ -168,6 +168,9 @@ export async function saveLessonSpecs({
     return { status: "notClaimed" };
   }
 
+  const deepening = getDeepeningAnchorId(lesson.identityKey) !== null;
+  const rename = deepening || isSecondTakeIdentityKey(lesson.identityKey);
+
   const context = {
     analytics,
     course: lesson.homeChapter?.homeCourse ?? null,
@@ -217,15 +220,19 @@ export async function saveLessonSpecs({
       }
 
       const updated = await tx.lesson.updateMany({
-        data: {
-          ...toLessonData({ identityKey: lesson.identityKey, spec: first }),
-          specStatus: "completed",
-        },
+        data: { ...toLessonData({ rename, spec: first }), specStatus: "completed" },
         where: claim,
       });
 
       if (updated.count === 0) {
         throw new SpecClaimLostError();
+      }
+
+      if (deepening) {
+        await tx.planItem.updateMany({
+          data: { titleSnapshot: first.title },
+          where: { lessonId, status: "todo" },
+        });
       }
     }),
   );

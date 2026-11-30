@@ -3,7 +3,7 @@ import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-pat
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type Course, type Goal, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
@@ -31,6 +31,7 @@ import {
 } from "../sources/material-pages";
 import { type StartedCourse, toStartedCourse } from "./course-start-graph";
 import { toExamOutline } from "./exam-curriculum-outline";
+import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
 import { getLessonBudget } from "./lesson-budget";
 import { toExamIdentity, toSharedContext } from "./shared-graph-prompt";
@@ -46,6 +47,7 @@ const SYLLABUS_PURPOSES = new Set<(typeof PURPOSES)[number]>(["deep", "careerCha
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
   "breadth",
+  "courseLevel",
   "courseStart",
   "level",
   "onboardingId",
@@ -124,9 +126,8 @@ function toContext({
 }
 
 /**
- * A learn goal's purpose and breadth, and the references its coverage check reads. Research found
- * a field's syllabus for some goals before they were read as bounded, and it would add the field
- * back to a bounded goal's path.
+ * Older bounded goals may have researched a field's syllabus. Sending it to the coverage check
+ * would add the field back to the path.
  */
 function readLearnShape({
   details,
@@ -135,7 +136,7 @@ function readLearnShape({
   product,
   references,
 }: {
-  details: Details;
+  details: JsonObject;
   hasMaterial: boolean;
   kind: GraphPrompt["goalKind"];
   product: GoalProduct | null;
@@ -145,7 +146,12 @@ function readLearnShape({
   const breadth = kind === "learn" ? readBreadth(details.breadth) : undefined;
   const bounded = buildsBoundedPath({ breadth, goalKind: kind, hasMaterial, product, purpose });
 
-  return { breadth, coverageReferences: bounded ? [] : references, purpose };
+  return {
+    breadth,
+    courseLevel: bounded ? undefined : getGoalCourseLevel({ details, kind }),
+    coverageReferences: bounded ? [] : references,
+    purpose,
+  };
 }
 
 function toLessonBudget({
@@ -251,7 +257,7 @@ export async function loadGoalCurriculumInputs(
   const outline = goal.examBlueprint ? toExamOutline(goal.examBlueprint) : undefined;
   const product = toGoalProduct(goal);
 
-  const { breadth, coverageReferences, purpose } = readLearnShape({
+  const { breadth, courseLevel, coverageReferences, purpose } = readLearnShape({
     details,
     hasMaterial: material.length > 0,
     kind: goal.kind,
@@ -295,6 +301,7 @@ export async function loadGoalCurriculumInputs(
     graphPrompt: {
       breadth,
       context: toContext({ details, material }),
+      courseLevel,
       examBlueprint: outline,
       goal: goal.prompt,
       goalKind: goal.kind,

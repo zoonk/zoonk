@@ -203,6 +203,8 @@ extension StudyBlock: NamedBlock {
         localized: "Another way to see it", table: "Today",
         comment:
           "Under a short lesson that explains, in a new way, an idea the learner keeps missing.")
+    case .asked:
+      return String(localized: "You asked to do this lesson again", table: "Today")
     case .missed:
       return String(
         localized: "This one's been tricky", table: "Today",

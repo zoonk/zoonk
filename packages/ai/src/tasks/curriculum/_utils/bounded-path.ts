@@ -24,3 +24,9 @@ export function buildsBoundedPath({
     purpose !== "careerChange"
   );
 }
+
+export function getGraphCourseLevel(
+  params: BoundedPathParams & Pick<SkillGraphParams, "courseLevel">,
+) {
+  return params.goalKind === "learn" && !buildsBoundedPath(params) ? params.courseLevel : undefined;
+}

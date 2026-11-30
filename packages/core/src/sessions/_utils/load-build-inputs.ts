@@ -27,6 +27,7 @@ import { type DayWork, loadDayWork, loadHeldDayInput } from "./day-work";
 import { loadDayWriting } from "./day-writing";
 import { getExamPrepAccess } from "./exam-access";
 import { loadLivingPlanSignals } from "./living-plan-session";
+import { loadAskedRedos } from "./load-asked-redos";
 import { loadDayRemediation } from "./load-day-remediation";
 import { loadDayPlanLessons } from "./load-plan-lessons";
 import { loadPlannedMapReview } from "./load-planned-map-review";
@@ -103,6 +104,7 @@ export async function loadSessionBuildInput(
   const { goal, keepsBlocks = false, keptLessonIds, localDate, now, userId } = context;
 
   const plan = await (context.dayPlan ?? loadDayPlan(context));
+  const settings = parsePlanSettings(plan.settings);
   const awaitingOutlines = plan.outlines === "awaiting";
 
   const skillIds = plan.skills.map((skill) => skill.id);
@@ -138,7 +140,7 @@ export async function loadSessionBuildInput(
     fillItems,
     keptLessonIds,
     learnItems,
-    paceFactor: parsePlanSettings(plan.settings).pace?.factor,
+    paceFactor: settings.pace?.factor,
   });
 
   const [{ lessons: planLessons, fillLessons }, alphabet, claims, boss, weekly, writing] =
@@ -216,6 +218,7 @@ export async function loadSessionBuildInput(
 
   const base: Omit<SessionBuildInput, keyof DayWork> = {
     allowsReviewLessons,
+    askedRedos: await loadAskedRedos({ ...plan, date: localDate, goal, settings, userId }),
     checkpoints,
     courseOpeningLessonId: context.courseOpeningLessonId,
     dailyMinutes: plan.dayMinutes,

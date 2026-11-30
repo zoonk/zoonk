@@ -52,6 +52,7 @@ export type CaptureElement = {
   baseline?: number | NotMeasured;
   capTop?: number | NotMeasured;
   capBottom?: number | NotMeasured;
+  fontSize?: number;
   /**
    * The box `capTop` and `capBottom` bound: the face's capitals, or for a script with none
    * (Japanese, Korean) its ideographic face, read from a full-frame glyph in the same fonts.
@@ -187,6 +188,9 @@ export type AlignmentFinding = {
   /** The capture file it came from, when one run reads several (a folder that keeps an earlier run). */
   source?: string;
 };
+
+/** What Android's capture writes for a screen its test gave no scenario. */
+export const UNDECLARED_SCENARIO = "not declared";
 
 export function configurationName({ locale, pointer, size, textScale }: Configuration) {
   return [size, pointer, locale === "en" ? "" : locale, textScale === 1 ? "" : `text ×${textScale}`]

@@ -9,9 +9,14 @@ export type ExpectedChange = {
   areas?: string[];
   bias?: string;
   cadence?: string;
+  clearDonorRestriction?: true;
   date?: string | null;
   kind: string;
+  lessons?: number;
   minutes?: ExpectedMinutes;
+  objective?: string | null;
+  payFrom?: string[] | null;
+  revise?: boolean;
   parts?: { area: string; skillIds: string[] }[];
   start?: string;
   topics?: (string | null)[];
@@ -123,12 +128,20 @@ function getValue(operation: GeneratedOperation, keys: string[]): unknown {
 function matches(operation: GeneratedOperation, expected: ExpectedChange): boolean {
   const checks = [
     operation.kind === expected.kind,
+    expected.lessons === undefined || operation.lessons === expected.lessons,
+    expected.objective === undefined || operation.objective === expected.objective,
+    expected.payFrom === undefined ||
+      (expected.payFrom === null
+        ? operation.payFrom === undefined
+        : sameSet(operation.payFrom, expected.payFrom)),
+    expected.revise === undefined || operation.revise === expected.revise,
     expected.minutes === undefined || matchesMinutes(operation.minutes, expected.minutes),
     expected.weekdays === undefined || sameSet(operation.weekdays, expected.weekdays),
     expected.areas === undefined || sameSet(operation.areas, expected.areas),
     expected.activities === undefined || sameSet(operation.activities, expected.activities),
     expected.bias === undefined || operation.bias === expected.bias,
     expected.cadence === undefined || operation.cadence === expected.cadence,
+    expected.clearDonorRestriction === undefined || operation.clearDonorRestriction === true,
     expected.start === undefined || operation.start === expected.start,
     expected.parts === undefined || matchesParts(operation.parts, expected.parts),
     expected.topics === undefined || matchesTopics(operation.topics, expected.topics),

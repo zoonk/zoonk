@@ -25,6 +25,7 @@ function getContent({
     block.estimatedMinutes,
     block.payload.patternId,
     block.payload.returning,
+    block.payload.lessonRedoId,
     JSON.stringify(block.payload.maps),
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
@@ -111,6 +112,10 @@ export function getKeptBlocks(
   return blocks.filter((block) => {
     const payload = readBlockPayload(block);
     const { extra, skillIds, writingLessonId } = payload;
+
+    if (payload.lessonRedoId) {
+      return block.status !== "pending" || block.startedAt !== null;
+    }
 
     return (
       block.status !== "pending" ||

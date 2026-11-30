@@ -3,9 +3,11 @@ import { type PlanChangeStatus } from "@zoonk/db";
 import { once } from "@zoonk/utils/once";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
+import { type DeepenCard } from "../deepen-card-contract";
+import { type DeepenTopicOperation } from "../plan-contract";
 import { type BuiltPlan, type PlanningMode, buildPlan } from "../planner/build-plan";
 import { getChosenStandInLessons } from "../planner/chosen-bases";
-import { withPlannedLessons } from "../planner/core-first";
+import { countSkillLessons, withPlannedLessons } from "../planner/core-first";
 import { type StudyScheduleAt } from "../planner/daily-time-plans";
 import { withoutExamExtras } from "../planner/exam-extras";
 import { type PlanBases } from "../planner/plan-bases";
@@ -18,6 +20,7 @@ import { type SelectedItemFacts, listSelectedItemFacts } from "../planner/select
 import { summarizeSelectedPlan } from "../planner/selected-plan-summary";
 import { type MockMiss } from "../planner/skill-order";
 import { type PlanCarrySnapshot } from "./carried-lessons";
+import { loadExamOptionSource } from "./exam-option-skills";
 import { withPlacedExtras } from "./extra-plan-graph";
 import { layOutUnmetPhaseDates } from "./phase-end-layout";
 import { type PlanChangeKind, type StoredPlanChangePayload } from "./plan-change-payload";
@@ -52,6 +55,9 @@ export type ComputedChange = {
   bringsBackSetAside: boolean;
   computed: ComputedPlan;
   contradicts: boolean;
+  deepen?: DeepenCard;
+  operation?: DeepenTopicOperation;
+  suggestedMinutes?: number;
   effect: PlanEffect;
   unchanged: boolean;
 };
@@ -71,12 +77,14 @@ export type ComputePlanRequest = {
   bringBackExtras?: boolean;
   bringBackSetAside?: boolean;
   context: PlanContext;
+  deepeningKeep?: ReadonlySet<string>;
   keepPhaseDates?: boolean;
   mode: PlanningMode;
   movedEnds?: ReadonlyMap<number, string>;
   now?: Date;
   openedKeys?: readonly string[];
   pace?: "sampled" | "saved";
+  readExamOptionSource?: () => ReturnType<typeof loadExamOptionSource>;
   releasedPhases?: ReadonlySet<number>;
   setAsideLeftWork?: boolean;
   sharedReads?: {
@@ -97,9 +105,15 @@ export function computePlan(
 export function computePlan(input: ComputePlanRequest): Promise<ComputedPlan>;
 export async function computePlan({
   skipUnchangedInputs,
-  ...request
+  ...inputRequest
 }: ComputePlanRequest & { skipUnchangedInputs?: boolean }): Promise<ComputedPlan | null> {
-  const { context, mode, state = context.state, studyScheduleAt } = request;
+  const { context, mode, state = context.state, studyScheduleAt } = inputRequest;
+
+  const request = {
+    ...inputRequest,
+    readExamOptionSource:
+      inputRequest.readExamOptionSource ?? once(() => loadExamOptionSource(context.goal)),
+  };
 
   const {
     advise,
@@ -125,6 +139,7 @@ export async function computePlan({
 
   const builtInput = {
     ...input,
+    ...(request.deepeningKeep && { deepeningKeep: request.deepeningKeep }),
     ...readLanding({ input, savedKey: context.plan.inputsKey }),
     ...(materialExam && { graph: withoutExamExtras(input).graph }),
   };
@@ -160,6 +175,7 @@ export async function computePlan({
   const standInLessons = getChosenStandInLessons(builtInput);
 
   const saved = withPlannedLessons({
+    deferredLessons: built.deferredTeaching && countSkillLessons(built.deferredTeaching),
     graph: withPlacedExtras({ built, extraSkills, graph: fullGraph }),
     skillLessons: built.skillLessons,
   });
@@ -172,7 +188,14 @@ export async function computePlan({
     },
     built,
     courseRanks: new Map(builtInput.lessons.map((lesson, rank) => [lesson.lessonId, rank])),
-    effect: getRunEffect({ built, context, graph: saved, kept: input.phaseEnds, standInLessons }),
+    effect: getRunEffect({
+      built,
+      context,
+      graph: saved,
+      kept: input.phaseEnds,
+      savedGraph: context.state.graph,
+      standInLessons,
+    }),
     get feasibility() {
       return feasibility();
     },
