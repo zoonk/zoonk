@@ -80,11 +80,13 @@ function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
 }
 
 function LessonRow({
+  highest,
   href,
   isNext,
   lesson,
   position,
 }: {
+  highest: number;
   href: string;
   isNext: boolean;
   lesson: ListedLesson;
@@ -103,6 +105,7 @@ function LessonRow({
       <ListRowBody>
         <ListRowContent>
           <ListRowNumberedTitle
+            highest={highest}
             number={position}
             textClassName={cn(lesson.state === "done" && "text-muted-foreground")}
           >
@@ -124,6 +127,8 @@ function LessonRows({
   lessons: readonly { lesson: ListedLesson; position: number }[];
   upNext: boolean;
 }) {
+  const highest = Math.max(...lessons.map(({ position }) => position));
+
   return (
     <ListGroup as="ol">
       {lessons.map(({ lesson, position }) => (
@@ -134,6 +139,7 @@ function LessonRows({
           value={position}
         >
           <LessonRow
+            highest={highest}
             href={lessonHref(lesson.lessonId)}
             isNext={upNext && lesson.state === "next"}
             lesson={lesson}
