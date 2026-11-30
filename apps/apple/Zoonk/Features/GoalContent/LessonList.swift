@@ -86,6 +86,7 @@ struct LessonListSection: View {
           }
         }
         .disclosureGroupStyle(.foldUnderLabelStartingList)
+        .layoutNest()
       }
     } header: {
       SectionTitle(title(parts.title)) {
