@@ -2047,12 +2047,12 @@ msgstr "Dokończ formułę, aby zobaczyć wyniki."
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "lwi3SK"
 msgid "Finish the pattern to see your results."
-msgstr ""
+msgstr "Dokończ wzór, aby zobaczyć wyniki."
 
 #: src/activities/pattern-tester/pattern-status.tsx
 msgctxt "D-AKbK"
 msgid "Don't repeat a group that already repeats."
-msgstr ""
+msgstr "Nie powtarzaj grupy, która już się powtarza."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
