@@ -3,7 +3,6 @@
 Implement strict item keying, content-type mapping, and index-lookup
 optimizations to prevent unnecessary item recompositions, layout passes, and
 dropped frames during scrolling.
-
 > **Scope Guard (Virtualized Containers Only)** : The directives in this section
 > apply **strictly** to lazy, virtualized layouts (`LazyColumn`, `LazyRow`,
 > `LazyVerticalGrid`, `LazyHorizontalGrid`, `HorizontalPager`, `VerticalPager`).
@@ -18,6 +17,7 @@ Always provide a stable `key` and a `contentType` for all items.
 
 - **`key`**: Enables Compose to maintain item state across reorderings and list updates without recreating item compositions from scratch.
 - **`contentType`**: Enables Compose to reuse item compositions and node slots when recycling items of the same visual type, significantly reducing layout inflation overhead during fast scrolling.
+
 
 ```kotlin
 LazyColumn {
@@ -52,6 +52,7 @@ queries inside item layout blocks or outer list item scopes:
 
   - **Bad (`O(N²)` linear scan per item)**:
 
+
     ```kotlin
     LazyColumn {
         items(items = itemList, key = { it.id }) { item ->
@@ -65,6 +66,7 @@ queries inside item layout blocks or outer list item scopes:
     <br />
 
   - **Optimized (Direct index passing with `itemsIndexed`)**:
+
 
     ```kotlin
     LazyColumn {
@@ -93,6 +95,7 @@ queries inside item layout blocks or outer list item scopes:
 
   - **Bad (`mutableStateListOf` `O(N)` lookups and reading state in outer
     `items` scope triggers full list or grid recomposition on toggle)**:
+
 
     ```kotlin
     @Composable
@@ -129,6 +132,7 @@ queries inside item layout blocks or outer list item scopes:
   - **Optimized (Use `Set<String>` (`mutableStateOf(emptySet())` or
     `mutableStateSetOf()`) for `O(1)` lookup and pass lambda to leaf
     composable to isolate recomposition to the clicked item)**:
+
 
     ```kotlin
     @Composable
@@ -204,6 +208,7 @@ Benchmark this change before applying broad changes to code.
 
 - **Bad (Lazy virtualization overhead for tiny static list)**:
 
+
   ```kotlin
   LazyRow {
       items(items = listOf("Work", "Personal", "Family")) { tag ->
@@ -215,6 +220,7 @@ Benchmark this change before applying broad changes to code.
   <br />
 
 - **Optimized (Standard Row with forEach)**:
+
 
   ```kotlin
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,6 +251,7 @@ down to the individual item composables.
 - **Bad (Each visible item creates an independent subscription to the shared
   timer)**:
 
+
   ```kotlin
   @Composable
   fun FeedItem(item: Post) {
@@ -270,6 +277,7 @@ down to the individual item composables.
 
 - **Optimized (Hoist subscription once above LazyColumn, pass stable value
   down)**:
+
 
   ```kotlin
   @Composable
@@ -308,6 +316,7 @@ parameters.
 
 - **Bad (Querying scopes and context per item)**:
 
+
   ```kotlin
   @Composable
   fun SnackItem(snack: Snack) {
@@ -321,6 +330,7 @@ parameters.
   <br />
 
 - **Optimized (Pass resolved dependencies down as parameters)**:
+
 
   ```kotlin
   @Composable

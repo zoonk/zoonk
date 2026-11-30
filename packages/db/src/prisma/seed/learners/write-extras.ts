@@ -1,4 +1,5 @@
 import { daysFrom } from "../_utils/dates";
+import { localizeText } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
 import { type LearnerScope, planItemId } from "./write-goal";
@@ -19,7 +20,7 @@ async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalI
           fact.origin === "said"
             ? { id: goalId, kind: "onboarding" }
             : { id: null, kind: "session" },
-        statement: fact.statement,
+        statement: localizeText(fact.statement, learner.wordsLanguage ?? learner.language),
         userId,
         ...(fact.origin === "noticed" ? SEED_PROVENANCE : {}),
       };

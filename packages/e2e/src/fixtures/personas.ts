@@ -1,11 +1,9 @@
-import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { uniqueTag } from "../unique-tag";
 import { seedPersonaCopy } from "./seed";
 import { type E2EUser } from "./users";
-
-const SHORT_UUID_LENGTH = 8;
 
 const PERSONA_PASSWORD = "password123";
 
@@ -35,7 +33,7 @@ export async function createE2EPersona(
   baseURL: string,
   { persona, state }: { persona: SeedPersonaName; state?: string },
 ): Promise<E2EPersona> {
-  const copyKey = randomUUID().slice(0, SHORT_UUID_LENGTH);
+  const copyKey = uniqueTag();
   const email = `e2e-${persona.toLowerCase()}-${copyKey}@zoonk.test`;
 
   const { goalId, userId } = await seedPersonaCopy({ copyKey, email, persona, state });

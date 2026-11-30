@@ -169,6 +169,7 @@
     "vitest/require-top-level-describe": "off",
     "vitest/valid-title": "off",
 
+    "zoonk/focus-visible-outline-style": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-get-extracted-in-promise": "error",
     "zoonk/no-object-params-in-cache": ["error", { "exceptions": ["headers"] }],

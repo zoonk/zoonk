@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import {
   goalFixture,
@@ -32,7 +33,7 @@ const STORY_SCREENS = 5;
 
 test.describe("Quick explanations", () => {
   test("a question goes straight to its explanation", async ({ page }) => {
-    const question = `how does a microwave work ${randomUUID().slice(0, 8)}?`;
+    const question = `how does a microwave work ${uniqueTag()}?`;
 
     await goalUnderstandingFixture({
       goal: question,

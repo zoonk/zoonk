@@ -293,12 +293,13 @@ describe("persona command", () => {
         }),
     );
 
-    it("gives the copy the plan, time zone and language asked for", async () => {
+    it("gives the copy the plan, time zone and separate words locale asked for", async () => {
       const { userId } = await createPersona({
         language: "pt",
         name: "maya",
         plus: false,
         timeZone: "Europe/Lisbon",
+        wordsLanguage: "en",
       });
 
       const [persona, subscriptions] = await Promise.all([
@@ -360,7 +361,7 @@ describe("persona command", () => {
       expect(goal).toMatchObject({
         displayName: "Understand quantum physics",
         language: "en",
-        prompt: "quero entender física quântica sem precisar fazer conta",
+        prompt: "I want to understand quantum physics without having to do the math",
         title: "Understand quantum physics",
       });
 

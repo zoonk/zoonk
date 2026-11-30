@@ -148,7 +148,7 @@ export async function adoptRenders({
   const items = carried.flat();
   await writeManifest(to, [...manifest.filter((item) => !files.has(item.file)), ...items]);
 
-  const { captures = [] } = await readAlignment(to);
+  const { captures = [] } = (await readAlignment(to)) ?? {};
 
   const kept = captures.filter((capture) => !files.has(capture.picture?.file ?? ""));
 

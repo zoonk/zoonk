@@ -2,9 +2,9 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import sharp from "sharp";
+import { readJudgedAlignment } from "./alignment-report.mts";
 import { findManifests } from "./locate.mts";
 import {
-  type AlignmentReport,
   type Finding,
   type ManifestItem,
   type Retake,
@@ -12,7 +12,6 @@ import {
   fileName,
   isRecorded,
   pathWithin,
-  readAlignment,
   readManifest,
   readOf,
 } from "./media.mts";
@@ -59,16 +58,11 @@ export function tileBoxes({ height, width }: { height: number; width: number }):
 
 const VIDEO_EXTENSIONS = new Set([".mov", ".mp4", ".webm"]);
 
-type Measured = { folder: string; report: AlignmentReport };
-
-async function collect(root: string): Promise<{ measured: Measured[]; pictures: Picture[] }> {
+async function collect(root: string): Promise<{ folders: string[]; pictures: Picture[] }> {
   const folders = await findManifests(root);
 
   const loaded = await Promise.all(
-    folders.map(async (folder) => {
-      const [report, items] = await Promise.all([readAlignment(folder), readManifest(folder)]);
-      return { folder, items: items ?? [], report };
-    }),
+    folders.map(async (folder) => ({ folder, items: (await readManifest(folder)) ?? [] })),
   );
 
   const pictures = loaded.flatMap(({ folder, items }) =>
@@ -78,7 +72,7 @@ async function collect(root: string): Promise<{ measured: Measured[]; pictures: 
     }),
   );
 
-  return { measured: loaded.map(({ folder, report }) => ({ folder, report })), pictures };
+  return { folders, pictures };
 }
 
 /** The after pictures a read covers, native ones still pending included. */
@@ -211,18 +205,39 @@ async function fixesSection({
   ];
 }
 
+async function alignmentLines({ folder, root }: { folder: string; root: string }) {
+  const report = await readJudgedAlignment(folder);
+  const item = `- ${pathWithin(root, folder)} · `;
+
+  if (!report) {
+    return [`${item}No alignment.json.`];
+  }
+
+  if (report.refused) {
+    return [`${item}Alignment report could not be read (${report.refused}).`];
+  }
+
+  if (!report.findings) {
+    return [`${item}No check results in alignment.json.`];
+  }
+
+  return report.findings.length === 0
+    ? [`${item}Alignment checks ran and found nothing.`]
+    : report.findings.map((finding) => `${item}${finding.level}: ${finding.message}`);
+}
+
 /** The blind pass over pictures nobody read: pictures, numbers, words, then the sort. */
 async function blindPart({
   blind,
+  folders,
   link,
   pictures,
   root,
-  measured,
   sheet,
 }: {
   blind: Picture[];
+  folders: string[];
   link: (path: string) => string;
-  measured: Measured[];
   pictures: Picture[];
   root: string;
   sheet: string;
@@ -239,11 +254,7 @@ async function blindPart({
     );
   }
 
-  const numbers = measured.flatMap(({ folder, report }) =>
-    (report.findings ?? []).map(
-      (finding) => `- ${pathWithin(root, folder)} · ${finding.level}: ${finding.message}`,
-    ),
-  );
+  const numbers = await Promise.all(folders.map((folder) => alignmentLines({ folder, root })));
 
   return [
     "Read them as someone who built none of it. For each picture, look at the whole screen, then every tile at original size, and write down what is off before you look at any numbers: edges that don't line up, uneven gaps, room left empty, text cut off or crowded, two filled buttons on one surface, words someone new to Zoonk wouldn't know. Crop at 3× only for a small doubt, and keep an unmarked copy beside any overlay.",
@@ -253,7 +264,7 @@ async function blindPart({
     "",
     "Reconcile what you wrote with what the checks measured. Keep what you saw that they missed.",
     "",
-    ...(numbers.length > 0 ? numbers : ["No alignment.json beside these captures yet."]),
+    ...numbers.flat(),
     "",
     "## Then the words",
     "",
@@ -277,7 +288,7 @@ async function blindPart({
  * only the check of its fixes against the picture read before.
  */
 export async function writeReadingSheet({ root, sheet }: { root: string; sheet: string }) {
-  const { measured, pictures } = await collect(root);
+  const { folders, pictures } = await collect(root);
   const unread = pictures.filter(({ item }) => item.side === "after" && !readOf(item));
 
   // A retake whose earlier picture was gone gets a whole read.
@@ -299,7 +310,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   const markdown = [
     `# Read ${unread.length === 1 ? "this picture" : `these ${unread.length} pictures`}`,
     "",
-    ...(await blindPart({ blind, link, measured, pictures, root, sheet })),
+    ...(await blindPart({ blind, folders, link, pictures, root, sheet })),
     ...(fixes.length > 0
       ? [
           "## Check the fixes",

@@ -3,6 +3,7 @@ import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -52,8 +53,8 @@ function lessonStep(step: string, status: "completed" | "error" | "started") {
 async function createWaitingLearner() {
   const [user, unwritten, written] = await Promise.all([
     createE2EUser(getBaseURL()),
-    libraryLessonFixture({ title: `Compound interest ${randomUUID().slice(0, 6)}` }),
-    playableLessonFixture({ lesson: { title: `Simple interest ${randomUUID().slice(0, 6)}` } }),
+    libraryLessonFixture({ title: `Compound interest ${uniqueTag(6)}` }),
+    playableLessonFixture({ lesson: { title: `Simple interest ${uniqueTag(6)}` } }),
   ]);
 
   const goal = await goalFixture({ timezone: "UTC", userId: user.id });
@@ -92,9 +93,7 @@ async function writeLessonElsewhere(lessonId: string) {
 test("loading an unwritten lesson asks for nothing, and it opens once another app writes it, though this app saw it unwritten", async ({
   userWithoutProgress: page,
 }) => {
-  const unwritten = await libraryLessonFixture({
-    title: `Electron clouds ${randomUUID().slice(0, 6)}`,
-  });
+  const unwritten = await libraryLessonFixture({ title: `Electron clouds ${uniqueTag(6)}` });
 
   const start = page.getByRole("button", { name: "Prepare" });
   const asked: string[] = [];
@@ -128,7 +127,7 @@ test("a lesson another app pulls for a fix and rewrites opens as it is now, not 
   userWithoutProgress: page,
 }) => {
   const { lesson } = await playableLessonFixture({
-    lesson: { title: `Electron clouds ${randomUUID().slice(0, 6)}` },
+    lesson: { title: `Electron clouds ${uniqueTag(6)}` },
     steps: ["explanation"],
   });
 
@@ -256,7 +255,7 @@ test.describe("A lesson still being written", () => {
 
   test("a visitor who starts it becomes a guest and gets it written", async ({ page }) => {
     const unwritten = await libraryLessonFixture({
-      title: `Continuous compounding ${randomUUID().slice(0, 6)}`,
+      title: `Continuous compounding ${uniqueTag(6)}`,
     });
 
     const writeRequests: string[] = [];

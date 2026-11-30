@@ -29,13 +29,15 @@ export type PersonaRequest = {
   plus?: boolean;
   timeZone?: string;
   language?: SeedLanguage;
+  wordsLanguage?: SeedLanguage;
   /** A named scenario's state, written on the copy (`SCENARIO_STATES`). */
   state?: ScenarioState;
 };
 
-export type PersonaCloneRequest = Omit<PersonaRequest, "language" | "name" | "state"> & {
-  from: string;
-};
+export type PersonaCloneRequest = Omit<
+  PersonaRequest,
+  "language" | "name" | "state" | "wordsLanguage"
+> & { from: string };
 
 export function listPersonaNames(): string[] {
   return listSeedPersonas({ now: new Date() })

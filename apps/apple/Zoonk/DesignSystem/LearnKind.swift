@@ -54,6 +54,7 @@ struct KindMark: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var column = MarkColumnMetrics.width
+  @ScaledMetric(relativeTo: .body) private var pencilLift = 0.75
 
   var body: some View {
     let size = symbolSize
@@ -72,6 +73,7 @@ struct KindMark: View {
       Image(systemName: systemImage)
         .typeStyle(.rowTitle)
         .imageScale(.medium)
+        .offset(y: systemImage == LearnKind.mistakes.systemImage ? -pencilLift : 0)
         .foregroundStyle(kind.color)
         .accessibilityHidden(true)
     }

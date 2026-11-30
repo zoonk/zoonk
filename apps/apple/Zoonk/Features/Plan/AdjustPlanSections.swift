@@ -80,6 +80,7 @@ private struct PlanExamChoiceSection: View {
       } label: {
         Text(choice.group)
       }
+      .layoutCellControl("picker")
     } header: {
       SectionTitle(Text.examChoiceQuestion(group: choice.group, take: choice.take))
     }
@@ -219,6 +220,7 @@ private struct PlanFocusSection: View {
       }
     }
     .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
+    .layoutCellControl("button")
   }
 
   /// What the area holds, and once it's picked, the part of it the learner named.
@@ -317,6 +319,7 @@ private struct PlanWrittenPracticeSection: View {
           "When to practice \(written.parts.formatted(.list(type: .and)))", tableName: "Plan",
           comment: "Setting: when the exam's written parts are practiced")
       }
+      .layoutCellControl("picker")
     } footer: {
       SectionFooter {
         Text(footer)

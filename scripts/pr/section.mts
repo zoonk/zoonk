@@ -1,10 +1,33 @@
 import { existsSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { chunk } from "../../packages/utils/src/chunk.ts";
+import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
 import { SIDES, readCapture, renderMedia } from "./media.mts";
 import { type CheckResult, formatCheck } from "./report.mts";
+
+const ATTACHMENTS_PER_COMMAND = 50;
+
+function attachmentFlags(files: string[]): string[] {
+  return chunk(files, ATTACHMENTS_PER_COMMAND).map((batch) =>
+    batch.map((file) => `--attach ${shellQuote(file)}`).join(" "),
+  );
+}
+
+/** `gh` swaps a local path for its upload only in a body it's sent, so each next batch re-sends the posted body. */
+function attachmentSteps(files: string[]): string[] {
+  const [first = "", ...rest] = attachmentFlags(files);
+
+  return [
+    `From the repository root, pass the full body with these flags to gh pr create or gh pr edit:\n  ${first}`,
+    ...rest.map(
+      (flags) =>
+        `Then save the posted body over the body file (gh pr view --json body --jq .body > <body file>) and run gh pr edit --body-file <body file> with:\n  ${flags}`,
+    ),
+  ];
+}
 
 /**
  * Writes `media.md` only when every file it links passes the check, and removes an older one
@@ -39,8 +62,8 @@ export async function writeSection({ out, repository }: { out: string; repositor
     written
       ? [
           `Before-and-after section: ${relative(repository, path)}${before && after ? "" : " (one side so far)"}`,
-          "Rewrite each panel's summary to say what changed there. Put the section in the PR body, and pass every file it links to gh pr create or gh pr edit, run from the repository root:",
-          media.attachments.map((file) => `--attach ${file}`).join(" "),
+          "Rewrite each panel's summary to say what changed there.",
+          ...attachmentSteps(media.attachments),
         ].join("\n")
       : "No media.md until the check passes.",
   ];

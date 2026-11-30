@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +26,7 @@ import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Generation
@@ -294,10 +294,10 @@ class NextStopWarmUpScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         write("first-lesson-wait-$name")
         if (failed) return
-        compose.onNodeWithText("Play a quiz").performClick()
+        compose.onNodeWithText("Play a quiz").tapForRender()
         compose.waitForIdle()
         write("first-lesson-wait-quiz-$name")
-        compose.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
+        compose.onNodeWithText("To put the bees to sleep").performScrollTo().tapForRender()
         compose.waitForIdle()
         write("first-lesson-wait-guessed-$name")
         status = LessonReadiness.Status.READY

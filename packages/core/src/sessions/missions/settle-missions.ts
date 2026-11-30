@@ -150,6 +150,7 @@ export async function settleMissions({
   revalidation = "now",
   sessionId,
   timeZone,
+  trackAnalytics = true,
   userId,
   source,
 }: {
@@ -161,6 +162,7 @@ export async function settleMissions({
   revalidation?: "now" | "skip";
   sessionId: string;
   timeZone: string;
+  trackAnalytics?: boolean;
   userId: string;
   source?: MissionCompletionSource;
 }) {
@@ -266,7 +268,7 @@ export async function settleMissions({
 
   const settled = readSettlement(outcome);
 
-  if (settled.newlyDone.length > 0) {
+  if (trackAnalytics && settled.newlyDone.length > 0) {
     after(() =>
       trackLearnerEvents({
         events: settled.newlyDone.map((pick) => ({

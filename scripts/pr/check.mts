@@ -1,19 +1,16 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { readCaptures } from "../verify/alignment-validate.mts";
-import { evaluateFile } from "../verify/alignment.mts";
+import { type JudgedAlignment, readJudgedAlignment } from "./alignment-report.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
 import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
 import { isRemote } from "./locate.mts";
 import {
-  type AlignmentReport,
   type CaptureItem,
   type Finding,
   type ManifestItem,
   buildOf,
   deviceLine,
   isRecorded,
-  readAlignment,
   readManifest,
   readOf,
 } from "./media.mts";
@@ -22,27 +19,12 @@ import { type CheckResult, type Problem } from "./report.mts";
 
 type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
 
-type Judged = AlignmentReport & { refused?: string };
-
-type Manifest = { alignment: Judged; folder: string; inputs?: BuildInputs; items: ManifestItem[] };
-
-/**
- * The captures a folder holds are judged here, by the one evaluator, whatever wrote them: a native
- * capture stores captures without findings, and stored findings could be older than the rules.
- */
-function judge(report: AlignmentReport): Judged {
-  if (!report.captures?.length) {
-    return report;
-  }
-
-  const read = readCaptures(report);
-
-  if (read.kind !== "captures") {
-    return { ...report, refused: read.kind === "invalid" ? read.problems : "no captures" };
-  }
-
-  return { ...report, ...evaluateFile(read.file) };
-}
+type Manifest = {
+  alignment: JudgedAlignment;
+  folder: string;
+  inputs?: BuildInputs;
+  items: ManifestItem[];
+};
 
 async function loadManifests(folders: string[]): Promise<Manifest[]> {
   const unique = [...new Set(folders.map((folder) => resolve(folder)))];
@@ -50,12 +32,12 @@ async function loadManifests(folders: string[]): Promise<Manifest[]> {
   return Promise.all(
     unique.map(async (folder) => {
       const [alignment, inputs, items] = await Promise.all([
-        readAlignment(folder),
+        readJudgedAlignment(folder),
         readInputs(folder),
         readManifest(folder),
       ]);
 
-      return { alignment: judge(alignment), folder, inputs, items: items ?? [] };
+      return { alignment: alignment ?? {}, folder, inputs, items: items ?? [] };
     }),
   );
 }

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
 import { carryReads } from "./carry.mts";
+import { emulatorScale, simulatorScale } from "./device-density.mts";
 import { REFERENCE, captionWords, unwritablePath } from "./device-section.mts";
 import {
   type CaptureItem,
@@ -30,7 +31,8 @@ export type DeviceBridge = {
   appearance: (id: string) => Promise<"dark" | "light">;
   describe: (id: string) => Promise<string | null>;
   installed: (id: string) => Promise<Installed>;
-  screenshot: (id: string, file: string) => Promise<void>;
+  scale: (id: string) => Promise<number>;
+  screenshot: (input: { id: string; file: string; scale: number }) => Promise<void>;
 };
 
 const APPLE_BUNDLE = "com.zoonk.dev";
@@ -74,6 +76,7 @@ const simulator: Omit<DeviceBridge, "screenshot"> = {
     const stamp = await readFile(join(stdout.trim(), "build-stamp.json"), "utf8");
     return STAMP.parse(JSON.parse(stamp));
   },
+  scale: simulatorScale,
 };
 
 /** A booted emulator, by its adb serial. */
@@ -127,6 +130,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
 
     return { installedAt: new Date(`${updated.at}T${updated.time}${offset}`), version };
   },
+  scale: emulatorScale,
 };
 
 export function deviceBridge({
@@ -140,7 +144,7 @@ export function deviceBridge({
 
   return {
     ...(apple ? simulator : emulator),
-    screenshot: async (id, file) => {
+    screenshot: async ({ id, file, scale }) => {
       await run(command, [
         "screenshot",
         file,
@@ -148,6 +152,7 @@ export function deviceBridge({
         apple ? "ios" : "android",
         apple ? "--udid" : "--serial",
         id,
+        ...(apple ? ["--pixel-density", String(scale)] : []),
       ]);
     },
   };
@@ -282,7 +287,7 @@ export async function takeDevicePicture({
     name: fileName(name),
     platform,
     pointer: "coarse",
-    scale: 1,
+    scale: await bridge.scale(deviceId),
     scheme,
     sha256: "",
     shows: name,
@@ -305,7 +310,7 @@ export async function takeDevicePicture({
 
   try {
     const picture = join(shot, file);
-    await bridge.screenshot(deviceId, picture);
+    await bridge.screenshot({ file: picture, id: deviceId, scale: item.scale });
     const taken = { ...item, sha256: await pictureHash(picture) };
 
     // Before the new picture overwrites the old one: a retake keeps the read it retakes.

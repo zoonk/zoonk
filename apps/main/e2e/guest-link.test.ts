@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseBandsFixture,
@@ -18,7 +18,7 @@ import { startCourseWithLevel } from "./course-start";
 import { expect, test } from "./fixtures";
 
 async function createPublicLesson() {
-  const id = randomUUID().slice(0, 8);
+  const id = uniqueTag();
   const org = await getAiOrganization();
 
   const course = await courseFixture({

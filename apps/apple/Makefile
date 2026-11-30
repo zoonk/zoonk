@@ -49,6 +49,7 @@ strings-check:
 	node scripts/check-strings.mts
 
 formatting-check:
+	node scripts/check-swift-filenames.mts $(SWIFT_SOURCES)
 	node scripts/check-formatting.mts
 
 check: format-check formatting-check test-mac

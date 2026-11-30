@@ -180,11 +180,18 @@ struct StatTileGrid<Content: View>: View {
   var body: some View {
     Group(subviews: content) { tiles in
       if tiles.count == 1 {
-        tiles.environment(\.statTileLone, true)
+        tiles
+          .environment(\.statTileLone, true)
+          .layoutRow(.statTiles)
       } else {
-        StatTileRows(columns: columns, minimumWidth: minimumWidth) { tiles }
+        StatTileRows(columns: columns, minimumWidth: minimumWidth) {
+          ForEach(tiles) { tile in
+            tile.layoutRow(.statTiles)
+          }
+        }
       }
     }
+    .layoutBlock(.rows(.statTiles))
   }
 }
 

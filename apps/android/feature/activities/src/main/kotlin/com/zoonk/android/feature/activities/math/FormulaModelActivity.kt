@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.compositeOver
@@ -47,6 +46,7 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.player.steps.allowed
 import com.zoonk.android.ui.components.niceTicks
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -140,7 +140,7 @@ private fun FormulaModelBoard(
         compared?.let { (x, y) ->
             Text(
                 stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
-                Modifier.clearAndSetSemantics {}.alpha(if (view.compared.first == view.x) 0f else 1f),
+                if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )

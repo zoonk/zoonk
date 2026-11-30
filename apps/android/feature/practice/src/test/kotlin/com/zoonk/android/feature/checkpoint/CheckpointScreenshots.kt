@@ -10,7 +10,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +26,7 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Checkpoint
@@ -118,8 +118,8 @@ class CheckpointScreenshots {
     }
 
     private fun confirm() {
-        rule.onNodeWithText("Mars", substring = true).performClick()
-        rule.onNodeWithText("Confirm").performClick()
+        rule.onNodeWithText("Mars", substring = true).tapForRender()
+        rule.onNodeWithText("Confirm").tapForRender()
     }
 
     @Test
@@ -380,7 +380,7 @@ class CheckpointScreenshots {
         rule.mainClock.advanceTimeBy(10_000)
         rule.waitForIdle()
         if (openReview) {
-            rule.onNodeWithText("See answers").performClick()
+            rule.onNodeWithText("See answers").tapForRender()
             rule.mainClock.advanceTimeBy(1_000)
             rule.waitForIdle()
         }

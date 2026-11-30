@@ -27,7 +27,6 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -54,6 +53,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -266,7 +266,7 @@ class FocusTestScreenshots(
     }
 
     private fun tap(text: String) {
-        compose.onNodeWithText(text).performScrollTo().performClick()
+        compose.onNodeWithText(text).performScrollTo().tapForRender()
         compose.waitForIdle()
     }
 

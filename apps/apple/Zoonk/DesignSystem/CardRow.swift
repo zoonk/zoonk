@@ -20,6 +20,7 @@ private struct CardRow: View {
   var body: some View {
     configuration.label
       .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+      .layoutCard()
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
       .panel(fill: fill)

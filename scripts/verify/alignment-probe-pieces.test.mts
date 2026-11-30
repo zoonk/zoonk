@@ -170,6 +170,42 @@ describe("a row that holds a nested list (the path sheet's open phase)", () => {
   });
 });
 
+function openSubject(endTop: number) {
+  return `<ul data-slot="list-group" data-box="0,0,300,132">
+    <li data-box="0,0,300,132"><div data-slot="collapsible" data-box="0,0,300,132">
+      <button data-slot="collapsible-trigger" style="background: transparent; border: 0" data-box="0,0,300,44">
+        <span data-slot="list-row-title" style="font-family: system-ui" data-box="0,2,180,20">Foundations</span>
+        <span data-slot="list-row-description" data-box="0,22,180,20">Two chapters</span>
+        <span data-slot="fold-chevron" data-box="284,${endTop},16,16">⌄</span>
+      </button>
+      <div data-slot="collapsible-content" data-box="0,44,300,88">
+        <a data-box="0,44,300,44" href="/chapter">First chapter
+          <span data-slot="fold-chevron" data-box="284,58,16,16">⌄</span>
+        </a>
+        <a data-box="0,88,300,44" href="/chapter">Second chapter</a>
+      </div>
+    </div></li>
+  </ul>`;
+}
+
+describe("a row whose open fold holds plain links", () => {
+  it("reads the trigger's line and end independently of its panel", () => {
+    document.body.innerHTML = openSubject(14);
+
+    const capture = read();
+    assert.equal(capture.elements.find((element) => element.part === "row")?.middle, 22);
+    assert.equal(capture.elements.filter((element) => element.part === "end").length, 1);
+
+    assert.deepEqual(
+      evaluateCapture(capture).filter((finding) => finding.rule === "line"),
+      [],
+    );
+
+    document.body.innerHTML = openSubject(18);
+    assert.equal(evaluateCapture(read()).find((finding) => finding.rule === "line")?.measured, 4);
+  });
+});
+
 /** A bottom bar at 700: its note's box from 640 to the bar's line, its words `above` lower. */
 function noteBar(above: number) {
   return `<div data-slot="bottom-bar" data-box="0,700,390,100">

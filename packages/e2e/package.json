@@ -12,7 +12,8 @@
     "./fixtures/seed": "./src/fixtures/seed.ts",
     "./fixtures/users": "./src/fixtures/users.ts",
     "./hydration": "./src/hydration.ts",
-    "./page-translation": "./src/page-translation.ts"
+    "./page-translation": "./src/page-translation.ts",
+    "./unique-tag": "./src/unique-tag.ts"
   },
   "scripts": {
     "typecheck": "tsrs --noEmit"

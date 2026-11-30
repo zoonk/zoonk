@@ -7,6 +7,7 @@
 
 - **Bad (Allocates a new Path on every single draw frame or animation tick)**:
 
+
   ```kotlin
   Box(
       modifier = Modifier
@@ -24,6 +25,7 @@
   <br />
 
 - **Optimized (Caches the Path, only recreates it if the Box size changes)**:
+
 
   ```kotlin
   Box(
@@ -49,6 +51,7 @@
 - **Remember the `ShaderBrush`** : `ShaderBrush` is a lightweight wrapper holding a reference to the shader. Remember it keyed on the shader: `remember(shader) { ShaderBrush(shader) }`.
 - **Update layout- and size-dependent uniforms** (like viewport size or resolution using `size.width, size.height`) in the `drawWithCache` initialization block, as size changes only during layout passes.
 - **Move dynamic, per-frame uniform updates** (such as updating time using `shader.setFloatUniform(...)`) inside the `onDrawBehind` or `onDrawWithContent` block without reallocating the shader or brush:
+
 
 ```kotlin
 // RuntimeShader parsed once and cached in Composable scope
@@ -98,6 +101,7 @@ callbacks, measure blocks, or draw methods.
 - **Bad (Allocates Pair, boxed Ints, iterator, and HashMap.Node per
   element)**:
 
+
   ```kotlin
   val occupied = HashSet<Pair<Int, Int>>()
   for (item in items) {
@@ -109,6 +113,7 @@ callbacks, measure blocks, or draw methods.
 
 - **Optimized (0 heap allocations using MutableLongSet, packInts, and
   fastForEach)**:
+
 
   ```kotlin
   // import androidx.collection.MutableLongSet
@@ -127,6 +132,7 @@ callbacks, measure blocks, or draw methods.
 
 - **Bad (Creates heap Point objects on every iteration)**:
 
+
   ```kotlin
   class Point(val x: Float, val y: Float)
   var acc = Point(0f, 0f)
@@ -139,6 +145,7 @@ callbacks, measure blocks, or draw methods.
 
 - **Optimized (0 heap allocations, packs 2 floats into a Long primitive value
   class)**:
+
 
   ```kotlin
   // import androidx.compose.ui.util.packFloats
@@ -183,6 +190,7 @@ small UI icons.
 - **Bad (Synchronously decodes full `2760x1840` bitmap on the main thread and
   uploads the full texture to the GPU for a `160.dp` box)**:
 
+
   ```kotlin
   Image(
       painter = painterResource(id = R.drawable.donut),
@@ -197,6 +205,7 @@ small UI icons.
 - **Optimized (Decodes off the main thread, automatically downsamples to the
   `160.dp` target dimensions via `ImageDecoder.setTargetSize`, and caches the
   result)**:
+
 
   ```kotlin
   // import coil3.compose.AsyncImage

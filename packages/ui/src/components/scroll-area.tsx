@@ -17,7 +17,7 @@ function ScrollAreaViewport({ className, ...props }: ScrollAreaPrimitive.Viewpor
   return (
     <ScrollAreaPrimitive.Viewport
       className={cn(
-        "focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1",
+        "focus-visible:ring-ring/50 focus-visible:outline-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid focus-visible:ring-inset",
         className,
       )}
       data-slot="scroll-area-viewport"

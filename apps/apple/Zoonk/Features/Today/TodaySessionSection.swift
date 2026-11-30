@@ -758,13 +758,11 @@ struct DayFoldRow: View {
         HStack(spacing: 6) {
           Group {
             if isDone, skipped > 0 {
-              FactSegments(doneAndSkipped)
-            } else if isDone {
-              Text("\(count) done", tableName: "Today", comment: "Folded done blocks")
-            } else if isOpen {
-              Text("Show less", tableName: "Today", comment: "Folds the day's later blocks")
-            } else if let more {
-              Text(more)
+              let facts = doneAndSkipped
+              FactSegments(facts)
+                .layoutPart(.label, text: Text(verbatim: facts.joinedFacts()))
+            } else if let foldTitle {
+              foldTitle.layoutPart(.label, text: foldTitle)
             }
           }
           .typeStyle(.rowTitle)
@@ -777,6 +775,7 @@ struct DayFoldRow: View {
         Spacer()
       }
       .foregroundStyle(.mutedForeground)
+      .layoutRow(.listGroup)
     }
     .tint(.primary)
   }
@@ -786,6 +785,18 @@ struct DayFoldRow: View {
       .rotationEffect(.degrees(isOpen ? 180 : 0))
       .typeStyle(.note)
       .accessibilityHidden(true)
+  }
+
+  private var foldTitle: Text? {
+    if isDone {
+      return Text("\(count) done", tableName: "Today", comment: "Folded done blocks")
+    }
+
+    if isOpen {
+      return Text("Show less", tableName: "Today", comment: "Folds the day's later blocks")
+    }
+
+    return more.map { Text($0) }
   }
 
   /// Skipped blocks fold with the done ones, but never count as done.

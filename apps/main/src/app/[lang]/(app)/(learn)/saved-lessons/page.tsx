@@ -56,7 +56,14 @@ async function SavedLessonsBody() {
 async function SavedLessonsSkeleton() {
   const t = await getExtracted();
 
-  return <DetailSkeleton aside={false} bar={<SavedLessonsBar />} title={t("Saved lessons")} />;
+  return (
+    <DetailSkeleton
+      aside={false}
+      bar={<SavedLessonsBar />}
+      measure="list"
+      title={t("Saved lessons")}
+    />
+  );
 }
 
 export default function SavedLessonsPage() {

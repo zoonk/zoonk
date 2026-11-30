@@ -3,6 +3,7 @@ import { type Browser, type Locator, type Page, expect } from "@playwright/test"
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import {
   goalFixture,
   layOutPlanFixture,
@@ -26,8 +27,6 @@ import { pressAnswerKey } from "./answer-key";
 
 export const DAYS_TO_EXAM = 32;
 const TIME_MACHINE_DAYS_AGO = 4;
-const SHORT_ID_LENGTH = 6;
-
 const LESSON_TITLE = "Discounts in your head";
 const LESSON_CAN_DO = "You'll work out a discount in your head";
 
@@ -93,7 +92,7 @@ export async function createStudyDay({
     kind: "exam",
     targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
     timezone: "UTC",
-    title: `E2E exam ${randomUUID().slice(0, SHORT_ID_LENGTH)}`,
+    title: `E2E exam ${uniqueTag()}`,
     userId: user.id,
   });
 

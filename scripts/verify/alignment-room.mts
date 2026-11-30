@@ -11,8 +11,8 @@ import {
 
 /**
  * A bar's note sits as far from its line as the buttons sit from the note (craft S2): from the
- * note's line to its first line, and from the note's box to the buttons. A bar with no note shown
- * has nothing to judge.
+ * note's line to the top of what it draws first, its first line or a taller control beside it,
+ * and from the note's box to the buttons. A bar with no note shown has nothing to judge.
  */
 export function roomLeads(context: Context, read: Group): AlignmentFinding[] {
   const placed = read.parts.filter((part) => part.row === null);
@@ -23,8 +23,10 @@ export function roomLeads(context: Context, read: Group): AlignmentFinding[] {
     return [];
   }
 
+  const ink = drawn(note);
+
   // Words that render nothing leave the note's own room, and its line, over the bar.
-  if (!drawn(note)) {
+  if (!ink) {
     return [
       finding(context, {
         detail: `${note.name ?? note.id} draws nothing and holds ${tenths(note.bounds[3])} over the bar`,
@@ -49,7 +51,7 @@ export function roomLeads(context: Context, read: Group): AlignmentFinding[] {
     ];
   }
 
-  const above = note.firstLine[1] - note.bounds[1];
+  const above = Math.min(note.firstLine[1], ink.top) - note.bounds[1];
   const below = buttons.bounds[1] - (note.bounds[1] + note.bounds[3]);
 
   if (Math.abs(above - below) <= EDGE) {

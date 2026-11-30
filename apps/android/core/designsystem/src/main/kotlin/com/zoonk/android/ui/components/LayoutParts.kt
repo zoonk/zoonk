@@ -1,7 +1,9 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.zoonk.android.designsystem.BuildConfig
@@ -74,6 +76,13 @@ fun Modifier.layoutPart(
 val LayoutNoWordsKey = SemanticsPropertyKey<Boolean>("ZoonkLayoutNoWords")
 
 fun Modifier.layoutNoWords(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutNoWordsKey] = true } else this
+
+val ReservedRoomKey = SemanticsPropertyKey<Unit>("ZoonkReservedRoom") { parent, _ -> parent }
+
+fun Modifier.reservesRoom(): Modifier =
+    alpha(0f).clearAndSetSemantics {
+        if (BuildConfig.DEBUG) this[ReservedRoomKey] = Unit
+    }
 
 /** How many descriptions a row drew: the row's own presence decision, read by the layout capture. */
 val DrawnDescriptionsKey = SemanticsPropertyKey<() -> Int>("ZoonkDrawnDescriptions") { parent, _ -> parent }

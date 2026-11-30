@@ -284,13 +284,28 @@ const anaProfile: Omit<SeedLearner, "goal"> = {
   key: "ana",
   language: "pt",
   memory: [
-    { category: "goals", origin: "said", statement: "Quer cursar Medicina na UFMG" },
-    { category: "routine", origin: "said", statement: "Estuda à noite, depois da escola" },
-    { category: "routine", origin: "said", statement: "Faz cursinho aos sábados de manhã" },
+    {
+      category: "goals",
+      origin: "said",
+      statement: t("Wants to study medicine at UFMG", "Quer cursar Medicina na UFMG"),
+    },
+    {
+      category: "routine",
+      origin: "said",
+      statement: t("Studies at night after school", "Estuda à noite, depois da escola"),
+    },
+    {
+      category: "routine",
+      origin: "said",
+      statement: t("Takes a prep class on Saturday mornings", "Faz cursinho aos sábados de manhã"),
+    },
     {
       category: "learning",
       origin: "noticed",
-      statement: "Vai melhor em Ciências Humanas do que em Ciências da Natureza",
+      statement: t(
+        "Does better in humanities than in natural sciences",
+        "Vai melhor em Ciências Humanas do que em Ciências da Natureza",
+      ),
     },
   ],
   milestones: [{ day: -3, key: "yellow", kind: "belt", shown: true }],
@@ -327,7 +342,7 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
       examYear: edition.year,
       institution: "UFMG",
       level: "intermediate",
-      targetCourse: "Medicina",
+      targetCourse: t("Medicine", "Medicina"),
       targetScore: "720",
     },
     exam: "enem",
@@ -383,7 +398,10 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
       ],
       phases: EXAM_PHASES,
     },
-    prompt: `quero passar em medicina na federal, vou fazer o enem de ${edition.year}`,
+    prompt: t(
+      `I want to get into med school at a federal university, so I’m taking the ENEM in ${edition.year}`,
+      `quero passar em medicina na federal, vou fazer o enem de ${edition.year}`,
+    ),
     studyTime: "19:00",
     targetDate: new Date(`${edition.examDays[0]}T00:00:00.000Z`),
     title: `ENEM ${edition.year}`,

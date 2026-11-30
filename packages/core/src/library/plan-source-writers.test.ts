@@ -493,6 +493,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["lesson.updateMany"],
     },
   ],
+  "seed/create-seeded-lesson-wait.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: a persona copy's private lesson still being written, for its waiting screen",
+      writes: ["lesson.create"],
+    },
+  ],
   "staff/content-fixes/_utils/apply-content-fix.ts": [
     {
       fields: ["updatedAt"],

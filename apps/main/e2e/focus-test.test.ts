@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -37,7 +38,7 @@ async function mapExamGoal({
   seen?: boolean;
   written?: boolean;
 }) {
-  const suffix = randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
 
   const skills = await Promise.all(
     SUBJECTS.map((name) => skillFixture({ name: `${name} basics ${suffix}` })),
@@ -87,7 +88,7 @@ async function createExamGoalAtFocusTest(
   }: { mapped?: boolean; seen?: boolean; writingRunId?: string | null } = {},
 ) {
   const blueprint = await examBlueprintFixture({
-    name: `Analyst exam ${randomUUID().slice(0, 6)}`,
+    name: `Analyst exam ${uniqueTag(6)}`,
     structure: {
       formats: [
         { citation: CITATION, description: "Two options", kind: "multipleChoice", options: 2 },

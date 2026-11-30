@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 
@@ -32,7 +32,7 @@ test.describe("A goal sent with the learner's material", () => {
     noProgressUser: user,
     userWithoutProgress: page,
   }) => {
-    const words = `test on Friday ${randomUUID().slice(0, 8)}`;
+    const words = `test on Friday ${uniqueTag()}`;
     const resumeReads = await stopRuns({ page });
 
     await page.goto("/start");

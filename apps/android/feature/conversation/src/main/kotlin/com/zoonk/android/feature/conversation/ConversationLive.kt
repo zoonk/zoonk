@@ -48,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -78,6 +77,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
@@ -245,7 +245,7 @@ private fun CallClock(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            Modifier.alpha(if (started) 1f else 0f).then(if (started) Modifier else Modifier.clearAndSetSemantics {}),
+            if (started) Modifier else Modifier.reservesRoom(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -428,7 +428,7 @@ private fun CallTurn(
             // Every hint this call can show is laid out unseen, so the row keeps the tallest one's height and the bar never moves.
             Box {
                 turnDetails(name, goals).forEach {
-                    Text(it, Modifier.alpha(0f).clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                    Text(it, Modifier.reservesRoom(), style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(
                     detail.orEmpty(),

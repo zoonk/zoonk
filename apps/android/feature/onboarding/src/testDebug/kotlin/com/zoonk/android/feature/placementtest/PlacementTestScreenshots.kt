@@ -16,7 +16,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -39,6 +38,7 @@ import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -528,10 +528,10 @@ class PlacementTestScreenshots(
                 TestWaysOut(sitting, open) {}
             }
         }
-        if (waysOut) compose.onNodeWithContentDescription("Leave").performClick()
+        if (waysOut) compose.onNodeWithContentDescription("Leave").tapForRender()
         capture(name)
         if (captureUndo) {
-            compose.onNodeWithText("Undo").performClick()
+            compose.onNodeWithText("Undo").tapForRender()
             compose.onNodeWithText(undone).assertExists()
             capture("$name-undo")
         }

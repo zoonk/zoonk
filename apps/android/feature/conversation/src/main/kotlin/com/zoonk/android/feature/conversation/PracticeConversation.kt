@@ -21,11 +21,9 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -62,6 +60,7 @@ import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.needsAccount
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.LanguagePracticeCall
@@ -359,7 +358,7 @@ private fun CallSetupLine(
     val lockedLine = stringResource(R.string.conversation_longer_calls_gate)
     HeldSlot(gated = limit != null) {
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            if (call.plusMinutes.isNotEmpty()) GateWords(lockedLine, null, Modifier.alpha(0f).clearAndSetSemantics {})
+            if (call.plusMinutes.isNotEmpty()) GateWords(lockedLine, null, Modifier.reservesRoom())
             when {
                 limit != null -> GateWords(callLimitTitle(limit), comesBackLine(limit))
                 locked -> GateWords(lockedLine, null)

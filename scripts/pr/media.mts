@@ -184,8 +184,8 @@ export async function readCapture(folder: string): Promise<CaptureItem[] | undef
   return items?.filter((item) => isRecorded(item));
 }
 
-export async function readAlignment(folder: string): Promise<AlignmentReport> {
-  return (await readJson<AlignmentReport>(join(folder, "alignment.json"))) ?? {};
+export async function readAlignment(folder: string): Promise<AlignmentReport | undefined> {
+  return readJson<AlignmentReport>(join(folder, "alignment.json"));
 }
 
 export async function writeManifest(folder: string, items: ManifestItem[]): Promise<void> {

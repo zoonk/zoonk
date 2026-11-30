@@ -115,6 +115,13 @@
         { "name": "Release", "file": "Release.xcconfig" },
       ],
       "build-phases": [
+        {
+          "kind": "script",
+          "name": "Record Swift Inputs for String Extraction",
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": "scripts/stamp-string-extraction.sh",
+        },
         "compile-sources",
         "frameworks",
         "resources",

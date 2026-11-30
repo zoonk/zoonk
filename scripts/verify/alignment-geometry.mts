@@ -144,10 +144,18 @@ export function groupsOf(capture: Capture): Group[] {
     });
 }
 
+export function sectionTextName({ bounds, text }: CaptureElement): string {
+  return text ? `section text "${text}"` : `section text at y ${tenths(bounds[1])}`;
+}
+
 /** A row by its name, or its first label's words where a platform names rows by their parts. */
 export function rowName({ parts, rows }: Group, id: string | null): string {
   const row = rows.find((candidate) => candidate.id === id);
   const self = parts.find((element) => element.id === id);
+
+  if (self?.part === "section-text") {
+    return sectionTextName(self);
+  }
 
   const label =
     parts.find((element) => element.row === id && element.part === "label") ??

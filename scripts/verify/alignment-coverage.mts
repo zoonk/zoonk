@@ -1,5 +1,82 @@
 import { type AlignmentFinding, type CaptureElement } from "./alignment-capture.mts";
-import { type Context, type Group, notMeasured, rowName } from "./alignment-geometry.mts";
+import {
+  type Context,
+  type Group,
+  drawn,
+  finding,
+  notMeasured,
+  rowName,
+  sectionTextName,
+  tenths,
+} from "./alignment-geometry.mts";
+
+// At section type sizes, the first glyph's side bearing can add a point to the ink's start.
+const SECTION_START_TOLERANCE = 2;
+
+function sectionTextFinding(context: Context, section: CaptureElement): AlignmentFinding[] {
+  if (section.ink === "not measured") {
+    return [
+      finding(context, {
+        detail: sectionTextName(section),
+        level: "not-measured",
+        message: "a section text's drawing wasn't measured",
+        piece: section.piece,
+        rule: "ink",
+      }),
+    ];
+  }
+
+  const ink = drawn(section);
+  const [start] = section.column ?? [];
+
+  if (!ink || start === undefined || Math.abs(ink.left - start) <= SECTION_START_TOLERANCE) {
+    return [];
+  }
+
+  return [
+    finding(context, {
+      detail: `${sectionTextName(section)} starts at ${tenths(ink.left)}, the column starts at ${tenths(start)}`,
+      level: "fail",
+      measured: Math.abs(ink.left - start),
+      message: "section text doesn't start on its list column",
+      piece: section.piece,
+      rule: "label-start",
+    }),
+  ];
+}
+
+export function sectionTextLeads(context: Context): AlignmentFinding[] {
+  return context.capture.elements
+    .filter((element) => element.part === "section-text")
+    .flatMap((element) => sectionTextFinding(context, element));
+}
+
+export function captureCoverageLeads(context: Context): AlignmentFinding[] {
+  const { capture } = context;
+  const unreported = capture.elements.filter((element) => element.piece === "unreported");
+  const count = capture.measured?.notMeasured ?? 0;
+
+  if (unreported.length === 0 && count === 0) {
+    return [];
+  }
+
+  const locations = unreported.map(
+    ({ bounds, id, name, part, text }) =>
+      `${text ?? name ?? `${part} ${id}`} at (${bounds[0]}, ${bounds[1]})`,
+  );
+
+  return [
+    finding(context, {
+      detail: [count > 0 ? `${count} unmeasured in the capture summary` : "", ...locations]
+        .filter(Boolean)
+        .join("; "),
+      level: "not-measured",
+      message: "the capture couldn't measure rows or parts",
+      piece: "page",
+      rule: "capture-coverage",
+    }),
+  ];
+}
 
 /** Rows side by side (a grid, two columns) aren't one stack, which start, end and gap assume. */
 export function isOneStack({ rows }: Group) {
@@ -38,7 +115,9 @@ export function coverageLeads(
     ? rows.filter((row) => !label(row))
     : [];
 
-  const unread = parts.filter((part) => part.ink === "not measured");
+  const unread = parts.filter(
+    (part) => part.part !== "section-text" && part.ink === "not measured",
+  );
 
   const reasons = [...Map.groupBy(read.unreadable, (area) => area.reason ?? "no reason given")].map(
     ([reason, areas]) => `${areas.length} ${areas.length === 1 ? "area" : "areas"}: ${reason}`,

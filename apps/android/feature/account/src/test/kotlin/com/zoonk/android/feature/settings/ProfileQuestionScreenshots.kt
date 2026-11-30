@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
@@ -21,6 +20,7 @@ import com.zoonk.android.feature.profile.ProfileQuestionsApi
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
@@ -213,7 +213,7 @@ class ProfileQuestionScreenshots {
 
         shown = "watch"
         compose.waitForIdle()
-        compose.onNodeWithText("Comedy").performClick()
+        compose.onNodeWithText("Comedy").tapForRender()
         compose.waitForIdle()
         write("watch-four-picks-$suffix")
 
@@ -225,7 +225,7 @@ class ProfileQuestionScreenshots {
         compose.onNode(hasSetTextAction()).performTextInput("tasy")
         compose.waitForIdle()
         write("tools-written-pending-$suffix")
-        compose.onNodeWithContentDescription("Remove Notion").performClick()
+        compose.onNodeWithContentDescription("Remove Notion").tapForRender()
         compose.waitForIdle()
         write("tools-written-removed-$suffix")
     }

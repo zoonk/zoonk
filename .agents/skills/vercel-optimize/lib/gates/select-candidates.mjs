@@ -5,44 +5,41 @@
 // enough to justify taking a first-pass slot.
 
 const DEFAULT_KIND_CAPS = new Map([
-  ["slow_route", 2],
-  ["uncached_route", 2],
-  ["route_errors", 2],
+  ['slow_route', 2],
+  ['uncached_route', 2],
+  ['route_errors', 2],
 ]);
 
 const DIVERSITY_ELIGIBILITY = new Map([
   // A handful of 5xx errors can pass the route_errors gate because the rate is
   // high, but that should not displace much larger cost/performance signals in
   // the default six-candidate pass.
-  ["route_errors", (candidate) => numberFromEvidence(candidate, "count") >= 1000],
+  ['route_errors', (candidate) => numberFromEvidence(candidate, 'count') >= 1000],
 
   // Scanner-driven cache findings are valuable, but the default pass should
   // spend a slot only when observability shows meaningful route traffic or a
   // very slow route handler.
-  [
-    "cache_header_gap",
-    (candidate) => {
-      const invocations = numberFromSignal(candidate?.o11ySignal, "inv");
-      const p95Ms = durationMsFromSignal(candidate?.o11ySignal, "p95");
-      return invocations >= 50_000 || p95Ms >= 2000;
-    },
-  ],
-  ["rendering_candidate", (candidate) => numberFromSignal(candidate?.o11ySignal, "inv") >= 50_000],
+  ['cache_header_gap', (candidate) => {
+    const invocations = numberFromSignal(candidate?.o11ySignal, 'inv');
+    const p95Ms = durationMsFromSignal(candidate?.o11ySignal, 'p95');
+    return invocations >= 50_000 || p95Ms >= 2000;
+  }],
+  ['rendering_candidate', (candidate) => numberFromSignal(candidate?.o11ySignal, 'inv') >= 50_000],
 ]);
 
 export function selectLaunchCandidates(candidates, budget, { diversify = false } = {}) {
   const pool = Array.isArray(candidates) ? candidates : [];
   if (budget === Infinity) {
-    return { selected: pool, skipped: [], selectionMode: "all" };
+    return { selected: pool, skipped: [], selectionMode: 'all' };
   }
   if (!Number.isInteger(budget) || budget < 1) {
-    throw new TypeError("selectLaunchCandidates budget must be a positive integer or Infinity");
+    throw new TypeError('selectLaunchCandidates budget must be a positive integer or Infinity');
   }
   if (!diversify) {
     return {
       selected: pool.slice(0, budget),
       skipped: pool.slice(budget),
-      selectionMode: "priority",
+      selectionMode: 'priority',
     };
   }
 
@@ -55,7 +52,7 @@ export function selectLaunchCandidates(candidates, budget, { diversify = false }
     if (selectedKeys.has(key)) return false;
     selectedKeys.add(key);
     selected.push(candidate);
-    const kind = candidate.kind ?? "<unknown>";
+    const kind = candidate.kind ?? '<unknown>';
     countsByKind.set(kind, (countsByKind.get(kind) ?? 0) + 1);
     return true;
   };
@@ -65,7 +62,7 @@ export function selectLaunchCandidates(candidates, budget, { diversify = false }
   // kinds whose signal is strong enough for a default slot.
   for (const candidate of pool) {
     if (selected.length >= budget) break;
-    const kind = candidate.kind ?? "<unknown>";
+    const kind = candidate.kind ?? '<unknown>';
     if ((countsByKind.get(kind) ?? 0) > 0) continue;
     if (!isDiversityEligible(candidate)) continue;
     add(candidate);
@@ -75,7 +72,7 @@ export function selectLaunchCandidates(candidates, budget, { diversify = false }
   // letting slow_route consume the entire default budget when other kinds exist.
   for (const candidate of pool) {
     if (selected.length >= budget) break;
-    const kind = candidate.kind ?? "<unknown>";
+    const kind = candidate.kind ?? '<unknown>';
     const cap = DEFAULT_KIND_CAPS.get(kind) ?? 1;
     if ((countsByKind.get(kind) ?? 0) >= cap) continue;
     if (!isDiversityEligible(candidate)) continue;
@@ -92,18 +89,18 @@ export function selectLaunchCandidates(candidates, budget, { diversify = false }
   return {
     selected,
     skipped: pool.filter((candidate) => !selectedKeys.has(candidateIdentity(candidate))),
-    selectionMode: "diverse-default",
+    selectionMode: 'diverse-default',
   };
 }
 
 function candidateIdentity(candidate) {
   return [
-    candidate?.kind ?? "",
-    candidate?.route ?? "",
-    candidate?.hostname ?? "",
-    candidate?.scope ?? "",
-    candidate?.o11ySignal ?? "",
-  ].join("\u0000");
+    candidate?.kind ?? '',
+    candidate?.route ?? '',
+    candidate?.hostname ?? '',
+    candidate?.scope ?? '',
+    candidate?.o11ySignal ?? '',
+  ].join('\u0000');
 }
 
 function isDiversityEligible(candidate) {
@@ -113,12 +110,12 @@ function isDiversityEligible(candidate) {
 
 function numberFromEvidence(candidate, key) {
   const value = candidate?.evidence?.[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 function numberFromSignal(signal, key) {
-  if (typeof signal !== "string") return 0;
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (typeof signal !== 'string') return 0;
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp(`(?:^|,)${escaped}=([\\d.]+)`);
   const m = re.exec(signal);
   if (!m) return 0;
@@ -127,8 +124,8 @@ function numberFromSignal(signal, key) {
 }
 
 function durationMsFromSignal(signal, key) {
-  if (typeof signal !== "string") return 0;
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (typeof signal !== 'string') return 0;
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp(`(?:^|,)${escaped}=([\\d.]+)ms`);
   const m = re.exec(signal);
   if (!m) return 0;

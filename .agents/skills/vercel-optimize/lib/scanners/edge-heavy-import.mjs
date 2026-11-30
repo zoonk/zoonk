@@ -27,34 +27,28 @@ const HEAVY_PATTERNS = [
 ];
 
 export const metadata = {
-  id: "edge-heavy-import",
-  title: "Heavy / node-only import inside edge-runtime file",
-  severity: "high",
-  billingDimension: "function-duration",
+  id: 'edge-heavy-import',
+  title: 'Heavy / node-only import inside edge-runtime file',
+  severity: 'high',
+  billingDimension: 'function-duration',
   trafficIndependent: true,
   description:
-    "Edge runtime is a constrained sandbox with no node: builtins and a much smaller cold-start budget than Node functions. Heavy SDKs (sharp, @aws-sdk/*, @prisma/client, pg, puppeteer) either fail at deploy or inflate cold-start latency. Move the import to a Node runtime function, or replace with an edge-compatible alternative (e.g., neon-driver instead of pg).",
-  fix: "Either (a) drop the `export const runtime = 'edge'` so the route runs on Node (default in 2026), or (b) replace the heavy import with an edge-compatible alternative. For DB: use @neondatabase/serverless or @planetscale/database instead of pg/mysql2. For image: do the work in a Node route handler. For auth signing: use jose (Web Crypto) instead of jsonwebtoken.",
+    'Edge runtime is a constrained sandbox with no node: builtins and a much smaller cold-start budget than Node functions. Heavy SDKs (sharp, @aws-sdk/*, @prisma/client, pg, puppeteer) either fail at deploy or inflate cold-start latency. Move the import to a Node runtime function, or replace with an edge-compatible alternative (e.g., neon-driver instead of pg).',
+  fix:
+    'Either (a) drop the `export const runtime = \'edge\'` so the route runs on Node (default in 2026), or (b) replace the heavy import with an edge-compatible alternative. For DB: use @neondatabase/serverless or @planetscale/database instead of pg/mysql2. For image: do the work in a Node route handler. For auth signing: use jose (Web Crypto) instead of jsonwebtoken.',
   citations: [
-    "https://vercel.com/docs/functions/runtimes/edge-runtime",
-    "https://vercel.com/docs/fluid-compute",
+    'https://vercel.com/docs/functions/runtimes/edge-runtime',
+    'https://vercel.com/docs/fluid-compute',
   ],
-  excludeGlobs: [
-    "node_modules/**",
-    ".next/**",
-    "dist/**",
-    "__tests__/**",
-    "**/*.test.*",
-    "**/*.spec.*",
-  ],
-  includeGlobs: ["**/*.{ts,tsx,js,mjs}"],
+  excludeGlobs: ['node_modules/**', '.next/**', 'dist/**', '__tests__/**', '**/*.test.*', '**/*.spec.*'],
+  includeGlobs: ['**/*.{ts,tsx,js,mjs}'],
 };
 
 export function scan({ files }) {
   const out = [];
   for (const { path, content } of files) {
     if (!isEdgeRuntimeFile(path, content)) continue;
-    const lines = content.split("\n");
+    const lines = content.split('\n');
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       // Type-only imports are erased at compile, never reach runtime.
@@ -68,9 +62,7 @@ export function scan({ files }) {
           file: path,
           line: i + 1,
           evidence: `import "${spec}" in edge-runtime file`,
-          edgeReason: isMiddleware(path)
-            ? "middleware (always edge)"
-            : 'export const runtime = "edge"',
+          edgeReason: isMiddleware(path) ? 'middleware (always edge)' : 'export const runtime = "edge"',
           importedModule: spec,
           trafficIndependent: metadata.trafficIndependent,
         });

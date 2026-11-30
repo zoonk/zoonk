@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -70,6 +69,7 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.parseRichInline
 import com.zoonk.android.ui.richtext.richText
@@ -319,7 +319,7 @@ private fun CardInHand(
             items.forEach { item ->
                 RichInlineText(
                     item.text,
-                    if (item.id == card.id) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+                    if (item.id == card.id) Modifier else Modifier.reservesRoom(),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -337,7 +337,7 @@ private fun UndoButton(
 ) {
     TextButton(
         onClick = onClick,
-        modifier = if (shown) modifier else modifier.alpha(0f).clearAndSetSemantics {},
+        modifier = if (shown) modifier else modifier.reservesRoom(),
         enabled = enabled && shown,
     ) {
         Icon(painterResource(R.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -359,12 +359,12 @@ private fun GroupToSort(
         RichInlineText(group.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
         RichInlineText(group.rule, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         Row(
-            Modifier.padding(top = 8.dp).clearAndSetSemantics {},
+            Modifier.padding(top = 8.dp).then(if (latest == null) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {}),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (latest == null) {
-                PreviewChip("", Modifier.alpha(0f))
+                PreviewChip("")
             } else {
                 PreviewChip(latest.text, Modifier.weight(1f, fill = false))
                 if (others > 0) PreviewChip(stringResource(R.string.activities_sorting_more_count, others), muted = true)

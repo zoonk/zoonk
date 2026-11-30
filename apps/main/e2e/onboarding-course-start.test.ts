@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseBandsFixture,
@@ -25,7 +25,7 @@ const GOAL_URL = /\/start\/(?<goalId>[0-9a-f-]{36})$/u;
 const FIRST_START_TIMEOUT_MS = 10_000;
 
 async function createOutlinedCourse() {
-  const id = randomUUID().slice(0, 8);
+  const id = uniqueTag();
   const org = await getAiOrganization();
 
   const course = await courseFixture({

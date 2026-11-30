@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { z } from "zod";
+import { installedSkills } from "./third-party-skills.mts";
 
 // Codex stops loading project instructions at 32,768 bytes (`project_doc_max_bytes`), counted on the raw file.
 const ROOT_BYTES = 26_000;
@@ -24,8 +24,6 @@ const OVER_BUDGET_UNTIL_SPLIT: Record<string, number> = {
   "apps/android/AGENTS.md": 26_000,
   "apps/apple/AGENTS.md": 22_000,
 };
-
-const lockSchema = z.object({ skills: z.record(z.string(), z.unknown()).default({}) });
 
 type Options = {
   descriptionBytes?: number;
@@ -54,16 +52,6 @@ function listMarkdown(path: string): string[] {
   return readdirSync(path, { recursive: true })
     .map((entry) => join(path, String(entry)))
     .filter((file) => file.endsWith(".md") && !file.includes("node_modules") && isFile(file));
-}
-
-export function installedSkills(root: string): Set<string> {
-  const lock = join(root, "skills-lock.json");
-
-  return new Set(
-    isFile(lock)
-      ? Object.keys(lockSchema.parse(JSON.parse(readFileSync(lock, "utf8"))).skills)
-      : [],
-  );
 }
 
 function ownSkills(root: string): string[] {

@@ -22,9 +22,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.layoutPart
 
 /** How many rows follow the next one before "+N more" folds the rest, on Today and the plan's reveal. */
 const val UPCOMING_ROWS = 4
@@ -53,6 +55,7 @@ fun FoldRow(
     Box(
         modifier =
             modifier
+                .layoutPart(LayoutPart.LIST, LayoutPart.Part.Row)
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics {
@@ -64,7 +67,6 @@ fun FoldRow(
                 }.heightIn(min = 48.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        // The rows' own mark column, so the fold's mark lines up with theirs.
         MarkedLine(
             firstLine = MaterialTheme.typography.titleSmall,
             mark = {
@@ -76,7 +78,12 @@ fun FoldRow(
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = label,
+                    modifier = Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Label),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 if (done || skipped) FoldChevron(open)
             }
         }

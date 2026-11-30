@@ -16,7 +16,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -45,6 +44,7 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -199,12 +199,12 @@ class MatchStepScreenshots {
         rule.waitForIdle()
         if (!settle) rule.mainClock.autoAdvance = false
         taps.forEach { text ->
-            rule.onNode(hasClickAction() and hasText(text)).performScrollTo().performClick()
+            rule.onNode(hasClickAction() and hasText(text)).performScrollTo().tapForRender()
             rule.mainClock.advanceTimeBy(FRAME)
         }
         if (check) {
             rule.onAllNodes(hasText("Check") and isEnabled()).fetchSemanticsNodes().firstOrNull()?.let {
-                rule.onNode(hasText("Check") and isEnabled()).performClick()
+                rule.onNode(hasText("Check") and isEnabled()).tapForRender()
             }
         }
         // A wrong try's cue outlasts its shake, which is all idling waits for.

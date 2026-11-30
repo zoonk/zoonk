@@ -6,6 +6,7 @@ import {
   type LessonQuestionResource,
   createLessonQuestionInputSchema,
 } from "@zoonk/core/lesson-questions/contract";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { fulfillTutorAnswer } from "./tutor-answer";
@@ -13,8 +14,7 @@ import { fulfillTutorAnswer } from "./tutor-answer";
 const ANSWER_TEXT = "Gravity keeps pulling while the satellite moves forward, bending its path.";
 
 async function createQuestionLesson() {
-  // A letter first: an id of digits alone reads as a number, which the lesson writes grouped.
-  const uniqueId = `q${randomUUID().slice(0, 8)}`;
+  const uniqueId = uniqueTag();
   const question = `Why does a satellite stay in orbit ${uniqueId}?`;
   const correctOption = `Gravity bends its path ${uniqueId}`;
   const secondStepTitle = `A second perspective ${uniqueId}`;
@@ -170,7 +170,7 @@ test.describe("The tutor", () => {
     const aside = page.getByRole("complementary", { name: "Help with this screen" });
     const textbox = aside.getByRole("textbox", { name: "Ask Zu about this screen" });
 
-    const firstQuestion = `Can you explain this orbit ${randomUUID().slice(0, 6)}?`;
+    const firstQuestion = `Can you explain this orbit ${uniqueTag(6)}?`;
     await textbox.fill(firstQuestion);
     await textbox.press("Enter");
 

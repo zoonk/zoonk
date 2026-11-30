@@ -1,7 +1,11 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { findSimulatorAppCrashes } from "../../../scripts/dev/crash-reports.mts";
-import { applyCommandExit, runForegroundCommand } from "../../../scripts/dev/process.mts";
+import {
+  type CommandResult,
+  applyCommandExit,
+  runForegroundCommand,
+} from "../../../scripts/dev/process.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -46,6 +50,25 @@ function cleanUpAfterAppCrashes({ device, reportsBefore, temporary }: Lease) {
   }
 }
 
+function reportFailedRunClaim({ device, result }: { device: Simulator; result: CommandResult }) {
+  if (result.code === 0) {
+    return;
+  }
+
+  try {
+    const claim = deviceClaims().get(device.udid);
+
+    if (claim) {
+      process.stderr.write(
+        `The test run failed while ${device.name} (${device.udid}) was claimed by ${claim}. ` +
+          "Wait for that session to finish or choose a different TEST_DESTINATION before retrying.\n",
+      );
+    }
+  } catch (error) {
+    process.stderr.write(`Could not check for a competing simulator session: ${String(error)}\n`);
+  }
+}
+
 async function test({
   args,
   command,
@@ -72,16 +95,17 @@ async function test({
     const packages = process.env.CI ? [] : swiftPackagesArguments();
     assertDeviceUnclaimed(lease.device.udid);
 
-    applyCommandExit(
-      await runForegroundCommand({
-        args: [...args, ...packages, "-destination", `id=${lease.device.udid}`],
-        command,
-        currentDirectory: process.cwd(),
-        environment: { ...process.env, ...turn?.environment },
-        // xcodebuild holds the lease too, so it stays taken while tests run even if this script dies.
-        stdio: ["inherit", "inherit", "inherit", lease.descriptor],
-      }),
-    );
+    const result = await runForegroundCommand({
+      args: [...args, ...packages, "-destination", `id=${lease.device.udid}`],
+      command,
+      currentDirectory: process.cwd(),
+      environment: { ...process.env, ...turn?.environment },
+      // xcodebuild holds the lease too, so it stays taken while tests run even if this script dies.
+      stdio: ["inherit", "inherit", "inherit", lease.descriptor],
+    });
+
+    applyCommandExit(result);
+    reportFailedRunClaim({ device: lease.device, result });
   } finally {
     try {
       if (lease.shutDownAfter && !deviceClaims().has(lease.device.udid)) {

@@ -134,12 +134,11 @@ struct MissionRow: View {
   }
 
   var body: some View {
-    let row = MarkedRow(stackedSpacing: 4) {
+    let row = RowLayout(stackedMarkSpacing: 4) {
       mark
-        .frame(minWidth: 20)
-    } content: {
+    } words: {
       text
-    } end: {
+    } value: {
       trailing
     }
     .accessibilityElement(children: .combine)
@@ -160,8 +159,11 @@ struct MissionRow: View {
   }
 
   private var text: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(name ?? mission.name(buddy: buddyName))
+    let title = Text(name ?? mission.name(buddy: buddyName))
+    return VStack(alignment: .leading, spacing: 2) {
+      title
+        .layoutPart(.label, text: title)
+        .typeStyle(.rowTitle)
         .foregroundStyle((mission.isDone && justDone == nil) || waits ? .mutedForeground : .primary)
 
       if failed {
@@ -170,6 +172,7 @@ struct MissionRow: View {
             "We couldn't open this step. Try again.", table: "Today",
             comment: "Under a step of the day, or a mission, that didn't open")
         )
+        .layoutPart(.note)
         .typeStyle(.note)
       }
 
@@ -178,6 +181,7 @@ struct MissionRow: View {
           "After today's lessons", tableName: "Today",
           comment: "A challenge that opens once the lessons before it are done"
         )
+        .layoutPart(.note)
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)
       }

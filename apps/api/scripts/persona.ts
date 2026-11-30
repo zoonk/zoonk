@@ -18,7 +18,8 @@ import {
 import { getTestLearnerRefusal } from "./_utils/test-learners";
 
 const USAGE = [
-  "Usage: pnpm dev:persona <name> [--day <n>] [--away <days>] [--plus|--free] [--tz <zone>] [--locale en|pt] [--state <state>]",
+  "Usage: pnpm dev:persona <name> [--day <n>] [--away <days>] [--plus|--free] [--tz <zone>] [--locale en|pt] [--words-locale en|pt] [--state <state>]",
+  "--words-locale sets the language of the learner’s prompt, answers and memory. Defaults to the study locale.",
   "       pnpm dev:persona --from <email> [--day <n> | --away <days>] [--plus|--free] [--tz <zone>]",
 ].join("\n");
 
@@ -67,10 +68,12 @@ function parseRequest(): ParsedRequest {
       plus: { type: "boolean" },
       state: { type: "string" },
       tz: { type: "string" },
+      "words-locale": { type: "string" },
     },
   });
 
   const [name] = positionals;
+  const wordsLanguage = values["words-locale"];
 
   if (values.tz !== undefined && !isValidTimeZone(values.tz)) {
     throw new Error(`--tz takes a time zone such as America/Sao_Paulo, not "${values.tz}".`);
@@ -90,9 +93,9 @@ function parseRequest(): ParsedRequest {
   }
 
   if (values.from !== undefined) {
-    if (name || values.locale !== undefined || state) {
+    if (name || values.locale !== undefined || wordsLanguage !== undefined || state) {
       throw new Error(
-        "--from copies a learner as they are: pass no persona name, --locale or --state.",
+        "--from copies a learner as they are: pass no persona name, --locale, --words-locale or --state.",
       );
     }
 
@@ -107,9 +110,19 @@ function parseRequest(): ParsedRequest {
     throw new Error(`--locale takes ${SEED_LANGUAGES.join(" or ")}, not "${values.locale}".`);
   }
 
+  if (wordsLanguage !== undefined && !isSeedLanguage(wordsLanguage)) {
+    throw new Error(`--words-locale takes ${SEED_LANGUAGES.join(" or ")}, not "${wordsLanguage}".`);
+  }
+
   return {
     kind: "seeded",
-    request: { ...options, language: values.locale, name: name.toLowerCase(), state },
+    request: {
+      ...options,
+      language: values.locale,
+      name: name.toLowerCase(),
+      state,
+      wordsLanguage,
+    },
   };
 }
 
@@ -133,7 +146,11 @@ function describeLastStudy(endedAt: Date | null | undefined, timeZone: string): 
   return days === 1 ? "last studied yesterday" : `last studied ${days} days ago`;
 }
 
-async function describePersona({ email, goalId }: { email: string; goalId: string }) {
+async function describePersona({
+  email,
+  goalId,
+  opening,
+}: Pick<Awaited<ReturnType<typeof createPersona>>, "email" | "goalId" | "opening">) {
   const goal = await prisma.goal.findUniqueOrThrow({
     include: { user: true },
     where: { id: goalId },
@@ -150,6 +167,14 @@ async function describePersona({ email, goalId }: { email: string; goalId: strin
   const timeZone = goal.timezone ?? "UTC";
   const mailbox = process.env.MAILBOX_URL ? new URL(process.env.MAILBOX_URL).origin : null;
 
+  const route = opening && { "lesson-writing": "learn", "plan-building": "start" }[opening.kind];
+
+  const path = route && opening ? `/${route}/${opening.id}` : "";
+  const url = getMainPageUrl({ locale: goal.language, path });
+
+  const capture =
+    opening && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+
   return [
     `${goal.user.name}: ${goal.title} (${goal.kind}), ${plus ? "Plus" : "Free"}, ${timeZone}, ${goal.language}`,
     `Today is day ${daysSince(goal.createdAt, timeZone) + 1} of the plan; ${describeLastStudy(lastStudy?.endedAt, timeZone)}.`,
@@ -158,7 +183,10 @@ async function describePersona({ email, goalId }: { email: string; goalId: strin
     `  Open   ${getMainPageUrl({ locale: goal.language, path: "/login" })}`,
     `  Email  ${email}`,
     `  Code   the newest message in the dev mailbox${mailbox ? `, ${mailbox}` : ""}`,
-    `Then open ${getMainPageUrl({ locale: goal.language, path: "" })}`,
+    opening
+      ? "To see the simulated wait on the real page, use this capture command."
+      : `Then open ${url}`,
+    ...(capture ? [`  ${capture}`] : []),
     "",
     "Remove it with every other test learner: pnpm dev:remove-test-learners --yes",
   ].join("\n");
@@ -185,8 +213,8 @@ async function writePersona() {
   const parsed = parseRequest();
 
   if (parsed.kind === "seeded") {
-    const { email, goalId } = await createPersona(parsed.request);
-    logInfo(await describePersona({ email, goalId }));
+    const persona = await createPersona(parsed.request);
+    logInfo(await describePersona(persona));
     return;
   }
 

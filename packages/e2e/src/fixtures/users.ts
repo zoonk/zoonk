@@ -3,9 +3,8 @@ import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { getString } from "@zoonk/utils/json";
+import { uniqueTag } from "../unique-tag";
 import { getAiOrganization } from "./orgs";
-
-const SHORT_UUID_LENGTH = 8;
 
 export type E2EUser = {
   email: string;
@@ -24,7 +23,7 @@ export async function createE2EUser(
   baseURL: string,
   options?: CreateE2EUserOptions,
 ): Promise<E2EUser> {
-  const uniqueId = randomUUID().slice(0, SHORT_UUID_LENGTH);
+  const uniqueId = uniqueTag();
   const email = `e2e-${uniqueId}@zoonk.test`;
   const password = "password123";
   const name = `E2E User ${uniqueId}`;

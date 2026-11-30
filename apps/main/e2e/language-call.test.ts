@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -540,7 +541,7 @@ test.describe("Language practice in the plan", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const lessonTitle = `Ordering at a cafe ${randomUUID().slice(0, 6)}`;
+    const lessonTitle = `Ordering at a cafe ${uniqueTag(6)}`;
 
     const [goal, { lesson }] = await Promise.all([
       onboardingGoal({

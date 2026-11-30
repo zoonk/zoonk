@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -33,6 +32,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MockExam
@@ -121,7 +121,7 @@ class MockResultScreenshots {
     /** Opens every question to review, each row in place. */
     private fun openQuestions() {
         val rows = compose.onAllNodesWithText("Question ", substring = true)
-        repeat(rows.fetchSemanticsNodes().size) { rows[it].performClick() }
+        repeat(rows.fetchSemanticsNodes().size) { rows[it].tapForRender() }
         compose.waitForIdle()
     }
 
@@ -195,7 +195,7 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneDetailsUnsure() {
         show(cebraspe())
-        compose.onNodeWithText("Details").performClick()
+        compose.onNodeWithText("Details").tapForRender()
         compose.waitForIdle()
         write(
             "result-details-unsure",
@@ -330,7 +330,7 @@ class MockResultScreenshots {
                 afterFinish = essaysOnly(pendingEssay()),
             )
         api.gradeGate = CompletableDeferred()
-        compose.onNodeWithText("See result").performClick()
+        compose.onNodeWithText("See result").tapForRender()
         capture("result-essay-grading")
     }
 
@@ -537,7 +537,7 @@ class MockResultScreenshots {
         name: String,
     ) {
         show(finishedMock(result = result(extra = writtenPoints(standing, range))))
-        compose.onNodeWithText("Details").performClick()
+        compose.onNodeWithText("Details").tapForRender()
         compose.waitForIdle()
         write(
             name,
@@ -592,7 +592,7 @@ class MockResultScreenshots {
         continues: Int = 0,
     ) {
         repeat(continues) {
-            compose.onNodeWithText("Continue").performClick()
+            compose.onNodeWithText("Continue").tapForRender()
             compose.waitForIdle()
         }
         compose.waitForIdle()

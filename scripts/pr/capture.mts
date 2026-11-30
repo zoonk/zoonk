@@ -10,6 +10,7 @@ import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
 import { readBuildInputs } from "./inputs.mts";
 import { SIDES, buildOf } from "./media.mts";
+import { capturePersonaWait } from "./persona-wait.mts";
 import { readCheckoutBuild, sha256Text } from "./provenance.mts";
 import { type Steps, captureSide, visitPaths } from "./record.mts";
 import { writeSection } from "./section.mts";
@@ -29,6 +30,8 @@ unresolved. zoonk-commit's "Show the change" says when and how.
   --email <address>   sign in as this learner, with the newest code in the dev mailbox
   --steps <file>      run the file's default export, async ({ page, shot }) => {...}, instead of
                       visiting paths; shot(name, { settle: false }) shoots without waiting
+  --wait              replay a running generation for the single path from dev:persona
+                      --state plan-building or --state lesson-writing (requires --email)
   --video             also record each screen while it runs
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})
   --schemes <list>    light by default (light, dark)
@@ -50,6 +53,7 @@ function readArguments() {
         url: { type: "string" },
         video: { default: false, type: "boolean" },
         viewports: { default: "phone,laptop", type: "string" },
+        wait: { default: false, type: "boolean" },
       },
     });
   } catch (error) {
@@ -77,6 +81,12 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
     throw new Error(`Name a side, then paths or --steps, not both.\n\n${USAGE}`);
   }
 
+  const [path] = paths;
+
+  if (values.wait && (!path || paths.length !== 1 || !values.email || values.app !== "main")) {
+    throw new Error("--wait needs Main, --email and a single path from dev:persona.");
+  }
+
   assertBrowserLaunchAllowed();
 
   const out = resolve(values.out);
@@ -84,10 +94,13 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
   const baseUrl =
     values.url ?? getServiceUrl({ currentDirectory: repository, serviceName: values.app });
 
-  const steps = values.steps ? await readSteps(values.steps) : visitPaths(paths);
+  const visit = values.wait && path ? capturePersonaWait(path) : visitPaths(paths);
+  const steps = values.steps ? await readSteps(values.steps) : visit;
 
   const stepsDigest = sha256Text(
-    values.steps ? await readFile(values.steps, "utf8") : JSON.stringify(paths),
+    values.steps
+      ? await readFile(values.steps, "utf8")
+      : JSON.stringify(values.wait ? { paths, wait: true } : paths),
   );
 
   const checkout = await readCheckoutBuild({ app: values.app, repository });

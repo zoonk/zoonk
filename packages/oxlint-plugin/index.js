@@ -1,4 +1,5 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
+import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
@@ -24,6 +25,7 @@ import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
+    "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,

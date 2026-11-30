@@ -60,6 +60,12 @@ export const STATE_SCENARIOS: Scenario[] = [
     proof: "Completed lessons",
     screen: "/completed-lessons",
   }),
+  ...detailPair({
+    id: "saved-lessons",
+    persona: "maya",
+    proof: "Saved lessons",
+    screen: "/saved-lessons",
+  }),
   // The plan's reveal, onboarding's last step: from Today the learner opens it, skips the questions
   // about them, and sees that their plan is ready.
   {

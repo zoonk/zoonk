@@ -7,6 +7,10 @@ struct AppConfiguration {
 
   private static func configuredAPIBaseURL() -> URL {
     #if DEBUG
+      if UITestConfiguration.isEnabled {
+        return validatedAPIBaseURL("http://127.0.0.1:0")
+      }
+
       if let override = ProcessInfo.processInfo.environment["ZOONK_API_BASE_URL"] {
         return validatedAPIBaseURL(override)
       }

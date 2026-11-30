@@ -101,6 +101,33 @@ async function capturedRoot({
 }
 
 describe("the reader's sheet", () => {
+  it("identifies the clean and unmeasured capture folders alongside readings with findings", async () => {
+    const root = mkdtempSync(join(tmpdir(), "pr-media-measurement-"));
+
+    const [clean, missing, flagged] = await Promise.all([
+      capturedRoot({ before: [] }),
+      capturedRoot({ before: [] }),
+      capturedRoot({ before: [] }),
+    ]);
+
+    renameSync(clean, join(root, "clean"));
+    renameSync(missing, join(root, "missing"));
+    renameSync(flagged, join(root, "flagged"));
+    writeFileSync(join(root, "clean/after/alignment.json"), JSON.stringify({ findings: [] }));
+
+    writeFileSync(
+      join(root, "flagged/after/alignment.json"),
+      JSON.stringify({ findings: [{ level: "fail", message: "Rows are off their line" }] }),
+    );
+
+    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
+    const sheet = await readFile(path, "utf8");
+
+    assert.ok(sheet.includes("- clean/after · Alignment checks ran and found nothing."));
+    assert.ok(sheet.includes("- missing/after · No alignment.json."));
+    assert.ok(sheet.includes("- flagged/after · fail: Rows are off their line"));
+  });
+
   it("shows the before pictures only after the blind pass, for the sort", async () => {
     const root = await capturedRoot();
     const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });

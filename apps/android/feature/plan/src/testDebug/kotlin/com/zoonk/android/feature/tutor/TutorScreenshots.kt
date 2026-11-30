@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +23,7 @@ import com.zoonk.android.feature.plan.effect
 import com.zoonk.android.feature.plan.planChange
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -149,7 +149,7 @@ class TutorScreenshots {
             }
         }
         write("tutor-composer-$size")
-        compose.onNode(hasSetTextAction()).performClick()
+        compose.onNode(hasSetTextAction()).tapForRender()
         compose.onNode(hasSetTextAction()).performTextInput("Why can't light escape?")
         write("tutor-composer-$size-focused")
     }
@@ -247,7 +247,7 @@ class TutorScreenshots {
             ZoonkTheme(darkTheme = dark) { Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES) } }
         }
         compose.onNode(hasSetTextAction()).performTextInput("I like space")
-        compose.onNodeWithContentDescription("Send").performClick()
+        compose.onNodeWithContentDescription("Send").tapForRender()
         write(name)
     }
 

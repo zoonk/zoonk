@@ -34,7 +34,8 @@ function bridge(installed: Installed, booted = true, bytes = PICTURE): DeviceBri
     appearance: async () => "light",
     describe: async () => (booted ? "iPhone 17, iOS 26.1" : null),
     installed: async () => installed,
-    screenshot: async (_id, file) => writeFileSync(file, bytes),
+    scale: async () => ("commit" in installed ? 3 : 2.625),
+    screenshot: async ({ file }) => writeFileSync(file, bytes),
   };
 }
 
@@ -77,6 +78,7 @@ describe("pnpm pr:media device: a picture the tool takes from a booted device", 
     const { item, result } = await take(repository, { commit, dirty: false }, "apple");
 
     assert.deepEqual(result.problems, []);
+    assert.equal(item.scale, 3);
     assert.equal(deviceLine(item), `iPhone 17, iOS 26.1; build ${commit.slice(0, 10)}`);
 
     assert.match(
@@ -171,6 +173,7 @@ describe("pnpm pr:media device: a picture the tool takes from a booted device", 
     );
 
     assert.notEqual(item.build.commit, head(repository));
+    assert.equal(item.scale, 2.625);
 
     assert.equal(
       deviceLine(item),

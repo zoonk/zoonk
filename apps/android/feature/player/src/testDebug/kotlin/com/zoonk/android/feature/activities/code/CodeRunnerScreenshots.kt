@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -45,6 +44,7 @@ import com.zoonk.android.feature.player.playable
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -322,7 +322,7 @@ class CodeRunnerScreenshots {
             }
             if (scene.updates != null) {
                 // Through its action, not a touch: a touch's ripple would still be drawn when the frame is copied.
-                compose.onNodeWithText("Run").performSemanticsAction(SemanticsActions.OnClick)
+                compose.onNodeWithText("Run").tapForRender()
                 compose.waitForIdle()
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
                 compose.waitForIdle()

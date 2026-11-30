@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.feature.livecall.CallReservation
@@ -20,6 +19,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -111,7 +111,7 @@ class ConversationScreenshots {
         val harness = ConversationHarness()
         harness.client.reservations = ArrayDeque(listOf(CallReservation.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Day))))
         harness.show(compose)
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText("Call Lucía").tapForRender()
         shot("problem-limit-book")
     }
 
@@ -132,7 +132,7 @@ class ConversationScreenshots {
         val harness = ConversationHarness()
         harness.client.reservations = ArrayDeque(listOf(CallReservation.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Day))))
         harness.show(compose)
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText("Call Lucía").tapForRender()
         shot("problem-limit-phone")
     }
 
@@ -176,7 +176,7 @@ class ConversationScreenshots {
         harness.goLive(compose)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
         harness.transport.onLost()
-        compose.onNodeWithText("Call again").performClick()
+        compose.onNodeWithText("Call again").tapForRender()
         shot("reconnect-$name")
     }
 
@@ -194,7 +194,7 @@ class ConversationScreenshots {
         shot("again-0-before-drop-phone")
         harness.transport.onLost()
         shot("again-1-dropped-phone")
-        compose.onNodeWithText("Call again").performClick()
+        compose.onNodeWithText("Call again").tapForRender()
         shot("again-2-calling-phone")
         harness.transport.onEvent(LiveServerEvent.Started)
         harness.transport.onEvent(characterSays("Perdone, se cortó. Un café con leche, entonces. ¿Algo más?"))
@@ -209,7 +209,7 @@ class ConversationScreenshots {
         harness.show(compose, dark)
         shot("intro-$name")
 
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText("Call Lucía").tapForRender()
         shot("calling-$name")
         harness.transport.onEvent(LiveServerEvent.Started)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
@@ -218,14 +218,14 @@ class ConversationScreenshots {
         harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
         compose.mainClock.advanceTimeBy(2000)
         shot("live-$name")
-        compose.onNodeWithContentDescription("Help").performClick()
+        compose.onNodeWithContentDescription("Help").tapForRender()
         shot("live-help-$name")
 
-        compose.onNodeWithContentDescription("End").performClick()
+        compose.onNodeWithContentDescription("End").tapForRender()
         var step = 0
         while (harness.closed == 0) {
             shot("result-$step-$name")
-            compose.onNodeWithText("Continue").performClick()
+            compose.onNodeWithText("Continue").tapForRender()
             step++
         }
     }

@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { ANSWERED, createMappedGoal } from "./onboarding-fixtures";
@@ -10,8 +10,8 @@ test.describe("Text typed before the page hydrates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const typedName = `Early ${randomUUID().slice(0, 8)}`;
-    const newUsername = `early_${randomUUID().slice(0, 8)}`;
+    const typedName = `Early ${uniqueTag()}`;
+    const newUsername = `early_${uniqueTag()}`;
     const release = await holdScripts(page);
 
     await page.goto("/profile", { waitUntil: "domcontentloaded" });

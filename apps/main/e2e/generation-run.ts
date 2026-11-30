@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type Page, type Route } from "@playwright/test";
 
 export type StreamEvent = {
   at?: number;
@@ -11,6 +11,26 @@ export type StreamEvent = {
   warmUpId?: string;
 };
 
+function reply(route: Route, response: Parameters<Route["fulfill"]>[0]) {
+  const request = route.request();
+  const headers = request.headers();
+
+  const cors = {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-headers": headers["access-control-request-headers"] ?? "",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-expose-headers": "date",
+    date: new Date().toUTCString(),
+    ...(headers.origin && { "access-control-allow-origin": headers.origin }),
+  };
+
+  return route.fulfill(
+    request.method() === "OPTIONS"
+      ? { headers: cors, status: 204 }
+      : { ...response, headers: cors },
+  );
+}
+
 /** The step stream is read afresh on every connection, so events pushed later arrive when the page reconnects. */
 export async function followRun({
   events,
@@ -22,7 +42,7 @@ export async function followRun({
   runId: string;
 }) {
   await page.route(`**/v1/generations/${runId}/events**`, (route) =>
-    route.fulfill({
+    reply(route, {
       body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
       contentType: "text/event-stream",
       status: 200,
@@ -30,7 +50,7 @@ export async function followRun({
   );
 
   await page.route(`**/v1/generations/${runId}`, (route) =>
-    route.fulfill({ json: { id: runId, status: "running" }, status: 200 }),
+    reply(route, { json: { id: runId, status: "running" }, status: 200 }),
   );
 }
 
@@ -50,7 +70,7 @@ export async function stopRuns({ entityId, page }: { entityId?: string; page: Pa
   };
 
   await page.route(ANY_RUN_EVENTS, (route) =>
-    route.fulfill({
+    reply(route, {
       body: `data: ${JSON.stringify(stopped)}\n\n`,
       contentType: "text/event-stream",
       status: 200,
@@ -58,7 +78,7 @@ export async function stopRuns({ entityId, page }: { entityId?: string; page: Pa
   );
 
   await page.route(ANY_RUN_STATUS, (route) =>
-    route.fulfill({ json: { status: "failed" }, status: 200 }),
+    reply(route, { json: { status: "failed" }, status: 200 }),
   );
 
   return () => Promise.all([page.unroute(ANY_RUN_EVENTS), page.unroute(ANY_RUN_STATUS)]);
@@ -75,7 +95,7 @@ export async function confirmLessonWriter({
   runId: string;
 }) {
   await page.route(`**/v1/library/lessons/${lessonId}/readiness`, (route) =>
-    route.fulfill({
+    reply(route, {
       json: {
         alternative: null,
         generationId: runId,

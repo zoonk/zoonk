@@ -3,12 +3,13 @@ import { type Page } from "@playwright/test";
 import { openPage, recordScreencast, saveFrames, waitForQuiet } from "./browser.mts";
 import { type Finding } from "./checks.mts";
 import { contentFrameAt, countFlashes } from "./content-frames.mts";
-import { NETWORK_IDLE_MS, type Target, slug } from "./measure.mts";
+import { NETWORK_IDLE_MS, type Target } from "./measure.mts";
 import {
   type NavigationMeasurement,
   type NavigationMode,
   judgeNavigation,
 } from "./navigation-checks.mts";
+import { navigationFramesFolder } from "./navigation-frames.mts";
 import { isNextDev, readProbe } from "./probe.mts";
 import { type RequestRecord, classifyRequest, pathOf, redactQuery } from "./requests.mts";
 import { LOAD_TIMEOUT_MS, tapTo } from "./tap.mts";
@@ -100,7 +101,6 @@ async function measureTap(
   {
     from,
     mode,
-    name,
     opened,
     production,
     to,
@@ -108,7 +108,6 @@ async function measureTap(
   }: {
     from: string;
     mode: NavigationMode;
-    name: string;
     opened: Opened;
     production: boolean;
     to: string;
@@ -131,7 +130,13 @@ async function measureTap(
   await screencast.stop();
   const after = await page.evaluate(readProbe);
   const timed = before && after && linkFound ? timeTap({ after, before, tapAt }) : UNTIMED;
-  const framesDirectory = join(target.out, "navigations", `${viewport}-${mode}-${name}-frames`);
+
+  const framesDirectory = join(
+    target.out,
+    "navigations",
+    navigationFramesFolder({ from, mode, to, viewport }),
+  );
+
   const requests = traffic.requests.slice(seen.requests);
   const { clickAt, settleMs, ...timing } = timed;
 
@@ -172,7 +177,7 @@ async function measureTap(
 function hops(paths: string[]) {
   return paths.slice(1).map((to, index) => {
     const from = paths[index] ?? "/";
-    return { from, name: `${slug(from)}-to-${slug(to)}`, to };
+    return { from, to };
   });
 }
 

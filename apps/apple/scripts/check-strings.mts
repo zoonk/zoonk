@@ -38,9 +38,8 @@ const appleDirectory = path.resolve(import.meta.dirname, "..");
 
 const IGNORED_PATHS = ["DerivedData/**", "node_modules/**", "**/.build/**"];
 
-// `make` and `pnpm iphone` build here; the compiler writes the strings each source file uses.
-const STRINGSDATA =
-  "DerivedData/*/Build/Intermediates.noindex/Zoonk.build/Debug-*/Zoonk.build/**/*.stringsdata";
+const INPUT_STAMPS =
+  "DerivedData/*/Build/Intermediates.noindex/Zoonk.build/Debug-*/Zoonk.build/Objects-normal/*/zoonk-strings-inputs.sha256";
 
 const sourceDirectory = path.join(appleDirectory, "Zoonk");
 
@@ -65,41 +64,52 @@ function catalogFiles(): Map<string, string> {
   );
 }
 
-function readStringsData(file: string): StringsData & { builtAt: number } {
+function readStringsData(file: string): StringsData {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The Swift compiler writes this file.
   const data = JSON.parse(readFileSync(file, "utf8")) as Omit<StringsData, "file">;
   const source = existsSync(data.source) ? realpathSync(data.source) : data.source;
-  // Swift leaves a .stringsdata file untouched when its extracted strings are unchanged.
-  const object = statSync(file.replace(/\.stringsdata$/u, ".o"), { throwIfNoEntry: false });
-  const builtAt = Math.max(statSync(file).mtimeMs, object?.mtimeMs ?? 0);
-
-  return { ...data, builtAt, file, source };
+  return { ...data, file, source };
 }
 
 /** Each app source file's newest build, with the strings the app looks up exactly. */
 function newestStringsData(): StringsData[] {
-  const sources = globSync("**/*.swift", { cwd: sourceDirectory }).map((file) =>
-    path.join(sourceDirectory, file),
+  const sources = new Set(
+    globSync("**/*.swift", { cwd: sourceDirectory }).map((file) =>
+      realpathSync(path.join(sourceDirectory, file)),
+    ),
   );
 
-  const sourceTimes = new Map(sources.map((file) => [file, statSync(file).mtimeMs]));
+  const inputs = execFileSync("sh", ["scripts/stamp-string-extraction.sh", "inputs"], {
+    cwd: appleDirectory,
+    encoding: "utf8",
+  });
 
-  const builds = globSync(STRINGSDATA, { cwd: appleDirectory })
-    .map((file) => readStringsData(path.join(appleDirectory, file)))
-    .filter((data) => data.builtAt >= (sourceTimes.get(data.source) ?? Infinity));
+  const stamps = globSync(INPUT_STAMPS, { cwd: appleDirectory })
+    .map((file) => path.join(appleDirectory, file))
+    .filter((file) => readFileSync(file, "utf8") === inputs)
+    .map((file) => ({ directory: path.dirname(file), time: statSync(file).mtimeMs }))
+    .toSorted((first, second) => second.time - first.time);
 
-  const bySource = Map.groupBy(builds, (data) => data.source);
+  const bySource = new Map<string, StringsData>();
 
-  if (bySource.size < sourceTimes.size) {
+  for (const { directory } of stamps) {
+    for (const file of globSync("*.stringsdata", { cwd: directory })) {
+      const data = readStringsData(path.join(directory, file));
+
+      if (sources.has(data.source) && !bySource.has(data.source)) {
+        bySource.set(data.source, data);
+      }
+    }
+  }
+
+  if (bySource.size < sources.size) {
     throw new Error(
-      `Missing current string extraction for ${sourceTimes.size - bySource.size} Swift files. Build the Debug app (` +
+      `Missing current string extraction for ${sources.size - bySource.size} Swift files. Build the Debug app (` +
         "`make -C apps/apple build`) before checking or syncing catalogs.",
     );
   }
 
-  return [...bySource.values()].map((versions) =>
-    versions.reduce((last, data) => (data.builtAt > last.builtAt ? data : last)),
-  );
+  return [...bySource.values()];
 }
 
 function syncedStrings({ data, file }: { data: StringsData[]; file: string }) {

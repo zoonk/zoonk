@@ -4,14 +4,16 @@
   import Synchronization
   import UIKit
 
-  /// `ZOONK_LAYOUT_CAPTURE=1` (also a launch argument, `-ZOONK_LAYOUT_CAPTURE 1`) has the shared
-  /// pieces report what they laid out, and writes a capture of the screen whenever
-  /// `scripts/layout-capture.mts` asks: each part's frame in points, a text's first baseline, its
-  /// capitals and type role, each action's look, and the build the app came from. The web
-  /// checker reads it as it reads the web's. Without it,
-  /// every report is a no-op.
   enum LayoutCapture {
-    static let isOn = debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
+    static let folder = URL.documentsDirectory.appending(
+      path: "layout-capture", directoryHint: .isDirectory)
+
+    /// The switch a capture leaves in the container keeps it on across relaunches, except for UI
+    /// tests, which a shared simulator would otherwise run with the probes on.
+    static let isOn =
+      debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
+      || (!UITestConfiguration.isEnabled
+        && FileManager.default.fileExists(atPath: folder.appending(path: "on").path))
   }
 
   // MARK: - What the pieces report
@@ -25,6 +27,9 @@
       case part(LayoutPart)
       case action(String)
       case anchor(String)
+      case block(LayoutBlock)
+      case card
+      case flowRow
       case sectionText
       case surface
     }
@@ -40,6 +45,9 @@
       var order: Int
       var row: UUID?
       var surface: UUID?
+      var card: UUID?
+      var block: UUID?
+      var flowRow: UUID?
       var anchor: String?
       var frame: CGRect = .null
       var baseline: CGFloat?
@@ -59,6 +67,7 @@
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
       var disabled = false
+      var isCellControl = false
       /// A view of UIKit's inside this one, whose superviews are the views that really hold it: the
       /// scroll views and other clipping views that can cut it.
       weak var host: UIView?
@@ -79,6 +88,9 @@
   }
 
   extension EnvironmentValues {
+    @Entry var layoutBlockID: UUID?
+    @Entry var layoutCardID: UUID?
+    @Entry var layoutFlowRowID: UUID?
     @Entry var layoutRowID: UUID?
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
@@ -232,6 +244,75 @@
     }
   }
 
+  struct LayoutListCellProbe: UIViewRepresentable {
+    let margin: CGFloat?
+
+    final class Marker: UIView {
+      var margin: CGFloat?
+    }
+
+    func makeUIView(context: Context) -> Marker {
+      let view = Marker()
+      view.isUserInteractionEnabled = false
+      view.isAccessibilityElement = false
+      view.margin = margin
+      return view
+    }
+
+    func updateUIView(_ view: Marker, context: Context) {
+      view.margin = margin
+    }
+  }
+
+  struct LayoutBlockReporter: ViewModifier {
+    let block: LayoutBlock
+    let text: Text?
+
+    @Environment(\.layoutSurfaceID) private var surface
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+      if LayoutCapture.isOn {
+        content
+          .environment(\.layoutBlockID, id)
+          .environment(\.layoutFlowRowID, nil)
+          .probes { frame in
+            LayoutRegistry.shared.update(id, kind: .block(block)) {
+              $0.frame = frame
+              $0.surface = surface
+              $0.text = text
+            }
+          } host: { host in
+            LayoutRegistry.shared.update(id, kind: .block(block)) { $0.host = host }
+          }
+      } else {
+        content
+      }
+    }
+  }
+
+  struct LayoutFlowRowReporter: ViewModifier {
+    @Environment(\.layoutBlockID) private var block
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+      if LayoutCapture.isOn {
+        content
+          .environment(\.layoutFlowRowID, id)
+          .probes { frame in
+            LayoutRegistry.shared.update(id, kind: .flowRow) {
+              $0.block = block
+              $0.frame = frame
+            }
+          } host: { host in
+            LayoutRegistry.shared.update(id, kind: .flowRow) { $0.host = host }
+          }
+      } else {
+        content
+      }
+    }
+  }
+
   struct LayoutNestReporter: ViewModifier {
     @State private var id = UUID()
 
@@ -241,6 +322,8 @@
   }
 
   struct LayoutSectionTextReporter: ViewModifier {
+    let text: Text?
+
     @Environment(\.layoutSurfaceID) private var surface
     @State private var id = UUID()
 
@@ -251,6 +334,7 @@
             LayoutRegistry.shared.update(id, kind: .sectionText) {
               $0.frame = frame
               $0.surface = surface
+              $0.text = text
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .sectionText) { $0.host = host }
@@ -261,9 +345,30 @@
     }
   }
 
+  struct LayoutCardReporter: ViewModifier {
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+      if LayoutCapture.isOn {
+        content
+          .environment(\.layoutCardID, id)
+          .probes { frame in
+            LayoutRegistry.shared.update(id, kind: .card) { $0.frame = frame }
+          } host: { host in
+            LayoutRegistry.shared.update(id, kind: .card) { $0.host = host }
+          }
+      } else {
+        content
+      }
+    }
+  }
+
   struct LayoutRowReporter: ViewModifier {
     let piece: LayoutPiece
 
+    @Environment(\.layoutBlockID) private var block
+    @Environment(\.layoutCardID) private var card
+    @Environment(\.layoutFlowRowID) private var flowRow
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutNestID) private var nest
     @State private var id = UUID()
@@ -292,6 +397,9 @@
 
     private func update(_ change: (inout LayoutRegistry.Record) -> Void) {
       LayoutRegistry.shared.update(id, kind: .row(piece)) {
+        $0.card = card
+        $0.block = block
+        $0.flowRow = flowRow
         $0.surface = surface
         $0.nest = nest
         change(&$0)
@@ -304,6 +412,8 @@
     let text: Text?
     let words: Bool
 
+    @Environment(\.layoutBlockID) private var block
+    @Environment(\.layoutFlowRowID) private var flowRow
     @Environment(\.layoutRowID) private var row
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutTypeStyle) private var inherited
@@ -362,6 +472,8 @@
     private func update(_ change: (inout LayoutRegistry.Record) -> Void) {
       LayoutRegistry.shared.update(id, kind: .part(part)) {
         $0.row = row
+        $0.block = block
+        $0.flowRow = flowRow
         $0.surface = surface
         $0.inherited = inherited
         $0.text = text
@@ -375,6 +487,7 @@
 
   struct LayoutActionReporter: ViewModifier {
     let variant: String
+    var isCellControl = false
 
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutAnchor) private var anchor
@@ -390,6 +503,7 @@
               $0.surface = surface
               $0.anchor = anchor
               $0.disabled = !isEnabled
+              $0.isCellControl = isCellControl
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.host = host }
@@ -469,10 +583,6 @@
   enum LayoutCaptureRequests {
     private static var isStarted = false
 
-    static var folder: URL {
-      URL.documentsDirectory.appending(path: "layout-capture", directoryHint: .isDirectory)
-    }
-
     static func start() {
       guard !isStarted else { return }
       isStarted = true
@@ -491,6 +601,7 @@
     }
 
     private static func answer() {
+      let folder = LayoutCapture.folder
       let requestURL = folder.appending(path: "request.json")
 
       guard let data = try? Data(contentsOf: requestURL),
@@ -554,6 +665,7 @@
         "scenario": scenario,
         "screen": screen,
         "configuration": configuration(window),
+        "orientation": orientation(window),
         "unit": "pt",
         "scale": window.screen.scale,
         "activeSurface": writer.activeSurface,
@@ -561,6 +673,13 @@
         "build": buildStamp,
         "measured": LayoutCounts.of(elements),
       ]
+    }
+
+    private static func orientation(_ window: UIWindow) -> String {
+      let orientation = window.windowScene?.effectiveGeometry.interfaceOrientation
+      if orientation?.isLandscape == true { return "landscape" }
+      if orientation?.isPortrait == true { return "portrait" }
+      return "unknown"
     }
 
     private static func configuration(_ window: UIWindow) -> [String: Any] {
@@ -619,9 +738,23 @@
         }
     }
 
-    /// All of `rect` shows: inside the window's safe area and every view that clips it.
-    func shows(_ rect: CGRect, clips: [CGRect]) -> Bool {
-      ([window] + clips).allSatisfy { $0.insetBy(dx: -0.5, dy: -0.5).contains(rect) }
+    func shows(
+      _ rect: CGRect, clips: [CGRect], listCell: Bool = false, coveredBy: [CGRect] = []
+    ) -> Bool {
+      guard
+        !coveredBy.contains(where: { cover in
+          let overlap = rect.intersection(cover)
+          return !overlap.isNull && overlap.width > 0.5 && overlap.height > 0.5
+        })
+      else { return false }
+
+      return ([window] + clips).allSatisfy { clip in
+        let visible = clip.insetBy(dx: -0.5, dy: -0.5)
+        if listCell {
+          return visible.intersects(rect) && visible.minY <= rect.minY && rect.maxY <= visible.maxY
+        }
+        return visible.contains(rect)
+      }
     }
   }
 
@@ -677,8 +810,12 @@
 
     /// Whether all of `rect` is on the screen, so its pixels are all of its ink: `host` is a view
     /// inside it, whose superviews are what can cut it.
-    func shows(_ rect: CGRect, host: UIView?) -> Bool {
-      viewports.shows(rect, clips: LayoutViewports.clips(of: host, in: window))
+    func shows(
+      _ rect: CGRect, host: UIView?, listCell: Bool = false, coveredBy: [CGRect] = []
+    ) -> Bool {
+      viewports.shows(
+        rect, clips: LayoutViewports.clips(of: host, in: window), listCell: listCell,
+        coveredBy: coveredBy)
     }
 
     /// What differs from the region's most common color, in points; nil when nothing does.
@@ -746,6 +883,11 @@
   }
 
   enum LayoutHosts {
+    @MainActor
+    static func hidesContent(_ view: UIView) -> Bool {
+      view.isHidden || view.alpha == 0
+    }
+
     /// A record counts while its view is in the window and nothing holding it is hidden, as a list
     /// hides a row it keeps for reuse, and under a screen that covers the window, inside that
     /// screen. A view can leave the window, or stay under a cover, without `onDisappear`, and one
@@ -755,7 +897,7 @@
     @MainActor
     static func isOnScreen(_ host: UIView?, in window: UIWindow, top: UIView) -> Bool {
       guard let host, host.window === window,
-        !sequence(first: host, next: \.superview).contains(where: \.isHidden)
+        !sequence(first: host, next: \.superview).contains(where: hidesContent)
       else { return false }
       let covers = top.convert(top.bounds, to: window).contains(window.bounds)
       return !covers || host.isDescendant(of: top)
@@ -790,8 +932,10 @@
     struct Cell {
       let section: String
       let frame: CGRect
-      /// Where the cell's content ends: its frame less its trailing layout margin.
-      let contentEnd: CGFloat
+      let column: CGRect
+      let covers: [CGRect]
+      var contentStart: CGFloat { column.minX }
+      var contentEnd: CGFloat { column.maxX }
       /// The cell itself: its superviews are its list and what holds the list.
       let view: UIView
     }
@@ -799,29 +943,55 @@
     let cells: [Cell]
 
     init(window: UIWindow) {
-      var found: [Cell] = []
-      var listIndex = 0
+      var lists: [(UICollectionView, CGFloat?)] = []
+      var bars: [CGRect] = []
+      var seen = Set<ObjectIdentifier>()
 
       func visit(_ view: UIView) {
-        if let list = view as? UICollectionView, !list.isHidden, list.window != nil {
-          listIndex += 1
-
-          for cell in list.visibleCells {
-            guard let path = list.indexPath(for: cell) else { continue }
-            let frame = cell.convert(cell.bounds, to: window)
-            found.append(
-              Cell(
-                section: "list\(listIndex).section\(path.section)", frame: frame,
-                contentEnd: frame.maxX - cell.layoutMargins.right,
-                view: cell))
-          }
+        guard !LayoutHosts.hidesContent(view) else { return }
+        if let bar = view as? UINavigationBar, bar.window === window {
+          bars.append(bar.convert(bar.bounds, to: window))
+        }
+        if let marker = view as? LayoutListCellProbe.Marker,
+          let list = sequence(first: view, next: \.superview)
+            .compactMap({ $0 as? UICollectionView }).first,
+          seen.insert(ObjectIdentifier(list)).inserted
+        {
+          lists.append((list, marker.margin))
         }
 
         view.subviews.forEach(visit)
       }
 
       visit(window.topScreen)
-      cells = found
+      cells = lists.enumerated().flatMap { index, entry in
+        let (list, margin) = entry
+        let viewport = list.convert(list.bounds.inset(by: list.safeAreaInsets), to: window)
+        let supplementary =
+          list.collectionViewLayout.layoutAttributesForElements(in: list.bounds)?
+          .compactMap { attributes -> CGRect? in
+            guard attributes.representedElementCategory == .supplementaryView,
+              let kind = attributes.representedElementKind,
+              let view = list.supplementaryView(forElementKind: kind, at: attributes.indexPath),
+              !LayoutHosts.hidesContent(view)
+            else { return nil }
+            return view.convert(view.bounds, to: window)
+          } ?? []
+        let covers = bars + supplementary
+
+        return list.visibleCells.compactMap { cell -> Cell? in
+          guard let path = list.indexPath(for: cell) else { return nil }
+          let frame = cell.convert(cell.bounds, to: window)
+          let column =
+            margin.map {
+              frame.intersection(viewport).insetBy(dx: $0, dy: 0)
+            } ?? cell.convert(cell.bounds.inset(by: cell.layoutMargins), to: window)
+          return Cell(
+            section: "list\(index + 1).section\(path.section)", frame: frame,
+            column: column, covers: covers,
+            view: cell)
+        }
+      }
     }
 
     private init(cells: [Cell]) {
@@ -837,6 +1007,11 @@
       return cells.filter { $0.frame.contains(center) }.min {
         $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height
       }
+    }
+
+    func cell(holding host: UIView?) -> Cell? {
+      guard let host else { return nil }
+      return cells.last { host.isDescendant(of: $0.view) }
     }
   }
 
@@ -860,25 +1035,29 @@
 
       // A row the screen's bars or its edge cut is outside this frame, as a row scrolled away is:
       // what shows of it can't be told from the bar drawn over it.
-      let shownCells = cells.filter { picture.shows($0.frame, host: $0.view) }
-      let isCut = { (frame: CGRect, host: UIView?) in
-        guard let cell = cells.cell(containing: frame) else {
-          return !picture.shows(frame, host: host)
+      let shownCells = cells.filter {
+        picture.shows($0.frame, host: $0.view, listCell: true, coveredBy: $0.covers)
+      }
+      let isCut = { (record: LayoutRegistry.Record) in
+        guard let cell = cells.cell(holding: record.host) else {
+          return !picture.shows(record.frame, host: record.host)
+        }
+        if record.block != nil {
+          return !picture.shows(record.frame, host: record.host, coveredBy: cell.covers)
         }
         return !shownCells.cells.contains { $0.view === cell.view }
       }
       let cutRows = Set(
         onScreen.compactMap { entry -> UUID? in
           guard case .row = entry.record.kind else { return nil }
-          return isCut(entry.record.frame, entry.record.host) ? entry.id : nil
+          return isCut(entry.record) ? entry.id : nil
         })
       let shown = onScreen.filter { entry in
         switch entry.record.kind {
         case .row: !cutRows.contains(entry.id)
         case .part:
           entry.record.row.map { !cutRows.contains($0) }
-            ?? (cells.cell(containing: entry.record.frame) == nil
-              || !isCut(entry.record.frame, entry.record.host))
+            ?? (cells.cell(holding: entry.record.host) == nil || !isCut(entry.record))
         default: true
         }
       }
@@ -889,7 +1068,7 @@
       // anchors, which a state pair and the count of filled actions read by their surface.
       records = shown.filter {
         switch $0.record.kind {
-        case .row, .part, .sectionText: $0.record.surface == active
+        case .row, .part, .block, .sectionText: $0.record.surface == active
         default: true
         }
       }
@@ -926,12 +1105,20 @@
       let surface: UUID?
     }
 
+    private struct CardCell {
+      let id: UUID
+      let innerFrame: CGRect
+      let piece: LayoutPiece
+    }
+
     mutating func elements() -> [[String: Any]] {
       var out: [[String: Any]] = []
       var groupIDs: [String: String] = [:]
       var declaredRows: [UUID: Row] = [:]
       var cellRows: [String: Row] = [:]
       var rowsByCell: [String: [Row]] = [:]
+      var blockCells = Set<String>()
+      var rowsByFlow: [UUID: Row] = [:]
 
       func cellKey(_ cell: ListCells.Cell) -> String {
         "\(cell.section):\(Int(cell.frame.minY))"
@@ -942,7 +1129,39 @@
         guard case .row(let piece) = entry.record.kind else { return nil }
         return (entry.id, entry.record, piece)
       }
-      let inCells = declared.map { cells.cell(containing: $0.1.frame) }
+      let inCells = declared.map { cells.cell(holding: $0.1.host) }
+      let blocks = records.compactMap { entry -> (UUID, LayoutRegistry.Record, LayoutBlock)? in
+        guard case .block(let block) = entry.record.kind else { return nil }
+        return (entry.id, entry.record, block)
+      }
+      let blockPieces = Dictionary(
+        uniqueKeysWithValues: blocks.compactMap { id, _, block -> (UUID, LayoutPiece)? in
+          guard case .rows(let piece) = block else { return nil }
+          return (id, piece)
+        })
+      let blockRows = Dictionary(
+        grouping: declared.indices.filter { index in
+          let (_, record, piece) = declared[index]
+          return record.block.flatMap { blockPieces[$0] } == piece && record.card == nil
+        }
+      ) { declared[$0].1.block }
+      let scopedRows = Set(blockRows.values.joined())
+      let flowRows = LayoutFlowRows(
+        rows: Dictionary(
+          uniqueKeysWithValues: records.filter { $0.record.kind == .flowRow }.map {
+            ($0.id, $0.record)
+          }))
+      let cardFrames = Dictionary(
+        uniqueKeysWithValues: records.filter { $0.record.kind == .card }.map {
+          ($0.id, $0.record.frame)
+        })
+      let cardOfCell = Dictionary(
+        declared.indices.compactMap { index -> (String, CardCell)? in
+          let (_, record, piece) = declared[index]
+          guard let cell = inCells[index], let card = record.card, let frame = cardFrames[card]
+          else { return nil }
+          return (cellKey(cell), CardCell(id: card, innerFrame: frame, piece: piece))
+        }, uniquingKeysWith: { first, _ in first })
       // A fold's open rows are a group of their own in their section, as the web's are.
       let nestOfCell = Dictionary(
         declared.indices.compactMap { index -> (String, UUID)? in
@@ -970,7 +1189,15 @@
       }
 
       func groupKey(_ cell: ListCells.Cell) -> String {
-        nestOfCell[cellKey(cell)].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+        let key = cellKey(cell)
+        let section = nestOfCell[key].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
+        guard let card = cardOfCell[key] else { return section }
+        let cardGroup = card.piece == .choiceList ? card.piece.rawValue : card.id.uuidString
+        return "\(section).card.\(cardGroup)"
+      }
+
+      func contentEnd(_ cell: ListCells.Cell) -> CGFloat {
+        cardOfCell[cellKey(cell)]?.innerFrame.maxX ?? cell.contentEnd
       }
 
       func sectionGroup(_ cell: ListCells.Cell, piece: String) -> String {
@@ -978,7 +1205,7 @@
         let inGroup = cells.cells.filter { $0.section == cell.section && groupKey($0) == key }
         return group(
           key, piece: piece, frames: inGroup.map(\.frame),
-          endEdge: inGroup.map(\.contentEnd).max() ?? cell.frame.maxX, source: nil)
+          endEdge: inGroup.map(contentEnd).max() ?? cell.frame.maxX, source: nil)
       }
 
       let columns = Dictionary(grouping: cells.cells, by: \.section).mapValues {
@@ -997,7 +1224,9 @@
         var frame = cell.frame
 
         for next in column[(index + 1)...] {
-          guard !around.contains(groupKey(next)), next.frame.minY - frame.maxY <= 0.5 else { break }
+          guard nestOfCell[cellKey(next)] != nil, !around.contains(groupKey(next)),
+            next.frame.minY - frame.maxY <= 0.5
+          else { break }
           frame = frame.union(next.frame)
         }
 
@@ -1022,13 +1251,16 @@
         }
       }
 
-      let declaredPerCell = Dictionary(grouping: inCells.compactMap { $0.map(cellKey) }) { $0 }
-        .mapValues(\.count)
-      let outside = declared.indices.filter { inCells[$0] == nil }
+      let native = declared.indices.filter { !scopedRows.contains($0) }
+      let declaredPerCell = Dictionary(grouping: native.compactMap { inCells[$0].map(cellKey) }) {
+        $0
+      }.mapValues(\.count)
+      let outside = native.filter { inCells[$0] == nil }
       let stacks = LayoutStacks.groups(outside.map { declared[$0].1.frame })
 
-      for (index, (id, record, piece)) in declared.enumerated() {
+      for index in native {
         guard let cell = inCells[index] else { continue }
+        let (id, record, piece) = declared[index]
         let groupID = sectionGroup(cell, piece: piece.rawValue)
         let row = Row(
           id: "\(groupID).r\(out.count)", group: groupID, frame: record.frame,
@@ -1036,9 +1268,47 @@
         declaredRows[id] = row
         // A cell with one declared row is that row; nested rows in a cell keep their own frames.
         let alone = declaredPerCell[cellKey(cell)] == 1
+        let rowBounds = cardOfCell[cellKey(cell)] == nil ? held(cell) : cell.frame
         addRow(
-          row, piece: piece.rawValue, bounds: alone ? held(cell) : record.frame,
-          endEdge: cell.contentEnd, flow: cell.section, stacked: record.stacked, cell: cell)
+          row, piece: piece.rawValue, bounds: alone ? rowBounds : record.frame,
+          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked, cell: cell)
+      }
+
+      for (id, record, block) in blocks {
+        let members = blockRows[id, default: []]
+        let cell = cells.cell(holding: record.host)
+
+        guard case .rows(let piece) = block else {
+          guard picture.shows(record.frame, host: record.host, coveredBy: cell?.covers ?? [])
+          else { continue }
+          out.append(pageBlock(block, record: record, cell: cell, index: out.count))
+          if let cell { blockCells.insert(cellKey(cell)) }
+          continue
+        }
+
+        guard !members.isEmpty else { continue }
+        if let cell { blockCells.insert(cellKey(cell)) }
+
+        let key = id.uuidString
+        let groupID = group(
+          key, piece: piece.rawValue, frames: [record.frame],
+          endEdge: record.frame.maxX, source: "piece")
+
+        for index in members {
+          let (id, record, _) = declared[index]
+          let row = Row(
+            id: "\(groupID).r\(out.count)", group: groupID, frame: record.frame,
+            surface: record.surface)
+          declaredRows[id] = row
+          let enclosing = flowRows.enclosing(record)
+          let bounds = enclosing?.frame ?? record.frame
+          if let enclosing {
+            rowsByFlow[enclosing.id] = row
+          }
+          addRow(
+            row, piece: piece.rawValue, bounds: bounds, endEdge: bounds.maxX,
+            flow: key, stacked: record.stacked, cell: nil)
+        }
       }
 
       for (stackIndex, members) in stacks.enumerated() {
@@ -1064,6 +1334,9 @@
       /// surface (a chevron a modifier puts beside the row), else its cell.
       func rowOf(_ record: LayoutRegistry.Record) -> Row? {
         if let id = record.row, let row = declaredRows[id] { return row }
+        if let enclosing = flowRows.enclosing(record), let row = rowsByFlow[enclosing.id] {
+          return row
+        }
 
         let center = CGPoint(x: record.frame.midX, y: record.frame.midY)
         let level = { (row: Row) in row.frame.minY <= center.y && center.y <= row.frame.maxY }
@@ -1095,6 +1368,7 @@
 
       let surfaces = surfaces
       var seenParts = Set<String>()
+      var controlCells = Set<String>()
 
       for (index, (id, record)) in records.enumerated() {
         switch record.kind {
@@ -1122,10 +1396,15 @@
           }
           out.append(element)
         case .action(let variant):
+          if record.isCellControl, let host = record.host,
+            let cell = cells.cells.last(where: { host.isDescendant(of: $0.view) })
+          {
+            controlCells.insert(cellKey(cell))
+          }
           let control: [String: Any] = [
             "id": "control\(index)", "piece": "page", "part": "control",
             "group": NSNull(), "row": NSNull(), "bounds": Self.bounds(record.frame),
-            "ink": Self.bounds(record.frame), "variant": "button",
+            "ink": Self.bounds(record.frame), "variant": record.isCellControl ? variant : "button",
             "surface": record.surface.flatMap { surfaces[$0] } ?? "page",
           ]
           out.append(control)
@@ -1156,12 +1435,14 @@
             "row": NSNull(), "bounds": Self.bounds(record.frame), "ink": "not measured",
             "anchor": name, "name": name,
           ])
-        case .row, .sectionText:
+        case .row, .block, .card, .flowRow, .sectionText:
           continue
         }
       }
 
-      let systemEnds = systemEnds(rowsByCell: rowsByCell, cellKey: cellKey)
+      let systemEnds = systemEnds(
+        rowsByCell: rowsByCell, compoundCells: Set(cardOfCell.keys).union(blockCells),
+        cellKey: cellKey)
       let nativeEndRows = Set(
         systemEnds.compactMap { end in
           end["ink"] is [Double] ? end["row"] as? String : nil
@@ -1173,16 +1454,18 @@
         return nativeEndRows.contains(row)
       }
       out.append(contentsOf: systemEnds)
-      let sectionText = Set(
-        records.compactMap { entry -> String? in
+      let sectionText = Dictionary(
+        records.compactMap { entry -> (String, LayoutRegistry.Record)? in
           guard entry.record.kind == .sectionText, let host = entry.record.host,
             let cell = cells.cells.last(where: { host.isDescendant(of: $0.view) })
           else { return nil }
-          return cellKey(cell)
-        })
+          return (cellKey(cell), entry.record)
+        }, uniquingKeysWith: { first, _ in first })
       out.append(
         contentsOf: otherCells(
-          reported: Set(rowsByCell.keys), sectionText: sectionText, groups: groupIDs,
+          reported: Set(rowsByCell.keys).union(controlCells).union(blockCells),
+          sectionText: sectionText,
+          groups: groupIDs,
           cellKey: cellKey))
       let slots = Self.keptSlots(out)
 
@@ -1207,6 +1490,31 @@
         }
         return row
       }
+    }
+
+    private func pageBlock(
+      _ block: LayoutBlock, record: LayoutRegistry.Record, cell: ListCells.Cell?, index: Int
+    ) -> [String: Any] {
+      let frame = Self.bounds(record.frame)
+      var element: [String: Any] = [
+        "id": "block\(index)", "piece": "page", "group": NSNull(), "row": NSNull(),
+        "bounds": frame, "ink": frame,
+      ]
+      if block == .card {
+        element["part"] = "fill"
+        element["kind"] = "box"
+        element["name"] = "card"
+        if let cell,
+          record.frame.minX < cell.contentStart - 1 || record.frame.maxX > cell.contentEnd + 1
+        {
+          element["column"] = [Self.round(cell.contentStart), Self.round(cell.contentEnd)]
+        }
+      } else {
+        element["part"] = "text"
+        element["textRole"] = "title"
+        element["text"] = record.text.flatMap(Self.words)
+      }
+      return element
     }
 
     /// A row with no chevron keeps the room its group's chevrons take, the gap before them
@@ -1358,13 +1666,16 @@
     /// room is read on the right only, so a right-to-left row's end is "not measured" (no language
     /// the app ships is right to left).
     private mutating func systemEnds(
-      rowsByCell: [String: [Row]], cellKey: (ListCells.Cell) -> String
+      rowsByCell: [String: [Row]], compoundCells: Set<String>, cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
       let glyphLimit = UIFontMetrics(forTextStyle: .body).scaledValue(
         for: 24, compatibleWith: window.traitCollection)
 
       return cells.cells.compactMap { cell in
-        guard let rows = rowsByCell[cellKey(cell)], !rows.isEmpty else { return nil }
+        let key = cellKey(cell)
+        guard !compoundCells.contains(key), let rows = rowsByCell[key], !rows.isEmpty else {
+          return nil
+        }
 
         let contentEnd = records.filter {
           if case .part(let part) = $0.record.kind, part != .holder {
@@ -1382,7 +1693,7 @@
           x: contentEnd + 1, y: row.frame.minY, width: cell.contentEnd - contentEnd + 1,
           height: row.frame.height)
         let read = LayoutSystemEnd.read(
-          room: room, shown: picture.shows(cell.frame, host: cell.view),
+          room: room, shown: true,
           ink: picture.ink(in: room), glyphLimit: glyphLimit,
           rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
 
@@ -1415,21 +1726,25 @@
     }
 
     private func otherCells(
-      reported: Set<String>, sectionText: Set<String>, groups: [String: String],
+      reported: Set<String>, sectionText: [String: LayoutRegistry.Record], groups: [String: String],
       cellKey: (ListCells.Cell) -> String
     ) -> [[String: Any]] {
       cells.cells.filter { !reported.contains(cellKey($0)) }.enumerated().compactMap {
         index, cell in
         let group = groups[cell.section]
-        if sectionText.contains(cellKey(cell)) {
-          guard let group else { return nil }
-          return [
-            "id": "\(group).s\(index)", "piece": LayoutPiece.listGroup.rawValue,
-            "part": "section-text", "group": group, "row": NSNull(),
+        if let text = sectionText[cellKey(cell)] {
+          let ink = picture.shows(text.frame, host: text.host) ? picture.ink(in: text.frame) : nil
+          var element: [String: Any] = [
+            "id": group.map { "\($0).s\(index)" } ?? "s\(index)",
+            "piece": LayoutPiece.listGroup.rawValue,
+            "part": "section-text", "group": group ?? NSNull(), "row": NSNull(),
             "bounds": Self.bounds(cell.frame),
-            "ink": picture.ink(in: cell.frame).map(Self.bounds) ?? NSNull(),
+            "column": [Self.round(cell.contentStart), Self.round(cell.contentEnd)],
+            "ink": ink.map(Self.bounds) ?? "not measured",
             "flow": cell.section, "gapBefore": 0, "margins": [0, 0], "name": "section text",
           ]
+          element["text"] = text.text.flatMap(Self.words)
+          return element
         }
 
         return [
@@ -1490,6 +1805,25 @@
         return .unreadable(clipped: false)
       }
       return .glyph(ink)
+    }
+  }
+
+  struct LayoutFlowRows {
+    let rows: [UUID: LayoutRegistry.Record]
+
+    func enclosing(_ record: LayoutRegistry.Record) -> (id: UUID, frame: CGRect)? {
+      if let id = record.flowRow, let row = rows[id] {
+        return (id, row.frame)
+      }
+
+      guard let block = record.block,
+        let (id, row) = rows.first(where: {
+          $0.value.block == block
+            && $0.value.frame.insetBy(dx: -0.5, dy: -0.5).contains(record.frame)
+        })
+      else { return nil }
+
+      return (id, row.frame)
     }
   }
 

@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,6 +24,7 @@ import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -151,10 +151,10 @@ class MatchQuestionScreenshots {
         }
         if (check) {
             rule.onAllNodes(hasText("Check") and isEnabled()).fetchSemanticsNodes().firstOrNull()?.let {
-                rule.onNode(hasText("Check") and isEnabled()).performClick()
+                rule.onNode(hasText("Check") and isEnabled()).tapForRender()
             }
         }
-        if (dontKnow) rule.onNode(hasText("I don't know yet") and hasClickAction()).performClick()
+        if (dontKnow) rule.onNode(hasText("I don't know yet") and hasClickAction()).tapForRender()
         // A wrong try's cue outlasts its shake, which is all idling waits for.
         if (settle) rule.mainClock.advanceTimeBy(CUE) else rule.mainClock.advanceTimeBy(FRAME * 4)
         if (settle) rule.waitForIdle()
@@ -163,7 +163,7 @@ class MatchQuestionScreenshots {
     }
 
     private fun tap(text: String) {
-        rule.onNode(hasClickAction() and hasText(text, substring = true)).performScrollTo().performClick()
+        rule.onNode(hasClickAction() and hasText(text, substring = true)).performScrollTo().tapForRender()
         rule.mainClock.advanceTimeBy(FRAME)
     }
 

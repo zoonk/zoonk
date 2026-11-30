@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -9,7 +10,7 @@ import { saveMissions } from "./study-day";
 
 async function seedDueWords(userId: string) {
   const organization = await aiOrganizationFixture();
-  const suffix = crypto.randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
 
   const [rent, deposit] = await Promise.all(
     [`rent${suffix}`, `deposit${suffix}`].map((word) =>

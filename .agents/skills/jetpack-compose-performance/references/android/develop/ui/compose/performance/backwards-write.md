@@ -8,7 +8,7 @@ Compose executes a frame in three strictly ordered, forward-flowing phases:
 Whenever a Compose `State` is **read** during any phase, Compose automatically
 **records a dependency** between that state and the corresponding phase.
 
----
+*** ** * ** ***
 
 ## What makes a write "backwards"?
 
@@ -32,17 +32,17 @@ crashes, but they are inefficient and can harm app performance in several ways:
 
 State changes should always flow **forward** through the phases:
 
-| **Read Phase**                                   | **Write Context**                                                                                                    | **Acceptable?**              | **Why**                                                                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layout** (`Modifier.offset { }`)               | **Composition**                                                                                                      | Yes                          | Composition updates the state → Layout reads it later in the same frame without recomposing.                                                                                        |
-| **Draw** (`graphicsLayer { }`, `drawBehind { }`) | **Composition**                                                                                                      | Yes                          | Composition updates the state → Draw reads it in the final phase. Composition and Layout are skipped entirely.                                                                      |
-| **Draw**                                         | **Layout**                                                                                                           | Yes                          | Layout updates the state, and draw reads it, valid flow.                                                                                                                            |
-| **Composition**                                  | Event Callback (`onClick`, `onValueChange`) driving state change. **Note**: layout callbacks do not count as events. | Yes                          | An event mutates state that is used to drive composition. If the event happens out-of-frame (not in Composition, Layout or Draw), this is valid.                                    |
-| **Composition**                                  | Coroutine (`LaunchedEffect`)                                                                                         | Yes - with caution           | Asynchronously updates state in response to lifecycle/events. Writes from effects can be valid, but can point to inefficient state layering. They should be avoided where possible. |
-| **Placement (In Layout)**                        | **Measure (In Layout)**                                                                                              | Yes                          | In Layout, updating the state then reading that state in placement is acceptable.                                                                                                   |
-| **Measure (In Layout)**                          | **Placement (In Layout)**                                                                                            | **No - backwards write**     | Writing to state in placement that's then further in the read state, causes remeasure loop.                                                                                         |
-| **Composition**                                  | **Layout** (`onSizeChanged`, `LayoutModifier`)                                                                       | **No** - **Backwards write** | Layout invalidates Composition → Recomposition loop.                                                                                                                                |
-| **Composition**                                  | **Draw** (`drawWithContent`, `Canvas`)                                                                               | **No - Backwards write**     | Draw invalidates Composition → Recomposition loop.                                                                                                                                  |
+| **Read Phase** | **Write Context** | **Acceptable?** | **Why** |
+|---|---|---|---|
+| **Layout** (`Modifier.offset { }`) | **Composition** | Yes | Composition updates the state → Layout reads it later in the same frame without recomposing. |
+| **Draw** (`graphicsLayer { }`, `drawBehind { }`) | **Composition** | Yes | Composition updates the state → Draw reads it in the final phase. Composition and Layout are skipped entirely. |
+| **Draw** | **Layout** | Yes | Layout updates the state, and draw reads it, valid flow. |
+| **Composition** | Event Callback (`onClick`, `onValueChange`) driving state change. **Note**: layout callbacks do not count as events. | Yes | An event mutates state that is used to drive composition. If the event happens out-of-frame (not in Composition, Layout or Draw), this is valid. |
+| **Composition** | Coroutine (`LaunchedEffect`) | Yes - with caution | Asynchronously updates state in response to lifecycle/events. Writes from effects can be valid, but can point to inefficient state layering. They should be avoided where possible. |
+| **Placement (In Layout)** | **Measure (In Layout)** | Yes | In Layout, updating the state then reading that state in placement is acceptable. |
+| **Measure (In Layout)** | **Placement (In Layout)** | **No - backwards write** | Writing to state in placement that's then further in the read state, causes remeasure loop. |
+| **Composition** | **Layout** (`onSizeChanged`, `LayoutModifier`) | **No** - **Backwards write** | Layout invalidates Composition → Recomposition loop. |
+| **Composition** | **Draw** (`drawWithContent`, `Canvas`) | **No - Backwards write** | Draw invalidates Composition → Recomposition loop. |
 
 ## Phase combinations: Backwards versus forward
 
@@ -54,6 +54,7 @@ resolve them.
 - **What happens** : Composition reads `componentHeight` to determine what UI to emit. Later in the frame, the Layout phase measures or places views and writes a new value to `componentHeight` (for example, using `onSizeChanged`, `onGloballyPositioned`, or custom `LayoutModifier`).
 - **Result** : Modifying `componentHeight` in Layout invalidates the Composition phase that was just completed. Note that `onSizeChanged` reports size after the layout measurement pass completes. If the updated state value stabilizes on the next pass, the recomposition may halt after **one extra
   frame** ; however, if the new value continues to alter the size, it results in an infinite frame loop. Furthermore, `onGloballyPositioned` runs after both layout and placement, making state writes inside it even more susceptible to continuous recomposition and relayout loops across consecutive frames.
+
 
 ```kotlin
 // ❌ BAD: Read in Composition, Written in Layout (onSizeChanged)
@@ -118,6 +119,7 @@ fun GoodAspectRatioImage(
 - **What happens** : State is read in the Composable body (Composition phase), but mutated inside `Modifier.drawWithContent`, `Modifier.drawBehind`, or `Canvas` (Draw phase).
 - **Result**: Draw phase mutates state → Composition invalidated → endless loop.
 
+
 ```kotlin
 // ❌ BAD: Read in Composition, Written in Draw ()
 @Composable
@@ -141,6 +143,7 @@ fun BadBackwardsWriteDraw() {
 
 - **What happens** : Reading `count` in composable function, and modifying `count` directly in another composables content slot after reading it.
 - **Result**: The snapshot system records the read and subsequent write within the same composition pass, immediately invalidating the current scope.
+
 
 ```kotlin
 // ❌ BAD: Direct write in Composable body after read
@@ -168,7 +171,7 @@ fun OkCounter() {
 > [!NOTE]
 > **Note:** A backwards write strictly requires a state read to precede the state write (`Read -> Write`). Assigning to a `MutableState` at the start of a composable before any read occurs (`Write -> Read`, or writing in Composition and reading later in the Draw phase) is not a backwards write. However, wrapping a synchronous value in `remember { mutableStateOf(...) }` only to overwrite it immediately in Composition adds unnecessary `MutableState` and slot table overhead (and risks becoming a backwards write if a read is later added before the assignment)---prefer a plain local `val` or read the value directly in the target phase.
 
----
+*** ** * ** ***
 
 ## Key rules to prevent backwards writes
 

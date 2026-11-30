@@ -1,7 +1,6 @@
 import { type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type toLevelLabels } from "../../../../../core/src/language/level-test/level-test-rules";
-import { type ExplanationView } from "../../../../../core/src/view-models/explain/explanation-contract";
 import {
   type OnboardingAnswerInput,
   type OnboardingOwnLevel,
@@ -72,24 +71,19 @@ export type SeedGoal = {
   status?: GoalStatus;
   course: SeedCourse;
   exam?: string;
-  prompt: string;
+  prompt: SeedText;
   title: SeedText;
   details: Pick<
     UnderstoodGoal,
-    | "examName"
-    | "examTarget"
-    | "examYear"
-    | "institution"
-    | "purpose"
-    | "reason"
-    | "targetCourse"
-    | "targetScore"
+    "examName" | "examTarget" | "examYear" | "institution" | "purpose" | "targetScore"
   > & {
     answered?: OnboardingAnswerInput["question"][];
     level?: OnboardingOwnLevel | CefrLevel | `${CefrLevel}+`;
-    levelNote?: UnderstoodGoal["level"];
+    levelNote?: SeedText;
+    reason?: SeedText;
+    targetCourse?: SeedText;
     skillLevels?: ReturnType<typeof toLevelLabels>;
-    question?: ExplanationView["question"];
+    question?: SeedText;
   };
   targetDate?: Date;
   dailyMinutes: number;
@@ -168,6 +162,7 @@ export type SeedLearner = {
   isAnonymous?: boolean;
   plus?: boolean;
   language: SeedLanguage;
+  wordsLanguage?: SeedLanguage;
   timeZone: string;
   buddy?: { kind: BuddyKind; name: string; glasses: BuddyGlasses };
   goal: SeedGoal;
@@ -180,7 +175,7 @@ export type SeedLearner = {
   session: { finished: number; started?: boolean } | null;
   history: SeedHistory;
   brainPower: number;
-  memory: { category: MemoryCategory; statement: string; origin: MemoryOrigin }[];
+  memory: { category: MemoryCategory; statement: SeedText; origin: MemoryOrigin }[];
   /** A boss badge names its boss's plan item by the day it was fought (`bossDay`). */
   milestones: { kind: MilestoneKind; key: string; day: Day; shown: boolean; bossDay?: Day }[];
   languageHistory?: SeedLanguageHistory;

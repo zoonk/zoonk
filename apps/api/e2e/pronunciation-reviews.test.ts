@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -29,7 +30,7 @@ async function learnerWithReviews(userId: string) {
       audioUrl: "https://audio.test/rent.mp3",
       organizationId: organization.id,
       targetLanguage: "en",
-      word: `rent-${randomUUID().slice(0, 8)}`,
+      word: `rent-${uniqueTag()}`,
     }),
     wordFixture({ organizationId: organization.id, targetLanguage: "en" }),
   ]);

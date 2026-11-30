@@ -140,6 +140,7 @@ export type Capture = {
   version: 1 | 2;
   /** Measurements completed, including when a screen has no matching text or controls. */
   measuredRules?: PageRule[];
+  measured?: { parts: number; notMeasured: number };
   notMeasurable?: Partial<Record<PageRule, string>>;
   platform: "android" | "apple" | "web";
   scenario: string | null;

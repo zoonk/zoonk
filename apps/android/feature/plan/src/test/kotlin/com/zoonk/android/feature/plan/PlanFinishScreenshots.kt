@@ -13,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -27,6 +26,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.languageAimOf
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -161,8 +161,8 @@ class PlanFinishScreenshots {
         val count = "2 topics not in your plan"
         compose.onNodeWithText(count).assertExists()
         write("plan-topics-left-out-$name", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNode(hasText(count) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNode(hasText(count) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
+        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
         compose.onNodeWithText(topics.last()).assertExists()
         write("plan-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }

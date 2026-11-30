@@ -3,6 +3,7 @@ import { request } from "@playwright/test";
 import { skillOutlineSchema } from "@zoonk/core/lookahead/skill-outline-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -19,7 +20,7 @@ const PAYMENT_REQUIRED = 402;
 async function createFarGoal({ userId }: { userId: string }) {
   const [goal, course, skill] = await Promise.all([
     goalFixture({ timezone: "UTC", title: "Learn statistics", userId }),
-    courseFixture({ language: "en", title: `Statistics ${randomUUID().slice(0, 6)}` }),
+    courseFixture({ language: "en", title: `Statistics ${uniqueTag(6)}` }),
     skillFixture({ level: "beginner" }),
   ]);
 

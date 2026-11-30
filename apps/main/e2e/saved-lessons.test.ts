@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -17,7 +18,7 @@ import { openAs, waitForLessonStart } from "./study-day";
 
 /** A learner whose plan has two one-screen lessons in one chapter, the first already finished. */
 async function createLearner() {
-  const suffix = randomUUID().slice(0, 6);
+  const suffix = uniqueTag(6);
 
   const [user, chapter, first, second] = await Promise.all([
     createE2EUser(getBaseURL()),
@@ -232,7 +233,7 @@ test.describe("Saved lessons", () => {
     browser,
   }) => {
     const { chapter, finished, goal, unfinished, user } = await createLearner();
-    const goneTitle = `A lesson taken down ${randomUUID().slice(0, 6)}`;
+    const goneTitle = `A lesson taken down ${uniqueTag(6)}`;
 
     await prisma.savedLesson.createMany({
       data: [
@@ -404,10 +405,7 @@ test.describe("Saved lessons", () => {
   test("switching goals on Saved lessons lists only the new goal's saves", async ({ browser }) => {
     const { finished, goal, user } = await createLearner();
 
-    const other = await goalFixture({
-      title: `Learn to cook ${randomUUID().slice(0, 6)}`,
-      userId: user.id,
-    });
+    const other = await goalFixture({ title: `Learn to cook ${uniqueTag(6)}`, userId: user.id });
 
     await Promise.all([
       planFixture({ goalId: other.id }),
