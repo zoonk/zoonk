@@ -8,6 +8,8 @@ import XCTest
 /// Review pictures of a screen this build can't play, in a lesson and in mistake practice, and of a
 /// practice with nothing open, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/UnsupportedStepShots`.
+/// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the light phone pictures are also measured into the
+/// folder's `measured/`, as `pr:media adopt` takes a render.
 @MainActor
 final class UnsupportedStepShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -50,6 +52,7 @@ final class UnsupportedStepShots: XCTestCase {
     _ screen: some View, scheme: ColorScheme, size: DynamicTypeSize,
     server: UnsupportedStepServer = UnsupportedStepServer(), to file: URL
   ) async throws {
+    let shot = file.deletingPathExtension().lastPathComponent
     let dependencies = AppDependencies(
       clients: APIClientFactory(
         baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
@@ -80,7 +83,30 @@ final class UnsupportedStepShots: XCTestCase {
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
     try XCTUnwrap(image.pngData()).write(to: file)
+
+    if !onMac, scheme == .light, size == .large {
+      try measure(
+        shot.replacingOccurrences(of: ".light", with: ""), in: file.deletingLastPathComponent())
+    }
+
     window.isHidden = true
+  }
+
+  private func measure(_ name: String, in folder: URL) throws {
+    guard LayoutCapture.isOn else { return }
+
+    let shot = "unsupported-\(name)"
+    let measured = folder.appending(path: "measured")
+    try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)
+    var capture = LayoutCaptureWriter.capture(
+      scenario: shot, screen: shot, picture: measured.appending(path: "\(shot)-phone-light.png"))
+    XCTAssertNil(capture["error"], "\(shot): \(capture["error"] ?? "")")
+
+    var picture = try XCTUnwrap(capture["picture"] as? [String: Any])
+    picture["build"] = capture["build"]
+    capture["picture"] = picture
+    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
+      .write(to: measured.appending(path: "\(shot)-phone-light.json"))
   }
 }
 
