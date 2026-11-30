@@ -28,15 +28,6 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
     }
   }
 
-  struct Lesson: Decodable, Equatable, Identifiable, Sendable {
-    let lessonId: String
-    let minutes: Int
-    let state: GoalChapter.Lesson.State
-    let title: String
-
-    var id: String { lessonId }
-  }
-
   struct Mistake: Decodable, Equatable, Identifiable, Sendable {
     enum Skill: String, Decodable, Sendable {
       case listening, speaking, words, writing
@@ -86,7 +77,7 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
   let conversation: Conversation?
   let goalId: String?
   let grammarTips: [Tip]
-  let lessons: [Lesson]
+  let lessons: [GoalChapter.Lesson]
   let mistakes: [Mistake]
   let pattern: Pattern?
   let pronunciation: Pronunciation?
@@ -114,6 +105,7 @@ extension GoalContentAPI {
 struct LanguageUnitScreen: View {
   @Environment(GoalContentStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   @State private var isReporting = false
 
   let chapterId: String
@@ -121,11 +113,16 @@ struct LanguageUnitScreen: View {
   var body: some View {
     if let summary = learner.summary.value {
       let unit = store.unit(goalId: summary.shownGoal?.id, chapterId: chapterId)
+      // Only to tell whether this is the plan's current unit, as main's page asks.
+      let plan = summary.shownGoal.map { plans.plan(goalId: $0.id) }
+      let resources: [any CachedResource] = plan.map { [unit, $0] } ?? [unit]
 
       Group {
         switch unit.state {
         case .loaded(let value):
-          LanguageUnitContent(unit: value)
+          LanguageUnitContent(
+            unit: value,
+            isCurrentUnit: plan?.value?.plan.nextChapter?.chapterId == chapterId)
         case .failed(.notFound), .empty:
           StateMessage {
             Label {
@@ -189,20 +186,24 @@ struct LanguageUnitScreen: View {
         context: FeedbackContext(contentID: chapterId, contentKind: .chapter, screen: "unit"),
         isReport: true
       )
-      .loads(unit)
+      .loads(resources)
     }
   }
 }
 
-private struct LanguageUnitContent: View {
+struct LanguageUnitContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.legibilityWeight) private var legibilityWeight
   /// Above the split: folding iPhone Duo recreates its panes, and the call's picker is in one.
   @State private var callMinutes: Int?
   @State private var callSetup = PracticeCallSetup()
+  /// Above the split too, so folding keeps the lessons the plan leaves out open.
+  @State private var showsLeftOut: Bool?
   @ScaledMetric(relativeTo: .body) private var markSize = 14.0
 
   let unit: LanguageUnit
+  /// The plan's current unit: only there does the next lesson stand out, as on main.
+  let isCurrentUnit: Bool
 
   var body: some View {
     PaneSplit(primaryShare: 0.55) {
@@ -266,30 +267,7 @@ private struct LanguageUnitContent: View {
     }
 
     if !lessons.isEmpty {
-      Section {
-        ForEach(Array(lessons.enumerated()), id: \.element.id) { index, lesson in
-          Button {
-            router.open(.lesson(lessonId: lesson.lessonId))
-          } label: {
-            LessonRow(
-              lesson: GoalChapter.Lesson(
-                lessonId: lesson.lessonId, minutes: lesson.minutes,
-                state: lesson.state, title: lesson.title),
-              number: index + 1)
-          }
-          .currentRow(lesson.state == .next)
-        }
-      } header: {
-        SectionTitle(
-          Text("Lessons", tableName: "Plan", comment: "Section of a chapter's lessons")
-        ) {
-          Text(
-            "\(done) of \(lessons.count)", tableName: "Plan",
-            comment: "Lessons done of the chapter's lessons"
-          )
-          .monospacedDigit()
-        }
-      }
+      LessonListSection(lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut)
     }
 
     if !unit.unit.objectives.isEmpty {
@@ -584,9 +562,10 @@ private struct LanguageUnitContent: View {
     }
   }
 
-  /// Where the unit sits, then its lessons and their time; the lesson list counts how many are done.
+  /// Where the unit sits, then the plan's lessons and their time; the lesson list counts how many
+  /// are done.
   private var facts: [String] {
-    let lessons = unit.lessons
+    let lessons = planLessons(unit.lessons)
     let minutes = lessons.reduce(0) { $0 + $1.minutes }
 
     return [

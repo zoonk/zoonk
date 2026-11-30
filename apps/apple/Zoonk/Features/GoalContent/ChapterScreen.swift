@@ -106,6 +106,8 @@ private struct ChapterContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(GoalContentStore.self) private var store
   @State private var practicing = VisitRequest<PracticeEnd>()
+  /// Above the split, which folding iPhone Duo draws again.
+  @State private var showsLeftOut: Bool?
 
   let goal: LearnerGoal
   let chapter: GoalChapter
@@ -168,25 +170,7 @@ private struct ChapterContent: View {
   @ViewBuilder
   private var lessonsSection: some View {
     if !lessons.isEmpty {
-      Section {
-        ForEach(Array(lessons.enumerated()), id: \.element.id) { index, lesson in
-          Button {
-            router.open(.lesson(lessonId: lesson.lessonId))
-          } label: {
-            LessonRow(lesson: lesson, number: index + 1)
-          }
-          .currentRow(lesson.state == .next)
-        }
-      } header: {
-        SectionTitle(Text("Lessons", tableName: "Plan", comment: "Section of a chapter's lessons"))
-        {
-          Text(
-            "\(done) of \(lessons.count)", tableName: "Plan",
-            comment: "Lessons done of the chapter's lessons"
-          )
-          .monospacedDigit()
-        }
-      }
+      LessonListSection(lessons: lessons, showsLeftOut: $showsLeftOut)
     }
   }
 
@@ -250,8 +234,10 @@ private struct ChapterContent: View {
     }
   }
 
-  /// Where the chapter sits, then its lessons and their time; the lesson list counts how many are done.
+  /// Where the chapter sits, then the plan's lessons and their time; the lesson list counts how
+  /// many are done.
   private var facts: [String] {
+    let lessons = planLessons(lessons)
     let minutes = lessons.reduce(0) { $0 + $1.minutes }
     let place = String(
       localized: "Chapter \(chapter.chapter.position)", table: "Plan",
@@ -303,45 +289,6 @@ private struct ChapterContent: View {
 private enum PracticeEnd {
   case opened(AppRoute)
   case note(String)
-}
-
-/// Main's lesson list row: numbered in the chapter or unit, its minutes at the trailing edge.
-struct LessonRow: View {
-  let lesson: GoalChapter.Lesson
-  let number: Int
-
-  var body: some View {
-    ListRow(
-      Text(lesson.title)
-        .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground)),
-      number: number
-    ) {
-      StatusMark(status: status)
-    } trailing: {
-      if lesson.minutes > 0 {
-        Text(planDurationText(minutes: Double(lesson.minutes)))
-      }
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(state)
-    .disclosureChevron()
-  }
-
-  private var status: StatusMark.Status {
-    switch lesson.state {
-    case .done: .done
-    case .next: .next
-    case .upcoming: .todo
-    }
-  }
-
-  private var state: Text {
-    switch lesson.state {
-    case .done: Text("Done", tableName: "Plan", comment: "Spoken state of a lesson done")
-    case .next: Text("Up next", tableName: "Plan", comment: "Spoken state of the next lesson")
-    case .upcoming: Text("Coming up", tableName: "Plan", comment: "Spoken state of a later lesson")
-    }
-  }
 }
 
 private struct ChapterReferenceSection: View {
