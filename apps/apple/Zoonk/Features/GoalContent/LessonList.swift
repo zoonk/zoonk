@@ -85,7 +85,7 @@ struct LessonListSection: View {
             Text(parts.leftOut.count, format: .number)
           }
         }
-        .disclosureGroupStyle(.foldUnderLabel)
+        .disclosureGroupStyle(.foldUnderLabelStartingList)
       }
     } header: {
       SectionTitle(title(parts.title)) {
