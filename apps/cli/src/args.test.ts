@@ -391,10 +391,13 @@ describe(parseInvocation, () => {
     expect(parseInvocation(["staff", "models", "Goal", "Plan"]).command).toMatchObject({
       shape: { kind: "models", names: ["Goal", "Plan"] },
     });
+  });
 
-    expect(
-      parseInvocation(["staff", "list", "Goal", "--fields", "id, status,createdAt"]).command,
-    ).toMatchObject({ shape: { fields: ["id", "status", "createdAt"], kind: "fields" } });
+  it.each([
+    [["staff", "list", "Goal", "--fields", "id, status,createdAt"]],
+    [["staff", "get", "Goal", "g1", "--fields", "id, status,createdAt"]],
+  ])("asks the API for only the fields in %j", (argv) => {
+    expect(sentRequest(argv)).toMatchObject({ body: { fields: ["id", "status", "createdAt"] } });
   });
 
   it("reads --api on any command", () => {

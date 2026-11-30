@@ -1,35 +1,7 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 
-export type OutputShape =
-  | { fields: string[]; kind: "fields" }
-  | { kind: "models"; names: string[] };
-
-function pickFields(record: unknown, fields: string[]): unknown {
-  if (!isJsonObject(record)) {
-    return record;
-  }
-
-  const missing = fields.filter((field) => !(field in record));
-
-  if (missing.length > 0) {
-    throw new CliError(
-      `--fields names ${missing.join(", ")}, which these records don't have. ` +
-        `Fields: ${Object.keys(record).join(", ")}.`,
-      EXIT_CODES.usage,
-    );
-  }
-
-  return Object.fromEntries(fields.map((field) => [field, record[field]]));
-}
-
-function shapeRecords(body: Record<string, unknown>, fields: string[]) {
-  if (Array.isArray(body.records)) {
-    return { ...body, records: body.records.map((record) => pickFields(record, fields)) };
-  }
-
-  return { ...body, record: pickFields(body.record, fields) };
-}
+export type OutputShape = { kind: "models"; names: string[] };
 
 function shapeModels(body: Record<string, unknown>, names: string[]) {
   const models = Array.isArray(body.models)
@@ -68,7 +40,5 @@ export function shapeOutput({
     return body;
   }
 
-  return shape.kind === "fields"
-    ? shapeRecords(body, shape.fields)
-    : shapeModels(body, shape.names);
+  return shapeModels(body, shape.names);
 }
