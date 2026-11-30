@@ -12796,7 +12796,7 @@ msgid "Put back today"
 msgstr "Heute wieder einplanen"
 
 #: src/session/study-block-skip-menu.tsx
-#: src/today/today-block-row.tsx
+#: src/today/today-block-options.tsx
 msgctxt "YCz8Z2"
 msgid "More options for {title}"
 msgstr "Weitere Optionen für {title}"
