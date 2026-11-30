@@ -60,6 +60,27 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(prompt).toContain("(with `LESSON_BUDGET`, in a skill of its own)");
   });
 
+  it("gives only a learn goal with a band the rules for writing that one band", () => {
+    const banded = buildSkillGraphSystemPrompt({
+      courseLevel: "beginner",
+      goalKind: "learn",
+      language: "en",
+    });
+
+    const whole = buildSkillGraphSystemPrompt({ goalKind: "learn", language: "en" });
+
+    const exam = buildSkillGraphSystemPrompt({
+      courseLevel: "beginner",
+      goalKind: "exam",
+      language: "en",
+    });
+
+    expect(banded).toContain("`COURSE_LEVEL`");
+    expect(banded).toContain("# One band");
+    expect(whole).not.toContain("COURSE_LEVEL");
+    expect(exam).not.toContain("COURSE_LEVEL");
+  });
+
   it("tells only a product goal how to title and fill the product's course", () => {
     const product = { brand: "Acme", courseTitle: "Gizmo", name: "Gizmo" };
     const withProduct = buildSkillGraphSystemPrompt({ goalKind: "learn", language: "en", product });
@@ -106,6 +127,7 @@ describe(buildSkillGraphSystemPrompt, () => {
     (purpose) => {
       const prompt = buildSkillGraphSystemPrompt({
         breadth: "bounded",
+        courseLevel: "beginner",
         goalKind: "learn",
         language: "en",
         ownLevel: "none",
@@ -114,6 +136,7 @@ describe(buildSkillGraphSystemPrompt, () => {
 
       expect(prompt).toContain("phase 1 already answers what `GOAL` asks in a simple case");
       expect(prompt).toContain("- `supporting`: true for a skill");
+      expect(prompt).not.toContain("COURSE_LEVEL");
       expect(prompt).not.toContain("the full path to real mastery");
       expect(prompt).not.toContain("With `none`, start from what an adult knows");
       expect(prompt).not.toContain("Build a progression of subject capabilities");

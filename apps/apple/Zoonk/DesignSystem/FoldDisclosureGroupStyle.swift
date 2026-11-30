@@ -26,11 +26,16 @@ private struct Fold: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.rowIndent) private var rowIndent
+  @Environment(\.stacksContent) private var stacksContent
   @ScaledMetric private var indent = 20
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
   private var contentIndent: CGFloat {
-    opensUnderLabel ? markWidth + MarkColumnMetrics.gap : indent
+    if opensUnderLabel {
+      return stacksContent ? 0 : markWidth + MarkColumnMetrics.gap
+    }
+
+    return indent
   }
 
   var body: some View {

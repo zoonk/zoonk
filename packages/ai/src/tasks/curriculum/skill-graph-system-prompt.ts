@@ -1,6 +1,10 @@
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type BoundedPathParams, buildsBoundedPath } from "./_utils/bounded-path";
+import {
+  type BoundedPathParams,
+  buildsBoundedPath,
+  getGraphCourseLevel,
+} from "./_utils/bounded-path";
 import { writesExamExtras } from "./_utils/skill-graph-extras";
 import { hasWrittenOptions } from "./exam-outline";
 import { type SkillGraphParams } from "./skill-graph-calls";
@@ -23,6 +27,7 @@ export function startsWithSubject(params: SubjectStartParams): boolean {
 /** Every call of one exam's graph reads the same text, so they share a cached prefix. */
 export function buildSkillGraphSystemPrompt({
   breadth,
+  courseLevel,
   examBlueprint,
   firstSkill,
   goalKind,
@@ -37,6 +42,7 @@ export function buildSkillGraphSystemPrompt({
 }: Pick<
   SkillGraphParams,
   | "breadth"
+  | "courseLevel"
   | "examBlueprint"
   | "firstSkill"
   | "goalKind"
@@ -49,13 +55,15 @@ export function buildSkillGraphSystemPrompt({
   | "purpose"
   | "targetLanguage"
 >): string {
-  const bounded = buildsBoundedPath({ breadth, goalKind, hasMaterial, product, purpose });
+  const shape = { breadth, courseLevel, goalKind, hasMaterial, product, purpose };
+  const bounded = buildsBoundedPath(shape);
 
   const variants = selectPromptVariants({
     template,
     variants: {
       bounded,
       budget: Boolean(lessonBudget),
+      courseLevel: Boolean(getGraphCourseLevel(shape)),
       domainShares: Boolean(examBlueprint?.subjects.some((subject) => subject.topicGroups?.length)),
       exam: goalKind === "exam",
       extras: writesExamExtras({ goalKind, hasMaterial, lessonBudget }),
@@ -66,14 +74,7 @@ export function buildSkillGraphSystemPrompt({
       librarySkills: goalKind === "exam" && librarySkills,
       material: hasMaterial,
       product: Boolean(product),
-      subjectStart: startsWithSubject({
-        breadth,
-        goalKind,
-        hasMaterial,
-        ownLevel,
-        product,
-        purpose,
-      }),
+      subjectStart: startsWithSubject({ ...shape, ownLevel }),
       writtenOptions: hasWrittenOptions(examBlueprint),
     },
   });

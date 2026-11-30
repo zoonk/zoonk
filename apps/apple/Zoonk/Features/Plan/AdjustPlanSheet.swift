@@ -20,11 +20,12 @@ struct AdjustPlanSheet: View {
   }
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.legibilityWeight) private var legibility
   @State private var editor: PlanEditor
   /// The weekend switch answers at once, while the plan it changed is read again; until it's
   /// touched, it shows whether the plan's weekend has its own time.
   @State private var weekendChoice: Bool?
-  @State private var aimEnds: [String: String] = [:]
+  @State private var aimEnds: [String: PlanForecast] = [:]
 
   let goal: LearnerGoal
   let plan: GoalPlan
@@ -53,7 +54,7 @@ struct AdjustPlanSheet: View {
               .readsAimEnds(
                 $aimEnds, aims: languageAim.previewedAims, key: plan
               ) { [editor] aim in
-                await editor.preview([.aim(aim)])?.finishDate
+                await editor.preview([.aim(aim)])?.forecast
               }
           }
 
@@ -136,17 +137,9 @@ struct AdjustPlanSheet: View {
 
       editor.run { await editor.change([.aim(choice.aim)]) }
     } words: {
-      VStack(alignment: .leading, spacing: 2) {
-        AimName(aim: name)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-
-        if let detail {
-          Text(detail)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
+      ChoiceWords(
+        title: Text(aimName: name, style: ChoiceWords.titleStyle, legibility: legibility),
+        detail: detail.map { Text($0) })
     }
   }
 
