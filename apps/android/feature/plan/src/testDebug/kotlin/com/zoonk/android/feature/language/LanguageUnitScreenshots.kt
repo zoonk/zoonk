@@ -3,6 +3,10 @@ package com.zoonk.android.feature.language
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
@@ -93,6 +97,21 @@ class LanguageUnitScreenshots {
     @Test
     @Config(qualifiers = "w700dp-h1000dp-xhdpi")
     fun medium() = walk("medium")
+
+    /** The plan's lessons, then the ones it leaves out folded under them; open once one of those is done. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun partlyPlanned() {
+        var leftOutDone by mutableStateOf(false)
+        val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
+        compose.setContent {
+            ZoonkTheme { Surface { key(leftOutDone) { UnitPage(partlyPlannedUnit(leftOutDone), upNext = true, actions = actions) } } }
+        }
+        shot("unit-partly-planned")
+        leftOutDone = true
+        scrollTo("Moving in")
+        shot("unit-partly-planned-open")
+    }
 
     private fun walk(
         name: String,

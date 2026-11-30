@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LessonList
+import com.zoonk.android.ui.components.LessonPlan
 import com.zoonk.android.ui.components.LessonProgress
 import com.zoonk.android.ui.components.LessonSummaries
 import com.zoonk.android.ui.components.LessonSummary
@@ -78,6 +79,7 @@ import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.TestOutScope
 import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
@@ -265,7 +267,7 @@ internal fun ChapterPage(
                 { modifier -> ContinueButton(started = lessons.any { it.done }, onClick = { actions.openLesson(it.lessonId) }, modifier) }
             },
         aside = {
-            ChapterProgress(lessons)
+            ChapterProgress(lessons.planLessons())
             ChapterPractice(chapter, practice, actions)
             ChapterReference(chapter, shownMap, mapFirst = true)
         },
@@ -293,12 +295,20 @@ private fun ChapterLesson.listed() =
         minutes = minutes.toInt(),
         done = state == ChapterLesson.State.DONE,
         next = state == ChapterLesson.State.NEXT,
+        plan = plan.listed(),
     )
+
+private fun ChapterLesson.Plan.listed() =
+    when (this) {
+        ChapterLesson.Plan.SET_ASIDE -> LessonPlan.SetAside
+        ChapterLesson.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
+        else -> LessonPlan.Planned
+    }
 
 @Composable
 private fun ChapterHero(chapter: GoalChapter) {
     val locale = currentLocale()
-    val lessons = chapter.lessons
+    val lessons = planLessons(chapter.lessons) { it.plan.listed() }
     val number = formatNumber(chapter.chapter.position.toDouble(), locale)
     val minutes = lessons.sumOf { it.minutes }.toInt()
     val counts =

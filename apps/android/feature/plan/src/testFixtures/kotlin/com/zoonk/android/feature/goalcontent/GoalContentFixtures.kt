@@ -201,9 +201,10 @@ internal fun lesson(
     title: String,
     state: String,
     minutes: Int = 6,
+    plan: String = "planned",
 ) = """{"lessonId":"${lessonId(
     position,
-)}","minutes":$minutes,"skillIds":[],"state":"$state","title":"$title","written":true}"""
+)}","minutes":$minutes,"plan":"$plan","skillIds":[],"state":"$state","title":"$title","written":true}"""
 
 fun goalChapter(): GoalChapter =
     ApiJson.decodeFromString(

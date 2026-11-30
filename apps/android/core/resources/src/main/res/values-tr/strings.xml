@@ -45,6 +45,8 @@
   "lessons_coming_up": "3887cc7048b723f97fed5493e898b02d294751b12ebdda1d28455909b9b84716",
   "lessons_done": "ed45acafd4346d70be118aa7c46a954e5298fecaf0d667ed830d83b7dda7e5a3",
   "lessons_done_count": "ad5702ee631f2c7acedb8691fc52f5378283fce2eb4f856b746023e62fdd83f2",
+  "lessons_in_your_plan": "b43d7b26e721428f1cd895bfb7c6c3ae4a1e9169bf0a274c6ccc5be8b099aca2",
+  "lessons_not_scheduled": "2761079db009715a44cca3066d4476fafe932b50b6b41b946eb1fb43d428d159",
   "lessons_position": "3e59a37ab2b3ac57ee27e586470d03d79ff6264b765281211e228b7f845d3b09",
   "lessons_title": "611781430070778f1b9a4f5ea0c7f1ddf2f3cdbcd0bc82072b6f52c137bd5754",
   "lessons_up_next": "65a1d16af0c02eb445ac3ad9bac09aabe0d9d4d569b5eb01074a650dded1a67d",
@@ -149,6 +151,9 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_title">Dersler</string>
+    <string name="lessons_in_your_plan">Planında</string>
+    <!-- On a lesson the learner's plan still counts but gave no day, so Today won't bring it -->
+    <string name="lessons_not_scheduled">Gün belirlenmedi</string>
     <!-- Lessons done of the total: "2 of 6". -->
     <string name="lessons_done_count">%1$s / %2$s</string>
     <!-- A lesson's number in its list: "3." -->
