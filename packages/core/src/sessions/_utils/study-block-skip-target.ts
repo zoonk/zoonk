@@ -54,12 +54,11 @@ async function findSavedSkipTarget({
   saved: StudySessionRow;
   timeZone: string;
 }) {
-  const blockId = resolveRef(saved.blocks, ref)?.id;
+  const findVisibleBlockId = ({ blocks }: StudySessionRow) =>
+    resolveRef(withoutLockedPhaseChallenges({ blocks, phaseChallengesRequired: required }), ref)
+      ?.id;
 
-  const matches = (blocks: readonly DayBlockInput[]) => {
-    const block = resolveRef(blocks, ref);
-    return Boolean(block && !block.id);
-  };
+  const blockId = findVisibleBlockId(saved);
 
   const persistPreview =
     goal.kind === "language" ? persistEntitlementLapseRefill : persistSavedMockReview;
@@ -67,14 +66,19 @@ async function findSavedSkipTarget({
   const session =
     blockId || !maySave || !isStudyBlockSkipDayOpen({ now, session: saved, timeZone })
       ? saved
-      : await persistPreview({ goal, matches, session: saved, timeZone });
+      : await persistPreview({
+          goal,
+          matches: (blocks) => Boolean(resolveRef(blocks, ref)),
+          session: saved,
+          timeZone,
+        });
 
   if (!session) {
     return { status: "changed" as const };
   }
 
   return {
-    blockId: session === saved ? blockId : resolveRef(session.blocks, ref)?.id,
+    blockId: session === saved ? blockId : findVisibleBlockId(session),
     required,
     session,
     status: "ready" as const,
