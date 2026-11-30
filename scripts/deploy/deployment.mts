@@ -196,7 +196,7 @@ async function deployApp({
   cache: CourseCacheAccess | null;
   mainAppUrl: string;
   teamSlug: string;
-}): Promise<string> {
+}): Promise<{ id: string; project: Project }> {
   if (target === "preview") {
     await assertPullRequestOpen();
   }
@@ -231,7 +231,10 @@ async function deployApp({
       name: project.name,
       project: project.id,
       ...(target === "staging" ? { customEnvironmentSlugOrId: "staging" } : {}),
-      ...(target === "production" ? { buildMachine: "turbo", target: "production" } : {}),
+      // A production build stays off its domain until every app's build is ready (see `promote`).
+      ...(target === "production"
+        ? { autoAssignCustomDomains: false, buildMachine: "turbo", target: "production" }
+        : {}),
     },
     method: "POST",
     path: "/v13/deployments",
@@ -239,7 +242,13 @@ async function deployApp({
   });
 
   const deployment = z.object({ id: z.string() }).parse(response);
-  const url = await waitForDeployment({ app: project.app, id: deployment.id, target });
+
+  await waitForDeployment({
+    app: project.app,
+    id: deployment.id,
+    onDomain: target === "staging",
+    target,
+  });
 
   if (target === "preview") {
     await vercel({
@@ -249,16 +258,19 @@ async function deployApp({
     });
   }
 
-  return url;
+  return { id: deployment.id, project };
 }
 
+/** Waits for a build to be ready, and with `onDomain`, for Vercel to have moved its domain to it. */
 export async function waitForDeployment({
   app,
   id,
+  onDomain,
   target,
 }: {
   app: string;
   id: string;
+  onDomain: boolean;
   target: Target;
 }): Promise<string> {
   async function checkDeployment(): Promise<string | undefined> {
@@ -277,14 +289,21 @@ export async function waitForDeployment({
       throw new Error(`Vercel ${app} deployment failed: ${current.readyState}`);
     }
 
-    if (current.readyState === "READY" && (target === "preview" || current.aliasAssigned)) {
+    if (current.readyState === "READY" && (!onDomain || current.aliasAssigned)) {
       return `https://${current.url}`;
     }
 
     return undefined;
   }
 
-  const url = await waitFor({ check: checkDeployment, description: app });
+  // A short poll catches the last app going live sooner. A preview's poll also asks GitHub whether
+  // its PR is open, so it keeps the default to stay inside the token's hourly quota.
+  const url = await waitFor({
+    check: checkDeployment,
+    description: app,
+    ...(target === "preview" ? {} : { intervalMs: 2000 }),
+  });
+
   process.stdout.write(`${app}: ${url}\n`);
 
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -292,6 +311,37 @@ export async function waitForDeployment({
   }
 
   return url;
+}
+
+/**
+ * Production builds don't take their domains, so a build that fails leaves every app on the last
+ * release. Once all three are ready, they go live together and the release waits until each
+ * domain serves its new build.
+ */
+async function promote(deployments: { id: string; project: Project }[]): Promise<void> {
+  await Promise.all(
+    deployments.map(({ id, project }) =>
+      vercel({ method: "POST", path: `/v10/projects/${project.id}/promote/${id}` }),
+    ),
+  );
+
+  await Promise.all(
+    deployments.map(({ id, project }) =>
+      waitFor({
+        check: async () => {
+          const served = z
+            .object({ id: z.string() })
+            .parse(await vercel({ path: `/v13/deployments/${project.productionDomain}` }));
+
+          return served.id === id ? true : undefined;
+        },
+        description: `${project.productionDomain} to serve ${id}`,
+        intervalMs: 1000,
+      }),
+    ),
+  );
+
+  process.stdout.write("Every production app now serves this release\n");
 }
 
 export async function deploy(target: Target): Promise<void> {
@@ -319,6 +369,12 @@ export async function deploy(target: Target): Promise<void> {
         return error;
       }),
       `${failures.length} ${target} deployment(s) failed`,
+    );
+  }
+
+  if (target === "production") {
+    await promote(
+      results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
     );
   }
 }

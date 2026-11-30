@@ -25,5 +25,11 @@ export async function deployBlog(target: "preview" | "production"): Promise<void
   });
 
   const deployment = z.object({ id: z.string() }).parse(response);
-  await waitForDeployment({ app: "blog", id: deployment.id, target });
+
+  await waitForDeployment({
+    app: "blog",
+    id: deployment.id,
+    onDomain: target === "production",
+    target,
+  });
 }

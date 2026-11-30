@@ -1,0 +1,52 @@
+name: Code Runner Bases
+
+# Builds each server-run language's Vercel Sandbox base whose recipe is new, then checks a fork of
+# it the way a learner's run forks it: hello prints hello, a broken program reports its line, and
+# the learner can't sudo, write outside its directory, connect out or outlive its limit. A base that
+# passed once isn't checked again, so a run without recipe changes only looks the bases up.
+# `sandbox-run-error.unit.test.ts` covers each language's error parsing without a fork.
+#
+# On any PR that touches the code runner, whatever branch it targets (a stacked PR included), so a
+# broken recipe fails before merge and a preview of that PR forks bases that exist; and from `ci.yml` on every push to `main` and on tags, so a release's
+# required CI covers the bases it forks.
+on:
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - packages/core/src/library/activities/programs/**
+      - packages/core/scripts/build-sandbox-bases.ts
+      - .github/workflows/sandbox-bases.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bases:
+    # Secrets don't reach a fork's PR.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Two runs building the same base would install into one VM; queue them instead.
+    concurrency:
+      group: sandbox-bases
+      queue: max
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
+      # whose slow downloads time jobs out.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build and check new code runner bases
+        run: pnpm --filter @zoonk/core sandbox:build

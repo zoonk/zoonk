@@ -56,3 +56,10 @@ jobs:
     if: needs.checks-needed.outputs.required == 'true'
     uses: ./.github/workflows/vitest.yml
     secrets: inherit
+
+  # The bases a deploy's API forks, so a release only has to wait for this run.
+  sandbox-bases:
+    needs: checks-needed
+    if: needs.checks-needed.outputs.required == 'true'
+    uses: ./.github/workflows/sandbox-bases.yml
+    secrets: inherit

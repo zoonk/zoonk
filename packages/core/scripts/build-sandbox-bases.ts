@@ -3,24 +3,8 @@ import { buildSandboxBase } from "../src/library/activities/programs/build-sandb
 import { SANDBOX_LANGUAGE_IDS } from "../src/library/activities/programs/program-languages";
 import { sandboxLanguageSchema } from "../src/library/activities/programs/sandbox-contract";
 
-const args = process.argv.slice(2);
 const MAX_CONCURRENT_BUILDS = 16;
-const VERIFY_ALL = "--verify-fork";
-const VERIFY_NEW = "--verify-new-forks";
-
-function forkVerification() {
-  if (args.includes(VERIFY_ALL)) {
-    return "all";
-  }
-
-  return args.includes(VERIFY_NEW) ? "new" : "none";
-}
-
-const verifyFork = forkVerification();
-
-const languages = args
-  .filter((arg) => arg !== VERIFY_ALL && arg !== VERIFY_NEW)
-  .map((arg) => sandboxLanguageSchema.parse(arg));
+const languages = process.argv.slice(2).map((arg) => sandboxLanguageSchema.parse(arg));
 
 const selected = languages.length === 0 ? SANDBOX_LANGUAGE_IDS : [...new Set(languages)];
 
@@ -43,7 +27,7 @@ const failures: unknown[] = [];
 for (const batch of chunk(selected, MAX_CONCURRENT_BUILDS)) {
   // oxlint-disable-next-line no-await-in-loop -- wait for this batch before starting more VMs
   const builds = await Promise.allSettled(
-    batch.map((language) => buildSandboxBase({ language, options, verifyFork })),
+    batch.map((language) => buildSandboxBase({ language, options })),
   );
 
   failures.push(

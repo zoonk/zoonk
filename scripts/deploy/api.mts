@@ -5,7 +5,7 @@ import { requiredEnv } from "./config.mts";
 const API_TIMEOUT_MS = 60_000;
 const HTTP_NOT_FOUND = 404;
 const POLL_INTERVAL_MS = 10_000;
-const MAX_POLL_ATTEMPTS = 240;
+const WAIT_LIMIT_MS = 2_400_000;
 
 export async function request({
   url,
@@ -34,7 +34,9 @@ export async function request({
     throw new Error(`${url.hostname}${url.pathname}: HTTP ${response.status}`);
   }
 
-  const data: unknown = await response.json();
+  // Some writes, such as a promotion, answer with an empty body.
+  const text = await response.text();
+  const data: unknown = text ? JSON.parse(text) : null;
   return data;
 }
 
@@ -81,13 +83,15 @@ export async function getCIRuns(sha: string) {
 export async function waitFor<T>({
   check,
   description,
-  remaining = MAX_POLL_ATTEMPTS,
+  intervalMs = POLL_INTERVAL_MS,
+  deadline = Date.now() + WAIT_LIMIT_MS,
 }: {
   check: () => Promise<T | undefined>;
   description: string;
-  remaining?: number;
+  intervalMs?: number;
+  deadline?: number;
 }): Promise<T> {
-  if (remaining === 0) {
+  if (Date.now() > deadline) {
     throw new Error(`Timed out waiting for ${description}`);
   }
 
@@ -97,6 +101,6 @@ export async function waitFor<T>({
     return result;
   }
 
-  await setTimeout(POLL_INTERVAL_MS);
-  return waitFor({ check, description, remaining: remaining - 1 });
+  await setTimeout(intervalMs);
+  return waitFor({ check, deadline, description, intervalMs });
 }

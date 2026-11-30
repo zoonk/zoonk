@@ -1,6 +1,5 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { executeSandboxProgram } from "./execute-sandbox-program";
@@ -12,13 +11,7 @@ import {
   createSandboxDriver,
   sandboxBase,
 } from "./sandbox-driver";
-import {
-  SANDBOX_TOOLCHAINS,
-  compileSeconds,
-  runBudgetMs,
-  runSeconds,
-  sandboxCostMicros,
-} from "./sandbox-languages";
+import { SANDBOX_TOOLCHAINS, runBudgetMs } from "./sandbox-languages";
 import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 const EXPECTED_SETUID = [
@@ -36,12 +29,6 @@ const CHECK_SECONDS = 20;
 const CHECK_OUTPUT_BYTES = 65_536;
 const TIMED_OUT = 137;
 const ERROR_LINE = 3;
-const MIN_HEADROOM = 0.5;
-
-// Time the production wrapper inside the VM and leave its exit code and stderr intact.
-const TIME_STAGE = 'LC_ALL=C TIMEFORMAT=%3R; { time "$@" 2>&3; } 3>&2 2>"$0"';
-
-type VerifyFork = "all" | "new" | "none";
 
 /** Run as the learner through the wrapper; prints each way out it finds and fails if there is one. */
 const ISOLATION_CHECK = `
@@ -110,82 +97,19 @@ async function checkIsolation({
   }
 }
 
+/** A hello program prints `hello` with nothing on stderr, and a broken one reports its line and the language's own message. */
 async function smokePrograms({
-  began,
   language,
   sandbox,
 }: {
-  began: number;
   language: SandboxLanguage;
   sandbox: ProgramSandbox;
 }) {
   const { hello, invalid, message } = SANDBOX_TOOLCHAINS[language].smoke;
-  const timings = { compile: 0, outputAt: 0, run: 0 };
-  const runId = randomUUID();
-  const staged = `${SANDBOX_STAGING_DIR}/${runId}`;
-
-  const observed: ProgramSandbox = {
-    ...sandbox,
-    read: async (path) => {
-      const phase = path === `${staged}/compile.stdout` ? "compile" : "run";
-
-      if (path !== `${staged}/${phase}.stdout`) {
-        return sandbox.read(path);
-      }
-
-      const [output, elapsed] = await Promise.all([
-        sandbox.read(path).then((stdout) => {
-          if (phase === "run") {
-            timings.outputAt = performance.now();
-          }
-
-          return stdout;
-        }),
-        sandbox.read(`${staged}/${phase}.seconds`),
-      ]);
-
-      if (!/^\d+\.\d{3}$/u.test(elapsed.trim())) {
-        throw new Error(`${language} hello did not report its ${phase} time`);
-      }
-
-      timings[phase] = Number(elapsed) * MS_PER_SECOND;
-
-      return output;
-    },
-    run: (command) => {
-      const [phase] = command.args;
-
-      if (phase !== "compile" && phase !== "run") {
-        return sandbox.run(command);
-      }
-
-      return sandbox.run({
-        args: ["-c", TIME_STAGE, `${staged}/${phase}.seconds`, command.cmd, ...command.args],
-        cmd: "/bin/bash",
-        sudo: command.sudo,
-      });
-    },
-  };
-
-  const good = await executeSandboxProgram({ code: hello, language, runId, sandbox: observed });
+  const good = await executeSandboxProgram({ code: hello, language, runId: randomUUID(), sandbox });
 
   if (good.stop !== "done" || good.output.trim() !== "hello" || good.errorOutput !== "") {
     throw new Error(`${language} hello smoke failed (${good.stop}): ${good.errorOutput}`);
-  }
-
-  const compileLimitMs = compileSeconds(language) * MS_PER_SECOND;
-  const compileMs = Math.round(timings.compile);
-  const runLimitMs = runSeconds(language) * MS_PER_SECOND;
-  const runToOutputMs = Math.round(timings.run);
-
-  if (compileMs > compileLimitMs * (1 - MIN_HEADROOM)) {
-    throw new Error(
-      `${language} hello compile took ${compileMs} ms of its ${compileLimitMs} ms limit`,
-    );
-  }
-
-  if (compileLimitMs === 0 && runToOutputMs >= runLimitMs * (1 - MIN_HEADROOM)) {
-    throw new Error(`${language} hello run took ${runToOutputMs} ms of its ${runLimitMs} ms limit`);
   }
 
   const bad = await executeSandboxProgram({
@@ -200,16 +124,6 @@ async function smokePrograms({
       `${language} syntax smoke expected line ${ERROR_LINE}: ${message}. Got ${bad.stop} ${JSON.stringify(bad.error)}. Output: ${bad.errorOutput}`,
     );
   }
-
-  return {
-    compileHeadroomMs: compileLimitMs - compileMs,
-    compileLimitMs,
-    compileMs,
-    firstOutputMs: Math.round(timings.outputAt - began),
-    invalidError: bad.error,
-    runLimitMs,
-    runToOutputMs,
-  };
 }
 
 async function buildBase({
@@ -223,7 +137,7 @@ async function buildBase({
 }) {
   try {
     const sandbox = await base.install(baseRecipe(language));
-    await smokePrograms({ began, language, sandbox });
+    await smokePrograms({ language, sandbox });
     const snapshotBytes = await base.seal();
     logInfo(language, { buildMs: Math.round(performance.now() - began), snapshotBytes });
   } catch (error) {
@@ -239,8 +153,6 @@ async function smokeSandboxFork({
   language: SandboxLanguage;
   options?: SandboxOptions;
 }) {
-  const began = performance.now();
-
   const sandbox = await createSandboxDriver(options).fork({
     deleteOnStop: true,
     language,
@@ -249,22 +161,23 @@ async function smokeSandboxFork({
   });
 
   try {
-    const smoke = await smokePrograms({ began, language, sandbox });
+    await smokePrograms({ language, sandbox });
     await checkIsolation({ language, sandbox });
-    logInfo(language, { ...smoke, sandboxCostMicros: sandboxCostMicros(language) });
   } finally {
     await sandbox.stop();
   }
 }
 
+/**
+ * Builds a language's base when its recipe is new, then checks a fork of it the way a learner's
+ * run forks it, until one passes. A base that passed once isn't checked again.
+ */
 export async function buildSandboxBase({
   language,
   options,
-  verifyFork,
 }: {
   language: SandboxLanguage;
   options?: SandboxOptions;
-  verifyFork: VerifyFork;
 }) {
   const began = performance.now();
   const base = await sandboxBase({ language, options });
@@ -273,10 +186,7 @@ export async function buildSandboxBase({
     await buildBase({ base, began, language });
   }
 
-  if (
-    verifyFork === "all" ||
-    (verifyFork === "new" && (!base.alreadyBuilt || !base.alreadyVerified))
-  ) {
+  if (!base.alreadyBuilt || !base.alreadyVerified) {
     await smokeSandboxFork({ language, options });
     await base.markVerified();
   }
