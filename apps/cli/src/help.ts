@@ -23,6 +23,7 @@ Staff (production data)
       --by <field>                         Count per value of the field instead, largest first:
                                            { groups: [{ value, count }], hasMore }
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
+      --sum <field>                        Also add up a number field, in all or per group: "sum"
 
 Written exam preparation repair
   staff repair-writing <blueprints|learners> [--after <cursor>] [--apply]

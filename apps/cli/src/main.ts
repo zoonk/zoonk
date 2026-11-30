@@ -28,7 +28,7 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
 
   if (result.status === FORBIDDEN && error?.code === "SCOPE_REQUIRED") {
     return new CliError(
-      `This login to ${origin} can only read. Log in again to propose or withdraw content fixes: ` +
+      `This login to ${origin} can only read. Log in again to propose fixes or draft lessons: ` +
         `\`${loginCommand(origin)}\`.`,
     );
   }

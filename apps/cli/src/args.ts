@@ -8,7 +8,13 @@ import { commandUsage } from "./help.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
-import { parseFields, parseOrder, parseWhereOptions, parseWholeNumber } from "./query-options.ts";
+import {
+  countCommand,
+  parseFields,
+  parseOrder,
+  parseWhereOptions,
+  parseWholeNumber,
+} from "./query-options.ts";
 import { writingRepairCommand } from "./writing-repair.ts";
 
 export type ApiRequest =
@@ -42,6 +48,7 @@ type Options = {
   reason?: string;
   repair?: boolean;
   resume?: string;
+  sum?: string;
   "voiced-before"?: string;
   where?: string[];
 };
@@ -199,23 +206,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff count",
-    {
-      arguments: 1,
-      build: ([model], { by, limit, offset, where }) => {
-        if (by === undefined && (limit ?? offset) !== undefined) {
-          throw usageError("--limit and --offset page the groups of --by.");
-        }
-
-        return post(`/staff/records/${by === undefined ? "count" : "groups"}`, {
-          by,
-          limit: parseWholeNumber("limit", limit),
-          model,
-          offset: parseWholeNumber("offset", offset),
-          where: parseWhereOptions(where),
-        });
-      },
-      options: ["where", "by", "limit", "offset"],
-    },
+    { arguments: 1, build: countCommand, options: ["where", "by", "limit", "offset", "sum"] },
   ],
 ]);
 
@@ -301,6 +292,7 @@ function parseCommandLine(argv: string[]) {
         reason: { type: "string" },
         repair: { type: "boolean" },
         resume: { type: "string" },
+        sum: { type: "string" },
         "voiced-before": { type: "string" },
         where: { multiple: true, type: "string" },
       },

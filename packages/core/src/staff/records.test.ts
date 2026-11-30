@@ -300,6 +300,45 @@ describe("staff reads", () => {
     await expect(groupStaffRecords(input)).resolves.toMatchObject({ status: "invalid" });
   });
 
+  it("adds up a number field, in all or per group, and refuses one that isn't a number", async () => {
+    const task = `staff-sum-${randomUUID()}`;
+
+    const call = (model: string, costUsd: number | null) => ({
+      contentScope: "shared",
+      costUsd,
+      latencyMs: 1,
+      model,
+      promptVersion: "v1",
+      provider: "test",
+      requestedModel: model,
+      runId: randomUUID(),
+      task,
+    });
+
+    await prisma.aiCall.createMany({
+      data: [call("a", 0.25), call("a", 0.5), call("b", 1), call("b", null)],
+    });
+
+    const where = [{ field: "task", op: "eq", value: task }];
+
+    await expect(
+      countStaffRecords({ model: "AiCall", sum: "costUsd", where }),
+    ).resolves.toStrictEqual({ count: 4, status: "ready", sum: 1.75 });
+
+    await expect(
+      groupStaffRecords({ by: "model", model: "AiCall", sum: "costUsd", where }),
+    ).resolves.toMatchObject({
+      groups: [
+        { count: 2, sum: 0.75, value: "a" },
+        { count: 2, sum: 1, value: "b" },
+      ],
+    });
+
+    await expect(countStaffRecords({ model: "AiCall", sum: "task", where })).resolves.toMatchObject(
+      { message: expect.stringContaining("costUsd"), status: "invalid" },
+    );
+  });
+
   it("reads only the fields asked for", async () => {
     const user = await userFixture({ name: `staff-fields-${randomUUID()}` });
 

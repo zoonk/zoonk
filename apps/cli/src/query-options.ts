@@ -87,3 +87,35 @@ export function parseFields(fields: string | undefined): OutputShape | undefined
 
   return { fields: names, kind: "fields" };
 }
+
+/** A count of records, or with --by, a count per value of one field. */
+export function countCommand(
+  [model]: string[],
+  {
+    by,
+    limit,
+    offset,
+    sum,
+    where,
+  }: { by?: string; limit?: string; offset?: string; sum?: string; where?: string[] },
+) {
+  if (by === undefined && (limit ?? offset) !== undefined) {
+    throw usageError("--limit and --offset page the groups of --by.");
+  }
+
+  return {
+    name: "request",
+    request: {
+      body: {
+        by,
+        limit: parseWholeNumber("limit", limit),
+        model,
+        offset: parseWholeNumber("offset", offset),
+        sum,
+        where: parseWhereOptions(where),
+      },
+      method: "POST",
+      path: `/staff/records/${by === undefined ? "count" : "groups"}`,
+    },
+  } as const;
+}

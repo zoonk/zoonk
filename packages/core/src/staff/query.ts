@@ -245,6 +245,28 @@ function requireScalarField({
   return field;
 }
 
+const SUMMABLE_TYPES = new Set(["Int", "BigInt", "Float", "Decimal"]);
+
+/** Prisma's `_sum` of one readable number field, or nothing when none is asked for. */
+export function staffSum({ model, sum }: { model: DatabaseModel; sum?: string }) {
+  if (sum === undefined) {
+    return {};
+  }
+
+  const field = requireField({ model, name: sum });
+
+  if (field.isList || !SUMMABLE_TYPES.has(field.type)) {
+    throw new StaffInputError(
+      `Field cannot be summed. Valid fields: ${readableFields(model)
+        .filter((entry) => !entry.isList && SUMMABLE_TYPES.has(entry.type))
+        .map((entry) => entry.name)
+        .join(", ")}`,
+    );
+  }
+
+  return { _sum: { [field.name]: true } };
+}
+
 /** Groups by one readable field, the largest groups first; ties keep the field's order. */
 export function staffGroupBy({ by, model }: { by: string; model: DatabaseModel }) {
   const field = requireScalarField({ model, name: by, use: "grouped" });
@@ -287,6 +309,7 @@ type StaffDelegate = {
   findUnique: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>;
   count: (args: Record<string, unknown>) => Promise<number>;
   groupBy: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
+  aggregate: (args: Record<string, unknown>) => Promise<Record<string, unknown>>;
 };
 
 export function staffDelegate({

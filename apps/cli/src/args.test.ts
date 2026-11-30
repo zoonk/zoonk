@@ -356,6 +356,12 @@ describe(parseInvocation, () => {
       path: "/staff/records/groups",
     });
 
+    expect(sentRequest(["staff", "count", "AiCall", "--sum", "costUsd"])).toStrictEqual({
+      body: { model: "AiCall", sum: "costUsd" },
+      method: "POST",
+      path: "/staff/records/count",
+    });
+
     expect(() => sentRequest(["staff", "count", "Goal", "--limit", "5"])).toThrow(
       /--limit and --offset page the groups of --by/u,
     );
