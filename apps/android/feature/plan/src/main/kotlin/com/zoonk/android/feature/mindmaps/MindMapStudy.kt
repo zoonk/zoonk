@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -143,7 +144,8 @@ fun MindMapReviewScreen(
     app: AppContainer,
     navigator: AppNavigator,
     close: () -> Unit,
-    finish: (() -> Unit)?,
+    finish: ((DraftHandle<MapPlace>) -> Unit)?,
+    keepPlace: (DraftHandle<MapPlace>, MapPlace) -> Unit,
     finishing: Boolean,
     finishFailed: Boolean,
 ) {
@@ -155,7 +157,8 @@ fun MindMapReviewScreen(
         navigator = navigator,
         close = close,
         showsProgress = true,
-        finish = finish,
+        finishReview = finish,
+        keepReviewPlace = keepPlace,
         finishing = finishing,
         finishFailed = finishFailed,
     )
@@ -171,7 +174,8 @@ private fun MindMapReader(
     close: () -> Unit,
     start: MapPlace? = null,
     showsProgress: Boolean = false,
-    finish: (() -> Unit)? = null,
+    finishReview: ((DraftHandle<MapPlace>) -> Unit)? = null,
+    keepReviewPlace: ((DraftHandle<MapPlace>, MapPlace) -> Unit)? = null,
     finishing: Boolean = false,
     finishFailed: Boolean = false,
 ) {
@@ -192,6 +196,7 @@ private fun MindMapReader(
     val opening = remember(saved) { saved?.let { ApiJson.decodeFromString(StudyOpening.serializer(), it) } }
     val maps = list.value
     val scope = rememberCoroutineScope()
+    val finish = finishReview?.let { { it(handle) } }
     val resumesPlace = !showsProgress || finish != null
 
     if (opening == null || maps == null) {
@@ -256,7 +261,11 @@ private fun MindMapReader(
                     save = viewModel::save,
                     navigate = navigator::open,
                     zoom = { chapterId -> navigator.open(AppRoute.MindMap(goalId.toString(), chapterId.toString())) },
-                    settled = { slot -> if (resumesPlace) scope.launch { handle.save(slot.place) } },
+                    settled = { slot ->
+                        if (resumesPlace) {
+                            if (keepReviewPlace == null) scope.launch { handle.save(slot.place) } else keepReviewPlace(handle, slot.place)
+                        }
+                    },
                     remove = if (showsProgress) { slot -> unavailable = ArrayList(unavailable + slot.key) } else null,
                 ),
         )
@@ -554,6 +563,7 @@ private fun StudyMenu(
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.mindmaps_start_from_first)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_restart_alt), contentDescription = null) },
                 enabled = !first,
                 onClick = {
                     open = false
@@ -563,6 +573,7 @@ private fun StudyMenu(
             chapterOf(slide)?.let { chapterId ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mindmaps_open_chapter)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_format_list_numbered), contentDescription = null) },
                     onClick = {
                         open = false
                         navigate(AppRoute.Chapter(chapterId.toString()))
@@ -572,6 +583,7 @@ private fun StudyMenu(
             if (slide is Slide.Lesson) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mindmaps_open_lesson)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) },
                     onClick = {
                         open = false
                         navigate(AppRoute.Lesson(slide.lesson.lessonId.toString()))

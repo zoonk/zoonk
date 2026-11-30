@@ -218,6 +218,7 @@ private fun MapReviewBlock(
                 navigator = navigator,
                 close = close,
                 finish = if (block.status == StudyBlock.Status.ACTIVE) viewModel::finishMapReview else null,
+                keepPlace = viewModel::keepMapReviewPlace,
                 finishing = review == MapReviewFinish.Saving,
                 finishFailed = review == MapReviewFinish.Failed,
             )

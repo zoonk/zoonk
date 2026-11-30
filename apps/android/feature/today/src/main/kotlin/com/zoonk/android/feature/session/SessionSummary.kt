@@ -124,6 +124,18 @@ internal fun SessionSummary(
     ResultScreen {
         var onRewards by rememberSaveable { mutableStateOf(false) }
         var leftRewards by rememberSaveable { mutableStateOf(false) }
+        val extraTimeOffer: @Composable () -> Unit = {
+            if (!facts.stopped) {
+                ExtraTimeButton(
+                    extra = summary.extraTime,
+                    onClick = actions.extraTime,
+                    busy = busy == SessionAction.ExtraTime,
+                    enabled = busy == null,
+                    failed = failed == SessionAction.ExtraTime,
+                    label = if (summary.extraTime.lessons.isNotEmpty()) stringResource(R.string.today_keep_learning) else null,
+                )
+            }
+        }
         val scroll = rememberScrollState()
         var span by remember { mutableStateOf<PageSpan?>(null) }
 
@@ -171,7 +183,7 @@ internal fun SessionSummary(
                             SessionNumbers(summary, facts, brainPowerTile = false)
                             EarnedToday(summary, facts, buddy, buddyName)
                         },
-                        next = { Onward(summary, facts, reminderOffer) },
+                        next = { Onward(summary, facts, extraTimeOffer, reminderOffer) },
                     )
                 } else {
                     Column(
@@ -188,7 +200,7 @@ internal fun SessionSummary(
                                     if (rewardsShown) {
                                         RewardsStep(summary, facts, buddy, buddyName)
                                     } else {
-                                        DoneStep(summary, facts, wide, reminderOffer)
+                                        DoneStep(summary, facts, wide, extraTimeOffer, reminderOffer)
                                     }
                                 }
                             }
@@ -206,12 +218,13 @@ private fun DoneStep(
     summary: StudySessionSummary,
     facts: SummaryFacts,
     wide: Boolean,
+    extraTimeOffer: @Composable () -> Unit,
     reminderOffer: (@Composable () -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         DoneTitle(summary, facts)
         SessionNumbers(summary, facts, brainPowerTile = !wide)
-        Onward(summary, facts, reminderOffer)
+        Onward(summary, facts, extraTimeOffer, reminderOffer)
     }
 }
 
@@ -245,14 +258,16 @@ private fun DoneTitle(
 private fun Onward(
     summary: StudySessionSummary,
     facts: SummaryFacts,
+    extraTimeOffer: @Composable () -> Unit,
     reminderOffer: (@Composable () -> Unit)?,
 ) {
-    SkillRises(summary)
     summary.tomorrow?.takeIf { !facts.stopped }?.let { tomorrow ->
         SummaryList(stringResource(R.string.session_summary_tomorrow)) {
             SummaryRow(R.drawable.ic_menu_book) { Text(tomorrow.title, style = MaterialTheme.typography.bodyLarge) }
         }
     }
+    extraTimeOffer()
+    SkillRises(summary)
     reminderOffer?.invoke()
 }
 
@@ -551,10 +566,6 @@ private fun SummaryRow(
     }
 }
 
-/**
- * Main's summary buttons. On a phone, the extra time sits only beside Finish: two buttons that keep
- * studying would leave the learner guessing which one does.
- */
 @Composable
 private fun SummaryBar(
     summary: StudySessionSummary,
@@ -565,8 +576,6 @@ private fun SummaryBar(
     toRewards: (() -> Unit)?,
     fromRewards: (() -> Unit)?,
 ) {
-    val locale = currentLocale()
-    val extraTime = summary.extraTime.takeIf { !facts.stopped && it.available && toRewards == null }
     val seesMistakes = fromRewards == null && summary.mistakesSaved > 0
     val crowded = seesMistakes && facts.stopped
     TaskActionBar {
@@ -590,25 +599,6 @@ private fun SummaryBar(
             } else {
                 Button(onClick = actions.finish, modifier = action) { Text(stringResource(R.string.session_summary_finish)) }
             }
-        }
-        extraTime?.let { extra ->
-            TextButton(
-                busy = busy == SessionAction.ExtraTime,
-                onClick = actions.extraTime,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = busy == null,
-                leadingIcon = { ButtonIcon(if (extra.maps == null) R.drawable.ic_play_arrow else R.drawable.ic_lan) },
-            ) {
-                Text(
-                    extra.maps?.let { mapReviewOffer(it) }
-                        ?: if (extra.lessons.isNotEmpty()) {
-                            stringResource(R.string.today_keep_learning)
-                        } else {
-                            stringResource(R.string.today_study_more_minutes, formatNumber(extra.minutes.toDouble(), locale))
-                        },
-                )
-            }
-            if (failed == SessionAction.ExtraTime) SummaryError(stringResource(R.string.today_save_failed))
         }
         if (facts.guest) {
             FlowRow(

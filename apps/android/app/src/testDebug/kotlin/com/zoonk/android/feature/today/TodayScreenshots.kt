@@ -141,20 +141,28 @@ class TodayScreenshots {
     /** The longest and a CJK translation of the extra rows' tag. */
     @Test
     @Config(qualifiers = "pl-w411dp-h891dp-xxhdpi")
-    fun extrasInPolish() = captureDay("today-done-extras-pl", "done-extras")
+    fun extrasInPolish() = captureDay("today-done-extras-pl", doneWithExtras())
 
     @Test
     @Config(qualifiers = "ja-w411dp-h891dp-xxhdpi")
-    fun extrasInJapanese() = captureDay("today-done-extras-ja", "done-extras")
+    fun extrasInJapanese() = captureDay("today-done-extras-ja", doneWithExtras())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun examEve() = captureDay("today-exam-eve", examEveDay(mock = false), signedIn = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun mockEve() = captureDay("today-mock-eve", examEveDay(mock = true), signedIn = true)
 
     private fun captureDay(
         name: String,
-        day: String,
+        read: TodayRead.Day,
+        signedIn: Boolean = false,
     ) {
-        val read = DAYS.first { it.first == day }.second
-        compose.setContent { ZoonkTheme { Screen(read) } }
+        compose.setContent { ZoonkTheme { Screen(read, signedIn = signedIn) } }
         compose.waitForIdle()
-        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        write(name, compose.onRoot().captureRender(scenario = name).asAndroidBitmap())
     }
 
     /** Beside the day, as a phone's sheet shows it. */
@@ -975,6 +983,88 @@ class TodayScreenshots {
                             },
                     ),
                 studiedToday = 53,
+            )
+        }
+
+        fun examEveDay(mock: Boolean): TodayRead.Day {
+            val block =
+                if (mock) {
+                    block(
+                        0,
+                        kind = "checkpoint",
+                        title = null,
+                        status = "completed",
+                        minutes = 20,
+                        extra =
+                            mapOf(
+                                "screen" to "challenge",
+                                "checkpoint" to
+                                    buildJsonObject {
+                                        put("kind", "weekly")
+                                        put("phase", null as String?)
+                                        put("rematch", false)
+                                        put("mock", true)
+                                        put("passMark", 0)
+                                        put("timeLimitMinutes", 20)
+                                    },
+                            ),
+                    )
+                } else {
+                    val maps =
+                        buildJsonArray {
+                            repeat(8) { index ->
+                                add(
+                                    buildJsonObject {
+                                        put("chapterId", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d0$index")
+                                        put("lessonId", null as String?)
+                                    },
+                                )
+                            }
+                        }
+                    block(0, kind = "review", title = null, extra = mapOf("maps" to maps))
+                }
+            val read =
+                day(
+                    blocks = listOf(block),
+                    next = if (mock) null else 0,
+                    studiedToday = if (mock) 20 else 0,
+                    extra =
+                        if (mock) {
+                            mapOf(
+                                "state" to "done",
+                                "status" to "completed",
+                                "extraTime" to
+                                    buildJsonObject {
+                                        put("available", true)
+                                        put("lessons", buildJsonArray {})
+                                        put("maps", 8)
+                                        put("minutes", 10)
+                                        put("reason", null as String?)
+                                    },
+                            )
+                        } else {
+                            emptyMap()
+                        },
+                    today =
+                        mapOf(
+                            "notice" to "exam",
+                            "exam" to
+                                fixture(
+                                    "exam-moment",
+                                    "stage" to "dayBefore",
+                                    "dayBefore" to if (mock) "mock" else "light",
+                                    "examName" to "ENEM",
+                                    "day" to
+                                        buildJsonObject {
+                                            put("date", "2026-10-29")
+                                            put("label", null as String?)
+                                            put("startTime", null as String?)
+                                        },
+                                ),
+                        ),
+                )
+            return read.copy(
+                today = read.today.copy(goal = read.today.goal.copy(daysLeft = 1, targetDate = kotlinx.datetime.LocalDate(2026, 10, 29))),
             )
         }
 

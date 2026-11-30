@@ -6,9 +6,12 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.MapReviewFinish
@@ -30,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -43,9 +47,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -63,6 +70,8 @@ class QuestionBlockViewModelTest {
         finishes++
         throw ApiException(ApiError.Network)
     }
+
+    @get:Rule val folder = TemporaryFolder()
 
     @Before
     fun main() = Dispatchers.setMain(dispatcher)
@@ -265,13 +274,21 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
-    fun aMapReviewCanRetryAndFinishesOnceWithoutSendingAnAnswer() =
+    fun aMapReviewKeepsItsPlaceOnFailureAndClearsItOnSuccess() =
         runTest(dispatcher) {
             val viewModel = viewModel()
-            viewModel.finishMapReview()
-            viewModel.finishMapReview()
+            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
+            val account = requireNotNull(session.current)
+            drafts.follow { DraftsChange(account.accountId) }
+            val handle = drafts.open(account, "map-review", MapPlace.serializer())
+            val place = MapPlace(FIRST, SECOND)
+            viewModel.keepMapReviewPlace(handle, place)
+            viewModel.finishMapReview(handle)
+            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
+            viewModel.finishMapReview(handle)
             advanceUntilIdle()
             assertEquals(MapReviewFinish.Failed, viewModel.mapReviewFinish.value)
+            assertEquals(place, handle.value.first())
             assertEquals(1, finishes)
 
             val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
@@ -279,12 +296,15 @@ class QuestionBlockViewModelTest {
                 finishes++
                 completed
             }
-            viewModel.finishMapReview()
+            viewModel.finishMapReview(handle)
             advanceUntilIdle()
-            viewModel.finishMapReview()
+            viewModel.finishMapReview(handle)
             advanceUntilIdle()
 
             assertEquals(MapReviewFinish.Done(completed), viewModel.mapReviewFinish.value)
+            viewModel.keepMapReviewPlace(handle, place)
+            advanceUntilIdle()
+            assertNull(handle.value.first())
             assertEquals(2, finishes)
             assertTrue(sent.isEmpty())
         }

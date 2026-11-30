@@ -7,11 +7,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.focustest.FocusTestStore
+import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.SessionMove
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
@@ -80,6 +82,7 @@ class QuestionBlockViewModel(
     val closed: StateFlow<Boolean> = closing.asStateFlow()
 
     private var closeWhenFinished = false
+    private var keepingMapPlace: Job? = null
     private val mapReview = MutableStateFlow<MapReviewFinish>(MapReviewFinish.Reading)
     internal val mapReviewFinish: StateFlow<MapReviewFinish> = mapReview.asStateFlow()
 
@@ -159,18 +162,38 @@ class QuestionBlockViewModel(
     }
 
     /** From Finish on a fully answered block, or Try again after finishing failed. */
-    fun finish() = finishBlock(map = false)
+    fun finish() = finishBlock()
 
-    internal fun finishMapReview() = finishBlock(map = true)
+    internal fun keepMapReviewPlace(
+        handle: DraftHandle<MapPlace>,
+        place: MapPlace,
+    ) {
+        if (mapReview.value == MapReviewFinish.Saving || mapReview.value is MapReviewFinish.Done) return
+        val previous = keepingMapPlace
+        keepingMapPlace =
+            viewModelScope.launch {
+                previous?.join()
+                handle.save(place)
+            }
+    }
 
-    private fun finishBlock(map: Boolean) {
+    internal fun finishMapReview(place: DraftHandle<MapPlace>) = finishBlock(place)
+
+    private fun finishBlock(place: DraftHandle<MapPlace>? = null) {
+        val map = place != null
         if (finishing?.isActive == true || mapReview.value is MapReviewFinish.Done) return
         if (map) mapReview.value = MapReviewFinish.Saving else run.update { it?.finishing() }
         finishing =
             viewModelScope.launch {
+                if (map) keepingMapPlace?.join()
                 when (val result = store.finish(key)) {
                     is MutationResult.Done -> {
-                        if (map) mapReview.value = MapReviewFinish.Done(result.value) else run.update { it?.finished(result.value) }
+                        if (place != null) {
+                            place.remove()
+                            mapReview.value = MapReviewFinish.Done(result.value)
+                        } else {
+                            run.update { it?.finished(result.value) }
+                        }
                     }
 
                     is MutationResult.Failed -> {
