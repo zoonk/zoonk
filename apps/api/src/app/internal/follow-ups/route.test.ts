@@ -46,6 +46,14 @@ describe("POST /internal/follow-ups", () => {
     expect(start).not.toHaveBeenCalled();
   });
 
+  it("accepts a stored secret that ends in a newline, which the header loses in transit", async () => {
+    vi.stubEnv("APP_FOLLOW_UP_SECRET", "expected\n");
+
+    const response = await askToStart({ secret: "expected\n" });
+
+    expect(response.status).toBe(202);
+  });
+
   it("starts the learner's follow-ups run", async () => {
     const response = await askToStart({ secret: "expected" });
 

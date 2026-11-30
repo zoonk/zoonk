@@ -1,0 +1,23 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
+}
+
+/**
+ * Whether a request header carries the secret our apps share. HTTP drops a header value's
+ * surrounding whitespace, so the configured value is compared without it too. The fixed-size
+ * digests keep the comparison constant-time when the lengths differ.
+ */
+export function matchesSharedSecret(
+  configured: string | undefined,
+  supplied: string | null,
+): boolean {
+  const expected = configured?.trim();
+
+  if (!expected || !supplied) {
+    return false;
+  }
+
+  return timingSafeEqual(digest(expected), digest(supplied));
+}
