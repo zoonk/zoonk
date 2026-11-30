@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Getting %1$s ready. This takes a few seconds the first time.</string>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s didn\'t load. Check your connection and try again.</string>
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>

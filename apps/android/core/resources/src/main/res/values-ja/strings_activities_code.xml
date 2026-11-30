@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "8c43aecc622540ed957644ecf916d62e69b72dff668192fbdbe5b8d31406acb5",
   "activities_code_runner_summary": "14b898817aa2ed15c31599f80b6501df4e0a193e89c1a7bbcf5aa4e1581f311c",
   "activities_code_runtime_failed": "9840681ca11f8adf7279051bb8a8ef29c3ff9393e0829b96a9032035f51515a8",
-  "activities_code_runtime_loading": "9c36f5fb24f5ba8b0d87c339af44c3885396c82a94ed77d7ba57c0316706e11d",
   "activities_code_sample_doesnt_match": "96d4520275861adbc5143849e406d533774f13b44a42c6dad7721173dde808c7",
   "activities_code_sample_matched": "0b959f76443ab0f428bb1a74ebdc64fb34171e5b014a6922578b0c6706bf9ebe",
   "activities_code_sample_matches": "339e10cbca3a32d52c18c80d7efa4cda349d768cd010b9d19328ec041efeeede",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">%1$sを準備しています。初回は数秒かかります。</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$sを読み込めませんでした。通信状況を確認して、もう一度お試しください。</string>
     <string name="activities_code_run">実行する</string>

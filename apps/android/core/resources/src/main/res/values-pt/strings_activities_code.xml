@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "980cce120c80345c6cbf6ab11707b1b45f9f8b52c9b86d7795c287d8dd41339d",
   "activities_code_runner_summary": "af36c66bd08bab6bfa138c8bfe7cc9ba3ca88a2d3cf091725f69078cddf09e1e",
   "activities_code_runtime_failed": "897dead5ca5af59d601a0446d7b8fcd120fe467b8397c07c53cb40e0e386d2d5",
-  "activities_code_runtime_loading": "b15b453fcfecee6018f0fdce57e3c77cbe5f5b5d1f3b7fb6f5357edc63ad88bd",
   "activities_code_sample_doesnt_match": "c2cec09635677d4e70365e7b066e5288e7fc4a0d1d856582972aaeb7b50b6412",
   "activities_code_sample_matched": "73a045b14d51dbaa126f9b638beb7f52a096cb88b32e0d9c93fbd3f776dd5769",
   "activities_code_sample_matches": "2dda01d143633a6c85901528d1864288423792d06c54f5910d368f07b43c2bcc",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Preparando %1$s. Isso leva alguns segundos na primeira vez.</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">Não foi possível carregar %1$s. Confira sua conexão e tente de novo.</string>
     <string name="activities_code_run">Executar</string>

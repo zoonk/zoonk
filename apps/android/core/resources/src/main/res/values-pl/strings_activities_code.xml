@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "b7af48e33cc8e3b86be72eb55a09a97ca1c13cee5a8ffddf36a0b9391f4f40cf",
   "activities_code_runner_summary": "2dae37f908c9f033db7e1eda92463b8934bc1e1e94db3cfac842ca53f2527878",
   "activities_code_runtime_failed": "af64ec94702f76ad419be1baadc92faaf5ff78fd90b185a45da5b1bc815586de",
-  "activities_code_runtime_loading": "97067bb8ea51c3bafb8f284f06e72d70ccbca689f1d7024b81f48e2878a9a741",
   "activities_code_sample_doesnt_match": "be4fa21b4649965e89e221e86bca638b5082855a80b01fb76438af31fab8e318",
   "activities_code_sample_matched": "ef89d1f3e768b0b01a69c9353f5f174c550fdd71146daa6f492181711df6de4e",
   "activities_code_sample_matches": "dc4dac06fb6c1db8278ba81cebe1e1f9eb63aa4598d3b8c9b07246dff5717159",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Przygotowujemy środowisko %1$s. Za pierwszym razem zajmuje to kilka sekund.</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">Nie udało się wczytać: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="activities_code_run">Uruchom</string>

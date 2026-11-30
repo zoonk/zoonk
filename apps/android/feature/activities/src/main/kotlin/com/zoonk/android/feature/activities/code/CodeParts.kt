@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
@@ -104,6 +105,8 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The app's one sandbox; the lesson screen provides it. */
 val LocalCodeSandbox = staticCompositionLocalOf<CodeSandbox> { error("The lesson screen provides the code sandbox") }
@@ -346,55 +349,91 @@ internal fun SnippetBar(
 }
 
 /**
- * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out. Runs wait for the
- * runtime, so Run works while it loads.
+ * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out, and comes first, so Start over
+ * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. What a run does and why one didn't
+ * happen read under the bar, where its result appears; a run that didn't happen through no fault of the program's puts Try
+ * again ([onRetry]) in Run's place.
  */
 @Composable
 internal fun SandboxRunBar(
-    runtimeName: String,
-    runtime: SandboxRuntime,
     hasRun: Boolean,
     isExploring: Boolean,
     isRunning: Boolean,
     onRun: () -> Unit,
     onReset: (() -> Unit)? = null,
     canRun: Boolean = true,
+    onRetry: (() -> Unit)? = null,
 ) {
-    if (runtime.status == SandboxRuntimeStatus.Failed) {
-        RunFailed(stringResource(R.string.activities_code_runtime_failed, runtimeName), onTryAgain = runtime::retry)
-        return
-    }
-
-    RunControls(
-        hasRun = hasRun,
-        isExploring = isExploring,
-        isRunning = isRunning,
-        onRun = onRun,
-        onReset = onReset,
-        canRun = canRun,
-        status =
-            if (runtime.status ==
-                SandboxRuntimeStatus.Loading
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onRetry != null) {
+            OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
+                Text(stringResource(R.string.load_failed_try_again))
+            }
+            return@Row
+        }
+        OutlinedButton(
+            onClick = onRun,
+            enabled = canRun,
+            busy = isRunning,
+            leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+            size = ButtonSize.Large,
+        ) {
+            Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
+        }
+        if (onReset != null) {
+            OutlinedButton(
+                onClick = onReset,
+                enabled = !isRunning,
+                leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                size = ButtonSize.Large,
             ) {
-                stringResource(R.string.activities_code_runtime_loading, runtimeName)
-            } else {
-                null
-            },
-    )
-}
-
-@Composable
-internal fun RunFailed(
-    message: String,
-    onTryAgain: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RunFailure(AnnotatedString(message), mine = false)
-        OutlinedButton(onClick = onTryAgain, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
-            Text(stringResource(R.string.load_failed_try_again))
+                Text(stringResource(R.string.activities_code_start_over))
+            }
         }
     }
 }
+
+/** Main's `useRunProblem`: why the last run didn't happen, for the one ⊗ row under Run; [mine] when the program is the learner's to fix. */
+internal data class RunProblem(
+    val text: String,
+    val mine: Boolean,
+)
+
+@Composable
+internal fun runtimeFailed(runtimeName: String) =
+    RunProblem(stringResource(R.string.activities_code_runtime_failed, runtimeName), mine = false)
+
+/** A run on this device waits only for its runtime to load. */
+internal fun SandboxRuntimeStatus.runPhase(): CodeRunPhase =
+    if (this == SandboxRuntimeStatus.Loading) CodeRunPhase.Starting else CodeRunPhase.Running
+
+/**
+ * Main's `useRunStatus`: what a run is doing, for the place its result will appear, once it has taken long enough to notice, so a
+ * quick one doesn't flash a line.
+ */
+@Composable
+internal fun runStatus(
+    isRunning: Boolean,
+    phase: CodeRunPhase?,
+    runtimeName: String,
+): String? {
+    val slow by produceState(false, isRunning) {
+        value = false
+        if (isRunning) {
+            delay(RUN_STATUS_DELAY)
+            value = true
+        }
+    }
+    if (!isRunning || !slow) return null
+
+    return when (phase) {
+        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting, runtimeName)
+        CodeRunPhase.Compiling -> stringResource(R.string.activities_code_phase_compiling)
+        CodeRunPhase.Running -> stringResource(R.string.activities_code_phase_running)
+    }
+}
+
+private val RUN_STATUS_DELAY = 400.milliseconds
 
 /**
  * Main's `RunFailure`: why a run stopped or didn't happen, after the ⊗ mark. The learner's own failures (their program's error,
@@ -419,49 +458,6 @@ internal fun RunFailure(
 }
 
 internal fun runText(text: String): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(text) } }
-
-@Composable
-internal fun RunControls(
-    hasRun: Boolean,
-    isExploring: Boolean,
-    isRunning: Boolean,
-    onRun: () -> Unit,
-    onReset: (() -> Unit)?,
-    canRun: Boolean = true,
-    status: String? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onReset != null) {
-                OutlinedButton(
-                    onClick = onReset,
-                    enabled = !isRunning,
-                    leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
-                    size = ButtonSize.Large,
-                ) {
-                    Text(stringResource(R.string.activities_code_start_over))
-                }
-            }
-            OutlinedButton(
-                onClick = onRun,
-                enabled = canRun,
-                busy = isRunning,
-                leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-                size = ButtonSize.Large,
-            ) {
-                Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
-            }
-        }
-        if (status != null) {
-            Text(
-                status,
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
 
 /** Main's code field: a box on the page's background, its line in ink with a ring outside while it has focus. */
 internal fun Modifier.codeField(

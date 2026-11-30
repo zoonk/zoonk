@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "a097f9926b217ef9f1967f732dcb5bc46096a78c4fd6f5ef30cfb09b50b93520",
   "activities_code_runner_summary": "25fb67576c2a5c70c9f113d3db7d58bd229c2cc72efacf1e36fcb9773d255bc4",
   "activities_code_runtime_failed": "ce52b75ac6bf6ac784bfa077edada8cf516616722c09c407ea1a53560504a608",
-  "activities_code_runtime_loading": "79f99af8b4612fe2f36fed54033d8f20a335194e4fadf47013572e79946df9c6",
   "activities_code_sample_doesnt_match": "b7df0137c34c430853fa5cb0eddc0811005b385900bb666ea2044eee0d2b1e7f",
   "activities_code_sample_matched": "9088137794671b705647c783454e6ecf12e5c1904ee04b96c6162d19c89c741c",
   "activities_code_sample_matches": "6e0635fd62399dec457291263057a6ce5066eee29d0561af1bc1001bd52333b8",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">%1$s 실행 환경을 준비하고 있어요. 처음에는 몇 초 걸려요.</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s 실행 환경을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run">실행</string>

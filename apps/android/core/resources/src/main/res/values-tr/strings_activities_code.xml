@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "228b6f5fd98325cf46c0dbdd37f419d016896cb7261addce232ff56f7d10fb1c",
   "activities_code_runner_summary": "30a80f2c927f91dd225f871539d3f56b524e28fdc9edc8fea75b6262e078d5e9",
   "activities_code_runtime_failed": "80c99054e2a1bd6913131b3c6b32be048e7b86c2ffc8b7e35d614cabc0fafd31",
-  "activities_code_runtime_loading": "ec3bc523804eab04a73678cca4c1ed4c4993bf4ebe5912aced7f2ccb6679ca05",
   "activities_code_sample_doesnt_match": "adbb01d8f14ce07090ec0dc2a77d605abe1ae455ebeb316e4d7211584684063d",
   "activities_code_sample_matched": "573e23bffae92d23a0a2729eb7dd9e1a27ad0036aa2c36b031bc6ef3e28f5cba",
   "activities_code_sample_matches": "2a9d101de7aea6d04d3818c36fb93986745b20027dfd25774f45e4e1c0291f30",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">%1$s ortamını hazırlıyoruz. İlk seferde birkaç saniye sürer.</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>

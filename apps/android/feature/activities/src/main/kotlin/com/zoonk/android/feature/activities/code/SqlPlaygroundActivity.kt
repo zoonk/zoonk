@@ -169,37 +169,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     query.insertSnippet(snippet)
                     focus.requestFocus()
                 }
-                val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
-                if (failure != null) {
-                    // The engine's own error in the code's font; SQLite not loading is ours, not the query's.
-                    when (failure) {
-                        is QueryRun.Error -> {
-                            RunFailure(runText(failure.message), mine = true)
-                        }
-
-                        QueryRun.Timeout -> {
-                            val seconds = SandboxLanguage.Sql.timeLimitSeconds
-                            RunFailure(
-                                AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)),
-                                mine = true,
-                            )
-                        }
-
-                        QueryRun.TooManyRows -> {
-                            RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
-                        }
-
-                        else -> {
-                            RunFailure(
-                                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, SandboxLanguage.Sql.displayName)),
-                                mine = false,
-                            )
-                        }
-                    }
-                }
                 SandboxRunBar(
-                    SandboxLanguage.Sql.displayName,
-                    runtime,
                     isExploring = props.isExploring,
                     canRun =
                         !props.isChecked &&
@@ -210,12 +180,57 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     hasRun = run != null,
                     isRunning = editorRun.isRunning,
                     onRun = ::runQuery,
+                    onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
                 )
             }
         }
 
-        if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale)
+        // What a run did, under Run, where its result appears.
+        val status = runStatus(editorRun.isRunning, runtime.status.runPhase(), SandboxLanguage.Sql.displayName)
+        val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
+        when {
+            runtime.status == SandboxRuntimeStatus.Failed -> {
+                val problem = runtimeFailed(SandboxLanguage.Sql.displayName)
+                RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+            }
+
+            status != null && result == null -> {
+                ActivityCanvasLabel(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+
+            failure != null && status == null -> {
+                QueryFailure(failure)
+            }
+        }
+
+        if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale, status)
         if (props.isChecked && expected != null) SqlReview(fields, expected, props.isCorrect == true, result)
+    }
+}
+
+/** Main's `QueryFailure`: the engine's own error in the code's font; SQLite not loading is ours, not the query's. */
+@Composable
+private fun QueryFailure(failure: QueryRun) {
+    when (failure) {
+        is QueryRun.Error -> {
+            RunFailure(runText(failure.message), mine = true)
+        }
+
+        QueryRun.Timeout -> {
+            val seconds = SandboxLanguage.Sql.timeLimitSeconds
+            RunFailure(AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)), mine = true)
+        }
+
+        QueryRun.TooManyRows -> {
+            RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_many_rows)), mine = true)
+        }
+
+        else -> {
+            RunFailure(
+                AnnotatedString(stringResource(R.string.activities_code_runtime_failed, SandboxLanguage.Sql.displayName)),
+                mine = false,
+            )
+        }
     }
 }
 
@@ -395,6 +410,7 @@ private fun SqlResult(
     result: QueryResult,
     expected: ActivityExpectedRows?,
     isStale: Boolean,
+    status: String?,
 ) {
     val states =
         expected?.let {
@@ -405,7 +421,7 @@ private fun SqlResult(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.alpha(if (isStale) STALE_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ActivityCanvasLabel(
-                if (result.columns.isEmpty()) {
+                status ?: if (result.columns.isEmpty()) {
                     stringResource(R.string.activities_code_no_table)
                 } else if (result.rows.isEmpty()) {
                     stringResource(R.string.activities_code_result_no_rows)

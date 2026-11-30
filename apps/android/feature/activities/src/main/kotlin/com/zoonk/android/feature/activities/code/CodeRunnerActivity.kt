@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -59,7 +58,6 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.questions.itemLine
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
@@ -87,10 +85,8 @@ import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf16Fields
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf16Value as CodeRunnerContent
 
 val codeRunnerRenderer =
@@ -182,6 +178,18 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     val expectedOutput = fields.expectedOutput.takeUnless { props.isExploring }
     val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expectedOutput)
+    val issue = server?.issue?.value
+    val runtimeFailed = runtime?.status == SandboxRuntimeStatus.Failed
+    val problem =
+        when {
+            issue == ServerRunIssue.Offline -> RunProblem(stringResource(R.string.activities_code_run_offline, language.name), mine = false)
+            issue == ServerRunIssue.Unavailable -> RunProblem(stringResource(R.string.activities_code_run_failed), mine = false)
+            issue == ServerRunIssue.TooLong -> RunProblem(stringResource(R.string.activities_code_too_long), mine = true)
+            runtimeFailed -> runtimeFailed(language.name)
+            else -> null
+        }
+    val isRunning = server?.isRunning ?: editorRun.isRunning
+    val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase(), language.name)
     ActivityCanvas(description = summary) {
         CodePanel(
             fields,
@@ -194,126 +202,47 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             editors = editors,
             onRun = ::runProgram,
         )
-        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale)
-        if (!props.isChecked) {
-            val onReset =
-                if (program == original || props.isLocked) {
-                    null
-                } else {
-                    { editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) } }
-                }
-            when {
-                server != null -> {
-                    ServerRunBar(
-                        server,
-                        language,
-                        props.navigator,
-                        refusal = refusal,
-                        limit = limit,
-                        hasRun = run != null,
-                        isExploring = props.isExploring,
-                        onRun = ::runProgram,
-                        onReset = onReset,
-                    )
-                }
-
-                runtime != null -> {
+        Box {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // A refusal's own way on takes Run's place; checked, Run stays, disabled, so nothing moves at the verdict.
+                if (limit?.hasWayOn != true) {
                     SandboxRunBar(
-                        runtimeName = language.name,
-                        runtime = runtime,
                         hasRun = run != null,
                         isExploring = props.isExploring,
-                        isRunning = editorRun.isRunning,
+                        isRunning = isRunning,
                         onRun = ::runProgram,
-                        onReset = onReset,
+                        onReset =
+                            if (program == original || props.isLocked) {
+                                null
+                            } else {
+                                { editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) } }
+                            },
+                        canRun = !props.isLocked && limit == null,
+                        onRetry =
+                            when {
+                                issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                                runtimeFailed -> runtime::retry
+                                else -> null
+                            },
+                    )
+                }
+                if (limit != null && !props.isChecked) {
+                    LimitNotice(
+                        limit,
+                        LimitSubject.Runs,
+                        onCreateAccount = { props.navigator?.open(AppRoute.Login) },
+                        onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        actionSize = ButtonSize.Large,
                     )
                 }
             }
+            // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
+            if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
         }
+        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale, status, problem)
     }
 }
-
-@Composable
-private fun ServerRunBar(
-    model: CodeRunModel,
-    language: ProgramLanguage,
-    navigator: AppNavigator?,
-    refusal: Limit?,
-    limit: Limit?,
-    hasRun: Boolean,
-    isExploring: Boolean,
-    onRun: () -> Unit,
-    onReset: (() -> Unit)?,
-) {
-    when (val issue = model.issue.value) {
-        ServerRunIssue.Offline -> {
-            RunFailed(stringResource(R.string.activities_code_run_offline, language.name), onTryAgain = onRun)
-        }
-
-        ServerRunIssue.Unavailable -> {
-            RunFailed(stringResource(R.string.activities_code_run_failed), onTryAgain = onRun)
-        }
-
-        else -> {
-            Box {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Only a shorter program runs, so Run stays for after the learner shortens it, with no Try again.
-                    if (issue == ServerRunIssue.TooLong) {
-                        RunFailure(AnnotatedString(stringResource(R.string.activities_code_too_long)), mine = true)
-                    }
-                    if (limit != null) {
-                        LimitNotice(
-                            limit,
-                            LimitSubject.Runs,
-                            onCreateAccount = { navigator?.open(AppRoute.Login) },
-                            onSubscribe = { navigator?.open(AppRoute.Subscription) },
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            actionSize = ButtonSize.Large,
-                        )
-                    }
-                    if (limit?.hasWayOn != true) {
-                        RunControls(
-                            hasRun = hasRun,
-                            isExploring = isExploring,
-                            isRunning = model.isRunning,
-                            onRun = onRun,
-                            onReset = onReset,
-                            canRun = limit == null,
-                            status = phaseLine(model.isRunning, model.phase, language),
-                        )
-                    }
-                }
-                // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
-                if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
-            }
-        }
-    }
-}
-
-/** How far a run got, once it has taken long enough to notice, so a quick one doesn't flash a line. */
-@Composable
-private fun phaseLine(
-    isRunning: Boolean,
-    phase: CodeRunPhase?,
-    language: ProgramLanguage,
-): String? {
-    val slow by produceState(false, isRunning) {
-        value = false
-        if (isRunning) {
-            delay(PHASE_DELAY)
-            value = true
-        }
-    }
-    if (!isRunning || !slow) return null
-
-    return when (phase) {
-        null, CodeRunPhase.Starting -> stringResource(R.string.activities_code_phase_starting, language.name)
-        CodeRunPhase.Compiling -> stringResource(R.string.activities_code_phase_compiling)
-        CodeRunPhase.Running -> stringResource(R.string.activities_code_phase_running)
-    }
-}
-
-private val PHASE_DELAY = 400.milliseconds
 
 @Composable
 private fun CodePanel(
@@ -419,7 +348,10 @@ private fun CodePanel(
     }
 }
 
-/** Main's `CodeRunnerOutput`: what the program printed, beside what it should print when it has a target, then why it stopped. */
+/**
+ * Main's `CodeRunnerOutput`: what the program printed, beside what it should print when it has a target, then why it stopped.
+ * What a run is doing ([status]) takes the printed output's place, in its room, until the new one comes.
+ */
 @Composable
 private fun CodeRunnerOutput(
     expectedOutput: String?,
@@ -428,6 +360,8 @@ private fun CodeRunnerOutput(
     matches: Boolean,
     mistake: String?,
     isStale: Boolean,
+    status: String?,
+    problem: RunProblem?,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -452,7 +386,19 @@ private fun CodeRunnerOutput(
                     },
                 ),
             ) {
-                PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
+                Box {
+                    Box(if (status == null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+                        PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
+                    }
+                    if (status != null) {
+                        Text(
+                            status,
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            color = colors.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             }
             if (expectedOutput != null) {
                 VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
@@ -469,7 +415,8 @@ private fun CodeRunnerOutput(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        if (run != null && !isStale) StopNotice(language, run)
+        if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+        if (run != null && !isStale && problem == null) StopNotice(language, run)
         if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
             Text(
                 run.errorOutput,

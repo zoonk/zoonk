@@ -44,7 +44,6 @@
   "activities_code_runner_explore_summary": "5046031263c0b06c06012af5e619226f54b92c250efa47c2a6ecd2d4710ff758",
   "activities_code_runner_summary": "1930fb4a05ef408a0efb3dc363de74d248cfcf47eea962879a6710f6e4d69193",
   "activities_code_runtime_failed": "9bdb489c497434b539c01ec8877b027962869d1833af2fd5707280d01fff6cda",
-  "activities_code_runtime_loading": "f487675fe380f431977c30bdf69a257d12e05c33febd46be99a5c652b82a958c",
   "activities_code_sample_doesnt_match": "0dcae04f4d57d8f729f58bb037697741bcaad091225958f7c45cf065a6cf7b72",
   "activities_code_sample_matched": "6027296d1c5623a009a538908b031a0b98937e3636fb14abb6b6df2580e37b57",
   "activities_code_sample_matches": "d586d237c6e2811761786f201b69772dd1c7e5704a70a40396f30b4347a49bef",
@@ -100,8 +99,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_loading">Stiamo preparando %1$s. La prima volta ci vuole qualche secondo.</string>
     <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">Non siamo riusciti a caricare %1$s. Controlla la connessione e riprova.</string>
     <string name="activities_code_run">Esegui</string>
