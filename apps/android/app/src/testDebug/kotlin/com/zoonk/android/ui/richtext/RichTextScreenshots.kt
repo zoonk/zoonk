@@ -36,23 +36,23 @@ class RichTextScreenshots {
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
     @Test
-    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h4200dp-xxhdpi")
     fun phoneLight() = capture("richtext-phone-light", dark = false)
 
     @Test
-    @Config(qualifiers = "w411dp-h2000dp-night-xxhdpi")
+    @Config(qualifiers = "w411dp-h4200dp-night-xxhdpi")
     fun phoneDark() = capture("richtext-phone-dark", dark = true)
 
     @Test
-    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h4200dp-xxhdpi")
     fun phoneLightMoreContrast() = capture("richtext-phone-light-more-contrast", dark = false, moreContrast = true)
 
     @Test
-    @Config(qualifiers = "w411dp-h2000dp-night-xxhdpi")
+    @Config(qualifiers = "w411dp-h4200dp-night-xxhdpi")
     fun phoneDarkMoreContrast() = capture("richtext-phone-dark-more-contrast", dark = true, moreContrast = true)
 
     @Test
-    @Config(qualifiers = "w411dp-h3600dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h7600dp-xxhdpi")
     fun phoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         capture("richtext-phone-font200", dark = false)
