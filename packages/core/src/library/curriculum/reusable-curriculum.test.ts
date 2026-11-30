@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -956,10 +956,15 @@ function sharedScope(inputs: { goal: { title: string } }): CurriculumScope {
   return { generalGoal: inputs.goal.title, language: "pt", ownerId: null, targetLanguage: "it" };
 }
 
-async function claimedGraph(inputs: Awaited<ReturnType<typeof languageGoal>>) {
+const EVERY_BAND = ["beginner", "intermediate", "advanced"] as const;
+
+async function claimedGraph(
+  inputs: Awaited<ReturnType<typeof languageGoal>>,
+  levels: readonly CourseLevel[] = EVERY_BAND,
+) {
   const [course, skills] = await Promise.all([
     courseFixture({ language: "pt", targetLanguage: "it" }),
-    Promise.all([skillFixture(), skillFixture()]),
+    Promise.all(levels.map((level) => skillFixture({ level }))),
   ]);
 
   await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
@@ -1048,6 +1053,33 @@ describe("a shared language goal's graph", () => {
         }),
       ).resolves.toBeNull(),
     ]);
+  });
+
+  it("never plans from a graph missing a band, and keeps the next complete graph in its place", async () => {
+    const prompt = italianPrompt();
+    const stale = await claimedGraph(await languageGoal({ prompt }), ["beginner", "intermediate"]);
+    const later = await languageGoal({ prompt });
+
+    await expect(
+      findReusableCurriculum({ inputs: later, scope: sharedScope(later) }),
+    ).resolves.toBeNull();
+
+    const complete = await claimedGraph(later);
+    const next = await languageGoal({ prompt });
+    const reused = await findReusableCurriculum({ inputs: next, scope: sharedScope(next) });
+
+    expect(stale.kept).toBeNull();
+    expect(complete.kept).toBeNull();
+    expect(reused?.idsByKey).toStrictEqual(idsOf(complete.skills));
+  });
+
+  it("keeps a complete graph over a later one missing a band", async () => {
+    const prompt = italianPrompt();
+    const complete = await claimedGraph(await languageGoal({ prompt }));
+
+    const stale = await claimedGraph(await languageGoal({ prompt }), ["beginner", "intermediate"]);
+
+    expect(stale.kept?.idsByKey).toStrictEqual(idsOf(complete.skills));
   });
 
   it("gives the learner whose graph came second the graph kept first, when both answered the same at once", async () => {

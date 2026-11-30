@@ -6,6 +6,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
+import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { joinOptionSkills } from "../../plans/planner/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
@@ -199,6 +200,11 @@ type StoredGraph = Pick<
   "generatedAt" | "graph" | "model" | "primaryCourseId" | "promptVersion" | "runId"
 >;
 
+async function lacksLanguageBand(graph: unknown): Promise<boolean> {
+  const missing = await loadMissingGraphBands({ graph });
+  return missing.length > 0;
+}
+
 async function findStoredGraph({
   inputs,
   scope,
@@ -213,7 +219,12 @@ async function findStoredGraph({
   }
 
   const promptKey = findLanguageGraphKey({ inputs, scope });
-  return promptKey ? prisma.languageSkillGraph.findUnique({ where: { promptKey } }) : null;
+
+  const stored = promptKey
+    ? await prisma.languageSkillGraph.findUnique({ where: { promptKey } })
+    : null;
+
+  return stored && !(await lacksLanguageBand(stored.graph)) ? stored : null;
 }
 
 async function toReusableCurriculum({
@@ -288,7 +299,7 @@ export async function findReusableCurriculum({
 /**
  * Internal workflow bridge: the goal must come from the learner's authorized run. Keeps the graph
  * this run built for a shared language goal, or returns the one a goal with the same answers kept
- * first, for this goal to plan from instead.
+ * first, for this goal to plan from instead. A kept graph missing a band gives way to this run's.
  */
 export async function claimLanguageSkillGraph({
   graph,
@@ -312,11 +323,37 @@ export async function claimLanguageSkillGraph({
     where: { id: inputs.goal.id },
   });
 
+  const kept = { ...provenance, graph, primaryCourseId: goal?.primaryCourseId ?? null };
+
   await prisma.languageSkillGraph.createMany({
-    data: [{ ...provenance, graph, primaryCourseId: goal?.primaryCourseId ?? null, promptKey }],
+    data: [{ ...kept, promptKey }],
     skipDuplicates: true,
   });
 
   const stored = await prisma.languageSkillGraph.findUniqueOrThrow({ where: { promptKey } });
-  return stored.runId === provenance.runId ? null : toReusableCurriculum({ inputs, stored });
+
+  if (stored.runId === provenance.runId) {
+    return null;
+  }
+
+  const replaces = (await lacksLanguageBand(stored.graph)) && !(await lacksLanguageBand(graph));
+
+  if (!replaces) {
+    return toReusableCurriculum({ inputs, stored });
+  }
+
+  const { count } = await prisma.languageSkillGraph.updateMany({
+    data: kept,
+    where: { promptKey, runId: stored.runId },
+  });
+
+  if (count > 0) {
+    return null;
+  }
+
+  const latest = await prisma.languageSkillGraph.findUniqueOrThrow({ where: { promptKey } });
+
+  return latest.runId === provenance.runId
+    ? null
+    : toReusableCurriculum({ inputs, stored: latest });
 }
