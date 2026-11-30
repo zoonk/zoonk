@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { hasEvidence, hasProof } from "./scenarios/evidence.mts";
+import { hasEvidence, hasProof, waitForProof } from "./scenarios/evidence.mts";
 import { SCENARIOS } from "./scenarios/scenarios.mts";
 
 function pageWith(visible: string[]): Parameters<typeof hasEvidence>[0] {
@@ -33,6 +33,27 @@ describe("compound scenario evidence", () => {
 });
 
 describe("words that prove a scenario", () => {
+  it("waits for both the expected screen and its text after a slow transition", async () => {
+    const scenario = SCENARIOS.find(({ id }) => id === "placement-test.question");
+
+    if (!scenario) {
+      throw new Error("Expected the placement question scenario.");
+    }
+
+    const countEvidence = vi.fn().mockResolvedValueOnce(0).mockResolvedValue(1);
+    const countProof = vi.fn().mockResolvedValueOnce(0).mockResolvedValue(1);
+
+    const page = {
+      getByText: () => ({ filter: () => ({ count: countProof }) }),
+      locator: () => ({ filter: () => ({ count: countEvidence }) }),
+    } as unknown as Parameters<typeof hasProof>[0]["page"];
+
+    await waitForProof({ page, scenario, timeout: 3000, words: scenario.proof });
+
+    expect(countEvidence).toHaveBeenCalledTimes(3);
+    expect(countProof).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the completed-lessons title when the visible sidebar repeats it", async () => {
     const scenario = SCENARIOS.find(({ id }) => id === "completed-lessons");
 

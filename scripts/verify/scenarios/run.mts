@@ -15,14 +15,16 @@ import { screenshot } from "../screenshot.mts";
 import { signIn } from "../sign-in.mts";
 import { VIEWPORTS, VIEWPORT_NAMES, type ViewportName } from "../viewports.mts";
 import { localePath, proofIn } from "./configuration.mts";
-import { hasEvidence, hasProof, scenarioField } from "./evidence.mts";
+import { waitForProof } from "./evidence.mts";
 import { installFailure } from "./failures.mts";
-import { type Prerequisites, SCENARIOS, type Scenario, type Step } from "./scenarios.mts";
+import { type Prerequisites, SCENARIOS, type Scenario } from "./scenarios.mts";
+import { STEP_TIMEOUT_MS, takeSteps } from "./steps.mts";
 
 const USAGE = `Usage: pnpm verify:scenarios [id...] [--out <dir>]
 
 Reaches each named scenario (every one the web can reach when none is named) in this checkout's
-running app, from a fresh learner made with pnpm dev:persona, at each of the scenario's sizes;
+running apps (pnpm start main api playground for the full sweep), from a fresh learner made
+with pnpm dev:persona, at each of the scenario's sizes;
 checks its words show; captures it; and judges the captures, their state pairs and the run against
 the list. A scenario the web can't reach yet (it needs a seeded state) is captured as unreached
 and fails, so it can't be skipped unnoticed. Writes alignment.json and a picture of each capture.`;
@@ -41,7 +43,6 @@ const mailboxUrl = getMailboxCaptureUrl(
   getServiceUrl({ currentDirectory: repository, serviceName: "mailbox" }),
 );
 
-const STEP_TIMEOUT_MS = 15_000;
 const SETTLE_MS = 1200;
 
 /** A fresh learner for each set of prerequisites, so one scenario's taps never reach another. */
@@ -125,42 +126,6 @@ async function storageFor(prerequisites: Prerequisites) {
   };
 }
 
-async function take(page: Page, step: Step) {
-  if ("click" in step) {
-    const named = page
-      .getByRole("button", { exact: true, name: step.click })
-      .or(page.getByRole("link", { exact: true, name: step.click }));
-
-    await named
-      .or(page.getByText(step.click, { exact: true }))
-      .first()
-      .click({ timeout: STEP_TIMEOUT_MS });
-  } else if ("wait" in step) {
-    await page
-      .getByText(step.wait, { exact: true })
-      .filter({ visible: true })
-      .first()
-      .waitFor({ timeout: STEP_TIMEOUT_MS });
-  } else if ("pause" in step) {
-    await page.waitForTimeout(step.pause);
-  } else if ("press" in step) {
-    await page.keyboard.press(step.press);
-  } else if ("fill" in step) {
-    await scenarioField(page, step.fill.field).filter({ visible: true }).fill(step.fill.value);
-  } else {
-    // A full-screen task (the lesson player) scrolls inside its own element, not the document.
-    await page.evaluate(() => {
-      const scrollers = [...document.querySelectorAll("*")].filter((element) =>
-        ["auto", "scroll"].includes(getComputedStyle(element).overflowY),
-      );
-
-      for (const element of [document.documentElement, ...scrollers]) {
-        element.scrollTop = element.scrollHeight;
-      }
-    });
-  }
-}
-
 type Configuration = Omit<Scenario["sizes"][number], "size"> & { size: ViewportName };
 
 /** A run's name for one configuration, in its pictures' names and its lines. */
@@ -225,39 +190,17 @@ async function capture(
     await page.goto(path, { waitUntil: "networkidle" });
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
-    const stepped = await (async () => {
-      for (const step of scenario.reach ?? []) {
-        // oxlint-disable-next-line no-await-in-loop -- Each step acts on the page the step before it left.
-        await take(page, step);
-      }
-    })().then(
-      () => true,
-      (error: unknown) => {
-        console.error(
-          `${scenario.id} ${label}: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`,
-        );
+    const failure = await takeSteps({ page, steps: scenario.reach ?? [] });
 
-        return false;
-      },
-    );
+    if (failure) {
+      console.error(
+        `${scenario.id} ${label}: ${JSON.stringify(failure.step)}: ${errorLine(failure.error)}`,
+      );
+    }
 
     await page.waitForTimeout(SETTLE_MS);
 
-    const reached =
-      stepped &&
-      scenario.reach !== null &&
-      (await hasEvidence(page, scenario.evidence ?? [])) &&
-      (await hasProof({
-        page,
-        scenario,
-        words: scenario.firstPaint ? "" : proofIn(scenario.proof, locale),
-      }).catch((error: unknown) => {
-        console.error(
-          `${scenario.id} ${label}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-
-        return false;
-      }));
+    const reached = !failure && (await prove({ label, locale, page, scenario }));
 
     const anchors = scenario.anchors.flatMap((anchor) =>
       anchor.web ? [{ id: anchor.id, web: anchor.web }] : [],
@@ -285,6 +228,36 @@ async function capture(
     };
   } finally {
     await browser.close();
+  }
+}
+
+function errorLine(error: unknown): string {
+  return error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error);
+}
+
+async function prove({
+  label,
+  locale,
+  page,
+  scenario,
+}: {
+  label: string;
+  locale: string | undefined;
+  page: Page;
+  scenario: Scenario;
+}) {
+  const evidence = scenario.evidence ?? [];
+
+  try {
+    const words = scenario.firstPaint ? "" : proofIn(scenario.proof, locale);
+    await waitForProof({ page, scenario, timeout: STEP_TIMEOUT_MS, words });
+    return true;
+  } catch (error) {
+    console.error(
+      `${scenario.id} ${label}: could not prove ${JSON.stringify(scenario.proof)}${scenario.proofWithin ? ` within ${scenario.proofWithin}` : ""}${evidence.length > 0 ? ` with ${evidence.join(", ")}` : ""} (${errorLine(error)})`,
+    );
+
+    return false;
   }
 }
 

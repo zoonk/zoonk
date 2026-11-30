@@ -8,6 +8,7 @@ const SELECT_ALL = "[data-slot=answer-option-group][role=group]";
 const SELECT_ONE = "[data-slot=answer-option-group][role=radiogroup]";
 const MATCH = "[data-slot=match-board]";
 const ORDER = "[aria-roledescription=sortable]";
+export const COURSE_MATCH_PROOF = "Match each group to what a company owes it.";
 
 /** A test's question, written by the seed, in the page that asks it; each start saves a sitting. */
 function question(scenario: Omit<Scenario, "anchors" | "sizes" | "writes">): Scenario {
@@ -49,9 +50,9 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
   question({
     evidence: [MATCH],
     id: "placement.level-check.match",
-    prerequisites: { persona: PEDRO, state: "placement" },
-    proof: "Match each group to what a company owes it.",
-    reach: [{ click: "Continue" }, { click: "Start" }, { click: "I don't know yet" }],
+    prerequisites: { fixture: "course-match", persona: PEDRO, state: "placement" },
+    proof: COURSE_MATCH_PROOF,
+    reach: [{ click: "Continue" }],
     screen: "/today",
   }),
   question({
@@ -73,15 +74,9 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
   question({
     evidence: [MATCH],
     id: "focus-test.match",
-    prerequisites: { persona: ANA },
+    prerequisites: { fixture: "focus-match", persona: ANA },
     proof: "I don't know yet",
-    reach: [
-      { click: "Answer more questions" },
-      { click: "The library is looking for volunteers" },
-      { click: "The help is needed on Saturdays" },
-      { click: "There's a deadline to sign up" },
-      { click: "Confirm" },
-    ],
+    reach: [{ click: "Start" }],
     screen: "/focus-test",
   }),
   {
