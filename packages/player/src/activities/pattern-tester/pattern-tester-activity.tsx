@@ -1,5 +1,11 @@
 "use client";
 
+import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
+import {
+  type FormulaExampleResult,
+  readFormula,
+  testFormulaExamples,
+} from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -15,8 +21,10 @@ import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-sn
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
+import { formulaPlaceholder, isSpreadsheetFormula, shownFormula } from "./formula-notation";
 import { PatternHints } from "./pattern-hints";
-import { type RegexResults, countPassing, testFormula, testRegex } from "./pattern-results";
+import { type RegexResults, countPassing, testRegex } from "./pattern-results";
+import { PatternStatus, type PatternStatusState } from "./pattern-status";
 import { PatternTask } from "./pattern-task";
 import { RegexSampleList } from "./regex-samples";
 
@@ -54,11 +62,34 @@ function useRegexSnippets(): NamedSnippet[] {
   ];
 }
 
+function inputNames(fields: Fields): string[] {
+  return fields.mode === "formula"
+    ? (fields.examples[0]?.inputs.map((input) => input.name) ?? [])
+    : [];
+}
+
+function formulaExamples(fields: Extract<Fields, { mode: "formula" }>): ActivityFormulaExample[] {
+  return fields.examples.map((example) => ({
+    inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
+    output: example.output,
+  }));
+}
+
+/** The formula's result for each example, once it can be read with the task's inputs. */
+function formulaResults(fields: Fields, pattern: string): FormulaExampleResult[] | null {
+  if (fields.mode !== "formula" || readFormula(pattern, inputNames(fields)).kind !== "readable") {
+    return null;
+  }
+
+  return testFormulaExamples(pattern, {
+    examples: formulaExamples(fields),
+    tolerance: fields.tolerance,
+  });
+}
+
 function useFormulaSnippets(fields: Fields): NamedSnippet[] {
   const t = useExtracted();
-
-  const names =
-    fields.mode === "formula" ? (fields.examples[0]?.inputs.map((input) => input.name) ?? []) : [];
+  const names = inputNames(fields);
 
   return [
     ...names.map((name) => ({ before: name, label: name, name })),
@@ -96,29 +127,48 @@ function useRegexResults(fields: Fields, pattern: string): RegexResults | null {
   return results;
 }
 
-function passingSummary(
-  fields: Fields,
-  pattern: string,
-  regexResults: RegexResults | null,
-): { passing: number; total: number } | null {
-  if (fields.mode === "formula") {
-    const results = testFormula(pattern, {
-      examples: fields.examples.map((example) => ({
-        inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-        output: example.output,
-      })),
-      tolerance: fields.tolerance,
-    });
+function passingState(results: readonly { passes: boolean }[]): PatternStatusState {
+  return { kind: "passing", passing: countPassing(results), total: results.length };
+}
 
-    return pattern.trim() ? { passing: countPassing(results), total: results.length } : null;
+function formulaState(fields: Fields, pattern: string): PatternStatusState {
+  const reading = readFormula(pattern, inputNames(fields));
+
+  if (reading.kind !== "readable") {
+    return reading;
   }
 
-  return regexResults?.status === "tested"
-    ? {
-        passing: countPassing([...regexResults.shouldMatch, ...regexResults.shouldNotMatch]),
-        total: fields.shouldMatch.length + fields.shouldNotMatch.length,
-      }
-    : null;
+  return passingState(formulaResults(fields, pattern) ?? []);
+}
+
+function regexState(results: RegexResults | null): PatternStatusState {
+  if (results?.status === "invalid") {
+    return { kind: "invalidPattern" };
+  }
+
+  if (results?.status === "unavailable") {
+    return { kind: "unavailable" };
+  }
+
+  return results?.status === "tested"
+    ? passingState([...results.shouldMatch, ...results.shouldNotMatch])
+    : { kind: "empty" };
+}
+
+function patternState({
+  fields,
+  pattern,
+  regexResults,
+}: {
+  fields: Fields;
+  pattern: string;
+  regexResults: RegexResults | null;
+}): PatternStatusState {
+  if (!pattern.trim()) {
+    return { kind: "empty" };
+  }
+
+  return fields.mode === "formula" ? formulaState(fields, pattern) : regexState(regexResults);
 }
 
 export function PatternTesterActivity({
@@ -146,8 +196,13 @@ export function PatternTesterActivity({
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
   const regexResults = useRegexResults(fields, pattern);
-  const summary = passingSummary(fields, pattern, regexResults);
-  const passesAll = summary !== null && summary.passing === summary.total;
+  const status = patternState({ fields, pattern, regexResults });
+  const passesAll = status.kind === "passing" && status.passing === status.total;
+  const names = inputNames(fields);
+
+  const formulaAlternative = isSpreadsheetFormula(names)
+    ? t("A text box for a spreadsheet formula, tested live against example cells.")
+    : t("A text box for a formula, tested live against examples.");
 
   function change(next: string) {
     setPattern(next);
@@ -189,7 +244,7 @@ export function PatternTesterActivity({
             className="placeholder:text-muted-foreground h-11 min-w-0 flex-1 bg-transparent outline-none"
             id={inputId}
             onChange={(event) => change(event.target.value)}
-            placeholder={isRegex ? undefined : "=A1*B1"}
+            placeholder={isRegex ? undefined : formulaPlaceholder(names)}
             readOnly={isChecked}
             ref={fieldRef}
             spellCheck={false}
@@ -212,15 +267,10 @@ export function PatternTesterActivity({
         />
       </div>
 
-      <PatternExamples fields={fields} pattern={pattern} regexResults={regexResults} />
-
-      <p aria-live="polite" className="sr-only">
-        {summary &&
-          t(
-            "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}",
-            { passing: summary.passing, total: String(summary.total) },
-          )}
-      </p>
+      <div className="flex flex-col gap-2">
+        <PatternStatus names={names} state={status} />
+        <PatternExamples fields={fields} pattern={pattern} regexResults={regexResults} />
+      </div>
 
       {!isExploring && (
         <PatternHints
@@ -237,7 +287,7 @@ export function PatternTesterActivity({
             {isRegex ? t("A pattern that works") : t("A formula that works")}
           </ActivityCanvasLabel>
           <code className={cn(ACTIVITY_CARD_CLASS, "w-fit font-mono text-base break-all")}>
-            {isRegex ? `/${fields.solution}/` : `=${fields.solution}`}
+            {isRegex ? `/${fields.solution}/` : shownFormula({ names, solution: fields.solution })}
           </code>
         </div>
       )}
@@ -247,7 +297,7 @@ export function PatternTesterActivity({
           ? t(
               "A text box for a regular expression, tested live against examples that should and shouldn't match.",
             )
-          : t("A text box for a spreadsheet formula, tested live against example cells.")}
+          : formulaAlternative}
       </ActivityTextAlternative>
     </ActivityCanvas>
   );
@@ -265,33 +315,13 @@ function PatternExamples({
   const t = useExtracted();
 
   if (fields.mode === "formula") {
-    const examples = fields.examples.map((example) => ({
-      inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-      output: example.output,
-    }));
-
-    return (
-      <FormulaExamples
-        examples={fields.examples}
-        results={
-          pattern.trim() ? testFormula(pattern, { examples, tolerance: fields.tolerance }) : null
-        }
-      />
-    );
+    return <FormulaExamples examples={fields.examples} results={formulaResults(fields, pattern)} />;
   }
 
   const tested = regexResults?.status === "tested" ? regexResults : null;
 
   return (
     <div className="flex flex-col gap-5">
-      {regexResults?.status === "invalid" && (
-        <p className="text-destructive-text text-sm" role="status">
-          {t(
-            "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside.",
-          )}
-        </p>
-      )}
-
       <RegexSampleList
         label={t("Should match")}
         results={tested?.shouldMatch ?? null}

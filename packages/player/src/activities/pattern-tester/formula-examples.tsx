@@ -1,5 +1,6 @@
 "use client";
 
+import { type FormulaExampleResult } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -7,7 +8,6 @@ import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { keyedByPosition } from "../_utils/position-keys";
-import { type FormulaResult } from "./pattern-results";
 
 type Example = { inputs: readonly { name: string; value: number }[]; output: number };
 
@@ -16,7 +16,7 @@ function FormulaExampleRow({
   result,
 }: {
   example: Example;
-  result: FormulaResult | null;
+  result: FormulaExampleResult | null;
 }) {
   const t = useExtracted();
   const format = useFormatNumber();
@@ -33,11 +33,11 @@ function FormulaExampleRow({
 
       <td className="px-3 py-2.5 text-right">
         <span className="inline-flex items-center justify-end gap-1.5">
-          {result && result.value !== null && format(result.value)}
+          {result && (result.value === null ? "—" : format(result.value))}
           {result?.passes === true && (
             <Check aria-label={t("matches")} className="text-success-text size-4" />
           )}
-          {result && !result.passes && result.value !== null && (
+          {result?.passes === false && (
             <X aria-label={t("doesn't match")} className="text-destructive-text size-4" />
           )}
         </span>
@@ -51,7 +51,7 @@ export function FormulaExamples({
   results,
 }: {
   examples: readonly Example[];
-  results: readonly FormulaResult[] | null;
+  results: readonly FormulaExampleResult[] | null;
 }) {
   const t = useExtracted();
   const names = examples[0]?.inputs.map((input) => input.name) ?? [];

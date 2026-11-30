@@ -2024,6 +2024,48 @@ msgctxt "5lr7cq"
 msgid "Show another hint"
 msgstr "Mostrar otra pista"
 
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "yD0VZj"
+msgid "Results show as you type."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "naQh_0"
+msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+msgstr "{passing, plural, =0 {Pasan la prueba # de {total} ejemplos.} one {# de {total} ejemplos pasa la prueba.} other {# de {total} ejemplos pasan la prueba.}}"
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "r4yPfa"
+msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
+msgstr "Este patrón no se puede ejecutar. Revisa que los corchetes estén cerrados y no repitas un grupo que ya contenga repeticiones."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "o0JOc-"
+msgid "Close the bracket to see your results."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "zCp04o"
+msgid "Finish the formula to see your results."
+msgstr ""
+
+#. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "eqf4iQ"
+msgid "There's no {name} in this task. Use {names}."
+msgstr ""
+
+#. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "TcEdiz"
+msgid "Can't read what comes after “{start}”."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "ANWDnL"
+msgid "Can't read this formula."
+msgstr ""
+
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
 msgid "Start of the text"
@@ -2121,6 +2163,16 @@ msgid "Parentheses"
 msgstr "Paréntesis"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "V1MkI5"
+msgid "A text box for a spreadsheet formula, tested live against example cells."
+msgstr "Un cuadro de texto para una fórmula de hoja de cálculo que se prueba en tiempo real con celdas de ejemplo."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "9KWv0L"
+msgid "A text box for a formula, tested live against examples."
+msgstr ""
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
 msgstr "Tu patrón"
@@ -2136,11 +2188,6 @@ msgid "Symbols"
 msgstr "Símbolos"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "naQh_0"
-msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {Pasan la prueba # de {total} ejemplos.} one {# de {total} ejemplos pasa la prueba.} other {# de {total} ejemplos pasan la prueba.}}"
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
 msgstr "Un patrón que funciona"
@@ -2154,16 +2201,6 @@ msgstr "Una fórmula que funciona"
 msgctxt "hhwcvA"
 msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
 msgstr "Un cuadro de texto para una expresión regular que se prueba en tiempo real con ejemplos que deben coincidir y otros que no."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "V1MkI5"
-msgid "A text box for a spreadsheet formula, tested live against example cells."
-msgstr "Un cuadro de texto para una fórmula de hoja de cálculo que se prueba en tiempo real con celdas de ejemplo."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "Este patrón no se puede ejecutar. Revisa que los corchetes estén cerrados y no repitas un grupo que ya contenga repeticiones."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"

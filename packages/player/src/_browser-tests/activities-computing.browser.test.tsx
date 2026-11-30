@@ -1,4 +1,7 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -29,33 +32,6 @@ const javascriptRunner = {
       "const numbers = [1, 2, 3];\nconst doubled = numbers.map((n) => n);\nconsole.log(doubled);",
   },
   prompt: "Double every number.",
-};
-
-const formulaTester = {
-  ...activityContentFixtures.patternTester,
-  fields: {
-    examples: [
-      {
-        inputs: [
-          { name: "A1", value: 100 },
-          { name: "B1", value: 0.2 },
-        ],
-        output: 120,
-      },
-      {
-        inputs: [
-          { name: "A1", value: 50 },
-          { name: "B1", value: 0.1 },
-        ],
-        output: 55,
-      },
-    ],
-    hints: [{ hint: "Add the increase to the price.", mistake: "Only the increase" }],
-    mode: "formula",
-    solution: "A1*(1+B1)",
-    task: "Price A1 goes up by rate B1. What's the new price?",
-    tolerance: { kind: "absolute", value: 0.01 },
-  },
 };
 
 const runawayPatternTester = {
@@ -322,13 +298,34 @@ describe("computing activities", () => {
   });
 
   it("pattern tester: a formula is checked cell by cell", async () => {
-    openActivity({ content: formulaTester, template: "patternTester" });
+    openActivity({
+      content: engineModeFixtures.patternTester.spreadsheet,
+      template: "patternTester",
+    });
+
     await page.getByRole("button", { name: "Show a hint" }).click();
     await expect.element(page.getByText("Add the increase to the price.")).toBeVisible();
     await page.getByRole("textbox", { name: "Your formula" }).fill("=A1*B1");
     await checkActivity();
     await expectVerdict("Not quite");
     await expect.element(page.getByText("A formula that works")).toBeVisible();
+    await expect.element(page.getByText("=A1*(1+B1)")).toBeVisible();
+  });
+
+  it("pattern tester: a formula written the way the lesson writes it is right", async () => {
+    openActivity({ content: engineModeFixtures.patternTester.algebra, template: "patternTester" });
+    const formula = page.getByRole("textbox", { name: "Your formula" });
+    await expect.element(formula).toHaveAttribute("placeholder", "2p + 1");
+    await expect.element(page.getByText("Results show as you type.")).toBeVisible();
+    await formula.fill("5(p + 2");
+    await expect.element(page.getByText("Close the bracket to see your results.")).toBeVisible();
+    await formula.fill("5(x + 2)");
+    await expect.element(page.getByText("There's no x in this task. Use p.")).toBeVisible();
+    await formula.fill("5(p + 2)");
+    await expect.element(page.getByText("3 of 3 examples pass.")).toBeVisible();
+    await expectCount(page.getByLabelText("matches", { exact: true }), 3);
+    await checkActivity();
+    await expectVerdict("Correct!");
   });
 });
 

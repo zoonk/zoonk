@@ -1,12 +1,5 @@
-import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
-import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
-import {
-  compileSafeRegex,
-  formulaPassesExamples,
-} from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
+import { compileSafeRegex } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { type SampleMatch, runInSandbox } from "../_sandbox/sandbox-host";
-
-type Tolerance = Parameters<typeof formulaPassesExamples>[1]["tolerance"];
 
 export type SampleResult = { match: SampleMatch; passes: boolean; sample: string };
 
@@ -56,26 +49,6 @@ export async function testRegex(
     shouldNotMatch: results.slice(samples.shouldMatch.length),
     status: "tested",
   };
-}
-
-export type FormulaResult = { expected: number; passes: boolean; value: number | null };
-
-export function testFormula(
-  formula: string,
-  { examples, tolerance }: { examples: readonly ActivityFormulaExample[]; tolerance: Tolerance },
-): FormulaResult[] {
-  const source = formula.trim().replace(/^=/u, "");
-
-  return examples.map((example) => {
-    const evaluated = source ? evaluateFormula(source, example.inputs) : null;
-
-    return {
-      expected: example.output,
-      passes:
-        source.length > 0 && formulaPassesExamples(formula, { examples: [example], tolerance }),
-      value: evaluated?.ok ? evaluated.value : null,
-    };
-  });
 }
 
 export function countPassing(results: readonly { passes: boolean }[]): number {

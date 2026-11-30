@@ -2024,6 +2024,48 @@ msgctxt "5lr7cq"
 msgid "Show another hint"
 msgstr "Show another hint"
 
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "yD0VZj"
+msgid "Results show as you type."
+msgstr "Results show as you type."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "naQh_0"
+msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+msgstr "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "r4yPfa"
+msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
+msgstr "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "o0JOc-"
+msgid "Close the bracket to see your results."
+msgstr "Close the bracket to see your results."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "zCp04o"
+msgid "Finish the formula to see your results."
+msgstr "Finish the formula to see your results."
+
+#. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "eqf4iQ"
+msgid "There's no {name} in this task. Use {names}."
+msgstr "There's no {name} in this task. Use {names}."
+
+#. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "TcEdiz"
+msgid "Can't read what comes after “{start}”."
+msgstr "Can't read what comes after “{start}”."
+
+#: src/activities/pattern-tester/pattern-status.tsx
+msgctxt "ANWDnL"
+msgid "Can't read this formula."
+msgstr "Can't read this formula."
+
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "g_WwnP"
 msgid "Start of the text"
@@ -2121,6 +2163,16 @@ msgid "Parentheses"
 msgstr "Parentheses"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "V1MkI5"
+msgid "A text box for a spreadsheet formula, tested live against example cells."
+msgstr "A text box for a spreadsheet formula, tested live against example cells."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "9KWv0L"
+msgid "A text box for a formula, tested live against examples."
+msgstr "A text box for a formula, tested live against examples."
+
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
 msgstr "Your pattern"
@@ -2136,11 +2188,6 @@ msgid "Symbols"
 msgstr "Symbols"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "naQh_0"
-msgid "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-msgstr "{passing, plural, =0 {# of {total} examples pass.} one {# of {total} examples pass.} other {# of {total} examples pass.}}"
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "5XbPTb"
 msgid "A pattern that works"
 msgstr "A pattern that works"
@@ -2154,16 +2201,6 @@ msgstr "A formula that works"
 msgctxt "hhwcvA"
 msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
 msgstr "A text box for a regular expression, tested live against examples that should and shouldn't match."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "V1MkI5"
-msgid "A text box for a spreadsheet formula, tested live against example cells."
-msgstr "A text box for a spreadsheet formula, tested live against example cells."
-
-#: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "r4yPfa"
-msgid "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
-msgstr "This pattern can't run. Check that brackets close, and don't repeat a group that already repeats inside."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "PCtXNa"
