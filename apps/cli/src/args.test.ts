@@ -81,6 +81,20 @@ describe(parseInvocation, () => {
     ).toThrow("--breadth bounded or --breadth field");
   });
 
+  it("previews a language bands repair by default", () => {
+    expect(sentRequest(["staff", "repair-language-bands", "goal-1"])).toStrictEqual({
+      body: { apply: false, goalId: "goal-1" },
+      method: "POST",
+      path: "/staff/language-bands-repair",
+    });
+
+    expect(sentRequest(["staff", "repair-language-bands", "goal-1", "--apply"])).toStrictEqual({
+      body: { apply: true, goalId: "goal-1" },
+      method: "POST",
+      path: "/staff/language-bands-repair",
+    });
+  });
+
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
       "either --country or --choice",

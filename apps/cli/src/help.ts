@@ -38,6 +38,12 @@ Goal breadth repair
                                            thing or a whole field. --apply saves it and rebuilds
                                            the plan from what the goal asks; finished lessons stay.
 
+Language bands repair
+  staff repair-language-bands <goalId> [--apply]
+                                           Preview the bands an active language goal's graph has
+                                           no situations in. --apply rebuilds the plan so its graph
+                                           covers every band; finished lessons stay.
+
 Shared clip audit
   staff audit-clips <words|sentences> [--after <cursor>] [--limit <n>] [--voiced-before <ISO date>]
                                            Listen for added speech or sounds in one page of clips.
