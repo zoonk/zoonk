@@ -64,6 +64,8 @@ import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.ceremonies.CertificateCeremony
 import com.zoonk.android.feature.ceremonies.SessionCeremony
+import com.zoonk.android.feature.feedback.FeedbackTarget
+import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.player.engine.LessonRefusal
@@ -88,6 +90,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -272,6 +275,9 @@ internal fun PlayingLesson(
         LocalChallengeTeam provides team,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
+        // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation).
+        val stepId = state?.currentStep?.id?.let(UUID::fromString)
+        val stepReport = rememberReportProblem(app, FeedbackTarget("lesson-step", FeedbackSubmissionContext.ContentKind.STEP, stepId))
         LessonPlayer(
             load.lesson,
             state,
@@ -290,6 +296,7 @@ internal fun PlayingLesson(
             finishedChapter = { FinishedChapterMoment(it, app, navigator::open) },
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
+            stepReport = stepReport.takeIf { endSlot == null },
         )
         LessonSounds(state, enabled = profile.value?.soundsEnabled ?: true)
     }

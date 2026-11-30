@@ -85,6 +85,8 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.ceremonies.CertificatesMoment
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.ceremonies.MomentCeremony
+import com.zoonk.android.feature.feedback.FeedbackSheet
+import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -244,6 +246,7 @@ fun LessonPlayer(
     onReportSaveFailure: () -> Unit = {},
     bookmark: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    stepReport: FeedbackSheet? = null,
 ) {
     val screen = remember(state) { state?.screen() }
     val ownEnd =
@@ -406,7 +409,7 @@ fun LessonPlayer(
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()
-                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip)
+                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip, stepReport)
             },
             exitConfirmation =
                 if (unsent) {
@@ -1044,6 +1047,7 @@ private fun ScreenMenu(
     screen: LessonScreen?,
     viewModel: LessonPlayerViewModel,
     blockSkip: StudyBlockSkipAction,
+    stepReport: FeedbackSheet?,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -1051,6 +1055,14 @@ private fun ScreenMenu(
     val map = state?.lessonMap
 
     if (screen?.step == null && !isDone) return
+
+    val typed = screen?.step?.content as? StepContent.TypedAnswer
+    val canSkipWriting = typed != null && state?.phase == LessonPhase.Playing && !isNumberAnswer(typed.content.acceptedAnswers)
+    val canKnowThis = screen?.canKnowThis == true
+    val showsMap = isDone && map != null
+    val report = stepReport?.takeIf { screen?.step != null }
+    val skip = blockSkip.skip
+    val noun = blockSkip.noun
 
     Box {
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.player_screen_options))
@@ -1061,9 +1073,8 @@ private fun ScreenMenu(
                 enabled = false,
                 leadingIcon = { Icon(painterResource(R.drawable.ic_auto_awesome), contentDescription = null) },
             )
-            HorizontalDivider()
-            val typed = screen?.step?.content as? StepContent.TypedAnswer
-            if (typed != null && state?.phase == LessonPhase.Playing && !isNumberAnswer(typed.content.acceptedAnswers)) {
+            if (canSkipWriting || canKnowThis || showsMap || report != null) HorizontalDivider()
+            if (canSkipWriting) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_cant_write_now)) },
                     onClick = {
@@ -1073,7 +1084,7 @@ private fun ScreenMenu(
                     leadingIcon = { Icon(painterResource(R.drawable.ic_edit_off), contentDescription = null) },
                 )
             }
-            if (screen?.canKnowThis == true) {
+            if (canKnowThis) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_know_this)) },
                     onClick = {
@@ -1083,16 +1094,7 @@ private fun ScreenMenu(
                     leadingIcon = { Icon(painterResource(R.drawable.ic_bolt), contentDescription = null) },
                 )
             }
-            val skip = blockSkip.skip
-            val noun = blockSkip.noun
-            if (skip != null && noun != null && state?.phase == LessonPhase.Playing) {
-                if (typed != null || screen?.canKnowThis == true) HorizontalDivider()
-                SkipStudyBlockItem(noun, enabled = !blockSkip.busy, onClick = {
-                    open = false
-                    skip()
-                })
-            }
-            if (isDone && map != null) {
+            if (showsMap) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_lesson_map)) },
                     onClick = {
@@ -1101,6 +1103,14 @@ private fun ScreenMenu(
                     },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_lan), contentDescription = null) },
                 )
+            }
+            report?.let { ReportProblemItem(it) { open = false } }
+            if (skip != null && noun != null && !isDone) {
+                HorizontalDivider()
+                SkipStudyBlockItem(noun, enabled = !blockSkip.busy, onClick = {
+                    open = false
+                    skip()
+                })
             }
         }
     }
