@@ -6448,6 +6448,64 @@
         }
       }
     },
+    "Don't repeat a group that already repeats." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhole keine Gruppe, die sich schon wiederholt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repitas un grupo que ya se repite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne répète pas un groupe qui se répète déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ripetere un gruppo che si ripete già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに繰り返されているまとまりを、さらに繰り返さないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 반복되는 그룹을 다시 반복하지 마세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie powtarzaj grupy, która już się powtarza."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não repita um grupo que já se repete."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten tekrar eden bir grubu yeniden ekleme."
+          }
+        }
+      }
+    },
     "double bond" : {
       "comment" : "A double bond",
       "localizations" : {
@@ -6972,6 +7030,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonuçlarını görmek için formülü tamamla."
+          }
+        }
+      }
+    },
+    "Finish the pattern to see your results." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervollständige das Muster, um deine Ergebnisse zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa el patrón para ver tus resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine le motif pour voir tes résultats."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa lo schema per vedere i risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パターンを最後まで完成させると、結果が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "패턴을 완성하면 결과를 확인할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ wzór, aby zobaczyć wyniki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete o padrão para ver seus resultados."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonuçlarını görmek için örüntüyü tamamla."
           }
         }
       }
@@ -13543,9 +13659,7 @@
           }
         }
       }
-    },
-    "Don't repeat a group that already repeats." : {},
-    "Finish the pattern to see your results." : {}
+    }
   },
   "version" : "1.0"
 }
