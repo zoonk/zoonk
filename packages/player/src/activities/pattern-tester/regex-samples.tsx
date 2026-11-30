@@ -88,21 +88,21 @@ export function RegexSampleList({
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{label}</p>
 
-        {passing !== null && (
-          <p
-            className={cn(
-              "text-xs tabular-nums",
-              passing === samples.length
-                ? "text-muted-foreground"
-                : "text-destructive-text font-medium",
-            )}
-          >
-            {t(
-              "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}",
-              { passing, total: String(samples.length) },
-            )}
-          </p>
-        )}
+        <p
+          aria-hidden={passing === null}
+          className={cn(
+            "text-xs tabular-nums",
+            passing === null && "invisible",
+            passing === samples.length
+              ? "text-muted-foreground"
+              : "text-destructive-text font-medium",
+          )}
+        >
+          {t(
+            "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}",
+            { passing: passing ?? samples.length, total: String(samples.length) },
+          )}
+        </p>
       </div>
 
       <ul className="flex flex-col gap-2">
