@@ -115,9 +115,7 @@ async function createPopulatedProgress({ userId }: { userId: string }) {
         date: today,
         energyAtEnd: 80,
         incorrectAnswers: 3,
-        interactiveCompleted: 1,
-        lessonsCompleted: 1,
-        staticCompleted: 1,
+        lessonsCompleted: 2,
         timeSpentSeconds: 120,
         userId,
       },
@@ -126,7 +124,6 @@ async function createPopulatedProgress({ userId }: { userId: string }) {
         correctAnswers: 100,
         date: previousDay,
         energyAtEnd: 100,
-        interactiveCompleted: 10,
         lessonsCompleted: 10,
         timeSpentSeconds: 9999,
         userId: otherUser.id,
@@ -198,7 +195,7 @@ test.describe("Learner Progress API", () => {
     ]);
 
     expect(summaryBody).toMatchObject({
-      activity: { learningDays: 1, totalLearningSeconds: 120, totalLessonCompletions: 1 },
+      activity: { learningDays: 1, totalLearningSeconds: 120, totalLessonCompletions: 2 },
       energy: { currentEnergy: 80 },
       level: { belt: "orange", level: 8, totalBrainPower: 15_000 },
       score: { correctAnswers: 9, incorrectAnswers: 3, score: 75, totalAnswers: 12 },
@@ -209,9 +206,8 @@ test.describe("Learner Progress API", () => {
     });
 
     expect(activityBody.activity.days.at(-1)).toStrictEqual({
-      activitiesCompleted: 2,
       date: today.toISOString().slice(0, 10),
-      lessonCompletions: 1,
+      lessonCompletions: 2,
       timeSpentSeconds: 120,
     });
 

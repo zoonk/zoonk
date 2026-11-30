@@ -131,7 +131,7 @@ test.describe("Mistakes notebook", () => {
 
     await expect
       .poll(() => prisma.dailyProgress.findFirst({ where: { userId: user.id } }))
-      .toMatchObject({ brainPowerEarned: 2, correctAnswers: 1, interactiveCompleted: 1 });
+      .toMatchObject({ brainPowerEarned: 2, correctAnswers: 1, lessonsCompleted: 1 });
 
     await page.getByRole("link", { name: "Done" }).click();
     await expect(page).toHaveURL(/\/mistakes$/u);

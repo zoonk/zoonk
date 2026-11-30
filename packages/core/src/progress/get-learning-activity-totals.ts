@@ -5,7 +5,6 @@ import {
 } from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
 import {
-  countActivitiesCompleted,
   getTotalLearningDays,
   getTotalLearningTime,
   getTotalLessonsCompleted,
@@ -25,7 +24,7 @@ async function findLearningActivityTotals({
     const rows = await readLifetimeDailyProgress(userId);
 
     return {
-      learningDays: rows.filter((row) => countActivitiesCompleted(row) > 0).length,
+      learningDays: rows.filter((row) => row.lessonsCompleted > 0).length,
       totalLearningSeconds: rows.reduce((sum, row) => sum + row.timeSpentSeconds, 0),
       totalLessonCompletions: rows.reduce((sum, row) => sum + row.lessonsCompleted, 0),
     };

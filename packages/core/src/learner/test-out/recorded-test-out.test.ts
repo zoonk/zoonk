@@ -207,7 +207,7 @@ describe("a chapter test-out sent and read back", () => {
 
       await expect(
         prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
-      ).resolves.toMatchObject({ interactiveCompleted: 1, timeSpentSeconds: 20 });
+      ).resolves.toMatchObject({ lessonsCompleted: 1, timeSpentSeconds: 20 });
 
       await expect(
         prisma.planChange.count({ where: { kind: "testedOut", plan: { goalId: goal.id } } }),

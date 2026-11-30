@@ -210,8 +210,7 @@ async function finishTeaching({
           clampedEnergy: 0,
           date: new Date(date),
           durationSeconds: 240,
-          field: "staticCompleted",
-          lessonsCompleted: 1,
+          finished: true,
           score: { brainPower: 0, correctCount: 0, incorrectCount: 0 },
           userId,
         });

@@ -12,8 +12,8 @@ struct ActivityProgress: Codable, Equatable, Sendable {
 }
 
 struct ActivityProgressDay: Codable, Equatable, Identifiable, Sendable {
-  let activitiesCompleted: Int
   let date: ProgressDate
+  /// Everything finished that day: lessons, replays, reviews, practice, calls, mocks and tests.
   let lessonCompletions: Int
   let timeSpentSeconds: Int
 

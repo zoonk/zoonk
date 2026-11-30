@@ -41,7 +41,7 @@ describe("stats render reads", () => {
           date: TODAY,
           energyAtEnd: 80,
           incorrectAnswers: 3,
-          staticCompleted: 1,
+          lessonsCompleted: 1,
           timeSpentSeconds: 120,
           userId: user.id,
         },

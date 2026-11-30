@@ -330,8 +330,7 @@ describe("guest linking during private curriculum persistence", () => {
           clampedEnergy: progress.currentEnergy + 1,
           date: completionDate,
           durationSeconds: 21,
-          field: "interactiveCompleted",
-          lessonsCompleted: 1,
+          finished: true,
           score: { brainPower: 7, correctCount: 1, incorrectCount: 0 },
           userId: guest.guestId,
         });
@@ -363,13 +362,7 @@ describe("guest linking during private curriculum persistence", () => {
     await expect(
       prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
     ).resolves.toMatchObject([
-      {
-        brainPowerEarned: 7,
-        correctAnswers: 1,
-        interactiveCompleted: 1,
-        lessonsCompleted: 1,
-        timeSpentSeconds: 21,
-      },
+      { brainPowerEarned: 7, correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 21 },
     ]);
 
     await expect(prisma.dailyProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(0);

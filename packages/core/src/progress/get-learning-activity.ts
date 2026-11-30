@@ -17,12 +17,12 @@ import {
   getLearningActivityTotals,
 } from "./get-learning-activity-totals";
 import { getRequestProgressDateContext } from "./get-request-date-context";
-import { LEARNING_DAY_WHERE, countActivitiesCompleted } from "./progress-metrics";
+import { LEARNING_DAY_WHERE } from "./progress-metrics";
 
-/** Dates are learner-local labels; any completed activity counts as a learning day. */
+/** Dates are learner-local labels; a day with anything finished is a learning day. */
 export type LearningActivityDay = {
-  activitiesCompleted: number;
   date: Date;
+  /** Everything finished that day: lessons, replays, reviews, practice, calls, mocks and tests. */
   lessonCompletions: number;
   timeSpentSeconds: number;
 };
@@ -46,11 +46,7 @@ function buildActivityByDate(rows: LearningActivityRow[]): ActivityByDate {
   return Object.fromEntries(
     rows.map((row) => [
       getContributionCalendarDateKey(row.date),
-      {
-        activitiesCompleted: countActivitiesCompleted(row),
-        lessonCompletions: row.lessonsCompleted,
-        timeSpentSeconds: row.timeSpentSeconds,
-      },
+      { lessonCompletions: row.lessonsCompleted, timeSpentSeconds: row.timeSpentSeconds },
     ]),
   );
 }
@@ -65,7 +61,6 @@ function buildLearningActivityDay({
   const activity = activityByDate[getContributionCalendarDateKey(date)];
 
   return {
-    activitiesCompleted: activity?.activitiesCompleted ?? 0,
     date,
     lessonCompletions: activity?.lessonCompletions ?? 0,
     timeSpentSeconds: activity?.timeSpentSeconds ?? 0,
@@ -101,7 +96,7 @@ async function findLearningActivityDays({
           endDate,
           rows: await readLifetimeDailyProgress(userId),
           startDate,
-        }).filter((row) => countActivitiesCompleted(row) > 0)
+        }).filter((row) => row.lessonsCompleted > 0)
       : await listLearningActivityRows({ endDate, startDate, userId });
 
   return buildLearningActivityDays({ endDate, rows, startDate });

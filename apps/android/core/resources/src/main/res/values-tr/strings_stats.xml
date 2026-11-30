@@ -74,7 +74,6 @@
   "stats_score_trend": "4ffb7ff39ff7f105f02b865167f5cd85a75f77c583d5ea52bd6fa3e4d9ba2d10",
   "stats_score_week": "30dac9a378a43fd4e9ce5c6620df54e7b1c7bf0131350c4d44454ca3997dfff2",
   "stats_see_all": "1c017d611f25825aa359c1b085afccac0c4e003278ded9d56180b41221081cd7",
-  "stats_studied": "74a5d3a62d17f1714a7cdbd3f758d7dc3e6d1949cd58ffc9f077f5379d41670d",
   "stats_throughout_day": "90d862652a6b5d9c7bfe7bee59a294116f373c57aee387572bde3ae876e8f0ed",
   "stats_throughout_week": "fa1a074bd895c4c627c8695d6992bd007f658d7371564a68e57cce8d818f31cf",
   "stats_time": "de92879c9ef233feb6bd54ceb9b59a4b7f80f056cccce43d213ec1f5fc866410",
@@ -151,7 +150,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Çalışma yok</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">Çalışıldı</string>
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s ders</item>
         <item quantity="other">%1$s ders</item>

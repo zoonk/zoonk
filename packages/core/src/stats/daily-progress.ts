@@ -9,10 +9,8 @@ export async function upsertDailyProgress(
     clampedEnergy: number;
     date: Date;
     durationSeconds: number;
-    /** Null for Brain Power that isn't a completion, such as the full meal. */
-    field: "interactiveCompleted" | "staticCompleted" | null;
-    /** First completions only, so Activity counts each lesson once however often it's replayed. */
-    lessonsCompleted: number;
+    /** False for Brain Power that isn't a finished activity, such as the full meal. */
+    finished: boolean;
     score: DailyScore;
     userId: string;
   },
@@ -24,9 +22,8 @@ export async function upsertDailyProgress(
     dayOfWeek: params.date.getUTCDay(),
     energyAtEnd: params.clampedEnergy,
     incorrectAnswers: params.score.incorrectCount,
-    interactiveCompleted: params.field === "interactiveCompleted" ? 1 : 0,
-    lessonsCompleted: params.lessonsCompleted,
-    staticCompleted: params.field === "staticCompleted" ? 1 : 0,
+    interactiveCompleted: Number(params.finished),
+    lessonsCompleted: Number(params.finished),
     timeSpentSeconds: params.durationSeconds,
     userId: params.userId,
   };
@@ -36,9 +33,9 @@ export async function upsertDailyProgress(
     correctAnswers: { increment: params.score.correctCount },
     energyAtEnd: params.clampedEnergy,
     incorrectAnswers: { increment: params.score.incorrectCount },
-    lessonsCompleted: { increment: params.lessonsCompleted },
+    interactiveCompleted: { increment: Number(params.finished) },
+    lessonsCompleted: { increment: Number(params.finished) },
     timeSpentSeconds: { increment: params.durationSeconds },
-    ...(params.field ? { [params.field]: { increment: 1 } } : {}),
   };
 
   await tx.dailyProgress.upsert({

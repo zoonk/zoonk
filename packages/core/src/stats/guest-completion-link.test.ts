@@ -165,8 +165,7 @@ describe("guest completion during account linking", () => {
             clampedEnergy: context.currentEnergy + 1,
             date: context.completionDate,
             durationSeconds: 21,
-            field: "interactiveCompleted",
-            lessonsCompleted: 1,
+            finished: true,
             score: { brainPower: 7, correctCount: 1, incorrectCount: 0 },
             userId,
           });
@@ -220,7 +219,6 @@ describe("guest completion during account linking", () => {
           correctAnswers: 1,
           energyAtEnd: 1,
           incorrectAnswers: 0,
-          interactiveCompleted: 1,
           lessonsCompleted: 1,
           timeSpentSeconds: 21,
         },
@@ -271,7 +269,7 @@ describe("guest completion during account linking", () => {
 
     await expect(
       prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
-    ).resolves.toMatchObject([{ brainPowerEarned: 10, lessonsCompleted: 1, staticCompleted: 1 }]);
+    ).resolves.toMatchObject([{ brainPowerEarned: 10, lessonsCompleted: 1 }]);
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
@@ -304,7 +302,7 @@ describe("guest completion during account linking", () => {
     await expect(
       prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
     ).resolves.toMatchObject([
-      { brainPowerEarned: 0, correctAnswers: 1, interactiveCompleted: 1, timeSpentSeconds: 21 },
+      { brainPowerEarned: 0, correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 21 },
     ]);
 
     await expect(

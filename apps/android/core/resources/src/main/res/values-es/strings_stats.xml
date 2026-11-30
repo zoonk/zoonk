@@ -74,7 +74,6 @@
   "stats_score_trend": "157ab8664b879fb6513856ff6f759d79a06f51507ba24452696e540c80f2d323",
   "stats_score_week": "8f9aa4a34150b8a37b15f5fe426247996917481b795d4533accbc1d868741c28",
   "stats_see_all": "c22dbb693d374d5b09bf42e13f55e8b097e8123903a99daba1cfe39df2271a7b",
-  "stats_studied": "56f3f288fa5dc8e50dc17714f32def249ca71e42c22cc67e4e33f742b56770cb",
   "stats_throughout_day": "db7b281990f07247b98cbc37933c98b7bdce613a0724597c2847e847ae7261b3",
   "stats_throughout_week": "f2993fa78a09db1df6ded3cd6a01c4cbf697c69cabec3c9d33365f6d86896706",
   "stats_time": "6701e8f5acc8d51b5c6bcba2ddbe1dc3e927679e7785df4d8986bfffef191b38",
@@ -152,7 +151,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Sin actividad</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">Estudiaste</string>
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s lección</item>
         <item quantity="many">%1$s lecciones</item>

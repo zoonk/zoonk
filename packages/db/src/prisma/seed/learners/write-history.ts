@@ -15,7 +15,6 @@ const ALL_RIGHT = 1;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_QUESTION = 40;
 const MOCK_MINUTES_PER_QUESTION = 3;
-const SCREENS_PER_LESSON = 5;
 
 const BRAIN_POWER: Record<LearningEventKind, number> = {
   checkpoint: 120,
@@ -301,8 +300,6 @@ function toDailyTotals(
     const sum = (pick: (row: Prisma.LearningEventCreateManyInput) => number | undefined) =>
       dayRows.reduce((total, row) => total + (pick(row) ?? 0), 0);
 
-    const lessons = dayRows.filter((row) => row.kind === "lesson").length;
-
     return {
       brainPowerEarned: sum((row) => row.brainPower),
       correctAnswers: sum((row) => row.correctAnswers),
@@ -316,9 +313,7 @@ function toDailyTotals(
         ),
       ),
       incorrectAnswers: sum((row) => row.incorrectAnswers),
-      interactiveCompleted: sum((row) => (row.correctAnswers ?? 0) + (row.incorrectAnswers ?? 0)),
-      lessonsCompleted: lessons,
-      staticCompleted: lessons * SCREENS_PER_LESSON,
+      lessonsCompleted: dayRows.length,
       timeSpentSeconds: sum((row) => row.seconds),
       userId: scope.userId,
     };
@@ -461,9 +456,7 @@ export async function writeTodayHistory(
         correctAnswers: { increment: counts.correctAnswers ?? 0 },
         energyAtEnd: counts.energyAtEnd,
         incorrectAnswers: { increment: counts.incorrectAnswers ?? 0 },
-        interactiveCompleted: { increment: counts.interactiveCompleted ?? 0 },
         lessonsCompleted: { increment: counts.lessonsCompleted ?? 0 },
-        staticCompleted: { increment: counts.staticCompleted ?? 0 },
         timeSpentSeconds: { increment: counts.timeSpentSeconds ?? 0 },
       },
       where: { userDate: { date, userId } },

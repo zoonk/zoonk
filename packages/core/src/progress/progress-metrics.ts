@@ -1,4 +1,4 @@
-import { type DailyProgress, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 
 export type TotalLearningDaysData = { learningDays: number };
 
@@ -11,21 +11,8 @@ export function getUserProgress({ userId }: { userId: string }) {
   return prisma.userProgress.findUnique({ where: { userId } });
 }
 
-/** Time and answer attempts alone do not create a learning day; older imported rows may have only lesson totals. */
-export const LEARNING_DAY_WHERE = {
-  OR: [
-    { interactiveCompleted: { gt: 0 } },
-    { lessonsCompleted: { gt: 0 } },
-    { staticCompleted: { gt: 0 } },
-  ],
-};
-
-/** Older imported daily rows may contain lesson totals without completion counters. */
-export function countActivitiesCompleted(
-  day: Pick<DailyProgress, "interactiveCompleted" | "lessonsCompleted" | "staticCompleted">,
-): number {
-  return Math.max(day.interactiveCompleted + day.staticCompleted, day.lessonsCompleted);
-}
+/** Time and answer attempts alone do not create a learning day: finishing something does. */
+export const LEARNING_DAY_WHERE = { lessonsCompleted: { gt: 0 } };
 
 export async function getTotalLearningDays({
   userId,

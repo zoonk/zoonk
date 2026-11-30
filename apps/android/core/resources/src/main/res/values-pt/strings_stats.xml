@@ -74,7 +74,6 @@
   "stats_score_trend": "a4631f8f352068d0dd8410411674059b030f71e06013451aa28c376a32374b68",
   "stats_score_week": "cdd5914c17151143945375509e6b25237020b5af362e1d69da7f15b3328c4601",
   "stats_see_all": "3a089d4c034d6915dd0094f3d80a00c30834d04b2d5673e2f406cdf5895fccf9",
-  "stats_studied": "4ffb0a8fa2161cd3648f89f932518daecafd170a2549d3bf7b5b9d9a71c06b52",
   "stats_throughout_day": "8b5ade736868b54e241067d7680e7e3ef2422b61a455128522f0c2619ff61a07",
   "stats_throughout_week": "226868214e182e79536aec181eaa8068206d098bcfe16ef5531c47b9965cf62f",
   "stats_time": "e607bea46f3977beb21b11d06ba3a83a5c4ea4fa4b1eb8afedcb6c5be4ae099f",
@@ -152,7 +151,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Sem estudo</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">Estudou</string>
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s aula</item>
         <item quantity="many">%1$s aulas</item>

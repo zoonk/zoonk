@@ -103,7 +103,7 @@ extension ActivityProgressDay {
     CalendarDay(
       date: date,
       step: CalendarSteps.activity(
-        studied: activitiesCompleted > 0, seconds: timeSpentSeconds,
+        studied: lessonCompletions > 0, seconds: timeSpentSeconds,
         maximumSeconds: maximumSeconds),
       detail: ChartPointDetail(label: PlanDate.text(date.id, today: today), value: studyDetail),
       value: Double(timeSpentSeconds) / 60)
@@ -111,20 +111,15 @@ extension ActivityProgressDay {
 
   /// Main's day detail: the time studied, then the lessons finished.
   var studyDetail: String {
-    if activitiesCompleted == 0 {
+    if lessonCompletions == 0 {
       return String(
         localized: "No study", table: "Progress", comment: "A calendar day without study")
     }
 
     let time = timeSpentSeconds > 0 ? progressLearningTime(timeSpentSeconds) : nil
-    let lessons =
-      lessonCompletions > 0
-      ? String(localized: "\(lessonCompletions) lessons", table: "Progress", locale: .appLanguage)
-      : nil
-    let facts = [time, lessons].compactMap(\.self)
+    let lessons = String(
+      localized: "\(lessonCompletions) lessons", table: "Progress", locale: .appLanguage)
 
-    return facts.isEmpty
-      ? String(localized: "Studied", table: "Progress", comment: "A calendar day with study")
-      : facts.joinedFacts()
+    return [time, lessons].compactMap(\.self).joinedFacts()
   }
 }

@@ -59,7 +59,7 @@ internal class FakeStatsApi(
                     } else {
                         (ago * 7 % 11).takeIf { ago < 60 && it < 5 } ?: 0
                     }
-                """{"activitiesCompleted":$count,"date":"$day","lessonCompletions":0,"timeSpentSeconds":${count * 240}}"""
+                """{"date":"$day","lessonCompletions":$count,"timeSpentSeconds":${count * 240}}"""
             }}]}""",
         )
 

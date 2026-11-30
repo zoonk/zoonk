@@ -29,7 +29,7 @@ export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
   const maximumTimeSpentSeconds = Math.max(0, ...days.map((day) => day.timeSpentSeconds));
 
   const formatStudy = (day: LearningActivityDay): string => {
-    if (day.activitiesCompleted === 0) {
+    if (day.lessonCompletions === 0) {
       return t("No study");
     }
 
@@ -38,12 +38,11 @@ export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
         ? formatDuration({ locale, totalSeconds: day.timeSpentSeconds })
         : undefined;
 
-    const lessons =
-      day.lessonCompletions > 0
-        ? t("{count, plural, one {# lesson} other {# lessons}}", { count: day.lessonCompletions })
-        : undefined;
+    const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
+      count: day.lessonCompletions,
+    });
 
-    return [time, lessons].filter(Boolean).join(" · ") || t("Studied");
+    return [time, lessons].filter(Boolean).join(" · ");
   };
 
   const details = days.map((day): ChartPointDetail => [formatDay(day.date), formatStudy(day)]);
@@ -51,13 +50,13 @@ export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
   const calendarDays = days.map((day) => {
     const intensity = getActivityCalendarIntensity({
       maximumTimeSpentSeconds,
-      studied: day.activitiesCompleted > 0,
+      studied: day.lessonCompletions > 0,
       timeSpentSeconds: day.timeSpentSeconds,
     });
 
     return {
       date: day.date,
-      hasValue: day.activitiesCompleted > 0,
+      hasValue: day.lessonCompletions > 0,
       intensityClass: INTENSITY_CLASSES.at(intensity) ?? INTENSITY_CLASSES[0],
     };
   });

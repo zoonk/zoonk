@@ -269,8 +269,7 @@ describe(submitChapterTestOut, () => {
     ).resolves.toMatchObject({
       correctAnswers: 3,
       incorrectAnswers: 1,
-      interactiveCompleted: 1,
-      lessonsCompleted: 0,
+      lessonsCompleted: 1,
       timeSpentSeconds: 360,
     });
 

@@ -251,7 +251,6 @@ async function settleCheckpoint(
       data: {
         correctAnswers: right,
         incorrectAnswers: wrong,
-        interactiveCompleted: right + wrong,
         timeSpentSeconds: addUp((row) => row.seconds),
       },
       where: { userDate: { date: checkpoint.localDate, userId } },

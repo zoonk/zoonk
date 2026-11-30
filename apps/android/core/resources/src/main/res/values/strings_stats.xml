@@ -71,7 +71,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">No study</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">Studied</string>
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s lesson</item>
         <item quantity="other">%1$s lessons</item>

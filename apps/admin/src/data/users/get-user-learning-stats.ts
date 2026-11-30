@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { type LearningEvent, prisma } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 
 type LessonKindTotals = {
   completedLessons: number;
@@ -20,14 +21,7 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   const totals = await prisma.dailyProgress.aggregate({
     _count: { id: true },
     _sum: { lessonsCompleted: true, timeSpentSeconds: true },
-    where: {
-      OR: [
-        { interactiveCompleted: { gt: 0 } },
-        { lessonsCompleted: { gt: 0 } },
-        { staticCompleted: { gt: 0 } },
-      ],
-      userId,
-    },
+    where: { lessonsCompleted: { gt: 0 }, userId },
   });
 
   return {
@@ -37,20 +31,43 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   };
 });
 
+/** Everything they finished counts as a lesson, reviews, practice and calls included; a study session only holds those. */
 export const listUserLessonKinds = cacheAdminData(async (userId: string) => {
   const completedLessons = await prisma.learningEvent.findMany({
-    where: { endedAt: { not: null }, kind: "lesson", userId },
+    where: { endedAt: { not: null }, kind: { not: "session" }, userId },
   });
 
   return buildLessonKindStats(completedLessons);
 });
 
+type Finish = { kind: string; seconds: number };
+
+/** A study block settles once but can write a row per part (a capsule, a placement question), so those rows are one finish. */
+function getFinishKey(row: LearningEvent): string {
+  const blockId = getString(row.contentIds, "studySessionBlockId");
+  return blockId ? `${blockId}:${row.endedAt?.toISOString()}` : row.id;
+}
+
+function groupFinishes(rows: LearningEvent[]): Finish[] {
+  const finishes = new Map<string, Finish>();
+
+  for (const row of rows) {
+    const key = getFinishKey(row);
+    const finish = finishes.get(key);
+
+    finishes.set(key, {
+      kind: finish?.kind ?? row.lessonKind ?? row.kind,
+      seconds: (finish?.seconds ?? 0) + row.seconds,
+    });
+  }
+
+  return [...finishes.values()];
+}
+
 function buildLessonKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
   const grouped = new Map<string, LessonKindTotals>();
 
-  for (const row of rows) {
-    const kind = row.lessonKind ?? "unknown";
-
+  for (const { kind, seconds } of groupFinishes(rows)) {
     const totals = grouped.get(kind) ?? {
       completedLessons: 0,
       durationSampleCount: 0,
@@ -60,8 +77,8 @@ function buildLessonKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
     grouped.set(kind, {
       completedLessons: totals.completedLessons + 1,
       // A completion can record zero seconds when another sitting already accounted for its time.
-      durationSampleCount: totals.durationSampleCount + (row.seconds === 0 ? 0 : 1),
-      totalDurationSeconds: totals.totalDurationSeconds + row.seconds,
+      durationSampleCount: totals.durationSampleCount + (seconds === 0 ? 0 : 1),
+      totalDurationSeconds: totals.totalDurationSeconds + seconds,
     });
   }
 
