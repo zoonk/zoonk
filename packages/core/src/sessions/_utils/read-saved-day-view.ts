@@ -80,15 +80,7 @@ export async function readSavedDayView({
   const refill: { blocks: DayBlockInput[]; plannedMinutes: number } | null =
     entitlement ??
     (review && {
-      blocks: [
-        ...session.blocks,
-        {
-          ...review,
-          brainPower: 0,
-          position: Math.max(-1, ...session.blocks.map((block) => block.position)) + 1,
-          status: "pending" as const,
-        },
-      ],
+      blocks: [...session.blocks, review],
       plannedMinutes: session.plannedMinutes + review.estimatedMinutes,
     });
 

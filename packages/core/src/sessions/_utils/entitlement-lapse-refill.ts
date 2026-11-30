@@ -139,16 +139,18 @@ export async function planEntitlementLapseRefill({
 /** Learner POST only; concurrent Opens append the previewed work once. */
 export async function persistEntitlementLapseRefill({
   goal,
+  matches,
   session,
   timeZone,
 }: {
   goal: Goal;
+  matches?: (blocks: readonly DayBlockInput[]) => boolean;
   session: StudySessionRow;
   timeZone: string;
 }): Promise<StudySessionRow | null> {
   const refill = await planEntitlementLapseRefill({ goal, session, timeZone });
 
-  if (!refill) {
+  if (!refill || (matches && !matches(refill.blocks))) {
     return session;
   }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../block-payload";
 import { isCurrentSession } from "./current-session";
+import { type DayBlockInput } from "./day-block-view";
 import { planPreparingMockReview } from "./plan-preparing-mock-review";
 import { loadPreparingMockPositions } from "./preparing-mock-blocks";
 import { followSavedDay } from "./refresh-study-day-selection";
@@ -46,16 +47,27 @@ export async function planSavedMockReview(input: SavedReview) {
   const { session, timeZone } = input;
   const positions = input.preparing ?? (await loadPreparingMockPositions(session));
 
-  return planPreparingMockReview({
+  const review = await planPreparingMockReview({
     blocks: session.blocks,
     goal,
     localDate: session.localDate,
     preparing: positions,
     timeZone,
   });
+
+  return (
+    review && {
+      ...review,
+      brainPower: 0,
+      position: Math.max(-1, ...session.blocks.map((block) => block.position)) + 1,
+      status: "pending" as const,
+    }
+  );
 }
 
-export async function persistSavedMockReview(input: SavedReview): Promise<StudySessionRow> {
+export async function persistSavedMockReview(
+  input: SavedReview & { matches?: (blocks: readonly DayBlockInput[]) => boolean },
+): Promise<StudySessionRow> {
   if (!getMockReviewGoal(input)) {
     return input.session;
   }
@@ -71,14 +83,12 @@ export async function persistSavedMockReview(input: SavedReview): Promise<StudyS
 
       const next = await planSavedMockReview({ session, timeZone: input.timeZone });
 
-      if (!next) {
+      if (!next || (input.matches && !input.matches([...session.blocks, next]))) {
         return unchanged(session);
       }
 
-      const position = Math.max(-1, ...session.blocks.map((block) => block.position)) + 1;
-
       const block = await transaction.studySessionBlock.create({
-        data: { ...next, position, sessionId: session.id },
+        data: { ...next, sessionId: session.id },
       });
 
       const saved = await transaction.studySession.update({

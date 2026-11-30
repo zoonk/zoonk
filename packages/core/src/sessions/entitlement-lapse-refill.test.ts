@@ -13,6 +13,7 @@ import { loadCompletionQueue } from "./_utils/completion-queue";
 import { settleSessionDay } from "./_utils/settle-session-day";
 import { toDayBlockRef } from "./day-block";
 import { openStudyDay } from "./open-study-day";
+import { setStudyBlockSkipped } from "./set-study-block-skipped";
 
 describe("entitlement lapse keeps a free way forward", () => {
   beforeEach(() => {
@@ -21,6 +22,72 @@ describe("entitlement lapse keeps a free way forward", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("skips and restores a free replacement directly from Today", async () => {
+    const day = await lapsedDayFixture();
+    const input = { goalId: day.goal.id, timeZone: "UTC" };
+    const today = await getTodayView(input);
+    const preview = today.status === "ready" && today.today.session.blocks[0];
+
+    if (!preview) {
+      throw new Error("Expected a replacement lesson");
+    }
+
+    expect(preview).toMatchObject({ kind: "learn", skip: "offer" });
+    expect(preview).not.toHaveProperty("id");
+
+    const skip = {
+      skipRevision: null,
+      skipped: true,
+      target: {
+        goalId: day.goal.id,
+        kind: "ref",
+        ref: toDayBlockRef(preview),
+        shownDate: "2026-09-30",
+      },
+      timeZone: "UTC",
+    } as const;
+
+    const before = await readLapsedDayState(day.user.id);
+
+    await expect(
+      setStudyBlockSkipped({
+        ...skip,
+        target: { ...skip.target, ref: { ...skip.target.ref, lessonId: null } },
+      }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(readLapsedDayState(day.user.id)).resolves.toStrictEqual(before);
+
+    await expect(setStudyBlockSkipped(skip)).resolves.toStrictEqual({
+      sessionId: day.sessionId,
+      status: "applied",
+    });
+
+    await expect(setStudyBlockSkipped(skip)).resolves.toStrictEqual({ status: "unchanged" });
+
+    const fresh = await getTodayView(input);
+    const skipped = fresh.status === "ready" && fresh.today.session.blocks[0];
+
+    if (!skipped || !("id" in skipped) || typeof skipped.id !== "string") {
+      throw new Error("Expected the skipped replacement");
+    }
+
+    expect(skipped).toMatchObject({ kind: "learn", skip: "putBack", status: "skipped" });
+
+    await expect(
+      setStudyBlockSkipped({
+        ...skip,
+        skipRevision: skipped.skipRevision,
+        skipped: false,
+        target: { blockId: skipped.id, kind: "block" },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: skipped.id } }),
+    ).resolves.toMatchObject({ status: "pending" });
+  });
 
   it("previews the exact free refill without writes before Open persists it", async () => {
     const day = await lapsedDayFixture();

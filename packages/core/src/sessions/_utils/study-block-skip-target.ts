@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
@@ -11,10 +11,14 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { readBlockPayload } from "../block-payload";
 import { type DayBlockRef, resolveDayBlock } from "../day-block";
 import { type SetStudyBlockSkippedInput } from "../set-study-block-skipped-contract";
+import { isStudyBlockSkipDayOpen } from "./block-skip";
 import { type DayBlockInput, toDayBlockView } from "./day-block-view";
+import { persistEntitlementLapseRefill } from "./entitlement-lapse-refill";
 import { savePlannedDay } from "./open-planned-day";
 import { toUnstartedBlocks } from "./plan-study-day";
 import { findSavedDaySession } from "./saved-day-session";
+import { persistSavedMockReview } from "./saved-mock-review";
+import { type StudySessionRow } from "./study-session-access";
 
 type Target = SetStudyBlockSkippedInput["target"];
 
@@ -31,6 +35,50 @@ export function resolveRef<Block extends DayBlockInput>(
   });
 
   return resolved.status === "resolved" ? resolved.block.row : undefined;
+}
+
+async function findSavedSkipTarget({
+  goal,
+  maySave,
+  now,
+  ref,
+  required,
+  saved,
+  timeZone,
+}: {
+  goal: Goal;
+  maySave: boolean;
+  now: Date;
+  ref: DayBlockRef;
+  required: boolean;
+  saved: StudySessionRow;
+  timeZone: string;
+}) {
+  const blockId = resolveRef(saved.blocks, ref)?.id;
+
+  const matches = (blocks: readonly DayBlockInput[]) => {
+    const block = resolveRef(blocks, ref);
+    return Boolean(block && !block.id);
+  };
+
+  const persistPreview =
+    goal.kind === "language" ? persistEntitlementLapseRefill : persistSavedMockReview;
+
+  const session =
+    blockId || !maySave || !isStudyBlockSkipDayOpen({ now, session: saved, timeZone })
+      ? saved
+      : await persistPreview({ goal, matches, session: saved, timeZone });
+
+  if (!session) {
+    return { status: "changed" as const };
+  }
+
+  return {
+    blockId: session === saved ? blockId : resolveRef(session.blocks, ref)?.id,
+    required,
+    session,
+    status: "ready" as const,
+  };
 }
 
 export async function findTargetSession({
@@ -85,12 +133,7 @@ export async function findTargetSession({
   ]);
 
   if (saved) {
-    return {
-      blockId: resolveRef(saved.blocks, target.ref)?.id,
-      required,
-      session: saved,
-      status: "ready" as const,
-    };
+    return findSavedSkipTarget({ goal, maySave, now, ref: target.ref, required, saved, timeZone });
   }
 
   if (!maySave) {
