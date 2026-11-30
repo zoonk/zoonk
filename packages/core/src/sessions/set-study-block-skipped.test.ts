@@ -15,6 +15,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInBlock, pickInMistake } from "../_test-utils/shown-choice";
+import { getWritingAttemptId } from "../exams/essays/_utils/writing-attempt-id";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { loadStudyWeek } from "../progress/_utils/load-study-week";
 import { SESSION_NOW, SESSION_TODAY, sessionGoalFixture } from "./_test-utils/session-goal";
@@ -299,7 +300,14 @@ describe(setStudyBlockSkipped, () => {
       const block = await studySessionBlockFixture({
         kind: "checkpoint",
         payload: {
-          checkpoint: { kind, mock, passMark: 1, phase: 0, timeLimitMinutes: null },
+          checkpoint: {
+            kind,
+            mock,
+            ...(mock && { mockIdentity: { day: null, fullLength: false } }),
+            passMark: 1,
+            phase: 0,
+            timeLimitMinutes: null,
+          },
           itemIds: [item.id],
         },
         sessionId: session.id,
@@ -317,6 +325,14 @@ describe(setStudyBlockSkipped, () => {
         });
       }
 
+      const view = await getStudySession({ input: {}, sessionId: session.id });
+      expect(view.status).toBe("ready");
+
+      const shown =
+        view.status === "ready" ? view.session.blocks.find(({ id }) => id === block.id) : undefined;
+
+      expect(shown?.skip).toBe(language ? undefined : null);
+
       await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toStrictEqual({
         status: "notSkippable",
       });
@@ -324,6 +340,43 @@ describe(setStudyBlockSkipped, () => {
       await expect(blockRow(block.id)).resolves.toMatchObject({ status });
     },
   );
+
+  it("hides and refuses skip once the admitted writing has an answer", async () => {
+    const [{ session, user }, skill] = await Promise.all([learnerDay(), skillFixture()]);
+    const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
+    const admissionId = randomUUID();
+
+    const block = await studySessionBlockFixture({
+      kind: "produce",
+      payload: {
+        itemIds: [item.id],
+        writing: { admissionId, draft: null, taskKey: "writing", unit: "answer" },
+      },
+      sessionId: session.id,
+      status: "active",
+    });
+
+    const attempt = { itemId: item.id, studySessionId: session.id, userId: user.id };
+    await attemptFixture(attempt);
+
+    const read = () => getStudySession({ input: {}, sessionId: session.id });
+
+    await expect(read()).resolves.toMatchObject({
+      session: { blocks: [expect.objectContaining({ id: block.id, skip: "offer" })] },
+      status: "ready",
+    });
+
+    await attemptFixture({ ...attempt, id: getWritingAttemptId({ admissionId, itemId: item.id }) });
+
+    await expect(read()).resolves.toMatchObject({
+      session: { blocks: [expect.objectContaining({ id: block.id, skip: null })] },
+      status: "ready",
+    });
+
+    await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toStrictEqual({
+      status: "notSkippable",
+    });
+  });
 
   it("persists a matching work reference before the day has been saved without starting it", async () => {
     const user = await userFixture();

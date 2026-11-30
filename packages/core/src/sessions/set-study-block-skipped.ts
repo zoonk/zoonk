@@ -3,16 +3,16 @@ import { randomUUID } from "node:crypto";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { withoutLockedPhaseChallenges } from "../checkpoints/_utils/phase-challenge-access";
-import { getWritingAttemptId } from "../exams/essays/_utils/writing-attempt-id";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadRecordedBlockPractice } from "../mistakes/_utils/practice-runs";
 import { settleLockedPracticeRun } from "../mistakes/_utils/settle-practice-run";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { getSession } from "../users/get-session";
-import { getBlockSkip, isStudyBlockSkipDayOpen } from "./_utils/block-skip";
+import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./_utils/block-timing";
 import { completeDrillBlock } from "./_utils/complete-drill-block";
+import { loadBlockSkip } from "./_utils/load-block-skip";
 import { oweStartedDaySettlements } from "./_utils/owe-started-day-settlements";
 import { trackQuestionBlockCompleted } from "./_utils/session-events";
 import { lockSessionQueue } from "./_utils/session-queue-lock";
@@ -22,12 +22,7 @@ import {
 } from "./_utils/settle-question-block";
 import { findTargetSession, resolveRef } from "./_utils/study-block-skip-target";
 import { type StudySessionRow } from "./_utils/study-session-access";
-import {
-  type BlockPayload,
-  getBlockItemIds,
-  isLearnerSkipped,
-  readBlockPayload,
-} from "./block-payload";
+import { type BlockPayload, isLearnerSkipped, readBlockPayload } from "./block-payload";
 import {
   type SetStudyBlockSkippedInput,
   type SetStudyBlockSkippedResult,
@@ -41,49 +36,6 @@ type SkipWriteResult =
       settlement: QuestionBlockSettlement;
       status: "settled";
     };
-
-async function hasProtectedAnswers(
-  tx: TransactionClient,
-  { block, payload, userId }: { block: StudySessionBlock; payload: BlockPayload; userId: string },
-): Promise<boolean> {
-  if (block.kind === "checkpoint") {
-    if (payload.checkpointAnswers.length > 0) {
-      return true;
-    }
-
-    const itemIds = getBlockItemIds(payload);
-
-    return (
-      itemIds.length > 0 &&
-      Boolean(
-        await tx.attempt.findFirst({
-          select: { id: true },
-          where: {
-            fromLesson: false,
-            itemId: { in: itemIds },
-            studySessionId: block.sessionId,
-            userId,
-          },
-        }),
-      )
-    );
-  }
-
-  const [itemId] = payload.itemIds;
-  const admissionId = payload.writing?.admissionId;
-
-  return (
-    block.kind === "produce" &&
-    Boolean(
-      itemId &&
-      admissionId &&
-      (await tx.attempt.findUnique({
-        select: { id: true },
-        where: { id: getWritingAttemptId({ admissionId, itemId }), userId },
-      })),
-    )
-  );
-}
 
 async function settleBeforeSkip(
   tx: TransactionClient,
@@ -165,18 +117,8 @@ async function checkSkipChange(
     return "changed";
   }
 
-  const protectedAnswers = await hasProtectedAnswers(tx, { block, payload, userId });
-
-  return getBlockSkip({
-    answered: protectedAnswers,
-    block,
-    dayOpen,
-    goalKind,
-    payload,
-    writingSent: protectedAnswers,
-  }) === (skipped ? "offer" : "putBack")
-    ? "ready"
-    : "notSkippable";
+  const offer = await loadBlockSkip({ block, dayOpen, db: tx, goalKind, payload, userId });
+  return offer === (skipped ? "offer" : "putBack") ? "ready" : "notSkippable";
 }
 
 function matchesGoal({

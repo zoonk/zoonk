@@ -1,21 +1,40 @@
 import { type Goal, type StudySession, type StudySessionBlock } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { type BlockPayload } from "../block-payload";
+import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
+import { type BlockPayload, getBlockItemIds } from "../block-payload";
+
+export function getProtectedBlockAnswer({
+  kind,
+  payload,
+}: {
+  kind: StudySessionBlock["kind"];
+  payload: BlockPayload;
+}): { attemptId: string } | { itemIds: string[] } | null {
+  if (kind === "checkpoint") {
+    const itemIds = getBlockItemIds(payload);
+    return itemIds.length > 0 ? { itemIds } : null;
+  }
+
+  const [itemId] = payload.itemIds;
+  const admissionId = payload.writing?.admissionId;
+
+  return kind === "produce" && itemId && admissionId
+    ? { attemptId: getWritingAttemptId({ admissionId, itemId }) }
+    : null;
+}
 
 export function getBlockSkip({
-  answered,
   block,
   dayOpen,
   goalKind,
+  hasProtectedAnswer = false,
   payload,
-  writingSent,
 }: {
-  answered: boolean;
   block: Pick<StudySessionBlock, "kind" | "status">;
   dayOpen: boolean;
   goalKind?: Goal["kind"];
+  hasProtectedAnswer?: boolean;
   payload: BlockPayload;
-  writingSent: boolean;
 }): "offer" | "putBack" | null {
   if (!dayOpen || payload.checkpoint?.mock || block.status === "completed") {
     return null;
@@ -26,9 +45,9 @@ export function getBlockSkip({
   }
 
   if (
-    writingSent ||
+    hasProtectedAnswer ||
     (block.kind === "checkpoint" &&
-      (answered ||
+      (payload.checkpointAnswers.length > 0 ||
         (block.status === "active" &&
           goalKind === "language" &&
           payload.checkpoint?.kind !== "weekly")))

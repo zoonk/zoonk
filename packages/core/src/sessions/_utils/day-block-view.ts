@@ -8,7 +8,7 @@ import { getStoredBlockWait } from "../block-wait";
 import { type BlockOutcome, EMPTY_OUTCOME, estimateBrainPower } from "../brain-power";
 import { getBlockScreen, isOutsidePlanLesson } from "../day-block";
 import { type DayBlockView } from "../day-view";
-import { getBlockSkip } from "./block-skip";
+import { getBlockSkip, getProtectedBlockAnswer } from "./block-skip";
 import { getPracticeNumber } from "./practice-number";
 
 /** Planned blocks lack database ids until persistence. */
@@ -154,24 +154,17 @@ function getSkipFields({
   itemIds: readonly string[];
   payload: ReturnType<typeof readBlockPayload>;
 }) {
-  const answered = itemIds.filter((id) => answeredItemIds.has(id)).length;
-  const [itemId] = payload.itemIds;
-  const admissionId = payload.writing?.admissionId;
+  const target = getProtectedBlockAnswer({ kind: block.kind, payload });
 
-  const writingSent = Boolean(
-    itemId && admissionId && answeredAttemptIds?.has(getWritingAttemptId({ admissionId, itemId })),
-  );
+  const hasProtectedAnswer =
+    target !== null &&
+    ("attemptId" in target
+      ? (answeredAttemptIds?.has(target.attemptId) ?? false)
+      : target.itemIds.some((id) => answeredItemIds.has(id)));
 
   return {
-    answered,
-    skip: getBlockSkip({
-      answered: answered > 0 || payload.checkpointAnswers.length > 0,
-      block,
-      dayOpen,
-      goalKind,
-      payload,
-      writingSent,
-    }),
+    answered: itemIds.filter((id) => answeredItemIds.has(id)).length,
+    skip: getBlockSkip({ block, dayOpen, goalKind, hasProtectedAnswer, payload }),
     skipRevision: payload.skipRevision ?? null,
   };
 }
