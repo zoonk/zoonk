@@ -17,6 +17,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../packages/core/src/_test-utils/mock-session";
+import { PATCH as editGoal } from "../goals/[goalId]/route";
 import { POST as openDay } from "../goals/[goalId]/study-sessions/route";
 import { POST as finish } from "../study-sessions/[sessionId]/blocks/[blockId]/completions/route";
 import { POST as start } from "../study-sessions/[sessionId]/blocks/[blockId]/starts/route";
@@ -30,9 +31,12 @@ const EVE = new Date(`${SHOWN_DATE}T00:00:00Z`);
 const NOW = new Date(`${SHOWN_DATE}T12:00:00Z`);
 const FEATURES = { "Zoonk-Client-Features": "other-feature, map-review" };
 
-function request(path: string, { body, maps = true }: { body?: object; maps?: boolean } = {}) {
+function request(
+  path: string,
+  { body, maps = true, method = "POST" }: { body?: object; maps?: boolean; method?: string } = {},
+) {
   return new NextRequest(`http://localhost/v1${path}`, {
-    ...(body !== undefined && { body: JSON.stringify(body), method: "POST" }),
+    ...(body !== undefined && { body: JSON.stringify(body), method }),
     headers: { "content-type": "application/json", ...(maps ? FEATURES : {}) },
   });
 }
@@ -186,6 +190,31 @@ describe("exam eve mind map review", () => {
     ).resolves.toBe(0);
   });
 
+  it("drops the planned review once the exam moves off tomorrow", async () => {
+    const { goal } = await setupEve();
+
+    const opened = await openDay(
+      request(`/goals/${goal.id}/study-sessions`, {
+        body: { shownDate: SHOWN_DATE, timeZone: "UTC" },
+      }),
+      { params: Promise.resolve({ goalId: goal.id }) },
+    );
+
+    const day = openedStudyDayResponseSchema.parse(await opened.json());
+    expect(day.session.blocks.some((block) => block.maps)).toBe(true);
+
+    const moved = await editGoal(
+      request(`/goals/${goal.id}`, { body: { targetDate: "2026-12-15" }, method: "PATCH" }),
+      { params: Promise.resolve({ goalId: goal.id }) },
+    );
+
+    expect(moved.status).toBe(200);
+
+    const reread = await today(goal.id);
+
+    expect(reread.session.blocks.filter((block) => block.maps)).toStrictEqual([]);
+  });
+
   it("offers and starts maps once after a finished mock", async () => {
     const { goal, refs, user } = await setupEve();
 
@@ -314,6 +343,12 @@ describe("exam eve mind map review", () => {
       });
 
       expect(progress?.timeSpentSeconds ?? 0).toBe(creditedSeconds);
+
+      const owed = await prisma.followUp.findMany({ where: { userId: user.id } });
+
+      expect(owed.map((followUp) => followUp.kind)).toStrictEqual(
+        expect.arrayContaining(["checkDailyInsight", "prepareSession", "rememberSession"]),
+      );
     },
   );
 });

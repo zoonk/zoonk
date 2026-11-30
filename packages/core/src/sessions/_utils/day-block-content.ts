@@ -92,6 +92,7 @@ export function getKeptBlocks(
   blocks: readonly StudySessionBlock[],
   plan: Pick<PlanState, "graph" | "settings"> | undefined,
   keepRemedial: boolean,
+  keepMapReview: boolean,
 ): StudySessionBlock[] {
   const keptSkills = plan?.settings.skippedAreas.length
     ? planWritingScope({
@@ -114,7 +115,7 @@ export function getKeptBlocks(
     return (
       block.status !== "pending" ||
       extra ||
-      (keepRemedial && isMapReview(payload)) ||
+      (keepMapReview && isMapReview(payload)) ||
       (keepRemedial && (isRemedialPractice(payload) || payload.returning !== null)) ||
       hasWritingProgress(payload) ||
       (writingLessonId !== undefined &&
