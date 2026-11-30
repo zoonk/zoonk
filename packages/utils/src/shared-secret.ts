@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
+const HTTP_WHITESPACE_AROUND = /^[\t\n\r ]+|[\t\n\r ]+$/gu;
+
 function digest(value: string): Buffer {
   return createHash("sha256").update(value).digest();
 }
@@ -13,7 +15,7 @@ export function matchesSharedSecret(
   configured: string | undefined,
   supplied: string | null,
 ): boolean {
-  const expected = configured?.trim();
+  const expected = configured?.replaceAll(HTTP_WHITESPACE_AROUND, "");
 
   if (!expected || !supplied) {
     return false;
