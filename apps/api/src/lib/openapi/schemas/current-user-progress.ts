@@ -20,7 +20,14 @@ const scorePerformanceSchema = z.object({
 const learningActivityTotalsSchema = z.object({
   learningDays: z.number().int().min(0),
   totalLearningSeconds: z.number().int().min(0),
-  totalLessonCompletions: z.number().int().min(0),
+  totalLessonCompletions: z
+    .number()
+    .int()
+    .min(0)
+    .meta({
+      description:
+        "Everything finished, lessons, replays, reviews, practice, calls, mocks and tests included",
+    }),
 });
 
 const energyLevelSchema = z.object({ currentEnergy: z.number().min(0).max(100) });
@@ -95,20 +102,15 @@ export const currentUserActivityResponseSchema = z
     activity: learningActivityTotalsSchema.extend({
       days: z.array(
         z.object({
-          activitiesCompleted: z
-            .number()
-            .int()
-            .min(0)
-            .meta({
-              description:
-                "Lessons, reviews and practice finished that day; above zero exactly on a learning day",
-            }),
           date: logicalDateSchema,
           lessonCompletions: z
             .number()
             .int()
             .min(0)
-            .meta({ description: "Lessons finished for the first time that day" }),
+            .meta({
+              description:
+                "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day",
+            }),
           timeSpentSeconds: z
             .number()
             .int()

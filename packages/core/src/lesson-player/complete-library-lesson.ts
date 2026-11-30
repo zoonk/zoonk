@@ -195,7 +195,6 @@ export async function completeLibraryLesson({
 
   const finished = await finishLessonRun({
     answerPoints,
-    answeredCount: attempts.length,
     answers: attempts,
     identityKey: lesson.identityKey,
     lessonId,

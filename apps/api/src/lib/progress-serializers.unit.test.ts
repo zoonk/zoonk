@@ -6,20 +6,15 @@ describe(serializeLearningActivity, () => {
   it("sends each calendar day's study time, which the apps shade the calendar by", () => {
     const activity = serializeLearningActivity({
       days: [
-        {
-          activitiesCompleted: 3,
-          date: new Date("2025-01-05T00:00:00Z"),
-          lessonCompletions: 1,
-          timeSpentSeconds: 120,
-        },
+        { date: new Date("2025-01-05T00:00:00Z"), lessonCompletions: 3, timeSpentSeconds: 120 },
       ],
       learningDays: 1,
       totalLearningSeconds: 120,
-      totalLessonCompletions: 1,
+      totalLessonCompletions: 3,
     });
 
     expect(currentUserActivityResponseSchema.parse({ activity }).activity.days).toStrictEqual([
-      { activitiesCompleted: 3, date: "2025-01-05", lessonCompletions: 1, timeSpentSeconds: 120 },
+      { date: "2025-01-05", lessonCompletions: 3, timeSpentSeconds: 120 },
     ]);
   });
 });

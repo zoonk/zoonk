@@ -25,9 +25,7 @@ async function seed({ table, userId, value }: { table: Table; userId: string; va
           dayOfWeek: 2,
           energyAtEnd: value,
           incorrectAnswers: value,
-          interactiveCompleted: value,
           lessonsCompleted: value,
-          staticCompleted: value,
           timeSpentSeconds: value,
           userId,
         },
@@ -163,9 +161,7 @@ function expectedCombined(table: Table) {
         correctAnswers: 10,
         energyAtEnd: 7,
         incorrectAnswers: 10,
-        interactiveCompleted: 10,
         lessonsCompleted: 10,
-        staticCompleted: 10,
         timeSpentSeconds: 10,
       };
     case "user_progress":

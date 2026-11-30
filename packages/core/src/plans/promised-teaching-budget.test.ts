@@ -236,8 +236,7 @@ async function finishBefore({
           clampedEnergy: 0,
           date: getDateInTimeZone({ date: completion.endedAt, timeZone: "UTC" }),
           durationSeconds: LESSON_MINUTES * 60,
-          field: "staticCompleted",
-          lessonsCompleted: 1,
+          finished: true,
           score: { brainPower: 0, correctCount: 0, incorrectCount: 0 },
           userId,
         });

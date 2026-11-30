@@ -16,8 +16,7 @@ function buildOwnerDailyProgress(
   dayOfWeek: number;
   energyAtEnd: number;
   incorrectAnswers: number;
-  interactiveCompleted: number;
-  staticCompleted: number;
+  lessonsCompleted: number;
   timeSpentSeconds: number;
   userId: string;
 }[] {
@@ -43,8 +42,7 @@ function buildOwnerDailyProgress(
         dayOfWeek: date.getUTCDay(),
         energyAtEnd: Math.max(20, Math.min(95, baseEnergy + energyVariation)),
         incorrectAnswers: 1 + Math.floor(seededRandom(seed + 5) * 6),
-        interactiveCompleted: 6 + Math.floor(seededRandom(seed + 6) * 12),
-        staticCompleted: 3 + Math.floor(seededRandom(seed + 7) * 10),
+        lessonsCompleted: 2 + Math.floor(seededRandom(seed + 6) * 8),
         timeSpentSeconds: 900 + Math.floor(seededRandom(seed + 8) * 2100),
         userId,
       };

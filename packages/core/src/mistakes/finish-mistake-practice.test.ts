@@ -116,7 +116,7 @@ describe(finishMistakePractice, () => {
       brainPowerEarned: 2,
       correctAnswers: 1,
       incorrectAnswers: 1,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
       timeSpentSeconds: seconds,
     });
 
@@ -161,7 +161,7 @@ describe(finishMistakePractice, () => {
 
     await expect(loadToday(user.id)).resolves.toMatchObject({
       correctAnswers: 2,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
     });
   });
 
@@ -176,7 +176,7 @@ describe(finishMistakePractice, () => {
       finishMistakePractice({ answerIds: [first], timeZone: "UTC" }),
     ).resolves.toMatchObject({ result: { brainPower: 2, correct: 1, total: 1 }, status: "ready" });
 
-    await expect(loadToday(user.id)).resolves.toMatchObject({ interactiveCompleted: 1 });
+    await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
 
     const second = await answer({ itemId: extra.id, mistakeId: mistake.id });
 
@@ -188,7 +188,7 @@ describe(finishMistakePractice, () => {
       brainPowerEarned: 6,
       correctAnswers: 2,
       incorrectAnswers: 0,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
     });
 
     const runs = await loadRuns(user.id);
@@ -240,7 +240,7 @@ describe(finishMistakePractice, () => {
     await expect(loadToday(user.id)).resolves.toMatchObject({
       brainPowerEarned: 12,
       correctAnswers: 3,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
       timeSpentSeconds: 61,
     });
   });
@@ -270,7 +270,7 @@ describe(finishMistakePractice, () => {
     const first = await answer({ itemId: original.id, mistakeId: mistake.id, run });
 
     await expect(loadRuns(user.id)).resolves.toMatchObject([{ brainPower: 2, correctAnswers: 1 }]);
-    await expect(loadToday(user.id)).resolves.toMatchObject({ interactiveCompleted: 1 });
+    await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
 
     const second = await answer({
       itemId: extra.id,
@@ -285,7 +285,7 @@ describe(finishMistakePractice, () => {
     await expect(loadToday(user.id)).resolves.toMatchObject({
       brainPowerEarned: 6,
       correctAnswers: 2,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
     });
 
     await expect(loadRuns(user.id)).resolves.toMatchObject([
@@ -350,7 +350,7 @@ describe(finishMistakePractice, () => {
     await expect(loadToday(user.id)).resolves.toMatchObject({
       brainPowerEarned: 2,
       correctAnswers: 1,
-      interactiveCompleted: 1,
+      lessonsCompleted: 1,
     });
   });
 

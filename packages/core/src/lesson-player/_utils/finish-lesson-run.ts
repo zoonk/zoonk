@@ -105,7 +105,6 @@ async function markTeachingBoundary({
 
 type FinishLessonRunInput = {
   answerPoints: number;
-  answeredCount: number;
   answers: Parameters<typeof reviewLessonPlanSkills>[0]["answers"];
   identityKey: string;
   lessonId: string;
@@ -118,10 +117,9 @@ type FinishLessonRunInput = {
   userId: string;
 };
 
-/** Replays are reviews in the ledger and must not increment lessons completed. */
+/** Replays are reviews in the ledger; every finish, a replay included, counts as a lesson completed. */
 export async function finishLessonRun({
   answerPoints,
-  answeredCount,
   answers,
   identityKey,
   lessonId,
@@ -217,8 +215,7 @@ export async function finishLessonRun({
       clampedEnergy,
       date: completionDate,
       durationSeconds: seconds,
-      field: answeredCount > 0 ? "interactiveCompleted" : "staticCompleted",
-      lessonsCompleted: Number(!isReview),
+      finished: true,
       score: {
         brainPower: score.brainPower,
         correctCount: tally.correctCount,

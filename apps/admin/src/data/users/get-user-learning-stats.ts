@@ -20,14 +20,7 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   const totals = await prisma.dailyProgress.aggregate({
     _count: { id: true },
     _sum: { lessonsCompleted: true, timeSpentSeconds: true },
-    where: {
-      OR: [
-        { interactiveCompleted: { gt: 0 } },
-        { lessonsCompleted: { gt: 0 } },
-        { staticCompleted: { gt: 0 } },
-      ],
-      userId,
-    },
+    where: { lessonsCompleted: { gt: 0 }, userId },
   });
 
   return {
@@ -37,9 +30,10 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   };
 });
 
+/** Everything they finished counts as a lesson, reviews, practice and calls included; a study session only holds those. */
 export const listUserLessonKinds = cacheAdminData(async (userId: string) => {
   const completedLessons = await prisma.learningEvent.findMany({
-    where: { endedAt: { not: null }, kind: "lesson", userId },
+    where: { endedAt: { not: null }, kind: { not: "session" }, userId },
   });
 
   return buildLessonKindStats(completedLessons);
@@ -49,7 +43,7 @@ function buildLessonKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
   const grouped = new Map<string, LessonKindTotals>();
 
   for (const row of rows) {
-    const kind = row.lessonKind ?? "unknown";
+    const kind = row.lessonKind ?? row.kind;
 
     const totals = grouped.get(kind) ?? {
       completedLessons: 0,

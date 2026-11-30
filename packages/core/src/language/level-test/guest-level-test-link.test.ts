@@ -214,7 +214,7 @@ describe("language level-test completion during guest linking", () => {
         correctAnswers: 1,
         energyAtEnd: 0.2,
         incorrectAnswers: 0,
-        interactiveCompleted: 1,
+        lessonsCompleted: 1,
         timeSpentSeconds: 40,
       },
     ]);
@@ -265,9 +265,7 @@ describe("language level-test completion during guest linking", () => {
 
     await expect(
       prisma.dailyProgress.findMany({ where: { userId: guest.guestId } }),
-    ).resolves.toMatchObject([
-      { correctAnswers: 1, interactiveCompleted: 1, timeSpentSeconds: 40 },
-    ]);
+    ).resolves.toMatchObject([{ correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 40 }]);
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { levelTest: { counted: 1 } },

@@ -222,7 +222,7 @@ describe(completeLibraryLesson, () => {
       where: { date: toUTCMidnight(secondTakeAt), userId: user.id },
     });
 
-    expect(daily.lessonsCompleted).toBe(0);
+    expect(daily.lessonsCompleted).toBe(1);
     expect(daily.timeSpentSeconds).toBeGreaterThan(0);
     await expect(memory()).resolves.toMatchObject({ helpedAt: secondTakeAt });
 
@@ -543,7 +543,6 @@ describe(completeLibraryLesson, () => {
       brainPowerEarned: MISSED_THEN_RIGHT,
       correctAnswers: 1,
       incorrectAnswers: 1,
-      interactiveCompleted: 1,
       lessonsCompleted: 1,
     });
   });
@@ -718,7 +717,7 @@ describe(completeLibraryLesson, () => {
     });
   });
 
-  it("records a replay as a review that doesn't add a lesson to the day", async () => {
+  it("records a replay as a review that still adds a lesson to the day", async () => {
     const { lesson, runId, steps, user } = await playLesson();
     await complete({ lessonId: lesson.id, runId });
 
@@ -745,7 +744,7 @@ describe(completeLibraryLesson, () => {
     ]);
 
     expect(run.kind).toBe("review");
-    expect(day.lessonsCompleted).toBe(1);
+    expect(day.lessonsCompleted).toBe(2);
   });
 
   it('sends "Lesson Completed" once per closed run, telling a first finish from a replay', async () => {

@@ -46,7 +46,7 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
 
   const delta = { brainPower: 0, correctAnswers: 0, energyDelta: 0, incorrectAnswers: 0, seconds };
 
-  await applySessionProgress(tx, { completion: false, delta, lock, userId });
+  await applySessionProgress(tx, { completion: true, delta, lock, userId });
 
   await recordLearningEvent(tx, {
     ...delta,

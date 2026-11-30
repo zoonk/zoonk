@@ -15,7 +15,7 @@ export type SessionProgressDelta = {
   seconds: number;
 };
 
-/** Requires the progress lock from getCompletionEnergyContext; full-meal rewards add Brain Power without interactive completion. */
+/** Requires the progress lock from getCompletionEnergyContext; the full-meal reward adds Brain Power without counting a finished activity. */
 export async function applySessionProgress(
   tx: TransactionClient,
   {
@@ -40,8 +40,7 @@ export async function applySessionProgress(
     clampedEnergy: energy,
     date: lock.completionDate,
     durationSeconds: delta.seconds,
-    field: completion ? "interactiveCompleted" : null,
-    lessonsCompleted: 0,
+    finished: completion,
     score: {
       brainPower: delta.brainPower,
       correctCount: delta.correctAnswers,

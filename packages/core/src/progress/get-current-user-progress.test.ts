@@ -40,7 +40,7 @@ describe(getCurrentUserProgress, () => {
           date: CURRENT_DATE,
           energyAtEnd: 80,
           incorrectAnswers: 3,
-          staticCompleted: 1,
+          lessonsCompleted: 1,
           timeSpentSeconds: 120,
           userId: user.id,
         },
@@ -50,7 +50,7 @@ describe(getCurrentUserProgress, () => {
     const result = await getCurrentUserProgress();
 
     expect(result).toMatchObject({
-      activity: { learningDays: 1, totalLearningSeconds: 120, totalLessonCompletions: 0 },
+      activity: { learningDays: 1, totalLearningSeconds: 120, totalLessonCompletions: 1 },
       energy: { currentEnergy: 80 },
       level: { level: 8, totalBrainPower: 15_000 },
       score: { correctAnswers: 9, incorrectAnswers: 3, score: 75, totalAnswers: 12 },
