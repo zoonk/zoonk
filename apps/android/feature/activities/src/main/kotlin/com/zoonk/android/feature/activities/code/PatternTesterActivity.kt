@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
@@ -202,12 +203,11 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 },
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (regex != null) {
-                RegexStatus(regexResults)
-                RegexExamples(regex, tested)
-            }
-            if (formula != null) {
+        if (regex != null) {
+            RegexExamples(regex, regexResults)
+        }
+        if (formula != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FormulaStatus(reading, names, formulaPassing, formula.examples.size)
                 FormulaExamples(formula, names, formulaResults)
             }
@@ -313,20 +313,6 @@ private fun regexResults(
 private const val SHOWN_START = 12
 
 @Composable
-private fun RegexStatus(result: RegexTest?) {
-    val unfinished = stringResource(R.string.activities_code_pattern_unfinished)
-    val unsafe = stringResource(R.string.activities_code_pattern_unsafe)
-    val colors = MaterialTheme.colorScheme
-    val status =
-        when (result) {
-            RegexTest.Unfinished -> unfinished
-            RegexTest.Unsafe -> unsafe
-            else -> ""
-        }
-    PatternStatus(status, listOf(unfinished, unsafe), if (result == RegexTest.Unsafe) colors.error else colors.onSurfaceVariant)
-}
-
-@Composable
 private fun FormulaStatus(
     reading: FormulaReading?,
     names: List<String>,
@@ -413,16 +399,11 @@ private fun formulaStatus(
 @Composable
 private fun RegexExamples(
     fields: RegexFields,
-    tested: RegexTest.Tested?,
+    result: RegexTest?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SampleList(stringResource(R.string.activities_code_should_match), fields.shouldMatch, tested?.shouldMatch, shouldMatch = true)
-        SampleList(
-            stringResource(R.string.activities_code_should_not_match),
-            fields.shouldNotMatch,
-            tested?.shouldNotMatch,
-            shouldMatch = false,
-        )
+        SampleList(stringResource(R.string.activities_code_should_match), fields.shouldMatch, result, shouldMatch = true)
+        SampleList(stringResource(R.string.activities_code_should_not_match), fields.shouldNotMatch, result, shouldMatch = false)
     }
 }
 
@@ -431,35 +412,66 @@ private fun RegexExamples(
 private fun SampleList(
     label: String,
     samples: List<String>,
-    results: List<SampleResult>?,
+    result: RegexTest?,
     shouldMatch: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
+    val tested = result as? RegexTest.Tested
+    val results = if (shouldMatch) tested?.shouldMatch else tested?.shouldNotMatch
+    val passing = results?.count(SampleResult::passes)
+    val unfinished = if (shouldMatch) stringResource(R.string.activities_code_finish_pattern) else null
+    val unsafe = if (shouldMatch) stringResource(R.string.activities_code_repeating_group) else null
+    val problem =
+        when (result) {
+            RegexTest.Unfinished -> unfinished
+            RegexTest.Unsafe -> unsafe
+            else -> null
+        }
+    val note = problem ?: passing?.let { pluralStringResource(R.plurals.activities_code_pass_count, it, it, samples.size) }
+    val destructive = (shouldMatch && result == RegexTest.Unsafe) || (passing != null && passing != samples.size)
     Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
-            Text(label, style = MaterialTheme.typography.titleSmall)
+        SampleListHeader(label, shouldMatch) { modifier ->
             val style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-            Box {
-                for (count in 0..samples.size) {
-                    Text(
-                        pluralStringResource(R.plurals.activities_code_pass_count, count, count, samples.size),
-                        Modifier.alpha(0f).clearAndSetSemantics {},
-                        style = style.copy(fontWeight = FontWeight.Medium),
-                    )
+            Box(modifier, contentAlignment = Alignment.TopEnd) {
+                val counts =
+                    (0..samples.size).map { count ->
+                        pluralStringResource(R.plurals.activities_code_pass_count, count, count, samples.size)
+                    }
+                for (candidate in counts + listOfNotNull(unfinished, unsafe)) {
+                    Text(candidate, Modifier.alpha(0f).clearAndSetSemantics {}, style = style.copy(fontWeight = FontWeight.Medium))
                 }
-                results?.let { tested ->
-                    val passing = tested.count(SampleResult::passes)
-                    val all = passing == samples.size
+                if (note != null) {
                     Text(
-                        pluralStringResource(R.plurals.activities_code_pass_count, passing, passing, samples.size),
-                        Modifier.matchParentSize(),
-                        color = if (all) colors.onSurfaceVariant else colors.error,
-                        style = style.copy(fontWeight = if (all) FontWeight.Normal else FontWeight.Medium),
+                        note,
+                        Modifier.matchParentSize().semantics { if (problem != null) liveRegion = LiveRegionMode.Polite },
+                        color = if (destructive) colors.error else colors.onSurfaceVariant,
+                        style = style.copy(fontWeight = if (destructive) FontWeight.Medium else FontWeight.Normal),
+                        textAlign = TextAlign.End,
                     )
                 }
             }
         }
         samples.forEachIndexed { index, sample -> SampleRow(sample, results?.getOrNull(index), shouldMatch) }
+    }
+}
+
+@Composable
+private fun SampleListHeader(
+    label: String,
+    showsProblems: Boolean,
+    note: @Composable (Modifier) -> Unit,
+) {
+    val style = MaterialTheme.typography.titleSmall
+    if (showsProblems) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, Modifier.weight(2f, fill = false).alignByBaseline(), style = style)
+            note(Modifier.weight(3f).alignBy(FirstBaseline).padding(start = 12.dp))
+        }
+    } else {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
+            Text(label, style = style)
+            note(Modifier)
+        }
     }
 }
 

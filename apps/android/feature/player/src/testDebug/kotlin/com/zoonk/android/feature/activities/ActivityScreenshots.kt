@@ -96,8 +96,8 @@ private val shots =
         Shot("patternTester.spreadsheet", patternAnswer("=A1(1+B1)"), false, "patternTester.spreadsheet-implied", entered = true),
         Shot("patternTester.spreadsheet", patternAnswer("=A1*(1+B1))"), false, "patternTester.spreadsheet-extra-bracket", entered = true),
         Shot("patternTester", ActivityFixtures.rightAnswer("patternTester"), true, "patternTester.regex-tested", entered = true),
-        Shot("patternTester", patternAnswer("^94103$"), false, "patternTester.regex-partial", entered = true),
-        Shot("patternTester", patternAnswer("["), false, "patternTester.regex-unfinished", entered = true),
+        Shot("patternTester", patternAnswer("""^\d{5}$"""), false, "patternTester.regex-partial", entered = true),
+        Shot("patternTester", patternAnswer("""(\d"""), false, "patternTester.regex-unfinished", entered = true),
         Shot("patternTester", patternAnswer(UNSAFE_PATTERN), false, "patternTester.regex-unsafe", entered = true),
     ) +
         ActivityFixtures.names

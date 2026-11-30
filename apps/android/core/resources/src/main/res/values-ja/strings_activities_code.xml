@@ -30,8 +30,6 @@
   "activities_code_output": "514324af83c80938c6dda62a20b684bdfea8438bab6eeab12dd8daa5aaef7a7b",
   "activities_code_pass_count": "2dc8ad703e83fb3a6d2e62d2786abee42441a876d6a6e6354f440c7584e9c3de",
   "activities_code_pattern_that_works": "81e8a44d9a1cadb5e36ef1a6aa54677f2588f6d6d165400b6a993fdf1443f6a4",
-  "activities_code_pattern_unfinished": "0a29f3c6e600f5389bba6ef8871235d4334d605c991e1bf1114d0ca785eec65b",
-  "activities_code_pattern_unsafe": "009903cec183207f642dfcc0099f8912b78294cceef2143761659df328ffee58",
   "activities_code_phase_compiling": "ab17257a9b07a2918836940280101a0f85e888bfdea718f3008a2673fb12f2ec",
   "activities_code_phase_running": "6dc0e200730fa76502ef04fd104238f24d1852dcc94addcbd11dab6176a73caa",
   "activities_code_phase_starting": "4c58d05f5050910cc816e4bce16e5f93c486764f22e46b6676555645f283afe3",
@@ -191,8 +189,6 @@
     <string name="activities_code_snippet_power">累乗</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">丸かっこ</string>
-    <string name="activities_code_pattern_unfinished">パターンを最後まで完成させると、結果が表示されます。</string>
-    <string name="activities_code_pattern_unsafe">すでに繰り返されているまとまりを、さらに繰り返さないでください。</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">一致させるテキスト</string>
     <!-- Example texts the regular expression should not match. -->

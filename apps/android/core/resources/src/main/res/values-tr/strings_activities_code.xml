@@ -30,8 +30,6 @@
   "activities_code_output": "522011671f1c95475f0001710f29828b1b7f2a4ab084a87b947713ccc136a5d7",
   "activities_code_pass_count": "0946d253a88862b1217a91816061dd50028c01f55f1d516cf30ca9de985213f5",
   "activities_code_pattern_that_works": "394f1fb7d267ccb65bd69f93281a69a11ccee03c4f313d119565744de07fd318",
-  "activities_code_pattern_unfinished": "77dc29133bcce20568f9b7a1ce6b6d9a11c1df57cd7a372d4d9c6c81ce19ea10",
-  "activities_code_pattern_unsafe": "6815081e799cfd7428df896d4284aa0a59990f3ef669afd1f237d94af86a36a0",
   "activities_code_phase_compiling": "ea6af2ca1cd715e9a6a3ca743c03c8f460c52108f100ca0f5280c1dbdcb8b351",
   "activities_code_phase_running": "afe7369ced922478d733d83d5296a980f4c4e6c7d0741e4d7ac3b58d614e3b1c",
   "activities_code_phase_starting": "0bf2b6ae585c19de56a819b86b7b6eb30938511a876e49c5ed520fb5c6f977ff",
@@ -193,8 +191,6 @@
     <string name="activities_code_snippet_power">Üzeri</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parantezler</string>
-    <string name="activities_code_pattern_unfinished">Sonuçlarını görmek için örüntüyü tamamla.</string>
-    <string name="activities_code_pattern_unsafe">Zaten tekrar eden bir grubu yeniden ekleme.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Eşleşmeli</string>
     <!-- Example texts the regular expression should not match. -->
