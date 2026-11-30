@@ -20,7 +20,8 @@ import { type ChapterLessons } from "./use-chapter-lessons";
 
 export type MapReviewActions = MindMapReaderActions & {
   continueSession: () => Promise<boolean>;
-  finish: () => Promise<StudyFinishOutcome>;
+  /** "left" once the learner went elsewhere while it saved: nothing is shown for it. */
+  finish: () => Promise<StudyFinishOutcome | "left">;
   stop: () => Promise<boolean>;
 };
 
@@ -56,6 +57,10 @@ export function MapReview({
   const finish = useSessionAction({
     action: async () => {
       const outcome = await actions.finish();
+
+      if (outcome === "left") {
+        return true;
+      }
 
       if (outcome.status !== "finished") {
         return false;

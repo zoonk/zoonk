@@ -6,6 +6,7 @@ import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { endDayEntry } from "@/lib/session/day-entry-registry";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
+import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
 import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
@@ -48,8 +49,18 @@ export function SessionMapReviewClient({
       actions={{
         ...mindMaps,
         continueSession: navigation.continueSession,
-        finish: () =>
-          noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
+        finish: async () => {
+          const answered = await answerHere(
+            noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
+            stayingHere(),
+          );
+
+          if (answered === "left") {
+            return "left";
+          }
+
+          return answered === "failed" ? { status: "failed" } : answered.answer;
+        },
         stop: navigation.stop,
       }}
       block={block}
