@@ -13,7 +13,14 @@
   "activities_code_expected": "2a831d2f6f4344442146bc0f43bfdb6a354b929185ff7fe041babbd915ba3b21",
   "activities_code_expected_result": "1a2e2e782b9e070f36d4b217b9d275cae50c5af6e6cab03a6dc559981df2d964",
   "activities_code_expected_result_in_order": "d24d58af9b2bb2a5ee809f977d3fa00a49f72fa1c706bf17c523454a6b176d31",
+  "activities_code_formula_alternative": "fc0d8d973a7b3fa2b75643bf6cccc03574f115ac06a5bc7e6a37c6f429b5bdc7",
+  "activities_code_formula_examples": "696f0a3c9bfe6af998c1908069f272f7ea2f62ef808f55f81c61aeebfaac7f09",
+  "activities_code_formula_open_bracket": "65e91aa204352a1b8dc25f1fcce3d0f974e6aa7cd6808fd687ddd163559962b2",
+  "activities_code_formula_stopped_at": "fb816713242fc9dff3114e5a8efc5b8c188125594e983a6f382a4048436374c0",
   "activities_code_formula_that_works": "fe185b7ab39512717b96a2492d2c593c75429c85928cc76a63b6af137f11f838",
+  "activities_code_formula_unfinished": "512443de674cf11b4f5be4db9cc155463526f9e1652a6a0150624b7867e10dc9",
+  "activities_code_formula_unknown_name": "75cd9f33388dad7796e3686ee88a87660da4bf099febcb605f33e923e762097d",
+  "activities_code_formula_unreadable": "05eb8b9a62f3e423b8485edd5f27371f435ba05939d554cd14cfa6abe1d09534",
   "activities_code_hint_mistake": "69523e8bde830b26fd2ed97bb85faa9c0ae4ceae8fbb9340a28e8bd0a4d013d5",
   "activities_code_line_yours": "15f8410f6b2f461836c3c8e525ac5da7c54b2f4795f4ae11be30b0a58faab6d2",
   "activities_code_no_table": "9c2bef9bd117e7fb7dedced68718d0cef61855f25b301af55a30f11a49208178",
@@ -33,7 +40,9 @@
   "activities_code_query_that_works": "3ad0747f7bfa1bcde676374f4c0018cc2b5f0b010d7fcec9ad16ad15926de21f",
   "activities_code_query_timeout": "a14dfe5090881502bc1b83400f25b90dc7c2115316e576ca11d2989d689b6e50",
   "activities_code_query_too_many_rows": "681a301d0028902a340b0d7a73957ac73ecb45b30c65807cca3950838c31bf3e",
+  "activities_code_regex_alternative": "66198e133f8d6564acd1b78cb1f296f6930321d9735e6377f93730fc9bf18625",
   "activities_code_result_no_rows": "083756978f5112e86d675d91d01d7d67ee2052c602ddad2924f4ba180b0f64d7",
+  "activities_code_results_as_you_type": "343a6eb706eeec7b0cfde78a32d3462a45ecda5ee8422157e821bee7be244939",
   "activities_code_row_extra": "6ab547def77867ea887a2e759de0e6168ffb63e63d6a28fa23ce07d989ec6df4",
   "activities_code_row_missing": "e3ba317616d29109b0cef94a2fc1e5f6474eb018bb48ac91557f2503236ee5f7",
   "activities_code_run": "33abf3b3e92b5f8cd93dcea3a7f8ca22ac1d21f9373349788a04e924843c575b",
@@ -72,6 +81,7 @@
   "activities_code_snippet_times": "bc05ad5f1748916714f264b3788ec51c882be7f10f01df56fcd76624c0520a6e",
   "activities_code_snippet_word": "b13799baac0e6e443177ca234bc3787fdc19b376c5223a0bd3aad05ae36647ca",
   "activities_code_snippet_zero_or_more": "8b40424224348890c1555e2bf41a3fd5c53cd9c4346349f8071dcf1d6125efca",
+  "activities_code_spreadsheet_alternative": "0c5097f1c2d2da05401f533349b19f7178a4bddc6d39669ced1286efdf8fa1fb",
   "activities_code_sql_words": "7ad16045003829badd0822752477f642a6aea4385f8c4ce5b33fccf892cfe495",
   "activities_code_start_over": "8c068c8fe943b6c8656e9d440dffa186ff17a5fd7a505308805cdcc61fcd1e3b",
   "activities_code_step_back": "df6e25c719c045d406142f7cfa2b58370c526c84c41bf2f193cf1f08b8c0e63a",
@@ -143,7 +153,6 @@
     <string name="activities_code_not_quite">Pas tout à fait :</string>
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Ton motif</string>
-    <!-- The field for a spreadsheet formula, for TalkBack. -->
     <string name="activities_code_your_formula">Ta formule</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Symboles</string>
@@ -204,15 +213,24 @@
         <item quantity="many">%1$d sur %2$d réussissent</item>
         <item quantity="other">%1$d sur %2$d réussissent</item>
     </plurals>
-    <!-- How many examples pass in all, for TalkBack, like "2 of 5 examples pass." -->
     <plurals name="activities_code_examples_pass">
         <item quantity="one">%1$d exemple sur %2$d est correct.</item>
         <item quantity="many">%1$d exemples sur %2$d sont corrects.</item>
         <item quantity="other">%1$d exemples sur %2$d sont corrects.</item>
     </plurals>
-    <!-- The output a spreadsheet formula should give for an example's cells. -->
+    <string name="activities_code_results_as_you_type">Les résultats s’affichent au fur et à mesure de ta saisie.</string>
+    <string name="activities_code_formula_open_bracket">Ferme la parenthèse pour afficher tes résultats.</string>
+    <string name="activities_code_formula_unfinished">Termine la formule pour afficher tes résultats.</string>
+    <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
+    <string name="activities_code_formula_unknown_name">Cette activité ne contient pas %1$s. Utilise %2$s.</string>
+    <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
+    <string name="activities_code_formula_stopped_at">Impossible de lire ce qui suit « %1$s ».</string>
+    <string name="activities_code_formula_unreadable">Impossible de lire cette formule.</string>
+    <string name="activities_code_formula_alternative">Un champ de texte pour une formule, testée en direct sur des exemples.</string>
+    <string name="activities_code_spreadsheet_alternative">Un champ de texte pour une formule de tableur, testée en direct sur des cellules d’exemple.</string>
+    <string name="activities_code_regex_alternative">Un champ de texte pour une expression régulière, testée en direct sur des exemples qui doivent correspondre et d’autres qui ne doivent pas correspondre.</string>
+    <string name="activities_code_formula_examples">Exemples pour ta formule</string>
     <string name="activities_code_should_give">Devrait donner</string>
-    <!-- What the learner's formula gives for an example's cells. -->
     <string name="activities_code_your_result">Ton résultat</string>
     <string name="activities_code_show_hint">Afficher un indice</string>
     <string name="activities_code_show_another_hint">Afficher un autre indice</string>

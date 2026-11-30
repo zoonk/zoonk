@@ -13,7 +13,14 @@
   "activities_code_expected": "38c543b2bcd2e5a8e4cab95b13cf76934b380687d9b04fff5b08e20941b5fa68",
   "activities_code_expected_result": "851d311502fa37eac6eb86c932319d350ddbcbff248c648a2098949be2f9f375",
   "activities_code_expected_result_in_order": "7bf5b88597142b24c4c8ebee3b5b9304313e70a6ec171721968c5989bafe9b34",
+  "activities_code_formula_alternative": "b807dc6b2e52ea7343f8dee2e5e1dba4a27769cda071bff9d25274e46e4e725f",
+  "activities_code_formula_examples": "2acf1d22e8fd3e095b920a0009ada80f79534f5cfbc59a01da12d1542b758c87",
+  "activities_code_formula_open_bracket": "d96914f2b00889241cbff615abb30175529609ca54bb48c4f1799f51b39fc7e4",
+  "activities_code_formula_stopped_at": "031f4b5a0468eecbeb9f2fbbddaf5b9371b69d75513474d340ca9f47d2c02407",
   "activities_code_formula_that_works": "45f52011b578f0ceeb4dde61cc3decabcdda87eb9bc839865a6c66ec53670b40",
+  "activities_code_formula_unfinished": "2a2ea0cc15992183db1f6a9305f71e8ae3579d878b456378819039e92ba1f354",
+  "activities_code_formula_unknown_name": "df4fde57a1319d79ef9bc66e7710122343414cd886d0af0ce4866e3257489362",
+  "activities_code_formula_unreadable": "497f32c18f3aefacc877659048a3d09160dd9945b972ac3d8058de012d511d2e",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
   "activities_code_line_yours": "72a5b293cb5d493821890c5cb12de204776600afb835c4c3bebb00509eaa73bb",
   "activities_code_no_table": "fb1fdd12c084b407510248cbdb891036210d5e430e5e7c5091eb6c691ffd0cff",
@@ -33,7 +40,9 @@
   "activities_code_query_that_works": "c0e98c850be4db6558fe8d44c735c8906a3117de74c0df7a5e9b2a5e77f6326d",
   "activities_code_query_timeout": "b18367aad55ac5d32cfdfd1d1f43566781380144302aa287f077d6ca7ddf2111",
   "activities_code_query_too_many_rows": "d07c27ceb4dcc7af21ab4ec16f664d075b8c9580727f5ba915692bd7d2f0858f",
+  "activities_code_regex_alternative": "ab56ab949d826587281c671455877208736725a1c7d2bc86a5ae1f1871404ba1",
   "activities_code_result_no_rows": "cea6d741f0bfda037df003a49304626c7e4cdc49389e26c7c8913febd603023c",
+  "activities_code_results_as_you_type": "f111348c457deac148ba7b36e41fd235bc57cb032d08d2d0244415c310195a97",
   "activities_code_row_extra": "4a4ac6d9d8b713df96d9e6b194fe404dfce76d4512fb512b35e0dee0a500deb6",
   "activities_code_row_missing": "6c78961188369cb8aacfcb969223098c7aec5729ef90163144fa6ba9cb4cdd58",
   "activities_code_run": "696afaacc8efc5aee6a351a00ef778f87e1cc0107f456e00bc9427ccdab1fb19",
@@ -72,6 +81,7 @@
   "activities_code_snippet_times": "70facaf3edccfee1e6e305bc845cc6ec729797ff757eb971458241c067ae4a79",
   "activities_code_snippet_word": "1479804acc69c1df60166556ce26c076317d9b08b8ea1698b10e1482e3a752ff",
   "activities_code_snippet_zero_or_more": "07cce95213264c5500ecdab175985809cf874b32a010a2f222ad91e42e2049ef",
+  "activities_code_spreadsheet_alternative": "af2bf4dfdb10ccc89388004b8a4a072fe7e1c7699cfa26995858a0797b6f81fa",
   "activities_code_sql_words": "6da243b15d78915f2f3c0db9a65ceb232d09d9437e3319852b7d4c2a5674a67b",
   "activities_code_start_over": "e999a69ec6d0d9800bfbdb7dcc162ee1b0c477ae911f4977fb8eee023e7cced7",
   "activities_code_step_back": "c8c1d168547de835d67c4a74ac3dd174c77e1ee54a4a79249b87c8c14417ffc0",
@@ -141,7 +151,6 @@
     <string name="activities_code_not_quite">Tam olmadı:</string>
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Düzenli ifaden</string>
-    <!-- The field for a spreadsheet formula, for TalkBack. -->
     <string name="activities_code_your_formula">Formülün</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Simgeler</string>
@@ -201,14 +210,23 @@
         <item quantity="one">%1$d örnek başarılı (toplam %2$d)</item>
         <item quantity="other">%1$d örnek başarılı (toplam %2$d)</item>
     </plurals>
-    <!-- How many examples pass in all, for TalkBack, like "2 of 5 examples pass." -->
     <plurals name="activities_code_examples_pass">
         <item quantity="one">%1$d örnek başarılı, toplam %2$d örnek var.</item>
         <item quantity="other">%1$d örnek başarılı, toplam %2$d örnek var.</item>
     </plurals>
-    <!-- The output a spreadsheet formula should give for an example's cells. -->
+    <string name="activities_code_results_as_you_type">Sonuçlar yazdıkça gösterilir.</string>
+    <string name="activities_code_formula_open_bracket">Sonuçlarını görmek için parantezi kapat.</string>
+    <string name="activities_code_formula_unfinished">Sonuçlarını görmek için formülü tamamla.</string>
+    <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
+    <string name="activities_code_formula_unknown_name">Bu etkinlikte %1$s yok. %2$s kullan.</string>
+    <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
+    <string name="activities_code_formula_stopped_at">“%1$s” ifadesinden sonrası okunamıyor.</string>
+    <string name="activities_code_formula_unreadable">Bu formül okunamıyor.</string>
+    <string name="activities_code_formula_alternative">Formülü örneklerle anlık olarak test eden bir metin kutusu.</string>
+    <string name="activities_code_spreadsheet_alternative">Hesap tablosu formülünü örnek hücrelerle anında test eden bir metin kutusu.</string>
+    <string name="activities_code_regex_alternative">Düzenli ifadeni eşleşmesi ve eşleşmemesi gereken örneklerle anında test eden bir metin kutusu.</string>
+    <string name="activities_code_formula_examples">Formülün için örnekler</string>
     <string name="activities_code_should_give">Beklenen sonuç</string>
-    <!-- What the learner's formula gives for an example's cells. -->
     <string name="activities_code_your_result">Sonucun</string>
     <string name="activities_code_show_hint">İpucu göster</string>
     <string name="activities_code_show_another_hint">Bir ipucu daha göster</string>

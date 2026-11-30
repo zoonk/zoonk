@@ -13,7 +13,14 @@
   "activities_code_expected": "ac13ac2005f7198674b2d0eedf28183b48776dd736c0d030f58cc4cc2da2a758",
   "activities_code_expected_result": "a45094f0d7db4980ba5790d5c4633b5891233760f563966b1b437d7907893d02",
   "activities_code_expected_result_in_order": "76dc77e2b729b4437ef47a7e38ecd7a3378fc6f094016d3889a968ec64577913",
+  "activities_code_formula_alternative": "9705cf893e194608cb0e592b28c0f23aa8f6049a500e4e568c06fb456c27feed",
+  "activities_code_formula_examples": "d43ec3558df557795909c3dcd78dbdd33488b2b6a6a828700bd04d5d331e1906",
+  "activities_code_formula_open_bracket": "500da7f3a3244818d30e604c1cd56445ea40437f9cda95d4ab9111c454863cb0",
+  "activities_code_formula_stopped_at": "ace994d34f7c56b3ba453c09455448c502041037f78f5289ab6c5de5f241576d",
   "activities_code_formula_that_works": "44a6f501b10dedd2821b4415cddebfd788580d125f8e5e42c935b8ac0181f3f8",
+  "activities_code_formula_unfinished": "9e2d55daf1622f3f6e90e9a251c9cea97ec80723a108b1c03f31b451b48bca68",
+  "activities_code_formula_unknown_name": "74a1f8f531d08ac730d3f6cee6ebb39153e9a4d00c4805651e4144a0029933e9",
+  "activities_code_formula_unreadable": "3cb5399e710f659e88a00de2170ba63527695902356820672967ee68ce9bdfb7",
   "activities_code_hint_mistake": "56c2648d13cc9126f0ebc17c314790a375abd609a00e0ec7ae5ad01d5ca97fa5",
   "activities_code_line_yours": "6c47fb4a933231b574012bc64e69c2cc8abccfa32efb594b39db366c863531e9",
   "activities_code_no_table": "140bce3e23985f582b952b0b2cc4eca9e1cff3853d239b739b43449f76c4046b",
@@ -33,7 +40,9 @@
   "activities_code_query_that_works": "cb03179f54c8ef1d3b4dd56b2ae8951be7aa4aa6f73b2ff1a37327d079d987fc",
   "activities_code_query_timeout": "df2981c932dfe9e29e1a60a6b272c84376df9434c030d69eead2d29f5aa5d08a",
   "activities_code_query_too_many_rows": "7f99af91099c0b5a9f4bddf5e3730296c0b038783d9e794791915fff80ebd69b",
+  "activities_code_regex_alternative": "6f4bf1a63278ea14bc58be015899ac411f2405292666aa9b25631dc99e0da3b0",
   "activities_code_result_no_rows": "195786a284beb5148ba3eacdf3650d938503cbf3b131eda4f2ad1918d7d983ad",
+  "activities_code_results_as_you_type": "256ab245655eb318e0f8afe71163019ad1dcaca44565b9c19fefac3b949889da",
   "activities_code_row_extra": "e492b7c3bdb7bb7d94877b5736efe5e6ecd5216c58fb7421e73f6d89e63d2f5d",
   "activities_code_row_missing": "5783437c28fd2c9b5798b4111136fdfdde10324d673fef931dca0f1528858b0d",
   "activities_code_run": "d1bb5bdfab924332ba88a701522639f300a1c1fd6cf8118dd00ce88b98c23aee",
@@ -72,6 +81,7 @@
   "activities_code_snippet_times": "00e4abb1626ff9b190c5015452d69f7e293988f6aa7a350dc7386f1ee02b91e4",
   "activities_code_snippet_word": "fdcac2871753eb78b22a8169d736a80f979cabe9f922ef50234f0578a30197d6",
   "activities_code_snippet_zero_or_more": "2bc794ab864a45e18fd36c2492e12c8790fa53de4a1ffff7678f93ff29cd5bc4",
+  "activities_code_spreadsheet_alternative": "80ccaaa01fe86a1027b81232f281f853c87eaf2b284e754105d8ef7011d55e6c",
   "activities_code_sql_words": "8f5ac831b4b25f0b011978a0448610e2ffbc52386f7b8932bd7b332b25536a10",
   "activities_code_start_over": "508d763279a7085844dded471b03a902ad564d0da13adc2c276e7ca433c63335",
   "activities_code_step_back": "498a1c7b0cb3ae77e8e7af8789638c1882871e015647d21d33b993f16aa189bf",
@@ -139,7 +149,6 @@
     <string name="activities_code_not_quite">惜しい：</string>
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">パターン</string>
-    <!-- The field for a spreadsheet formula, for TalkBack. -->
     <string name="activities_code_your_formula">数式</string>
     <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">記号</string>
@@ -198,13 +207,22 @@
     <plurals name="activities_code_pass_count">
         <item quantity="other">%1$d件が正解（全%2$d件）</item>
     </plurals>
-    <!-- How many examples pass in all, for TalkBack, like "2 of 5 examples pass." -->
     <plurals name="activities_code_examples_pass">
         <item quantity="other">正しい結果になった例は%1$d件、全部で%2$d件です。</item>
     </plurals>
-    <!-- The output a spreadsheet formula should give for an example's cells. -->
+    <string name="activities_code_results_as_you_type">入力すると結果が表示されます。</string>
+    <string name="activities_code_formula_open_bracket">括弧を閉じると結果が表示されます。</string>
+    <string name="activities_code_formula_unfinished">数式を完成させると結果が表示されます。</string>
+    <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
+    <string name="activities_code_formula_unknown_name">この課題に%1$sはありません。%2$sを使ってください。</string>
+    <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
+    <string name="activities_code_formula_stopped_at">「%1$s」の続きが読み取れません。</string>
+    <string name="activities_code_formula_unreadable">この数式は読み取れません。</string>
+    <string name="activities_code_formula_alternative">数式を入力し、例に照らしてリアルタイムでテストするテキストボックス。</string>
+    <string name="activities_code_spreadsheet_alternative">表計算ソフトの数式を入力する欄です。入力するたびに、サンプルのセルで結果を確認できます。</string>
+    <string name="activities_code_regex_alternative">正規表現の入力欄です。一致させる例と一致させない例で、入力するたびに結果を確認できます。</string>
+    <string name="activities_code_formula_examples">数式を試すための例</string>
     <string name="activities_code_should_give">正しい結果</string>
-    <!-- What the learner's formula gives for an example's cells. -->
     <string name="activities_code_your_result">計算結果</string>
     <string name="activities_code_show_hint">ヒントを表示する</string>
     <string name="activities_code_show_another_hint">次のヒントを表示する</string>
