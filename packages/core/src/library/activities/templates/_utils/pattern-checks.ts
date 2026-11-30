@@ -1,7 +1,9 @@
 import { runRegexExamples } from "#regex-examples";
 import { type ActivityFormulaExample } from "../../activity-expected-answer";
 import { type ActivityTolerance } from "../../activity-schemas";
-import { characters, evaluateOrNull, isClose } from "./template-helpers";
+import { evaluateFormula } from "../../expression/evaluate-expression";
+import { parseExpression } from "../../expression/parse-expression";
+import { characters, isClose } from "./template-helpers";
 
 export const MAX_PATTERN_LENGTH = 200;
 const RELATIVE_TOLERANCE_SLACK = 1e-9;
@@ -126,16 +128,72 @@ function stripFormulaSign(formula: string): string {
   return formula.trim().replace(/^=/u, "");
 }
 
+export type FormulaExampleResult = { expected: number; passes: boolean; value: number | null };
+
+/**
+ * What a formula gives for each example, read as a person writes math (`5(p + 2)`, `5p`, `5 × p`)
+ * as well as with `*`.
+ */
+export function testFormulaExamples(
+  formula: string,
+  expected: { examples: readonly ActivityFormulaExample[]; tolerance: ActivityTolerance },
+): FormulaExampleResult[] {
+  const source = stripFormulaSign(formula);
+
+  return expected.examples.map((example) => {
+    const result = source
+      ? evaluateFormula(source, example.inputs, { names: Object.keys(example.inputs) })
+      : null;
+
+    const value = result?.ok ? result.value : null;
+
+    return {
+      expected: example.output,
+      passes:
+        value !== null &&
+        withinTolerance({ expected: example.output, tolerance: expected.tolerance, value }),
+      value,
+    };
+  });
+}
+
 export function formulaPassesExamples(
   formula: string,
   expected: { examples: readonly ActivityFormulaExample[]; tolerance: ActivityTolerance },
 ): boolean {
-  return expected.examples.every((example) => {
-    const value = evaluateOrNull(stripFormulaSign(formula), example.inputs);
+  return testFormulaExamples(formula, expected).every((result) => result.passes);
+}
 
-    return (
-      value !== null &&
-      withinTolerance({ expected: example.output, tolerance: expected.tolerance, value })
-    );
-  });
+export type FormulaReading =
+  | { kind: "openBracket" }
+  | { kind: "readable" }
+  | { kind: "unfinished" }
+  | { kind: "unknownName"; name: string }
+  | { kind: "unreadable"; readUpTo: string };
+
+function countOf(text: string, char: string): number {
+  return text.split(char).length - 1;
+}
+
+function readFailure(source: string, position: number): FormulaReading {
+  if (position < source.length) {
+    return { kind: "unreadable", readUpTo: source.slice(0, position).trimEnd() };
+  }
+
+  return countOf(source, "(") > countOf(source, ")")
+    ? { kind: "openBracket" }
+    : { kind: "unfinished" };
+}
+
+/** Whether a formula can be read with these input names, and if not, where it stops making sense. */
+export function readFormula(formula: string, names: readonly string[]): FormulaReading {
+  const source = stripFormulaSign(formula);
+  const parsed = parseExpression(source, { names });
+
+  if (!parsed.ok) {
+    return readFailure(source, parsed.error.position);
+  }
+
+  const unknown = parsed.expression.variables.find((variable) => !names.includes(variable));
+  return unknown ? { kind: "unknownName", name: unknown } : { kind: "readable" };
 }

@@ -5,6 +5,16 @@ import {
   isExpressionConstantName,
   isExpressionFunctionName,
 } from "./expression-functions";
+import {
+  type ExpressionError,
+  type Failure,
+  type Token,
+  type WrittenMath,
+  fail,
+  isSymbol,
+  joinWrittenFactors,
+  tokenize,
+} from "./expression-tokens";
 
 const MAX_EXPRESSION_LENGTH = 300;
 const MAX_NESTING_DEPTH = 32;
@@ -21,68 +31,16 @@ export type ExpressionNode =
 
 export type ParsedExpression = { ast: ExpressionNode; source: string; variables: string[] };
 
-type ExpressionError = { message: string; position: number };
-
 export type ParseExpressionResult =
   | { ok: true; expression: ParsedExpression }
   | { ok: false; error: ExpressionError };
 
-type Token =
-  | { kind: "end"; position: number }
-  | { kind: "identifier"; name: string; position: number }
-  | { kind: "number"; position: number; value: number }
-  | { kind: "symbol"; position: number; symbol: string };
-
-type Failure = { error: ExpressionError; ok: false };
 type ParseStep = { index: number; node: ExpressionNode; ok: true } | Failure;
 type ArgumentsStep = { index: number; nodes: ExpressionNode[]; ok: true } | Failure;
 type NextParser = (tokens: readonly Token[], index: number, depth: number) => ParseStep;
 
-const tokenPattern =
-  /(?<space>\s+)|(?<number>(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?)|(?<identifier>[A-Z_a-z]\w*)|(?<symbol>[(),*+/^-])|(?<invalid>.)/gu;
-
-function fail(position: number, message: string): Failure {
-  return { error: { message, position }, ok: false };
-}
-
-function toToken(match: RegExpExecArray): Token[] {
-  const { identifier, number, symbol } = match.groups ?? {};
-  const position = match.index;
-
-  if (number) {
-    return [{ kind: "number", position, value: Number(number) }];
-  }
-
-  if (identifier) {
-    return [{ kind: "identifier", name: identifier, position }];
-  }
-
-  return symbol ? [{ kind: "symbol", position, symbol }] : [];
-}
-
-function tokenize(source: string): { ok: true; tokens: Token[] } | Failure {
-  const matches = [...source.matchAll(tokenPattern)];
-  const invalid = matches.find((match) => match.groups?.invalid);
-
-  if (invalid) {
-    return fail(invalid.index, `Unexpected character "${invalid[0]}"`);
-  }
-
-  return {
-    ok: true,
-    tokens: [
-      ...matches.flatMap((match) => toToken(match)),
-      { kind: "end", position: source.length },
-    ],
-  };
-}
-
 function tokenAt(tokens: readonly Token[], index: number): Token {
   return tokens[index] ?? { kind: "end", position: tokens.at(-1)?.position ?? 0 };
-}
-
-function isSymbol(token: Token, symbol: string): boolean {
-  return token.kind === "symbol" && token.symbol === symbol;
 }
 
 function describeToken(token: Token): string {
@@ -351,24 +309,26 @@ export function getSubexpressions(expression: ParsedExpression): ParsedExpressio
   }));
 }
 
-export function parseExpression(source: string): ParseExpressionResult {
+/** Reads code-style math (`5*(p+2)`), or math as written by hand when given `written`. */
+export function parseExpression(source: string, written?: WrittenMath): ParseExpressionResult {
   if (source.length > MAX_EXPRESSION_LENGTH) {
     return fail(MAX_EXPRESSION_LENGTH, "Expression is too long");
   }
 
-  const tokenized = tokenize(source);
+  const tokenized = tokenize(source, written !== undefined);
 
   if (!tokenized.ok) {
     return tokenized;
   }
 
-  const parsed = parseAdditive(tokenized.tokens, 0, 0);
+  const tokens = written ? joinWrittenFactors(tokenized.tokens, written) : tokenized.tokens;
+  const parsed = parseAdditive(tokens, 0, 0);
 
   if (!parsed.ok) {
     return parsed;
   }
 
-  const trailing = tokenAt(tokenized.tokens, parsed.index);
+  const trailing = tokenAt(tokens, parsed.index);
 
   if (trailing.kind !== "end") {
     return fail(trailing.position, `Unexpected ${describeToken(trailing)}`);

@@ -4,6 +4,7 @@ import {
   expressionFunctions,
   withoutRoundingError,
 } from "./expression-functions";
+import { type WrittenMath } from "./expression-tokens";
 import { type ExpressionNode, type ParsedExpression, parseExpression } from "./parse-expression";
 
 export type ExpressionVariables = Readonly<Record<string, number>>;
@@ -141,8 +142,9 @@ export function evaluateExpression(
 export function evaluateFormula(
   source: string,
   variables: ExpressionVariables = {},
+  written?: WrittenMath,
 ): EvaluateExpressionResult {
-  const parsed = parseExpression(source);
+  const parsed = parseExpression(source, written);
 
   return parsed.ok
     ? evaluateExpression(parsed.expression, variables)
