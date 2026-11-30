@@ -165,7 +165,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
 
 export const SANDBOX_IDLE_MS = 120_000;
 export const SANDBOX_FORK_MS = 5000;
-export const SANDBOX_RUN_SECONDS = 3;
+const SANDBOX_RUN_SECONDS = 3;
 const SANDBOX_OVERHEAD_MS = 12_000;
 const COMPILE_SECONDS = { 1: 10, 2: 20 } as const;
 const CPU_MICROS_PER_HOUR = 128_000;
@@ -178,8 +178,12 @@ export function compileSeconds(language: SandboxLanguage) {
   return toolchain.compile ? COMPILE_SECONDS[toolchain.vcpus] : 0;
 }
 
+export function runSeconds(language: SandboxLanguage) {
+  return SANDBOX_RUN_SECONDS + (SANDBOX_TOOLCHAINS[language].startSeconds ?? 0);
+}
+
 export function runBudgetMs(language: SandboxLanguage) {
-  return (compileSeconds(language) + SANDBOX_RUN_SECONDS) * MS_PER_SECOND + SANDBOX_OVERHEAD_MS;
+  return (compileSeconds(language) + runSeconds(language)) * MS_PER_SECOND + SANDBOX_OVERHEAD_MS;
 }
 
 export function sandboxCostMicros(language: SandboxLanguage) {

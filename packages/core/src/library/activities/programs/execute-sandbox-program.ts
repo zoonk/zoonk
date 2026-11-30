@@ -4,7 +4,7 @@ import { PROGRAM_LANGUAGES, type SandboxLanguage } from "./program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH } from "./program-limits";
 import { type CodeRunPhase, type CodeRunResult } from "./sandbox-contract";
 import { type ProgramSandbox } from "./sandbox-driver";
-import { SANDBOX_RUN_SECONDS, SANDBOX_TOOLCHAINS, compileSeconds } from "./sandbox-languages";
+import { SANDBOX_TOOLCHAINS, compileSeconds, runSeconds } from "./sandbox-languages";
 import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 type Phase = (phase: CodeRunPhase) => void;
@@ -204,7 +204,7 @@ export async function executeSandboxProgram({
       phase: "run",
       runId,
       sandbox,
-      seconds: SANDBOX_RUN_SECONDS,
+      seconds: runSeconds(language),
     });
 
     return resultOf({ compile, language, run, runId });

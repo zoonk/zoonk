@@ -78,6 +78,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       invalid: "void main() {\n\n  missing();\n}",
       message: "Method not found: 'missing'.",
     },
+    startSeconds: 2,
   },
   elixir: {
     ...defaultResources,
@@ -86,6 +87,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     install: apt("elixir"),
     run: ["elixir", "main.exs"],
     smoke: { hello: 'IO.puts("hello")', invalid: "\n\n)", message: "unexpected token: )" },
+    startSeconds: 2,
   },
   erlang: {
     ...defaultResources,
@@ -97,6 +99,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       invalid: "#!/usr/bin/env escript\nmain(_) ->\n    ).",
       message: "syntax error before: ')'",
     },
+    startSeconds: 2,
   },
   fortran: {
     ...defaultResources,

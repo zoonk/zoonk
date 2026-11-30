@@ -8,6 +8,8 @@ export type SandboxToolchain = {
   run: readonly string[];
   smoke: { hello: string; invalid: string; message: string };
   files?: Record<string, string>;
+  /** The runtime's own start-up on a fresh fork, added to the run limit so learner code keeps its full time. */
+  startSeconds?: number;
   vcpus: 1 | 2;
   /** Fills the learner's caches in the base, for work too slow to fit a learner's first compile. */
   warm?: string;
