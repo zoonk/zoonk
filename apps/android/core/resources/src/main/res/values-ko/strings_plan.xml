@@ -295,6 +295,7 @@
   "plan_lessons_of": "d6a9eb3b1615a9459a32b081b8d34656eb2db543f4fdafa95aafdf46ac7e0d81",
   "plan_lessons_on_the_way": "a7eef1be32d2f1818a4a63c911ba1f3b4aa065f6ee503174538638db8ce458c9",
   "plan_lessons_studied": "dc55775a1dc01503e6f79db18e9f1bb4e5502f998d1cffef77b86dd0bb9a9b84",
+  "plan_lessons_to_redo": "f0daa22921fe4656bc3465e38a124aa449796baeececfb55ff66dd102cb54eb4",
   "plan_level": "95a95fe443a4248955c78a9835066202f43fb465242e3e67a9dc1c09a0ce3e09",
   "plan_level_complete": "30d1782ed9aa2010b41687a355f0579da1a2fae1e7303331f7e5213008a798a9",
   "plan_measure_mock_exam": "3a1b44d246ae6693ba3ace1b577f4c9aeca7f69ed2f3678bc688362791c88a4a",
@@ -623,6 +624,7 @@
     <string name="plan_short_day">%1$d일차(총 %2$d일)</string>
     <string name="plan_short_days">%1$d~%2$d일차(총 %3$d일)</string>
     <string name="plan_your_path">내 학습 경로</string>
+    <string name="plan_lessons_to_redo">다시 할 레슨</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="other">레슨 %1$d개 완료(총 %2$d개)</item>
     </plurals>

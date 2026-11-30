@@ -19,6 +19,7 @@
   "session_block_rematch_lesson": "37fec8515171e0d34ecd25a0ea867cc8254c3d10f8d6ff71de84a09c4254bf56",
   "session_block_returning_again": "883f442a181a0de5b806f908344145b584632c636cf510dfb4edc9a18f88e073",
   "session_block_returning_another_way": "baf2295b7aa73081013add55c708fcf4d0d160323fc04ca803c0fc3b6ae06130",
+  "session_block_returning_asked": "de0414ab3f80f0cd83dedfe2a32185e326b11ac17c9ec602cad8afd0e3a9733a",
   "session_block_returning_missed": "bdfc14daf9c4320f9c469ca9b74b472a35bad2f4727cbfffceca97dfc3a8e09f",
   "session_block_review": "326b163974592612974c530ac098d60abfbb060cd4050ba8c93ebf25317ec6e2",
   "session_block_review_topics": "008569ddaa0b555e60fc2b8af145bb7c55bde65939a50789e7a500d0e2aa2053",
@@ -128,6 +129,7 @@
     <!-- Under a short lesson that explains, in a new way, an idea the learner keeps missing. -->
     <string name="session_block_returning_another_way">Anders erklärt</string>
     <!-- Under a short lesson written for an idea that has been hard for the learner. -->
+    <string name="session_block_returning_asked">Du wolltest diese Lektion noch einmal machen</string>
     <string name="session_block_returning_missed">Das war bisher knifflig</string>
     <plurals name="session_block_questions">
         <item quantity="one">%d Frage</item>

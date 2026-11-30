@@ -4,6 +4,7 @@ import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
   type LessonScreenKind,
   type LessonSpec,
+  getDeepeningTitleProblem,
   getLessonSpecIssues,
   isPlannedActivity,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
@@ -144,7 +145,14 @@ function checkLessonSpecs({
 }): CodeCheckResult {
   const lessons = parseLessons(output);
 
-  const secondTake = expected?.secondTake;
+  const { anchorTitle, secondTake } = expected ?? {};
+  const blockingProblems = lessons.length === 0 ? ["The output has no valid lesson specs."] : [];
+
+  if (anchorTitle) {
+    blockingProblems.push(
+      ...lessons.flatMap(({ title }) => getDeepeningTitleProblem({ anchorTitle, title }) ?? []),
+    );
+  }
 
   const results = lessons.map((lesson, index) => ({
     lesson,
@@ -158,7 +166,7 @@ function checkLessonSpecs({
   const expectedChecks = checkExpected({ expected, lessons });
 
   return {
-    blockingProblems: lessons.length === 0 ? ["The output has no valid lesson specs."] : [],
+    blockingProblems,
     criteria: [
       ...(passing.length === lessons.length && lessons.length > 0 ? [] : ["screenPlan"]),
       ...(expectedChecks.problems.length > 0 ? ["activitiesAndVisuals"] : []),

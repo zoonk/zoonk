@@ -6,6 +6,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-acti
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
+import { planDeepeningSchema } from "./deepening-settings";
 import { PACE_FAMILIES } from "./plan-pace";
 
 const PLAN_PHASE_KINDS = [
@@ -89,6 +90,16 @@ export const planGraphSchema = z.object({
   unwrittenLessons: z.int().min(1).optional(),
 });
 
+const lessonRedoSchema = z.object({
+  completedOn: isoDateSchema.optional(),
+  from: isoDateSchema,
+  id: z.string(),
+  lessonId: z.string(),
+  minutes: z.number().positive(),
+  scheduledFor: isoDateSchema.optional(),
+  status: z.enum(["pending", "done"]),
+});
+
 const lightWeekSchema = z.object({ endDate: isoDateSchema, startDate: isoDateSchema });
 
 const movedEventSchema = z.object({ from: isoDateSchema, to: isoDateSchema });
@@ -141,6 +152,7 @@ const planSettingsSchema = z.object({
   checkpointOverflow: z
     .array(z.object({ date: isoDateSchema, minutes: z.number().positive() }))
     .default([]),
+  deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),
@@ -148,6 +160,7 @@ const planSettingsSchema = z.object({
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  lessonRedos: z.array(lessonRedoSchema).optional(),
   lightWeeks: z.array(lightWeekSchema).default([]),
   mockFunding: z.array(mockFundingSchema).default([]),
   /**
@@ -218,6 +231,7 @@ export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type PlanPhase = z.infer<typeof planPhaseSchema>;
+export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type LightWeek = z.infer<typeof lightWeekSchema>;
 export type MovedEvent = z.infer<typeof movedEventSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;

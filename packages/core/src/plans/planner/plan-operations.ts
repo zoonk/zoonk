@@ -3,6 +3,7 @@ import { MAX_PICKABLE_DAILY_MINUTES } from "../daily-minutes";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { type UnfundedMove } from "../plan-error-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
+import { applyDeepening } from "./deepen-units";
 import { moveWeeklyEvent } from "./move-weekly-event";
 import { addDays, fromIsoDate, scaleWeekdayMinutes, toIsoDate } from "./plan-calendar";
 import { DAYS_PER_WEEK, type PlanState } from "./plan-state";
@@ -190,7 +191,7 @@ function applyOperation({
 }: {
   goalKind: GoalKind;
   maxDailyMinutes: number;
-  operation: PlanOperation;
+  operation: Exclude<PlanOperation, { kind: "deepenTopic" }>;
   state: PlanState;
   today: string;
 }): OperationResult {
@@ -311,8 +312,15 @@ export function applyPlanOperations({
   const options = { goalKind, maxDailyMinutes, today: toIsoDate(today) };
 
   return operations.reduce<OperationResult>(
-    (result, operation) =>
-      "error" in result ? result : applyOperation({ ...options, operation, state: result.state }),
+    (result, operation) => {
+      if ("error" in result) {
+        return result;
+      }
+
+      return operation.kind === "deepenTopic"
+        ? applyDeepening({ operation, state: result.state, today: options.today })
+        : applyOperation({ ...options, operation, state: result.state });
+    },
     { state },
   );
 }

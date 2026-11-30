@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { deepenCardSchema } from "../deepen-card-contract";
 import { finishPrecisionSchema } from "../finish-contract";
 import { anyPlanOperationSchema } from "../plan-contract";
 import { type PlanEffect } from "../planner/plan-effect";
@@ -104,6 +105,7 @@ const planChangePayloadSchema = z.object({
     .default(null),
   carriedItemIds: z.array(z.string()).default([]),
   days: z.int().nullable().default(null),
+  deepen: deepenCardSchema.optional(),
   effect: planEffectSchema.nullable().default(null),
   fromProposal: z.boolean().default(false),
   lessonHoldKey: z.string().optional(),

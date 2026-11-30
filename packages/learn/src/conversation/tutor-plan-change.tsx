@@ -16,6 +16,7 @@ import { StatusRegion } from "../_components/status-region";
 import { SURFACE_CLASS } from "../_components/surface";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
+import { TutorDeepenRows } from "./tutor-deepen-rows";
 import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
 
 type Decision = Extract<PlanChangeDecisionInput["status"], "applied" | "declined" | "undone">;
@@ -153,9 +154,11 @@ function ChangeActions({
 export function TutorPlanChange({
   change,
   decide,
+  lessonId,
   onAnswered,
 }: {
   change: PlanChangeView;
+  lessonId?: string;
   decide: DecideTutorPlanChange;
   onAnswered: (change: PlanChangeView) => void;
 }) {
@@ -173,6 +176,9 @@ export function TutorPlanChange({
   });
 
   const proposed = change.status === "proposed";
+  const deepen = change.deepen;
+  const operation = change.operations.find((edit) => edit.kind === "deepenTopic");
+  const sameLesson = Boolean(operation && lessonId === operation.anchorLessonId);
 
   return (
     <section
@@ -188,12 +194,15 @@ export function TutorPlanChange({
     >
       <div className="flex flex-col gap-1">
         <h3 className="text-sm leading-snug font-semibold" id={titleId}>
-          {words.title}
+          {deepen?.topic ?? words.title}
         </h3>
 
-        {words.why && <p className="text-muted-foreground text-sm leading-snug">{words.why}</p>}
+        {!deepen && words.why && (
+          <p className="text-muted-foreground text-sm leading-snug">{words.why}</p>
+        )}
       </div>
-      {proposed && <PlanEffectDiff effect={change.effect} repriced={repriced} />}
+      {proposed && deepen && <TutorDeepenRows deepen={deepen} sameLesson={sameLesson} />}
+      {proposed && <PlanEffectDiff effect={change.effect} repriced={repriced} summary={!deepen} />}
       {officialDate && <p className="text-sm font-medium">{officialDate}</p>}
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>

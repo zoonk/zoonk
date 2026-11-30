@@ -153,6 +153,46 @@ describe(generateLessonSpec, () => {
     ]);
   });
 
+  it("rejects a follow-up when both drafts reuse the anchor's title", async () => {
+    const anchor = "Temperatures below zero";
+
+    const duplicate = oneSkillLesson({
+      kinds: ["hook", "explanation", "guess", "workedExample", "check", "application"],
+      title: "Temperatures below zero!",
+    });
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({ lessons: [duplicate] }),
+    );
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({ lessons: [duplicate] }),
+    );
+
+    await expect(
+      generateLessonSpec({
+        activityTemplates: [],
+        chapterTitle: "Temperature",
+        country: null,
+        courseTitle: "Weather",
+        deepening: {
+          anchor: {
+            description: "Read a thermometer.",
+            ideas: ["Zero separates two ranges."],
+            title: anchor,
+          },
+          objective: "Compare negative temperatures in forecasts",
+        },
+        language: "en",
+        lessonDescription: "Read a thermometer.",
+        lessonTitle: anchor,
+        level: "beginner",
+      }),
+    ).rejects.toThrow("The follow-up lesson needs a title distinct from its anchor.");
+
+    expect(generateText).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps a lesson past the size targets whole, without planning it again", async () => {
     const long = oneSkillLesson({
       kinds: [

@@ -79,6 +79,7 @@ fun remedialLine(step: DayStep): String? =
         step.kind != StudyBlock.Kind.LEARN -> null
         step.returning == StudyBlock.Returning.AGAIN -> stringResource(R.string.session_block_returning_again)
         step.returning == StudyBlock.Returning.ANOTHER_WAY -> stringResource(R.string.session_block_returning_another_way)
+        step.returning == StudyBlock.Returning.ASKED -> stringResource(R.string.session_block_returning_asked)
         step.returning == StudyBlock.Returning.MISSED -> stringResource(R.string.session_block_returning_missed)
         else -> null
     }

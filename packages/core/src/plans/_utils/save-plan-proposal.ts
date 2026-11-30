@@ -13,7 +13,51 @@ import { writePlanMetadata } from "./plan-metadata-write";
 import { replaceWaitingProposals } from "./replace-waiting-proposals";
 import { type PlanChangeRecord } from "./replan";
 
+export type ProposalAnswer = {
+  keepOfferSize: boolean;
+  questionId: string;
+  replaces?: string;
+  revision: number;
+};
+
+async function loadProposalAnswer({
+  answer,
+  context,
+  tx,
+}: {
+  answer: ProposalAnswer;
+  context: PlanContext;
+  tx: TransactionClient;
+}) {
+  const current = await tx.lessonQuestion.findFirst({
+    select: { threadId: true },
+    where: {
+      generationRevision: answer.revision,
+      goalId: context.goal.id,
+      id: answer.questionId,
+      status: "running",
+      thread: { userId: context.goal.userId },
+    },
+  });
+
+  if (!current || !answer.replaces) {
+    return current;
+  }
+
+  const prior = await tx.lessonQuestion.findFirst({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { planChange: { select: { id: true, status: true } } },
+    where: { planChange: { planId: context.plan.id }, threadId: current.threadId },
+  });
+
+  return prior?.planChange?.id === answer.replaces &&
+    (prior.planChange.status === "proposed" || prior.planChange.status === "declined")
+    ? current
+    : null;
+}
+
 export async function savePlanProposal({
+  answer,
   context,
   extraWrites,
   operations,
@@ -22,6 +66,7 @@ export async function savePlanProposal({
   reason,
   source,
 }: {
+  answer?: ProposalAnswer;
   context: PlanContext;
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   operations: readonly PlanOperation[];
@@ -33,6 +78,10 @@ export async function savePlanProposal({
   return writePlanMetadata({
     context,
     write: async (tx) => {
+      if (answer && !(await loadProposalAnswer({ answer, context, tx }))) {
+        return null;
+      }
+
       if (source === FOCUS_TEST_SOURCE) {
         const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
         const areas = getProposedAreas(payload);
@@ -51,8 +100,11 @@ export async function savePlanProposal({
         }
       }
 
+      const deepen = operations.find((operation) => operation.kind === "deepenTopic");
+
       const created = await tx.planChange.create({
         data: {
+          ...(deepen && { id: deepen.requestId }),
           kind: "edited",
           payload,
           planId: context.plan.id,
@@ -64,6 +116,24 @@ export async function savePlanProposal({
 
       await extraWrites?.(tx);
 
+      if (answer) {
+        await tx.lessonQuestion.update({
+          data: { planChangeId: created.id },
+          where: { id: answer.questionId },
+        });
+      }
+
+      if (answer?.replaces) {
+        await tx.planChange.updateMany({
+          data: { status: "replaced" },
+          where: {
+            id: answer.replaces,
+            planId: context.plan.id,
+            status: { in: ["proposed", "declined"] },
+          },
+        });
+      }
+
       const replaced = await replaceWaitingProposals({
         applied: false,
         except: created.id,
@@ -73,7 +143,10 @@ export async function savePlanProposal({
         tx,
       });
 
-      return { id: created.id, replaced };
+      return {
+        id: created.id,
+        replaced: [...replaced, ...(answer?.replaces ? [answer.replaces] : [])],
+      };
     },
   });
 }

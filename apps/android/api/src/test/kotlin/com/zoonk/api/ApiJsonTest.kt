@@ -7,6 +7,7 @@ import com.zoonk.api.models.ItemSetListening
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.PlanChangeOperationsInner
+import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyMissionOpens
 import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
@@ -27,6 +28,15 @@ class ApiJsonTest {
     }
 
     @Test
+    fun aRequestedReplayAndAnUnfamiliarReturnReasonBothDecode() {
+        assertEquals(StudyBlock.Returning.ASKED, ApiJson.decodeFromString<StudyBlock.Returning>("\"asked\""))
+        assertEquals(
+            StudyBlock.Returning.UNKNOWN_DEFAULT_OPEN_API,
+            ApiJson.decodeFromString<StudyBlock.Returning>("\"lastChance\""),
+        )
+    }
+
+    @Test
     fun aNewNumberOfListeningPlaysKeepsItsValue() {
         val listening =
             ApiJson.decodeFromString<ItemSetListening>(
@@ -37,8 +47,9 @@ class ApiJsonTest {
 
     @Test
     fun aNestedPlanOperationLeavesTheOuterNoticeRouteAlone() {
-        val operation = ApiJson.decodeFromString<PlanChangeOperationsInner>("""{"kind":"followNotice"}""")
-        assertTrue(operation is PlanChangeOperationsInner.PlanChangeOperationsInnerAnyOf2Value)
+        val request = """{"kind":"followNotice"}"""
+        val operation = ApiJson.decodeFromString<PlanChangeOperationsInner>(request)
+        assertEquals(request, ApiRequestJson.encodeToString(PlanChangeOperationsInner.serializer(), operation))
     }
 
     @Test

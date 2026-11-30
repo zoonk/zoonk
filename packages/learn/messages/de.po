@@ -2421,6 +2421,7 @@ msgstr "Dein Ergebnis siehst du am Ende."
 #: src/journey/schedule-details.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/open-next-step.tsx
 #: src/session/session-header.tsx
 #: src/session/session-queue.tsx
@@ -2437,6 +2438,7 @@ msgid "Today"
 msgstr "Heute"
 
 #: src/challenge/challenge-labels.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -2962,6 +2964,57 @@ msgstr "Gespeichert. Du kannst das in den Einstellungen ändern."
 msgctxt "Iecqzz"
 msgid "Where you live: {country}"
 msgstr "Wo du lebst: {country}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "zZXMDL"
+msgid "Lesson to be written"
+msgstr "Zu erstellende Lektion"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr "Lektion hinzugefügt"
+
+#: src/conversation/tutor-deepen-rows.tsx
+#: src/journey/journey-phase-events.tsx
+msgctxt "3XyF4d"
+msgid "Redo"
+msgstr "Noch einmal"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, one {# neue Lektion} other {# neue Lektionen}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tVZstv"
+msgid "Redo this lesson"
+msgstr "Diese Lektion noch einmal machen"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "0h6yGx"
+msgid "being prepared"
+msgstr "wird vorbereitet"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tZyZVu"
+msgid "Lessons removed"
+msgstr "Lektionen entfernt"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "JrQaEw"
+msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
+msgstr "{lessons, plural, one {# Lektion aus {area}} other {# Lektionen aus {area}}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "MIwM57"
+msgid "lower priority"
+msgstr "niedrigere Priorität"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "ToazT6"
+msgid "{correct, number}/{total, number} correct"
+msgstr "{correct, number}/{total, number} richtig"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -4899,6 +4952,11 @@ msgstr ", abgeschlossen"
 msgctxt "oIX23Q"
 msgid "{count, plural, one {# lesson not studied} other {# lessons not studied}}"
 msgstr "{count, plural, one {# Lektion nicht bearbeitet} other {# Lektionen nicht bearbeitet}}"
+
+#: src/journey/journey-phase-events.tsx
+msgctxt "4z2k94"
+msgid "Lessons to redo"
+msgstr "Zu wiederholende Lektionen"
 
 #. The learner won this phase challenge.
 #: src/journey/journey-phase-events.tsx
@@ -12770,6 +12828,11 @@ msgstr "Fragen, die du zuvor falsch beantwortet hast"
 msgctxt "hHRG9b"
 msgid "A pattern in your mistakes"
 msgstr "Ein Muster in deinen Fehlern"
+
+#: src/session/use-block-copy.ts
+msgctxt "Y92hsd"
+msgid "You asked to do this lesson again"
+msgstr "Du hast darum gebeten, diese Lektion noch einmal zu machen"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

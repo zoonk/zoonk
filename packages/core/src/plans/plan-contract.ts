@@ -5,6 +5,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "../language/activities/language-activit
 import { LANGUAGE_AIMS } from "../language/aims/language-aims";
 import { answerTimeZoneSchema } from "../learner/contract";
 import { MAX_PICKABLE_DAILY_MINUTES, MINUTES_PER_DAY, MIN_DAILY_MINUTES } from "./daily-minutes";
+import { deepenTopicOperationSchema } from "./deepen-operation-contract";
 import {
   AREA_STARTS,
   BASE_CHOICES,
@@ -291,12 +292,15 @@ const setExamChoiceOperationSchema = examChoicePickSchema.extend({
 export const anyPlanOperationSchema = z.union([
   savedPlanOperationSchema,
   addSkillsOperationSchema,
+  deepenTopicOperationSchema,
   setToolsOperationSchema,
   followNoticeOperationSchema,
   setNoticeDateOperationSchema,
   fitPhaseDatesOperationSchema,
   setExamChoiceOperationSchema,
 ]);
+
+export type { DeepenTopicOperation } from "./deepen-operation-contract";
 
 export type PlanOperation = z.infer<typeof anyPlanOperationSchema>;
 export type AddedSkill = z.infer<typeof addSkillsOperationSchema>["skills"][number];

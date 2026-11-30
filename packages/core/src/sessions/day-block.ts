@@ -16,7 +16,7 @@ export const mockIdentitySchema: z.ZodType<MockIdentity> = z
   .object({ day: z.int().positive().nullable(), fullLength: z.boolean() })
   .strict();
 
-export const returningLessonSchema = z.enum(["again", "anotherWay", "missed"]);
+export const returningLessonSchema = z.enum(["again", "anotherWay", "asked", "missed"]);
 
 const checkpointRefShape = {
   kind: z.enum(["boss", "finalBoss", "weekly"]),
@@ -191,6 +191,16 @@ export function isOutsidePlanLesson({
   return reinforcement || Boolean(returning);
 }
 
+/** Older clients omit the unfamiliar reason but still know the requested lesson and position. */
+function hasSameReturnReason(shown: DayBlockRef, current: DayBlockRef): boolean {
+  return (
+    (shown.flags.returning ?? null) === (current.flags.returning ?? null) ||
+    (!shown.flags.returning &&
+      current.flags.returning === "asked" &&
+      shown.position === current.position)
+  );
+}
+
 /** Never opens different work just because it occupies the same position after a change. */
 export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean {
   return (
@@ -205,7 +215,7 @@ export function isSameDayWork(first: DayBlockRef, second: DayBlockRef): boolean 
     first.flags.fullReview === second.flags.fullReview &&
     first.flags.mistakesOnly === second.flags.mistakesOnly &&
     Boolean(first.flags.mistakesPractice) === Boolean(second.flags.mistakesPractice) &&
-    (first.flags.returning ?? null) === (second.flags.returning ?? null) &&
+    hasSameReturnReason(first, second) &&
     Boolean(first.flags.mockPreparationReview) === Boolean(second.flags.mockPreparationReview) &&
     first.flags.refresh === second.flags.refresh &&
     first.flags.reinforcement === second.flags.reinforcement &&

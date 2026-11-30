@@ -2421,6 +2421,7 @@ msgstr "Sonucunu en sonda göreceksin."
 #: src/journey/schedule-details.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/open-next-step.tsx
 #: src/session/session-header.tsx
 #: src/session/session-queue.tsx
@@ -2437,6 +2438,7 @@ msgid "Today"
 msgstr "Bugün"
 
 #: src/challenge/challenge-labels.tsx
+#: src/plan/plan-date-text.tsx
 #: src/session/summary/summary-parts.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
@@ -2962,6 +2964,57 @@ msgstr "Kaydedildi. Tercihler bölümünden değiştirebilirsin."
 msgctxt "Iecqzz"
 msgid "Where you live: {country}"
 msgstr "Yaşadığın ülke: {country}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "zZXMDL"
+msgid "Lesson to be written"
+msgstr "Hazırlanacak ders"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr "Ders eklendi"
+
+#: src/conversation/tutor-deepen-rows.tsx
+#: src/journey/journey-phase-events.tsx
+msgctxt "3XyF4d"
+msgid "Redo"
+msgstr "Tekrar yap"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, one {# yeni ders} other {# tane yeni ders}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tVZstv"
+msgid "Redo this lesson"
+msgstr "Bu dersi tekrar yap"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "0h6yGx"
+msgid "being prepared"
+msgstr "Hazırlanıyor"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "tZyZVu"
+msgid "Lessons removed"
+msgstr "Dersler kaldırıldı"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "JrQaEw"
+msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
+msgstr "{lessons, plural, one {# ders {area} konusundan} other {{area} konusundan # tane ders}}"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "MIwM57"
+msgid "lower priority"
+msgstr "daha düşük öncelikli"
+
+#: src/conversation/tutor-deepen-rows.tsx
+msgctxt "ToazT6"
+msgid "{correct, number}/{total, number} correct"
+msgstr "{correct, number}/{total, number} doğru"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_b0lor"
@@ -4899,6 +4952,11 @@ msgstr ", tamamlandı"
 msgctxt "oIX23Q"
 msgid "{count, plural, one {# lesson not studied} other {# lessons not studied}}"
 msgstr "{count, plural, other {Çalışılmamış # ders}}"
+
+#: src/journey/journey-phase-events.tsx
+msgctxt "4z2k94"
+msgid "Lessons to redo"
+msgstr "Tekrar edilecek dersler"
 
 #. The learner won this phase challenge.
 #: src/journey/journey-phase-events.tsx
@@ -12770,6 +12828,11 @@ msgstr "Daha önce yanlış yaptığın sorular"
 msgctxt "hHRG9b"
 msgid "A pattern in your mistakes"
 msgstr "Tekrarlayan hataların"
+
+#: src/session/use-block-copy.ts
+msgctxt "Y92hsd"
+msgid "You asked to do this lesson again"
+msgstr "Bu dersi tekrar yapmak istedin"
 
 #. Under a lesson the learner takes again because its idea has been hard for them.
 #: src/session/use-block-copy.ts

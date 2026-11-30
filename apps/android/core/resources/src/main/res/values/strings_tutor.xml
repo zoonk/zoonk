@@ -149,6 +149,22 @@
     <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Manage</string>
 
+    <string name="tutor_deepen_redo">Redo</string>
+    <string name="tutor_deepen_redo_here">Redo this lesson</string>
+    <string name="tutor_deepen_added">Lesson added</string>
+    <string name="tutor_deepen_written">Lesson to be written</string>
+    <string name="tutor_deepen_preparing">being prepared</string>
+    <string name="tutor_deepen_left_out">Lessons removed</string>
+    <string name="tutor_deepen_priority">lower priority</string>
+    <string name="tutor_deepen_correct">%1$s/%2$s correct</string>
+    <plurals name="tutor_deepen_new_lessons">
+        <item quantity="one">%1$d new lesson</item>
+        <item quantity="other">%1$d new lessons</item>
+    </plurals>
+    <plurals name="tutor_deepen_donor">
+        <item quantity="one">%1$d lesson from %2$s</item>
+        <item quantity="other">%1$d lessons from %2$s</item>
+    </plurals>
     <string name="tutor_plan_change_apply">Apply</string>
     <string name="tutor_plan_change_not_now">Not now</string>
     <string name="tutor_plan_change_undo">Undo</string>

@@ -8,6 +8,13 @@ import {
   toDateOperation,
   toTimeOperation,
 } from "./plan-edit-calendar";
+import {
+  type DeepenOperation,
+  type DeepeningLesson,
+  type DeepeningScope,
+  type OpenDeepeningProposal,
+  toDeepenOperation,
+} from "./plan-edit-deepening";
 import { type PlanEditTopic, toTopicsOperation } from "./plan-edit-topics";
 import { keepReducedOutOfFocus } from "./reduced-focus";
 
@@ -33,6 +40,7 @@ type PlanEditOperation =
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
   | { kind: "addExamStrategy" }
+  | DeepenOperation
   | { kind: "addTopics"; startDate: string | null; topics: PlanEditTopic[] };
 
 export type PlanEdit = {
@@ -56,7 +64,9 @@ type RawChange = {
   bias: string | null;
   date: string | null;
   kind: string;
+  lessons?: number | null;
   minutes: number | null;
+  scope?: DeepeningScope | null;
   start: (typeof AREA_STARTS)[number] | null;
   topics: readonly PlanEditTopic[] | null;
   weekdays: number[] | null;
@@ -67,8 +77,11 @@ export type PlanEditSkill = { area: string; name: string; skillId: string };
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
   examStrategyOffered?: boolean;
+  lesson?: DeepeningLesson;
+  openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
+  request?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
@@ -251,6 +264,12 @@ function toOperation({
       return toCadenceOperation({ change, context });
     case "addExamStrategy":
       return context.examStrategyOffered ? { kind: "addExamStrategy" } : null;
+    case "deepenTopic":
+    case "reviseDeepening":
+      return toDeepenOperation({
+        change: { ...change, revise: change.kind === "reviseDeepening" },
+        context,
+      });
     case "addTopics":
       return toTopicsOperation({
         areas: context.areas,

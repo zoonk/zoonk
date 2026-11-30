@@ -2,7 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useFormatIsoDate } from "../_utils/iso-date";
+import { daysBetween, useFormatIsoDate } from "../_utils/iso-date";
 import { type DatePrecision } from "../journey/phase-dates";
 
 /** Kept whole on its line, unless it's wider than the whole line. */
@@ -63,6 +63,32 @@ export function PlanDateText({
           values: { date, dateKind: precision },
         })}
       </span>
+    </span>
+  );
+}
+
+/** A day the plan holds soon: "Today" and "Tomorrow" in words, a row's date after that. */
+export function NearPlanDate({
+  className,
+  inWords = false,
+  isoDate,
+  today,
+}: {
+  className?: string;
+  inWords?: boolean;
+  isoDate: string;
+  today: string;
+}) {
+  const t = useExtracted();
+  const offset = daysBetween(today, isoDate);
+
+  if (offset > 1) {
+    return <PlanDateText className={className} inWords={inWords} isoDate={isoDate} />;
+  }
+
+  return (
+    <span className={cn(PLAN_DATE_CLASS, className)} data-slot="plan-date">
+      {offset === 1 ? t("Tomorrow") : t("Today")}
     </span>
   );
 }

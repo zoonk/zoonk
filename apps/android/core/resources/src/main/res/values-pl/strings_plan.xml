@@ -295,6 +295,7 @@
   "plan_lessons_of": "24854f98308d49f6e9e9af2b8d251cbcf6554ac168841d82614b30013271f60a",
   "plan_lessons_on_the_way": "2385b9afed4cca3ba55e4eae2c4df17c343fc2ec09c8e9de511842c4d167446e",
   "plan_lessons_studied": "d4c38f33b7a100d4a6d8cd9f4cfa125b815d9b9ac2a03e8cf61ab672a8be890e",
+  "plan_lessons_to_redo": "eff56d48a2d9796a215eb4dc19ca805f93ef1e72abdf545dc73e05192a1e201e",
   "plan_level": "5d97545584814a6007b7cf3e8ea37465d7004abe50d281087120b582caa294d2",
   "plan_level_complete": "f6196d36c3ae465fa751e1083b7fc89b90fe44e2f4ef5296c750f983b6968752",
   "plan_measure_mock_exam": "131c99836ad09737ccf655f67a1bfa23664bbf355d1f68040241212e59138456",
@@ -635,6 +636,7 @@
     <string name="plan_short_day">Dzień %1$d z %2$d</string>
     <string name="plan_short_days">Dni %1$d–%2$d z %3$d</string>
     <string name="plan_your_path">Twoja ścieżka</string>
+    <string name="plan_lessons_to_redo">Lekcje do powtórki</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="one">Ukończono %1$d z %2$d lekcji</item>
         <item quantity="few">Ukończono %1$d z %2$d lekcji</item>

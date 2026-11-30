@@ -48,6 +48,18 @@ fun planDate(
     }
 }
 
+/** Main's `NearPlanDate`: a day the plan holds soon, "Today" and "Tomorrow" in words, its date after that. */
+@Composable
+fun nearPlanDate(
+    date: LocalDate,
+    today: LocalDate,
+): PlanDateWords =
+    when {
+        date <= today -> stringResource(R.string.plan_today).let { PlanDateWords(it, it) }
+        date == today.plusDays(1) -> stringResource(R.string.session_summary_tomorrow).let { PlanDateWords(it, it) }
+        else -> planDate(date, today)
+    }
+
 /** Main's `usePhaseName`: exam phases have no name, so they're named by kind. */
 @Composable
 fun phaseName(

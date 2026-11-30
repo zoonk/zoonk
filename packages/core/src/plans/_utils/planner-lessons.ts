@@ -64,7 +64,11 @@ async function loadLessons({
     where: {
       lesson: {
         ...libraryRowsVisibleTo(userId),
-        NOT: [QUICK_LESSON_KEY_WHERE, SECOND_TAKE_KEY_WHERE],
+        NOT: [
+          QUICK_LESSON_KEY_WHERE,
+          SECOND_TAKE_KEY_WHERE,
+          { identityKey: { contains: "plan-deepening:" } },
+        ],
         setAsideAt: null,
       },
       skillId: { in: skillIds },

@@ -1,3 +1,4 @@
+import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type LessonVisualKind } from "./lesson-visuals";
 
@@ -189,4 +190,16 @@ function getSkillIssues(spec: LessonSpec): LessonSpecIssue[] {
  */
 export function getLessonSpecIssues(spec: LessonSpec): LessonSpecIssue[] {
   return [...getShapeIssues(spec), ...getSkillIssues(spec)];
+}
+
+export function getDeepeningTitleProblem({
+  anchorTitle,
+  title,
+}: {
+  anchorTitle: string;
+  title: string;
+}) {
+  return normalizeIdentityText(anchorTitle) === normalizeIdentityText(title)
+    ? "The follow-up lesson needs a title distinct from its anchor."
+    : null;
 }

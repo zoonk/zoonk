@@ -2,10 +2,17 @@ import { type GoalKind } from "@zoonk/db";
 import { type ComputedPlan } from "../_utils/replan";
 import { MAX_PLAN_DAYS } from "../target-date-range";
 import { type ExamBossDays, listBossEvents, withBossEvents } from "./exam-boss-days";
+import { reserveLessonRedoTime } from "./lesson-redo-time";
 import { type FundedMocks, type MockFunding, fundMocks } from "./mock-funding";
 import { type MockClock, type MockResolution } from "./mock-identity";
 import { withMockSchedule } from "./moved-events";
-import { type StudyCalendar, addDays, getWeeklyEventWeekday, toIsoDate } from "./plan-calendar";
+import {
+  type StudyCalendar,
+  addDays,
+  getWeeklyEventWeekday,
+  listPlanDays,
+  toIsoDate,
+} from "./plan-calendar";
 import { createLearnDays } from "./plan-days";
 import { type PlanSettings } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
@@ -14,7 +21,6 @@ import {
   type PlanDay,
   type ScheduledEvent,
   type ScheduledUnit,
-  listPlanDays,
   scheduleUnits,
 } from "./schedule-units";
 import { hasCompleteSkillCoverage } from "./skill-minutes";
@@ -25,6 +31,7 @@ export type AfterExam = {
   dropped: DroppedUnit[];
   events: ScheduledEvent[];
   funded: FundedMocks;
+  redoDates: ReadonlyMap<string, string>;
   span: AfterExamSpan | null;
   units: ScheduledUnit[];
 };
@@ -99,7 +106,10 @@ export function continueAfterExam({
   mockMinutes: number;
   phase: number;
   planStart: Date;
-  settings: Pick<PlanSettings, "fullCourse" | "mockSchedule" | "movedEvents" | "practiceBias">;
+  settings: Pick<
+    PlanSettings,
+    "fullCourse" | "lessonRedos" | "mockSchedule" | "movedEvents" | "practiceBias"
+  >;
   start: Date;
 }): AfterExam | null {
   const { targetDate } = goal;
@@ -127,7 +137,7 @@ export function continueAfterExam({
     return { ...day, events: withBossEvents({ bosses, events: day.events }), phase };
   }, settings.mockSchedule);
 
-  const funded = fundMocks({
+  const mocks = fundMocks({
     clocks,
     cursor,
     days: listPlanDays({ describeDay, horizonDays: MAX_PLAN_DAYS, start: firstDay }),
@@ -135,6 +145,13 @@ export function continueAfterExam({
     moves: settings.movedEvents,
     resolution,
   });
+
+  const redos = reserveLessonRedoTime({
+    days: mocks.days,
+    settings: { ...settings, writingSchedule: undefined },
+  });
+
+  const funded = { ...mocks, days: redos.days };
 
   const lessons = dropped.filter((unit) => unit.kind === "lesson").map((unit) => toPlainUnit(unit));
   const shown = holdOpened?.({ days: funded.days, units: lessons });
@@ -172,6 +189,7 @@ export function continueAfterExam({
     dropped: schedule.dropped,
     events,
     funded,
+    redoDates: redos.dates,
     span: first && last ? { end: last, minutes, start: first } : null,
     units,
   };

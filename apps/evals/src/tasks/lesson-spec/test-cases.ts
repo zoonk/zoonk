@@ -121,6 +121,40 @@ const UNANSWERABLE_GUESS = `
 export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpecParams>>[] = [
   {
     expectations: `
+      - One follow-up lesson whose title names a concrete new application of stacks and queues and differs from "Stacks and queues"
+      - Assumes the learner already knows FIFO and LIFO and advances to a new decision or edge case, such as implementing a queue with two stacks
+      - Uses a fresh worked example and checks that practice the new application
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { anchorTitle: "Stacks and queues" },
+    id: "en-deepen-stacks-and-queues",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Linear data structures",
+      courseTitle: "Data structures",
+      deepening: {
+        anchor: {
+          canDo: "Distinguish stacks and queues and trace their operations",
+          description: "Use the order of insertions to predict which item comes out next",
+          ideas: [
+            "Stacks remove the most recent item first.",
+            "Queues remove the oldest item first.",
+          ],
+          title: "Stacks and queues",
+        },
+        objective: "Stacks and queues",
+      },
+      isPrivate: true,
+      language: "en",
+      lessonDescription: "Extend stacks and queues with one real application.",
+      lessonTitle: "Stacks and queues",
+      level: "intermediate",
+      skills: ["Choose a data structure for an operation order"],
+    },
+  },
+  {
+    expectations: `
       - MUST be in US English, with US examples (dollars, US names and cities)
       - Every date in the plan matches SOURCES: the 2025 federal return is due April 15, 2026; Form 4868 extends filing to October 15, 2026; paying is still due April 15, 2026
       - A check plans the trap of believing the extension also delays payment

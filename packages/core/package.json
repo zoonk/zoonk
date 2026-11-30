@@ -652,6 +652,7 @@
     "./plans/plan-view-contract": "./src/plans/plan-view-contract.ts",
     "./plans/planner/plan-state": "./src/plans/planner/plan-state.ts",
     "./plans/planner/week-shape": "./src/plans/planner/week-shape.ts",
+    "./plans/prepare-deepening-lesson": "./src/plans/prepare-deepening-lesson.ts",
     "./plans/preview-plan-change": "./src/plans/preview-plan-change.ts",
     "./plans/refresh-plan-suggestion": "./src/plans/refresh-plan-suggestion.ts",
     "./plans/refresh-tested-out-plan": "./src/plans/refresh-tested-out-plan.ts",

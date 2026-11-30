@@ -2,11 +2,13 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { readBlockPayload } from "../block-payload";
 import { isCurrentSession, isRunStartDay } from "./current-session";
 import { STUDY_SESSION_INCLUDE } from "./study-session-access";
 
 /** A block completed before the run began belongs to an earlier play of the lesson. */
 export async function findDayLessonBlock({
+  askedRedoBlockId,
   client,
   lessonId,
   now,
@@ -14,6 +16,7 @@ export async function findDayLessonBlock({
   timeZone,
   userId,
 }: {
+  askedRedoBlockId?: string | null;
   client: Pick<TransactionClient, "studySessionBlock">;
   lessonId: string;
   now: Date;
@@ -28,17 +31,25 @@ export async function findDayLessonBlock({
     orderBy: [{ completedAt: { nulls: "first", sort: "desc" } }, { position: "asc" }],
     where: {
       OR: [{ completedAt: null }, { completedAt: { gte: runStartedAt } }],
+      ...(askedRedoBlockId && { id: askedRedoBlockId }),
       kind: "learn",
       lessonId,
-      session: { localDate: { in: [today, new Date(today.getTime() - MS_PER_DAY)] }, userId },
+      session: {
+        ...(!askedRedoBlockId && {
+          localDate: { in: [today, new Date(today.getTime() - MS_PER_DAY)] },
+        }),
+        userId,
+      },
       status: { in: ["active", "pending", "completed"] },
     },
   });
 
-  const current = blocks.filter(
-    ({ session }) =>
-      isCurrentSession({ now, session, timeZone }) ||
-      isRunStartDay({ now, runStartedAt, session, timeZone }),
+  const current = blocks.filter((block) =>
+    askedRedoBlockId
+      ? readBlockPayload(block).returning === "asked"
+      : readBlockPayload(block).returning !== "asked" &&
+        (isCurrentSession({ now, session: block.session, timeZone }) ||
+          isRunStartDay({ now, runStartedAt, session: block.session, timeZone })),
   );
 
   return current.find((block) => block.status === "active") ?? current[0] ?? null;

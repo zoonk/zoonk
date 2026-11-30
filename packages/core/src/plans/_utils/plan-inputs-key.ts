@@ -17,6 +17,8 @@ const KEYED_FIELDS = {
   bossMinutes: "The time each challenge took as the plan saved it: the plan's own output.",
   bringBackSetAside: "Only a learner's change brings set-aside work back, and its plan holds it.",
   carryOver: "What earlier days left, which the plan the run saved already lays out first.",
+  deepeningKeep:
+    "The saved allocation a one-off deepening trades against, already recorded in its plan.",
   examWindows: "The exam's phases as the saved plan shows them: that plan's own dates.",
   extras: true,
   finishedOn: true,
@@ -64,7 +66,11 @@ function holdsSpentStandIn(input: BuildPlanInput): boolean {
   const standIns = getStandInLessons({ lessons: input.lessons, skills: input.graph.skills });
 
   return input.items.some(
-    (item) => item.status === "todo" && isStandIn(item) && standIns.get(item.skillId ?? "") === 0,
+    (item) =>
+      item.status === "todo" &&
+      isStandIn(item) &&
+      standIns.get(item.skillId ?? "") === 0 &&
+      !input.settings.deepenings?.some((entry) => entry.write && entry.skillId === item.skillId),
   );
 }
 
@@ -155,6 +161,7 @@ function hashKeyed(value: unknown): string {
 function readKeyedInput(input: BuildPlanInput) {
   const {
     writingSchedule: _schedule,
+    lessonRedos,
     writtenSkillIds: _writtenSkills,
     ...settings
   } = input.settings ?? {};
@@ -171,7 +178,13 @@ function readKeyedInput(input: BuildPlanInput) {
       : undefined,
     graph: input.graph && withoutPlannedLessons(input.graph),
     lessons: input.lessons && toKeyedLessons(input.lessons),
-    settings: input.settings && { ...settings, checkpointOverflow: [] },
+    settings: input.settings && {
+      ...settings,
+      checkpointOverflow: [],
+      ...(lessonRedos && {
+        lessonRedos: lessonRedos.map(({ scheduledFor: _scheduled, ...redo }) => redo),
+      }),
+    },
   };
 }
 

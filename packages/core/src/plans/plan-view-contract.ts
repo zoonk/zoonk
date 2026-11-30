@@ -20,6 +20,7 @@ import { type PlanStatus } from "../preparation/plan-status";
 import { type WeeklyStudyTime } from "../progress/weekly-study-time-contract";
 import { type WeekDay } from "../sessions/daily-goal";
 import { type NotPlannedReason } from "../view-models/syllabus/syllabus-contract";
+import { type DeepenCard } from "./deepen-card-contract";
 import { type FinishPrecision, type FinishReason } from "./finish-contract";
 import { type MockFundingView } from "./mock-funding-contract";
 import { type PlanNumbers } from "./numbers-contract";
@@ -55,6 +56,7 @@ export type PlanChangeView = {
     measure: "exam" | "goal";
   } | null;
   days: number | null;
+  deepen?: DeepenCard;
   effect: PlanEffect | null;
   examDocument: ExamDocument;
   id: string;
@@ -269,6 +271,7 @@ export type PlanView = {
   extraOffer?: (PlanOffer & { canApply: boolean; lessons: number }) | null;
   fitOffer: (PlanOffer & { canApply: boolean }) | null;
   fundedMocks: (PlanItemView & { id: string })[];
+  pendingRedos?: { date: string | null; id: string; lessonId: string; lessonTitle: string }[];
   phases: PlanPhaseView[];
   placementTest?: z.infer<typeof planPlacementTestSchema> | null;
   planId: string;

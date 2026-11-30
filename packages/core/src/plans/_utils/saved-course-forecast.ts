@@ -144,7 +144,6 @@ export function readSavedCourseForecast({
       ? findFinishByCapacity({
           capacityAt: (when) =>
             getLessonCapacity({
-              date: when,
               shape: {
                 ...describeDay(when),
                 reserved: when.getTime() === today.getTime() ? studiedToday : 0,

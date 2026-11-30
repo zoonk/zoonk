@@ -3,6 +3,7 @@ import { getSkillArea, getWrittenTestAreas } from "../planner/graph-areas";
 import { getWeekdayMinutes, toIsoDate } from "../planner/plan-calendar";
 import { DAYS_PER_WEEK } from "../planner/plan-state";
 import { keptWritingArea } from "../planner/plan-writing-scope";
+import { type OpenDeepening, type PlanEditLesson } from "./deepen-request";
 import { type PlanContext } from "./plan-context";
 
 function getAreas(context: PlanContext): string[] {
@@ -12,6 +13,8 @@ function getAreas(context: PlanContext): string[] {
 
 export function toPlanEditInput(
   context: PlanContext,
+  lesson?: PlanEditLesson,
+  open?: OpenDeepening,
 ): Omit<PlanEditInput, "memory" | "request"> & {
   analytics: { contentScope: "personal"; distinctId: string; goalId: string };
 } {
@@ -22,7 +25,27 @@ export function toPlanEditInput(
     weekdayMinutes: state.settings.weekdayMinutes,
   };
 
+  const openSkill = state.graph.skills.find((skill) => skill.skillId === open?.operation.skillId);
+
+  const openProposal = open &&
+    openSkill && {
+      area: getSkillArea({ graph: state.graph, skill: openSkill }),
+      objective: open.operation.objective,
+      ...(open.operation.payFrom && { payFrom: open.operation.payFrom }),
+      status: open.status,
+    };
+
   return {
+    ...(lesson && {
+      lesson: {
+        area: lesson.area,
+        finished: lesson.finished,
+        skill: lesson.skill.name,
+        stepTopic: lesson.stepTopic,
+        title: lesson.anchor.title,
+      },
+    }),
+    ...(openProposal && { openProposal }),
     analytics: { contentScope: "personal", distinctId: goal.userId, goalId: goal.id },
     areas: getAreas(context),
     dailyMinutes: state.goal.dailyMinutes,

@@ -525,10 +525,16 @@ internal fun PlanContent(
                                     }
                                 }
                             }
+                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
+                            }
                             item(key = "structure", contentType = "structure") {
                                 PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
                             }
                         } else {
+                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
+                            }
                             item(key = "path", contentType = "path") {
                                 PathSection(page, links, alphabet = alphabet, course = page.libraryCourse, test = focusTest)
                             }

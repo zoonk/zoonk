@@ -25,6 +25,7 @@ const PLAN_ITEM_REASONS = [
   "newSkill",
   "produce",
   "reinforcement",
+  "askedRedo",
   "reviewDue",
   "weakArea",
 ] as const;
