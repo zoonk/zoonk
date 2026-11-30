@@ -55,6 +55,10 @@ struct PatternTesterCanvas: View {
         $0.shouldMatch.allSatisfy(\.passes) && $0.shouldNotMatch.allSatisfy(\.passes)
       } ?? status?.allPass ?? false
     let reveals = isChecked && !allPass
+    let regexSummary = regexResults.map {
+      let all = $0.shouldMatch + $0.shouldNotMatch
+      return Feedback.passing(all.filter(\.passes).count, of: all.count).line
+    }
 
     ChartsCanvas {
       if context.phase != .explore {
@@ -109,7 +113,7 @@ struct PatternTesterCanvas: View {
         }
       }
     }
-    .announcesStatus(status?.line)
+    .announcesStatus(status?.line ?? regexSummary)
     .task(id: pattern) {
       guard case .regex(let regex) = fields else {
         return
