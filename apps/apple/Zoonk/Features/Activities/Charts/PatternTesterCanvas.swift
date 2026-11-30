@@ -33,6 +33,7 @@ struct PatternTesterCanvas: View {
     return false
   }
 
+  /// A formula of only spaces is empty; a regex of spaces is a pattern, as on web.
   private var isEmpty: Bool {
     pattern.trimmingCharacters(in: ActivityExpression.whitespace).isEmpty
   }
@@ -47,7 +48,7 @@ struct PatternTesterCanvas: View {
     let results =
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = feedback(reading: reading, results: results)
-    let regexResults = isEmpty ? nil : regexOutcome?.results
+    let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
     let allPass =
       regexResults.map {
         $0.shouldMatch.allSatisfy(\.passes) && $0.shouldNotMatch.allSatisfy(\.passes)
@@ -111,7 +112,7 @@ struct PatternTesterCanvas: View {
         return
       }
 
-      let outcome = isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
+      let outcome = pattern.isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
 
       if !Task.isCancelled {
         regexOutcome = outcome
@@ -290,16 +291,17 @@ struct PatternTesterCanvas: View {
         title.typeStyle(.body.weight(.medium))
           .frame(maxWidth: .infinity, alignment: .leading)
 
-        if let results {
-          let passing = results.filter(\.passes).count
+        // Keeps the count's room before results arrive, so the title never rewraps.
+        let passing = results?.filter(\.passes).count ?? samples.count
 
-          Text(
-            "\(passing) of \(samples.count) pass", tableName: "ActivitiesCharts"
-          )
-          .typeStyle(.meta.weight(passing == samples.count ? .regular : .medium))
-          .monospacedDigit()
-          .foregroundStyle(passing == samples.count ? Color.mutedForeground : .destructiveText)
-        }
+        Text(
+          "\(passing) of \(samples.count) pass", tableName: "ActivitiesCharts"
+        )
+        .typeStyle(.meta.weight(passing == samples.count ? .regular : .medium))
+        .monospacedDigit()
+        .foregroundStyle(passing == samples.count ? Color.mutedForeground : .destructiveText)
+        .opacity(results == nil ? 0 : 1)
+        .accessibilityHidden(results == nil)
       }
 
       VStack(alignment: .leading, spacing: 8) {
@@ -596,7 +598,7 @@ struct PatternTesterCanvas: View {
       return isEmpty ? .empty : formulaFeedback(reading, results: results)
     }
 
-    if isEmpty { return Feedback(line: nil) }
+    if pattern.isEmpty { return Feedback(line: nil) }
 
     switch regexOutcome {
     case .unfinished: return .unfinishedPattern

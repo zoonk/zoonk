@@ -123,6 +123,11 @@ final class ActivityRenderersTests: XCTestCase {
     }
   }
 
+  func testWrittenMathRefusesALookalikeOfTheMultiplicationDot() {
+    XCTAssertNoThrow(try ActivityExpression.parse("5\u{00B7}p", writtenNames: ["p"]))
+    XCTAssertThrowsError(try ActivityExpression.parse("5\u{0387}p", writtenNames: ["p"]))
+  }
+
   func testRoundKeepsTheDoubleJustBelowAHalf() {
     XCTAssertEqual(ActivityExpression.evaluate("round(0.49999999999999994)"), 0)
   }

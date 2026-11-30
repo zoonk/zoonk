@@ -151,7 +151,7 @@ enum ActivityExpression {
       } else if "(),*+/^-".contains(character) {
         found = [.symbol(character)]
         end = next
-      } else if allowsWrittenSymbols, let symbol = writtenSymbols[character] {
+      } else if allowsWrittenSymbols, let symbol = writtenSymbols[scalar] {
         found = [symbol]
         end = next
       } else if allowsWrittenSymbols,
@@ -172,7 +172,9 @@ enum ActivityExpression {
     return tokens
   }
 
-  private static let writtenSymbols: [Character: Token] = [
+  /// Keyed by scalar, since `Character` matches canonical equivalents (U+0387 reads as `·`) that core
+  /// rejects.
+  private static let writtenSymbols: [Unicode.Scalar: Token] = [
     "×": .symbol("*"), "·": .symbol("*"), "⋅": .symbol("*"),
     "÷": .symbol("/"), "−": .symbol("-"), "π": .identifier("pi"),
   ]
