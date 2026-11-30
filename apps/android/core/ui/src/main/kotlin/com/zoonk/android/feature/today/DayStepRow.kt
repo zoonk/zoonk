@@ -25,6 +25,7 @@ import com.zoonk.android.feature.session.WritingRow
 import com.zoonk.android.feature.session.alreadyFixed
 import com.zoonk.android.feature.session.blockDetail
 import com.zoonk.android.feature.session.blockTitle
+import com.zoonk.android.feature.session.isWeeklyCall
 import com.zoonk.android.feature.session.practiceTopicsLine
 import com.zoonk.android.feature.session.practisesTopics
 import com.zoonk.android.feature.session.remedialLine
@@ -167,6 +168,8 @@ private fun stepLine(step: DayStep): String? {
         remedial != null -> remedial
 
         step.practisesTopics -> practiceTopicsLine(step.topics)
+
+        step.isWeeklyCall -> stringResource(R.string.session_block_weekly_call)
 
         step.checkpoint != null -> if (count > 0) pluralStringResource(R.plurals.session_block_questions, count, count) else null
 

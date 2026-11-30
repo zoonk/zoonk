@@ -4,7 +4,7 @@ import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
 import { getGoalField } from "../../library/items/item-field";
 import { type BlockCapsule, getBlockItemIds, readBlockPayload } from "../block-payload";
 import { EXTRA_BLOCK_MINUTES } from "../extra-time";
-import { buildReviewBlock } from "../session-builder";
+import { buildReviewBlock } from "./review-block";
 import { type DayBlockInput } from "./day-block-view";
 import { loadUnreservedCapsules } from "./day-capsules";
 import { loadDayPlan } from "./day-plan";

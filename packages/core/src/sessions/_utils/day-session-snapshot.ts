@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db";
 import { z } from "zod";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { sumBlockMinutes } from "../block-minutes";
 import { getBlockItemIds, hasWritingProgress, readBlockPayload } from "../block-payload";
 import { lockSessionQueue } from "./session-queue-lock";
 import { type StudySessionRow } from "./study-session-access";
@@ -70,10 +71,6 @@ export async function captureDaySession({
     plannedMinutes: session.plannedMinutes,
     status: session.status,
   });
-}
-
-function sumMinutes(blocks: readonly Pick<StudySessionBlock, "estimatedMinutes">[]): number {
-  return blocks.reduce((sum, block) => sum + (block.estimatedMinutes ?? 0), 0);
 }
 
 function getChallengeItemId(block: Pick<StudySessionBlock, "id" | "payload">): string | null {
@@ -303,7 +300,7 @@ export async function restoreDaySession({
   await tx.studySession.update({
     data: {
       planVersion: plan?.version ?? null,
-      plannedMinutes: snapshot.plannedMinutes - sumMinutes(dropped),
+      plannedMinutes: snapshot.plannedMinutes - sumBlockMinutes(dropped),
       status,
     },
     where: { id: session.id },

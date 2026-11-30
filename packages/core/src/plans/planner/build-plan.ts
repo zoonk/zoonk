@@ -96,6 +96,7 @@ export type BuildPlanInput = {
   today: Date;
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
+  weeklyCheckpointMinutes?: number;
   writing?: PlanWriting;
 };
 

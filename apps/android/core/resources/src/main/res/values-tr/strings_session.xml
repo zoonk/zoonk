@@ -24,6 +24,7 @@
   "session_block_review": "f3b5918860f373706ba37742cbc0973a713df11c91d87575bc1226c9cb76e9f8",
   "session_block_review_topics": "1cc0e0d07e156b0baadfd909c6edcf3e179b87b7ff70686d3f0fb8b60ad7fb19",
   "session_block_weakest": "f39e904a0b2f3006125e7032325bffb659277ed586810724beac7b5ca675ee98",
+  "session_block_weekly_call": "c9424a32b7a7f2abce02782db506b7380adec7cabcf98d2f741e7ee91dfa0f28",
   "session_block_weekly_challenge": "a1d8bc4f37b93c7e3063e09e9e79117748fe4e1551c912140b9ba665988eb96d",
   "session_block_what_you_know": "478cf5bc9fc6ae3f9206edfb9e2d3dfbc6cd0b8839af307725548103307dfe98",
   "session_block_writing_draft_saved": "ab2f96e7c92f541f19122d35cb749bce29429357cd1d531a3c49cd624808e072",
@@ -103,6 +104,8 @@
     <string name="session_block_call">Sohbet</string>
     <string name="session_block_mock_exam">Deneme sınavı</string>
     <string name="session_block_weekly_challenge">Haftalık meydan okuma</string>
+    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <string name="session_block_weekly_call">Canlı sohbet</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Zaten bildiklerin</string>
     <string name="session_block_new_lesson">Yeni ders</string>

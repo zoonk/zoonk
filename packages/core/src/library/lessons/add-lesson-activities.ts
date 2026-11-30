@@ -6,6 +6,7 @@ import {
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type StepKind, prisma } from "@zoonk/db";
 import { describeActivityTemplates, listPlannerTemplates } from "../activities/writer-templates";
+import { draftLanguageActivities } from "../language/add-language-activities";
 import { readSavedStepMarks } from "../marks/step-marks";
 import { getStepImageRequest } from "../media/_utils/step-image-request";
 import { claimLessonActivitiesDraft } from "./_utils/lesson-activities-draft-claim";
@@ -41,7 +42,8 @@ export type LessonActivitiesDraft =
       dropped: string[];
       /** What the check found on the lesson's other screens, which this fix leaves as they are. */
       findings: ActivityFinding[];
-      setPlan: LessonSpec;
+      /** Absent for a language lesson, which has no plan. */
+      setPlan?: LessonSpec;
       setScreens: { screens: ScreenEntry[]; version: number };
       reason: string;
     };
@@ -72,10 +74,6 @@ type StoredStep = StoredLesson["steps"][number];
 async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
   if (!lesson || lesson.ownerId || lesson.visibility === "private") {
     return "Not a Library lesson.";
-  }
-
-  if (lesson.targetLanguage) {
-    return "A language lesson: its dialogue and pattern table are added separately.";
   }
 
   if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
@@ -136,8 +134,9 @@ function skipped(lessonId: string, reason: string): LessonActivitiesDraft {
  * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
  * of its practice screens become the activity built for the skill, the writer writes only those,
  * core validates them and runs their programs, and the lesson check reviews the result. Returns the
- * `setPlan` and `setScreens` fix that adds them, keeping every other screen. Nothing is saved: a
- * staff person proposes the fix and another approves it.
+ * `setPlan` and `setScreens` fix that adds them, keeping every other screen. A language lesson gets
+ * the dialogue and pattern table it lacks instead. Nothing is saved: a staff person proposes the fix
+ * and another approves it.
  */
 export async function draftLessonActivities({
   analytics,
@@ -153,6 +152,16 @@ export async function draftLessonActivities({
     return skipped(lessonId, skip ?? "Not a Library lesson.");
   }
 
+  const base = await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 });
+
+  if (!base) {
+    return skipped(lessonId, "Not written yet.");
+  }
+
+  if (lesson.targetLanguage) {
+    return draftLanguageActivities({ analytics, base, lessonId });
+  }
+
   const inputs = await loadPublishedLessonInputs(lessonId);
 
   if (!inputs) {
@@ -161,12 +170,6 @@ export async function draftLessonActivities({
 
   if (inputs.spec.screens.length !== lesson.steps.length) {
     return skipped(lessonId, "Its screens no longer follow its plan one to one.");
-  }
-
-  const base = await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 });
-
-  if (!base) {
-    return skipped(lessonId, "Not written yet.");
   }
 
   return claimLessonActivitiesDraft({

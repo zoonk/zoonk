@@ -43,6 +43,7 @@ import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageCheckpointCallIntro
+import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -207,7 +208,7 @@ internal fun CheckpointCallContent(
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallPreparingValue -> {
-                    CheckpointPreparing(call.value.unitTitle, model, exits)
+                    CheckpointPreparing(call.value, model, exits)
                 }
 
                 // Main sends the learner to Today, where the blocks before this one are.
@@ -253,11 +254,11 @@ private fun CheckpointIntro(
 /** Main's `CheckpointCallPreparing`: the call is written for the learner's speaking level first, on their tap. */
 @Composable
 private fun CheckpointPreparing(
-    unitTitle: String,
+    call: LanguageCheckpointCallPreparing,
     model: CheckpointCallModel,
     exits: ConversationExits,
 ) {
-    val title = stringResource(R.string.conversation_unit_challenge)
+    val title = checkpointCallTitle(call.challenge)
     val writing by model.writing.generationId.collectAsStateWithLifecycle()
 
     if (writing != null) {
@@ -295,7 +296,7 @@ private fun CheckpointPreparing(
     ) {
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(unitTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                Text(call.unitTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                 Text(
                     stringResource(R.string.conversation_get_ready_description),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

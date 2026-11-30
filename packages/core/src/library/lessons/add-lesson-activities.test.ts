@@ -155,16 +155,8 @@ async function publishLesson() {
 }
 
 describe(draftLessonActivities, () => {
-  it("skips language lessons and lessons that aren't written", async () => {
-    const [language, unwritten] = await Promise.all([
-      libraryLessonFixture({ contentStatus: "completed", targetLanguage: "es" }),
-      libraryLessonFixture({ contentStatus: "pending" }),
-    ]);
-
-    await expect(draftLessonActivities({ lessonId: language.id })).resolves.toMatchObject({
-      reason: expect.stringContaining("language lesson"),
-      status: "skipped",
-    });
+  it("skips a lesson that isn't written", async () => {
+    const unwritten = await libraryLessonFixture({ contentStatus: "pending" });
 
     await expect(draftLessonActivities({ lessonId: unwritten.id })).resolves.toMatchObject({
       reason: "Not written yet.",
@@ -204,7 +196,7 @@ describe(draftLessonActivities, () => {
       throw new Error("Expected a draft");
     }
 
-    expect(draft.setPlan.screens[PRACTICE]).toMatchObject({
+    expect(draft.setPlan?.screens[PRACTICE]).toMatchObject({
       activityTemplate: "codeRunner",
       kind: "activity",
     });

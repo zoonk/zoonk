@@ -6,7 +6,17 @@ import { checkpointRefSchema, dayBlockRefSchema, dayBlockScreenSchema } from "./
 import { studyMapRefSchema } from "./map-review-contract";
 
 const idSchema = uuidSchema();
-const checkpointDetails = { passMark: z.int().min(0), timeLimitMinutes: z.int().min(0).nullable() };
+
+const checkpointDetails = {
+  call: z
+    .boolean()
+    .meta({
+      description:
+        "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks",
+    }),
+  passMark: z.int().min(0),
+  timeLimitMinutes: z.int().min(0).nullable(),
+};
 
 export const studyCheckpointSchema = z
   .discriminatedUnion("mock", [

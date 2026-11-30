@@ -461,7 +461,7 @@ test.describe("Checkpoints API", () => {
     await api.dispose();
   });
 
-  test("a checkpoint call opened with Plus cannot connect after the subscription lapses", async () => {
+  test("a checkpoint call opened with Plus stays open but cannot connect after the subscription lapses", async () => {
     const { api, userId } = await createBearerLearner({
       baseURL,
       prefix: "language-connect-lapse",
@@ -511,12 +511,13 @@ test.describe("Checkpoints API", () => {
       }),
     ]);
 
-    await Promise.all(
-      [refused, blockStart, callStart].map(async (response) => {
-        expect(response.status()).toBe(402);
-        await expect(response.json()).resolves.toMatchObject({ error: { code: "PLUS_REQUIRED" } });
-      }),
-    );
+    expect(refused.status()).toBe(402);
+    await expect(refused.json()).resolves.toMatchObject({ error: { code: "PLUS_REQUIRED" } });
+    expect(blockStart.status()).toBe(200);
+
+    await expect(
+      readBody({ response: callStart, schema: languageConversationCreatedSchema, status: 201 }),
+    ).resolves.toMatchObject({ conversationId: call.conversationId });
 
     await prisma.languageConversation.update({
       data: { spokenSeconds: 0, status: "completed" },
@@ -541,7 +542,7 @@ test.describe("Checkpoints API", () => {
       schema: challengeResponseSchema,
     });
 
-    expect(done).toMatchObject({ locked: true, status: "done" });
+    expect(done).toMatchObject({ locked: false, status: "done" });
 
     await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
     await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);

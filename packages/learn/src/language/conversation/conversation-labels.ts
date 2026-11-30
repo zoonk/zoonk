@@ -19,7 +19,7 @@ export function useSpeakingMockTitle() {
 }
 
 export function useConversationTitle(
-  conversation: Pick<LanguageConversationView, "exam" | "examTask" | "kind">,
+  conversation: Pick<LanguageConversationView, "challenge" | "exam" | "examTask" | "kind">,
 ) {
   const t = useExtracted();
   const mockTitle = useSpeakingMockTitle();
@@ -30,6 +30,10 @@ export function useConversationTitle(
 
   if (conversation.examTask) {
     return conversation.examTask.title;
+  }
+
+  if (conversation.challenge === "weekly") {
+    return t("Weekly challenge");
   }
 
   if (conversation.kind === "checkpoint") {

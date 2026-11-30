@@ -177,6 +177,7 @@ export async function loadSessionBuildInput(
           skillIds: plan.goalPlan.skills.map((skill) => skill.id),
         }),
         now,
+        readSubscription: context.readSubscription,
         skillIds: plan.textSkillIds,
         structure: plan.structure,
         today: localDate,

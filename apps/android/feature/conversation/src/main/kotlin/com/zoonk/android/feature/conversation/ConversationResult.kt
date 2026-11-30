@@ -138,6 +138,7 @@ private fun StarsStep(
         val headline =
             when {
                 !checkpoint -> conversation.title
+                conversation.challenge == LanguageConversation.Challenge.WEEKLY -> stringResource(R.string.checkpoint_weekly_done)
                 result.passed -> stringResource(R.string.conversation_challenge_passed)
                 else -> stringResource(R.string.conversation_not_this_time)
             }

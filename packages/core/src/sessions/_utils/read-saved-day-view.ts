@@ -121,7 +121,11 @@ export async function readSavedDayView({
     }),
   ]);
 
-  const savedViews = new Map(view.blocks.map((block) => [block.id, block]));
+  const rebuiltIds = new Set(entitlement?.quizzes.map((block) => block.id));
+
+  const savedViews = new Map(
+    view.blocks.flatMap((block) => (rebuiltIds.has(block.id) ? [] : [[block.id, block] as const])),
+  );
 
   const writingTasks = getBlueprintWritingTasks(blueprint);
 
@@ -139,6 +143,7 @@ export async function readSavedDayView({
         block,
         blockedTestOutChapters,
         blocks: refill.blocks,
+        goalKind: session.goal?.kind ?? null,
         ...subjects.get(block.position),
         writingTasks,
       });

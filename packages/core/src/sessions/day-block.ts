@@ -289,13 +289,7 @@ export function findNextCall({
   const block = session.blocks.find((candidate) => candidate.id === session.nextBlockId);
   const checkpoint = block?.checkpoint;
 
-  if (
-    block?.status !== "pending" ||
-    !checkpoint ||
-    checkpoint.mock ||
-    checkpoint.kind === "weekly" ||
-    block.waitReason
-  ) {
+  if (block?.status !== "pending" || !checkpoint?.call || block.waitReason) {
     return null;
   }
 

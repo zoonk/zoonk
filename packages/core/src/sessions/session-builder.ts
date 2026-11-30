@@ -14,6 +14,7 @@ import { fundSessionChallenges } from "./_utils/phase-challenge-day";
 import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-block";
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
 import { type RemedialWork, fundRemedialBlocks } from "./_utils/remedial-blocks";
+import { buildReviewBlock } from "./_utils/review-block";
 import {
   getLessonMinutes,
   getNewLessons,
@@ -23,12 +24,15 @@ import {
   toLessonBlock,
 } from "./_utils/session-lessons";
 import { type PlannedTime } from "./_utils/unwritten-time";
-import { MIN_BLOCK_MINUTES, PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "./block-minutes";
+import {
+  MIN_BLOCK_MINUTES,
+  PRACTICE_MINUTES_PER_QUESTION,
+  sumBlockMinutes,
+} from "./block-minutes";
 import {
   type BlockCapsule,
   type BlockCheckpoint,
   type BlockPayload,
-  toBlockPayload,
 } from "./block-payload";
 import { takeReviewCapsules } from "./capsules";
 import { getSessionDayMinutes } from "./fresh-start";
@@ -122,42 +126,6 @@ export type PlannedBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"
   payload: BlockPayload;
 };
 
-export function buildReviewBlock({
-  capsules,
-  input,
-}: {
-  capsules: readonly BlockCapsule[];
-  input: Partial<Pick<SessionBuildInput, "maps" | "reviewPlanItemId" | "reviewPlanItemKey">> &
-    Pick<SessionBuildInput, "placementItemIds" | "placementRecheckItemIds" | "weakestReview">;
-}): PlannedBlock | null {
-  const { placementItemIds, placementRecheckItemIds, weakestReview = false } = input;
-
-  const questions =
-    placementItemIds.length + capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
-
-  if (questions === 0) {
-    return null;
-  }
-
-  return {
-    canDo: null,
-    estimatedMinutes: toMinutes(questions * MINUTES_PER_REVIEW),
-    kind: "review",
-    lessonId: null,
-    payload: toBlockPayload({
-      capsules: [...capsules],
-      placementItemIds: [...placementItemIds],
-      ...(placementRecheckItemIds && { placementRecheckItemIds }),
-      ...(input.maps?.length && {
-        planItemId: input.reviewPlanItemId,
-        planItemKey: input.reviewPlanItemKey,
-      }),
-      skillIds: capsules.flatMap((capsule) => capsule.skillIds),
-      weakest: weakestReview,
-    }),
-  };
-}
-
 /** Review-only days use remaining time rather than a fixed share; weakest-topic reviews stay brief. */
 function fillReview({
   blocks,
@@ -172,8 +140,7 @@ function fillReview({
 }): PlannedBlock[] {
   const others = blocks.filter((block) => block.kind !== "review");
 
-  const left =
-    budget - writingMinutes - others.reduce((sum, block) => sum + block.estimatedMinutes, 0);
+  const left = budget - writingMinutes - sumBlockMinutes(others);
 
   const fillsDay =
     !input.weakestReview &&

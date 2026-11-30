@@ -1,7 +1,7 @@
 import "server-only";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { arePhaseChallengesRequired } from "../../../checkpoints/_utils/phase-challenge-access";
+import { isPhaseChallengeLocked } from "../../../checkpoints/_utils/phase-challenge-access";
 import { getStoredBlockWait } from "../../../sessions/block-wait";
 import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/start-study-block";
 import { type PreparingCall } from "../call-writing-contract";
@@ -36,11 +36,13 @@ async function loadAccessibleCheckpoint({ blockId, userId }: { blockId: string; 
     return { status: "notLanguage" as const };
   }
 
-  if (!(await arePhaseChallengesRequired({ goalKind: checkpoint.goal.kind, userId }))) {
+  const { block, ...found } = checkpoint;
+
+  if (await isPhaseChallengeLocked({ block, goalKind: found.goal.kind, userId })) {
     return { status: "plusRequired" as const };
   }
 
-  return { ...checkpoint, status: "ready" as const, targetLanguage };
+  return { ...found, status: "ready" as const, targetLanguage };
 }
 
 type CheckpointBlock = Extract<

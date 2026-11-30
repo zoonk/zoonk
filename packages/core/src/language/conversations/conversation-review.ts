@@ -235,13 +235,16 @@ async function trackCall({
     },
   };
 
-  const boss: AnalyticsEvent = {
-    name: "Boss Finished",
-    properties: { boss: "language", passed: won },
-  };
+  const challenge: AnalyticsEvent =
+    owned.checkpointKind === "weekly"
+      ? {
+          name: "Big Challenge Finished",
+          properties: { correct: objectivesMet, questions: objectives },
+        }
+      : { name: "Boss Finished", properties: { boss: "language", passed: won } };
 
   await trackLearnerEvents({
-    events: owned.row.kind === "checkpoint" ? [finished, boss] : [finished],
+    events: owned.row.kind === "checkpoint" ? [finished, challenge] : [finished],
     goalId: owned.row.goalId,
     locale: owned.row.language,
     userId,
@@ -289,7 +292,7 @@ export async function settleConversationReview({
     }));
 
   const progress = await settleConversation({
-    bossKind: owned.bossKind,
+    checkpointKind: owned.checkpointKind,
     feedback,
     objectives: scenario.objectives.length,
     objectivesMet,

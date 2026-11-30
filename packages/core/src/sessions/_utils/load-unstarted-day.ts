@@ -133,6 +133,7 @@ export async function loadUnstartedDayView({
       block,
       blockedTestOutChapters,
       blocks,
+      goalKind: goal.kind,
       oftenTestedSkillIds,
       preparing: day.preparing.has(block.position),
       ...subjects.get(block.position),

@@ -9,6 +9,7 @@ type BlockFields = Pick<
 
 function checkpoint(mock: boolean): NonNullable<StudyBlock["checkpoint"]> {
   return {
+    call: false,
     kind: "weekly",
     ...(mock
       ? { mock: true as const, mockIdentity: { day: null, fullLength: false } }

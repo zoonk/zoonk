@@ -232,6 +232,7 @@ export async function loadStudyBlock(
         block,
         blockedTestOutChapters,
         blocks: owned.session.blocks,
+        goalKind: owned.session.goal?.kind ?? null,
         preparing: preparing.has(block.position),
         writingTasks: getBlueprintWritingTasks(blueprint),
       }),

@@ -78,7 +78,11 @@ async function CheckpointContent({ params, searchParams }: Props) {
   if (call.status === "preparing") {
     return (
       <MainLearnProvider>
-        <CheckpointCallClient blockId={blockId} unitTitle={call.unitTitle} />
+        <CheckpointCallClient
+          blockId={blockId}
+          challenge={call.challenge}
+          unitTitle={call.unitTitle}
+        />
       </MainLearnProvider>
     );
   }
