@@ -1005,6 +1005,14 @@ class TodayScreenshots {
                                         put("phase", null as String?)
                                         put("rematch", false)
                                         put("mock", true)
+                                        put(
+                                            "mockIdentity",
+                                            buildJsonObject {
+                                                put("day", null as Int?)
+                                                put("fullLength", true)
+                                            },
+                                        )
+                                        put("call", false)
                                         put("passMark", 0)
                                         put("timeLimitMinutes", 20)
                                     },
