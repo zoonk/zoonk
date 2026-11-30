@@ -4,7 +4,7 @@ import { type PlanView } from "../plan-view-contract";
 import { addDays, toIsoDate } from "../planner/plan-calendar";
 import { LEARN_KINDS } from "../planner/plan-item-rules";
 import { type ExistingPlanItem } from "../planner/plan-items";
-import { type PlanPhase } from "../planner/plan-state";
+import { type PlanPhase, type PlanSettings } from "../planner/plan-state";
 import { countLessons } from "./stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "./work-progress";
 
@@ -45,6 +45,20 @@ export function hasPlanDeadline({
   targetDate,
 }: Pick<PlanEndInput, "studiesPastTarget" | "targetDate">): boolean {
   return targetDate !== null && !studiesPastTarget;
+}
+
+/** An exam plan studying the full course keeps going past its date, so only other dated plans have one. */
+export function hasGoalPlanDeadline({
+  goal,
+  settings,
+}: {
+  goal: Pick<Goal, "kind" | "targetDate">;
+  settings: Pick<PlanSettings, "fullCourse">;
+}): boolean {
+  return hasPlanDeadline({
+    studiesPastTarget: goal.kind === "exam" && settings.fullCourse,
+    targetDate: goal.targetDate,
+  });
 }
 
 function isInLessonScope({ deadline, item }: { deadline: boolean; item: EndItem }): boolean {

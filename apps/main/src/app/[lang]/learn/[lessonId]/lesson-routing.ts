@@ -30,7 +30,13 @@ export async function getLessonRouting({
 
   const { goal, lessons } = result.chapter;
   const index = lessons.findIndex((lesson) => lesson.lessonId === lessonId);
-  const next = lessons.slice(index + 1).find((lesson) => lesson.state !== "done");
+
+  const next =
+    lessons[index]?.plan === "planned"
+      ? lessons
+          .slice(index + 1)
+          .find((lesson) => lesson.plan === "planned" && lesson.state !== "done")
+      : undefined;
 
   return {
     exit: getChapterHref({ chapterId, goalKind: goal.kind }),

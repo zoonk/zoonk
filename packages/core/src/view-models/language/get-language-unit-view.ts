@@ -1,7 +1,9 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { getUserProgressCacheTag } from "../../cache/tags";
 import { findLearnerLanguageGoal } from "../../language/_utils/language-goal";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/conversation-scenario";
@@ -15,12 +17,15 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readTodayLearnBlocks } from "../../learner/facts/today-learn-blocks";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { loadTestOutPlan } from "../../learner/test-out/_utils/test-out-plan";
+import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getSkillLevelRows, toIdKey } from "../../library/_utils/shared-rows";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
+import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
+import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { getSession } from "../../users/get-session";
-import { findUpNextLessonId } from "../_utils/up-next-lesson";
+import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
 import { loadGrammarTips, loadUnitMistakes, loadUnitWords } from "./_utils/unit-content";
 import { type LanguageUnitView } from "./language-view-contract";
@@ -51,14 +56,6 @@ function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: str
     },
     where: { ...libraryRowsVisibleTo(userId), id: chapterId },
   });
-}
-
-function getLessonState({ done, next }: { done: boolean; next: boolean }) {
-  if (done) {
-    return "done" as const;
-  }
-
-  return next ? ("next" as const) : ("upcoming" as const);
 }
 
 /** What the learner's lessons in the unit teach: each lesson's plan skills, or its item's skill. */
@@ -99,6 +96,34 @@ function formatUnitLevels({
   return formatLevels({ band, levels: levels.every((level) => level !== null) ? levels : [] });
 }
 
+/** The unit's lessons as the goal's plan counts them; every lesson is planned without a goal. */
+function buildUnitLessonRows({
+  chapterId,
+  finishedLessonIds,
+  goal,
+  lessonIds,
+  savedPlan,
+  todayBlocks,
+}: {
+  chapterId: string;
+  finishedLessonIds: ReadonlySet<string>;
+  goal: Pick<Goal, "kind" | "targetDate"> | null;
+  lessonIds: readonly string[];
+  savedPlan: SavedPlan | null;
+  todayBlocks: readonly { lessonId: string | null }[];
+}) {
+  return buildPlanLessonRows({
+    chapterId,
+    deadline:
+      goal !== null &&
+      hasGoalPlanDeadline({ goal, settings: parsePlanSettings(savedPlan?.settings) }),
+    finishedLessonIds,
+    items: savedPlan?.items ?? [],
+    lessons: lessonIds.map((id) => ({ id, skillIds: [] })),
+    sessionLessonIds: todayBlocks.flatMap((block) => block.lessonId ?? []),
+  });
+}
+
 /** Requires an owned language goal and a unit in its plan. */
 export async function getLanguageUnitView({
   chapterId,
@@ -136,6 +161,8 @@ export async function getLanguageUnitView({
 
   const lessonIds = chapter.lessons.map(({ lesson }) => lesson.id);
 
+  cacheTag(getUserProgressCacheTag(userId));
+
   const saved = goal ? readSavedPlan(userId, goal.id) : null;
   const plan = goal ? await loadTestOutPlan(goal.id, { goal, source: saved }) : null;
 
@@ -148,6 +175,8 @@ export async function getLanguageUnitView({
     pronunciation,
     blockedTestOutChapters,
     unitSkills,
+    savedPlan,
+    finishedLessonIds,
   ] = await Promise.all([
     goal ? readTodayLearnBlocks(userId, goal.id) : [],
     getSpeakingLevel({ goal, targetLanguage, userId }),
@@ -166,27 +195,23 @@ export async function getLanguageUnitView({
         })
       : new Set<string>(),
     readUnitSkills({ chapterId: chapter.id, saved }),
+    saved,
+    listFinishedLessonIds({ lessonIds, userId }),
   ]);
 
   const chapterIds = [...new Set(plan?.items.flatMap((item) => item.chapterId ?? []))];
   const unitIndex = chapterIds.indexOf(chapter.id);
 
-  const done = new Set(
-    plan?.items.flatMap((item) =>
-      item.lessonId && (item.status === "done" || item.status === "testedOut")
-        ? [item.lessonId]
-        : [],
-    ),
-  );
-
-  const nextId = findUpNextLessonId({
-    lessons: lessonIds.map((lessonId) => ({ done: done.has(lessonId), lessonId })),
-    planLessonIds:
-      plan?.items.flatMap((item) =>
-        item.status === "todo" && item.lessonId ? [item.lessonId] : [],
-      ) ?? [],
-    sessionLessonIds: todayBlocks.flatMap((block) => block.lessonId ?? []),
+  const rows = buildUnitLessonRows({
+    chapterId: chapter.id,
+    finishedLessonIds,
+    goal,
+    lessonIds,
+    savedPlan,
+    todayBlocks,
   });
+
+  const done = new Set(rows.flatMap((row) => (row.done ? [row.lessonId] : [])));
 
   const pattern =
     mistakes.length > 0
@@ -216,11 +241,12 @@ export async function getLanguageUnitView({
       }),
       goalId: goal?.id ?? null,
       grammarTips,
-      lessons: chapter.lessons.map(({ lesson }) => ({
+      lessons: chapter.lessons.map(({ lesson }, index) => ({
         done: done.has(lesson.id),
         lessonId: lesson.id,
         minutes: getDefaultLessonMinutes(lesson),
-        state: getLessonState({ done: done.has(lesson.id), next: lesson.id === nextId }),
+        plan: rows[index]?.plan ?? "planned",
+        state: rows[index]?.state ?? "upcoming",
         title: lesson.title,
         written: lesson.contentStatus === "completed",
       })),

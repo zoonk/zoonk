@@ -2,12 +2,15 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
-import { getUserSubscriptionCacheTag } from "../../cache/tags";
+import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
 import { getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
+import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
+import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
@@ -91,10 +94,11 @@ export async function getChapterView({
     ]),
   ];
 
-  cacheTag(getUserSubscriptionCacheTag(goal.userId));
+  cacheTag(getUserSubscriptionCacheTag(goal.userId), getUserProgressCacheTag(goal.userId));
 
-  const [studied, openMistakes, blockedTestOutChapters] = await Promise.all([
+  const [studied, finishedLessonIds, openMistakes, blockedTestOutChapters] = await Promise.all([
     loadStudiedSkills({ skillIds, userId: goal.userId }),
+    listFinishedLessonIds({ lessonIds: lessons.map((lesson) => lesson.id), userId: goal.userId }),
     countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
     loadBlockedTestOutChapters({
       chapterIds: [chapterId],
@@ -108,6 +112,8 @@ export async function getChapterView({
 
   const lessonStates = buildChapterLessons({
     chapterId,
+    deadline: hasGoalPlanDeadline({ goal, settings: parsePlanSettings(map.savedPlan?.settings) }),
+    finishedLessonIds,
     items: map.items,
     lessons,
     sessionLessonIds: map.todayBlocks.flatMap((block) => block.lessonId ?? []),

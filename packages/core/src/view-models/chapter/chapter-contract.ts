@@ -9,12 +9,21 @@ const chapterLessonSchema = z
   .object({
     lessonId: uuidSchema(),
     minutes: z.int().min(0),
+    plan: z
+      .enum(["planned", "setAside", "notPlanned"])
+      .meta({
+        description:
+          "Where the learner's plan has it: `planned` counts in the Plan's chapter row; `setAside` still counts there but has no day, to keep the plan's date; `notPlanned` is a lesson the plan leaves out, which the learner can still study. Every lesson is `planned` when the goal has no plan or plans the whole chapter",
+      }),
     skillIds: z
       .array(uuidSchema())
       .meta({ description: "Skills it teaches, so tapping a skill on the map lists its lessons" }),
     state: z
       .enum(["done", "next", "upcoming"])
-      .meta({ description: "`next` is the lesson to open now; at most one lesson has it" }),
+      .meta({
+        description:
+          "`next` is the lesson to open now, always a `planned` one; at most one lesson has it",
+      }),
     title: z.string(),
     written: z
       .boolean()
