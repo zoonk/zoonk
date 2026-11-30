@@ -70,13 +70,21 @@ class ActivityExpressionTest {
                 Triple("x³", mapOf("x" to 2.0), 8.0),
                 Triple("πr²", mapOf("r" to 1.0), Math.PI),
                 Triple("2 pi r", mapOf("r" to 1.0), 2 * Math.PI),
-                Triple("a1*(1+b1)", mapOf("A1" to 100.0, "B1" to 0.2), 120.0),
                 Triple("5*(p+2)", p, 25.0),
                 Triple("2sqrt(p + 6)", p, 6.0),
                 Triple("pq", mapOf("pq" to 5.0, "p" to 1.0, "q" to 2.0), 5.0),
             )
         for ((source, variables, expected) in written) {
             assertEquals(source, expected, checkNotNull(ActivityExpression.evaluateWritten(source, variables)), 1e-12)
+        }
+    }
+
+    @Test
+    fun readsSpreadsheetFormulasWithExplicitProductsAndCaseInsensitiveCells() {
+        val cells = mapOf("A1" to 100.0, "B1" to 0.2)
+        assertEquals(120.0, checkNotNull(ActivityExpression.evaluateWritten("a1*(1+b1)", cells)), 1e-12)
+        for (formula in listOf("A1(1+B1)", "2A1", "A1×B1", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π*A1", "A1²", "A1B1")) {
+            assertEquals(formula, null, ActivityExpression.evaluateWritten(formula, cells))
         }
     }
 

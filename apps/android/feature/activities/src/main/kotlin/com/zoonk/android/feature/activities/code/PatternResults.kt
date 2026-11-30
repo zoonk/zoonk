@@ -99,7 +99,8 @@ internal fun readFormula(
     formula: String,
     names: List<String>,
 ): FormulaReading {
-    val source = formulaSource(formula)
+    val typed = formula.jsTrim()
+    val source = typed.removePrefix("=")
     val known = names.toSet()
     return when (val reading = ActivityExpression.readWritten(source, known)) {
         is ActivityExpression.Reading.Readable -> {
@@ -109,7 +110,8 @@ internal fun readFormula(
         is ActivityExpression.Reading.Error -> {
             when {
                 reading.position < source.length -> {
-                    FormulaReading.Unreadable(source.take(reading.position).replace(formulaTrailingSpace, ""))
+                    val sign = typed.length - source.length
+                    FormulaReading.Unreadable(typed.take(sign + reading.position).replace(formulaTrailingSpace, ""))
                 }
 
                 source.count { it == '(' } > source.count { it == ')' } -> {

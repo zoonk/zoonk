@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -34,10 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
@@ -62,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
@@ -123,8 +127,6 @@ private fun formulaSnippets(names: List<String>) =
             CodeSnippet("( )", stringResource(R.string.activities_code_snippet_parentheses), "(", ")"),
         )
 
-private val CELL = Regex("[A-Za-z]{1,3}[0-9]+")
-
 private fun formulaPlaceholder(
     names: List<String>,
     spreadsheet: Boolean,
@@ -142,7 +144,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
     val names = formulaInputNames(formula?.examples.orEmpty())
-    val spreadsheet = names.isNotEmpty() && names.all(CELL::matches)
+    val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
     val value =
@@ -157,9 +159,8 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val regexResults = if (regex == null) null else regexResults(regex, pattern)
     val tested = regexResults as? RegexTest.Tested
     val regexSamples = tested?.let { it.shouldMatch + it.shouldNotMatch }
-    val passing = formulaResults?.count(FormulaResult::passes) ?: regexSamples?.count(SampleResult::passes)
-    val total = formulaResults?.size ?: regexSamples?.size ?: 0
-    val passesAll = !isEmpty && passing == total
+    val formulaPassing = formulaResults?.count(FormulaResult::passes)
+    val passesAll = formulaResults?.all(FormulaResult::passes) ?: (regexSamples?.all(SampleResult::passes) == true)
     val description =
         stringResource(
             when {
@@ -202,11 +203,14 @@ private fun PatternTesterActivity(props: ActivityProps) {
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PatternStatus(isEmpty, reading, names, regexResults, passing, total, passesAll)
             if (regex != null) {
+                RegexStatus(regexResults)
                 RegexExamples(regex, tested)
             }
-            if (formula != null) FormulaExamples(formula, names, formulaResults)
+            if (formula != null) {
+                FormulaStatus(reading, names, formulaPassing, formula.examples.size)
+                FormulaExamples(formula, names, formulaResults)
+            }
         }
         if (!props.isExploring) {
             PatternHints(
@@ -308,37 +312,64 @@ private fun regexResults(
 private const val SHOWN_START = 12
 
 @Composable
-private fun PatternStatus(
-    empty: Boolean,
+private fun RegexStatus(result: RegexTest?) {
+    val unfinished = stringResource(R.string.activities_code_pattern_unfinished)
+    val unsafe = stringResource(R.string.activities_code_pattern_unsafe)
+    val colors = MaterialTheme.colorScheme
+    val status =
+        when (result) {
+            RegexTest.Unfinished -> unfinished
+            RegexTest.Unsafe -> unsafe
+            else -> ""
+        }
+    PatternStatus(status, listOf(unfinished, unsafe), if (result == RegexTest.Unsafe) colors.error else colors.onSurfaceVariant)
+}
+
+@Composable
+private fun FormulaStatus(
     reading: FormulaReading?,
     names: List<String>,
-    regex: RegexTest?,
     passing: Int?,
     total: Int,
-    passesAll: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
-    val mistake = !empty && (reading is FormulaReading.UnknownName || reading is FormulaReading.Unreadable || regex == RegexTest.Invalid)
     val status =
-        when {
-            empty -> stringResource(R.string.activities_code_results_as_you_type)
-            passing != null -> pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, total)
-            regex == RegexTest.Invalid -> stringResource(R.string.activities_code_pattern_cant_run)
-            regex == RegexTest.Unavailable -> ""
-            else -> formulaStatus(reading, names)
+        if (passing == null) {
+            formulaStatus(reading, names)
+        } else {
+            pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, total)
         }
-    Text(
-        status,
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        minLines = 1,
-        color =
-            when {
-                mistake -> colors.error
-                passesAll -> colors.onTertiaryContainer
-                else -> colors.onSurfaceVariant
-            },
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    val candidates =
+        listOf(
+            formulaStatus(null, names),
+            formulaStatus(FormulaReading.OpenBracket, names),
+            formulaStatus(FormulaReading.Unfinished, names),
+            pluralStringResource(R.plurals.activities_code_examples_pass, total, total, total),
+            formulaStatus(FormulaReading.UnknownName(names.lastOrNull() ?: "x"), names),
+            formulaStatus(FormulaReading.Unreadable("x".repeat(SHOWN_START + 1)), names),
+        )
+    val color =
+        when {
+            reading is FormulaReading.UnknownName || reading is FormulaReading.Unreadable -> colors.error
+            passing == total -> colors.onTertiaryContainer
+            else -> colors.onSurfaceVariant
+        }
+    PatternStatus(status, candidates, color)
+}
+
+@Composable
+private fun PatternStatus(
+    status: String,
+    candidates: List<String>,
+    color: Color,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    Box(Modifier.fillMaxWidth()) {
+        candidates.forEach { candidate ->
+            Text(candidate, Modifier.alpha(0f).clearAndSetSemantics {}, style = style)
+        }
+        Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = color, style = style)
+    }
 }
 
 @Composable
@@ -404,16 +435,27 @@ private fun SampleList(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            results?.let { tested ->
-                val passing = tested.count(SampleResult::passes)
-                val all = passing == samples.size
-                Text(
-                    pluralStringResource(R.plurals.activities_code_pass_count, passing, passing, samples.size),
-                    color = if (all) colors.onSurfaceVariant else colors.error,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (all) FontWeight.Normal else FontWeight.Medium),
-                )
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            val style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+            Box {
+                for (count in 0..samples.size) {
+                    Text(
+                        pluralStringResource(R.plurals.activities_code_pass_count, count, count, samples.size),
+                        Modifier.alpha(0f).clearAndSetSemantics {},
+                        style = style.copy(fontWeight = FontWeight.Medium),
+                    )
+                }
+                results?.let { tested ->
+                    val passing = tested.count(SampleResult::passes)
+                    val all = passing == samples.size
+                    Text(
+                        pluralStringResource(R.plurals.activities_code_pass_count, passing, passing, samples.size),
+                        Modifier.matchParentSize(),
+                        color = if (all) colors.onSurfaceVariant else colors.error,
+                        style = style.copy(fontWeight = if (all) FontWeight.Normal else FontWeight.Medium),
+                    )
+                }
             }
         }
         samples.forEachIndexed { index, sample -> SampleRow(sample, results?.getOrNull(index), shouldMatch) }

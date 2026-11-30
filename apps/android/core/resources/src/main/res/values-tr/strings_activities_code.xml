@@ -29,7 +29,6 @@
   "activities_code_nothing_printed": "b7a1abb308250772e0313faeee8441c9ac24370c1413608053f24e542177102e",
   "activities_code_output": "522011671f1c95475f0001710f29828b1b7f2a4ab084a87b947713ccc136a5d7",
   "activities_code_pass_count": "0946d253a88862b1217a91816061dd50028c01f55f1d516cf30ca9de985213f5",
-  "activities_code_pattern_cant_run": "3ffde1734bc34cc39e907cd90f62fa48d54c204582a653df473721b077cb7d15",
   "activities_code_pattern_that_works": "394f1fb7d267ccb65bd69f93281a69a11ccee03c4f313d119565744de07fd318",
   "activities_code_phase_compiling": "ea6af2ca1cd715e9a6a3ca743c03c8f460c52108f100ca0f5280c1dbdcb8b351",
   "activities_code_phase_running": "afe7369ced922478d733d83d5296a980f4c4e6c7d0741e4d7ac3b58d614e3b1c",
@@ -192,7 +191,6 @@
     <string name="activities_code_snippet_power">Üzeri</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parantezler</string>
-    <string name="activities_code_pattern_cant_run">Bu desen çalıştırılamıyor. Parantezlerin kapalı olduğundan emin ol ve içinde tekrar bulunan bir grubu tekrarlama.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Eşleşmeli</string>
     <!-- Example texts the regular expression should not match. -->

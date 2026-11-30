@@ -29,7 +29,6 @@
   "activities_code_nothing_printed": "cf095e1de5065c75f33ff0146a3ba3e4874f84c198b5260ca49cbbffb73b7a00",
   "activities_code_output": "514324af83c80938c6dda62a20b684bdfea8438bab6eeab12dd8daa5aaef7a7b",
   "activities_code_pass_count": "2dc8ad703e83fb3a6d2e62d2786abee42441a876d6a6e6354f440c7584e9c3de",
-  "activities_code_pattern_cant_run": "5954c263cecfa73d2d61c08780050843475a634cb2bbefdc3c5a62a1e41fb515",
   "activities_code_pattern_that_works": "81e8a44d9a1cadb5e36ef1a6aa54677f2588f6d6d165400b6a993fdf1443f6a4",
   "activities_code_phase_compiling": "ab17257a9b07a2918836940280101a0f85e888bfdea718f3008a2673fb12f2ec",
   "activities_code_phase_running": "6dc0e200730fa76502ef04fd104238f24d1852dcc94addcbd11dab6176a73caa",
@@ -190,7 +189,6 @@
     <string name="activities_code_snippet_power">累乗</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">丸かっこ</string>
-    <string name="activities_code_pattern_cant_run">このパターンは実行できません。かっこが閉じているか確認し、内部に繰り返しがあるグループ全体を繰り返さないようにしてください。</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">一致させるテキスト</string>
     <!-- Example texts the regular expression should not match. -->

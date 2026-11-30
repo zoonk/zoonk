@@ -29,7 +29,6 @@
   "activities_code_nothing_printed": "a9f7fe8a8f7f54cd627492c1e6815be2d8807f858f58930e3010631ff5b6630e",
   "activities_code_output": "1da136253f5a4d6b6bc82eb218f5d5b609457a7d8e6a0dc009fad82b1bce4170",
   "activities_code_pass_count": "e8ce5290737ce4ba28ab56cc721924b5182b6ee6665008bfe84bac806cdca204",
-  "activities_code_pattern_cant_run": "8b0cd81c74217d4a8b33dcc108786c4b06d258ea432b9b0689b9c2225693f383",
   "activities_code_pattern_that_works": "0be6ac2b0a7f18feff7f8a6213953218312f630caac6585724916900c1f13fb1",
   "activities_code_phase_compiling": "69c5b022d16143699cea399880e20a1b07a3563ed9147c06bee0ac5b9621b1e0",
   "activities_code_phase_running": "b0614612b0a9e9cd401e854e54e0bc3c26e1e4d717e3ed10c48aa0ec11f7fd47",
@@ -194,7 +193,6 @@
     <string name="activities_code_snippet_power">Elevado a</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parênteses</string>
-    <string name="activities_code_pattern_cant_run">Este padrão não pode ser executado. Confira se os colchetes estão fechados e não repita um grupo que já contém uma repetição.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Deve corresponder</string>
     <!-- Example texts the regular expression should not match. -->

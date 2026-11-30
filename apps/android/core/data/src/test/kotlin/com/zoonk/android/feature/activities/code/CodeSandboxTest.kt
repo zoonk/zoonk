@@ -145,7 +145,8 @@ class CodeSandboxTest {
             assertEquals(listOf(SampleResult(match = null, passes = true, sample = "cafe")), tested.shouldNotMatch)
 
             for ((reply, expected) in listOf(
-                """{"status":"invalid"}""" to RegexTest.Invalid,
+                """{"status":"unfinished"}""" to RegexTest.Unfinished,
+                """{"status":"unsafe"}""" to RegexTest.Unsafe,
                 """{"status":"empty"}""" to RegexTest.Empty,
             )) {
                 val other = async { sandbox.testRegex("(a+)+", listOf("a"), listOf("b")) }

@@ -29,7 +29,6 @@
   "activities_code_nothing_printed": "0167a831dc7663e499cff6cff67245c7b40a60b259c679ff7e5ba9e7476051f1",
   "activities_code_output": "80c8641423dd550d2b5208e46d26d6ffe66565a2179f28733bf73c2c5d350a8b",
   "activities_code_pass_count": "035c93235b5718a796b6078d463c86ab990a68d8efee5235df47c26f2d7cc5d3",
-  "activities_code_pattern_cant_run": "b41e4c0715a5be504f1b7b377280f3ac2b427fbba343c7420d2a28cf237e2e7a",
   "activities_code_pattern_that_works": "fb9f56a1781edf4d60fba5afed1d45ebf8f1441a0743e1f1c1c8a7d669a48f84",
   "activities_code_phase_compiling": "110f86b3aaaaaefedc072bc49725bbc494b012ae10a3c021b0fe2ffa674e7825",
   "activities_code_phase_running": "465115c3a32041d5c565c07842413ec6d80df63d98579a552d42be67d9837670",
@@ -192,7 +191,6 @@
     <string name="activities_code_snippet_power">Hoch</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Klammern</string>
-    <string name="activities_code_pattern_cant_run">Dieses Muster kann nicht ausgeführt werden. Prüfe, ob alle Klammern geschlossen sind und ob du eine Gruppe wiederholst, die bereits eine Wiederholung enthält.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Soll übereinstimmen mit</string>
     <!-- Example texts the regular expression should not match. -->

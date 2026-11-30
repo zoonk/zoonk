@@ -41,7 +41,8 @@ class PatternResultsTest {
         for (formula in listOf("5(p + 2)", "5p + 10", "5 × (p + 2)", "5*(p + 2)")) {
             assertEquals(formula, expected, testFormula(formula, algebra, absolute(0.0)))
         }
-        assertEquals(testFormula("=A1*(1+B1)", examples, absolute(0.01)), testFormula("=a1(1+b1)", examples, absolute(0.01)))
+        assertEquals(testFormula("=A1*(1+B1)", examples, absolute(0.01)), testFormula("=a1*(1+b1)", examples, absolute(0.01)))
+        assertEquals(listOf(null, null), testFormula("=A1(1+B1)", examples, absolute(0.01)).map(FormulaResult::value))
     }
 
     @Test
@@ -70,6 +71,11 @@ class PatternResultsTest {
             listOf(
                 Triple("5(p + 2)", listOf("p"), FormulaReading.Readable),
                 Triple("=A1*(1+B1)", listOf("A1", "B1"), FormulaReading.Readable),
+                Triple("=A1(1+B1)", listOf("A1", "B1"), FormulaReading.Unreadable("=A1")),
+                Triple("=A1(", listOf("A1", "B1"), FormulaReading.Unreadable("=A1")),
+                Triple("  =A1*(1+B1))  ", listOf("A1", "B1"), FormulaReading.Unreadable("=A1*(1+B1)")),
+                Triple("=A1B1", listOf("A1", "B1"), FormulaReading.UnknownName("A1B1")),
+                Triple("=A1(1+rate)", listOf("A1", "rate"), FormulaReading.Readable),
                 Triple("5(x + 2)", listOf("p"), FormulaReading.UnknownName("x")),
                 Triple("y + x", listOf("p"), FormulaReading.UnknownName("x")),
                 Triple("5(p + 2", listOf("p"), FormulaReading.OpenBracket),

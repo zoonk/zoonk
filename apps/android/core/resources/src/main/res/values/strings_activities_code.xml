@@ -85,7 +85,8 @@
     <string name="activities_code_snippet_power">To the power of</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parentheses</string>
-    <string name="activities_code_pattern_cant_run">This pattern can\'t run. Check that brackets close, and don\'t repeat a group that already repeats inside.</string>
+    <string name="activities_code_pattern_unfinished">Finish the pattern to see your results.</string>
+    <string name="activities_code_pattern_unsafe">Don\'t repeat a group that already repeats.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Should match</string>
     <!-- Example texts the regular expression should not match. -->

@@ -29,7 +29,6 @@
   "activities_code_nothing_printed": "eb19b1d8a9b71fc54ed015ccd1347054ede5e0db80538b2fced617089023cc2c",
   "activities_code_output": "ba08250c0df648ace32237811403be56f35e692c15cc740f4027dd43182a07bf",
   "activities_code_pass_count": "73ab016dc82382a8e1e2a695f868a65ed86095b20bf0629c89bb54daa0288578",
-  "activities_code_pattern_cant_run": "3bd965d5edc0439a0f4e2b7ce004f5c9cdd42d554678b1b4b1e4ced8e871c2a0",
   "activities_code_pattern_that_works": "144562bd519df86156b605d27ab30313e65464c18c2135bc35ac58d242199266",
   "activities_code_phase_compiling": "c058017d0be4310c278b9518bb084b3437e08af97739361a1a3eb0de3b875aa2",
   "activities_code_phase_running": "b59e25d28bc77029a89782e81f91fb66cd06a27f32cfd87fe5a65845d5db92ba",
@@ -196,7 +195,6 @@
     <string name="activities_code_snippet_power">Do potęgi</string>
     <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Nawiasy</string>
-    <string name="activities_code_pattern_cant_run">Nie można uruchomić tego wzorca. Sprawdź, czy nawiasy są zamknięte, i nie powtarzaj grupy, która już zawiera powtórzenie.</string>
     <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Powinny pasować</string>
     <!-- Example texts the regular expression should not match. -->

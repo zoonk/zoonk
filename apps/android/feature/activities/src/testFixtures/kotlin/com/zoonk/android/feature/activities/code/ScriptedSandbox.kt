@@ -61,7 +61,7 @@ class ScriptedSandbox(
             val test: RegexTest =
                 when {
                     pattern.isEmpty() -> RegexTest.Empty
-                    regex == null -> RegexTest.Invalid
+                    regex == null -> RegexTest.Unfinished
                     else -> RegexTest.Tested(regex.samples(request, "shouldMatch", true), regex.samples(request, "shouldNotMatch", false))
                 }
             return sandboxJson.encodeToJsonElement(test)

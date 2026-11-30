@@ -21,9 +21,11 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.activities.code.RegexTest
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.activities.code.ScriptedSandbox
 import com.zoonk.android.feature.activities.code.patternAnswer
+import com.zoonk.android.feature.activities.code.sandboxJson
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
@@ -52,6 +54,8 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -73,6 +77,8 @@ private class Shot(
     val entered: Boolean = false,
 )
 
+private const val UNSAFE_PATTERN = "(a+)+"
+
 /** Every fixture of a template with a renderer, checked right, and one wrong guess to show a miss. */
 private val shots =
     listOf(
@@ -83,8 +89,16 @@ private val shots =
         Shot("patternTester.algebra", patternAnswer("5(p + 2)"), true, "patternTester.algebra-written", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(p + 2"), false, "patternTester.algebra-open", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(x + 2)"), false, "patternTester.algebra-unknown", entered = true),
+        Shot("patternTester.algebra", patternAnswer("5p +"), false, "patternTester.algebra-unfinished", entered = true),
+        Shot("patternTester.algebra", patternAnswer("5(p + 123456789))"), false, "patternTester.algebra-unreadable", entered = true),
         Shot("patternTester.algebra", patternAnswer("p/(p - 3)"), false, "patternTester.algebra-no-value", entered = true),
-        Shot("patternTester", patternAnswer("["), false, "patternTester.regex-invalid", entered = true),
+        Shot("patternTester.spreadsheet", patternAnswer("=a1*(1+b1)"), true, "patternTester.spreadsheet-explicit", entered = true),
+        Shot("patternTester.spreadsheet", patternAnswer("=A1(1+B1)"), false, "patternTester.spreadsheet-implied", entered = true),
+        Shot("patternTester.spreadsheet", patternAnswer("=A1*(1+B1))"), false, "patternTester.spreadsheet-extra-bracket", entered = true),
+        Shot("patternTester", ActivityFixtures.rightAnswer("patternTester"), true, "patternTester.regex-tested", entered = true),
+        Shot("patternTester", patternAnswer("^94103$"), false, "patternTester.regex-partial", entered = true),
+        Shot("patternTester", patternAnswer("["), false, "patternTester.regex-unfinished", entered = true),
+        Shot("patternTester", patternAnswer(UNSAFE_PATTERN), false, "patternTester.regex-unsafe", entered = true),
     ) +
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
@@ -178,7 +192,18 @@ class ActivityScreenshots {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, scope)
         val drafts = DraftStore(temporary.newFolder(), scope)
-        val sandbox = ScriptedSandbox(scope).sandbox
+        val sandbox =
+            ScriptedSandbox(scope)
+                .apply {
+                    val defaultAnswer = answer
+                    answer = { request ->
+                        if (request["pattern"]?.jsonPrimitive?.content == UNSAFE_PATTERN) {
+                            sandboxJson.encodeToJsonElement<RegexTest>(RegexTest.Unsafe)
+                        } else {
+                            defaultAnswer(request)
+                        }
+                    }
+                }.sandbox
         val codeRuns = ScriptedCodeRuns()
         val explored =
             ActivityFixtures.exploreNames.filter { it.substringBefore('.') in activityRenderers }.sorted().map { name ->

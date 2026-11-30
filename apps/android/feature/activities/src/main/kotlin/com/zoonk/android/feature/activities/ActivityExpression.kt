@@ -177,6 +177,10 @@ object ActivityExpression {
         ) : Reading
     }
 
+    private val cellName = Regex("[A-Za-z]{1,3}[0-9]+")
+
+    internal fun isSpreadsheetFormula(names: Collection<String>): Boolean = names.isNotEmpty() && names.all(cellName::matches)
+
     internal fun readWritten(
         source: String,
         names: Set<String>,
@@ -216,8 +220,9 @@ object ActivityExpression {
         names: Set<String>?,
     ): Parsed {
         if (source.length > MAX_LENGTH) throw Invalid(MAX_LENGTH)
-        val tokens = tokenize(source, names)
-        val parser = Parser(if (names == null) tokens else joinWrittenFactors(tokens, names))
+        val writtenMath = names != null && !isSpreadsheetFormula(names)
+        val tokens = tokenize(source, names, writtenMath)
+        val parser = Parser(if (names == null) tokens else readWrittenTokens(tokens, names, writtenMath))
         val tree = parser.additive(0)
         val end = parser.peek()
         if (end !is Token.End) throw Invalid(end.position)
@@ -227,6 +232,7 @@ object ActivityExpression {
     private fun tokenize(
         source: String,
         names: Set<String>?,
+        writtenMath: Boolean,
     ): List<Token> =
         buildList {
             val exponents = "Ee".filterNot { it.toString() in names.orEmpty() }
@@ -234,7 +240,7 @@ object ActivityExpression {
                 val (_, number, identifier, symbol, superscript, notation, invalid) = match.destructured
                 val position = match.range.first
                 when {
-                    invalid.isNotEmpty() || (names == null && (notation.isNotEmpty() || superscript.isNotEmpty())) -> {
+                    invalid.isNotEmpty() || (!writtenMath && (notation.isNotEmpty() || superscript.isNotEmpty())) -> {
                         throw Invalid(position)
                     }
 
@@ -277,10 +283,12 @@ object ActivityExpression {
     private fun resolveName(
         name: String,
         names: Set<String>,
+        writtenMath: Boolean,
     ): List<String> {
         if (name in names || name in constants || name.lowercase() in functions) return listOf(name)
         val sameLetters = names.filter { it.lowercase() == name.lowercase() }
         if (sameLetters.size == 1) return sameLetters
+        if (!writtenMath) return listOf(name)
 
         // Two splits are enough to know this name is ambiguous.
         val splits = mutableMapOf(name.length to listOf(emptyList<String>()))
@@ -297,14 +305,17 @@ object ActivityExpression {
         return splitsFrom(0).singleOrNull() ?: listOf(name)
     }
 
-    private fun joinWrittenFactors(
+    private fun readWrittenTokens(
         tokens: List<Token>,
         names: Set<String>,
+        writtenMath: Boolean,
     ): List<Token> {
         val resolved =
             tokens.flatMap { token ->
-                if (token is Token.Identifier) resolveName(token.name, names).map { token.copy(name = it) } else listOf(token)
+                if (token is Token.Identifier) resolveName(token.name, names, writtenMath).map { token.copy(name = it) } else listOf(token)
             }
+
+        if (!writtenMath) return resolved
 
         return buildList {
             resolved.forEachIndexed { index, token ->
@@ -418,7 +429,7 @@ object ActivityExpression {
                 variables += name
                 return Node.Variable(name)
             }
-            if (function == null) throw Invalid(token.position)
+            if (function == null) throw Invalid(peek().position)
             index++
             val args = mutableListOf<Node>()
             if (isSymbol(')')) {

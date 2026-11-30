@@ -138,10 +138,13 @@ sealed interface RegexTest {
     @SerialName("empty")
     data object Empty : RegexTest
 
-    /** Doesn't compile, could backtrack for exponential time (core's `compileSafeRegex`), or ran past the sandbox's time limit. */
     @Serializable
-    @SerialName("invalid")
-    data object Invalid : RegexTest
+    @SerialName("unfinished")
+    data object Unfinished : RegexTest
+
+    @Serializable
+    @SerialName("unsafe")
+    data object Unsafe : RegexTest
 
     @Serializable
     @SerialName("tested")
