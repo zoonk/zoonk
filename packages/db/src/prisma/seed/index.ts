@@ -76,6 +76,7 @@ export async function writeSeedPersonaCopy(
     plus,
     timeZone,
     username = null,
+    wordsLanguage,
   }: {
     awayDays?: number;
     copyKey: string;
@@ -86,6 +87,7 @@ export async function writeSeedPersonaCopy(
     plus?: boolean;
     timeZone?: string;
     username?: string | null;
+    wordsLanguage?: SeedLanguage;
   },
 ) {
   const { learner, now } = buildPersonaOn({ awayDays, day, name: persona, now: new Date() });
@@ -108,6 +110,7 @@ export async function writeSeedPersonaCopy(
       plus: plus ?? learner.plus,
       timeZone: timeZone ?? learner.timeZone,
       username,
+      wordsLanguage,
     },
     now,
     prisma,

@@ -60,9 +60,12 @@ export const mayaHugeGoal: SeedLearner = {
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
       level: "none",
-      levelNote: "nothing yet",
+      levelNote: t("nothing yet", "nada ainda"),
       purpose: "deep",
-      reason: "Wants to read papers about quantum computers",
+      reason: t(
+        "I want to be able to read papers about quantum computers",
+        "Quero conseguir ler artigos sobre computadores quânticos",
+      ),
     },
     key: "quantum",
     kind: "learn",
@@ -171,7 +174,10 @@ export const mayaHugeGoal: SeedLearner = {
         "wave-equation": 45,
       },
     },
-    prompt: "I want to master quantum physics, starting from scratch",
+    prompt: t(
+      "I want to master quantum physics, starting from scratch",
+      "Quero aprender física quântica a fundo, começando do zero",
+    ),
     studyTime: "07:30",
     title: t("Master quantum physics, from scratch", "Dominar física quântica do zero"),
   },
@@ -182,22 +188,34 @@ export const mayaHugeGoal: SeedLearner = {
     {
       category: "goals",
       origin: "said",
-      statement: "Wants to read papers about quantum computers",
+      statement: t(
+        "Wants to read papers about quantum computers",
+        "Quer conseguir ler artigos sobre computadores quânticos",
+      ),
     },
     {
       category: "background",
       origin: "said",
-      statement: "Works as a nurse, mostly on night shifts",
+      statement: t(
+        "Works as a nurse, mostly on night shifts",
+        "É enfermeira e trabalha mais no turno da noite",
+      ),
     },
     {
       category: "routine",
       origin: "said",
-      statement: "Studies at 7:30 AM, right after a night shift",
+      statement: t(
+        "Studies at 7:30 AM, right after a night shift",
+        "Estuda às 7h30, logo depois do plantão da noite",
+      ),
     },
     {
       category: "learning",
       origin: "noticed",
-      statement: "Does better with a worked example before trying alone",
+      statement: t(
+        "Does better with a worked example before trying alone",
+        "Aprende melhor vendo um exemplo resolvido antes de tentar sozinha",
+      ),
     },
   ],
   milestones: [{ day: -6, key: "yellow", kind: "belt", shown: true }],

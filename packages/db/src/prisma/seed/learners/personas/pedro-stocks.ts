@@ -117,7 +117,10 @@ export const pedroStocks: SeedLearner = {
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
       purpose: "overview",
-      reason: "Quer aprender a investir o primeiro salário",
+      reason: t(
+        "I want to learn how to invest my first paycheck",
+        "Quero aprender a investir meu primeiro salário",
+      ),
     },
     key: "stock-market",
     kind: "learn",
@@ -139,7 +142,10 @@ export const pedroStocks: SeedLearner = {
         { name: t("Investing for the long run", "Investir no longo prazo") },
       ],
     },
-    prompt: "quero entender como funciona a bolsa de valores",
+    prompt: t(
+      "I want to understand how the stock market works",
+      "quero entender como funciona a bolsa de valores",
+    ),
     studyTime: "16:00",
     title: t("Understand the stock market", "Entender a bolsa de valores"),
   },
@@ -147,7 +153,14 @@ export const pedroStocks: SeedLearner = {
   key: "pedro",
   language: "pt",
   memory: [
-    { category: "goals", origin: "said", statement: "Quer aprender a investir o primeiro salário" },
+    {
+      category: "goals",
+      origin: "said",
+      statement: t(
+        "Wants to learn how to invest his first paycheck",
+        "Quer aprender a investir o primeiro salário",
+      ),
+    },
   ],
   milestones: [],
   name: "Pedro Lima",

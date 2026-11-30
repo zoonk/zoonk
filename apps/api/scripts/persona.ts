@@ -18,7 +18,8 @@ import {
 import { getTestLearnerRefusal } from "./_utils/test-learners";
 
 const USAGE = [
-  "Usage: pnpm dev:persona <name> [--day <n>] [--away <days>] [--plus|--free] [--tz <zone>] [--locale en|pt] [--state <state>]",
+  "Usage: pnpm dev:persona <name> [--day <n>] [--away <days>] [--plus|--free] [--tz <zone>] [--locale en|pt] [--words-locale en|pt] [--state <state>]",
+  "--words-locale sets the language of the learner’s prompt, answers and memory. Defaults to the study locale.",
   "       pnpm dev:persona --from <email> [--day <n> | --away <days>] [--plus|--free] [--tz <zone>]",
 ].join("\n");
 
@@ -67,10 +68,12 @@ function parseRequest(): ParsedRequest {
       plus: { type: "boolean" },
       state: { type: "string" },
       tz: { type: "string" },
+      "words-locale": { type: "string" },
     },
   });
 
   const [name] = positionals;
+  const wordsLanguage = values["words-locale"];
 
   if (values.tz !== undefined && !isValidTimeZone(values.tz)) {
     throw new Error(`--tz takes a time zone such as America/Sao_Paulo, not "${values.tz}".`);
@@ -90,9 +93,9 @@ function parseRequest(): ParsedRequest {
   }
 
   if (values.from !== undefined) {
-    if (name || values.locale !== undefined || state) {
+    if (name || values.locale !== undefined || wordsLanguage !== undefined || state) {
       throw new Error(
-        "--from copies a learner as they are: pass no persona name, --locale or --state.",
+        "--from copies a learner as they are: pass no persona name, --locale, --words-locale or --state.",
       );
     }
 
@@ -107,9 +110,19 @@ function parseRequest(): ParsedRequest {
     throw new Error(`--locale takes ${SEED_LANGUAGES.join(" or ")}, not "${values.locale}".`);
   }
 
+  if (wordsLanguage !== undefined && !isSeedLanguage(wordsLanguage)) {
+    throw new Error(`--words-locale takes ${SEED_LANGUAGES.join(" or ")}, not "${wordsLanguage}".`);
+  }
+
   return {
     kind: "seeded",
-    request: { ...options, language: values.locale, name: name.toLowerCase(), state },
+    request: {
+      ...options,
+      language: values.locale,
+      name: name.toLowerCase(),
+      state,
+      wordsLanguage,
+    },
   };
 }
 

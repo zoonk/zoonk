@@ -21,7 +21,12 @@ export const samExplain: SeedLearner = {
     course: stockMarketCourse,
     createdDay: 0,
     dailyMinutes: 5,
-    details: { question: "what does it mean when the market is up 2%?" },
+    details: {
+      question: t(
+        "what does it mean when the market is up 2%?",
+        "o que significa quando a bolsa sobe 2%?",
+      ),
+    },
     key: "market-up",
     kind: "explain",
     plan: {
@@ -30,7 +35,10 @@ export const samExplain: SeedLearner = {
       ],
       phases: [{ name: t("Quick explanation", "Explicação rápida") }],
     },
-    prompt: "what does it mean when the market is up 2%?",
+    prompt: t(
+      "what does it mean when the market is up 2%?",
+      "o que significa quando a bolsa sobe 2%?",
+    ),
     studyTime: "12:30",
     title: t("What does “the market is up 2%” mean?", "O que significa “a bolsa subiu 2%”?"),
   },
@@ -41,7 +49,10 @@ export const samExplain: SeedLearner = {
     {
       category: "context",
       origin: "said",
-      statement: "Just started investing through an index fund",
+      statement: t(
+        "Just started investing through an index fund",
+        "Começou a investir num fundo de índice faz pouco tempo",
+      ),
     },
   ],
   milestones: [],

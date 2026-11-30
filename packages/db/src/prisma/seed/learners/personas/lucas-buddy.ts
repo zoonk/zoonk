@@ -69,7 +69,7 @@ export const lucasBuddy: SeedLearner = {
     details: {
       answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
       level: "none",
-      levelNote: "nada ainda",
+      levelNote: t("nothing yet", "nada ainda"),
       purpose: "overview",
     },
     key: "quantum-overview",
@@ -100,7 +100,10 @@ export const lucasBuddy: SeedLearner = {
         { name: t("Quantum physics in your phone", "O quântico no seu celular") },
       ],
     },
-    prompt: "quero entender física quântica sem precisar fazer conta",
+    prompt: t(
+      "I want to understand quantum physics without having to do the math",
+      "quero entender física quântica sem precisar fazer conta",
+    ),
     studyTime: "21:00",
     title: t("Understand quantum physics", "Entender física quântica"),
   },
@@ -118,9 +121,21 @@ export const lucasBuddy: SeedLearner = {
   key: "lucas",
   language: "pt",
   memory: [
-    { category: "preferences", origin: "said", statement: "Prefere explicações sem contas" },
-    { category: "preferences", origin: "said", statement: "Gosta de ficção científica" },
-    { category: "routine", origin: "said", statement: "Estuda à noite, antes de dormir" },
+    {
+      category: "preferences",
+      origin: "said",
+      statement: t("Prefers explanations without the math", "Prefere explicações sem contas"),
+    },
+    {
+      category: "preferences",
+      origin: "said",
+      statement: t("Likes science fiction", "Gosta de ficção científica"),
+    },
+    {
+      category: "routine",
+      origin: "said",
+      statement: t("Studies at night before bed", "Estuda à noite, antes de dormir"),
+    },
   ],
   milestones: [
     { day: -13, key: "star", kind: "glasses", shown: true },

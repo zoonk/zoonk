@@ -69,7 +69,7 @@ function toGoal({ goal, language }: { goal: SeedGoal; language: SeedLanguage }):
     areas: getAreas({ goal, language }),
     dailyMinutes: goal.dailyMinutes,
     kind: goal.kind,
-    prompt: goal.prompt,
+    prompt: localizeText(goal.prompt, language),
     targetDate: goal.targetDate?.toISOString().slice(0, SEED_LEARNERS_TODAY.length) ?? null,
     title: localizeText(goal.title, language),
   };
@@ -157,7 +157,10 @@ function toEvalLearner(learner: SeedLearner): EvalLearner {
   const { goal, language } = learner;
 
   return {
-    facts: learner.memory.map(({ category, statement }) => ({ category, statement })),
+    facts: learner.memory.map(({ category, statement }) => ({
+      category,
+      statement: localizeText(statement, language),
+    })),
     goal: toGoal({ goal, language }),
     key: learner.key,
     language,
