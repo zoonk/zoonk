@@ -89398,7 +89398,8 @@
               "totalLessonCompletions": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Everything finished, lessons, replays, reviews, practice, calls, mocks and tests included"
               }
             },
             "required": [
@@ -89687,19 +89688,14 @@
               "totalLessonCompletions": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Everything finished, lessons, replays, reviews, practice, calls, mocks and tests included"
               },
               "days": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "activitiesCompleted": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "Lessons, reviews and practice finished that day; above zero exactly on a learning day"
-                    },
                     "date": {
                       "type": "string",
                       "format": "date",
@@ -89711,7 +89707,7 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991,
-                      "description": "Lessons finished for the first time that day"
+                      "description": "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day"
                     },
                     "timeSpentSeconds": {
                       "type": "integer",
@@ -89721,7 +89717,6 @@
                     }
                   },
                   "required": [
-                    "activitiesCompleted",
                     "date",
                     "lessonCompletions",
                     "timeSpentSeconds"

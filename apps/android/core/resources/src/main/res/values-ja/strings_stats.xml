@@ -74,7 +74,6 @@
   "stats_score_trend": "14fde2dc912d0acd51a0601ed36dc14a11254168c884ba6a98eff591eace626b",
   "stats_score_week": "34466462158919388fb84af46106db99e5c9757cf514e1b79de2bc2b88e62830",
   "stats_see_all": "73818409618dc9493b2c772aee6a2cec71d433ea99fa9a1c7a0d9e5d1880c899",
-  "stats_studied": "46dc01543fda531c06292861ac1aed4e6fba5723f8690c62bab0f4f9479413dc",
   "stats_throughout_day": "58a93b1a1152a323d147de2049267f544bae080b9eadcc2ecc72eb8365b684cc",
   "stats_throughout_week": "a7a89208eb4939381b9e11d185d457e17f347b865945287c193786ca5f8b4864",
   "stats_time": "fa25f795ae8426bbc00998cf15a8cca66c447a3e71cb68e8759e419c14be423c",
@@ -150,7 +149,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">学習なし</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">学習あり</string>
     <plurals name="stats_lesson_count">
         <item quantity="other">%1$sレッスン</item>
     </plurals>

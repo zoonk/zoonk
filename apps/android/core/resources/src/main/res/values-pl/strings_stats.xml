@@ -74,7 +74,6 @@
   "stats_score_trend": "78ce0b8b2833eca9ccd9047df428d946ebdfc8696c1eb2e7d9de42030b5c354e",
   "stats_score_week": "d64e54a18241387a415ba68d79900fe3c5345bcb2feb1424b5246af9381e34bb",
   "stats_see_all": "4f1c08d10ca787fec71771bb3face6ec27f50798b25e588df1b9802f9b86e536",
-  "stats_studied": "b935130ffe278c0dbc78bce3157c454efbea1538cace3ea29dfccc30905ce526",
   "stats_throughout_day": "66e91700fdb053b54aa2d0773dd5f9be83e393a9c0b55fb0e482cbf928243a4c",
   "stats_throughout_week": "4d9b8fc05b5d8fd72e42850ddf575fb19ff041ed06e20db458cf7ca0c4c6c9e2",
   "stats_time": "19bbfbd69a9ed416a35583bf65d840771a3f774a22ba2c083cd61ae42babe9a2",
@@ -153,7 +152,6 @@
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Bez nauki</string>
     <!-- A calendar day's value for a day the learner studied without finishing a lesson. -->
-    <string name="stats_studied">Nauka</string>
     <plurals name="stats_lesson_count">
         <item quantity="one">%1$s lekcja</item>
         <item quantity="few">%1$s lekcje</item>

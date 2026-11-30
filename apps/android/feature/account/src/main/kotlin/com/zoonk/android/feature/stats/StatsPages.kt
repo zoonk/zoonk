@@ -540,15 +540,14 @@ private fun ActivityCalendar(
 ) {
     val locale = currentLocale()
     val maximumSeconds = activity.days.maxOfOrNull { it.timeSpentSeconds } ?: 0
-    val active = activity.days.count { it.activitiesCompleted > 0 }
+    val active = activity.days.count { it.lessonCompletions > 0 }
     val days =
         activity.days.map { day ->
             val date = day.date.toJavaLocalDate()
             val lessons = day.lessonCompletions
-            val studied = day.activitiesCompleted > 0
+            val studied = lessons > 0
             val time = formatDuration(day.timeSpentSeconds, locale).takeIf { day.timeSpentSeconds > 0 }
-            val lessonCount =
-                pluralStringResource(R.plurals.stats_lesson_count, lessons.toInt(), whole(lessons, locale)).takeIf { lessons > 0 }
+            val lessonCount = pluralStringResource(R.plurals.stats_lesson_count, lessons.toInt(), whole(lessons, locale))
             CalendarDay(
                 date = date,
                 band = activityBand(studied, day.timeSpentSeconds, maximumSeconds),
@@ -556,7 +555,7 @@ private fun ActivityCalendar(
                 value =
                     when {
                         !studied -> stringResource(R.string.stats_no_study)
-                        else -> listOfNotNull(time, lessonCount).joinToString(" · ").ifEmpty { stringResource(R.string.stats_studied) }
+                        else -> listOfNotNull(time, lessonCount).joinToString(" · ")
                     },
             )
         }
