@@ -192,7 +192,7 @@ private fun MindMapReader(
     val handle =
         remember(host.session, placeKey) { app.drafts.open(host.session, placeKey, MapPlace.serializer()) }
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
-    var unavailable by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var unavailable by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     val opening = remember(saved) { saved?.let { ApiJson.decodeFromString(StudyOpening.serializer(), it) } }
     val maps = list.value
     val scope = rememberCoroutineScope()
@@ -266,7 +266,7 @@ private fun MindMapReader(
                             if (keepReviewPlace == null) scope.launch { handle.save(slot.place) } else keepReviewPlace(handle, slot.place)
                         }
                     },
-                    remove = if (showsProgress) { slot -> unavailable = ArrayList(unavailable + slot.key) } else null,
+                    remove = if (showsProgress) { slot -> unavailable = unavailable + slot.key } else null,
                 ),
         )
     }
