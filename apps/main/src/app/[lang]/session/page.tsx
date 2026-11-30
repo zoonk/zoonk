@@ -191,7 +191,14 @@ async function SavedDayView({
 
   if (review) {
     return (
-      <MapReviewView block={review} goalId={facts.goal.id} place={screen.place} session={session} />
+      <SessionMain>
+        <MapReviewView
+          block={review}
+          goalId={facts.goal.id}
+          place={screen.place}
+          session={session}
+        />
+      </SessionMain>
     );
   }
 
