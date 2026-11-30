@@ -60,6 +60,39 @@ describe(orderSkillGraph, () => {
     );
   });
 
+  it("never lets support written in a later phase delay the skill it serves", () => {
+    const nodes = [
+      node("answer", ["meaning"], 1),
+      node("case", ["answer"], 2),
+      node("meaning", [], 3),
+    ];
+
+    expect(orderSkillGraph({ nodes, supporting: new Set(["meaning"]) })).toStrictEqual([
+      node("meaning", [], 1),
+      node("answer", ["meaning"], 1),
+      node("case", ["answer"], 2),
+    ]);
+  });
+
+  it("leaves out support that exists only for others when nothing needs it, chains included", () => {
+    const nodes = [
+      node("answer"),
+      node("base"),
+      node("unused", ["base"]),
+      node("deeper", [], 2),
+      node("unused-on-deeper", ["deeper"], 2),
+      node("application", ["base"], 2),
+    ];
+
+    const supporting = new Set(["base", "unused", "deeper", "unused-on-deeper"]);
+
+    expect(orderSkillGraph({ dropUnused: supporting, nodes, supporting })).toStrictEqual([
+      node("answer"),
+      node("base", [], 2),
+      node("application", ["base"], 2),
+    ]);
+  });
+
   it("preserves every skill, dependency and subject stage across small acyclic graphs", () => {
     const keys = ["a", "b", "c", "d"];
 

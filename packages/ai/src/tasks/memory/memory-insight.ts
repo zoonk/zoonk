@@ -37,7 +37,6 @@ export type MemoryInsightParams = {
   facts: readonly MemoryFactText[];
   /** In the order a plan change's `skill` number refers to. */
   skills: readonly MemoryInsightSkill[];
-  studyTime: string | null;
   recentInsights: readonly string[];
   kinds: readonly MemoryInsightKindName[];
   model?: string;
@@ -85,7 +84,6 @@ function buildUserPrompt(params: MemoryInsightParams): string {
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
     `KINDS: ${params.kinds.join(", ")}`,
-    `STUDY_TIME: ${params.studyTime ?? "none"}`,
     `SIGNALS:\n${params.signals}`,
     formatUntrustedInput({
       FACTS: formatMemoryFactList(params.facts),

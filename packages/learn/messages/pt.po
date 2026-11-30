@@ -1647,7 +1647,6 @@ msgstr "Zu"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-insight.tsx
 #: src/today/today-plan-change.tsx
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
@@ -13619,27 +13618,10 @@ msgid "Keep it"
 msgstr "Manter"
 
 #: src/today/today-insight.tsx
-msgctxt "5cDa2C"
-msgid "Move it"
-msgstr "Mudar"
-
-#: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
-
-#. The time of day the learner studies changed.
-#: src/today/today-insight.tsx
-msgctxt "ohsYeu"
-msgid "Study time moved."
-msgstr "Horário de estudo alterado."
-
-#. The time of day the learner studies stays the same.
-#: src/today/today-insight.tsx
-msgctxt "6ek4zK"
-msgid "Your study time stays the same."
-msgstr "Seu horário de estudo continua o mesmo."
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx

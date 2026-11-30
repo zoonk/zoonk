@@ -19404,7 +19404,7 @@
     },
     "/me/memory/insights/current": {
       "get": {
-        "description": "The insight Today shows after a session (\"From your recent answers\"): a tip, a plan change offer or a schedule idea, until the learner answers it. At most one a day; null when there is none.",
+        "description": "The insight Today shows after a session (\"From your recent answers\"): a tip or a plan change offer, until the learner answers it. At most one a day; null when there is none.",
         "operationId": "getCurrentMemoryInsight",
         "security": [
           {
@@ -19477,7 +19477,7 @@
     },
     "/me/memory/insights/{insightId}": {
       "patch": {
-        "description": "Accepts or dismisses an insight. Accepting a schedule idea moves the goal's study time to the suggested one. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
+        "description": "Accepts or dismisses an insight. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
         "operationId": "answerMemoryInsight",
         "security": [
           {
@@ -33151,7 +33151,7 @@
               "accepted",
               "dismissed"
             ],
-            "description": "accepted applies a plan change or schedule idea; dismissed declines it or closes a tip"
+            "description": "accepted applies a plan change or acknowledges a tip; dismissed declines a plan change, undoes one already applied or closes a tip"
           }
         },
         "required": [
@@ -35101,6 +35101,12 @@
                 "type": "string",
                 "maxLength": 200
               },
+              "fileName": {
+                "description": "The file's name on the learner's device. Titles the source when `title` is empty; an empty name is ignored.",
+                "nullable": true,
+                "type": "string",
+                "maxLength": 1000
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -35219,7 +35225,7 @@
               "pathname": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file (Zoonk's apps start the name with a random UUID). The name can't contain `/`, `\\`, `%`, `?`, `#`, tabs or line breaks, or end with a space."
+                "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space."
               }
             },
             "required": [
@@ -36950,7 +36956,6 @@
                   "enum": [
                     "tip",
                     "planChange",
-                    "scheduleIdea",
                     "__unknown_api_value__"
                   ]
                 },
@@ -97190,10 +97195,9 @@
             "enum": [
               "tip",
               "planChange",
-              "scheduleIdea",
               "__unknown_api_value__"
             ],
-            "description": "A study tip, a plan change offer or a schedule idea"
+            "description": "A study tip or a plan change offer"
           },
           "message": {
             "type": "string",
@@ -97252,11 +97256,6 @@
               "dismissed",
               "__unknown_api_value__"
             ]
-          },
-          "studyTime": {
-            "nullable": true,
-            "description": "The suggested study time, such as \"20:00\", for a schedule idea",
-            "type": "string"
           }
         },
         "required": [
@@ -97266,8 +97265,7 @@
           "kind",
           "message",
           "planChange",
-          "status",
-          "studyTime"
+          "status"
         ],
         "additionalProperties": false
       },
@@ -102558,6 +102556,15 @@
       "UnderstoodGoal": {
         "type": "object",
         "properties": {
+          "breadth": {
+            "description": "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+            "type": "string",
+            "enum": [
+              "field",
+              "bounded",
+              "__unknown_api_value__"
+            ]
+          },
           "contentCountry": {
             "nullable": true,
             "allOf": [

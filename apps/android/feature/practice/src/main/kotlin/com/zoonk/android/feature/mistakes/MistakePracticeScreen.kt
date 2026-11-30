@@ -232,6 +232,7 @@ internal fun PracticeRun(
                         ),
                     question = it,
                     controls = viewModel,
+                    app = app,
                     words = state.read.words,
                     navigator = navigator,
                     part = part,

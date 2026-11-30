@@ -7,7 +7,7 @@ import { matchesSourceImageSignature } from "./source-image-signature";
 import { readUploadedBlob } from "./upload-blob";
 
 export type UploadRead =
-  | { kind: "file"; pathname: string }
+  | { fileName?: string | null; kind: "file"; pathname: string }
   | { kind: "link"; url: string }
   | { kind: "text"; text: string };
 
@@ -33,7 +33,7 @@ function getTitleFromUrl(value: string): string {
 export function getDefaultTitle(input: UploadRead): string {
   switch (input.kind) {
     case "file":
-      return getTitleFromPathname(input.pathname);
+      return getTitleFromFileName(input.fileName?.trim() || getPathnameFileName(input.pathname));
     case "link":
       return URL.canParse(input.url) ? getTitleFromUrl(input.url) : input.url;
     case "text":
@@ -43,10 +43,13 @@ export function getDefaultTitle(input: UploadRead): string {
   }
 }
 
-function getTitleFromPathname(pathname: string): string {
-  const fileName = pathname.split("/").at(-1) ?? pathname;
+/** Files uploaded before their name was sent kept it in the path, after their id. */
+function getPathnameFileName(pathname: string): string {
+  return (pathname.split("/").at(-1) ?? pathname).replace(UPLOAD_ID_PREFIX, "");
+}
 
-  return fileName.replace(UPLOAD_ID_PREFIX, "").replace(/\.[^.]+$/u, "");
+function getTitleFromFileName(fileName: string): string {
+  return fileName.replace(/\.[^.]+$/u, "");
 }
 
 export type ReadContent =

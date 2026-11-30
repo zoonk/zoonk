@@ -3,6 +3,9 @@ export type UnderstoodGoalKind = "exam" | "language" | "learn";
 type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
 type UnderstoodPurpose = "careerChange" | "deep" | "other" | "overview" | "refresh" | "work";
 
+/** A learn goal asks for a whole subject (`field`) or one bounded thing inside one (`bounded`). */
+type UnderstoodBreadth = "field" | "bounded";
+
 /** Exams that are only passed or failed have none. */
 type UnderstoodExamTarget = "admission" | "position" | "score";
 
@@ -11,6 +14,7 @@ type UnderstoodExamDay = "booked" | "official";
 
 /** Every field present, null when the text didn't say. */
 export type RawUnderstoodGoal = {
+  breadth: UnderstoodBreadth | null;
   /** A test the learner's own teacher or course sets, which no public notice describes. */
   classTest?: boolean;
   contentCountry: string | null;
@@ -55,6 +59,8 @@ export type RawGoalUnderstanding = {
 
 /** Fields the text didn't give are undefined, never null. */
 export type UnderstoodGoal = {
+  /** Learn goals only: a whole subject, or one bounded thing whose plan starts on what it asks. */
+  breadth?: UnderstoodBreadth;
   /**
    * A learn goal's country, only when the learner's words named it or a place in it. An exam's, only
    * when their words name the country whose exam it is, or a body that implies it; never a place

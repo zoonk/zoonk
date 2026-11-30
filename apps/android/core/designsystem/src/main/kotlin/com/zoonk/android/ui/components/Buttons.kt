@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -327,7 +328,8 @@ fun OutlinedIconButton(
                 if (size ==
                     ButtonSize.Large
                 ) {
-                    modifier.size(largeButtonHeight())
+                    // In a task's bar it's as tall as the labeled buttons beside it, which larger text grows.
+                    modifier.then(if (LocalInTaskActions.current) Modifier.fillMaxHeight() else Modifier).size(largeButtonHeight())
                 } else {
                     modifier
                 }

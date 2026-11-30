@@ -45,7 +45,7 @@ export type WrittenInsight = {
 };
 
 function getKinds(activity: GoalActivity): MemoryInsightKindName[] {
-  return activity.gaps.length > 0 ? ["tip", "planChange", "scheduleIdea"] : ["tip", "scheduleIdea"];
+  return activity.gaps.length > 0 ? ["tip", "planChange"] : ["tip"];
 }
 
 function toInsightSkill(gap: PrerequisiteGap): MemoryInsightSkill {
@@ -71,10 +71,6 @@ function toPayload({
   planChange: InsightPlanChange | null;
   proposal: InsightProposal | null;
 }): InsightPayload {
-  if (proposal?.kind === "scheduleIdea") {
-    return { studyTime: proposal.studyTime };
-  }
-
   if (proposal?.kind === "planChange" && planChange) {
     return { lessonFocus: proposal.lessonFocus, skillId: gap?.skill.id, ...planChange };
   }
@@ -119,7 +115,6 @@ async function claimNewDay({
   const inputHash = hashInput({
     facts: context.facts.map((fact) => fact.statement),
     signals: activity.signals.text,
-    studyTime: activity.goal.studyTime,
   });
 
   if (context.recent[0]?.inputHash === inputHash) {
@@ -199,13 +194,9 @@ export async function writeDailyInsight({
     recentInsights: recent.flatMap((insight) => insight.message ?? []),
     signals: signals.text,
     skills: gaps.map((gap) => toInsightSkill(gap)),
-    studyTime: goal.studyTime,
   });
 
-  const proposal = toMemoryInsight({
-    context: { kinds, skillCount: gaps.length, studyTime: goal.studyTime },
-    output: data,
-  });
+  const proposal = toMemoryInsight({ context: { kinds, skillCount: gaps.length }, output: data });
 
   const gap = proposal?.kind === "planChange" ? (gaps[proposal.skillIndex] ?? null) : null;
 

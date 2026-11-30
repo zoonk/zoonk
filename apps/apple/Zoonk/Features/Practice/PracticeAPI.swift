@@ -63,6 +63,7 @@ struct MistakePracticeEntry: Equatable, Identifiable {
   var showing: String
   var lesson: MistakeLessonReplay? = nil
   var tutorAvailable = true
+  var missedQuestion = ""
 
   var id: String { mistakeId }
 }
@@ -259,7 +260,8 @@ struct PracticeAPI: Sendable {
               questions: try entry.questions.map { try PracticeJSON.recode($0) },
               showing: entry.showing,
               lesson: try entry.lesson.map { try PracticeJSON.recode($0) },
-              tutorAvailable: entry.tutorAvailable)
+              tutorAvailable: entry.tutorAvailable,
+              missedQuestion: entry.snapshot.question)
           },
           trueFalseLabels: .init(practice.trueFalseLabels.value1))
       case .unauthorized: throw APIError.unauthorized

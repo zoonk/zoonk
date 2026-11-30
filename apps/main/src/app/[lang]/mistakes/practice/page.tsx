@@ -4,7 +4,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
-import { getTutorViewer } from "@/lib/learn/tutor-viewer";
+import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
 import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -82,7 +82,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
     getSession(),
     getCurrentGoal(),
     searchParams,
-    getTutorViewer(),
+    getQuestionTutorViewer(),
   ]);
 
   const scope = readScope(query);

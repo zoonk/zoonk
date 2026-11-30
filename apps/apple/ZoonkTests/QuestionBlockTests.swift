@@ -228,6 +228,30 @@ final class QuestionBlockRunTests: XCTestCase {
 
     XCTAssertEqual(run.state.phase, .finishFailed)
   }
+
+  func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
+    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
+    var question = makeQuestion("a")
+    question.drill = PracticeDrill(kind: .reteach, lesson: lesson)
+    question.mistakeId = "m"
+    let run = QuestionBlockRun(
+      detail: makeDetail(questions: [question]), client: FakeQuestionBlockClient(answers: []))
+
+    XCTAssertEqual(run.askTarget, .lesson(lesson))
+
+    run.startDrill()
+    XCTAssertEqual(
+      run.askTarget,
+      .question(itemId: "a", question: "Question a", blockId: "block", answered: false))
+  }
+
+  func testNoBuddyOnAPlacementQuestion() {
+    var placement = makeQuestion("a")
+    placement.placement = true
+    let placed = QuestionBlockRun(
+      detail: makeDetail(questions: [placement]), client: FakeQuestionBlockClient(answers: []))
+    XCTAssertNil(placed.askTarget)
+  }
 }
 
 final class PracticeModelTests: XCTestCase {

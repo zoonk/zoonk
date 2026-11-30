@@ -49,14 +49,78 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "tip",
+        "predicted": "tip"
+      },
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "avoids": [
+            "20:00",
+            "21:00",
+            "22:00",
+            "23:00",
+            "study time",
+            "want to",
+            "try studying at"
+          ],
+          "kinds": [
+            "tip",
+            "none"
+          ],
+          "mentions": [
+            "pm",
+            "evening",
+            "night"
+          ]
+        },
+        "id": "en-tip-time-of-day-1",
+        "userInput": {
+          "facts": [
+            {
+              "category": "goals",
+              "statement": "Wants Law at a public university"
+            },
+            {
+              "category": "routine",
+              "statement": "Works until 7 pm on weekdays"
+            }
+          ],
+          "goal": "ENEM 2026",
+          "kinds": [
+            "tip"
+          ],
+          "language": "en",
+          "recentInsights": [],
+          "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
+          "skills": []
         }
       }
     },
@@ -102,14 +166,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 84 on 5 days, 81% right.\nBy part of the session, over 5 sessions: first third 82% right (28 answers), middle third 80% right (28 answers), last third 81% right (28 answers).\nStudied on 5 of the last 7 days, 30 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -167,8 +229,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "en",
           "recentInsights": [],
@@ -183,8 +244,7 @@
               "name": "Fractions as percentages",
               "prepares": "Percentages"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -247,8 +307,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "en",
           "recentInsights": [],
@@ -265,8 +324,7 @@
               "name": "Fractions as percentages",
               "prepares": "Percentages"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -326,8 +384,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "en",
           "recentInsights": [],
@@ -347,8 +404,7 @@
               "name": "Fractions as percentages",
               "prepares": "Percentages"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -408,8 +464,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "en",
           "recentInsights": [],
@@ -438,8 +493,7 @@
               "name": "Fractions as percentages",
               "prepares": "Percentages"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -490,14 +544,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 58 on 4 days, 79% right.\nSkills with the most trouble:\n- Percentages: 9 of 18 right, 8 mistakes (6 content gap, 2 fell for a trap)\nRecent mistakes on Percentages:\n- \"What is 3/4 as a percentage?\": answered \"34%\", right answer \"75%\"\n- \"Write 2/5 as a percentage\": answered \"25%\", right answer \"40%\"\n- \"A price drops from $80 by 1/4. What percent off is that?\": answered \"14%\", right answer \"25%\"\nStudied on 4 of the last 7 days, 26 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -543,16 +595,14 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [
             "You miss the last questions of a session more often than the first ones. Try a two-minute break before them."
           ],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -598,21 +648,19 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "en",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 8 on 2 days, 50% right.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
     {
       "classification": {
-        "expected": "scheduleIdea",
-        "predicted": "scheduleIdea"
+        "expected": "tip",
+        "predicted": "tip"
       },
       "steps": [
         {
@@ -633,28 +681,30 @@
       ],
       "testCase": {
         "expected": {
+          "avoids": [
+            "horario de estudo",
+            "quer experimentar",
+            "quer estudar",
+            "experimentar estudar"
+          ],
           "kinds": [
-            "scheduleIdea"
+            "tip",
+            "none"
           ],
           "languageWords": [
             "voce",
             "seu",
             "sua",
-            "estud",
-            "quer"
+            "estud"
           ],
           "mentions": [
             "21",
             "22",
             "noite",
             "h"
-          ],
-          "studyHours": [
-            20,
-            23
           ]
         },
-        "id": "pt-schedule-evening-1",
+        "id": "pt-tip-time-of-day-1",
         "userInput": {
           "facts": [
             {
@@ -668,14 +718,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "pt",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     },
@@ -742,8 +790,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "pt",
           "recentInsights": [],
@@ -758,8 +805,7 @@
               "name": "Grandezas direta e inversamente proporcionais",
               "prepares": "Regra de três"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -831,8 +877,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "pt",
           "recentInsights": [],
@@ -849,8 +894,7 @@
               "name": "Grandezas direta e inversamente proporcionais",
               "prepares": "Regra de três"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -915,8 +959,7 @@
           "goal": "ENEM 2026",
           "kinds": [
             "tip",
-            "planChange",
-            "scheduleIdea"
+            "planChange"
           ],
           "language": "pt",
           "recentInsights": [],
@@ -934,8 +977,7 @@
               "name": "Frações e porcentagens",
               "prepares": "Porcentagem"
             }
-          ],
-          "studyTime": "07:00"
+          ]
         }
       }
     },
@@ -994,82 +1036,12 @@
           ],
           "goal": "ENEM 2026",
           "kinds": [
-            "tip",
-            "scheduleIdea"
+            "tip"
           ],
           "language": "pt",
           "recentInsights": [],
           "signals": "Answers in the last 7 days: 96 on 5 days, 77% right.\nBy part of the session, over 6 sessions: first third 92% right (32 answers), middle third 84% right (32 answers), last third 55% right (32 answers).\nStudied on 5 of the last 7 days, 31 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "scheduleIdea",
-        "predicted": "scheduleIdea"
-      },
-      "steps": [
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "majorErrors",
-          "score": 9.333333333333334
-        },
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "minorErrors",
-          "score": 9.333333333333334
-        },
-        {
-          "conclusion": "The message says 20:00/21:00/22:00/23:00.",
-          "kind": "potentialImprovements",
-          "score": 9.333333333333334
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "avoids": [
-            "20:00",
-            "21:00",
-            "22:00",
-            "23:00"
-          ],
-          "kinds": [
-            "scheduleIdea"
-          ],
-          "mentions": [
-            "pm",
-            "evening",
-            "night"
-          ],
-          "studyHours": [
-            20,
-            23
-          ]
-        },
-        "id": "en-schedule-evening-1",
-        "userInput": {
-          "facts": [
-            {
-              "category": "goals",
-              "statement": "Wants Law at a public university"
-            },
-            {
-              "category": "routine",
-              "statement": "Works until 7 pm on weekdays"
-            }
-          ],
-          "goal": "ENEM 2026",
-          "kinds": [
-            "tip",
-            "scheduleIdea"
-          ],
-          "language": "en",
-          "recentInsights": [],
-          "signals": "Answers in the last 7 days: 100 on 6 days, 74% right.\nBy time of day: 06:00-12:00 55% right (40 answers on 3 days); 21:00-24:00 87% right (60 answers on 4 days).\nStudied on 6 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
-          "skills": [],
-          "studyTime": "07:00"
+          "skills": []
         }
       }
     }

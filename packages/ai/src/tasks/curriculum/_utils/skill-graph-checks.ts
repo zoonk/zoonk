@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { findWritingFlaws } from "@zoonk/utils/text-flaws";
+import { findOrphanSupport } from "./bounded-graph-checks";
 
 export type CheckedGraphSkill = {
   area: string;
@@ -10,6 +11,8 @@ export type CheckedGraphSkill = {
   phase: number;
   prerequisites: readonly string[];
   subject?: string | null;
+  /** A bounded goal's skill that exists only because another skill's lessons need it. */
+  supporting?: boolean;
   /** Empty outside exams and beyond their notice. */
   topics: readonly string[];
 };
@@ -21,6 +24,7 @@ type SkillGraphProblemCode =
   | "markdown"
   | "nearDuplicate"
   | "offNoticeFirst"
+  | "orphanSupport"
   | "placeholder"
   | "repeatedPhaseName"
   | "textbookChain";
@@ -354,6 +358,7 @@ export function findSkillGraphProblems({
 
   return [
     ...findCycles(graph),
+    ...findOrphanSupport(skills),
     ...findDeepChains(graph),
     ...(exam ? findTextbookChains(graph) : []),
     ...(exam ? findOffNoticeFirst(skills) : []),

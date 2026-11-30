@@ -55,6 +55,32 @@ describe(parseInvocation, () => {
     });
   });
 
+  it("previews a goal breadth repair by default and refuses an unknown breadth", () => {
+    expect(
+      sentRequest(["staff", "repair-goal-breadth", "goal-1", "--breadth", "bounded"]),
+    ).toStrictEqual({
+      body: { apply: false, breadth: "bounded", goalId: "goal-1" },
+      method: "POST",
+      path: "/staff/goal-breadth-repair",
+    });
+
+    expect(
+      sentRequest(["staff", "repair-goal-breadth", "goal-1", "--breadth", "field", "--apply"]),
+    ).toStrictEqual({
+      body: { apply: true, breadth: "field", goalId: "goal-1" },
+      method: "POST",
+      path: "/staff/goal-breadth-repair",
+    });
+
+    expect(() => parseInvocation(["staff", "repair-goal-breadth", "goal-1"])).toThrow(
+      "--breadth bounded or --breadth field",
+    );
+
+    expect(() =>
+      parseInvocation(["staff", "repair-goal-breadth", "goal-1", "--breadth", "topic"]),
+    ).toThrow("--breadth bounded or --breadth field");
+  });
+
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
       "either --country or --choice",

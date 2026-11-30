@@ -31,10 +31,6 @@ function containsAny(text: string, words: readonly string[]): boolean {
   return words.some((word) => normalized.includes(normalizeString(word)));
 }
 
-function getHour(time: string | null): number | null {
-  return time ? Number(time.slice(0, 2)) : null;
-}
-
 function saysSize({
   expected,
   message,
@@ -57,9 +53,6 @@ function checkMessage({
   insight: NonNullable<ReturnType<typeof toMemoryInsight>>;
   output: MemoryInsightOutput;
 }): string[] {
-  const hour = getHour(output.studyTime);
-  const [fromHour, toHour] = expected.studyHours ?? [];
-
   return [
     expected.mentions && !containsAny(insight.message, expected.mentions)
       ? `The message doesn't mention ${expected.mentions.join("/")}.`
@@ -72,9 +65,6 @@ function checkMessage({
       : null,
     containsAny(insight.message, PROMISE_WORDS) ? "The message promises a result." : null,
     insight.message.includes("!") ? "The message uses an exclamation mark." : null,
-    fromHour !== undefined && (hour === null || hour < fromHour || hour > (toHour ?? fromHour))
-      ? `Suggested ${output.studyTime}, outside ${fromHour}:00-${toHour}:59.`
-      : null,
     expected.skill !== undefined && output.skill !== expected.skill
       ? `Picked skill ${output.skill}, not ${expected.skill}.`
       : null,
@@ -105,7 +95,7 @@ const scoreMemoryInsight: TaskScorer<MemoryInsightExpected> = ({ output, testCas
   }
 
   const insight = toMemoryInsight({
-    context: { kinds: input.kinds, skillCount: input.skills.length, studyTime: input.studyTime },
+    context: { kinds: input.kinds, skillCount: input.skills.length },
     output: parsed,
   });
 
@@ -115,7 +105,7 @@ const scoreMemoryInsight: TaskScorer<MemoryInsightExpected> = ({ output, testCas
   }
 
   const problems = checkMessage({ expected, insight, output: parsed });
-  const checks = 6;
+  const checks = 5;
   const score = MIN_SCORE + (SCORE_RANGE * (checks - Math.min(problems.length, checks))) / checks;
 
   return {
@@ -130,7 +120,7 @@ export const memoryInsightTask: Task<
   MemoryInsightExpected
 > = {
   description:
-    "Turn a week of answers, mistakes and study times into at most one tip, plan change or schedule idea",
+    "Turn a week of answers, mistakes and study times into at most one tip or plan change",
   generate: generateMemoryInsight,
   id: "memory-insight",
   name: "Memory insight",

@@ -113,9 +113,31 @@ export async function readSavedGoalOpening(
   return saved;
 }
 
+type TaggedChapter = {
+  goalSkills: { skillId: string }[];
+  lessons: { lesson: { id: string; skills: { skillId: string }[] } }[];
+};
+
+/**
+ * A chapter's tags say which skills it teaches, not which of its lessons teaches each, so a lesson
+ * linked to the skill itself comes first; a chapter tagged with the skill alone opens on its first
+ * lesson.
+ */
+function getSkillStart(chapter: TaggedChapter, skillId: string): string | null {
+  const linked = chapter.lessons.find((entry) => entry.lesson.skills.length > 0);
+
+  if (linked) {
+    return linked.lesson.id;
+  }
+
+  const onlySkill = chapter.goalSkills.every((tag) => tag.skillId === skillId);
+  return onlySkill ? (chapter.lessons[0]?.lesson.id ?? null) : null;
+}
+
 /**
  * Internal workflow bridge: the first lesson the course already teaches the skill in, for a subject
- * other learners started, so the learner's first lesson is one the Library has.
+ * other learners started, so the learner's first lesson is one the Library has. Null when no
+ * chapter shows which of its lessons teaches the skill, so the opening's own chapter is written.
  */
 export async function findOpeningLesson({
   courseId,
@@ -128,9 +150,24 @@ export async function findOpeningLesson({
 }): Promise<string | null> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placement = await prisma.courseChapter.findFirst({
+  const placements = await prisma.courseChapter.findMany({
     orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
+    select: {
+      chapter: {
+        select: {
+          goalSkills: { select: { skillId: true } },
+          lessons: {
+            orderBy: { position: "asc" },
+            select: {
+              lesson: {
+                select: { id: true, skills: { select: { skillId: true }, where: { skillId } } },
+              },
+            },
+            where: { lesson: { ...visible, setAsideAt: null } },
+          },
+        },
+      },
+    },
     where: {
       chapter: {
         is: { ...visible, goalSkills: { some: { skillId } }, outlineStatus: "completed" },
@@ -139,17 +176,11 @@ export async function findOpeningLesson({
     },
   });
 
-  if (!placement) {
-    return null;
-  }
-
-  const first = await prisma.chapterLesson.findFirst({
-    orderBy: { position: "asc" },
-    select: { lessonId: true },
-    where: { chapterId: placement.chapterId, lesson: { ...visible, setAsideAt: null } },
-  });
-
-  return first?.lessonId ?? null;
+  return (
+    placements
+      .map((placement) => getSkillStart(placement.chapter, skillId))
+      .find((lessonId) => lessonId !== null) ?? null
+  );
 }
 
 /**
