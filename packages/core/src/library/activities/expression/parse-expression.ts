@@ -315,7 +315,7 @@ export function parseExpression(source: string, written?: WrittenMath): ParseExp
     return fail(MAX_EXPRESSION_LENGTH, "Expression is too long");
   }
 
-  const tokenized = tokenize(source, written !== undefined);
+  const tokenized = tokenize(source, written);
 
   if (!tokenized.ok) {
     return tokenized;

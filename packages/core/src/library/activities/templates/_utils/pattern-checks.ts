@@ -139,11 +139,10 @@ export function testFormulaExamples(
   expected: { examples: readonly ActivityFormulaExample[]; tolerance: ActivityTolerance },
 ): FormulaExampleResult[] {
   const source = stripFormulaSign(formula);
+  const names = Object.keys(expected.examples[0]?.inputs ?? {});
 
   return expected.examples.map((example) => {
-    const result = source
-      ? evaluateFormula(source, example.inputs, { names: Object.keys(example.inputs) })
-      : null;
+    const result = source ? evaluateFormula(source, example.inputs, { names }) : null;
 
     const value = result?.ok ? result.value : null;
 

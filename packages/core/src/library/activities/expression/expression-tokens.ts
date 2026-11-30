@@ -19,17 +19,23 @@ export function isSymbol(token: Token, symbol: string): boolean {
  */
 export type WrittenMath = { names: readonly string[] };
 
-const tokenPattern =
-  /(?<space>\s+)|(?<number>(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?)|(?<identifier>[A-Z_a-z]\w*)|(?<symbol>[(),*+/^-])|(?<written>[×·⋅÷−π²³])|(?<invalid>.)/gu;
+const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/**
+ * Scientific notation (`2e3`) reads an `e` or `E` after a number as "times ten to", unless the
+ * formula has an input by that name, where `2E` means 2 times E.
+ */
+function tokenPattern(written?: WrittenMath): RegExp {
+  const exponents = ["E", "e"].filter((letter) => !written?.names.includes(letter)).join("");
+  const exponent = exponents ? `(?:[${exponents}][+-]?\\d+)?` : "";
+
+  return new RegExp(
+    String.raw`(?<space>\s+)|(?<number>(?:\d+\.?\d*|\.\d+)${exponent})|(?<identifier>[A-Z_a-z]\w*)|(?<symbol>[(),*+/^-])|(?<superscript>[${SUPERSCRIPT_DIGITS}]+)|(?<written>[×·⋅÷−π])|(?<invalid>.)`,
+    "gu",
+  );
+}
 
 const multiply = (position: number): Token[] => [{ kind: "symbol", position, symbol: "*" }];
-
-const power =
-  (exponent: number) =>
-  (position: number): Token[] => [
-    { kind: "symbol", position, symbol: "^" },
-    { kind: "number", position, value: exponent },
-  ];
 
 const writtenTokens = new Map<string, (position: number) => Token[]>([
   ["×", multiply],
@@ -38,16 +44,26 @@ const writtenTokens = new Map<string, (position: number) => Token[]>([
   ["÷", (position) => [{ kind: "symbol", position, symbol: "/" }]],
   ["−", (position) => [{ kind: "symbol", position, symbol: "-" }]],
   ["π", (position) => [{ kind: "identifier", name: "pi", position }]],
-  ["²", power(2)],
-  ["³", power(3)],
 ]);
+
+/** `x²³` is x to the 23rd, as written: the digits together make one exponent. */
+function superscriptPower(digits: string, position: number): Token[] {
+  const value = Number(
+    digits.replaceAll(/./gu, (digit) => String(SUPERSCRIPT_DIGITS.indexOf(digit))),
+  );
+
+  return [
+    { kind: "symbol", position, symbol: "^" },
+    { kind: "number", position, value },
+  ];
+}
 
 export function fail(position: number, message: string): Failure {
   return { error: { message, position }, ok: false };
 }
 
 function toToken(match: RegExpExecArray): Token[] {
-  const { identifier, number, symbol, written } = match.groups ?? {};
+  const { identifier, number, superscript, symbol, written } = match.groups ?? {};
   const position = match.index;
 
   if (number) {
@@ -56,6 +72,10 @@ function toToken(match: RegExpExecArray): Token[] {
 
   if (identifier) {
     return [{ kind: "identifier", name: identifier, position }];
+  }
+
+  if (superscript) {
+    return superscriptPower(superscript, position);
   }
 
   if (written) {
@@ -67,12 +87,14 @@ function toToken(match: RegExpExecArray): Token[] {
 
 export function tokenize(
   source: string,
-  written: boolean,
+  written?: WrittenMath,
 ): { ok: true; tokens: Token[] } | Failure {
-  const matches = [...source.matchAll(tokenPattern)];
+  const matches = [...source.matchAll(tokenPattern(written))];
 
   const invalid = matches.find(
-    ({ groups }) => groups?.invalid !== undefined || (!written && groups?.written !== undefined),
+    ({ groups }) =>
+      groups?.invalid !== undefined ||
+      (!written && (groups?.written !== undefined || groups?.superscript !== undefined)),
   );
 
   if (invalid) {

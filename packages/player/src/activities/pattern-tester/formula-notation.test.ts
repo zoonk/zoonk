@@ -29,5 +29,6 @@ describe(shownFormula, () => {
   it("starts a spreadsheet formula with = and leaves algebra as the lesson writes it", () => {
     expect(shownFormula({ names: ["A1", "B1"], solution: "A1*(1+B1)" })).toBe("=A1*(1+B1)");
     expect(shownFormula({ names: ["p"], solution: "5(p + 2)" })).toBe("5(p + 2)");
+    expect(shownFormula({ names: ["A1"], solution: "=A1*0.15" })).toBe("=A1*0.15");
   });
 });

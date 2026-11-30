@@ -105,6 +105,10 @@ describe("written math", () => {
     ],
     ["5*(p+2)", [["p", 3]], 25],
     ["sqrt(p + 6)", [["p", 3]], 3],
+    ["2E+3", [["E", 4]], 11],
+    ["2e3", [["p", 1]], 2000],
+    ["p²³", [["p", 2]], 2 ** 23],
+    ["x⁴", [["x", 2]], 16],
   ] as const)("reads %s as a person means it", (source, variables, expected) => {
     expect(writtenValueOf(source, variables)).toBeCloseTo(expected);
   });

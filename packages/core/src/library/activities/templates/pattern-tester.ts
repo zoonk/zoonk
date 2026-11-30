@@ -66,6 +66,14 @@ function formulaExamples(fields: FormulaFields): ActivityFormulaExample[] {
   }));
 }
 
+function inputNamesOf(example: FormulaFields["examples"][number]): string {
+  return example.inputs.map((input) => input.name).join(",");
+}
+
+function sharesInputNames(fields: FormulaFields): boolean {
+  return new Set(fields.examples.map((example) => inputNamesOf(example))).size === 1;
+}
+
 export const patternTesterTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
@@ -78,6 +86,16 @@ export const patternTesterTemplate = defineActivityTemplate({
   id: "patternTester",
   needsData: false,
   verify: (fields) => {
+    if (fields.mode === "formula" && !sharesInputNames(fields)) {
+      return [
+        issue(
+          "inconsistentFields",
+          "fields.examples",
+          "Every example must list the same inputs in the same order, since the table shows one column per input",
+        ),
+      ];
+    }
+
     if (fields.mode === "formula") {
       return formulaPassesExamples(fields.solution, {
         examples: formulaExamples(fields),

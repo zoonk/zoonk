@@ -19,5 +19,6 @@ export function formulaPlaceholder(names: readonly string[]): string {
 
 /** A formula that works, written as the learner would type it. */
 export function shownFormula({ names, solution }: { names: readonly string[]; solution: string }) {
-  return isSpreadsheetFormula(names) ? `=${solution}` : solution;
+  const formula = solution.trim().replace(/^=/u, "");
+  return isSpreadsheetFormula(names) ? `=${formula}` : formula;
 }
