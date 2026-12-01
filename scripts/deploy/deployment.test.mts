@@ -90,13 +90,13 @@ describe(deploy, () => {
 
     for (const call of submissions) {
       expect(call.body).toMatchObject({
-        buildMachine: "turbo",
         gitSource: { ref: "main", sha: "tested-sha" },
         target: "production",
       });
 
       expect(call.url.searchParams.get("withCache")).toBe("1");
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
+      expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
     }
   });
