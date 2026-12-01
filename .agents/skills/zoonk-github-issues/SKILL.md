@@ -7,23 +7,32 @@ description: Use when filing or updating a Zoonk GitHub issue (its type, priorit
 
 Record the user's problem and desired outcome in the requested repository. A request to create or update an issue authorizes that action; a request to draft or plan does not authorize publication. Inspect the target issue before updating it and preserve unrelated content and metadata.
 
-Several agents file issues at the same time. When each files its own slightly different issue about one problem, separate agents later fix them in parallel with competing approaches. So an issue starts from the issues already open about its problem, and links the ones it relates to.
+Several agents file issues at the same time. When each files its own ticket for a sibling platform, a small nit in the same component, or a screen already slated for redesign, the board fills with duplicates and separate agents later ship competing PRs. Default to updating an existing open issue; file a new one only when none covers the problem, its shared cause or its screen's active redesign.
 
 ## Related issues
 
-Before writing an issue, search open and closed issues with a few phrasings of the problem, the way a learner and an engineer would each put it, and with the names of the screen, flow and code it touches. Read the close matches and the issues they link to:
+Before writing an issue, search open and closed issues across **every** platform and label — drop platform words (`web`, `iOS`, `Android`, `Apple`, `iPhone`) from at least one query so a sibling-platform ticket isn't missed. Search with:
+
+- learner and engineer phrasings of the problem
+- the screen, flow, component, eval suite or file path it touches
+- the screen's label or name to catch any open redesign or sweep issue covering that surface
 
 ```sh
-gh issue list --repo zoonk/zoonk --state all --search "<words>" --json number,title,state,projectItems \
-  --jq '.[] | "#\(.number) \(.state) \([.projectItems[].status.name] | join(",")): \(.title)"'
+gh issue list --repo zoonk/zoonk --state all --search "<words>" --json number,title,state,labels,projectItems \
+  --jq '.[] | "#\(.number) \(.state) \([.projectItems[].status.name] | join(",")) [\([.labels[].name] | join(","))]: \(.title)"'
 ```
 
-- **An open issue describes the same problem**, even in other words or from another screen: don't file. Comment on it with only what's new, such as another case or clearer steps.
-- **An open issue shares its cause, or its fix would change the same code and behavior**, so separate PRs would conflict or redo each other's work (for example, two ways a day that waits on lessons drifts from the plan): add your find to that issue as a comment instead of filing another. Several such finds with no open issue go in one issue together.
-- **A related issue needs a fix of its own:** file yours and [link them](references/linking.md).
-- **Only a closed issue matches:** if it was fixed and the problem is back, file a new issue and mention the old one.
+Read the close matches and the issues they link to, then decide by whether a single PR should fix them together:
 
-The status after each issue's number comes from the [Zoonk Development](https://github.com/orgs/zoonk/projects/37) board. An issue that's In Progress or In Review has an agent on it, which may not read a new comment until it's too late. When you add to one, also tell that agent if it runs on this machine, finding it the way [addressing an issue](../zoonk-address-issue/SKILL.md#3-make-sure-nobody-else-is-on-them) does.
+- **Update the existing open issue instead of filing a new one** when it describes:
+  - the same problem (exact or subset), even in other words, from another screen or on a sibling platform
+  - the same root cause, shared component, file, rule, eval suite or test suite, so fixing both in one PR avoids conflict or duplicate work (for example, two small layout faults in the same toolbar or two scorer bugs in the same eval suite)
+  - visual or copy polish on a screen already covered by a broader open redesign issue
+- **How to update it:**
+  - If its [Zoonk Development](https://github.com/orgs/zoonk/projects/37) status is **Todo** (or unset): post a comment with only what's new (another platform, device, file path, repro or edge case), add any newly covered folder labels (`--add-label`), and raise its Priority if the new find increases severity ([metadata](references/metadata.md)).
+  - If its status is **In Progress** or **In Review**: an agent is already on it and may miss a late comment. Do not silently edit its labels or widen its scope; comment with what's new and tell that agent if it runs on this machine, finding it the way [addressing an issue](../zoonk-address-issue/SKILL.md#3-make-sure-nobody-else-is-on-them) does. File a separate linked issue only if the active PR should not absorb the extra scope.
+- **File a new issue** only when no open issue shares the fix, and [link related issues](references/linking.md). Group small finds that share a cause, component, screen or suite into one coherent, PR-sized issue — avoid both one-line micro-issues that split one component's fixes and multi-screen catch-all dumps that collide with dedicated issues.
+- **Only a closed issue matches:** if it was fixed and the problem is back, file a new issue and mention the old one.
 
 ## Issue content
 

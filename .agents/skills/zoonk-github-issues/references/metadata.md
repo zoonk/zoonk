@@ -66,4 +66,4 @@ When no label fits, create the one the issue needs, not a set of them:
 gh label create <name> --repo zoonk/zoonk --color <hex> --description "<what it covers>"
 ```
 
-When updating an issue that has no label, add one.
+When updating an issue that covers another app or package, or has no label, add the missing labels.
