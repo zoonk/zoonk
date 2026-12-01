@@ -500,6 +500,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["lesson.create"],
     },
   ],
+  "seed/start-seeded-mock.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: a persona copy's own mock questions, retired in the transaction that writes them, so no plan reads them",
+      writes: ["item.createMany", "item.deleteMany", "item.updateMany"],
+    },
+  ],
   "staff/content-fixes/_utils/apply-content-fix.ts": [
     {
       fields: ["updatedAt"],
