@@ -12,7 +12,7 @@ import { readBuildInputs } from "./inputs.mts";
 import { SIDES, buildOf } from "./media.mts";
 import { capturePersonaWait } from "./persona-wait.mts";
 import { readCheckoutBuild, sha256Text } from "./provenance.mts";
-import { type Steps, captureSide, visitPaths } from "./record.mts";
+import { type Steps, type VideoFormat, captureSide, hasFfmpeg, visitPaths } from "./record.mts";
 import { writeSection } from "./section.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -32,7 +32,8 @@ unresolved. zoonk-commit's "Show the change" says when and how.
                       visiting paths; shot(name, { settle: false }) shoots without waiting
   --wait              replay a running generation for the single path from dev:persona
                       --state plan-building or --state lesson-writing (requires --email)
-  --video             also record each screen while it runs
+  --video             also record each screen while it runs, as an MP4 with FFmpeg,
+                      or as WebM without it
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})
   --schemes <list>    light by default (light, dark)
   --app <name>        the app to capture: main by default, or another such as api or admin
@@ -73,6 +74,18 @@ async function readSteps(file: string): Promise<Steps> {
   return imported.default as Steps;
 }
 
+async function videoFormat(): Promise<VideoFormat> {
+  if (await hasFfmpeg()) {
+    return "mp4";
+  }
+
+  console.warn(
+    "FFmpeg isn't installed, so each video stays WebM, which iPhone and iPad apps can't play. Install it (on macOS: brew install ffmpeg) to save MP4.",
+  );
+
+  return "webm";
+}
+
 async function capture({ positionals, values }: ReturnType<typeof readArguments>) {
   const [sideName, ...paths] = positionals;
   const side = SIDES.find((name) => name === sideName);
@@ -88,6 +101,8 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
   }
 
   assertBrowserLaunchAllowed();
+
+  const video = values.video ? await videoFormat() : undefined;
 
   const out = resolve(values.out);
 
@@ -134,7 +149,7 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
     steps,
     stepsDigest,
     storageState: signedIn?.storageState,
-    video: values.video,
+    video,
     viewports: pick(values.viewports, VIEWPORT_NAMES, "viewport"),
   }).finally(async () => browser.close());
 

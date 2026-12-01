@@ -1,6 +1,8 @@
 /* oxlint-disable no-await-in-loop -- One screen at a time: steps may change the learner's state. */
+import { execFile } from "node:child_process";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, posix } from "node:path";
+import { promisify } from "node:util";
 import {
   type Browser,
   type BrowserContextOptions,
@@ -27,6 +29,29 @@ import {
 import { type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
 
 const DEFAULT_TEXT_PX = 16;
+
+const run = promisify(execFile);
+
+/** What `--video` saves: MP4 when FFmpeg is installed, else Playwright's WebM as recorded. */
+export type VideoFormat = "mp4" | "webm";
+
+export async function hasFfmpeg(): Promise<boolean> {
+  return run("ffmpeg", ["-version"]).then(
+    () => true,
+    () => false,
+  );
+}
+
+/**
+ * Playwright records only WebM, which Apple's native players can't open, so the video wouldn't play
+ * in iPhone and iPad apps that show a PR. H.264 in MP4 plays everywhere.
+ */
+async function saveAsMp4(recording: string): Promise<void> {
+  const webm = `${recording}.webm`;
+  const h264 = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
+  await run("ffmpeg", ["-v", "error", "-y", "-i", webm, "-an", ...h264, `${recording}.mp4`]);
+  await rm(webm);
+}
 
 /**
  * Waits until the page stops changing, unless `settle` is false, as for a loading state.
@@ -72,7 +97,7 @@ type Scene = {
   steps: Steps;
   stepsDigest: string;
   storageState?: BrowserContextOptions["storageState"];
-  video: boolean;
+  video?: VideoFormat;
 };
 
 type WithoutHash<T> = T extends unknown ? Omit<T, "sha256"> : never;
@@ -208,7 +233,7 @@ async function captureScreen({
     await steps({ page, scheme, shot, viewport });
 
     if (video) {
-      items.push({ ...(await describe()), file: `${screen}.webm`, kind: "video" });
+      items.push({ ...(await describe()), file: `${screen}.${video}`, kind: "video" });
     }
   } finally {
     if (video) {
@@ -216,6 +241,10 @@ async function captureScreen({
     }
 
     await context.close();
+  }
+
+  if (video === "mp4") {
+    await saveAsMp4(join(folder, screen));
   }
 
   return { captures, items };
