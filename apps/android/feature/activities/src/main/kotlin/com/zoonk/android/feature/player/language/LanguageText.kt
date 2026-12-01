@@ -61,6 +61,9 @@ private val ANY_SPACES = Regex("""[\s\p{Z}]+""")
 private val JAPANESE_SCRIPTS =
     setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA)
 
+private val JAPANESE_TIME_PREFIX =
+    Regex("""^(?!毎日新聞|明日香|明日葉)(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{IsHan}))(?=\p{IsHan})""")
+
 private enum class PhraseScript { Hiragana, Katakana, Other }
 
 private fun Int.isLetterOrNumber() =
@@ -95,7 +98,10 @@ private fun splitJapanesePhrases(text: String): List<String> {
         }
         previous = if (opens) null else script ?: previous
     }
-    return phrases
+    return phrases.flatMap { phrase ->
+        val time = JAPANESE_TIME_PREFIX.find(phrase)?.value
+        if (time == null) listOf(phrase) else listOf(time, phrase.drop(time.length))
+    }
 }
 
 /** Core's `segmentLearnerWords`: Japanese, the one app language without spaces, splits into phrases. */

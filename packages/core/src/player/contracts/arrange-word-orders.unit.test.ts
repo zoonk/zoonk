@@ -117,6 +117,18 @@ describe(keepOtherArrangeOrders, () => {
     expect(segmentLearnerWords(kept!)).toStrictEqual(["毎朝", "私は", "コーヒーを", "飲みます"]);
   });
 
+  it("lets a Japanese listening answer move an unmarked time word to the front", () => {
+    const text = "私は毎日写真を撮ります";
+
+    const [order] = keepOtherArrangeOrders({
+      kind: "listening",
+      orders: ["毎日私は写真を撮ります"],
+      text,
+    });
+
+    expect(order).toBe("毎日 私は 写真を 撮ります");
+  });
+
   it.each([
     {
       kept: "Python を 私は 勉強しています",

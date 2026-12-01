@@ -405,6 +405,15 @@ enum LessonGrading {
       previous = opens ? nil : (script ?? previous)
     }
 
-    return phrases
+    return phrases.flatMap { phrase in
+      guard
+        let time = phrase.prefixMatch(
+          of:
+            /^(?!毎日新聞|明日香|明日葉)(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{Script=Han}))(?=\p{Script=Han})/
+        )?.0
+      else { return [phrase] }
+
+      return [String(time), String(phrase.dropFirst(time.count))]
+    }
   }
 }
