@@ -15,7 +15,7 @@ const CHAPTERS_NAMED = 3;
 /** A closed level or subject says what it holds; open, its rows do. */
 export function ZoneChapterNames({ chapters }: { chapters: OutlineChapter[] }) {
   return (
-    <span className="flex flex-col gap-1">
+    <span className="flex flex-col gap-2">
       {chapters.slice(0, CHAPTERS_NAMED).map((chapter) => (
         <span key={chapter.id}>{chapter.title}</span>
       ))}

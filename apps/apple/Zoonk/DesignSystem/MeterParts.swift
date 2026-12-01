@@ -67,7 +67,7 @@ struct MeterParts: View {
         case .currentPhase(let filled):
           fill(
             rect, share: filled, with: .success.opacity(0.3), track: !part.ringed, radius: radius,
-            in: context)
+            rounded: true, in: context)
         }
 
         if part.ringed {
@@ -88,7 +88,7 @@ struct MeterParts: View {
   /// The track, filled in `color` from its start this far (0 to 1).
   private func fill(
     _ rect: CGRect, share: Double, with color: Color, track drawsTrack: Bool, radius: Double,
-    in context: GraphicsContext
+    rounded: Bool = false, in context: GraphicsContext
   ) {
     let track = Path(roundedRect: rect, cornerRadius: radius)
     var part = context
@@ -96,11 +96,11 @@ struct MeterParts: View {
       part.fill(track, with: .color(.surface3))
     }
     part.clip(to: track)
-    part.fill(
-      Path(
-        CGRect(
-          origin: rect.origin,
-          size: CGSize(width: rect.width * min(max(share, 0), 1), height: rect.height))),
-      with: .color(color))
+    guard share > 0 else { return }
+
+    let width = min(rect.width, max(rect.width * share, rounded ? radius * 2 : 0))
+    let filled = CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height)
+    let shape = rounded ? Path(roundedRect: filled, cornerRadius: radius) : Path(filled)
+    part.fill(shape, with: .color(color))
   }
 }

@@ -3,7 +3,7 @@ import { findSkillIds } from "../library/write-skills";
 import { courseLookup } from "./course-lookup";
 import { type SeedLearner } from "./types";
 import { writeLearnerExtras } from "./write-extras";
-import { type LearnerScope, writeGoal } from "./write-goal";
+import { type LearnerScope, learnerGoalId, writeGoal } from "./write-goal";
 import { writeHistory } from "./write-history";
 import { writeLanguageHistory } from "./write-language";
 import { writeAttempts, writeLearnerSkills } from "./write-learning";
@@ -22,6 +22,30 @@ export type SeededLearner = {
   today: SeededToday | null;
   userId: string;
 };
+
+async function scopeGuestSeed({ learner, prisma, userId }: Omit<LearnerScope, "lookup" | "now">) {
+  if (!learner.isAnonymous) {
+    return learner;
+  }
+
+  const legacyGoal = await prisma.goal.findUnique({
+    select: { activeProfile: { select: { userId: true } }, userId: true },
+    where: { id: learnerGoalId(learner, learner.goal) },
+  });
+
+  if (
+    legacyGoal?.userId === userId &&
+    (!legacyGoal.activeProfile || legacyGoal.activeProfile.userId === userId)
+  ) {
+    return learner;
+  }
+
+  return {
+    ...learner,
+    historyKey: learner.historyKey ?? learner.key,
+    key: `${learner.key}:${userId}`,
+  };
+}
 
 export async function writeLearner({
   learner,
@@ -46,7 +70,7 @@ export async function writeLearner({
   ]);
 
   const scope: LearnerScope = {
-    learner,
+    learner: await scopeGuestSeed({ learner, prisma, userId }),
     lookup: courseLookup(course, learner.language, skillIds),
     now,
     prisma,

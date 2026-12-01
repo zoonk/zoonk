@@ -71,7 +71,7 @@ export async function AreaOutline({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="max-w-column flex flex-col gap-2">
       {order.map((area, index) => {
         const areaChapters = groups.get(area) ?? [];
 

@@ -27,7 +27,7 @@ const marcos: SeedLearner = {
       },
       seconds: 18,
       skill: "ask-rent",
-      step: { lesson: "how-much-is-the-rent", position: 7 },
+      step: { lesson: "how-much-is-the-rent", position: 9 },
     },
     {
       answer: { selectedOptionId: "extra" },
@@ -36,7 +36,7 @@ const marcos: SeedLearner = {
       key: "utilities-extra",
       seconds: 25,
       skill: "rental-words",
-      step: { lesson: "how-much-is-the-rent", position: 11 },
+      step: { lesson: "how-much-is-the-rent", position: 13 },
     },
     {
       answer: { selectedIndex: 1 },
@@ -101,12 +101,12 @@ const marcos: SeedLearner = {
         { chapter: "social-life", kind: "chapter", phase: 5, status: "todo" },
       ],
       phases: [
-        { name: "Chegando: aeroporto e imigração" },
-        { name: "Alugando um apartamento" },
-        { name: "Banco e celular" },
-        { name: "Primeira semana no trabalho" },
-        { name: "Médico e farmácia" },
-        { name: "Vida social" },
+        { name: "Dando os primeiros passos" },
+        { name: "Resolvendo o dia a dia" },
+        { name: "Ganhando autonomia" },
+        { name: "Participando no trabalho" },
+        { name: "Falando do que precisa" },
+        { name: "Entrando na conversa" },
       ],
       skillLessons: {
         "apartment-rooms": 15,

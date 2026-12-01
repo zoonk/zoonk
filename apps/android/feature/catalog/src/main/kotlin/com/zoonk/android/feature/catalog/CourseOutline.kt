@@ -178,7 +178,7 @@ private fun ChapterGroup(
         title = title,
         titleMark = titleMark,
         aside = pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
-        closedSummary = chapters.take(CHAPTERS_NAMED).map { it.title }.factsLine(),
+        closedSummary = chapters.take(CHAPTERS_NAMED).map { it.title },
         openByDefault = openByDefault,
         disclosures = disclosures,
         content = content,
@@ -190,7 +190,7 @@ private fun ChapterGroup(
 internal fun OutlineZone(
     title: String,
     aside: String,
-    closedSummary: String?,
+    closedSummary: List<String>?,
     openByDefault: Boolean,
     disclosures: Disclosures,
     titleMark: (@Composable () -> Unit)? = null,
@@ -215,10 +215,9 @@ internal fun OutlineZone(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
@@ -236,7 +235,9 @@ internal fun OutlineZone(
                     )
                 }
                 if (closedSummary != null && !open) {
-                    Text(closedSummary, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    closedSummary.forEach { chapter ->
+                        Text(chapter, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
             Icon(

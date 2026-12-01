@@ -190,19 +190,11 @@ export function TodayTick({ share }: { share: number | null }) {
   );
 }
 
-/** The band name's line height (`leading-4`). */
-const NAME_LINE = "1rem";
-
 /** The least of the tick shown over and under the name, so it always reaches into the band. */
 const TICK_MIN_SEGMENT = "0.25rem";
 
-/**
- * The tick through the current band's full height, over its fill, broken where the name's lines
- * are (centered in the band: `--band-name-height` once laid out, `nameLines` until then), so it never reads as a stroke of a letter. The current
- * band is isolated, so `-z-10` keeps it inside.
- */
 export function BandTodayTick({ nameLines, share }: { nameLines: number; share: number }) {
-  const half = `min(var(--band-name-height, ${nameLines} * ${NAME_LINE}) / 2 + 2px, 50% - ${TICK_MIN_SEGMENT})`;
+  const half = `min(var(--band-name-height, ${nameLines}rem) / 2 + 2px, 50% - ${TICK_MIN_SEGMENT})`;
   const mask = `linear-gradient(to bottom, #000 calc(50% - ${half}), transparent calc(50% - ${half}), transparent calc(50% + ${half}), #000 calc(50% + ${half}))`;
 
   return (
@@ -210,7 +202,7 @@ export function BandTodayTick({ nameLines, share }: { nameLines: number; share: 
       aria-hidden="true"
       className={cn(TICK_CLASS, "inset-y-0 -z-10")}
       data-slot="today-tick"
-      style={{ left: getTickLeft(share), mask }}
+      style={{ left: getTickLeft(share), mask: `var(--band-tick-mask, ${mask})` }}
     />
   );
 }

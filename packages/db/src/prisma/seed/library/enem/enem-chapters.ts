@@ -520,7 +520,7 @@ export const enemAreaChapters: SeedChapter[] = [
       t("Know what each competency scores", "Saber o que cada competência avalia"),
       t("Write a complete intervention proposal", "Escrever uma proposta de intervenção completa"),
     ],
-    title: t("Essay", "Redação"),
+    title: t("Writing the ENEM essay", "Como escrever a redação do ENEM"),
     weight: 5,
     writtenTest: true,
   },

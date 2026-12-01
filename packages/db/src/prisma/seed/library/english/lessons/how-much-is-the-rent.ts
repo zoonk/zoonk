@@ -1,6 +1,23 @@
 import { pt } from "../../../_utils/localize";
 import { guess } from "../../content";
-import { type SeedLesson } from "../../types";
+import { type SeedLesson, type SeedStep } from "../../types";
+
+function introduceRentalWords(steps: SeedStep[]): SeedStep[] {
+  return steps
+    .map((step, position): SeedStep => ({ ...step, seedKey: String(position) }))
+    .toSpliced(
+      4,
+      0,
+      {
+        content: {},
+        kind: "vocabulary",
+        seedKey: "utilities",
+        skill: "rental-words",
+        word: "utilities",
+      },
+      { content: {}, kind: "vocabulary", seedKey: "lease", skill: "rental-words", word: "lease" },
+    );
+}
 
 export const howMuchIsTheRentLesson: SeedLesson = {
   canDo: pt("Você vai perguntar quanto é o aluguel e o que ele inclui."),
@@ -26,7 +43,7 @@ export const howMuchIsTheRentLesson: SeedLesson = {
     },
   ],
   skills: ["ask-rent", "rental-words"],
-  steps: [
+  steps: introduceRentalWords([
     {
       content: {
         text: pt(
@@ -147,7 +164,7 @@ export const howMuchIsTheRentLesson: SeedLesson = {
       },
       kind: "summary",
     },
-  ],
+  ]),
   title: pt("Quanto é o aluguel?"),
   words: [
     {

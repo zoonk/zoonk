@@ -1,8 +1,12 @@
 import { prisma } from "@zoonk/db";
 import { SEED_PERSONA_NAMES } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { after } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
+import { guest } from "../../../db/src/prisma/seed/learners/personas/guest";
+import { writeLearner } from "../../../db/src/prisma/seed/learners/write-learner";
 import { session as sessionBoundary } from "../_test-utils/test-boundaries";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { listCurrentUserCompletedLessons } from "../completed-lessons/list-current-user-completed-lessons";
@@ -40,6 +44,34 @@ async function listStudyDates(userId: string): Promise<string[]> {
 
   return days.map((day) => toIsoDate(day.date));
 }
+
+describe("seeded guest", () => {
+  it("reseeds a guest after signup without taking back the account's goal or answers", async () => {
+    const key = crypto.randomUUID();
+    const learner = { ...guest, email: `seed-guest-${key}@zoonk.test`, key };
+    const seed = () => writeLearner({ learner, now: FRIDAY, prisma });
+    const first = await seed();
+    const account = await userFixture();
+
+    await linkGuestAccount({ account, guestUserId: first.userId });
+    const second = await seed();
+
+    expect(second.goalId).not.toBe(first.goalId);
+    await expect(seed()).resolves.toMatchObject({ goalId: second.goalId, userId: second.userId });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: first.goalId } }),
+    ).resolves.toMatchObject({ userId: account.id });
+
+    await expect(
+      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: account.id } }),
+    ).resolves.toMatchObject({ activeGoalId: first.goalId });
+
+    await expect(prisma.attempt.count({ where: { userId: account.id } })).resolves.toBe(
+      guest.attempts.length,
+    );
+  });
+});
 
 describe("a persona's copy", () => {
   beforeEach(() => {
