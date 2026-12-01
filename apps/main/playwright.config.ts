@@ -9,6 +9,8 @@ const config = createBaseConfig({
 /** A project of its own so CI runs it as its own job (`.github/workflows/e2e-main.yml`). */
 const playwrightConfig = {
   ...config,
+  // Saves and page transitions can take longer than Playwright's default under CI load.
+  expect: { timeout: 15_000 },
   projects: [
     ...(config.projects ?? []).map((project) => ({
       ...project,

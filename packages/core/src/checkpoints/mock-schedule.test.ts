@@ -8,6 +8,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
+import * as mockBlocks from "./_utils/mock-schedule-blocks";
 import { changeMockSchedule, getMockSchedule, undoMockSchedule } from "./mock-schedule";
 
 const TIME_ZONE = "America/Sao_Paulo";
@@ -98,6 +99,81 @@ describe("scheduled mock changes", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("keeps the second paper's funding when the first was skipped", async () => {
+    const goalId = await setup();
+
+    const [first, second] = await prisma.planItem.findMany({
+      orderBy: { scheduledFor: "asc" },
+      take: 2,
+      where: { kind: "mock", plan: { goalId }, status: "todo" },
+    });
+
+    if (!first || !second?.scheduledFor) {
+      throw new Error("Expected two scheduled mock papers");
+    }
+
+    const funding = async () => {
+      const plan = await prisma.plan.findUniqueOrThrow({ where: { id: second.planId } });
+      return parsePlanSettings(plan.settings).mockFunding;
+    };
+
+    const fundingBefore = await funding();
+
+    const original = fundingBefore.find(
+      (entry) => entry.date === second.scheduledFor?.toISOString().slice(0, 10),
+    );
+
+    expect(original?.day).toBe(2);
+
+    await expect(
+      changeMockSchedule({ input: { date: null, timeZone: TIME_ZONE }, planItemId: first.id }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    const options = await getMockSchedule({ planItemId: second.id, timeZone: TIME_ZONE });
+    const date = options.status === "ready" && options.dates[0];
+
+    if (!date) {
+      throw new Error("Expected a move date for the second paper");
+    }
+
+    await expect(
+      changeMockSchedule({ input: { date, timeZone: TIME_ZONE }, planItemId: second.id }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    const fundingAfter = await funding();
+
+    expect(fundingAfter.find((entry) => entry.date === date)).toMatchObject({
+      day: original?.day,
+      minutes: original?.minutes,
+    });
+  });
+
+  it("keeps the old mock when the planner cannot fund an offered date", async () => {
+    const goalId = await setup();
+
+    const item = await prisma.planItem.findFirstOrThrow({
+      orderBy: { scheduledFor: "asc" },
+      where: { kind: "mock", plan: { goalId }, status: "todo" },
+    });
+
+    await prisma.goal.update({ data: { dailyMinutes: 1 }, where: { id: goalId } });
+    const options = await getMockSchedule({ planItemId: item.id, timeZone: TIME_ZONE });
+    const date = options.status === "ready" && options.dates[0];
+
+    if (!date) {
+      throw new Error("Expected the schedule to offer a day before planning the move");
+    }
+
+    await expect(
+      changeMockSchedule({ input: { date, timeZone: TIME_ZONE }, planItemId: item.id }),
+    ).resolves.toStrictEqual({ status: "notMovable" });
+
+    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+      scheduledFor: item.scheduledFor,
+      status: "todo",
+    });
   });
 
   it("moves one funded mock twice, skips it, and restores the second date", async () => {
@@ -416,5 +492,35 @@ describe("scheduled mock changes", () => {
     await expect(
       changeMockSchedule({ input: { date: null, timeZone: TIME_ZONE }, planItemId: item.id }),
     ).resolves.toStrictEqual({ status: "notMovable" });
+  });
+
+  it("leaves the mock in place when its block starts after the schedule check", async () => {
+    const { item, block } = await openMockDay();
+    const readProgress = mockBlocks.findMockProgress;
+
+    const progress = vi
+      .spyOn(mockBlocks, "findMockProgress")
+      .mockImplementationOnce(async (input) => {
+        const result = await readProgress(input);
+
+        await prisma.studySessionBlock.update({
+          data: { startedAt: new Date(), status: "active" },
+          where: { id: block.id },
+        });
+
+        return result;
+      });
+
+    try {
+      await expect(
+        changeMockSchedule({ input: { date: null, timeZone: TIME_ZONE }, planItemId: item.id }),
+      ).resolves.toStrictEqual({ status: "conflict" });
+    } finally {
+      progress.mockRestore();
+    }
+
+    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+      status: "todo",
+    });
   });
 });

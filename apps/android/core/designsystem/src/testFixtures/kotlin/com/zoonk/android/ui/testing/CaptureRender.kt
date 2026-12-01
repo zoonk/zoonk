@@ -12,7 +12,10 @@ import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.createBitmap
@@ -32,22 +35,41 @@ fun SemanticsNodeInteraction.captureRender(
     anchors: Map<String, SemanticsMatcher> = emptyMap(),
 ): ImageBitmap {
     val view = (fetchSemanticsNode().root as ViewRootForTest).view
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !view.isHardwareAccelerated) {
-        view.postInvalidate()
-        return captureToImage().withLayout(this, view, scenario, anchors)
+    val committed = view.commitRenderFrame { fetchSemanticsNode() }
+    val dialog = if (committed) view.dialogWindowPicture(this) else null
+    return (dialog ?: captureToImage()).withLayout(this, view, scenario, anchors)
+}
+
+/** The entire screen, including a sheet or popup drawn in another Compose root. */
+fun SemanticsNodeInteractionsProvider.captureScreenRender(): ImageBitmap {
+    val roots = onAllNodes(isRoot())
+    val nodes = roots.fetchSemanticsNodes()
+    val drawn = nodes.withIndex().filter { !it.value.boundsInWindow.isEmpty }
+    if (drawn.size == 1) return roots[drawn.single().index].captureRender()
+    if (drawn.isEmpty()) return onRoot().captureRender()
+
+    val views = drawn.map { (it.value.root as ViewRootForTest).view }
+    views.forEach { view -> view.commitRenderFrame { roots.fetchSemanticsNodes() } }
+    return onRoot().captureToImage().withLayout(roots[drawn.first().index], views.first(), null, emptyMap())
+}
+
+private fun View.commitRenderFrame(waitForIdle: () -> Unit): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !isHardwareAccelerated) {
+        postInvalidate()
+        return false
     }
 
     val committed = AtomicBoolean(false)
-    view.viewTreeObserver.registerFrameCommitCallback { committed.set(true) }
-    view.postInvalidate()
+    viewTreeObserver.registerFrameCommitCallback { committed.set(true) }
+    postInvalidate()
     val deadline = System.nanoTime() + COMMIT_TIMEOUT_NANOS
     while (!committed.get()) {
         check(System.nanoTime() < deadline) { "The frame to capture was never committed" }
         Thread.sleep(1)
         // Waits for the UI to idle, which runs the redraw and the commit callback the RenderThread posts.
-        fetchSemanticsNode()
+        waitForIdle()
     }
-    return (view.dialogWindowPicture(this) ?: captureToImage()).withLayout(this, view, scenario, anchors)
+    return true
 }
 
 /**

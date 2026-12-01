@@ -12,7 +12,7 @@ function mockBlocksFor({ goalId, planItemId }: MockOccurrence) {
   };
 }
 
-export function findMockProgress({
+export async function findMockProgress({
   client,
   ...occurrence
 }: MockOccurrence & { client: TransactionClient }) {

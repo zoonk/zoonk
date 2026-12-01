@@ -74,6 +74,7 @@
       "name": "UI Test Resources",
       "children": [
         { "path": "Zoonk/Resources/StoreKit/Subscriptions.storekit", "target-membership": [ "ZoonkUITests/resources" ] },
+        { "path": "ZoonkUITests/LearnerSummaryUITestFixture.swift", "target-membership": [ "ZoonkTests/compile-sources" ] },
       ],
     }, {
       "kind": "folder",

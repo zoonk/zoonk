@@ -8,7 +8,7 @@ export async function listRemovedWorktrees(source: URL): Promise<string[]> {
   const worktrees = await query({
     source,
     sql: String.raw`SELECT DISTINCT shobj_description(oid, 'pg_database')::jsonb->>'worktree'
-FROM pg_database WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|e2e)$'
+FROM pg_database WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
   AND shobj_description(oid, 'pg_database') IS JSON OBJECT`,
   });
 
@@ -104,7 +104,7 @@ SELECT pg_try_advisory_lock(hashtext('zoonk-worktree-cleanup')) AS cleanup_lock 
 SELECT format('COMMENT ON DATABASE %I IS %L', datname,
   jsonb_build_object('owner', 'zoonk-worktree-v1', 'source', ${sqlLiteral(source.pathname)})::text)
 FROM pg_database
-WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|e2e)$'
+WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
   AND shobj_description(oid, 'pg_database') IS NULL
   AND left(datname, 22) <> ALL(ARRAY[${registered.join(", ")}]::text[])
 \gexec
@@ -117,7 +117,7 @@ WITH databases AS (
     md5(concat_ws(':', s.xact_commit, s.xact_rollback, s.tup_inserted, s.tup_updated,
       s.tup_deleted, s.sessions, s.stats_reset, pg_postmaster_start_time())) AS fingerprint
   FROM pg_database d JOIN pg_stat_database s ON s.datid = d.oid
-  WHERE d.datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|e2e)$'
+  WHERE d.datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
 )
 SELECT *, CASE WHEN metadata->>'observedAt' ~ '^[0-9]{13}$'
   THEN (metadata->>'observedAt')::bigint END AS observed_at

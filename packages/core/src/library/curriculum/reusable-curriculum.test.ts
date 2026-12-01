@@ -15,13 +15,12 @@ import {
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { findBeyondNoticeSkillIds } from "../../plans/planner/beyond-notice-skills";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { getSession } from "../../users/get-session";
 import { getStartedCourseScope, pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { resetExamSkillGraphForAdmin } from "./exam-skill-graph-reset";
@@ -846,9 +845,7 @@ describe(resetExamSkillGraphForAdmin, () => {
 
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.not.toBeNull();
 
-    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-      ReturnType<typeof getSession>
-    >);
+    mockAdminSession(admin.id);
 
     await expect(
       resetExamSkillGraphForAdmin({ examBlueprintId: blueprint.id }),

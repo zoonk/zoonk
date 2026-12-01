@@ -3,16 +3,9 @@ import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
-import { getSession } from "../../users/get-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { pullLessonsForRegeneration } from "./regenerate-lessons";
-
-function mockAdminSession(userId: string) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
-}
 
 async function writtenLessonFixture({
   model,

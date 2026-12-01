@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -34,8 +35,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
-import org.junit.Assume.assumeTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,9 +58,6 @@ class LessonWaitScreenshots {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
-
-    @Before
-    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -225,6 +221,7 @@ class LessonWaitScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     LessonWaitingScreen(outline, viewModel, warmUps, exits, readLesson = {})
+                    LaunchedEffect(viewModel) { viewModel.followReadiness() }
                 }
             }
         }
@@ -240,6 +237,7 @@ class LessonWaitScreenshots {
     }
 
     private fun write(name: String) {
+        if (folder.isEmpty()) return
         val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)

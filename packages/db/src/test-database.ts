@@ -200,8 +200,81 @@ function dropOnExit({ name, serverUrl }: { name: string; serverUrl: string }): v
   });
 }
 
+type SeededTemplate = { key: string; prepare: (url: string) => void };
+
+async function copySeededTemplate({
+  client,
+  name,
+  seed,
+  template,
+  templateUrl,
+}: {
+  client: Client;
+  name: string;
+  seed: SeededTemplate;
+  template: string;
+  templateUrl: string;
+}): Promise<void> {
+  const seeded = `${template}_library`;
+
+  const { rows } = await client.query<{ metadata: { worktree?: string } | null }>(
+    "SELECT CASE WHEN shobj_description(oid, 'pg_database') IS JSON OBJECT THEN shobj_description(oid, 'pg_database')::jsonb ELSE NULL END AS metadata FROM pg_database WHERE datname = $1",
+    [template],
+  );
+
+  const metadata = rows[0]?.metadata;
+
+  const lock = metadata?.worktree
+    ? `zoonk-worktree:${metadata.worktree}`
+    : `zoonk-test-library:${seeded}`;
+
+  await client.query("SELECT pg_advisory_lock(hashtext($1))", [lock]);
+
+  const cached = await client.query<{ key: string | null }>(
+    "SELECT CASE WHEN shobj_description(oid, 'pg_database') IS JSON OBJECT THEN shobj_description(oid, 'pg_database')::jsonb->>'libraryKey' ELSE NULL END AS key FROM pg_database WHERE datname = $1",
+    [seeded],
+  );
+
+  if (cached.rows[0]?.key !== seed.key) {
+    const url = withDatabase({ name: seeded, url: templateUrl });
+    await client.query(dropStatement({ client, name: seeded }));
+    await copyTemplate({ client, name: seeded, template });
+
+    try {
+      await assertMigrationMatch({ template, url });
+      seed.prepare(url);
+      const comment = JSON.stringify({ ...metadata, libraryKey: seed.key, observedAt: Date.now() });
+
+      await client.query(
+        `COMMENT ON DATABASE ${client.escapeIdentifier(seeded)} IS ${client.escapeLiteral(comment)}`,
+      );
+    } catch (error) {
+      await client.query(dropStatement({ client, name: seeded }));
+      throw error;
+    }
+  }
+
+  await copyTemplate({ client, name, template: seeded });
+}
+
+async function assertMigrationMatch({
+  template,
+  url,
+}: {
+  template: string;
+  url: string;
+}): Promise<void> {
+  const drift = await findMigrationDrift(url);
+
+  if (drift.length > 0) {
+    throw new Error(
+      `The test database ${template} doesn't match prisma/migrations: ${drift.join("; ")}. Run \`pnpm --filter @zoonk/db db:setup:test\` to apply new migrations. After editing a migration in place, apply the change and its new checksum to ${template} too.`,
+    );
+  }
+}
+
 /** Refuses a copy whose migrations differ from the repository's: tests never use an old schema. */
-export default async function setupTestDatabase(): Promise<() => Promise<void>> {
+async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
   const templateUrl = getTestEnvironment("test").DATABASE_URL_UNPOOLED;
   const copyUrl = getTestRunEnvironment().DATABASE_URL_UNPOOLED;
   const template = getDatabaseName(templateUrl);
@@ -219,7 +292,12 @@ export default async function setupTestDatabase(): Promise<() => Promise<void>> 
   await withClient({
     run: async (client) => {
       await dropAbandonedCopies({ client, template });
-      await copyTemplate({ client, name, template });
+
+      if (seed) {
+        await copySeededTemplate({ client, name, seed, template, templateUrl });
+      } else {
+        await copyTemplate({ client, name, template });
+      }
     },
     url: serverUrl,
   });
@@ -232,15 +310,19 @@ export default async function setupTestDatabase(): Promise<() => Promise<void>> 
     await drop();
   };
 
-  const drift = await findMigrationDrift(copyUrl);
-
-  if (drift.length > 0) {
+  try {
+    await assertMigrationMatch({ template, url: copyUrl });
+    return teardown;
+  } catch (error) {
     await teardown();
-
-    throw new Error(
-      `The test database ${template} doesn't match prisma/migrations: ${drift.join("; ")}. Run \`pnpm --filter @zoonk/db db:setup:test\` to apply new migrations. After editing a migration in place, apply the change and its new checksum to ${template} too.`,
-    );
+    throw error;
   }
+}
 
-  return teardown;
+export function setupSeededTestDatabase(seed: SeededTemplate): Promise<() => Promise<void>> {
+  return setup(seed);
+}
+
+export default function setupTestDatabase(): Promise<() => Promise<void>> {
+  return setup();
 }

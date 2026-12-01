@@ -186,19 +186,7 @@ private fun SwitcherTitle(
     selected: LearnerSummaryGoal?,
     unselected: TriggerTitle,
 ) {
-    when {
-        selected != null -> {
-            GoalMark(selected.displayName, selected.languageFlag)
-        }
-
-        unselected == TriggerTitle.StartGoal -> {
-            Icon(
-                painterResource(R.drawable.ic_add),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
+    if (selected != null) GoalMark(selected.displayName, selected.languageFlag)
     Text(
         text = selected?.displayName ?: stringResource(unselected.label),
         modifier = Modifier.padding(horizontal = 8.dp).widthIn(max = TITLE_WIDTH),

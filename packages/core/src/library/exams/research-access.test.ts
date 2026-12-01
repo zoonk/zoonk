@@ -7,17 +7,10 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
-import { getSession } from "../../users/get-session";
+import { beforeEach, describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { getFreshnessCommandAccess } from "./freshness-access";
 import { getResearchAccess } from "./research-access";
-
-function mockSessionWithRole({ role, userId }: { role: "admin" | "user"; userId: string }) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
-}
 
 async function privateSourceFixture(ownerId: string) {
   const contentHash = `hash-${randomUUID()}`;
@@ -104,10 +97,10 @@ describe(getFreshnessCommandAccess, () => {
 
     await expect(getFreshnessCommandAccess(target)).resolves.toBe("unauthorized");
 
-    mockSessionWithRole({ role: "user", userId: learner.id });
+    mockSession(learner.id);
     await expect(getFreshnessCommandAccess(target)).resolves.toBe("forbidden");
 
-    mockSessionWithRole({ role: "admin", userId: admin.id });
+    mockAdminSession(admin.id);
     await expect(getFreshnessCommandAccess(target)).resolves.toBe("ready");
 
     await expect(

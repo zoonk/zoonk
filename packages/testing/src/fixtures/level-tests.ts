@@ -1,8 +1,16 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 
-/** Fits the 10-character language column with its `x` prefix. */
-const PAIR_SUFFIX_LENGTH = 8;
+/** A private-use language with a random script subtag so test pairs stay distinct and Intl-readable. */
+export function fixtureLanguageCode(): string {
+  const alphabet = "abcdefghijklmnopqrstuvwxyz";
+  const privateRange = "abcdefghijklmnopqrst";
+  const letter = () => alphabet.charAt(randomInt(alphabet.length));
+  const language = `q${privateRange.charAt(randomInt(privateRange.length))}${letter()}`;
+  const script = `${letter().toUpperCase()}${letter()}${letter()}${letter()}`;
+
+  return `${language}-${script}`;
+}
 
 /**
  * Two reading and two listening questions per level, ids like `reading-B1-0`, each keyed on its
@@ -26,21 +34,23 @@ export function levelTestQuestions<Level extends string>(levels: readonly Level[
 
 /** A stored placement bank of `levelTestQuestions` for a pair no other test uses. */
 export async function levelTestBankFixture({ levels }: { levels: readonly string[] }) {
-  const pair = { language: `x${randomUUID().slice(0, PAIR_SUFFIX_LENGTH)}`, targetLanguage: "ja" };
-  const runId = randomUUID();
+  const pair = { language: fixtureLanguageCode(), targetLanguage: "ja" };
   const questions = levelTestQuestions(levels);
-
-  await prisma.languageLevelTest.create({
-    data: {
-      ...pair,
-      content: { questions, speaking: [] },
-      model: "test",
-      promptVersion: "test",
-      runId,
-    },
-  });
+  const { runId } = await storeLevelTestBankFixture({ content: { questions, speaking: [] }, pair });
 
   return { pair, questions, runId };
+}
+
+export function storeLevelTestBankFixture({
+  content,
+  pair,
+}: {
+  content: Parameters<typeof prisma.languageLevelTest.create>[0]["data"]["content"];
+  pair: { language: string; targetLanguage: string };
+}) {
+  return prisma.languageLevelTest.create({
+    data: { ...pair, content, model: "test", promptVersion: "test", runId: randomUUID() },
+  });
 }
 
 /** `count` kept level tests that each gave `picks`: question id to option, null for "I don't know". */

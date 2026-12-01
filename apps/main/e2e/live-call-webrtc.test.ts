@@ -1,6 +1,7 @@
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString } from "@zoonk/utils/json";
 import { TEST_LIVE_SDP_ANSWER } from "../../../packages/e2e/src/live-call-provider";
@@ -13,7 +14,7 @@ const NATIVE_SETUP_TIMEOUT_MS = 8000;
 const NATIVE_TEARDOWN_TIMEOUT_MS = 30_000;
 
 /** The first connection's talk time; the reconnect keeps what's left of it, plus its own wrap-up. */
-const TALK_SECONDS = 5;
+const TALK_SECONDS = 10;
 const DEADLINE_MS = (TALK_SECONDS + LIVE_CALL_WRAP_UP_SECONDS) * 1000;
 
 type NativeCallResources = {
@@ -76,7 +77,7 @@ async function readSessions({ bridge, request }: { bridge: string; request: APIR
 
 async function startNativePeer({ peer, session }: { peer: Page; session: BridgeSession }) {
   return peer.evaluateHandle(
-    async ({ id, offer, timeoutMs }) => {
+    async ({ offer, timeoutMs }) => {
       const pc = new RTCPeerConnection();
       const audio = new AudioContext();
       const oscillator = audio.createOscillator();
@@ -108,10 +109,6 @@ async function startNativePeer({ peer, session }: { peer: Page; session: BridgeS
           }
 
           state.channel = channel;
-
-          channel.addEventListener("open", () =>
-            channel.send(JSON.stringify({ session: { id }, type: "session.started" })),
-          );
 
           channel.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
             if (typeof data !== "string") {
@@ -171,7 +168,7 @@ async function startNativePeer({ peer, session }: { peer: Page; session: BridgeS
         clearTimeout(timer);
       }
     },
-    { id: session.id, offer: session.sdp, timeoutMs: NATIVE_SETUP_TIMEOUT_MS },
+    { offer: session.sdp, timeoutMs: NATIVE_SETUP_TIMEOUT_MS },
   );
 }
 
@@ -388,12 +385,13 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
   await peer.setContent("<button>Start test peer</button>");
   await peer.getByRole("button", { name: "Start test peer" }).click();
   await page.goto(`/conversation/${call.id}`);
-  await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
-  const first = await reconnectingCheckpoint({ callId: call.id, userId: user.id });
+  const callButton = page.getByRole("button", { name: "Call Linda" });
+  await expectHydrated(callButton);
   await page.clock.install();
   // A moment ahead: the browser's clock runs from the install, and pausing it behind its time throws.
   await page.clock.pauseAt(new Date(Date.now() + 1000));
-  await page.getByRole("button", { name: "Call Linda" }).click();
+  const first = await reconnectingCheckpoint({ callId: call.id, userId: user.id });
+  await callButton.click();
   await expect.poll(offeredSession).toBeDefined();
   const session = await offeredSession();
 
@@ -412,14 +410,18 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
 
   expect(answered.ok()).toBe(true);
 
+  await expect.poll(() => native.evaluate(({ pc }) => pc.connectionState)).toBe("connected");
+  await expect.poll(() => native.evaluate(({ channel }) => channel?.readyState)).toBe("open");
+  // Chromium can lose the first answerer's message if it is sent inside the open callback.
+  await native.evaluate(({ channel }, id) => {
+    channel?.send(JSON.stringify({ session: { id }, type: "session.started" }));
+  }, session.id);
+
   await expect(
     page
       .getByRole("log", { name: "Conversation" })
       .getByText("Hi! Are you calling about the apartment?"),
   ).toBeVisible();
-
-  await expect.poll(() => native.evaluate(({ pc }) => pc.connectionState)).toBe("connected");
-  await expect.poll(() => native.evaluate(({ channel }) => channel?.readyState)).toBe("open");
 
   await expect
     .poll(() =>

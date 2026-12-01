@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -29,6 +30,7 @@ import coil3.decode.DataSource
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -277,8 +279,9 @@ class LessonMarksScreenshots {
                                     .toString()
                                     .substringAfterLast('/')
                                     .substringBefore('.')
+                                    .removeSuffix("-256")
                             return SuccessResult(
-                                sticker(STICKER_COLORS[name] ?: 0xFF8E8E93.toInt()).asImage(),
+                                sticker(STICKERS[name] ?: Sticker(R.drawable.ic_auto_awesome, 0xFF8E8E93.toInt())).asImage(),
                                 chain.request,
                                 DataSource.MEMORY,
                             )
@@ -288,19 +291,19 @@ class LessonMarksScreenshots {
             }.build()
     }
 
-    private fun sticker(color: Int): Bitmap =
+    private fun sticker(sticker: Sticker): Bitmap =
         Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply {
             val canvas = Canvas(this)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             paint.color = 0xFFFFFFFF.toInt()
-            canvas.drawRoundRect(24f, 40f, 232f, 216f, 70f, 70f, paint)
-            paint.color = color
-            canvas.drawRoundRect(44f, 60f, 212f, 196f, 56f, 56f, paint)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 8f
-            paint.color = 0xFF25324F.toInt()
-            canvas.drawRoundRect(44f, 60f, 212f, 196f, 56f, 56f, paint)
-            canvas.drawLine(92f, 128f, 164f, 128f, paint)
+            canvas.drawCircle(128f, 128f, 109f, paint)
+            paint.color = sticker.color
+            canvas.drawCircle(128f, 128f, 95f, paint)
+            requireNotNull(ContextCompat.getDrawable(compose.activity, sticker.symbol)).apply {
+                setBounds(65, 65, 191, 191)
+                setTint(0xFF25324F.toInt())
+                draw(canvas)
+            }
         }
 
     private fun write(
@@ -315,19 +318,21 @@ class LessonMarksScreenshots {
 
 private fun icon(name: String) = LessonIcon(smallUrl = "https://icons.example/$name.webp", url = "https://icons.example/$name-256.webp")
 
-private val STICKER_COLORS =
+private data class Sticker(
+    val symbol: Int,
+    val color: Int,
+)
+
+private val STICKERS =
     mapOf(
-        "leaf" to 0xFF8BC34A.toInt(),
-        "leaf-256" to 0xFF8BC34A.toInt(),
-        "microscope" to 0xFF90A4AE.toInt(),
-        "microscope-256" to 0xFF90A4AE.toInt(),
-        "rabbit" to 0xFFBCAAA4.toInt(),
-        "car" to 0xFFE57373.toInt(),
-        "cat-256" to 0xFFFFB74D.toInt(),
-        "money-256" to 0xFF81C784.toInt(),
-        "money" to 0xFF81C784.toInt(),
-        "receipt" to 0xFFFFF176.toInt(),
-        "scale" to 0xFF9575CD.toInt(),
+        "leaf" to Sticker(R.drawable.ic_eco, 0xFF8BC34A.toInt()),
+        "microscope" to Sticker(R.drawable.ic_science, 0xFF90A4AE.toInt()),
+        "rabbit" to Sticker(R.drawable.ic_cruelty_free, 0xFFBCAAA4.toInt()),
+        "car" to Sticker(R.drawable.ic_sell, 0xFFE57373.toInt()),
+        "cat" to Sticker(R.drawable.ic_cruelty_free, 0xFFFFB74D.toInt()),
+        "money" to Sticker(R.drawable.ic_payments, 0xFF81C784.toInt()),
+        "receipt" to Sticker(R.drawable.ic_receipt_long, 0xFFFFF176.toInt()),
+        "scale" to Sticker(R.drawable.ic_balance, 0xFF9575CD.toInt()),
     )
 
 private fun idea(

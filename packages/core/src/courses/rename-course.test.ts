@@ -4,17 +4,10 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
 import { renameCourseForAdmin } from "./rename-course";
-
-function mockAdminSession(userId: string) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
-}
 
 async function brandCourse() {
   const organization = await organizationFixture({ kind: "brand" });

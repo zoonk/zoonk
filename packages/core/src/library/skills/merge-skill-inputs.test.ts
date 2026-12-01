@@ -3,9 +3,9 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { getSession } from "../../users/get-session";
+import { mockAdminSession } from "../../_test-utils/mock-session";
 import { setSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
@@ -55,9 +55,7 @@ describe("a merge's inputs while it waits", () => {
 
       await learnerSkillFixture({ skillId: incoming.id, userId: masteryPlan.user.id });
 
-      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-        ReturnType<typeof getSession>
-      >);
+      mockAdminSession(admin.id);
 
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();

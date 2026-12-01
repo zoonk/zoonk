@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.Popup
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -76,6 +77,20 @@ class CaptureRenderTest {
             Dialog(onDismissRequest = {}) { Box(Modifier.size(100.dp).background(Color.Blue)) }
         }
         assertColor(compose.onNode(isDialog()), Color.Blue)
+    }
+
+    @Test
+    fun wholeScreenShowsThePopupAndTheCurrentBackground() {
+        var color by mutableStateOf(Color.Red)
+        compose.setContent {
+            Box(Modifier.fillMaxSize().background(color))
+            Popup { Box(Modifier.size(100.dp).background(Color.Blue)) }
+        }
+        color = Color.Green
+
+        val image = compose.captureScreenRender().asAndroidBitmap()
+        assertEquals(Color.Blue.toArgb(), image.getPixel(10, 10))
+        assertEquals(Color.Green.toArgb(), image.getPixel(image.width / 2, image.height / 2))
     }
 
     private fun assertColor(

@@ -1,5 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import {
+  fixtureLanguageCode,
+  storeLevelTestBankFixture,
+} from "@zoonk/testing/fixtures/level-tests";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   studySessionBlockFixture,
@@ -84,22 +88,32 @@ async function finishWithRightAnswers(goalId: string) {
   return { attemptId, result: finished.result };
 }
 
-async function saveBank({
+async function setUpBank({
   bank = BANK,
+  goalId,
   targetLanguage = "en",
+}: {
+  bank?: LevelTestBank;
+  goalId: string;
+  targetLanguage?: string;
+}) {
+  const pair = { language: fixtureLanguageCode(), targetLanguage };
+
+  const [goal] = await Promise.all([
+    prisma.goal.update({ data: pair, where: { id: goalId } }),
+    storeLevelTestBankFixture({ content: bank, pair }),
+  ]);
+
+  return goal;
+}
+
+async function goalWithBank({
+  bank,
+  targetLanguage,
 }: { bank?: LevelTestBank; targetLanguage?: string } = {}) {
-  await prisma.languageLevelTest.upsert({
-    create: {
-      content: bank,
-      language: "pt",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-      targetLanguage,
-    },
-    update: { content: bank },
-    where: { languagePair: { language: "pt", targetLanguage } },
-  });
+  const fixture = await languageGoalFixture();
+  const goal = await setUpBank({ bank, goalId: fixture.goal.id, targetLanguage });
+  return { ...fixture, goal };
 }
 
 async function answerNextQuestion(goalId: string, attemptId?: string): Promise<string> {
@@ -139,8 +153,8 @@ describe("language level test", () => {
     "uses the alphabet intro decision for $targetLanguage",
     async ({ showAlphabetNote, targetLanguage }) => {
       const { goal, user } = await languageGoalFixture();
-      await prisma.goal.update({ data: { targetLanguage }, where: { id: goal.id } });
-      await prisma.languageLevelTest.deleteMany({ where: { language: "pt", targetLanguage } });
+      const pair = { language: fixtureLanguageCode(), targetLanguage };
+      await prisma.goal.update({ data: pair, where: { id: goal.id } });
       mockSession(user.id);
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
@@ -148,7 +162,7 @@ describe("language level test", () => {
         test: { showAlphabetNote, status: "preparing" },
       });
 
-      await saveBank({ targetLanguage });
+      await storeLevelTestBankFixture({ content: BANK, pair });
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
         status: "ready",
@@ -162,8 +176,7 @@ describe("language level test", () => {
   );
 
   it("shows each attempt's options in its own order, grades the place tapped and saves the bank's option", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     const readQuestion = async () => {
@@ -210,8 +223,7 @@ describe("language level test", () => {
   });
 
   it("asks questions near the learner's level, checks only the current one, and sets levels", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     const first = await getLanguageLevelTest(goal.id);
@@ -313,8 +325,7 @@ describe("language level test", () => {
   });
 
   it("can stop when two unknown answers at A1 end reading", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
     await prisma.goal.update({ data: { details: { level: "A1" } }, where: { id: goal.id } });
 
@@ -342,8 +353,7 @@ describe("language level test", () => {
   });
 
   it("accepts a legacy stop before reading is complete without saving a level", async () => {
-    await saveBank({ bank: { ...BANK, confirmations: [] } });
-    const { goal, plan, user } = await languageGoalFixture();
+    const { goal, plan, user } = await goalWithBank({ bank: { ...BANK, confirmations: [] } });
     mockSession(user.id);
 
     const started = await startLanguageLevelTest({ goalId: goal.id });
@@ -396,8 +406,7 @@ describe("language level test", () => {
   });
 
   it("shows an answer on the read right after it, whatever the goal's private cache still holds", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     // Vitest runs private caches as plain calls. This one keeps the goal from before the answer, as
@@ -427,8 +436,7 @@ describe("language level test", () => {
   });
 
   it("saves one of two submissions of the same question that raced, and refuses the other", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     const answer = () =>
@@ -456,8 +464,7 @@ describe("language level test", () => {
   });
 
   it("counts the time the test took as study time, once", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     await answerLanguageLevelTest({
@@ -504,8 +511,7 @@ describe("language level test", () => {
   });
 
   it("records audio deferral as a separate event without scoring a fifth answer", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     const flush = runDeferredWork();
@@ -545,8 +551,7 @@ describe("language level test", () => {
   });
 
   it("lets a listening question whose audio couldn't be made be skipped, without counting it", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     await expect(
@@ -598,8 +603,7 @@ describe("language level test", () => {
   });
 
   it("marks finish details and skill levels once when an identical retry writes equal values", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
     const first = await finishLanguageLevelTest(goal.id);
     expect(first.status).toBe("ready");
@@ -623,8 +627,7 @@ describe("language level test", () => {
   });
 
   it("finishes the same test again without moving its levels or what lessons showed since", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     await answerLanguageLevelTest({
@@ -661,8 +664,7 @@ describe("language level test", () => {
   });
 
   it("settles two finishes that raced once, with the same levels for both", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     await prisma.plan.delete({ where: { goalId: goal.id } });
     mockSession(user.id);
 
@@ -699,8 +701,7 @@ describe("language level test", () => {
   });
 
   it("ends a test finished early, so reading it again shows its result instead of a question", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
     await answerNextQuestion(goal.id);
@@ -734,8 +735,7 @@ describe("language level test", () => {
   });
 
   it("takes the finish marker before progress and serializes identical finish requests", async () => {
-    await saveBank();
-    const { goal, user } = await languageGoalFixture();
+    const { goal, user } = await goalWithBank();
     await prisma.plan.delete({ where: { goalId: goal.id } });
     mockSession(user.id);
 
@@ -802,8 +802,7 @@ describe("language level test", () => {
 
 describe("level test on a non-Latin script", () => {
   it("saves the reading level with the result, which a repeat keeps", async () => {
-    await saveBank({ targetLanguage: "ja" });
-    const { goal, user, plan } = await languageGoalFixture();
+    const { goal, user, plan } = await goalWithBank({ targetLanguage: "ja" });
     await prisma.goal.update({ data: { targetLanguage: "ja" }, where: { id: goal.id } });
     mockSession(user.id);
 
@@ -1159,7 +1158,7 @@ describe("a post-start level test", () => {
     });
 
     mockSession(userId);
-    await saveBank({ bank: { ...BANK, confirmations: CONFIRMATIONS } });
+    await setUpBank({ bank: { ...BANK, confirmations: CONFIRMATIONS }, goalId });
     const { attemptId, result } = await finishWithRightAnswers(goalId);
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     const rebuilt = await refreshGoalPlan({ goalId, mode: "forced", settleMissedDays: false });
@@ -1210,7 +1209,7 @@ describe("a post-start level test", () => {
     });
 
     mockSession(user.id);
-    await saveBank({ bank: { ...BANK, confirmations: CONFIRMATIONS } });
+    await setUpBank({ bank: { ...BANK, confirmations: CONFIRMATIONS }, goalId: goal.id });
 
     await prisma.skill.updateMany({
       data: { level: "beginner" },

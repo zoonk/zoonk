@@ -6,10 +6,9 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { getMemoryCacheTag } from "../cache/tags";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
-import { getSession } from "../users/get-session";
 import { eraseMemoryFactForSupport } from "./erase-memory-fact";
 
 async function writeExampleLine(userId: string) {
@@ -27,12 +26,6 @@ async function writeExampleLine(userId: string) {
       userId,
     },
   });
-}
-
-function mockAdminSession(userId: string) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
 }
 
 describe(eraseMemoryFactForSupport, () => {

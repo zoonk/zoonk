@@ -357,13 +357,8 @@ private struct LiveCallRun: View {
     ConversationLiveView(
       call: call, conversation: conversation, saving: saving,
       onEnd: {
-        // A reconnect's End ends the call, on what was said; a first call's, with nothing to save,
-        // goes back to its intro.
-        if call.phase == .connecting, !call.continuing {
-          call.cancel()
+        if call.endFromControl() {
           restart(callNow: false)
-        } else {
-          call.hangUp()
         }
       },
       onRetrySave: {

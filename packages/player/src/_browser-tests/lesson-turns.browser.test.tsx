@@ -22,11 +22,11 @@ function pictured({ alt, text, title }: typeof LOBES) {
   };
 }
 
-function shownScreen(): Element {
+function shownScreen(): HTMLElement {
   const screen = document.querySelector("[data-slot='lesson-screen']");
 
-  if (!screen) {
-    throw new Error("No lesson screen is showing.");
+  if (!(screen instanceof HTMLElement)) {
+    throw new TypeError("No lesson screen is showing.");
   }
 
   return screen;
@@ -47,11 +47,13 @@ describe("lessons that read like stories", () => {
 
       await press("ArrowRight");
       await expect.element(page.getByRole("heading", { name: "The frontal lobe" })).toBeVisible();
-      expect(shownScreen().getAnimations().length).toBeGreaterThan(0);
+      expect(shownScreen().dataset.turn).toBe("forward");
+      expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
 
       await press("ArrowLeft");
       await expect.element(page.getByRole("heading", { name: LOBES.title })).toBeVisible();
-      expect(shownScreen().getAnimations().length).toBeGreaterThan(0);
+      expect(shownScreen().dataset.turn).toBe("back");
+      expect(getComputedStyle(shownScreen()).animationName).not.toBe("none");
     });
   });
 
@@ -66,7 +68,7 @@ describe("lessons that read like stories", () => {
         .element(page.getByRole("heading", { name: LOBES.title }))
         .not.toBeInTheDocument();
 
-      expect(shownScreen().getAnimations()).toHaveLength(0);
+      expect(getComputedStyle(shownScreen()).animationName).toBe("none");
     });
   });
 

@@ -7,12 +7,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag, revalidateTag } from "next/cache";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
+import { mockAdminSession } from "../_test-utils/mock-session";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { finishCourseOutline } from "../library/curriculum/course-outline-state";
 import * as routeParams from "../navigation/decode-route-param";
-import { getSession } from "../users/get-session";
 import { getCourse } from "./get-course-by-slug";
 import { renameCourseForAdmin } from "./rename-course";
 
@@ -228,9 +228,7 @@ describe("the complete course route cache", () => {
         slug: legacySlug,
       });
 
-      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-        ReturnType<typeof getSession>
-      >);
+      mockAdminSession(admin.id);
 
       const params = { brandSlug: organization.slug, courseSlug: course.slug };
       const tag = getCourseRouteCacheTag(params);

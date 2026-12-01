@@ -1,5 +1,7 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setupWorkflowTests, teardownWorkflowTests } from "@workflow/vitest";
-import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { afterAll, vi } from "vitest";
 
 // Steps run outside a request: Next.js' request-bound helpers have nothing to act on here.
@@ -15,11 +17,21 @@ vi.mock("next/server", async (importOriginal) => ({
   after: vi.fn(),
 }));
 
-// Workflow tests bypass Next's instrumentation, which installs the test-disabled gateway.
-globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
+const dataDir = await mkdtemp(join(tmpdir(), "zoonk-workflow-test-"));
 
-await setupWorkflowTests({ cwd: import.meta.dirname });
+async function closeWorld() {
+  try {
+    await teardownWorkflowTests();
+  } finally {
+    await rm(dataDir, { force: true, recursive: true });
+  }
+}
 
-afterAll(async () => {
-  await teardownWorkflowTests();
-});
+try {
+  await setupWorkflowTests({ cwd: import.meta.dirname, dataDir });
+} catch (error) {
+  await closeWorld();
+  throw error;
+}
+
+afterAll(closeWorld);
