@@ -61,13 +61,13 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6Fields.Measure
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6FieldsPointsInner.Track
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf6Value as GeometryBoardContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentGeometryBoardValue as GeometryBoardContent
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
 val geometryBoardRenderer =
     ActivityRenderer(

@@ -83,8 +83,8 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOf1Content.Variant
-import com.zoonk.api.models.PlayableLibraryStepAnyOf1ContentMetersInner.GoodWhen
+import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentMetersInner.GoodWhen
 import kotlin.math.abs
 import kotlin.math.max
 

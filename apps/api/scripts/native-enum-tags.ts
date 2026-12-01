@@ -1,3 +1,5 @@
+import { type NativeDocument, nameNativeUnionBranches } from "./native-union-names";
+
 type Node = Record<string, unknown>;
 
 function object(value: unknown): value is Node {
@@ -26,32 +28,52 @@ function numericLiterals(value: unknown): value is Node[] {
   );
 }
 
-type Document = { components?: { schemas?: object; responses?: object }; paths?: object };
-
-function responseSchemas(document: Document, resolve: (value: unknown) => Node | undefined) {
+function responseSchemas(document: NativeDocument, resolve: Resolve) {
   const found = new Set<Node>();
 
   function visit(value: unknown) {
-    if (Array.isArray(value)) {
-      value.forEach((item) => visit(item));
-    } else if (object(value) && !found.has(value)) {
-      found.add(value);
+    const schema = resolve(value);
 
-      if (typeof value.$ref === "string") {
-        visit(resolve(value));
+    if (!schema || found.has(schema)) {
+      return;
+    }
+
+    found.add(schema);
+    visit(schema.items);
+    visit(schema.additionalProperties);
+
+    if (object(schema.properties)) {
+      Object.values(schema.properties).forEach((child) => visit(child));
+    }
+
+    for (const branches of [schema.oneOf, schema.anyOf, schema.allOf]) {
+      if (Array.isArray(branches)) {
+        branches.forEach((branch) => visit(branch));
       }
-
-      Object.values(value).forEach((item) => visit(item));
     }
   }
 
-  for (const node of nodes(document.paths)) {
-    if (node.responses) {
-      visit(node.responses);
+  function visitResponses(responses: unknown) {
+    for (const response of Object.values(object(responses) ? responses : {})) {
+      if (object(response) && object(response.content)) {
+        for (const media of Object.values(response.content)) {
+          if (object(media)) {
+            visit(media.schema);
+          }
+        }
+      }
     }
   }
 
-  visit(document.components?.responses);
+  for (const path of Object.values(document.paths ?? {})) {
+    for (const operation of Object.values(object(path) ? path : {})) {
+      if (object(operation)) {
+        visitResponses(operation.responses);
+      }
+    }
+  }
+
+  visitResponses(document.components?.responses);
   return found;
 }
 
@@ -158,7 +180,7 @@ function sharedPlainFields(fields: Branch[]) {
   );
 }
 
-function appendFallback(group: Group, tags: Set<Node>) {
+function appendFallback(group: Group, tags: Set<Node>, fallbackBranches: Set<Node>) {
   const { branches, keys, node, tag, variants } = group;
   const fields = branches.flat();
   const fallback = { enum: [...keys, "__unknown_api_union_tag__"], type: "string" };
@@ -196,7 +218,9 @@ function appendFallback(group: Group, tags: Set<Node>) {
 
   delete node.discriminator;
 
-  variants.push({ properties, required, type: "object" });
+  const branch = { properties, required, type: "object" };
+  variants.push(branch);
+  fallbackBranches.add(branch);
   return fallback;
 }
 
@@ -223,14 +247,44 @@ function projectEnums(
   }
 }
 
-/** A union branch must still reject another branch's tag, even when both have the same shape. */
-export function prepareNativeEnums(document: Document, platform: "apple" | "android") {
-  const schemas: Node = { ...document.components?.schemas };
-  const tags = new Set<Node>();
-  const fallbacks = new Set<Node>();
-  const enums: Node[] = [];
-  const groups = new Map<Node, Group>();
+function requiredOutside({ left, right }: { left: Node; right: Node }) {
+  const fields = right.properties;
 
+  return (
+    Array.isArray(left.required) &&
+    object(fields) &&
+    left.required.some((key) => typeof key === "string" && !Object.hasOwn(fields, key))
+  );
+}
+
+function exclusiveObjects(variants: unknown[], resolve: Resolve) {
+  const objects = variants.map((variant) => resolve(variant));
+
+  return objects.every(
+    (left) =>
+      left?.additionalProperties === false &&
+      objects.every(
+        (right) => left === right || (right !== undefined && requiredOutside({ left, right })),
+      ),
+  );
+}
+
+function openAppleResponses(responseNodes: Set<Node>, resolve: Resolve, groups: Map<Node, Group>) {
+  for (const node of responseNodes) {
+    if (Array.isArray(node.anyOf) && (groups.has(node) || exclusiveObjects(node.anyOf, resolve))) {
+      node.oneOf = node.anyOf;
+      delete node.anyOf;
+    }
+  }
+
+  for (const node of responseNodes) {
+    if (node.additionalProperties === false) {
+      delete node.additionalProperties;
+    }
+  }
+}
+
+function referenceResolver(schemas: Node) {
   function resolve(value: unknown): Node | undefined {
     if (!object(value)) {
       return;
@@ -241,7 +295,21 @@ export function prepareNativeEnums(document: Document, platform: "apple" | "andr
       : value;
   }
 
-  const responseNodes = responseSchemas(document, resolve);
+  return resolve;
+}
+
+function collectEnumsAndGroups({
+  document,
+  resolve,
+  responseNodes,
+}: {
+  document: NativeDocument;
+  resolve: Resolve;
+  responseNodes: Set<Node>;
+}) {
+  const enums: Node[] = [];
+  const groups = new Map<Node, Group>();
+  const studyDay = document.components?.schemas?.StudyDay;
 
   for (const node of nodes(document)) {
     if (numericLiterals(node.anyOf)) {
@@ -256,7 +324,7 @@ export function prepareNativeEnums(document: Document, platform: "apple" | "andr
     const variants = node.oneOf ?? node.anyOf;
 
     if (Array.isArray(variants) && responseNodes.has(node)) {
-      if (node === schemas.StudyDay) {
+      if (node === studyDay) {
         // Saved and unopened days share the fields Today displays. A saved day requires its ID.
         delete node.discriminator;
       } else {
@@ -270,13 +338,30 @@ export function prepareNativeEnums(document: Document, platform: "apple" | "andr
     }
   }
 
+  return { enums, groups };
+}
+
+export function prepareNativeEnums(document: NativeDocument, platform: "apple" | "android") {
+  const tags = new Set<Node>();
+  const fallbacks = new Set<Node>();
+  const fallbackBranches = new Set<Node>();
+  const resolve = referenceResolver(document.components?.schemas ?? {});
+  const responseNodes = responseSchemas(document, resolve);
+  const { enums, groups } = collectEnumsAndGroups({ document, resolve, responseNodes });
+
   reserveSiblingTags(groups, resolve);
 
   for (const group of groups.values()) {
-    const fallback = appendFallback(group, tags);
+    const fallback = appendFallback(group, tags, fallbackBranches);
     enums.push(fallback);
     fallbacks.add(fallback);
   }
 
   projectEnums(enums, fallbacks, tags, responseNodes, platform);
+
+  if (platform === "apple") {
+    openAppleResponses(responseNodes, resolve, groups);
+  }
+
+  nameNativeUnionBranches(document, fallbackBranches);
 }

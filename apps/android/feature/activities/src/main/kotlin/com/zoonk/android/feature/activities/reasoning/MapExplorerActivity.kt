@@ -69,9 +69,9 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf23FieldsPlacesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
 import kotlin.math.floor
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf23Value as MapExplorerContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
 
 val mapExplorerRenderer =
     ActivityRenderer(
@@ -80,7 +80,7 @@ val mapExplorerRenderer =
         showsData = { true },
     )
 
-private typealias Place = PlayableLibraryStepAnyOfContentOneOf23FieldsPlacesInner
+private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
 
 @Composable
 private fun MapExplorerActivity(props: ActivityProps) {
@@ -88,11 +88,11 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val fields = content.fields
     val question =
         when (val check = content.check) {
-            is com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue -> {
+            is com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue -> {
                 check.value.question
             }
 
-            is com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value -> {
+            is com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue -> {
                 check.value.question
             }
 
@@ -156,16 +156,16 @@ private fun MapExplorerActivity(props: ActivityProps) {
     }
 }
 
-internal fun mapLabelReferences(content: com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf23): String {
+internal fun mapLabelReferences(content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer): String {
     val checkReferences =
         when (val check = content.check) {
-            is com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue -> {
+            is com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue -> {
                 check.value.question +
                     " " +
                     check.value.options.joinToString(" ") { it.text }
             }
 
-            is com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value -> {
+            is com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue -> {
                 check.value.question
             }
 

@@ -5,6 +5,32 @@ import XCTest
 @testable import Zoonk
 
 final class StudyAPITests: XCTestCase {
+  func testCheckpointRefsKeepTheirKindWhenTheServerAddsFields() throws {
+    let decoder = JSONDecoder()
+    let mock = try decoder.decode(
+      Components.Schemas.StudyCheckpointRef.self,
+      from: Data(
+        #"{"kind":"boss","mock":true,"mockIdentity":{"day":1,"fullLength":true,"duration":90},"phase":null,"rematch":false}"#
+          .utf8))
+    let lesson = try decoder.decode(
+      Components.Schemas.StudyCheckpointRef.self,
+      from: Data(#"{"kind":"boss","mock":false,"phase":null,"rematch":false,"hint":"new"}"#.utf8))
+
+    guard case .mock(let checkpoint) = mock, case .lesson = lesson else {
+      return XCTFail("Expected the mock and lesson references")
+    }
+    XCTAssertEqual(checkpoint.mockIdentity.day, 1)
+  }
+
+  func testMalformedMockCheckpointDoesNotBecomeALessonCheckpoint() {
+    XCTAssertThrowsError(
+      try JSONDecoder().decode(
+        Components.Schemas.StudyCheckpoint.self,
+        from: Data(
+          #"{"call":false,"kind":"boss","mock":true,"passMark":75,"phase":null,"rematch":false,"timeLimitMinutes":null}"#
+            .utf8)))
+  }
+
   func testResendingARecordingKeepsItsAttemptID() async throws {
     let transport = StudyRecordingTransport()
     let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))

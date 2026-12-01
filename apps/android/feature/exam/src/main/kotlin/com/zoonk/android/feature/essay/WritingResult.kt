@@ -71,8 +71,8 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingPromptOutput
 import com.zoonk.api.models.WritingRangeOutput
-import com.zoonk.api.models.WritingResultOutputOneOf1
-import com.zoonk.api.models.WritingResultOutputOneOfCriteriaInner
+import com.zoonk.api.models.WritingResultOutputPoints
+import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
 
 /**
  * A graded written answer: with a scale, the range, its parts and the passage to rewrite; without
@@ -304,33 +304,33 @@ private fun WritingNextStep(
 
 /** A zeroed answer's next step, by the rule it broke: the notice's rule shows above it, so this says what to do. */
 @Composable
-private fun zeroStep(kind: WritingResultOutputOneOf1.ZeroKind?): Pair<String, String>? =
+private fun zeroStep(kind: WritingResultOutputPoints.ZeroKind?): Pair<String, String>? =
     when (kind) {
-        WritingResultOutputOneOf1.ZeroKind.UNKNOWN_DEFAULT_OPEN_API -> {
+        WritingResultOutputPoints.ZeroKind.UNKNOWN_DEFAULT_OPEN_API -> {
             null
         }
 
-        WritingResultOutputOneOf1.ZeroKind.BLANK -> {
+        WritingResultOutputPoints.ZeroKind.BLANK -> {
             stringResource(R.string.essay_zero_blank_title) to stringResource(R.string.essay_zero_blank_text)
         }
 
-        WritingResultOutputOneOf1.ZeroKind.OFF_TOPIC -> {
+        WritingResultOutputPoints.ZeroKind.OFF_TOPIC -> {
             stringResource(R.string.essay_zero_title) to stringResource(R.string.essay_zero_off_topic_text)
         }
 
-        WritingResultOutputOneOf1.ZeroKind.WRONG_FORM -> {
+        WritingResultOutputPoints.ZeroKind.WRONG_FORM -> {
             stringResource(R.string.essay_zero_wrong_form_title) to stringResource(R.string.essay_zero_wrong_form_text)
         }
 
-        WritingResultOutputOneOf1.ZeroKind.TOO_FEW_LINES -> {
+        WritingResultOutputPoints.ZeroKind.TOO_FEW_LINES -> {
             stringResource(R.string.essay_zero_too_few_lines_title) to stringResource(R.string.essay_zero_too_few_lines_text)
         }
 
-        WritingResultOutputOneOf1.ZeroKind.COPIED_SUPPORT -> {
+        WritingResultOutputPoints.ZeroKind.COPIED_SUPPORT -> {
             stringResource(R.string.essay_zero_copied_support_title) to stringResource(R.string.essay_zero_copied_support_text)
         }
 
-        WritingResultOutputOneOf1.ZeroKind.IDENTIFICATION -> {
+        WritingResultOutputPoints.ZeroKind.IDENTIFICATION -> {
             stringResource(R.string.essay_zero_identification_title) to stringResource(R.string.essay_zero_identification_text)
         }
 
@@ -351,26 +351,26 @@ private fun QuotedLine(
 }
 
 @Composable
-private fun levelName(level: WritingResultOutputOneOfCriteriaInner.Level): String {
+private fun levelName(level: WritingResultOutputLevelsCriteriaInner.Level): String {
     return stringResource(
         when (level) {
-            WritingResultOutputOneOfCriteriaInner.Level.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            WritingResultOutputOneOfCriteriaInner.Level.COMPLETE -> R.string.essay_level_complete
-            WritingResultOutputOneOfCriteriaInner.Level.STRONG -> R.string.essay_level_strong
-            WritingResultOutputOneOfCriteriaInner.Level.PARTIAL -> R.string.essay_level_partial
-            WritingResultOutputOneOfCriteriaInner.Level.MISSING -> R.string.essay_level_missing
+            WritingResultOutputLevelsCriteriaInner.Level.UNKNOWN_DEFAULT_OPEN_API -> return ""
+            WritingResultOutputLevelsCriteriaInner.Level.COMPLETE -> R.string.essay_level_complete
+            WritingResultOutputLevelsCriteriaInner.Level.STRONG -> R.string.essay_level_strong
+            WritingResultOutputLevelsCriteriaInner.Level.PARTIAL -> R.string.essay_level_partial
+            WritingResultOutputLevelsCriteriaInner.Level.MISSING -> R.string.essay_level_missing
         },
     )
 }
 
-private val WritingResultOutputOneOfCriteriaInner.Level.cells: Int
+private val WritingResultOutputLevelsCriteriaInner.Level.cells: Int
     get() =
         when (this) {
-            WritingResultOutputOneOfCriteriaInner.Level.UNKNOWN_DEFAULT_OPEN_API -> 0
-            WritingResultOutputOneOfCriteriaInner.Level.COMPLETE -> 4
-            WritingResultOutputOneOfCriteriaInner.Level.STRONG -> 3
-            WritingResultOutputOneOfCriteriaInner.Level.PARTIAL -> 2
-            WritingResultOutputOneOfCriteriaInner.Level.MISSING -> 0
+            WritingResultOutputLevelsCriteriaInner.Level.UNKNOWN_DEFAULT_OPEN_API -> 0
+            WritingResultOutputLevelsCriteriaInner.Level.COMPLETE -> 4
+            WritingResultOutputLevelsCriteriaInner.Level.STRONG -> 3
+            WritingResultOutputLevelsCriteriaInner.Level.PARTIAL -> 2
+            WritingResultOutputLevelsCriteriaInner.Level.MISSING -> 0
         }
 
 /** A criterion's points: what's sure in full, what the range leaves open in light. */
@@ -394,7 +394,7 @@ private fun RowMeter(
 
 /** A level as four small cells, so it reads at a glance and never by color alone: its name stands beside it. */
 @Composable
-private fun LevelCells(level: WritingResultOutputOneOfCriteriaInner.Level) {
+private fun LevelCells(level: WritingResultOutputLevelsCriteriaInner.Level) {
     val filled = MaterialTheme.colorScheme.tertiary
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {

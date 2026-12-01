@@ -20,11 +20,11 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf5Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf5FieldsTruthOneOfWorkingsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf5Value as GuessRevealContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf5FieldsTruth.PlayableLibraryStepAnyOfContentOneOf5FieldsTruthOneOf1Value as CitedTruth
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf5FieldsTruth.PlayableLibraryStepAnyOfContentOneOf5FieldsTruthOneOfValue as ComputedTruth
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruthComputedWorkingsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentGuessRevealValue as GuessRevealContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruth.PlayableLibraryStepActivityContentGuessRevealFieldsTruthCitedValue as CitedTruth
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruth.PlayableLibraryStepActivityContentGuessRevealFieldsTruthComputedValue as ComputedTruth
 
 val guessRevealRenderer =
     ActivityRenderer(
@@ -38,7 +38,7 @@ private fun GuessRevealActivity(props: ActivityProps) {
     val fields = (props.content as GuessRevealContent).value.fields
 
     ActivityGuessReveal(
-        scale = GuessScale(fields.min, fields.max, log = fields.scale == PlayableLibraryStepAnyOfContentOneOf5Fields.Scale.LOG),
+        scale = GuessScale(fields.min, fields.max, log = fields.scale == PlayableLibraryStepActivityContentGuessRevealFields.Scale.LOG),
         unit = fields.unit,
         guess = props.answer.numericValue,
         actual = props.expected.numericValue,
@@ -52,7 +52,7 @@ private fun GuessRevealActivity(props: ActivityProps) {
 }
 
 @Composable
-private fun GuessWorkings(workings: List<PlayableLibraryStepAnyOfContentOneOf5FieldsTruthOneOfWorkingsInner>) {
+private fun GuessWorkings(workings: List<PlayableLibraryStepActivityContentGuessRevealFieldsTruthComputedWorkingsInner>) {
     val locale = currentLocale()
 
     Surface(

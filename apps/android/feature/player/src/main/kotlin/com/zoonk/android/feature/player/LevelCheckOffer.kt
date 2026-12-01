@@ -21,28 +21,28 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.LibraryLessonCompletionPlacementOffer
-import com.zoonk.api.models.LibraryLessonCompletionPlacementOfferOneOf1
+import com.zoonk.api.models.LibraryLessonCompletionPlacementOfferLevelTestOut
 
 /** A level test-out names its level; the quick test takes none. */
 private val LibraryLessonCompletionPlacementOffer.level: String?
-    get() = (this as? LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferOneOf1Value)?.value?.level?.value
+    get() = (this as? LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferLevelTestOutValue)?.value?.level?.value
 
 /** Where the offer opens: the test of what the learner knows, or a level's test-out with that choice picked. */
 internal fun LibraryLessonCompletionPlacementOffer.route(): AppRoute? =
     when (this) {
-        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferOneOfValue -> {
+        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferQuickValue -> {
             AppRoute.PlacementTest(value.goalId.toString())
         }
 
-        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferOneOf1Value -> {
-            if (value.level == LibraryLessonCompletionPlacementOfferOneOf1.Level.UNKNOWN_DEFAULT_OPEN_API) {
+        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferLevelTestOutValue -> {
+            if (value.level == LibraryLessonCompletionPlacementOfferLevelTestOut.Level.UNKNOWN_DEFAULT_OPEN_API) {
                 null
             } else {
                 AppRoute.LevelTest(value.goalId.toString(), testOut = true)
             }
         }
 
-        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferOneOf2Value -> {
+        is LibraryLessonCompletionPlacementOffer.LibraryLessonCompletionPlacementOfferUnknownValue -> {
             null
         }
     }

@@ -449,11 +449,11 @@ struct AccountAPI {
   ) throws -> Components.Schemas.MeDeletion {
     switch (appleCredentials, emailCredentials) {
     case (.none, .none):
-      return .case1(.init())
+      return .MeDeletionEmpty(.init())
     case (.some(let credentials), .none):
-      return .case2(.init(appleCredentials: makeAppleRequestBody(credentials)))
+      return .MeDeletionAppleCredentials(.init(appleCredentials: makeAppleRequestBody(credentials)))
     case (.none, .some(let credentials)):
-      return .case3(
+      return .MeDeletionEmailCredentials(
         .init(
           emailCredentials: .init(
             email: credentials.email,

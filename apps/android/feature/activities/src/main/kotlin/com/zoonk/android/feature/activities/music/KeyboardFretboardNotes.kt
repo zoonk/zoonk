@@ -4,12 +4,12 @@ import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf6
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf30FieldsStart
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf6Value as NotesAnswerValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf30FieldsStart.PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf1Value as NotesTargetValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf30FieldsStart.PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOfValue as ChordTargetValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerNotes
+import com.zoonk.api.models.KeyboardTarget
+import com.zoonk.api.models.KeyboardTargetChord
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNotesValue as NotesAnswerValue
+import com.zoonk.api.models.KeyboardTarget.KeyboardTargetNotesValue as NotesTargetValue
+import com.zoonk.api.models.KeyboardTarget.KeyboardTargetChordValue as ChordTargetValue
 
 sealed interface NoteTarget {
     /** Its pitch classes, sorted, or none when a note isn't one. */
@@ -34,23 +34,23 @@ sealed interface NoteTarget {
     }
 
     companion object {
-        fun of(field: PlayableLibraryStepAnyOfContentOneOf30FieldsStart): NoteTarget? =
+        fun of(field: KeyboardTarget): NoteTarget? =
             when (field) {
                 is ChordTargetValue -> chordQuality(field.value.quality)?.let { Chord(field.value.root, it) }
                 is NotesTargetValue -> Notes(field.value.notes)
                 else -> null
             }
 
-        private fun chordQuality(quality: PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality): ChordQuality? =
+        private fun chordQuality(quality: KeyboardTargetChord.Quality): ChordQuality? =
             when (quality) {
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.UNKNOWN_DEFAULT_OPEN_API -> null
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.AUGMENTED -> ChordQuality.Augmented
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.DIMINISHED -> ChordQuality.Diminished
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.DOMINANT7 -> ChordQuality.Dominant7
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.MAJOR -> ChordQuality.Major
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.MAJOR7 -> ChordQuality.Major7
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.MINOR -> ChordQuality.Minor
-                PlayableLibraryStepAnyOfContentOneOf30FieldsStartOneOf.Quality.MINOR7 -> ChordQuality.Minor7
+                KeyboardTargetChord.Quality.UNKNOWN_DEFAULT_OPEN_API -> null
+                KeyboardTargetChord.Quality.AUGMENTED -> ChordQuality.Augmented
+                KeyboardTargetChord.Quality.DIMINISHED -> ChordQuality.Diminished
+                KeyboardTargetChord.Quality.DOMINANT7 -> ChordQuality.Dominant7
+                KeyboardTargetChord.Quality.MAJOR -> ChordQuality.Major
+                KeyboardTargetChord.Quality.MAJOR7 -> ChordQuality.Major7
+                KeyboardTargetChord.Quality.MINOR -> ChordQuality.Minor
+                KeyboardTargetChord.Quality.MINOR7 -> ChordQuality.Minor7
             }
     }
 }
@@ -170,6 +170,6 @@ object KeyboardFretboard {
 }
 
 fun notesAnswer(notes: List<String>): ActivityAnswer =
-    NotesAnswerValue(LessonStepAnswerOneOf3AnswerOneOf6(LessonStepAnswerOneOf3AnswerOneOf6.Kind.NOTES, notes))
+    NotesAnswerValue(LessonStepAnswerActivityAnswerNotes(LessonStepAnswerActivityAnswerNotes.Kind.NOTES, notes))
 
 val ActivityAnswer?.notes: List<String>? get() = (this as? NotesAnswerValue)?.value?.notes

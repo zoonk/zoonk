@@ -10,7 +10,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToLong
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf7Fields.Show as Trig
+import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.Show as Trig
 
 /** Main's `unit-circle-angle.ts`: angles in degrees, one turn from 0 to 360. */
 internal object UnitCircleAngle {

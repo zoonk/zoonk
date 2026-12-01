@@ -26,7 +26,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.util.UUID
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf11Value as LabeledDiagramContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 
 /** Main's activity fixtures with core's expected end state and value, from `pnpm --filter android fixtures:activities`. */
 object ActivityFixtures {
@@ -53,7 +53,7 @@ object ActivityFixtures {
     /** The learner's answer that reaches the expected end state: where both are written alike, a pattern template's solution, a pitch-class answer's notes, or a complete molecule with the expected atoms. */
     fun rightAnswer(name: String): ActivityAnswer? =
         when (val expected = expected(name)) {
-            is ActivityExpected.ActivityExpectedOneOfValue -> {
+            is ActivityExpected.ActivityExpectedUnknownValue -> {
                 null
             }
 

@@ -22,15 +22,15 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf10Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf10Fields.Statistic
+import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields.Statistic
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf10Value as ChartReaderContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentChartReaderValue as ChartReaderContent
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
-private typealias ChartFields = PlayableLibraryStepAnyOfContentOneOf10Fields
+private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFields
 
 val chartReaderRenderer =
     ActivityRenderer(

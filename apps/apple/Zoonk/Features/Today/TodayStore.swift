@@ -621,7 +621,7 @@ extension StudyBlockOpening {
     case .StudyBlockOpeningMock(let mock): mock.sessionId
     case .StudyBlockOpeningChallenge(let challenge): challenge.sessionId
     case .StudyBlockOpeningSession(let session): session.sessionId
-    case .StudyBlockOpeningToday, .StudyBlockOpeningChanged, .case13: nil
+    case .StudyBlockOpeningToday, .StudyBlockOpeningChanged, .StudyBlockOpeningUnknown: nil
     }
   }
 }
@@ -657,7 +657,7 @@ extension StudyDestination {
         patternID: pattern.patternId, sessionID: pattern.sessionId, blockID: pattern.blockId)
     case .StudyBlockOpeningToday:
       self = .today
-    case .StudyBlockOpeningChanged, .case13:
+    case .StudyBlockOpeningChanged, .StudyBlockOpeningUnknown:
       self = .changed
     }
   }

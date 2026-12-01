@@ -58,10 +58,10 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf20FieldsRowsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf20Value as PatternTableContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTableFieldsRowsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentPatternTableValue as PatternTableContent
 
-private typealias PatternRow = PlayableLibraryStepAnyOfContentOneOf20FieldsRowsInner
+private typealias PatternRow = PlayableLibraryStepActivityContentPatternTableFieldsRowsInner
 
 val patternTableRenderer =
     ActivityRenderer(

@@ -41,8 +41,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
-import com.zoonk.api.models.MistakePracticeAnswerInput.MistakePracticeAnswerInputAnyOf1Value as LessonInput
-import com.zoonk.api.models.MistakePracticeAnswerInput.MistakePracticeAnswerInputAnyOfValue as BankInput
+import com.zoonk.api.models.MistakePracticeAnswerInput.MistakePracticeAnswerInputStepValue as LessonInput
+import com.zoonk.api.models.MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue as BankInput
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MistakePracticeViewModelTest {

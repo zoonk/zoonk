@@ -59,7 +59,7 @@ import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf11Value as LabeledDiagramContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 
 val labeledDiagramRenderer =
     ActivityRenderer(

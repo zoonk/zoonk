@@ -44,12 +44,12 @@ import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf21FieldsLinesInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf21FieldsLinesInner.Speaker
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf21FieldsRepliesInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf21Value as DialogueContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDialogueSimulatorFieldsLinesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDialogueSimulatorFieldsLinesInner.Speaker
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDialogueSimulatorFieldsRepliesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentDialogueSimulatorValue as DialogueContent
 
-private typealias DialogueLine = PlayableLibraryStepAnyOfContentOneOf21FieldsLinesInner
+private typealias DialogueLine = PlayableLibraryStepActivityContentDialogueSimulatorFieldsLinesInner
 
 val dialogueSimulatorRenderer =
     ActivityRenderer(
@@ -173,7 +173,7 @@ private fun ChatLine(
 
 @Composable
 private fun ReplyContent(
-    reply: PlayableLibraryStepAnyOfContentOneOf21FieldsRepliesInner,
+    reply: PlayableLibraryStepActivityContentDialogueSimulatorFieldsRepliesInner,
     language: String,
     isChecked: Boolean,
 ) {

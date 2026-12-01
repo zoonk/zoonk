@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
 /** Every number written for a numeric answer uses the precision its rounding hint names, which core decides. */
 @RunWith(AndroidJUnit4::class)

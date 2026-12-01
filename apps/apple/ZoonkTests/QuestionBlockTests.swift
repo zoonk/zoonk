@@ -295,11 +295,13 @@ final class PracticeModelTests: XCTestCase {
   func testAnswersReachTheGeneratedInputs() throws {
     let input: Components.Schemas.QuestionAnswer = try PracticeJSON.recode(
       PracticeAnswer.number(2.5))
-    XCTAssertEqual(input.value3?.number, 2.5)
+    XCTAssertEqual(
+      String(decoding: try JSONEncoder().encode(input), as: UTF8.self), #"{"number":2.5}"#)
 
     let choice: Components.Schemas.ChoiceAnswer = try PracticeJSON.recode(
       PracticeAnswer.trueFalse(false))
-    XCTAssertEqual(choice.value3?.isTrue, false)
+    XCTAssertEqual(
+      String(decoding: try JSONEncoder().encode(choice), as: UTF8.self), #"{"isTrue":false}"#)
   }
 
   func testSelectAllAndCountsDecode() throws {

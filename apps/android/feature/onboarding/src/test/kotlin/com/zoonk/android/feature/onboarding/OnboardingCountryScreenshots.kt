@@ -35,7 +35,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalContentCountry
-import com.zoonk.api.models.GoalUnderstandingOneOf
+import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.LearningProfileSuggestedInner
 import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.OnboardingContentCountry
@@ -92,8 +92,8 @@ class OnboardingCountryScreenshots {
             ),
         )
 
-    private fun review(): GoalUnderstandingOneOf {
-        val understanding: GoalUnderstandingOneOf = ApiJson.decodeFromString(goalsUnderstanding(title = "Declarar o imposto de renda"))
+    private fun review(): GoalUnderstandingGoals {
+        val understanding: GoalUnderstandingGoals = ApiJson.decodeFromString(goalsUnderstanding(title = "Declarar o imposto de renda"))
         val goal =
             understanding.goals.single().let {
                 it.copy(

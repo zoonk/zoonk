@@ -137,8 +137,8 @@ struct LessonPlayerAPI: Sendable {
     switch output {
     case .ok(let response):
       switch try response.body.json {
-      case .case4: throw APIError.unavailable
-      case .case1(let ready):
+      case .PlayableLibraryLessonResponseUnknown: throw APIError.unavailable
+      case .PlayableLibraryLessonResponseReady(let ready):
         let lesson = ready.lesson
         return .ready(
           PlayableLesson(
@@ -148,13 +148,13 @@ struct LessonPlayerAPI: Sendable {
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
             resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved))
-      case .case2(let outline):
+      case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
           LessonOutline(
             id: lesson.id, title: lesson.title, description: lesson.description,
             estimatedMinutes: lesson.estimatedMinutes))
-      case .case3(let outline):
+      case .PlayableLibraryLessonResponseSessionRequired(let outline):
         let lesson = outline.lesson
         return .sessionRequired(
           LessonOutline(
@@ -314,12 +314,14 @@ struct LessonPlayerAPI: Sendable {
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {
-            case .case1(let offer):
+            case .LibraryLessonCompletionPlacementOfferQuick(let offer):
               LevelCheckOffer(goalId: offer.goalId, kind: .quick)
-            case .case2(let offer) where offer.level != .unrecognized:
+            case .LibraryLessonCompletionPlacementOfferLevelTestOut(let offer)
+            where offer.level != .unrecognized:
               LevelCheckOffer(
                 goalId: offer.goalId, kind: .levelTestOut, level: offer.level.rawValue)
-            case .case2, .case3:
+            case .LibraryLessonCompletionPlacementOfferLevelTestOut,
+              .LibraryLessonCompletionPlacementOfferUnknown:
               nil
             }
           }))

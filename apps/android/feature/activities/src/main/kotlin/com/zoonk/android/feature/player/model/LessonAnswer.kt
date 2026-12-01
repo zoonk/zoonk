@@ -6,18 +6,18 @@ import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonRunAnswerResult
 import com.zoonk.api.models.LessonStepAnswer
-import com.zoonk.api.models.LessonStepAnswerOneOf
-import com.zoonk.api.models.LessonStepAnswerOneOf1
-import com.zoonk.api.models.LessonStepAnswerOneOf10
-import com.zoonk.api.models.LessonStepAnswerOneOf2
-import com.zoonk.api.models.LessonStepAnswerOneOf3
-import com.zoonk.api.models.LessonStepAnswerOneOf4
-import com.zoonk.api.models.LessonStepAnswerOneOf5
-import com.zoonk.api.models.LessonStepAnswerOneOf6
-import com.zoonk.api.models.LessonStepAnswerOneOf7
-import com.zoonk.api.models.LessonStepAnswerOneOf7UserPairsInner
-import com.zoonk.api.models.LessonStepAnswerOneOf8
-import com.zoonk.api.models.LessonStepAnswerOneOf9
+import com.zoonk.api.models.LessonStepAnswerCheck
+import com.zoonk.api.models.LessonStepAnswerTypedAnswer
+import com.zoonk.api.models.LessonStepAnswerTranslation
+import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
+import com.zoonk.api.models.LessonStepAnswerActivity
+import com.zoonk.api.models.LessonStepAnswerChallenge
+import com.zoonk.api.models.LessonStepAnswerFillBlank
+import com.zoonk.api.models.LessonStepAnswerListening
+import com.zoonk.api.models.LessonStepAnswerMatchColumns
+import com.zoonk.api.models.LessonStepAnswerMatchColumnsUserPairsInner
+import com.zoonk.api.models.LessonStepAnswerMultipleChoice
+import com.zoonk.api.models.LessonStepAnswerReading
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LessonStepCheckResultCorrectionsInner
@@ -115,60 +115,60 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
         }
 
         is LessonAnswer.Check -> {
-            LessonStepAnswer.LessonStepAnswerOneOfValue(LessonStepAnswerOneOf(LessonStepAnswerOneOf.Kind.CHECK, optionId))
+            LessonStepAnswer.LessonStepAnswerCheckValue(LessonStepAnswerCheck(LessonStepAnswerCheck.Kind.CHECK, optionId))
         }
 
         is LessonAnswer.Typed -> {
-            LessonStepAnswer.LessonStepAnswerOneOf1Value(
-                LessonStepAnswerOneOf1(LessonStepAnswerOneOf1.Kind.TYPED_ANSWER, text.trim()),
+            LessonStepAnswer.LessonStepAnswerTypedAnswerValue(
+                LessonStepAnswerTypedAnswer(LessonStepAnswerTypedAnswer.Kind.TYPED_ANSWER, text.trim()),
             )
         }
 
         is LessonAnswer.Spoken -> {
-            LessonStepAnswer.LessonStepAnswerOneOf2Value(
-                LessonStepAnswerOneOf2(LessonStepAnswerOneOf2.Kind.SPOKEN_ANSWER, text.trim()),
+            LessonStepAnswer.LessonStepAnswerSpokenAnswerValue(
+                LessonStepAnswerSpokenAnswer(LessonStepAnswerSpokenAnswer.Kind.SPOKEN_ANSWER, text.trim()),
             )
         }
 
         is LessonAnswer.Activity -> {
-            LessonStepAnswer.LessonStepAnswerOneOf3Value(LessonStepAnswerOneOf3(answer, LessonStepAnswerOneOf3.Kind.ACTIVITY))
+            LessonStepAnswer.LessonStepAnswerActivityValue(LessonStepAnswerActivity(answer, LessonStepAnswerActivity.Kind.ACTIVITY))
         }
 
         is LessonAnswer.Challenge -> {
-            LessonStepAnswer.LessonStepAnswerOneOf4Value(LessonStepAnswerOneOf4(choiceIds, LessonStepAnswerOneOf4.Kind.CHALLENGE))
+            LessonStepAnswer.LessonStepAnswerChallengeValue(LessonStepAnswerChallenge(choiceIds, LessonStepAnswerChallenge.Kind.CHALLENGE))
         }
 
         is LessonAnswer.FillBlank -> {
-            LessonStepAnswer.LessonStepAnswerOneOf5Value(LessonStepAnswerOneOf5(LessonStepAnswerOneOf5.Kind.FILL_BLANK, userAnswers))
+            LessonStepAnswer.LessonStepAnswerFillBlankValue(LessonStepAnswerFillBlank(LessonStepAnswerFillBlank.Kind.FILL_BLANK, userAnswers))
         }
 
         is LessonAnswer.Listening -> {
-            LessonStepAnswer.LessonStepAnswerOneOf6Value(LessonStepAnswerOneOf6(arrangedWords, LessonStepAnswerOneOf6.Kind.LISTENING))
+            LessonStepAnswer.LessonStepAnswerListeningValue(LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING))
         }
 
         is LessonAnswer.MatchColumns -> {
-            LessonStepAnswer.LessonStepAnswerOneOf7Value(
-                LessonStepAnswerOneOf7(
-                    LessonStepAnswerOneOf7.Kind.MATCH_COLUMNS,
+            LessonStepAnswer.LessonStepAnswerMatchColumnsValue(
+                LessonStepAnswerMatchColumns(
+                    LessonStepAnswerMatchColumns.Kind.MATCH_COLUMNS,
                     mistakes.toLong(),
-                    pairs.map { (left, right) -> LessonStepAnswerOneOf7UserPairsInner(left, right) },
+                    pairs.map { (left, right) -> LessonStepAnswerMatchColumnsUserPairsInner(left, right) },
                 ),
             )
         }
 
         is LessonAnswer.MultipleChoice -> {
-            LessonStepAnswer.LessonStepAnswerOneOf8Value(
-                LessonStepAnswerOneOf8(LessonStepAnswerOneOf8.Kind.MULTIPLE_CHOICE, optionId),
+            LessonStepAnswer.LessonStepAnswerMultipleChoiceValue(
+                LessonStepAnswerMultipleChoice(LessonStepAnswerMultipleChoice.Kind.MULTIPLE_CHOICE, optionId),
             )
         }
 
         is LessonAnswer.Reading -> {
-            LessonStepAnswer.LessonStepAnswerOneOf9Value(LessonStepAnswerOneOf9(arrangedWords, LessonStepAnswerOneOf9.Kind.READING))
+            LessonStepAnswer.LessonStepAnswerReadingValue(LessonStepAnswerReading(arrangedWords, LessonStepAnswerReading.Kind.READING))
         }
 
         is LessonAnswer.Translation -> {
-            LessonStepAnswer.LessonStepAnswerOneOf10Value(
-                LessonStepAnswerOneOf10(LessonStepAnswerOneOf10.Kind.TRANSLATION, optionId),
+            LessonStepAnswer.LessonStepAnswerTranslationValue(
+                LessonStepAnswerTranslation(LessonStepAnswerTranslation.Kind.TRANSLATION, optionId),
             )
         }
     }
@@ -188,35 +188,35 @@ fun LessonStepAnswerOutput.toLessonAnswer(): LessonAnswer? {
 
 fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
     when (this) {
-        is LessonStepAnswer.LessonStepAnswerOneOfValue -> {
+        is LessonStepAnswer.LessonStepAnswerCheckValue -> {
             LessonAnswer.Check(value.optionId)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf1Value -> {
+        is LessonStepAnswer.LessonStepAnswerTypedAnswerValue -> {
             LessonAnswer.Typed(value.text)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf2Value -> {
+        is LessonStepAnswer.LessonStepAnswerSpokenAnswerValue -> {
             LessonAnswer.Spoken(value.text)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf3Value -> {
+        is LessonStepAnswer.LessonStepAnswerActivityValue -> {
             LessonAnswer.Activity(value.answer)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf4Value -> {
+        is LessonStepAnswer.LessonStepAnswerChallengeValue -> {
             LessonAnswer.Challenge(value.choiceIds)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf5Value -> {
+        is LessonStepAnswer.LessonStepAnswerFillBlankValue -> {
             LessonAnswer.FillBlank(value.userAnswers)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf6Value -> {
+        is LessonStepAnswer.LessonStepAnswerListeningValue -> {
             LessonAnswer.Listening(value.arrangedWords)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf7Value -> {
+        is LessonStepAnswer.LessonStepAnswerMatchColumnsValue -> {
             LessonAnswer.MatchColumns(
                 value.userPairs.map {
                     it.left to it.right
@@ -225,15 +225,15 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
             )
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf8Value -> {
+        is LessonStepAnswer.LessonStepAnswerMultipleChoiceValue -> {
             LessonAnswer.MultipleChoice(value.selectedOptionId)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf9Value -> {
+        is LessonStepAnswer.LessonStepAnswerReadingValue -> {
             LessonAnswer.Reading(value.arrangedWords)
         }
 
-        is LessonStepAnswer.LessonStepAnswerOneOf10Value -> {
+        is LessonStepAnswer.LessonStepAnswerTranslationValue -> {
             LessonAnswer.Translation(value.selectedOptionId)
         }
     }

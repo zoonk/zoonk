@@ -2,7 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf11Value as LabeledDiagramContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 
 /** Core's picture wait, which covers the drawing's retries. */
 private const val PICTURE_WAIT_MS = 300_000L

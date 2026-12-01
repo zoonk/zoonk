@@ -43,7 +43,7 @@ import com.zoonk.android.ui.components.missingDays
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputOneOf9
+import com.zoonk.api.models.OnboardingAnswerInputSchedule
 import com.zoonk.api.models.OnboardingPlanReadiness
 import com.zoonk.api.models.OnboardingTimeChoicesInner
 import com.zoonk.api.models.PlanTimeAdvice
@@ -250,10 +250,10 @@ private fun ColumnScope.ScheduleTime(
         onContinue = {
             val time = minutes ?: return@StepForm
             vm.answer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf9Value(
-                    OnboardingAnswerInputOneOf9(
+                OnboardingAnswerInput.OnboardingAnswerInputScheduleValue(
+                    OnboardingAnswerInputSchedule(
                         dailyMinutes = time.toLong(),
-                        question = OnboardingAnswerInputOneOf9.Question.SCHEDULE,
+                        question = OnboardingAnswerInputSchedule.Question.SCHEDULE,
                         studyDays = days.takeIf { it.size < EVERY_DAY.size }?.map(Int::toLong),
                         timeZone = TimeZone.getDefault().id,
                         weekendMinutes = weekend?.toLong(),

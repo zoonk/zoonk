@@ -59,10 +59,12 @@ export const toleranceSchema = z
 
 export const namedValueSchema = z.object({ name: identifierSchema, value: z.number() }).strict();
 
-export const activityDataSchema = z.union([
-  z.object({ isExample: z.literal(true) }).strict(),
-  z.object({ source: citationSchema }).strict(),
-]);
+export const activityDataSchema = z
+  .union([
+    z.object({ isExample: z.literal(true) }).strict(),
+    z.object({ source: citationSchema }).strict(),
+  ])
+  .meta({ id: "ActivityData" });
 
 const checkTargetShape = {
   inputs: z.array(namedValueSchema).optional(),
@@ -98,11 +100,9 @@ const interactionCheckSchema = z
   .object({ explanation: explanationSchema, kind: z.literal("interaction") })
   .strict();
 
-export const activityCheckSchema = z.discriminatedUnion("kind", [
-  choiceCheckSchema,
-  interactionCheckSchema,
-  numericCheckSchema,
-]);
+export const activityCheckSchema = z
+  .discriminatedUnion("kind", [choiceCheckSchema, interactionCheckSchema, numericCheckSchema])
+  .meta({ id: "ActivityCheck" });
 
 export type ActivityCheck = z.infer<typeof activityCheckSchema>;
 export type ActivityCheckKind = ActivityCheck["kind"];

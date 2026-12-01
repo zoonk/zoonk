@@ -353,15 +353,15 @@ private fun ReadyNow(
 ) {
     val (label, open) =
         when (alternative) {
-            is ReadyAlternative.ReadyAlternativeOneOf2Value -> {
+            is ReadyAlternative.ReadyAlternativeUnknownValue -> {
                 return
             }
 
-            is ReadyAlternative.ReadyAlternativeOneOfValue -> {
+            is ReadyAlternative.ReadyAlternativeLessonValue -> {
                 alternative.value.title to { exits.replace(AppRoute.Lesson(alternative.value.lessonId.toString())) }
             }
 
-            is ReadyAlternative.ReadyAlternativeOneOf1Value -> {
+            is ReadyAlternative.ReadyAlternativeReviewValue -> {
                 val skills = alternative.value.dueSkills.toInt()
                 pluralStringResource(R.plurals.player_review_ideas, skills, count(skills)) to { exits.replace(AppRoute.Today) }
             }

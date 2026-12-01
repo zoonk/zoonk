@@ -9,7 +9,7 @@ enum AppSheet: Hashable, Identifiable {
   case signIn
   case subscription
   /// Over the screen, above its panes, so a resize never takes it away.
-  case practiceCall(Components.Schemas.TutorToolOffer.Case4Payload)
+  case practiceCall(Components.Schemas.TutorToolOfferConversationCall)
   /// The buddy's panel an Ask button opens, over the screen for the same reason.
   case tutor(TutorScope, quote: String?)
 

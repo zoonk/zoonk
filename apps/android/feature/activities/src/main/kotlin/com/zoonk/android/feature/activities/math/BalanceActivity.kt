@@ -73,12 +73,12 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf3Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentBalanceFields
 import kotlin.math.PI
 import kotlin.math.sin
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf3Value as BalanceContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentBalanceValue as BalanceContent
 
-private typealias BalanceFields = PlayableLibraryStepAnyOfContentOneOf3Fields
+private typealias BalanceFields = PlayableLibraryStepActivityContentBalanceFields
 
 val balanceRenderer =
     ActivityRenderer(

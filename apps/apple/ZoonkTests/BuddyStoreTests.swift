@@ -270,7 +270,8 @@ final class BuddyDayOpeningTests: XCTestCase {
       missions: [
         .init(
           done: 0, kind: .somethingNew,
-          opens: .init(value1: .case1(.init(blockId: "b1", kind: .block))), status: .todo, total: 1)
+          opens: .init(value1: .StudyMissionOpensBlock(.init(blockId: "b1", kind: .block))),
+          status: .todo, total: 1)
       ])
     let dependencies = AppDependencies(
       clients: APIClientFactory(

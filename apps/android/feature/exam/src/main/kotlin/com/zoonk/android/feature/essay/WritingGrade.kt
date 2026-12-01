@@ -3,12 +3,12 @@ package com.zoonk.android.feature.essay
 import androidx.compose.runtime.Immutable
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WritingResultOutput
-import com.zoonk.api.models.WritingResultOutputOneOf1
-import com.zoonk.api.models.WritingResultOutputOneOf1RowsInner
-import com.zoonk.api.models.WritingResultOutputOneOfCriteriaInner
-import com.zoonk.api.models.WritingResultOutputOneOfErrorsInner
-import com.zoonk.api.models.WritingResultOutputOneOfNextStep
-import com.zoonk.api.models.WritingResultOutputOneOfProgress
+import com.zoonk.api.models.WritingResultOutputPoints
+import com.zoonk.api.models.WritingResultOutputPointsRowsInner
+import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
+import com.zoonk.api.models.WritingResultOutputLevelsErrorsInner
+import com.zoonk.api.models.WritingResultOutputLevelsNextStep
+import com.zoonk.api.models.WritingResultOutputLevelsProgress
 
 /**
  * A graded written answer, one shape for both of the API's kinds: [points] is there only when the
@@ -17,11 +17,11 @@ import com.zoonk.api.models.WritingResultOutputOneOfProgress
  */
 @Immutable
 data class WritingGrade(
-    val criteria: List<WritingResultOutputOneOfCriteriaInner>,
-    val errors: List<WritingResultOutputOneOfErrorsInner>,
+    val criteria: List<WritingResultOutputLevelsCriteriaInner>,
+    val errors: List<WritingResultOutputLevelsErrorsInner>,
     val ignoredFrom: Int?,
-    val nextStep: WritingResultOutputOneOfNextStep?,
-    val progress: WritingResultOutputOneOfProgress?,
+    val nextStep: WritingResultOutputLevelsNextStep?,
+    val progress: WritingResultOutputLevelsProgress?,
     val points: WritingPoints?,
     /** The server's count of the sent text's lines; older grades leave it out. */
     val estimatedLines: Int? = null,
@@ -36,11 +36,11 @@ data class WritingPoints(
     val content: WritingRangeOutput,
     /** Positive: what language errors take away. */
     val deduction: WritingRangeOutput,
-    val rows: List<WritingResultOutputOneOf1RowsInner>,
+    val rows: List<WritingResultOutputPointsRowsInner>,
     /** The notice's rule that zeroed the answer, in its words. */
     val zeroReason: String?,
     /** Which rule zeroed it; older answers leave it out. */
-    val zeroKind: WritingResultOutputOneOf1.ZeroKind? = null,
+    val zeroKind: WritingResultOutputPoints.ZeroKind? = null,
     /** How many decimals this scale shows. */
     val decimals: Int,
 )
@@ -54,7 +54,7 @@ sealed interface NextStep {
 
     data class Zero(
         val text: String,
-        val zeroKind: WritingResultOutputOneOf1.ZeroKind?,
+        val zeroKind: WritingResultOutputPoints.ZeroKind?,
     ) : NextStep
 
     data class Criterion(
@@ -68,15 +68,15 @@ sealed interface NextStep {
 /** With points, full marks on every row; with levels, every criterion complete. */
 private fun WritingGrade.isComplete(): Boolean =
     points?.let { points -> points.zeroReason == null && points.rows.all { (it.range?.low ?: it.earned) >= it.max } }
-        ?: criteria.all { it.level == WritingResultOutputOneOfCriteriaInner.Level.COMPLETE }
+        ?: criteria.all { it.level == WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
 
 /** The answer broke a rule that scores it zero, whatever its criteria say. */
 val WritingGrade.zeroed: Boolean
-    get() = nextStep?.kind == WritingResultOutputOneOfNextStep.Kind.ZERO || points?.zeroReason != null
+    get() = nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.ZERO || points?.zeroReason != null
 
 /** Too short to grade, or zeroed by a rule: its criteria weren't read. */
 val WritingGrade.turnedBack: Boolean
-    get() = zeroed || nextStep?.kind == WritingResultOutputOneOfNextStep.Kind.SHORT
+    get() = zeroed || nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT
 
 /**
  * The one thing to work on next. "Nothing left" only when every criterion is complete and every
@@ -89,12 +89,12 @@ fun WritingGrade.nextStep(text: String): NextStep {
     if (zeroed) {
         return NextStep.Zero(step?.text.orEmpty(), points?.zeroKind)
     }
-    if (step?.kind == WritingResultOutputOneOfNextStep.Kind.SHORT) return NextStep.Short
-    if (step?.kind == WritingResultOutputOneOfNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
+    if (step?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT) return NextStep.Short
+    if (step?.kind == WritingResultOutputLevelsNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
     if (step == null) {
         if (isComplete()) return NextStep.Done
         // Answers graded before the grader always named a step: the first criterion short of complete.
-        val criterion = criteria.firstOrNull { it.level != WritingResultOutputOneOfCriteriaInner.Level.COMPLETE }
+        val criterion = criteria.firstOrNull { it.level != WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
         return NextStep.Criterion(criterion?.name, criterion?.comment.orEmpty(), quote = null, example = null)
     }
     return NextStep.Criterion(
@@ -107,11 +107,11 @@ fun WritingGrade.nextStep(text: String): NextStep {
 
 fun WritingResultOutput.toGrade(): WritingGrade? =
     when (this) {
-        is WritingResultOutput.WritingResultOutputOneOf2Value -> {
+        is WritingResultOutput.WritingResultOutputUnknownValue -> {
             null
         }
 
-        is WritingResultOutput.WritingResultOutputOneOfValue -> {
+        is WritingResultOutput.WritingResultOutputLevelsValue -> {
             WritingGrade(
                 value.criteria,
                 value.errors,
@@ -123,7 +123,7 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
             )
         }
 
-        is WritingResultOutput.WritingResultOutputOneOf1Value -> {
+        is WritingResultOutput.WritingResultOutputPointsValue -> {
             WritingGrade(
                 value.criteria,
                 value.errors,

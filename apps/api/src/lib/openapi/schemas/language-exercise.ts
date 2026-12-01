@@ -70,4 +70,6 @@ const serializedStepResourceShape = {
   wordBankOptions: z.array(wordBankOptionSchema),
 };
 
-export const serializedStepSchema = exerciseContentWith(serializedStepResourceShape);
+export const serializedStepSchema = exerciseContentWith(serializedStepResourceShape).meta({
+  id: "LessonExercise",
+});

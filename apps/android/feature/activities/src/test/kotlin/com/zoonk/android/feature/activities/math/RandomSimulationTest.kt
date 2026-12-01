@@ -3,19 +3,19 @@ package com.zoonk.android.feature.activities.math
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.hashSeed
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf8Value as RandomSimulationContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1Value as SamplingFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOfValue as ChanceFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentRandomSimulationValue as RandomSimulationContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingValue as SamplingFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceValue as ChanceFields
 
 /** Expected values are what main's `chance.ts`, `sampling.ts` and core's chances return, from main's own seeds. */
 class RandomSimulationTest {
     private fun fields(fixture: String) = (ActivityFixtures.content(fixture) as RandomSimulationContent).value.fields
 
-    private fun seedOf(fields: PlayableLibraryStepAnyOfContentOneOf8Fields) =
-        seedText(ApiJson.encodeToJsonElement(PlayableLibraryStepAnyOfContentOneOf8Fields.serializer(), fields))
+    private fun seedOf(fields: PlayableLibraryStepActivityContentRandomSimulationFields) =
+        seedText(ApiJson.encodeToJsonElement(PlayableLibraryStepActivityContentRandomSimulationFields.serializer(), fields))
 
     private fun model(json: String) = ApiJson.decodeFromString(ChanceModel.serializer(), json)
 

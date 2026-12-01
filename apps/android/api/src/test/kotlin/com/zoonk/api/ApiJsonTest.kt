@@ -2,7 +2,7 @@ package com.zoonk.api
 
 import com.zoonk.api.models.AnytimeMockInput
 import com.zoonk.api.models.AnytimeMockInputShape
-import com.zoonk.api.models.AnytimeMockInputShapeAnyOf
+import com.zoonk.api.models.AnytimeMockInputShapePractice
 import com.zoonk.api.models.ItemSetListening
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
@@ -23,8 +23,8 @@ class ApiJsonTest {
 
     @Test
     fun aMissionStillOpensPronunciationWhenOtherKindsHaveTheSameShape() {
-        val opens = ApiJson.decodeFromString<StudyMissionOpens>("""{"kind":"pronunciation"}""")
-        assertTrue(opens is StudyMissionOpens.StudyMissionOpensOneOf1Value)
+        val opens = ApiJson.decodeFromString<StudyMissionOpens>("""{"kind":"pronunciation","estimatedMinutes":5}""")
+        assertTrue(opens is StudyMissionOpens.StudyMissionOpensPronunciationValue)
     }
 
     @Test
@@ -75,8 +75,8 @@ class ApiJsonTest {
     @Test
     fun aBodyKeepsTheNullsItsContractRequiresAndLeavesOutWhatItDoesNotSet() {
         val half =
-            AnytimeMockInputShape.AnytimeMockInputShapeAnyOfValue(
-                AnytimeMockInputShapeAnyOf(area = null, day = null, kind = AnytimeMockInputShapeAnyOf.Kind.HALF),
+            AnytimeMockInputShape.AnytimeMockInputShapePracticeValue(
+                AnytimeMockInputShapePractice(area = null, day = null, kind = AnytimeMockInputShapePractice.Kind.HALF),
             )
         assertEquals(
             """{"shape":{"area":null,"day":null,"kind":"half"}}""",

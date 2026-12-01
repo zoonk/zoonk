@@ -76,14 +76,14 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.api.models.GoalUnderstandingOneOf
+import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingDraftEditOneOf
-import com.zoonk.api.models.OnboardingDraftEditOneOf1
-import com.zoonk.api.models.OnboardingDraftEditOneOf2
-import com.zoonk.api.models.OnboardingDraftEditOneOf3
-import com.zoonk.api.models.OnboardingDraftEditOneOf4
-import com.zoonk.api.models.OnboardingDraftEditOneOf5
+import com.zoonk.api.models.OnboardingDraftEditContentCountry
+import com.zoonk.api.models.OnboardingDraftEditName
+import com.zoonk.api.models.OnboardingDraftEditTargetDate
+import com.zoonk.api.models.OnboardingDraftEditDetails
+import com.zoonk.api.models.OnboardingDraftEditTargetRegion
+import com.zoonk.api.models.OnboardingDraftEditStudyTime
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
@@ -93,7 +93,7 @@ import java.time.LocalTime
 @Composable
 internal fun ColumnScope.UnderstoodScreen(
     goal: String,
-    understanding: GoalUnderstandingOneOf,
+    understanding: GoalUnderstandingGoals,
     activeGoalsLeft: Long?,
     timeZone: String,
     material: List<OnboardingDraftSource>,
@@ -558,31 +558,31 @@ private fun draftEdit(
 ): OnboardingDraftEdit =
     when (field) {
         EditableField.StudyTime -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOf5Value(OnboardingDraftEditOneOf5(OnboardingDraftEditOneOf5.Field.STUDY_TIME, value))
+            OnboardingDraftEdit.OnboardingDraftEditStudyTimeValue(OnboardingDraftEditStudyTime(OnboardingDraftEditStudyTime.Field.STUDY_TIME, value))
         }
 
         EditableField.ContentCountry -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOfValue(
-                OnboardingDraftEditOneOf(OnboardingDraftEditOneOf.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
+                OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
             )
         }
 
         EditableField.TargetRegion -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOf4Value(
-                OnboardingDraftEditOneOf4(OnboardingDraftEditOneOf4.Field.TARGET_REGION, goal.toLong(), value.ifEmpty { null }),
+            OnboardingDraftEdit.OnboardingDraftEditTargetRegionValue(
+                OnboardingDraftEditTargetRegion(OnboardingDraftEditTargetRegion.Field.TARGET_REGION, goal.toLong(), value.ifEmpty { null }),
             )
         }
 
         EditableField.DisplayName -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOf1Value(
-                OnboardingDraftEditOneOf1(OnboardingDraftEditOneOf1.Field.DISPLAY_NAME, goal.toLong(), value),
+            OnboardingDraftEdit.OnboardingDraftEditNameValue(
+                OnboardingDraftEditName(OnboardingDraftEditName.Field.DISPLAY_NAME, goal.toLong(), value),
             )
         }
 
         EditableField.TargetDate -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOf2Value(
-                OnboardingDraftEditOneOf2(
-                    OnboardingDraftEditOneOf2.Field.TARGET_DATE,
+            OnboardingDraftEdit.OnboardingDraftEditTargetDateValue(
+                OnboardingDraftEditTargetDate(
+                    OnboardingDraftEditTargetDate.Field.TARGET_DATE,
                     goal.toLong(),
                     LocalDate.parse(value).toKotlinLocalDate(),
                 ),
@@ -590,8 +590,8 @@ private fun draftEdit(
         }
 
         else -> {
-            OnboardingDraftEdit.OnboardingDraftEditOneOf3Value(
-                OnboardingDraftEditOneOf3(OnboardingDraftEditOneOf3.Field.entries.first { it.value == field.key }, goal.toLong(), value),
+            OnboardingDraftEdit.OnboardingDraftEditDetailsValue(
+                OnboardingDraftEditDetails(OnboardingDraftEditDetails.Field.entries.first { it.value == field.key }, goal.toLong(), value),
             )
         }
     }

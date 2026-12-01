@@ -4,27 +4,27 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PlanFocusPart
 import com.zoonk.api.models.PlanOperation
-import com.zoonk.api.models.PlanOperationOneOf
-import com.zoonk.api.models.PlanOperationOneOf1
-import com.zoonk.api.models.PlanOperationOneOf10
-import com.zoonk.api.models.PlanOperationOneOf11
-import com.zoonk.api.models.PlanOperationOneOf12
-import com.zoonk.api.models.PlanOperationOneOf13
-import com.zoonk.api.models.PlanOperationOneOf14
-import com.zoonk.api.models.PlanOperationOneOf15
-import com.zoonk.api.models.PlanOperationOneOf15ChoicesInner
-import com.zoonk.api.models.PlanOperationOneOf16
-import com.zoonk.api.models.PlanOperationOneOf17
-import com.zoonk.api.models.PlanOperationOneOf18
-import com.zoonk.api.models.PlanOperationOneOf19
-import com.zoonk.api.models.PlanOperationOneOf2
-import com.zoonk.api.models.PlanOperationOneOf3
-import com.zoonk.api.models.PlanOperationOneOf4
-import com.zoonk.api.models.PlanOperationOneOf5
-import com.zoonk.api.models.PlanOperationOneOf6
-import com.zoonk.api.models.PlanOperationOneOf7
-import com.zoonk.api.models.PlanOperationOneOf8
-import com.zoonk.api.models.PlanOperationOneOf9
+import com.zoonk.api.models.PlanOperationSetDailyMinutes
+import com.zoonk.api.models.PlanOperationSetWeekdayMinutes
+import com.zoonk.api.models.PlanOperationRestoreActivities
+import com.zoonk.api.models.PlanOperationSetPracticeBias
+import com.zoonk.api.models.PlanOperationSetDifficultyBias
+import com.zoonk.api.models.PlanOperationSetWrittenCadence
+import com.zoonk.api.models.PlanOperationSetFullCourse
+import com.zoonk.api.models.PlanOperationSetBaseChoices
+import com.zoonk.api.models.PlanOperationSetBaseChoicesChoicesInner
+import com.zoonk.api.models.PlanOperationFitLessons
+import com.zoonk.api.models.PlanOperationSetAim
+import com.zoonk.api.models.PlanOperationSetAreaStart
+import com.zoonk.api.models.PlanOperationSetExtras
+import com.zoonk.api.models.PlanOperationAddLightWeek
+import com.zoonk.api.models.PlanOperationMoveWeeklyEvent
+import com.zoonk.api.models.PlanOperationSetTargetDate
+import com.zoonk.api.models.PlanOperationFocusAreas
+import com.zoonk.api.models.PlanOperationSkipAreas
+import com.zoonk.api.models.PlanOperationRestoreAreas
+import com.zoonk.api.models.PlanOperationReduceAreas
+import com.zoonk.api.models.PlanOperationSkipActivities
 import com.zoonk.api.models.PlanOperationOutput
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
@@ -302,123 +302,123 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 fun PlanOp.toOperation(): PlanOperation? =
     when (this) {
         is PlanOp.DailyMinutes -> {
-            PlanOperation.PlanOperationOneOfValue(PlanOperationOneOf(PlanOperationOneOf.Kind.SET_DAILY_MINUTES, minutes.toLong()))
+            PlanOperation.PlanOperationSetDailyMinutesValue(PlanOperationSetDailyMinutes(PlanOperationSetDailyMinutes.Kind.SET_DAILY_MINUTES, minutes.toLong()))
         }
 
         is PlanOp.WeekdayMinutes -> {
-            PlanOperation.PlanOperationOneOf1Value(
-                PlanOperationOneOf1(PlanOperationOneOf1.Kind.SET_WEEKDAY_MINUTES, minutes.toLong(), weekdays.map(Int::toLong)),
+            PlanOperation.PlanOperationSetWeekdayMinutesValue(
+                PlanOperationSetWeekdayMinutes(PlanOperationSetWeekdayMinutes.Kind.SET_WEEKDAY_MINUTES, minutes.toLong(), weekdays.map(Int::toLong)),
             )
         }
 
         is PlanOp.LightWeek -> {
-            PlanOperation.PlanOperationOneOf2Value(
-                PlanOperationOneOf2(PlanOperationOneOf2.Kind.ADD_LIGHT_WEEK, startDate.toKotlinLocalDate()),
+            PlanOperation.PlanOperationAddLightWeekValue(
+                PlanOperationAddLightWeek(PlanOperationAddLightWeek.Kind.ADD_LIGHT_WEEK, startDate.toKotlinLocalDate()),
             )
         }
 
         is PlanOp.MoveWeeklyEvent -> {
-            PlanOperation.PlanOperationOneOf3Value(
-                PlanOperationOneOf3(
+            PlanOperation.PlanOperationMoveWeeklyEventValue(
+                PlanOperationMoveWeeklyEvent(
                     from = from.toKotlinLocalDate(),
-                    kind = PlanOperationOneOf3.Kind.MOVE_WEEKLY_EVENT,
+                    kind = PlanOperationMoveWeeklyEvent.Kind.MOVE_WEEKLY_EVENT,
                     to = to.toKotlinLocalDate(),
                 ),
             )
         }
 
         is PlanOp.TargetDate -> {
-            PlanOperation.PlanOperationOneOf4Value(PlanOperationOneOf4(PlanOperationOneOf4.Kind.SET_TARGET_DATE, date?.toKotlinLocalDate()))
+            PlanOperation.PlanOperationSetTargetDateValue(PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date?.toKotlinLocalDate()))
         }
 
         is PlanOp.FocusAreas -> {
-            PlanOperation.PlanOperationOneOf5Value(
-                PlanOperationOneOf5(
+            PlanOperation.PlanOperationFocusAreasValue(
+                PlanOperationFocusAreas(
                     areas,
-                    PlanOperationOneOf5.Kind.FOCUS_AREAS,
+                    PlanOperationFocusAreas.Kind.FOCUS_AREAS,
                     parts.map { PlanFocusPart(area = it.area, name = it.name, skillIds = it.skillIds) }.ifEmpty { null },
                 ),
             )
         }
 
         is PlanOp.SkipAreas -> {
-            PlanOperation.PlanOperationOneOf6Value(PlanOperationOneOf6(areas, PlanOperationOneOf6.Kind.SKIP_AREAS))
+            PlanOperation.PlanOperationSkipAreasValue(PlanOperationSkipAreas(areas, PlanOperationSkipAreas.Kind.SKIP_AREAS))
         }
 
         is PlanOp.RestoreAreas -> {
-            PlanOperation.PlanOperationOneOf7Value(PlanOperationOneOf7(areas, PlanOperationOneOf7.Kind.RESTORE_AREAS))
+            PlanOperation.PlanOperationRestoreAreasValue(PlanOperationRestoreAreas(areas, PlanOperationRestoreAreas.Kind.RESTORE_AREAS))
         }
 
         is PlanOp.ReduceAreas -> {
-            PlanOperation.PlanOperationOneOf8Value(PlanOperationOneOf8(areas, PlanOperationOneOf8.Kind.REDUCE_AREAS))
+            PlanOperation.PlanOperationReduceAreasValue(PlanOperationReduceAreas(areas, PlanOperationReduceAreas.Kind.REDUCE_AREAS))
         }
 
         is PlanOp.SkipActivities -> {
-            PlanOperation.PlanOperationOneOf9Value(
-                PlanOperationOneOf9(activities.map { contractEnum(it) }, PlanOperationOneOf9.Kind.SKIP_ACTIVITIES),
+            PlanOperation.PlanOperationSkipActivitiesValue(
+                PlanOperationSkipActivities(activities.map { contractEnum(it) }, PlanOperationSkipActivities.Kind.SKIP_ACTIVITIES),
             )
         }
 
         is PlanOp.RestoreActivities -> {
-            PlanOperation.PlanOperationOneOf10Value(
-                PlanOperationOneOf10(
+            PlanOperation.PlanOperationRestoreActivitiesValue(
+                PlanOperationRestoreActivities(
                     activities.map {
                         contractEnum(it)
                     },
-                    PlanOperationOneOf10.Kind.RESTORE_ACTIVITIES,
+                    PlanOperationRestoreActivities.Kind.RESTORE_ACTIVITIES,
                 ),
             )
         }
 
         is PlanOp.PracticeBias -> {
-            PlanOperation.PlanOperationOneOf11Value(PlanOperationOneOf11(contractEnum(bias), PlanOperationOneOf11.Kind.SET_PRACTICE_BIAS))
+            PlanOperation.PlanOperationSetPracticeBiasValue(PlanOperationSetPracticeBias(contractEnum(bias), PlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS))
         }
 
         is PlanOp.DifficultyBias -> {
-            PlanOperation.PlanOperationOneOf12Value(PlanOperationOneOf12(contractEnum(bias), PlanOperationOneOf12.Kind.SET_DIFFICULTY_BIAS))
+            PlanOperation.PlanOperationSetDifficultyBiasValue(PlanOperationSetDifficultyBias(contractEnum(bias), PlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS))
         }
 
         is PlanOp.WrittenCadence -> {
-            PlanOperation.PlanOperationOneOf13Value(
-                PlanOperationOneOf13(contractEnum(cadence), PlanOperationOneOf13.Kind.SET_WRITTEN_CADENCE),
+            PlanOperation.PlanOperationSetWrittenCadenceValue(
+                PlanOperationSetWrittenCadence(contractEnum(cadence), PlanOperationSetWrittenCadence.Kind.SET_WRITTEN_CADENCE),
             )
         }
 
         is PlanOp.FullCourse -> {
-            PlanOperation.PlanOperationOneOf14Value(PlanOperationOneOf14(fullCourse, PlanOperationOneOf14.Kind.SET_FULL_COURSE))
+            PlanOperation.PlanOperationSetFullCourseValue(PlanOperationSetFullCourse(fullCourse, PlanOperationSetFullCourse.Kind.SET_FULL_COURSE))
         }
 
         is PlanOp.BaseChoices -> {
-            PlanOperation.PlanOperationOneOf15Value(
-                PlanOperationOneOf15(
-                    choices.map { PlanOperationOneOf15ChoicesInner(contractEnum(it.choice), it.skillId) },
-                    PlanOperationOneOf15.Kind.SET_BASE_CHOICES,
+            PlanOperation.PlanOperationSetBaseChoicesValue(
+                PlanOperationSetBaseChoices(
+                    choices.map { PlanOperationSetBaseChoicesChoicesInner(contractEnum(it.choice), it.skillId) },
+                    PlanOperationSetBaseChoices.Kind.SET_BASE_CHOICES,
                 ),
             )
         }
 
         PlanOp.FitLessons -> {
-            PlanOperation.PlanOperationOneOf16Value(PlanOperationOneOf16(PlanOperationOneOf16.Kind.FIT_LESSONS))
+            PlanOperation.PlanOperationFitLessonsValue(PlanOperationFitLessons(PlanOperationFitLessons.Kind.FIT_LESSONS))
         }
 
         is PlanOp.AreaStart -> {
-            PlanOperation.PlanOperationOneOf18Value(
-                PlanOperationOneOf18(
+            PlanOperation.PlanOperationSetAreaStartValue(
+                PlanOperationSetAreaStart(
                     areas,
-                    PlanOperationOneOf18.Kind.SET_AREA_START,
-                    if (pastBasics) PlanOperationOneOf18.Start.PAST_BASICS else PlanOperationOneOf18.Start.BASICS,
+                    PlanOperationSetAreaStart.Kind.SET_AREA_START,
+                    if (pastBasics) PlanOperationSetAreaStart.Start.PAST_BASICS else PlanOperationSetAreaStart.Start.BASICS,
                 ),
             )
         }
 
         is PlanOp.Aim -> {
-            PlanOperation.PlanOperationOneOf17Value(
-                PlanOperationOneOf17(contractEnum(aim), PlanOperationOneOf17.Kind.SET_AIM),
+            PlanOperation.PlanOperationSetAimValue(
+                PlanOperationSetAim(contractEnum(aim), PlanOperationSetAim.Kind.SET_AIM),
             )
         }
 
         is PlanOp.Extras -> {
-            PlanOperation.PlanOperationOneOf19Value(PlanOperationOneOf19(kind = PlanOperationOneOf19.Kind.SET_EXTRAS, skillIds = skillIds))
+            PlanOperation.PlanOperationSetExtrasValue(PlanOperationSetExtras(kind = PlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds))
         }
 
         is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, PlanOp.FitPhaseDates, is PlanOp.ExamChoice,

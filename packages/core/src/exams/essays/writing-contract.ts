@@ -161,10 +161,12 @@ export const writingBlockSchema = z.object({
   unit: writingUnitSchema,
 });
 
-export const writingAvailabilitySchema = z.discriminatedUnion("status", [
-  z.object({ status: z.enum(["available", "continue"]) }),
-  z.object({ returnsOn: z.iso.date(), status: z.literal("tomorrow") }),
-]);
+export const writingAvailabilitySchema = z
+  .discriminatedUnion("status", [
+    z.object({ status: z.enum(["available", "continue"]) }).meta({ id: "WritingAvailabilityOpen" }),
+    z.object({ returnsOn: z.iso.date(), status: z.literal("tomorrow") }),
+  ])
+  .meta({ id: "WritingAvailability" });
 
 export const writingNeedsChoiceSchema = z.object({
   choiceGroups: z

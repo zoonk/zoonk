@@ -69,7 +69,7 @@ import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf28Value as ArgumentBuilderContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentArgumentBuilderValue as ArgumentBuilderContent
 
 val argumentBuilderRenderer =
     ActivityRenderer(

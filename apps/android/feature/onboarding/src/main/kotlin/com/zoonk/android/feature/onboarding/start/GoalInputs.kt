@@ -4,7 +4,7 @@ import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalCreateInputOutput
 import com.zoonk.api.models.GoalDraft
 import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingOneOf
+import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.serialization.json.JsonPrimitive
@@ -15,11 +15,11 @@ private const val EXPLANATION_MINUTES = 5L
 private const val MUSICIANSHIP_MINUTES = 15L
 
 /** The card's goals past the [activeGoalsLeft] the learner's plan can still follow are Plus's: shown locked, never sent. */
-internal fun GoalUnderstandingOneOf.startableGoals(activeGoalsLeft: Long?): List<UnderstoodGoal> =
+internal fun GoalUnderstandingGoals.startableGoals(activeGoalsLeft: Long?): List<UnderstoodGoal> =
     goals.take(activeGoalsLeft?.toInt() ?: goals.size)
 
 internal fun understoodGoalsInput(
-    understanding: GoalUnderstandingOneOf,
+    understanding: GoalUnderstandingGoals,
     activeGoalsLeft: Long?,
     timeZone: String,
 ): GoalCreateInput =

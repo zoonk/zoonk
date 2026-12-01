@@ -87,9 +87,9 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf11
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf11Value as RhythmAnswerValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf32Value as RhythmTapperContent
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerRhythm
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerRhythmValue as RhythmAnswerValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentRhythmTapperValue as RhythmTapperContent
 
 val rhythmTapperRenderer =
     ActivityRenderer(
@@ -101,9 +101,9 @@ fun rhythmAnswer(
     tapTimesMs: List<Double>,
     deviceDelayMs: Double?,
 ): ActivityAnswer =
-    RhythmAnswerValue(LessonStepAnswerOneOf3AnswerOneOf11(LessonStepAnswerOneOf3AnswerOneOf11.Kind.RHYTHM, tapTimesMs, deviceDelayMs))
+    RhythmAnswerValue(LessonStepAnswerActivityAnswerRhythm(LessonStepAnswerActivityAnswerRhythm.Kind.RHYTHM, tapTimesMs, deviceDelayMs))
 
-private val ActivityAnswer?.rhythm: LessonStepAnswerOneOf3AnswerOneOf11? get() = (this as? RhythmAnswerValue)?.value
+private val ActivityAnswer?.rhythm: LessonStepAnswerActivityAnswerRhythm? get() = (this as? RhythmAnswerValue)?.value
 
 private val ActivityExpected?.rhythmTapTimes: List<Double>? get() =
     (interaction as? ActivityExpectedAnswer.ActivityExpectedRhythmValue)

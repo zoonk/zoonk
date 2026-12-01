@@ -5,8 +5,8 @@ import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.isMultiple
 import com.zoonk.android.feature.activities.jsRound
 import com.zoonk.android.feature.activities.snapToStep
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6Fields.Measure
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6FieldsPointsInner.Track
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

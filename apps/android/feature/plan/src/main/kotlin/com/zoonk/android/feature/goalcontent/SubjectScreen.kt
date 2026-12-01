@@ -399,15 +399,15 @@ internal fun knownLine(subject: SyllabusSubject): String? {
 private val WrittenPracticeSubjectsInnerWriteActionsInner.status: String?
     get() =
         when (val availability = availability) {
-            is WriteAvailability.WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOf1Value -> null
-            is WriteAvailability.StudyBlockWritingAvailabilityOneOfValue -> availability.value.status.value
-            is WriteAvailability.StudyBlockWritingAvailabilityOneOf1Value -> availability.value.status.value
-            is WriteAvailability.WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOfValue -> availability.value.status.value
+            is WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityUnknownValue -> null
+            is WriteAvailability.WritingAvailabilityOpenValue -> availability.value.status.value
+            is WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityTomorrowValue -> availability.value.status.value
+            is WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoiceValue -> availability.value.status.value
         }
 
 private val WrittenPracticeSubjectsInnerWriteActionsInner.choiceGroups: List<String>
     get() =
-        (availability as? WriteAvailability.WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOfValue)
+        (availability as? WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoiceValue)
             ?.value
             ?.choiceGroups
             .orEmpty()
@@ -437,7 +437,7 @@ private fun pendingChoice(written: WrittenPracticeSubjectsInner): PendingChoice?
 private fun returnsOn(actions: List<WrittenPracticeSubjectsInnerWriteActionsInner>): LocalDate? {
     val days =
         actions.map {
-            (it.availability as? WriteAvailability.StudyBlockWritingAvailabilityOneOf1Value)
+            (it.availability as? WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityTomorrowValue)
                 ?.value
                 ?.returnsOn
         }

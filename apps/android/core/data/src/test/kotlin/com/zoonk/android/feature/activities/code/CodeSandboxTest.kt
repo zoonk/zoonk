@@ -20,8 +20,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsExpectedRowsInnerInner as Cell
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsTablesInnerColumnsInner as Column
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsExpectedRowsInnerInner as Cell
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsTablesInnerColumnsInner as Column
 
 // Replies are what main's sandbox returns: `ProgramRun`, `QueryRun` and `testRegex`'s results.
 @OptIn(ExperimentalCoroutinesApi::class)

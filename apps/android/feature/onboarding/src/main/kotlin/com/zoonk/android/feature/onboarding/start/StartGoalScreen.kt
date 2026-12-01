@@ -394,7 +394,7 @@ private fun ColumnScope.DraftContent(
     val limit = vm.draftLimit?.takeUnless { it.lifted() }
 
     when (val understanding = draft.understanding) {
-        is GoalUnderstanding.GoalUnderstandingOneOf4Value -> {
+        is GoalUnderstanding.GoalUnderstandingUnknownValue -> {
             return
         }
 
@@ -465,7 +465,7 @@ private fun ColumnScope.DraftContent(
             }
         }
 
-        is GoalUnderstanding.GoalUnderstandingOneOfValue -> {
+        is GoalUnderstanding.GoalUnderstandingGoalsValue -> {
             UnderstoodScreen(
                 goal = draft.prompt,
                 understanding = understanding.value,
@@ -488,7 +488,7 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingOneOf1Value -> {
+        is GoalUnderstanding.GoalUnderstandingExplainValue -> {
             ExplainGoal(
                 goal = draft.prompt,
                 question = understanding.value.question,
@@ -501,7 +501,7 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingOneOf2Value -> {
+        is GoalUnderstanding.GoalUnderstandingInstrumentValue -> {
             val instrument = understanding.value.instrument
             val title = stringResource(R.string.onboarding_musicianship_title, instrument)
             val subject = stringResource(R.string.onboarding_musicianship_subject)
@@ -520,8 +520,8 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingOneOf3Value -> {
-            if (understanding.value.status == com.zoonk.api.models.GoalUnderstandingOneOf3.Status.UNSAFE) {
+        is GoalUnderstanding.GoalUnderstandingStatusValue -> {
+            if (understanding.value.status == com.zoonk.api.models.GoalUnderstandingStatus.Status.UNSAFE) {
                 DeclinedGoal(draft.prompt, back)
             } else {
                 UnclearGoal(draft.prompt, back)
@@ -617,4 +617,4 @@ private const val MAX_QUESTION_LENGTH = 500
 internal fun showsHowItWorks(
     upFront: GoalLimitReason?,
     draft: OnboardingDraft?,
-): Boolean = upFront != GoalLimitReason.ActiveGoals && draft?.understanding !is GoalUnderstanding.GoalUnderstandingOneOf1Value
+): Boolean = upFront != GoalLimitReason.ActiveGoals && draft?.understanding !is GoalUnderstanding.GoalUnderstandingExplainValue

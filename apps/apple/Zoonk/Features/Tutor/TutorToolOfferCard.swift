@@ -19,7 +19,7 @@ enum TutorPlace: Hashable, Sendable {
   /// What a mission's block opened.
   case missionStep(StudyDestination)
   /// A practice call the buddy offered, to set up before it starts.
-  case practiceCall(Components.Schemas.TutorToolOffer.Case4Payload)
+  case practiceCall(Components.Schemas.TutorToolOfferConversationCall)
 }
 
 struct TutorPlaces {
@@ -69,7 +69,7 @@ struct TutorToolOfferCard: View {
             .buttonStyle(.outline)
           case .practiceCall(let label):
             Button {
-              if case .case4(let call) = offer {
+              if case .TutorToolOfferConversationCall(let call) = offer {
                 places.open(.practiceCall(call))
               }
             } label: {
@@ -120,8 +120,8 @@ struct TutorToolOfferCard: View {
     let open = Text("Open", tableName: "Tutor", comment: "Opens the app place the buddy offered")
 
     switch offer {
-    case .case15: return nil
-    case .case1(let start):
+    case .TutorToolOfferUnknown: return nil
+    case .TutorToolOfferStartGoal(let start):
       return Content(
         title: Text(
           "Start a new goal", tableName: "Tutor", comment: "The buddy offers starting a goal"),
@@ -136,7 +136,7 @@ struct TutorToolOfferCard: View {
             comment:
               "A free learner tried to start another goal from the buddy: either they study as many goals at once as their plan allows or they started as many new goals as it allows recently, so it names neither"
           ) : nil)
-    case .case2(let test):
+    case .TutorToolOfferChapterTest(let test):
       return Content(
         title: Text(
           "Test: \(test.chapterTitle)", tableName: "Tutor",
@@ -147,7 +147,7 @@ struct TutorToolOfferCard: View {
         action: .open(
           Text("Take the test", tableName: "Tutor", comment: "Opens a chapter's test-out"),
           .chapterTest(chapterId: test.chapterId)))
-    case .case3(let focus):
+    case .TutorToolOfferChooseFocus(let focus):
       return Content(
         title: Text(
           "Choose where to focus", tableName: "Tutor",
@@ -158,14 +158,14 @@ struct TutorToolOfferCard: View {
         action: .open(
           Text("Open", tableName: "Tutor", comment: "Opens choosing the plan's focus"),
           .chooseFocus(goalId: focus.goalId)))
-    case .case4(let call) where call.call.paused:
+    case .TutorToolOfferConversationCall(let call) where call.call.paused:
       return Content(
         title: Text(call.unitTitle),
         description: Text(
           "Calls are paused for everyone right now. Try again later.", tableName: "Tutor",
           comment: "The buddy offers a practice call while calls are paused for everyone"),
         action: nil)
-    case .case4(let call):
+    case .TutorToolOfferConversationCall(let call):
       return Content(
         title: Text(call.unitTitle),
         description: call.call.character.map { character in
@@ -178,7 +178,7 @@ struct TutorToolOfferCard: View {
             comment: "The buddy offers a practice call"),
         action: .practiceCall(
           Text("Practice", tableName: "Tutor", comment: "Opens a unit's practice call")))
-    case .case5(let mock):
+    case .TutorToolOfferMockExam(let mock):
       return Content(
         title: Text(
           "Take a mock exam", tableName: "Tutor", comment: "The buddy offers a mock exam"),
@@ -188,7 +188,7 @@ struct TutorToolOfferCard: View {
           ? Text(
             "Mock exams need a subscription", tableName: "Tutor",
             comment: "A free learner tried to take a mock exam from the buddy") : nil)
-    case .case6(let essay):
+    case .TutorToolOfferEssay(let essay):
       return Content(
         title: Text(essay.subject),
         description: essayCadence(essay.cadence.rawValue),
@@ -197,7 +197,7 @@ struct TutorToolOfferCard: View {
           ? Text(
             "Essay practice needs a subscription", tableName: "Tutor",
             comment: "A free learner tried to practice essays from the buddy") : nil)
-    case .case7(let mistakes):
+    case .TutorToolOfferMistakes(let mistakes):
       return Content(
         title: Text(
           "Mistakes notebook", tableName: "Tutor", comment: "The buddy offers the mistakes notebook"
@@ -206,7 +206,7 @@ struct TutorToolOfferCard: View {
           "\(mistakes.open) mistakes to fix, with practice that brings each one back.",
           tableName: "Tutor", comment: "What the mistakes notebook holds"),
         action: .open(open, .mistakes))
-    case .case8(let pronunciation):
+    case .TutorToolOfferPronunciation(let pronunciation):
       return Content(
         title: Text(
           "Say \(pronunciation.count) words again", tableName: "Tutor",
@@ -215,7 +215,7 @@ struct TutorToolOfferCard: View {
         action: .open(
           Text("Practice", tableName: "Tutor", comment: "Opens pronunciation practice"),
           .pronunciation(goalId: pronunciation.goalId)))
-    case .case9(let variety):
+    case .TutorToolOfferVariety(let variety):
       let name = Locale.current.varietyNameInSentence(
         language: variety.targetLanguage, region: variety.targetRegion)
 
@@ -234,7 +234,7 @@ struct TutorToolOfferCard: View {
               "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'"
           ),
         action: .chooseVariety(goalID: variety.goalId, region: variety.targetRegion))
-    case .case10(let country):
+    case .TutorToolOfferCountry(let country):
       let variety = country.lessonVariety.flatMap {
         try? PracticeJSON.recode($0, as: LessonVariety.self)
       }
@@ -267,28 +267,28 @@ struct TutorToolOfferCard: View {
             tableName: "Tutor", comment: "What the country the learner lives in changes"),
           action: .setHomeCountry(country.country, name: country.countryName))
       }
-    case .case11:
+    case .TutorToolOfferStats:
       return Content(
         title: Text("Statistics", tableName: "Tutor", comment: "The buddy offers the statistics"),
         description: Text(
           "Energy, belt, right answers and when you study best.", tableName: "Tutor",
           comment: "What the statistics show"),
         action: .open(open, .statistics))
-    case .case12:
+    case .TutorToolOfferLogbook:
       return Content(
         title: Text("Logbook", tableName: "Tutor", comment: "The buddy offers the week's logbook"),
         description: Text(
           "What you did this week next to the last, and what comes next.", tableName: "Tutor",
           comment: "What the logbook shows"),
         action: .open(open, .logbook))
-    case .case13:
+    case .TutorToolOfferMemory:
       return Content(
         title: Text("Memory", tableName: "Tutor", comment: "The buddy offers what it remembers"),
         description: Text(
           "See, correct or delete what your buddy remembers about you.", tableName: "Tutor",
           comment: "What the memory settings do"),
         action: .open(open, .memory))
-    case .case14(let plus):
+    case .TutorToolOfferPlus(let plus):
       return Content(
         title: Text(
           "Subscription", tableName: "Tutor", comment: "The buddy offers the subscription page"),
@@ -452,7 +452,7 @@ struct TutorPracticeCallSheet: View {
   @State private var minutes: Int?
   @State private var start = CallStart()
 
-  let call: Components.Schemas.TutorToolOffer.Case4Payload
+  let call: Components.Schemas.TutorToolOfferConversationCall
 
   var body: some View {
     if let conversation: LanguageUnit.Conversation = try? PracticeJSON.recode(call.call) {

@@ -93,7 +93,7 @@ private fun passRule(pass: SpeakingPassRule): String? {
     val locale = currentLocale()
     val number = { value: Double -> formatNumber(value, locale) }
     return when (pass) {
-        is SpeakingPassRule.SpeakingPassRuleOneOfValue -> {
+        is SpeakingPassRule.SpeakingPassRuleGroupValue -> {
             stringResource(
                 R.string.mock_result_pass_group,
                 number(pass.value.min),
@@ -101,15 +101,15 @@ private fun passRule(pass: SpeakingPassRule): String? {
             )
         }
 
-        is SpeakingPassRule.SpeakingPassRuleOneOf1Value -> {
+        is SpeakingPassRule.SpeakingPassRulePaperValue -> {
             stringResource(R.string.mock_result_pass_paper, number(pass.value.min))
         }
 
-        is SpeakingPassRule.SpeakingPassRuleOneOf2Value -> {
+        is SpeakingPassRule.SpeakingPassRuleFloorValue -> {
             stringResource(R.string.mock_result_pass_floor, number(pass.value.min))
         }
 
-        is SpeakingPassRule.SpeakingPassRuleOneOf3Value, is SpeakingPassRule.SpeakingPassRuleOneOf4Value -> {
+        is SpeakingPassRule.SpeakingPassRuleNoneValue, is SpeakingPassRule.SpeakingPassRuleUnknownValue -> {
             null
         }
     }

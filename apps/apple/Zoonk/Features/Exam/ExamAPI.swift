@@ -394,10 +394,10 @@ struct ExamAPI {
       switch try await client.saveWritingDraft(path: .init(blockId: blockId), body: .json(body)) {
       case .ok(let response): return .saved(try PracticeJSON.recode(try response.body.json))
       case .conflict(let response):
-        guard let current: WritingDraft = try? PracticeJSON.recode(try response.body.json) else {
-          return .closed
-        }
-        return .conflict(current)
+        guard case .WritingDraft(let current) = try response.body.json else { return .closed }
+        return .conflict(
+          WritingDraft(
+            admissionId: current.admissionId, revision: current.revision, text: current.text))
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable

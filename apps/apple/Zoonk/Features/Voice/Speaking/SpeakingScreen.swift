@@ -319,7 +319,8 @@ private struct SpeakingPaperView: View {
 
     start.run { [voice, goalId, paper] in
       switch await voice.startConversation(
-        .case4(.init(goalId: goalId, kind: .examSpeaking, task: task)),
+        .LanguageConversationStartInputExamSpeaking(
+          .init(goalId: goalId, kind: .examSpeaking, task: task)),
         whileWriting: { writingTask = task })
       {
       case .done(.done(let id)):

@@ -52,9 +52,9 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf17Value as CodeTracerContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsPausesInner as Pause
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeTracerValue as CodeTracerContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
 
 val codeTracerRenderer =
     ActivityRenderer(
@@ -71,7 +71,7 @@ private fun optionColumns(pause: Pause): Int =
         else -> 2
     }
 
-private fun PlayableLibraryStepAnyOfContentOneOf17Fields.tracedText(pause: Pause): String =
+private fun PlayableLibraryStepActivityContentCodeTracerFields.tracedText(pause: Pause): String =
     trace
         .getOrNull(pause.step.toInt())
         ?.propertyValues

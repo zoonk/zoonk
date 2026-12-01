@@ -1,8 +1,8 @@
 package com.zoonk.android.feature.activities.geometry
 
 import androidx.compose.ui.input.key.Key
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6Fields.Measure
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6FieldsPointsInner.Track
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

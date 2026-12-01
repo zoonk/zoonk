@@ -34,7 +34,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Goal
-import com.zoonk.api.models.LanguageLevelTestOneOfResult
+import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -103,7 +103,7 @@ private fun levelFact(goal: Goal): PlanFact? {
     val test = goal.details["levelTest"] as? JsonObject
     val result =
         (test?.get("lastResult") as? JsonObject)?.let {
-            runCatching { ApiJson.decodeFromJsonElement(LanguageLevelTestOneOfResult.serializer(), it) }.getOrNull()
+            runCatching { ApiJson.decodeFromJsonElement(LanguageLevelTestPreparingResult.serializer(), it) }.getOrNull()
         }
     val ranges = result?.let { levelRangeFacts(it.ranges) }.orEmpty()
     return ranges.takeIf { it.isNotEmpty() }?.let {

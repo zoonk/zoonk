@@ -40,8 +40,8 @@ import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf29Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf29Value as FindErrorContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFindErrorFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFindErrorValue as FindErrorContent
 
 val findErrorRenderer =
     ActivityRenderer(
@@ -60,7 +60,7 @@ private fun FindErrorActivity(props: ActivityProps) {
     val fields = (props.content as FindErrorContent).value.fields
     val pickedId = props.answer.selectionIds?.firstOrNull()
     val errorId = props.expected.selectionIds?.firstOrNull()
-    val isAi = fields.author == PlayableLibraryStepAnyOfContentOneOf29Fields.Author.AI
+    val isAi = fields.author == PlayableLibraryStepActivityContentFindErrorFields.Author.AI
     ActivityCanvas(gap = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ActivityCanvasLabel(

@@ -29,7 +29,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 
 /** The action bar's main button, for a screen that hands it keyboard focus once its answer is complete. */
 val LocalPrimaryFocus = staticCompositionLocalOf<FocusRequester?> { null }

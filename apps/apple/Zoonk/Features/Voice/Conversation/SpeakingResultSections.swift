@@ -318,7 +318,7 @@ struct SpeakingMockSections: View {
         },
         feedback.focus.rawValue
       )
-    case .case3, nil:
+    case .LanguageSpeakingMockFeedbackUnknown, nil:
       nil
     }
   }
@@ -367,7 +367,7 @@ enum SpeakingEstimateText {
       .appLanguage)
 
     switch estimate {
-    case .case4: return ""
+    case .SpeakingEstimateUnknown: return ""
     case .SpeakingLetterEstimate(let letter):
       return span(letter.high, letter.low)
     case .SpeakingPointsEstimate(let points):

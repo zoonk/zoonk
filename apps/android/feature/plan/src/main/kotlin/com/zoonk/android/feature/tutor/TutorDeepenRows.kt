@@ -30,11 +30,11 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanChangeDeepen
 import com.zoonk.api.models.PlanChangeDeepenDonorsInner
-import com.zoonk.api.models.PlanChangeDeepenDonorsInnerEvidence.PlanChangeDeepenDonorsInnerEvidenceOneOf1Value
-import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingInnerOneOf1Value
-import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingInnerOneOf2Value
-import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingInnerOneOf3Value
-import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingInnerOneOfValue
+import com.zoonk.api.models.PlanChangeDeepenDonorsInnerEvidence.PlanChangeDeepenDonorsItemEvidenceStrengthValue
+import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingItemReadyValue
+import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingItemNewValue
+import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingItemUnknownValue
+import com.zoonk.api.models.PlanChangeDeepenIncomingInner.PlanChangeDeepenIncomingItemRedoValue
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
@@ -53,14 +53,14 @@ internal fun TutorDeepenRows(
     val today = LocalDate.now()
     val writing =
         deepen.incoming
-            .filterIsInstance<PlanChangeDeepenIncomingInnerOneOf2Value>()
+            .filterIsInstance<PlanChangeDeepenIncomingItemNewValue>()
             .groupingBy { it.value.day }
             .eachCount()
 
     val incoming =
         deepen.incoming.mapNotNull { incoming ->
             when (incoming) {
-                is PlanChangeDeepenIncomingInnerOneOfValue -> {
+                is PlanChangeDeepenIncomingItemRedoValue -> {
                     IncomingRow(
                         R.drawable.ic_replay,
                         R.string.tutor_deepen_redo,
@@ -73,7 +73,7 @@ internal fun TutorDeepenRows(
                     )
                 }
 
-                is PlanChangeDeepenIncomingInnerOneOf1Value -> {
+                is PlanChangeDeepenIncomingItemReadyValue -> {
                     IncomingRow(
                         R.drawable.ic_add_circle,
                         R.string.tutor_deepen_added,
@@ -82,8 +82,8 @@ internal fun TutorDeepenRows(
                     )
                 }
 
-                is PlanChangeDeepenIncomingInnerOneOf2Value,
-                is PlanChangeDeepenIncomingInnerOneOf3Value,
+                is PlanChangeDeepenIncomingItemNewValue,
+                is PlanChangeDeepenIncomingItemUnknownValue,
                 -> {
                     null
                 }
@@ -121,7 +121,7 @@ internal fun TutorDeepenRows(
 
 @Composable
 private fun DonorRow(donor: PlanChangeDeepenDonorsInner) {
-    val strength = (donor.evidence as? PlanChangeDeepenDonorsInnerEvidenceOneOf1Value)?.value
+    val strength = (donor.evidence as? PlanChangeDeepenDonorsItemEvidenceStrengthValue)?.value
     val lessons = donor.lessons.toInt()
     val title = pluralStringResource(R.plurals.tutor_deepen_donor, lessons, lessons, donor.area)
 

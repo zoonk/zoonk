@@ -54,15 +54,15 @@ import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf33Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf33FieldsAfter
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf33FieldsAfterFactsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFieldsAfter
+import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFieldsAfterFactsInner
 import java.util.Locale
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf33Value as BeforeAfterContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentBeforeAfterValue as BeforeAfterContent
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
-private typealias BeforeAfterState = PlayableLibraryStepAnyOfContentOneOf33FieldsAfter
-private typealias Fact = PlayableLibraryStepAnyOfContentOneOf33FieldsAfterFactsInner
+private typealias BeforeAfterState = PlayableLibraryStepActivityContentBeforeAfterFieldsAfter
+private typealias Fact = PlayableLibraryStepActivityContentBeforeAfterFieldsAfterFactsInner
 
 val beforeAfterRenderer =
     ActivityRenderer(
@@ -265,7 +265,7 @@ private fun changeLabel(
 
 /** Core's `changeRatio`: a fact's after value over its before value. */
 internal fun changeRatio(
-    fields: PlayableLibraryStepAnyOfContentOneOf33Fields,
+    fields: PlayableLibraryStepActivityContentBeforeAfterFields,
     factId: String,
 ): Double? {
     val before =

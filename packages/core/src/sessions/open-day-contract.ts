@@ -15,6 +15,7 @@ export const openStudyDayInputSchema = z
         z.object({ kind: z.literal("next"), shown: dayBlockRefSchema.nullable() }).strict(),
         z.object({ kind: z.literal("ref"), ref: dayBlockRefSchema }).strict(),
       ])
+      .meta({ id: "OpenStudyDayTarget" })
       .optional(),
     timeZone: answerTimeZoneSchema,
   })

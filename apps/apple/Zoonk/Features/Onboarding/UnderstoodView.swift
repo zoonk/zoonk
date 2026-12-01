@@ -88,8 +88,8 @@ struct ReadDraftView: View {
 
   @ViewBuilder private var outcome: some View {
     switch draft.understanding?.value1 {
-    case .case5: EmptyView()
-    case .case1(let understood):
+    case .GoalUnderstandingUnknown: EmptyView()
+    case .GoalUnderstandingGoals(let understood):
       UnderstoodCard(
         draft: draft, understood: understood, isCreating: isWaiting, error: creation.error,
         onRewrite: onRewrite
@@ -109,7 +109,7 @@ struct ReadDraftView: View {
           creation.error = nil
         }
       }
-    case .case2(let explain):
+    case .GoalUnderstandingExplain(let explain):
       ExplainOutcome(
         goal: draft.prompt, question: explain.question, isStarting: isWaiting,
         error: creation.error
@@ -122,7 +122,7 @@ struct ReadDraftView: View {
           startExplanation(question: explain.question)
         }
       }
-    case .case3(let instrument):
+    case .GoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
         goal: draft.prompt, instrument: instrument.instrument, isStarting: isWaiting,
         error: creation.error
@@ -133,9 +133,9 @@ struct ReadDraftView: View {
           onCreated($0)
         }
       }
-    case .case4(let declined) where declined.status == .unsafe:
+    case .GoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .case4, nil:
+    case .GoalUnderstandingStatus, nil:
       UnclearOutcome(goal: draft.prompt, onRetry: onBack)
     }
   }
@@ -159,7 +159,7 @@ struct ReadDraftView: View {
 
 private struct UnderstoodCard: View {
   let draft: OnboardingDraft
-  let understood: Components.Schemas.GoalUnderstanding.Case1Payload
+  let understood: Components.Schemas.GoalUnderstandingGoals
   let isCreating: Bool
   let error: GoalError?
   let onRewrite: (String) -> Void
@@ -447,7 +447,7 @@ private struct LockedGoalsNote: View {
   }
 }
 
-extension Components.Schemas.GoalUnderstanding.Case1Payload {
+extension Components.Schemas.GoalUnderstandingGoals {
   fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.UnderstoodGoal> {
     goals.prefix(left ?? goals.count)
   }

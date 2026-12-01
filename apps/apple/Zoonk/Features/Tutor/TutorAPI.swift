@@ -445,24 +445,26 @@ extension TutorScope {
   fileprivate var contextInput: Components.Schemas.LessonQuestionContextInput {
     switch self {
     case .plan:
-      .case4(.init(kind: .plan))
+      .LessonQuestionContextInputKind(.init(kind: .plan))
     case .subject:
-      .case4(.init(kind: .subject))
+      .LessonQuestionContextInputKind(.init(kind: .subject))
     case .chapter:
-      .case4(.init(kind: .chapter))
+      .LessonQuestionContextInputKind(.init(kind: .chapter))
     case .mock:
-      .case4(.init(kind: .mock))
+      .LessonQuestionContextInputKind(.init(kind: .mock))
     case .lesson(_, let stepIds, _):
-      .case1(.init(kind: .lesson, stepIds: stepIds))
+      .LessonQuestionContextInputLesson(.init(kind: .lesson, stepIds: stepIds))
     case .step(_, let stepId, let stepNumber, let answer?, _, let mistakeId):
-      .case3(
+      .LessonQuestionContextInputAnswer(
         .init(
           answer: answer, kind: .answer, mistakeId: mistakeId, stepId: stepId,
           stepNumber: stepNumber))
     case .step(_, let stepId, let stepNumber, nil, _, let mistakeId):
-      .case2(.init(kind: .step, mistakeId: mistakeId, stepId: stepId, stepNumber: stepNumber))
+      .LessonQuestionContextInputStep(
+        .init(kind: .step, mistakeId: mistakeId, stepId: stepId, stepNumber: stepNumber))
     case .item(_, let blockId, let answered, let mistakeId):
-      .case5(.init(answered: answered, blockId: blockId, kind: .item, mistakeId: mistakeId))
+      .LessonQuestionContextInputItem(
+        .init(answered: answered, blockId: blockId, kind: .item, mistakeId: mistakeId))
     }
   }
 }
@@ -505,41 +507,27 @@ extension TutorTurn {
 }
 
 extension TutorTurn.Step {
-  fileprivate init?(_ context: Components.Schemas.LessonQuestion.ContextPayload) {
+  fileprivate init?(_ context: Components.Schemas.LessonQuestionContext) {
     switch context {
-    case .case4(let step): self.init(id: step.stepId, number: step.stepNumber)
-    case .case5(let answer): self.init(id: answer.stepId, number: answer.stepNumber)
-    case .case1, .case2, .case3, .case6: return nil
+    case .LessonQuestionContextStep(let step): self.init(id: step.stepId, number: step.stepNumber)
+    case .LessonQuestionContextAnswer(let answer):
+      self.init(id: answer.stepId, number: answer.stepNumber)
+    case .LessonQuestionContextLesson, .LessonQuestionContextItem, .LessonQuestionContextKind,
+      .LessonQuestionContextUnknown:
+      return nil
     }
   }
 
-  fileprivate init?(_ context: Components.Schemas.CreatedLessonQuestion.ContextPayload) {
-    switch context {
-    case .case4(let step): self.init(id: step.stepId, number: step.stepNumber)
-    case .case5(let answer): self.init(id: answer.stepId, number: answer.stepNumber)
-    case .case1, .case2, .case3, .case6: return nil
-    }
-  }
 }
 
 extension TutorTurn.About {
-  fileprivate init(_ context: Components.Schemas.LessonQuestion.ContextPayload) {
+  fileprivate init(_ context: Components.Schemas.LessonQuestionContext) {
     switch context {
-    case .case1, .case6: self = .lesson
-    case .case2(let item): self = item.answered ? .answer : .item
-    case .case3(let whole): self = Self(whole.kind.rawValue)
-    case .case4: self = .step
-    case .case5: self = .answer
-    }
-  }
-
-  fileprivate init(_ context: Components.Schemas.CreatedLessonQuestion.ContextPayload) {
-    switch context {
-    case .case1, .case6: self = .lesson
-    case .case2(let item): self = item.answered ? .answer : .item
-    case .case3(let whole): self = Self(whole.kind.rawValue)
-    case .case4: self = .step
-    case .case5: self = .answer
+    case .LessonQuestionContextLesson, .LessonQuestionContextUnknown: self = .lesson
+    case .LessonQuestionContextItem(let item): self = item.answered ? .answer : .item
+    case .LessonQuestionContextKind(let whole): self = Self(whole.kind.rawValue)
+    case .LessonQuestionContextStep: self = .step
+    case .LessonQuestionContextAnswer: self = .answer
     }
   }
 

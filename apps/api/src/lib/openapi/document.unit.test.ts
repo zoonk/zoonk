@@ -233,7 +233,29 @@ function hasExamplesKeyword(value: unknown, parentKey?: string): boolean {
   );
 }
 
+function intersectsSchemas(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  return Object.entries(value).some(
+    ([key, child]) =>
+      (key === "allOf" && Array.isArray(child) && child.length > 1) || intersectsSchemas(child),
+  );
+}
+
 describe("OpenAPI document", () => {
+  it("keeps the public Plan response closed to keys outside its contract", () => {
+    const document = documentContractSchema.parse(openAPIDocument);
+
+    expect(document.components.schemas.Plan).toHaveProperty("additionalProperties", false);
+
+    expect(document.components.schemas.Plan).toHaveProperty(
+      "properties.access.additionalProperties",
+      false,
+    );
+  });
+
   it("omits expired trial fields and keeps actual subscription entitlements", () => {
     const document = documentContractSchema.parse(openAPIDocument);
     const { schemas } = document.components;
@@ -319,7 +341,7 @@ describe("OpenAPI document", () => {
     const schemas = createOpenAPIDocument({ cookieName: "token", openapi: "3.0.3" }).components
       ?.schemas;
 
-    expect(JSON.stringify(schemas?.PlayableLibraryStep)).not.toContain('"allOf"');
+    expect(intersectsSchemas(schemas?.PlayableLibraryStep)).toBe(false);
   });
 
   it("owns its authentication schemes without publishing Better Auth internals", () => {

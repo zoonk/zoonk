@@ -31,8 +31,8 @@ import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.TodayProgress
-import com.zoonk.api.models.TodayProgressOneOf
-import com.zoonk.api.models.TodayProgressOneOf1
+import com.zoonk.api.models.TodayProgressPreparation
+import com.zoonk.api.models.TodayProgressLessons
 import kotlin.math.max
 import kotlin.math.min
 
@@ -45,15 +45,15 @@ internal fun TodayPreparation(
     goalTitle: String? = null,
 ) {
     when (progress) {
-        is TodayProgress.TodayProgressOneOfValue -> PreparationCard(progress.value, onOpenPlan, modifier, goalTitle)
-        is TodayProgress.TodayProgressOneOf1Value -> LessonsCard(progress.value, onOpenPlan, modifier)
-        is TodayProgress.TodayProgressOneOf2Value, null -> Unit
+        is TodayProgress.TodayProgressPreparationValue -> PreparationCard(progress.value, onOpenPlan, modifier, goalTitle)
+        is TodayProgress.TodayProgressLessonsValue -> LessonsCard(progress.value, onOpenPlan, modifier)
+        is TodayProgress.TodayProgressUnknownValue, null -> Unit
     }
 }
 
 @Composable
 private fun PreparationCard(
-    progress: TodayProgressOneOf,
+    progress: TodayProgressPreparation,
     onOpenPlan: () -> Unit,
     modifier: Modifier,
     goalTitle: String?,
@@ -69,7 +69,7 @@ private fun PreparationCard(
 
 @Composable
 private fun LessonsCard(
-    progress: TodayProgressOneOf1,
+    progress: TodayProgressLessons,
     onOpenPlan: () -> Unit,
     modifier: Modifier,
 ) {

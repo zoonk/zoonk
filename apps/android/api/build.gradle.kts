@@ -14,8 +14,13 @@ kotlin {
 val inlineVisuals =
     mapOf(
         "ItemSet_visual" to "ItemSetVisual",
-        "PlayableLibraryStep_anyOf_1_content_nodes_inner_visual" to "ChallengeNodeVisual",
-        "PlayableLibraryStep_anyOf_2_content_visual" to "StepContentVisual",
+        "PlayableLibraryStepChallenge_content_nodes_inner_visual" to "ChallengeNodeVisual",
+        "PlayableLibraryStepCheck_content_visual" to "CheckStepVisual",
+        "PlayableLibraryStepExplanation_content_visual" to "ExplanationStepVisual",
+        "PlayableLibraryStepHookContentGuess_visual" to "GuessHookVisual",
+        "PlayableLibraryStepHookContentText_visual" to "TextHookVisual",
+        "PlayableLibraryStepTypedAnswer_content_visual" to "TypedAnswerStepVisual",
+        "PlayableLibraryStepWorkedExample_content_visual" to "WorkedExampleStepVisual",
     )
 
 openApiGenerate {

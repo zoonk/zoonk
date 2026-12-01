@@ -38,7 +38,7 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.OnboardingAnswerInput.OnboardingAnswerInputOneOf10Value
+import com.zoonk.api.models.OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +105,7 @@ class LevelTestStepFlowTest {
         node.performClick()
     }
 
-    private val placementAnswers get() = api.answers.count { (_, input) -> input is OnboardingAnswerInputOneOf10Value }
+    private val placementAnswers get() = api.answers.count { (_, input) -> input is OnboardingAnswerInputPlacementValue }
 
     @Test
     fun openingItOnlyReads() {

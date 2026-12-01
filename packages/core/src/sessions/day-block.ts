@@ -24,17 +24,19 @@ const checkpointRefShape = {
   rematch: z.boolean(),
 };
 
-export const checkpointRefSchema = z.discriminatedUnion("mock", [
-  z
-    .object({
-      ...checkpointRefShape,
-      mock: z.literal(true),
-      mockIdentity: mockIdentitySchema,
-      written: z.literal(true).optional(),
-    })
-    .strict(),
-  z.object({ ...checkpointRefShape, mock: z.literal(false) }).strict(),
-]);
+export const checkpointRefSchema = z
+  .discriminatedUnion("mock", [
+    z
+      .object({
+        ...checkpointRefShape,
+        mock: z.literal(true),
+        mockIdentity: mockIdentitySchema,
+        written: z.literal(true).optional(),
+      })
+      .strict(),
+    z.object({ ...checkpointRefShape, mock: z.literal(false) }).strict(),
+  ])
+  .meta({ id: "StudyCheckpointRef" });
 
 /** A position is a delivery hint; matching uses the work's identity and flags. */
 export const dayBlockRefSchema = z

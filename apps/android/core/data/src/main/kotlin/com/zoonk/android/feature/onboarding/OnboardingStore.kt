@@ -22,9 +22,9 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.received
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CreateUploadRequest
-import com.zoonk.api.models.CreateUploadRequestOneOf
-import com.zoonk.api.models.CreateUploadRequestOneOf1
-import com.zoonk.api.models.CreateUploadRequestOneOf2
+import com.zoonk.api.models.CreateUploadRequestFile
+import com.zoonk.api.models.CreateUploadRequestLink
+import com.zoonk.api.models.CreateUploadRequestText
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalGenerationRun
@@ -173,7 +173,7 @@ class OnboardingStore(
     /** A goal typed after the learner's newest goal and not confirmed yet, which Today offers back. */
     val unfinishedGoal =
         cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { session ->
-            session?.let { (api.resume(it).resume as? OnboardingResumeResume.OnboardingResumeResumeOneOfValue)?.value }
+            session?.let { (api.resume(it).resume as? OnboardingResumeResume.OnboardingResumeResumeDraftValue)?.value }
         }
 
     /** An upload as it is now, read again while it's still being read so its chip learns how the reading ended. */
@@ -415,8 +415,8 @@ class OnboardingStore(
         language: String,
         goalId: UUID? = null,
     ) = attach(
-        CreateUploadRequest.CreateUploadRequestOneOf2Value(
-            CreateUploadRequestOneOf2(language = language, kind = CreateUploadRequestOneOf2.Kind.TEXT, text = text, goalId = goalId),
+        CreateUploadRequest.CreateUploadRequestTextValue(
+            CreateUploadRequestText(language = language, kind = CreateUploadRequestText.Kind.TEXT, text = text, goalId = goalId),
         ),
     )
 
@@ -432,8 +432,8 @@ class OnboardingStore(
                 null
             } ?: return WriteOutcome.Refused(Refusal.Unsupported)
         return attach(
-            CreateUploadRequest.CreateUploadRequestOneOf1Value(
-                CreateUploadRequestOneOf1(language = language, kind = CreateUploadRequestOneOf1.Kind.LINK, url = uri, goalId = goalId),
+            CreateUploadRequest.CreateUploadRequestLinkValue(
+                CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
             ),
         )
     }
@@ -458,10 +458,10 @@ class OnboardingStore(
             api.uploadFile(session, pathname, file)
             api.attach(
                 session,
-                CreateUploadRequest.CreateUploadRequestOneOfValue(
-                    CreateUploadRequestOneOf(
+                CreateUploadRequest.CreateUploadRequestFileValue(
+                    CreateUploadRequestFile(
                         language = language,
-                        kind = CreateUploadRequestOneOf.Kind.FILE,
+                        kind = CreateUploadRequestFile.Kind.FILE,
                         pathname = pathname,
                         goalId = goalId,
                         fileName = file.name,
@@ -701,9 +701,9 @@ class OnboardingStore(
 val LanguageLevelTest.attemptId: UUID?
     get() =
         when (this) {
-            is LanguageLevelTest.LanguageLevelTestOneOf2Value -> null
-            is LanguageLevelTest.LanguageLevelTestOneOfValue -> value.attemptId
-            is LanguageLevelTest.LanguageLevelTestOneOf1Value -> value.attemptId
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.attemptId
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.attemptId
         }
 
 /** A language goal's level test or level test-out taken from the plan. */

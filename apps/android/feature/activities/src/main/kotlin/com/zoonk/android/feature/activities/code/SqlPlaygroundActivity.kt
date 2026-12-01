@@ -80,8 +80,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf18Value as SqlPlaygroundContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18Fields as SqlFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSqlPlaygroundValue as SqlPlaygroundContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFields as SqlFields
 
 val sqlPlaygroundRenderer =
     ActivityRenderer(

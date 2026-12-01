@@ -64,9 +64,9 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LessonIcon
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf4ContentOneOf
-import com.zoonk.api.models.PlayableLibraryStepAnyOf4ContentOneOf1
-import com.zoonk.api.models.PlayableLibraryStepAnyOf8ContentStepsInner
+import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
+import com.zoonk.api.models.PlayableLibraryStepHookContentText
+import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
 import com.zoonk.api.models.StepMarks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -400,7 +400,7 @@ private val SCENE =
                     "Uma roseira passa anos no mesmo vaso, sem sair do lugar.\n\n" +
                         "Mesmo assim, ela cresce e abre flores novas a cada estação." +
                         "\n\nO que acontece dentro dela para mantê-la viva?",
-                variant = PlayableLibraryStepAnyOf4ContentOneOf1.Variant.TEXT,
+                variant = PlayableLibraryStepHookContentText.Variant.TEXT,
             ),
         ),
     )
@@ -440,7 +440,7 @@ private val GUESS =
                     ),
                 question = "Quando anoitece e a luz do sol acaba, o que acontece com o uso de energia de uma roseira?",
                 reveal = "Continua: a roseira usa energia de dia e de noite.",
-                variant = PlayableLibraryStepAnyOf4ContentOneOf.Variant.GUESS,
+                variant = PlayableLibraryStepHookContentGuess.Variant.GUESS,
             ),
         ),
         marks = marks(0),
@@ -538,7 +538,7 @@ private val NET_PAY_WORKED =
                 result = "R$ 2.220,00 caem na conta de Rui.",
                 steps =
                     listOf("Comece pela renda bruta: R$ 2.500,00.", "Tire os descontos: R$ 2.500,00 − R$ 280,00.", "Sobram R$ 2.220,00.")
-                        .map { PlayableLibraryStepAnyOf8ContentStepsInner(text = it) },
+                        .map { PlayableLibraryStepWorkedExampleContentStepsInner(text = it) },
             ),
         ),
         marks =

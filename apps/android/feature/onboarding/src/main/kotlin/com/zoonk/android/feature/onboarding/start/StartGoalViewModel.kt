@@ -549,7 +549,7 @@ class StartGoalViewModel(
         explanation: (OnboardingDraft, String) -> GoalCreateInput,
     ) {
         val id = draft.id.toString()
-        val read = (draft.understanding as? GoalUnderstanding.GoalUnderstandingOneOf1Value)?.value
+        val read = (draft.understanding as? GoalUnderstanding.GoalUnderstandingExplainValue)?.value
         if (draft.status != OnboardingDraft.Status.UNDERSTOOD || !store.wasSentHere(id)) return
         store.forgetSent(id)
         if (read != null) create(explanation(draft, read.question), GoalOpens.Explanation)

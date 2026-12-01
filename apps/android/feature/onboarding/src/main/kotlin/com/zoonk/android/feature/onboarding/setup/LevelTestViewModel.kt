@@ -227,7 +227,7 @@ internal class LevelTestViewModel(
         }
     }
 
-    private fun Resource<LanguageLevelTest>.preparing() = (state.value.value as? LanguageLevelTest.LanguageLevelTestOneOfValue)?.value
+    private fun Resource<LanguageLevelTest>.preparing() = (state.value.value as? LanguageLevelTest.LanguageLevelTestPreparingValue)?.value
 
     private fun now() = SystemClock.elapsedRealtime()
 }

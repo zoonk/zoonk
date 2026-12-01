@@ -79,7 +79,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
-import com.zoonk.api.models.LanguageLevelTestOneOfResult
+import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguagePlanLevel
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PreparationComponentsMocks
@@ -120,7 +120,7 @@ internal fun PlanNumbers(
     val gap = if (variant == NumberVariant.Tiles) 8.dp else 24.dp
     if (standing == null && pace == null) return
 
-    val assessment = (page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestOneOf1Value)?.value?.result
+    val assessment = (page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue)?.value?.result
     val standingCard: (@Composable (Modifier) -> Unit)? =
         standing?.let { { cell -> NumberButton(standingNumber(it, assessment), variant, cell) { open = NumberSheet.Standing } } }
     val paceCard: (@Composable (Modifier) -> Unit)? =
@@ -216,7 +216,7 @@ internal fun standingTitle(standing: Standing) =
 @Composable
 private fun standingNumber(
     standing: Standing,
-    assessment: LanguageLevelTestOneOfResult? = null,
+    assessment: LanguageLevelTestPreparingResult? = null,
 ): PlanNumber {
     val locale = currentLocale()
     return when (standing) {

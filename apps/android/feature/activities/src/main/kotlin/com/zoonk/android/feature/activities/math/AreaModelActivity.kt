@@ -51,9 +51,9 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf2Value as AreaModelContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf2Fields.PlayableLibraryStepAnyOfContentOneOf2FieldsOneOf1Value as BarFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf2Fields.PlayableLibraryStepAnyOfContentOneOf2FieldsOneOfValue as GridFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentAreaModelValue as AreaModelContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentAreaModelFields.PlayableLibraryStepActivityContentAreaModelFieldsBarModelValue as BarFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentAreaModelFields.PlayableLibraryStepActivityContentAreaModelFieldsHeightModelWidthValue as GridFields
 
 val areaModelRenderer =
     ActivityRenderer(

@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.essay
 
-import com.zoonk.api.models.WritingResultOutputOneOf1
+import com.zoonk.api.models.WritingResultOutputPoints
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -11,7 +11,7 @@ class WritingNextStepTest {
         // An older zeroed answer: no step at all, no kind, yet still the rule it broke, never "nothing left".
         assertEquals(NextStep.Zero(text = "", zeroKind = null), result(ZEROED_RESULT).toGrade()!!.nextStep(ANSWER_TEXT))
         assertEquals(
-            NextStep.Zero(text = "", zeroKind = WritingResultOutputOneOf1.ZeroKind.OFF_TOPIC),
+            NextStep.Zero(text = "", zeroKind = WritingResultOutputPoints.ZeroKind.OFF_TOPIC),
             result(ZEROED_KIND_RESULT).toGrade()!!.nextStep(ANSWER_TEXT),
         )
     }

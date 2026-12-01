@@ -277,7 +277,7 @@ class TestOutViewModel(
         when (val result = store.writeQuestions(key)) {
             is MutationResult.Done -> {
                 when (val writing = result.value) {
-                    is CreateChapterTestOutGeneration200Response.CreateChapterTestOutGeneration200ResponseAnyOfValue -> {
+                    is CreateChapterTestOutGeneration200Response.CreateChapterTestOutGenerationResponses200ContentApplicationJsonUnknownValue -> {
                         Written.Failed
                     }
 

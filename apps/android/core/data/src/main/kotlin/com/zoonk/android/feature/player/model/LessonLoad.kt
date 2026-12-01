@@ -8,23 +8,23 @@ import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityBaseMap
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ExplanationLesson
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonTutorSuggestion
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.PlayableLibraryLessonResponse
-import com.zoonk.api.models.PlayableLibraryLessonResponseOneOf1Lesson
+import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
-import com.zoonk.api.models.PlayableLibraryStepAnyOf3ContentExplore
-import com.zoonk.api.models.PlayableLibraryStepAnyOf3ExploreExpected
-import com.zoonk.api.models.PlayableLibraryStepAnyOf4Content
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5Listening
-import com.zoonk.api.models.PlayableLibraryStepAnyOf9
-import com.zoonk.api.models.PlayableLibraryStepAnyOf9Exercise
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf30Fields.Instruments
-import com.zoonk.api.models.PlayableLibraryStepAnyOfImage
-import com.zoonk.api.models.PlayableLibraryStepAnyOfOptionPicturesValue
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
+import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
+import com.zoonk.api.models.PlayableLibraryStepHookContent
+import com.zoonk.api.models.LessonExercise
+import com.zoonk.api.models.PlayableLibraryStepLanguageExercise
+import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments
+import com.zoonk.api.models.PlayableLibraryStepActivityImage
+import com.zoonk.api.models.PlayableLibraryStepActivityOptionPicturesValue
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.StepMarks
 import kotlinx.serialization.SerializationStrategy
@@ -36,9 +36,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf30Value as KeyboardContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 
 /** What `/learn/{lessonId}` opens to: its screens, its outline waiting to be written, or a visitor's gate. */
 @Immutable
@@ -83,11 +83,11 @@ data class PlayableLesson(
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
     when (this) {
-        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseOneOf3Value -> {
+        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseUnknownValue -> {
             throw ApiException(ApiError.Unavailable)
         }
 
-        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseOneOfValue -> {
+        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseReadyValue -> {
             val lesson = value.lesson
             LessonLoad.Ready(
                 PlayableLesson(
@@ -107,11 +107,11 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
             )
         }
 
-        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseOneOf1Value -> {
+        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseNotGeneratedValue -> {
             LessonLoad.NotGenerated(value.lesson.toOutline())
         }
 
-        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseOneOf2Value -> {
+        is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseSessionRequiredValue -> {
             LessonLoad.SessionRequired(value.lesson.toOutline())
         }
     }
@@ -133,7 +133,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
 
 private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 
-private fun PlayableLibraryLessonResponseOneOf1Lesson.toOutline() =
+private fun PlayableLibraryLessonResponseNotGeneratedLesson.toOutline() =
     LessonOutline(id = id.toString(), title = title, description = description, estimatedMinutes = estimatedMinutes)
 
 private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
@@ -183,11 +183,11 @@ private const val UNSUPPORTED_STEP_ID = "unsupported"
 
 private fun PlayableLibraryStep.supportedStep(): LessonStep? =
     when (this) {
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf10Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepUnknownValue -> {
             null
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOfValue -> {
+        is PlayableLibraryStep.PlayableLibraryStepActivityValue -> {
             with(value) {
                 teaching(
                     id = id.toString(),
@@ -213,7 +213,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf1Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepChallengeValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -231,7 +231,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf2Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepCheckValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -249,7 +249,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf3Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepExplanationValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -267,13 +267,13 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf4Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepHookValue -> {
             with(value) {
                 val hook =
                     when (val hook = content) {
-                        is PlayableLibraryStepAnyOf4Content.PlayableLibraryStepAnyOf4ContentOneOf2Value -> return@with null
-                        is PlayableLibraryStepAnyOf4Content.PlayableLibraryStepAnyOf4ContentOneOfValue -> StepContent.Guess(hook.value)
-                        is PlayableLibraryStepAnyOf4Content.PlayableLibraryStepAnyOf4ContentOneOf1Value -> StepContent.Fact(hook.value)
+                        is PlayableLibraryStepHookContent.PlayableLibraryStepHookContentUnknownValue -> return@with null
+                        is PlayableLibraryStepHookContent.PlayableLibraryStepHookContentGuessValue -> StepContent.Guess(hook.value)
+                        is PlayableLibraryStepHookContent.PlayableLibraryStepHookContentTextValue -> StepContent.Fact(hook.value)
                     }
                 teaching(
                     id.toString(),
@@ -291,14 +291,14 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf5Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepSpokenAnswerValue -> {
             with(value) {
                 teaching(
                     id.toString(),
                     skillId?.toString(),
                     StepContent.SpokenAnswer(
                         content,
-                        listening?.takeIf { it.knownBy(PlayableLibraryStepAnyOf5Listening.serializer()) }?.toExercise(),
+                        listening?.takeIf { it.knownBy(LessonExercise.serializer()) },
                     ),
                     image,
                     imagePending,
@@ -312,7 +312,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf6Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepSummaryValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -330,7 +330,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf7Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepTypedAnswerValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -348,7 +348,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf8Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepWorkedExampleValue -> {
             with(value) {
                 teaching(
                     id.toString(),
@@ -366,9 +366,9 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             }
         }
 
-        is PlayableLibraryStep.PlayableLibraryStepAnyOf9Value -> {
+        is PlayableLibraryStep.PlayableLibraryStepLanguageExerciseValue -> {
             with(value) {
-                if (exercise is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf8Value) return@with null
+                if (exercise is LessonExercise.LessonExerciseUnknownValue) return@with null
                 LessonStep(
                     id = id.toString(),
                     skillId = skillId?.toString(),
@@ -384,10 +384,10 @@ private fun teaching(
     id: String,
     skillId: String?,
     content: StepContent,
-    image: PlayableLibraryStepAnyOfImage?,
+    image: PlayableLibraryStepActivityImage?,
     imagePending: Boolean,
     pictureWaitStartedAt: Long?,
-    optionPictures: Map<String, PlayableLibraryStepAnyOfOptionPicturesValue>?,
+    optionPictures: Map<String, PlayableLibraryStepActivityOptionPicturesValue>?,
     citation: StepCitation?,
     picture: ScreenPicture?,
     position: Int,
@@ -411,17 +411,17 @@ private fun teaching(
 
 /** Main's `toCanvasContent`: the explore's template, fields and data, drawn as an activity with nothing to ask. */
 private fun exploredActivity(
-    explore: PlayableLibraryStepAnyOf3ContentExplore,
-    expected: PlayableLibraryStepAnyOf3ExploreExpected?,
+    explore: PlayableLibraryStepExplanationContentExplore,
+    expected: PlayableLibraryStepExplanationExploreExpected?,
     baseMap: ActivityBaseMap?,
     codeLanguage: CodeLanguageDescriptor?,
 ): ExploredActivity? {
-    val written = ApiJson.encodeToJsonElement(PlayableLibraryStepAnyOf3ContentExplore.serializer(), explore).jsonObject
+    val written = ApiJson.encodeToJsonElement(PlayableLibraryStepExplanationContentExplore.serializer(), explore).jsonObject
     val content = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(written + NOTHING_TO_ASK))
     return ExploredActivity(
         content,
         activityFrame(content)?.takeIf { it.hasSupportedCanvas } ?: return null,
-        expected?.recode<PlayableLibraryStepAnyOf3ExploreExpected, ActivityExpected>(),
+        expected?.recode<PlayableLibraryStepExplanationExploreExpected, ActivityExpected>(),
         baseMap,
         codeLanguage,
     )
@@ -458,54 +458,14 @@ private fun ActivityStepContent.withPlayableInstruments(): ActivityStepContent {
     return KeyboardContent(value.copy(fields = value.fields.copy(instruments = supported)))
 }
 
-private fun PlayableLibraryStepAnyOf9.Kind.toStepKind() =
+private fun PlayableLibraryStepLanguageExercise.Kind.toStepKind() =
     when (this) {
-        PlayableLibraryStepAnyOf9.Kind.ALPHABET -> StepKind.Alphabet
-        PlayableLibraryStepAnyOf9.Kind.FILL_BLANK -> StepKind.FillBlank
-        PlayableLibraryStepAnyOf9.Kind.LISTENING -> StepKind.Listening
-        PlayableLibraryStepAnyOf9.Kind.MATCH_COLUMNS -> StepKind.MatchColumns
-        PlayableLibraryStepAnyOf9.Kind.MULTIPLE_CHOICE -> StepKind.MultipleChoice
-        PlayableLibraryStepAnyOf9.Kind.READING -> StepKind.Reading
-        PlayableLibraryStepAnyOf9.Kind.TRANSLATION -> StepKind.Translation
-        PlayableLibraryStepAnyOf9.Kind.VOCABULARY -> StepKind.Vocabulary
-    }
-
-/** The spoken screen's fallback and a language screen's exercise are one schema, generated twice. */
-private fun PlayableLibraryStepAnyOf5Listening.toExercise(): LanguageExercise? =
-    when (this) {
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf8Value -> {
-            null
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOfValue -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOfValue(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf1Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf1Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf2Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf2Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf3Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf3Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf4Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf4Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf5Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf5Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf6Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf6Value(value)
-        }
-
-        is PlayableLibraryStepAnyOf5Listening.PlayableLibraryStepAnyOf5ListeningOneOf7Value -> {
-            PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf7Value(value)
-        }
+        PlayableLibraryStepLanguageExercise.Kind.ALPHABET -> StepKind.Alphabet
+        PlayableLibraryStepLanguageExercise.Kind.FILL_BLANK -> StepKind.FillBlank
+        PlayableLibraryStepLanguageExercise.Kind.LISTENING -> StepKind.Listening
+        PlayableLibraryStepLanguageExercise.Kind.MATCH_COLUMNS -> StepKind.MatchColumns
+        PlayableLibraryStepLanguageExercise.Kind.MULTIPLE_CHOICE -> StepKind.MultipleChoice
+        PlayableLibraryStepLanguageExercise.Kind.READING -> StepKind.Reading
+        PlayableLibraryStepLanguageExercise.Kind.TRANSLATION -> StepKind.Translation
+        PlayableLibraryStepLanguageExercise.Kind.VOCABULARY -> StepKind.Vocabulary
     }

@@ -272,7 +272,7 @@ class OnboardingStoreTest {
 
             val pathname = api.uploadedPathnames.single()
             assertTrue(pathname, Regex("^sources/${ana.accountId}/[0-9a-f-]{36}\\.pdf$").matches(pathname))
-            val request = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestOneOfValue).value
+            val request = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestFileValue).value
             assertEquals(pathname, request.pathname)
             assertEquals("한국사 프린트.PDF", request.fileName)
         }

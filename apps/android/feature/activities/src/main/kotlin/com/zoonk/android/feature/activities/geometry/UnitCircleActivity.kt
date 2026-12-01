@@ -60,15 +60,15 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf7Fields.AngleUnit
+import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.AngleUnit
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf7Value as UnitCircleContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf7Fields.Show as Trig
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentUnitCircleValue as UnitCircleContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.Show as Trig
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
 val unitCircleRenderer =
     ActivityRenderer(

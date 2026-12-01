@@ -97,9 +97,9 @@ import com.zoonk.android.ui.theme.zoonk
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf22Value as TimelineContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf22Fields as TimelineFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheck
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentTimelineValue as TimelineContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentTimelineFields as TimelineFields
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 
 val timelineRenderer =
     ActivityRenderer(

@@ -16,7 +16,7 @@ import com.zoonk.android.ui.format.varietyName
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingOneOfSchedule
+import com.zoonk.api.models.GoalUnderstandingGoalsSchedule
 import com.zoonk.api.models.LanguageAim
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
@@ -171,7 +171,7 @@ class UnderstoodRows(
 
     /** Whether the learner gave a time a day: otherwise the default isn't shown as theirs. */
     fun scheduleRow(
-        schedule: GoalUnderstandingOneOfSchedule,
+        schedule: GoalUnderstandingGoalsSchedule,
         minutesSaid: Boolean,
     ): UnderstoodRow? {
         val time = schedule.studyTime?.let(::parseTime)

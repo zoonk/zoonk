@@ -5,27 +5,27 @@ import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOf1Content
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOf3ContentPairsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOf4Content
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfFillBlankOptionsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfReadingPromptWordsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfSentence
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfTranslationOptionsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf5ListeningOneOfWord
-import com.zoonk.api.models.PlayableLibraryStepAnyOf9Exercise
+import com.zoonk.api.models.LessonExerciseFillBlankContent
+import com.zoonk.api.models.LessonExerciseMatchColumnsContentPairsInner
+import com.zoonk.api.models.LessonExerciseMultipleChoiceContent
+import com.zoonk.api.models.LessonExerciseAlphabetContent
+import com.zoonk.api.models.LessonExerciseAlphabetFillBlankOptionsInner
+import com.zoonk.api.models.LessonExerciseAlphabetReadingPromptWordsInner
+import com.zoonk.api.models.LessonExerciseAlphabetSentence
+import com.zoonk.api.models.LessonExerciseAlphabetTranslationOptionsInner
+import com.zoonk.api.models.LessonExerciseAlphabetWord
+import com.zoonk.api.models.LessonExercise
 
 // The contract's names for a language screen's parts, so code reads by meaning, not by union position.
-typealias ExerciseWord = PlayableLibraryStepAnyOf5ListeningOneOfWord
-typealias ExerciseSentence = PlayableLibraryStepAnyOf5ListeningOneOfSentence
-typealias WordBankOption = PlayableLibraryStepAnyOf5ListeningOneOfFillBlankOptionsInner
-typealias TranslationOption = PlayableLibraryStepAnyOf5ListeningOneOfTranslationOptionsInner
-typealias ReadingPromptWord = PlayableLibraryStepAnyOf5ListeningOneOfReadingPromptWordsInner
-typealias AlphabetContent = PlayableLibraryStepAnyOf5ListeningOneOfContent
-typealias FillBlankContent = PlayableLibraryStepAnyOf5ListeningOneOf1Content
-typealias MatchPair = PlayableLibraryStepAnyOf5ListeningOneOf3ContentPairsInner
-typealias MultipleChoiceContent = PlayableLibraryStepAnyOf5ListeningOneOf4Content
+typealias ExerciseWord = LessonExerciseAlphabetWord
+typealias ExerciseSentence = LessonExerciseAlphabetSentence
+typealias WordBankOption = LessonExerciseAlphabetFillBlankOptionsInner
+typealias TranslationOption = LessonExerciseAlphabetTranslationOptionsInner
+typealias ReadingPromptWord = LessonExerciseAlphabetReadingPromptWordsInner
+typealias AlphabetContent = LessonExerciseAlphabetContent
+typealias FillBlankContent = LessonExerciseFillBlankContent
+typealias MatchPair = LessonExerciseMatchColumnsContentPairsInner
+typealias MultipleChoiceContent = LessonExerciseMultipleChoiceContent
 
 /** What every language screen carries, with its kind's own content; the generated union has eight copies. */
 @Immutable
@@ -65,7 +65,7 @@ sealed interface ExerciseContent {
 
 fun LanguageExercise.toExercise(): Exercise? =
     when (this) {
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOfValue -> {
+        is LessonExercise.LessonExerciseAlphabetValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -80,7 +80,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf1Value -> {
+        is LessonExercise.LessonExerciseFillBlankValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -95,7 +95,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf2Value -> {
+        is LessonExercise.LessonExerciseListeningValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -110,7 +110,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf3Value -> {
+        is LessonExercise.LessonExerciseMatchColumnsValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -125,7 +125,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf4Value -> {
+        is LessonExercise.LessonExerciseMultipleChoiceValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -140,7 +140,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf5Value -> {
+        is LessonExercise.LessonExerciseReadingValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -155,7 +155,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf6Value -> {
+        is LessonExercise.LessonExerciseTranslationValue -> {
             with(value) {
                 Exercise(
                     word,
@@ -170,7 +170,7 @@ fun LanguageExercise.toExercise(): Exercise? =
             }
         }
 
-        is PlayableLibraryStepAnyOf9Exercise.PlayableLibraryStepAnyOf5ListeningOneOf7Value -> {
+        is LessonExercise.LessonExerciseVocabularyValue -> {
             with(value) {
                 Exercise(
                     word,

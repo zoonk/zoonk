@@ -7,7 +7,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.PlanStatus
-import com.zoonk.api.models.PlanStatusOneOf5
+import com.zoonk.api.models.PlanStatusNeedsAdjusting
 
 /** The learner's pace against their plan (the API's `status`), never whether the plan reaches the goal. */
 sealed interface Pace {
@@ -31,7 +31,7 @@ sealed interface Pace {
     data object Finished : Pace
 
     data class NeedsAdjusting(
-        val options: List<PlanStatusOneOf5.Options>,
+        val options: List<PlanStatusNeedsAdjusting.Options>,
     ) : Pace
 
     data class PastDate(
@@ -42,14 +42,14 @@ sealed interface Pace {
 val PlanStatus.pace: Pace?
     get() =
         when (this) {
-            is PlanStatus.PlanStatusOneOf7Value -> null
-            is PlanStatus.PlanStatusOneOfValue -> Pace.OnTrack
-            is PlanStatus.PlanStatusOneOf1Value -> Pace.Ahead(value.days.toInt())
-            is PlanStatus.PlanStatusOneOf2Value -> Pace.Behind(value.days.toInt(), value.extraMinutesPerDay.toInt(), value.lessons?.toInt())
-            is PlanStatus.PlanStatusOneOf3Value -> Pace.ChallengesLeft(value.challenges.toInt())
-            is PlanStatus.PlanStatusOneOf4Value -> Pace.Finished
-            is PlanStatus.PlanStatusOneOf5Value -> Pace.NeedsAdjusting(value.options)
-            is PlanStatus.PlanStatusOneOf6Value -> Pace.PastDate(value.lessons.toInt())
+            is PlanStatus.PlanStatusUnknownValue -> null
+            is PlanStatus.PlanStatusOnTrackValue -> Pace.OnTrack
+            is PlanStatus.PlanStatusAheadValue -> Pace.Ahead(value.days.toInt())
+            is PlanStatus.PlanStatusBehindValue -> Pace.Behind(value.days.toInt(), value.extraMinutesPerDay.toInt(), value.lessons?.toInt())
+            is PlanStatus.PlanStatusChallengesLeftValue -> Pace.ChallengesLeft(value.challenges.toInt())
+            is PlanStatus.PlanStatusFinishedValue -> Pace.Finished
+            is PlanStatus.PlanStatusNeedsAdjustingValue -> Pace.NeedsAdjusting(value.options)
+            is PlanStatus.PlanStatusPastDateValue -> Pace.PastDate(value.lessons.toInt())
         }
 
 @Composable

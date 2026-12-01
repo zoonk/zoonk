@@ -5,13 +5,13 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.StepState
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestOneOf
-import com.zoonk.api.models.LanguageLevelTestOneOf1
-import com.zoonk.api.models.LanguageLevelTestOneOf1Next
-import com.zoonk.api.models.LanguageLevelTestOneOf1NextOneOfQuestion
+import com.zoonk.api.models.LanguageLevelTestPreparing
+import com.zoonk.api.models.LanguageLevelTestReady
+import com.zoonk.api.models.LanguageLevelTestReadyNext
+import com.zoonk.api.models.LanguageLevelTestReadyNextQuestionQuestion
 import kotlin.math.roundToLong
 
-internal typealias LevelTestQuestion = LanguageLevelTestOneOf1NextOneOfQuestion
+internal typealias LevelTestQuestion = LanguageLevelTestReadyNextQuestionQuestion
 
 internal sealed interface LevelTestPhase {
     data object Loading : LevelTestPhase
@@ -42,7 +42,7 @@ internal fun levelTestPhase(
 ): LevelTestPhase {
     if (test == LoadState.Idle || test == LoadState.Loading) return LevelTestPhase.Loading
 
-    val ready = ((test as? LoadState.Loaded)?.value as? LanguageLevelTest.LanguageLevelTestOneOf1Value)?.value
+    val ready = ((test as? LoadState.Loaded)?.value as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value
 
     return when {
         stopped -> LevelTestPhase.Done
@@ -51,18 +51,18 @@ internal fun levelTestPhase(
     }
 }
 
-private fun LanguageLevelTestOneOf1.phase(): LevelTestPhase {
+private fun LanguageLevelTestReady.phase(): LevelTestPhase {
     val progress = answered.toFloat() / total.coerceAtLeast(1)
     return when (val next = next) {
-        is LanguageLevelTestOneOf1Next.LanguageLevelTestOneOf1NextOneOf4Value -> {
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextUnknownValue -> {
             LevelTestPhase.Waiting
         }
 
-        is LanguageLevelTestOneOf1Next.LanguageLevelTestOneOf1NextOneOfValue -> {
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextQuestionValue -> {
             LevelTestPhase.Question(next.value.question, progress, (answered + 1).toInt(), total.toInt(), canStop = canStop)
         }
 
-        is LanguageLevelTestOneOf1Next.LanguageLevelTestOneOf1NextOneOf1Value -> {
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextConfirmationValue -> {
             LevelTestPhase.Question(
                 next.value.question,
                 progress,
@@ -74,15 +74,15 @@ private fun LanguageLevelTestOneOf1.phase(): LevelTestPhase {
         }
 
         // An older test's spoken sentence isn't asked anymore: its levels come from reading and listening.
-        is LanguageLevelTestOneOf1Next.LanguageLevelTestOneOf1NextOneOf2Value,
-        is LanguageLevelTestOneOf1Next.LanguageLevelTestOneOf1NextOneOf3Value,
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextSpeakingValue,
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextDoneValue,
         -> {
             LevelTestPhase.Done
         }
     }
 }
 
-internal val LevelTestQuestion.isListening get() = skill == LanguageLevelTestOneOf1NextOneOfQuestion.Skill.LISTENING
+internal val LevelTestQuestion.isListening get() = skill == LanguageLevelTestReadyNextQuestionQuestion.Skill.LISTENING
 
 /** The test's reading, listening and check as runs of its [total] questions, drawn apart on its bar. */
 internal fun levelTestGroups(total: Int): List<Int> {
@@ -109,7 +109,7 @@ internal data class BankWait(
 ) {
     /** [now] is on the same clock as [askedAt]. */
     fun seen(
-        preparing: LanguageLevelTestOneOf,
+        preparing: LanguageLevelTestPreparing,
         now: Long,
     ): BankWait {
         val writing = preparing.startedAt != null
@@ -131,7 +131,7 @@ internal data class BankWait(
     companion object {
         /** After the learner's Start asked for the questions; [started] is false when asking didn't go through. */
         fun asked(
-            preparing: LanguageLevelTestOneOf,
+            preparing: LanguageLevelTestPreparing,
             started: Boolean,
             now: Long,
         ) = BankWait().seen(preparing, now).copy(askedAt = now, startFailed = !started)

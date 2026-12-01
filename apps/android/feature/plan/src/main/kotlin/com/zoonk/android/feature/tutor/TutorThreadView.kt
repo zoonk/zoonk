@@ -85,7 +85,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.StudyMission
 import com.zoonk.api.models.StudyMissionMoment
 import com.zoonk.api.models.TutorToolOffer
-import com.zoonk.api.models.TutorToolOfferOneOf9
+import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -704,15 +704,15 @@ private fun settingOffer(
     offer: TutorToolOffer,
 ): Pair<OfferSave?, () -> Unit> =
     when (offer) {
-        is TutorToolOffer.TutorToolOfferOneOf8Value -> {
+        is TutorToolOffer.TutorToolOfferVarietyValue -> {
             val variety = offer.value
             vm.varietySave(turnId, variety.goalId, variety.targetRegion) to
                 { vm.applyVariety(turnId, variety.goalId, variety.targetRegion) }
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf9Value -> {
+        is TutorToolOffer.TutorToolOfferCountryValue -> {
             val country = offer.value
-            if (country.kind == TutorToolOfferOneOf9.Kind.HOME_COUNTRY) {
+            if (country.kind == TutorToolOfferCountry.Kind.HOME_COUNTRY) {
                 vm.homeCountrySave(turnId, country.country) to
                     { vm.applyHomeCountry(turnId, CountryChoice(country.country, country.countryName)) }
             } else {

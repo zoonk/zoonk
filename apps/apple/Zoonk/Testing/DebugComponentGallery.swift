@@ -1074,7 +1074,7 @@
       LessonWaitingView(
         outline: outline, kind: kind, writing: writing,
         progress: Self.sample(reported: writing == .failed ? 3 : 1, kind: kind),
-        alternative: .case2(.init(dueSkills: 1, kind: .review))
+        alternative: .ReadyAlternativeReview(.init(dueSkills: 1, kind: .review))
       ) {}
       .lonePage()
       .navigationTitle(outline.title)

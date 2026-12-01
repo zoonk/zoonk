@@ -20,7 +20,7 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingDraftEditOneOf1
+import com.zoonk.api.models.OnboardingDraftEditName
 import com.zoonk.api.models.Source
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -114,8 +114,8 @@ class StartVisitFailureTest {
         check(leaveFirst) { store ->
             val vm = StartGoalViewModel(store, SavedStateHandle(), null, DRAFT_ID, null).kept()
             val edit =
-                OnboardingDraftEdit.OnboardingDraftEditOneOf1Value(
-                    OnboardingDraftEditOneOf1(OnboardingDraftEditOneOf1.Field.entries.first(), 0, "x"),
+                OnboardingDraftEdit.OnboardingDraftEditNameValue(
+                    OnboardingDraftEditName(OnboardingDraftEditName.Field.entries.first(), 0, "x"),
                 )
             vm.visit to ({ vm.revise("title", edit) } to { vm.failedEdit })
         }

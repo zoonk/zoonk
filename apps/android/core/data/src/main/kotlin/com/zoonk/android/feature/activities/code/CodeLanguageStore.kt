@@ -11,7 +11,7 @@ import com.zoonk.api.models.CodeLanguageCatalog
 import com.zoonk.api.models.CodeLanguageCatalogLanguagesInner
 import com.zoonk.api.models.CodeLanguageCatalogLanguagesInnerSyntax
 import com.zoonk.api.models.CodeLanguageCatalogLanguagesInnerSyntaxStringsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfCodeLanguage
+import com.zoonk.api.models.PlayableLibraryStepActivityCodeLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -23,7 +23,7 @@ typealias CodeLanguage = CodeLanguageCatalogLanguagesInner
 typealias SyntaxProfile = CodeLanguageCatalogLanguagesInnerSyntax
 typealias SyntaxString = CodeLanguageCatalogLanguagesInnerSyntaxStringsInner
 
-typealias CodeLanguageDescriptor = PlayableLibraryStepAnyOfCodeLanguage
+typealias CodeLanguageDescriptor = PlayableLibraryStepActivityCodeLanguage
 
 class CodeLanguages(
     val languages: List<CodeLanguage>,

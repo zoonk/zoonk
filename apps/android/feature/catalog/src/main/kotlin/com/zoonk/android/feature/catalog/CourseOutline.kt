@@ -41,7 +41,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
-import com.zoonk.api.models.CoursePlanEstimateAnyOf1
+import com.zoonk.api.models.CoursePlanEstimateAreas
 import com.zoonk.api.models.CoursePlanExample
 import com.zoonk.api.models.CourseResourceLevelsInner
 import com.zoonk.api.models.LearnerSummary
@@ -140,7 +140,7 @@ private fun AreaOutline(
     courseId: String,
     chapters: List<CourseChapter>,
     numbers: Map<String, Int>,
-    estimate: CoursePlanEstimateAnyOf1,
+    estimate: CoursePlanEstimateAreas,
     hereChapter: String?,
     disclosures: Disclosures,
 ) {
