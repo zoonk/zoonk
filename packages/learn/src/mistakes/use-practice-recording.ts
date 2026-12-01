@@ -70,12 +70,7 @@ export function usePracticeRecording({
     }).catch(() => ({ status: "failed" as const }));
 
     if (outcome.status === "graded") {
-      dispatch({
-        feedback: outcome.feedback,
-        mistakeId: step.entry.mistakeId,
-        spoken: outcome.grade,
-        type: "answered",
-      });
+      dispatch({ feedback: outcome.feedback, spoken: outcome.grade, type: "answered" });
 
       return;
     }

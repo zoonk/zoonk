@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "2a55288fdc7bb739ea962fefb733063b02d6544e718167b794c9627c02b85b78",
   "mistakes_practice_done": "7365edaf817ec61db597cee3df5fa77c118098bb19da0cfc356122d25a23440c",
   "mistakes_practice_end": "b7dbf24ae30e2e49959418f289c082e02fc1a2bd4ab0bedb5fc7631afe18366f",
-  "mistakes_practice_fixed": "d8028044861184afb3144a91b79de85ac8583b711529f74ad180c093ff884831",
   "mistakes_practice_later_day": "4627b4d8a4f3db7cebd9cc47cda40551b2959aa144929d467e5d07ee05474afd",
   "mistakes_practice_not_marked": "c544af8446ed8537d8e1ec86f0f8596c1957fd290a7079eff054857f5fd424c7",
   "mistakes_practice_not_saved": "477560e20837de03703ae397efbe4fbfcce149ab4896ea0ce32fbbb754ab2168",
@@ -37,12 +36,6 @@
     <string name="mistakes_practice_title">Popraw błędy</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Wyjdź. Udzielone odpowiedzi zostaną zaliczone.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="one">Poprawiono %d błąd</item>
-        <item quantity="few">Poprawiono %d błędy</item>
-        <item quantity="many">Poprawiono %d błędów</item>
-        <item quantity="other">Poprawiono %d błędów</item>
-    </plurals>
     <string name="mistakes_nothing_title">Nie ma nic do ćwiczenia</string>
     <string name="mistakes_notebook_title">Zeszyt błędów</string>
     <string name="mistakes_practice">Popraw błędy</string>

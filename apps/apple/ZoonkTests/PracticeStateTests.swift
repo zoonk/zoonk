@@ -77,17 +77,15 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.segments, [.read, .read, .current])
   }
 
-  func testFixedMistakesAreCountedOnceAndDroppedWhenReopened() {
+  func testAnswersKeepTheirIdsAcrossQuestions() {
     var state = MistakePracticeState(entries: [
       makeEntry("m1", questions: ["a"]), makeEntry("m2", questions: ["b"]),
     ])
 
-    answer(&state, grade: makeGrade(isCorrect: true, fixed: true, fixedIds: ["m1", "m3"]))
+    answer(&state, grade: makeGrade(isCorrect: true))
     state.next()
-    XCTAssertEqual(Set(state.fixedIds), ["m1", "m3"])
 
-    answer(&state, grade: makeGrade(isCorrect: false, fixedIds: [], stillOpen: true))
-    XCTAssertEqual(Set(state.fixedIds), ["m1", "m3"])
+    answer(&state, grade: makeGrade(isCorrect: false))
     XCTAssertEqual(state.answerIds.count, 2)
   }
 
@@ -141,7 +139,7 @@ final class MistakePracticeStateTests: XCTestCase {
     grade: MistakePracticeGrade
   ) {
     state.check(SentAnswer(answer: answer, sender: sender, durationMs: 4000))
-    state.answered(grade, mistakeId: state.step?.entry.mistakeId ?? "")
+    state.answered(grade)
   }
 }
 
@@ -231,14 +229,10 @@ private func makeEntry(
     showing: "mistake:\(mistakeId):1")
 }
 
-private func makeGrade(
-  isCorrect: Bool, fixed: Bool = false, fixedIds: [String] = [], stillOpen: Bool = false
-)
-  -> MistakePracticeGrade
-{
+private func makeGrade(isCorrect: Bool) -> MistakePracticeGrade {
   MistakePracticeGrade(
-    answerId: UUID().uuidString, correctAnswer: .choice(0), explanation: nil, fixed: fixed,
-    fixedMistakeIds: fixedIds, isCorrect: isCorrect, isStillOpen: stillOpen, reached: .nothing,
+    answerId: UUID().uuidString, correctAnswer: .choice(0), explanation: nil, fixed: false,
+    fixedMistakeIds: [], isCorrect: isCorrect, reached: .nothing,
     trap: nil)
 }
 
@@ -313,16 +307,15 @@ extension MistakePracticeStateTests {
     var entry = makeEntry("lesson", questions: [])
     entry.lesson = try mistakeReplayFixture()
     var state = MistakePracticeState(entries: [entry])
-    var grade = makeGrade(isCorrect: false, stillOpen: true)
+    var grade = makeGrade(isCorrect: false)
     grade.answerId = nil
     var result = LessonStepResult(
       isCorrect: false, answerText: nil, correctAnswer: nil, feedback: "Compare your answer")
     result.checked = false
     grade.lessonResult = result
     state.checkingLesson()
-    state.answeredLesson(grade, mistakeId: entry.mistakeId)
+    state.answeredLesson(grade)
     XCTAssertTrue(state.answerIds.isEmpty)
-    XCTAssertTrue(state.fixedIds.isEmpty)
     XCTAssertEqual(state.segments, [.read])
     state.next()
     XCTAssertEqual(state.phase, .ending)

@@ -27,23 +27,15 @@ function EndBar({ href, label }: { href: string; label: string }) {
 
 /** The score is the run's own answers: a same-day repeat batch earns nothing new but still scored. */
 function PracticeEarned({
-  fixed,
   score,
   summary,
 }: {
-  fixed: number;
   score: { answered: number; correct: number };
   summary: MistakePracticeSummary | null;
 }) {
-  const t = useExtracted();
-
   return (
     <MomentReadouts
       brainPower={summary?.brainPower ?? 0}
-      facts={[
-        fixed > 0 &&
-          t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count: fixed }),
-      ]}
       score={score.answered > 0 ? score : null}
     />
   );
@@ -117,7 +109,6 @@ export function PracticeDone({
   buddy,
   dayBlock,
   doneHref,
-  fixed,
   reached,
   renderCeremony,
   score,
@@ -127,7 +118,6 @@ export function PracticeDone({
   buddy?: LearnBuddy | null;
   dayBlock: boolean;
   doneHref: string;
-  fixed: number;
   reached: Reached;
   renderCeremony?: MomentCeremony;
   score: { answered: number; correct: number };
@@ -140,7 +130,7 @@ export function PracticeDone({
     <MomentAfterCeremony moments={summary} render={renderCeremony}>
       <TaskBody>
         <MomentHeader title={t("Practice done")}>
-          <PracticeEarned fixed={fixed} score={score} summary={summary} />
+          <PracticeEarned score={score} summary={summary} />
         </MomentHeader>
 
         <DayMoment

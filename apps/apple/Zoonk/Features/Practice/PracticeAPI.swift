@@ -98,7 +98,6 @@ struct MistakePracticeGrade: Equatable {
   var fixed: Bool
   var fixedMistakeIds: [String]
   var isCorrect: Bool
-  var isStillOpen: Bool
   var reached: PracticeReached
   var trap: String?
   /// Right on the day of the miss: it counts, and fixes the entry only on a later day.
@@ -735,7 +734,7 @@ extension MistakePracticeGrade {
     self.init(
       answerId: grade.answerId, correctAnswer: try? PracticeJSON.recode(grade.correctAnswer),
       explanation: grade.explanation, fixed: grade.fixed, fixedMistakeIds: grade.fixedMistakeIds,
-      isCorrect: grade.isCorrect, isStillOpen: grade.mistakeStatus == .open,
+      isCorrect: grade.isCorrect,
       reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
       requiresLaterDay: grade.requiresLaterDay,
       lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },

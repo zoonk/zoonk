@@ -3,10 +3,6 @@
     <string name="mistakes_practice_title">Practice mistakes</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Leave. What you answered counts.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="one">%d mistake fixed</item>
-        <item quantity="other">%d mistakes fixed</item>
-    </plurals>
     <string name="mistakes_nothing_title">Nothing to practice</string>
     <string name="mistakes_notebook_title">Mistakes notebook</string>
     <string name="mistakes_practice">Practice mistakes</string>

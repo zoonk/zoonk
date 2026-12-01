@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "7a26e6f31b9a6bf06e90c11abf8fff62c47fb7c8a211693cb70a90eea0630a5c",
   "mistakes_practice_done": "55c432486e105f5a783c15071a656cf7bff745981f64b59ba89730b3c1d305c7",
   "mistakes_practice_end": "24a3f5d6c39c06e407df54201783bdb86328fc0bd13fe5c47af15107bac0511f",
-  "mistakes_practice_fixed": "bf05209e7b8fd3c4f4cce6e5669cd386225dea8f3a459115e1b6e1f10cff025f",
   "mistakes_practice_later_day": "42de3ab36f71182a99c1297a042094c5967c4d1ffd6f2e6c3af2c5191863b547",
   "mistakes_practice_not_marked": "7370541be33c9dc36774d0cd5785185de6c390e0f8490576552d92c3a5c5bec2",
   "mistakes_practice_not_saved": "4e7967674b607da03a85d80bc6ed68642dd5a8bc6c7b160fa7787d008588d461",
@@ -37,10 +36,6 @@
     <string name="mistakes_practice_title">Fehler üben</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Beenden. Deine bisherigen Antworten zählen.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="one">%d Fehler korrigiert</item>
-        <item quantity="other">%d Fehler korrigiert</item>
-    </plurals>
     <string name="mistakes_nothing_title">Nichts zu üben</string>
     <string name="mistakes_notebook_title">Fehlerheft</string>
     <string name="mistakes_practice">Fehler üben</string>

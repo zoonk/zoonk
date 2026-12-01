@@ -114,7 +114,7 @@ describe(createPracticeState, () => {
 });
 
 describe(practiceReducer, () => {
-  it("keeps every answer's id and each fixed mistake once, then moves on", () => {
+  it("keeps every answer's id, then moves on", () => {
     const practice = [
       entry("gap", { kind: "reteach", lesson: LESSON }),
       entry("misread", { kind: "readCarefully" }, 1),
@@ -126,10 +126,10 @@ describe(practiceReducer, () => {
     const played = [
       { type: "start" },
       { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: graded("a1", true), mistakeId: "gap", type: "answered" },
+      { feedback: graded("a1", true), type: "answered" },
       { type: "next" },
       { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: graded("a2", true), mistakeId: "gap", type: "answered" },
+      { feedback: graded("a2", true), type: "answered" },
       { type: "next" },
     ] as const;
 
@@ -140,7 +140,6 @@ describe(practiceReducer, () => {
 
     expect(state).toMatchObject({
       answerIds: ["a1", "a2"],
-      fixedIds: ["gap"],
       index: 2,
       phase: { kind: "answering", selected: null },
     });
@@ -166,39 +165,7 @@ describe(practiceReducer, () => {
     ).toStrictEqual({ kind: "answering", selected: { isTrue: false } });
   });
 
-  it("counts other notebook entries fixed by overlapping drills", () => {
-    const initial = createPracticeState([entry("first"), entry("other")]);
-
-    const checked = practiceReducer(initial, {
-      answer: { selectedIndex: 0 },
-      durationMs: 4000,
-      sender: "check",
-      type: "check",
-    });
-
-    const state = practiceReducer(checked, {
-      feedback: { ...graded("a1", true), fixedMistakeIds: ["first", "other"] },
-      mistakeId: "first",
-      type: "answered",
-    });
-
-    const unknown = practiceReducer(practiceReducer(state, { type: "next" }), {
-      answer: { dontKnow: true },
-      durationMs: 4000,
-      sender: "notSure",
-      type: "check",
-    });
-
-    const reopened = practiceReducer(unknown, {
-      feedback: { ...graded("a2"), fixedMistakeIds: [], isCorrect: false },
-      mistakeId: "first",
-      type: "answered",
-    });
-
-    expect(reopened.fixedIds).toStrictEqual(["other"]);
-  });
-
-  it("removes a correction from the run count if the entry returns to the notebook", () => {
+  it("keeps the answer ids when a later answer reopens a mistake", () => {
     const initial = createPracticeState([entry("trap")]);
 
     const checked = practiceReducer(initial, {
@@ -208,11 +175,7 @@ describe(practiceReducer, () => {
       type: "check",
     });
 
-    const fixed = practiceReducer(checked, {
-      feedback: graded("a1", true),
-      mistakeId: "trap",
-      type: "answered",
-    });
+    const fixed = practiceReducer(checked, { feedback: graded("a1", true), type: "answered" });
 
     const checkedUnknown = practiceReducer(practiceReducer(fixed, { type: "next" }), {
       answer: { dontKnow: true },
@@ -223,11 +186,9 @@ describe(practiceReducer, () => {
 
     const unknown = practiceReducer(checkedUnknown, {
       feedback: { ...graded("a2"), isCorrect: false },
-      mistakeId: "trap",
       type: "answered",
     });
 
-    expect(unknown.fixedIds).toStrictEqual([]);
     expect(unknown.answerIds).toStrictEqual(["a1", "a2"]);
   });
 
@@ -236,11 +197,7 @@ describe(practiceReducer, () => {
 
     const played = [
       { answer, durationMs: 4000, sender: "check", type: "check" },
-      {
-        feedback: { ...graded("a1"), reached: { energy: 60, level: null } },
-        mistakeId: "first",
-        type: "answered",
-      },
+      { feedback: { ...graded("a1"), reached: { energy: 60, level: null } }, type: "answered" },
       { type: "next" },
       { answer, durationMs: 4000, sender: "check", type: "check" },
       {
@@ -248,7 +205,6 @@ describe(practiceReducer, () => {
           ...graded("a2"),
           reached: { energy: null, level: { color: "yellow", level: 1 } },
         },
-        mistakeId: "first",
         type: "answered",
       },
       { type: "end" },
@@ -330,10 +286,10 @@ describe(getPracticeSegments, () => {
 
     const played = [
       { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: graded("a1"), mistakeId: "retry", type: "answered" },
+      { feedback: graded("a1"), type: "answered" },
       { type: "next" },
       { answer: { selectedIndex: 1 }, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: { ...graded("a2"), isCorrect: false }, mistakeId: "retry", type: "answered" },
+      { feedback: { ...graded("a2"), isCorrect: false }, type: "answered" },
       { type: "next" },
     ] as const;
 
@@ -374,7 +330,6 @@ describe(getPracticeSegments, () => {
 
     const answered = practiceReducer(checking, {
       feedback: { ...graded("unknown"), isCorrect: false },
-      mistakeId: "gap",
       type: "answered",
     });
 
@@ -394,7 +349,7 @@ describe(canPracticeAgain, () => {
   const answered = (mistakeId: string, fixed: boolean) =>
     [
       { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: graded(`${mistakeId}-answer`, fixed), mistakeId, type: "answered" },
+      { feedback: graded(`${mistakeId}-answer`, fixed), type: "answered" },
       { type: "next" },
     ] as const;
 

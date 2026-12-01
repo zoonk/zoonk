@@ -84,7 +84,6 @@ type PracticePhase =
 type PracticeState = {
   answerIds: string[];
   failures: number;
-  fixedIds: string[];
   index: number;
   phase: PracticePhase;
   reached: Reached;
@@ -96,7 +95,7 @@ export type PracticeAction =
   | { type: "start" }
   | { answer: PracticeAnswer | null; type: "select" }
   | ({ type: "check" } & SentPracticeAnswer)
-  | { feedback: Graded; mistakeId: string; spoken?: SpokenAnswerGrade; type: "answered" }
+  | { feedback: Graded; spoken?: SpokenAnswerGrade; type: "answered" }
   | { type: "answerFailed" }
   | { type: "retry" }
   | { type: "next" }
@@ -137,25 +136,12 @@ export function createPracticeState(practice: readonly PracticeEntry[]): Practic
   return {
     answerIds: [],
     failures: 0,
-    fixedIds: [],
     index: 0,
     phase: getOpeningPhase(steps[0]),
     reached: NOTHING_REACHED,
     steps,
     verdicts: [],
   };
-}
-
-function getFixedIds(state: PracticeState, action: Extract<PracticeAction, { type: "answered" }>) {
-  const fixed = [...new Set([...state.fixedIds, ...action.feedback.fixedMistakeIds])];
-
-  if (action.feedback.mistakeStatus === "open") {
-    return fixed.filter((id) => id !== action.mistakeId);
-  }
-
-  return action.feedback.fixed && !fixed.includes(action.mistakeId)
-    ? [...fixed, action.mistakeId]
-    : fixed;
 }
 
 /** An explicit unknown is neutral. */
@@ -186,7 +172,6 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       ? [...state.answerIds, action.feedback.answerId]
       : state.answerIds,
     failures: 0,
-    fixedIds: getFixedIds(state, action),
     phase: {
       ...phase,
       answer: action.spoken

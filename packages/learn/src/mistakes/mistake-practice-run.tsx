@@ -204,7 +204,6 @@ function PracticeBody({
         buddy={buddy}
         dayBlock={dayBlock}
         doneHref={doneHref}
-        fixed={run.state.fixedIds.length}
         reached={run.state.reached}
         renderCeremony={renderCeremony}
         score={getPracticeScore(run.state)}

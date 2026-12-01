@@ -122,7 +122,7 @@ struct MistakePracticeScreen: View {
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.answerIds.count, right: state.rightAnswers,
-        fixed: state.fixedIds.count, reached: state.reached, inDay: scope.blockId != nil,
+        reached: state.reached, inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
         again: practiceAgain
@@ -138,7 +138,7 @@ struct MistakePracticeScreen: View {
             replay: lesson, entry: step.entry, segments: state.segments, index: state.index,
             goalId: goalId, scope: scope, answerIds: state.answerIds,
             checking: { state.checkingLesson() }, failed: { state.lessonFailed() },
-            answered: { state.answeredLesson($0, mistakeId: step.entry.mistakeId) },
+            answered: { state.answeredLesson($0) },
             next: next
           )
           .id(state.index)
@@ -538,7 +538,7 @@ struct MistakePracticeScreen: View {
       })
     {
     case .done(let grade):
-      state.answered(grade, mistakeId: step.entry.mistakeId)
+      state.answered(grade)
     case .refused, .failed:
       state.answerFailed()
     case .obsolete:
@@ -646,7 +646,6 @@ private struct PracticeDoneView: View {
   /// The run's own answers, known here, so every batch ends on its score.
   let answered: Int
   let right: Int
-  let fixed: Int
   let reached: PracticeReached
   /// A day's step goes on into the day; any other run goes back where it came from.
   let inDay: Bool
@@ -665,12 +664,6 @@ private struct PracticeDoneView: View {
       PracticeResultNumbers(
         correct: answered > 0 ? right : nil, total: answered,
         brainPower: summary?.brainPower ?? 0,
-        facts: fixed > 0
-          ? [
-            String(
-              localized: "\(fixed) mistakes fixed", table: "Practice",
-              locale: .appLanguage, comment: "How many mistakes a run fixed.")
-          ] : [],
         day: day)
     } actions: {
       if againFailed {

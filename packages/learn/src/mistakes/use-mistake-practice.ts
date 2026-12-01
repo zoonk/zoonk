@@ -106,7 +106,7 @@ export function useMistakePractice({
       return;
     }
 
-    dispatch({ feedback, mistakeId: step.entry.mistakeId, type: "answered" });
+    dispatch({ feedback, type: "answered" });
   };
 
   const check = (answer: PracticeAnswer, sender: AnswerSender) => {
