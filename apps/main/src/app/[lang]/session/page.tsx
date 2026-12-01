@@ -5,6 +5,8 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
+import { getReadAt } from "@/lib/learn/read-at";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
@@ -137,13 +139,15 @@ async function NextStepView({
     lesson !== "ready" && !notWritten && step.kind === "learn" ? step.lessonId : null;
 
   // The card is optional: a deck that can't be read leaves the wait without it.
-  const [{ data: warmUp }, waited] = await Promise.all([
+  const [{ data: warmUp }, waited, readAt] = await Promise.all([
     waitedId ? safeAsync(() => getFirstLessonWarmUp({ lessonId: waitedId })) : { data: null },
     waitedId ? getLessonWaitingState({ lessonId: waitedId }) : null,
+    getReadAt(),
   ]);
 
   return (
     <SessionMain>
+      <ReadAgainAtDayEnd dayEndsAt={day.dayEndsAt} readAt={readAt} />
       <SessionNextStopClient
         alternative={lesson === "ready" ? null : alternative}
         day={day}

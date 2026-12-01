@@ -126,22 +126,6 @@ function getContinueHref(today: TodayScreenData["today"]): string | null {
   );
 }
 
-/** A day end this browser's clock already passed is left to the server's next read, so a clock ahead of the server never reads again in a loop. */
-function useReadAgainAtDayEnd(dayEndsAt: number) {
-  const router = useRouter();
-
-  useEffect(() => {
-    const wait = dayEndsAt - Date.now();
-
-    if (wait <= 0) {
-      return;
-    }
-
-    const timer = setTimeout(() => router.refresh(), wait);
-    return () => clearTimeout(timer);
-  }, [dayEndsAt, router]);
-}
-
 function useFocusTestSuggestionActions(goalId: string) {
   const router = useRouter();
 
@@ -234,7 +218,6 @@ export function TodayClient({
   const setSkipped = useSetStudyBlockSkipped("today");
 
   useFollowTimeZone(goalId);
-  useReadAgainAtDayEnd(today.session.dayEndsAt);
 
   const decidePlanChange = useDecidePlanChange(today);
 

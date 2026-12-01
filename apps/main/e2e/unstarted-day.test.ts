@@ -1,8 +1,11 @@
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { type Page, expect, test } from "./fixtures";
 import { openAs } from "./study-day";
 import { createUnstartedDay } from "./unstarted-day-fixtures";
+
+const A_DAY_AND_ITS_CARRY_OVER = "25:00:00";
 
 function todaySession(page: Page) {
   return page.getByRole("region", { name: "Today's lessons" });
@@ -111,6 +114,7 @@ test.describe("An unstarted day", () => {
 
     await page.clock.install();
     await openToday(page);
+    await page.clock.pauseAt(Date.now() + 1000);
 
     const phone = await openAs(browser, day.user);
     await phone.goto("/today");
@@ -120,12 +124,40 @@ test.describe("An unstarted day", () => {
     await phone.context().close();
 
     await expect(page.getByRole("button", { name: /^Start\b/u })).toBeVisible();
-
-    const now = await page.evaluate(() => Date.now());
-    const midnight = new Date(now).setUTCHours(24, 0, 0, 0);
-    await page.clock.fastForward(midnight - now + 1000);
+    await page.clock.fastForward(A_DAY_AND_ITS_CARRY_OVER);
 
     await expect(page.getByRole("button", { name: /^Continue\b/u })).toBeVisible();
+    await page.context().close();
+  });
+
+  test("a session screen left open on a day not opened yet reads again when its day ends", async ({
+    browser,
+  }) => {
+    const day = await createUnstartedDay();
+    const page = await openAs(browser, day.user);
+    let reads = 0;
+
+    page.on("request", (request) => {
+      const headers = request.headers();
+
+      if (
+        new URL(request.url()).pathname === "/session" &&
+        headers.rsc &&
+        !headers["next-router-prefetch"]
+      ) {
+        reads += 1;
+      }
+    });
+
+    await page.clock.install();
+    await page.goto(`/session?goal=${day.goal.id}`);
+    const start = page.getByRole("main").getByRole("button", { exact: true, name: "Start" });
+    await expectHydrated(start);
+    await page.clock.pauseAt(Date.now() + 1000);
+    expect(reads).toBe(0);
+
+    await page.clock.fastForward(A_DAY_AND_ITS_CARRY_OVER);
+    await expect.poll(() => reads).toBe(1);
     await page.context().close();
   });
 });
