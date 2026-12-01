@@ -308,7 +308,9 @@ describe("the buddy beside a run of questions", () => {
     render(<QuestionRun material={SHARED_TEXT} questions={[EVEN]} />);
 
     const material = page.getByText(SHARED_TEXT);
+    const intro = runAside().getByText("Pip is an AI study buddy and can make mistakes.");
     await expect.element(material).toBeVisible();
+    await expect.element(intro).not.toBeVisible();
 
     await askFromAside("Any hint?");
 
@@ -318,5 +320,6 @@ describe("the buddy beside a run of questions", () => {
 
     await conversation.getByRole("button", { name: "Back" }).click();
     await expect.element(material).toBeVisible();
+    await expect.element(intro).not.toBeVisible();
   });
 });
