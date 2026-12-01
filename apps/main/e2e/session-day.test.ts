@@ -561,6 +561,8 @@ test.describe("Today's session", () => {
       })
       .toBe("failed");
 
+    // The session's own readiness checks would settle the claim again before Today reads it.
+    await page.goto("about:blank");
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
     const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();
