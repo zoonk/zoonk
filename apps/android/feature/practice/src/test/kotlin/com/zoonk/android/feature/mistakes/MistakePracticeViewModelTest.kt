@@ -407,38 +407,6 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun aMistakeCountsAsFixedOnceAndALaterMissOpensItAgain() =
-        runTest(dispatcher) {
-            val api =
-                FakeMistakesApi(
-                    practice(
-                        practiceEntry(
-                            FIRST_MISTAKE,
-                            practiceQuestion(FIRST),
-                            practiceQuestion(
-                                SECOND,
-                                "question" to "Which orbits the Sun?",
-                            ),
-                        ),
-                    ),
-                )
-            val viewModel = viewModel(api)
-            val read = started(viewModel).read
-
-            api.answer = { practiceFeedback(fixed = true, fixedMistakeIds = listOf(FIRST_MISTAKE, OTHER_MISTAKE)) }
-            viewModel.answer()
-            advanceUntilIdle()
-            assertEquals(setOf(FIRST_MISTAKE, OTHER_MISTAKE), viewModel.now.fixedIds)
-
-            api.answer = { practiceFeedback(isCorrect = false) }
-            viewModel.next(read.questions)
-            viewModel.answer(Answer.Choice(1))
-            advanceUntilIdle()
-
-            assertEquals(setOf(OTHER_MISTAKE), viewModel.now.fixedIds)
-        }
-
-    @Test
     fun endingEarlyCountsWhatWasAnsweredEvenWhenTheCountFails() =
         runTest(dispatcher) {
             val api = FakeMistakesApi(twoMistakes)
@@ -634,7 +602,6 @@ class MistakePracticeViewModelTest {
             viewModel.checkLesson()
             advanceUntilIdle()
             assertEquals(emptyList<UUID>(), viewModel.now.answerIds)
-            assertEquals(emptySet<String>(), viewModel.now.fixedIds)
             assertEquals(
                 true,
                 viewModel.now.run.answers[0]

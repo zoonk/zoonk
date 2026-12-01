@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "00cb49176daf11504bbb147eb8a9824b0e1f8eaaa1fc951ea88d86b8ae37d433",
   "mistakes_practice_done": "0a29443494aecc664a156bd82a5bb5ca4f6d4d8384ec9f3e04a7946069d87e20",
   "mistakes_practice_end": "fffe220e6f6e1f41f6380ffead980c4bc9829f9107048eba8b29cce4135dc95b",
-  "mistakes_practice_fixed": "e9894e560d70f22ec1b989115f6d501be5644281b881ca9b16e69ae85ae87b17",
   "mistakes_practice_later_day": "bde3665e203c9306c734fbe26851a4af6e36a81c4d0af8ccecec0df4c9f928c8",
   "mistakes_practice_not_marked": "cd93db29a4409ebdc6ac9f4d6a68933c64f795ee890f2446a93f092ad9dad167",
   "mistakes_practice_not_saved": "a52d055ce3a2cea5d2bb98cb9ec0f4bb4918ae95c3a18b935e6ef728f57ff7bd",
@@ -37,9 +36,6 @@
     <string name="mistakes_practice_title">틀린 문제 연습</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">나가기. 지금까지 답한 내용은 반영돼요.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="other">오답 %d개를 고쳤어요</item>
-    </plurals>
     <string name="mistakes_nothing_title">연습할 문제가 없어요</string>
     <string name="mistakes_notebook_title">오답 노트</string>
     <string name="mistakes_practice">틀린 문제 연습</string>

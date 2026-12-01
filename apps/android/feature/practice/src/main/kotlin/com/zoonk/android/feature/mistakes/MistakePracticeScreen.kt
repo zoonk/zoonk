@@ -14,7 +14,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -261,7 +260,6 @@ private fun PracticeDone(
     onSeePlus: () -> Unit,
 ) {
     val summary = state.end?.summary
-    val fixed = state.fixedIds.size.takeIf { it > 0 }
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
 
     MomentAfterCeremony(app, summary?.ceremony, summary?.certificates.orEmpty().map { it.naming }, onSeePlus) { buddy ->
@@ -296,7 +294,6 @@ private fun PracticeDone(
             MomentReadouts(
                 brainPower = summary?.brainPower ?: 0,
                 score = state.score,
-                facts = listOfNotNull(fixed?.let { pluralStringResource(R.plurals.mistakes_practice_fixed, it, it) }),
             )
             DayMoment(
                 missions = summary?.missionMoment?.missionMomentFacts(),

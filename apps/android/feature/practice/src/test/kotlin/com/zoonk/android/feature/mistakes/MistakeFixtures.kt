@@ -29,7 +29,6 @@ import java.util.UUID
 
 internal const val FIRST_MISTAKE = "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 internal const val SECOND_MISTAKE = "9b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
-internal const val OTHER_MISTAKE = "ab4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun practiceQuestion(
     itemId: String,

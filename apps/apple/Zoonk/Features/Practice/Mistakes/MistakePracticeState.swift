@@ -80,7 +80,6 @@ enum MistakePracticePhase: Equatable {
 struct MistakePracticeState: Equatable {
   private(set) var saveFailures = 0
   private(set) var answerIds: [String] = []
-  private(set) var fixedIds: [String] = []
   private(set) var index = 0
   private(set) var phase: MistakePracticePhase
   private(set) var reached = PracticeReached.nothing
@@ -159,12 +158,12 @@ struct MistakePracticeState: Equatable {
     phase = .answerFailed(sent)
   }
 
-  mutating func answered(_ grade: MistakePracticeGrade, mistakeId: String) {
+  mutating func answered(_ grade: MistakePracticeGrade) {
     guard case .checking(let sent) = phase else { return }
     let (answer, sender) = (sent.answer, sent.sender)
 
     record(
-      grade, mistakeId: mistakeId,
+      grade,
       verdict: answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
     phase = .feedback(answer: answer, grade: grade, sender: sender)
   }
@@ -173,28 +172,17 @@ struct MistakePracticeState: Equatable {
 
   mutating func lessonFailed() { phase = .answering }
 
-  mutating func answeredLesson(_ grade: MistakePracticeGrade, mistakeId: String) {
+  mutating func answeredLesson(_ grade: MistakePracticeGrade) {
     record(
-      grade, mistakeId: mistakeId,
+      grade,
       verdict: grade.notSure || grade.lessonResult?.checked == false
         ? .read : (grade.isCorrect ? .right : .wrong))
     phase = .lessonFeedback
   }
 
-  private mutating func record(
-    _ grade: MistakePracticeGrade, mistakeId: String, verdict: TaskSegment
-  ) {
+  private mutating func record(_ grade: MistakePracticeGrade, verdict: TaskSegment) {
     saveFailures = 0
     if let answerId = grade.answerId { answerIds.append(answerId) }
-
-    var fixed = fixedIds
-    for id in grade.fixedMistakeIds where !fixed.contains(id) { fixed.append(id) }
-    if grade.isStillOpen {
-      fixed.removeAll { $0 == mistakeId }
-    } else if grade.fixed, !fixed.contains(mistakeId) {
-      fixed.append(mistakeId)
-    }
-    fixedIds = fixed
 
     reached = reached.merged(with: grade.reached)
     verdicts.append(verdict)

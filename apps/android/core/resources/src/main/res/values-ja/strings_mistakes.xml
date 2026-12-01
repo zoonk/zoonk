@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "069f077addb5552eb125c02275776391b2801ed3409049d6ae3408cd6936383f",
   "mistakes_practice_done": "e2a452f7d62af3b7f8e0a655a63be44bd8e3c34418a8240372cf5cc2614f536f",
   "mistakes_practice_end": "a27bec73363f70467fa32b7fa584fbe5d558c120f31fa2f889154b222c44f8e4",
-  "mistakes_practice_fixed": "51b9bd33e05b33539c8410ecdd45cc5029d6e3fd3fa8e6e7217039904a3223b5",
   "mistakes_practice_later_day": "09c9a03ef25e6e668a2bc65b70ab0a41ccbaea361b0ee4c67e578dadba4f6a4a",
   "mistakes_practice_not_marked": "9c69f32e498ef34dee23dec8b15c9797b1fbac82becb83fea7df667d0341835b",
   "mistakes_practice_not_saved": "d3ee024be662a521fe4041d669f9cd8d1b3f88e9eb982086e105f46f1a762e0a",
@@ -37,9 +36,6 @@
     <string name="mistakes_practice_title">間違えたところの練習</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">練習を終了する。答えた分は記録されます。</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="other">%d件の間違いを克服しました</item>
-    </plurals>
     <string name="mistakes_nothing_title">練習する問題はありません</string>
     <string name="mistakes_notebook_title">間違いノート</string>
     <string name="mistakes_practice">間違えたところの練習</string>

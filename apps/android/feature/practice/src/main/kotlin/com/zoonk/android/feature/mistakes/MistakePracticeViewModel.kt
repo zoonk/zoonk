@@ -104,7 +104,6 @@ data class PracticeState(
     val read: PracticeQuestions,
     val run: QuestionRun,
     val answerIds: List<UUID> = emptyList(),
-    val fixedIds: Set<String> = emptySet(),
     val reached: ReachedFacts = ReachedFacts(level = null, energy = null),
     val end: PracticeEnd? = null,
     /** A day block's completion that didn't get through: the run isn't over until it does. */
@@ -291,7 +290,7 @@ class MistakePracticeViewModel(
             when (val result = store.answer(key, mistakeId, question.itemId, showing, answer, duration, attemptId, current.answerIds)) {
                 is MutationResult.Done -> {
                     sent = null
-                    mutableState.update { it?.answered(mistakeId, answer, result.value) }
+                    mutableState.update { it?.answered(answer, result.value) }
                 }
 
                 is MutationResult.Failed -> {
@@ -536,7 +535,6 @@ class MistakePracticeViewModel(
                         results = result?.let { state.lesson.results + (task.step.id to it) } ?: state.lesson.results,
                     ),
                 answerIds = state.answerIds + listOfNotNull(feedback.answerId),
-                fixedIds = state.fixedIds.updatedBy(feedback, task.mistakeId),
                 reached = state.reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
                 lessonGrade = feedback,
             )
@@ -590,7 +588,6 @@ class MistakePracticeViewModel(
 
 /** An honest "I don't know" is neither right nor wrong. */
 private fun PracticeState.answered(
-    mistakeId: String,
     answer: Answer,
     feedback: MistakePracticeFeedback,
 ) = copy(
@@ -601,7 +598,6 @@ private fun PracticeState.answered(
             blank = answer == Answer.DontKnow,
         ),
     answerIds = answerIds + listOfNotNull(feedback.answerId),
-    fixedIds = fixedIds.updatedBy(feedback, mistakeId),
     reached = reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
 )
 
@@ -611,19 +607,6 @@ private fun ReachedFacts.then(later: ReachedFacts) =
         level = later.level ?: level,
         energy = listOfNotNull(energy, later.energy).maxOrNull(),
     )
-
-/** A later answer can open a mistake this run fixed again. */
-private fun Set<String>.updatedBy(
-    feedback: MistakePracticeFeedback,
-    mistakeId: String,
-): Set<String> {
-    val fixed = this + feedback.fixedMistakeIds.map(UUID::toString)
-    return when {
-        feedback.mistakeStatus == MistakePracticeFeedback.MistakeStatus.OPEN -> fixed - mistakeId
-        feedback.fixed -> fixed + mistakeId
-        else -> fixed
-    }
-}
 
 internal fun MistakePractice.toQuestions(): PracticeQuestions {
     val leftOut = mutableListOf<String>()

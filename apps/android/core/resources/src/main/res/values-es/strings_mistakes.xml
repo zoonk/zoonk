@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "78831042e9132f8ed15dcd61c5d40cdeab86cd03fb94ac12bcbbc902b2bbe965",
   "mistakes_practice_done": "eb4fc4930f9fd773f74f6f70342d677156eadcee0e73846d32b3c4572dbeec7f",
   "mistakes_practice_end": "7365a1b1d308541d44fc11a4751176c253f1843a8fb3509ba2c9ed6431118b16",
-  "mistakes_practice_fixed": "359d4c4bfa5dff995bf2474902ee064caec8307572f048ce1f49b05cc10820d8",
   "mistakes_practice_later_day": "88f35ec4fa127811e7e3d233112387e9585d1eb9356995ccd0675c6468fdd0e4",
   "mistakes_practice_not_marked": "fa1dc83fff71e6cce73a0c3669b57607a7ee2f4d09561f82a9a09e29ef360d4b",
   "mistakes_practice_not_saved": "48dd5eaa09acf5f32a579fcfa5092a78ddc906357a994ca5a361089446a6334e",
@@ -37,11 +36,6 @@
     <string name="mistakes_practice_title">Practicar errores</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Salir. Lo que respondiste cuenta.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="one">%d error corregido</item>
-        <item quantity="many">%d errores corregidos</item>
-        <item quantity="other">%d errores corregidos</item>
-    </plurals>
     <string name="mistakes_nothing_title">Nada que practicar</string>
     <string name="mistakes_notebook_title">Cuaderno de errores</string>
     <string name="mistakes_practice">Practicar errores</string>

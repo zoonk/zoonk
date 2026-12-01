@@ -111,11 +111,7 @@ function PracticeEnd() {
         <p className="text-title">Practice done</p>
         <StepDetail>The ones you missed come back another day, when they stick better.</StepDetail>
       </StepHeader>
-      <MomentReadouts
-        brainPower={24}
-        facts={["2 mistakes fixed"]}
-        score={{ answered: 5, correct: 4 }}
-      />
+      <MomentReadouts brainPower={24} score={{ answered: 5, correct: 4 }} />
       <DayMoment
         buddy={BUDDY}
         ceremony={null}
@@ -132,7 +128,7 @@ export function TaskEndSpecimen() {
       <div className="flex flex-col gap-10">
         <BlockEnd title="Lesson complete" />
         <div className="flex flex-col gap-3">
-          <Variant>With a line under its title and a fact on the mono line</Variant>
+          <Variant>With a line under its title</Variant>
           <PracticeEnd />
         </div>
         <div className="flex flex-col gap-3">

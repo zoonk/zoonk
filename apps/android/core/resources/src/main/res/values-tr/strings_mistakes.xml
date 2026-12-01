@@ -18,7 +18,6 @@
   "mistakes_practice_already_fixed": "dcfdcb68489b6af9e0273184e00c614dc2d9c6608d572e00e52970f481be770d",
   "mistakes_practice_done": "8961b9ae0086d7250a95689c09ebf28c52bcbaf9d0f2d7e4e5eae870a1b81008",
   "mistakes_practice_end": "568071e91bd37f4fbe0afc95392a3b371a204f0173b080dd017f36c276a6bfd7",
-  "mistakes_practice_fixed": "3d26a89032cdd18b0d96996658c1d0f211c29a0d80b4a6a01deae1b2bc7d72fd",
   "mistakes_practice_later_day": "3f4067eb16d1428b1ef2c28383a292bb4d7d5d56e9056e36528699e0a463228b",
   "mistakes_practice_not_marked": "0d04a61bcc85301cca2bf6e7830c245863556ed060bb3f5b205c465298a81418",
   "mistakes_practice_not_saved": "e3191249f3b065bc7338d28ddafce9cbd3f842c5277fb9f2399108a63d1a59c9",
@@ -37,10 +36,6 @@
     <string name="mistakes_practice_title">Yanlışlarına çalış</string>
     <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Çık. Cevapladığın sorular geçerli sayılır.</string>
-    <plurals name="mistakes_practice_fixed">
-        <item quantity="one">%d yanlış düzeltildi</item>
-        <item quantity="other">%d yanlış düzeltildi</item>
-    </plurals>
     <string name="mistakes_nothing_title">Çalışılacak bir şey yok</string>
     <string name="mistakes_notebook_title">Yanlış defteri</string>
     <string name="mistakes_practice">Yanlışlarına çalış</string>
