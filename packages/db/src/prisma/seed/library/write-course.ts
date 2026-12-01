@@ -12,6 +12,7 @@ import { writeLevelTest } from "./write-level-test";
 import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } from "./write-skills";
 
 const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
+const STEP_POSITION_OFFSET = 1_000_000;
 
 type CourseContext = {
   course: SeedCourse;
@@ -78,12 +79,12 @@ async function writeSteps(
   const { course, language, prisma, sentenceIds, skillIds, wordIds } = context;
   const steps = lesson.steps ?? [];
 
-  const ids = await Promise.all(
-    steps.map(async (step, position) => {
-      const id = libraryIds.step(course.key, lesson.key, position, language);
-      const skillKey = step.skill ?? lesson.skills[0];
+  const rows = steps.map((step, position) => {
+    const id = libraryIds.step(course.key, lesson.key, step.seedKey ?? position, language);
+    const skillKey = step.skill ?? lesson.skills[0];
 
-      const data = {
+    return {
+      data: {
         content: localizeObject(step.content, language),
         contractVersion: 1,
         kind: step.kind,
@@ -96,17 +97,49 @@ async function writeSteps(
         version,
         wordId: lookup(wordIds, step.word),
         ...SEED_PROVENANCE,
-      };
+      },
+      id,
+    };
+  });
 
-      await prisma.step.upsert({ create: { id, ...data }, update: data, where: { id } });
-
-      return id;
-    }),
+  const movesSteps = steps.some(
+    (step, position) => step.seedKey !== undefined && step.seedKey !== String(position),
   );
 
-  await prisma.step.deleteMany({
-    where: { id: { notIn: ids }, lessonId, runId: SEED_PROVENANCE.runId },
-  });
+  const move = movesSteps
+    ? [
+        prisma.step.updateMany({
+          data: { position: { increment: STEP_POSITION_OFFSET } },
+          where: { lessonId, runId: SEED_PROVENANCE.runId, version },
+        }),
+      ]
+    : [];
+
+  await prisma.$transaction(
+    [
+      ...move,
+      ...rows.map(({ data, id }) =>
+        prisma.step.upsert({ create: { id, ...data }, update: data, where: { id } }),
+      ),
+      prisma.step.deleteMany({
+        where: { id: { notIn: rows.map(({ id }) => id) }, lessonId, runId: SEED_PROVENANCE.runId },
+      }),
+    ],
+    SEED_TRANSACTION,
+  );
+}
+
+function validateLessonVocabulary(lesson: SeedLesson) {
+  const words = new Set(lesson.steps?.map((step) => step.word));
+  const sentences = new Set(lesson.steps?.map((step) => step.sentence));
+  const word = lesson.words?.find((entry) => !words.has(entry.word));
+  const sentence = lesson.sentences?.find((entry) => !sentences.has(entry.sentence));
+
+  if (word || sentence) {
+    throw new Error(
+      `Seed lesson "${lesson.key}" has no screen for "${word?.word ?? sentence?.sentence}".`,
+    );
+  }
 }
 
 async function writeLessonVocabulary(context: CourseContext, lesson: SeedLesson, lessonId: string) {
@@ -411,6 +444,12 @@ export async function writeLibraryCourse({
   organizationId: string;
   prisma: PrismaClient;
 }): Promise<void> {
+  const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
+
+  [...lessons, ...(course.explanations ?? [])].forEach((lesson) =>
+    validateLessonVocabulary(lesson),
+  );
+
   const familyId = seedId(`family:${course.key}`);
 
   // The family is shared by every language, so it goes first and the languages run in parallel.

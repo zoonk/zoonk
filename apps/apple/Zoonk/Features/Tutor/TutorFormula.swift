@@ -1,7 +1,7 @@
 import Foundation
 
-/// A port of how the web's `TutorMarkdown` finds math (remark-math, single dollars off): only
-/// `$$…$$`, never inside code. `TutorAnswerBlockTests` holds it to `tutor-math-native-fixtures.json`.
+/// Buddy math accepts paired dollars and LaTeX delimiters outside code. `TutorAnswerBlockTests`
+/// holds it to the web's fixtures.
 struct TutorFormula: Equatable {
   let display: Bool
   let latex: String
@@ -34,14 +34,27 @@ struct TutorFormula: Equatable {
           if case .codeBlock = $0.kind { true } else { false }
         } == true
 
+      var attributes = run.attributes
+      if let link = run.link {
+        let destination = link.absoluteString.replacing(/%EE%80%80(\d+)%EE%80%81/) {
+          Int($0.1).flatMap { formulas.indices.contains($0) ? formulas[$0].source : nil }
+            ?? String($0.0)
+        }
+        if destination != link.absoluteString {
+          attributes.link =
+            (try? AttributedString(markdown: "[link](<\(destination)>)"))?
+            .runs.first?.link
+        }
+      }
+
       text +=
         isCode
         ? AttributedString(
           String(parsed[run.range].characters).replacing(/\x{E000}(\d+)\x{E001}/) {
             Int($0.1).flatMap { formulas.indices.contains($0) ? formulas[$0].source : nil }
               ?? String($0.0)
-          }, attributes: run.attributes)
-        : AttributedString(parsed[run.range])
+          }, attributes: attributes)
+        : AttributedString(String(parsed[run.range].characters), attributes: attributes)
     }
 
     return (text, formulas)
@@ -115,6 +128,13 @@ struct TutorFormula: Equatable {
       let character = characters[index]
 
       if character == "\\" && index + 1 < characters.count {
+        if let bracket = bracketFormula(characters, from: index) {
+          output += placeholder(formulas.count)
+          formulas.append(bracket.formula)
+          index = bracket.end
+          continue
+        }
+
         output.append(character)
         output.append(characters[index + 1])
         index += 2
@@ -149,6 +169,44 @@ struct TutorFormula: Equatable {
     }
 
     return output
+  }
+
+  private static func bracketFormula(_ characters: [Character], from start: Int)
+    -> (end: Int, formula: TutorFormula)?
+  {
+    let slashes = characters[start...].prefix { $0 == "\\" }.count
+    let opener = start + slashes
+
+    guard start == 0 || characters[start - 1] != "\\", slashes <= 2, opener < characters.count
+    else { return nil }
+    let delimiter = characters[opener]
+    guard delimiter == "(" || delimiter == "[" else { return nil }
+
+    let tail = String(characters[(opener + 1)...])
+    let close = String(repeating: "\\", count: slashes) + (delimiter == "(" ? ")" : "]")
+    guard let match = tail.range(of: close) else { return nil }
+
+    let end = opener + 1 + tail.distance(from: tail.startIndex, to: match.upperBound)
+    let before = Quote(String(characters[..<start].reversed().prefix { $0 != "\n" }.reversed()))
+    let after = String(characters[end...].prefix { $0 != "\n" })
+    let display = delimiter == "["
+    guard !display || (before.body.allSatisfy(\.isWhitespace) && after.allSatisfy(\.isWhitespace))
+    else { return nil }
+
+    let indent = display ? before.body : ""
+    let latex = tail[..<match.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
+      .enumerated().map { index, line in
+        let body = index > 0 && before.depth > 0 ? Quote(String(line)).body : String(line)
+        return body.hasPrefix(indent) ? String(body.dropFirst(indent.count)) : body
+      }
+      .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !latex.isEmpty, !latex.contains(/\n[ \t]*\n/) else { return nil }
+
+    let value =
+      !display && before.depth > 0 ? latex.replacingOccurrences(of: "\n", with: " ") : latex
+    let formula = TutorFormula(
+      display: display, latex: value, source: String(characters[start..<end]))
+    return (end, formula)
   }
 
   private static func closingRun(_ characters: [Character], from open: Int, length: Int) -> Int? {

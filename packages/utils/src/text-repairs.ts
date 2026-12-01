@@ -20,6 +20,33 @@ const LINK = new RegExp(MARKDOWN_LINK.source, "gu");
 const ANGLE_LINK = new RegExp(AUTOLINK.source, "giu");
 
 const LINE_BREAK = /\s*\n\s*/gu;
+const TERMINAL_PUNCTUATION = /(?<!\.)[.!?。！？]["'”’`」』»]*$/u;
+const TERMINAL_PERIOD = /\.(?=[ \t\r]*$)/u;
+
+function repairTerminalPeriod(line: string): string {
+  return line.replace(TERMINAL_PERIOD, (period, offset: number) => {
+    const preceding = line.slice(0, offset);
+
+    if (TERMINAL_PUNCTUATION.test(preceding)) {
+      return "";
+    }
+
+    const visible = parseInlineMarkupRanges(preceding.replaceAll(LINK, "$<text>"))
+      .map(({ text }) => text)
+      .join("");
+
+    return TERMINAL_PUNCTUATION.test(visible) ? "" : period;
+  });
+}
+
+export function repairTerminalPunctuation(text: string): string {
+  const lines = text.split("\n");
+  const code = findCodeFenceLines(lines);
+
+  return lines
+    .map((line, index) => (code.has(index) ? line : repairTerminalPeriod(line)))
+    .join("\n");
+}
 
 /** Taking out a mark can leave its neighbor stray ("_**a" leaves "_a"), so it repeats until none is. */
 function removeStrayEmphasis(line: string): string {

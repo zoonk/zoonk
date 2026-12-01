@@ -13,6 +13,6 @@ export const libraryIds = {
   skill: (course: string, skill: string, language: SeedLanguage) =>
     seedId(`skill:${course}:${skill}:${language}`),
   source: (source: string) => seedId(`source:${source}`),
-  step: (course: string, lesson: string, position: number, language: SeedLanguage) =>
-    seedId(`step:${course}:${lesson}:${position}:${language}`),
+  step: (course: string, lesson: string, key: number | string, language: SeedLanguage) =>
+    seedId(`step:${course}:${lesson}:${key}:${language}`),
 } as const;

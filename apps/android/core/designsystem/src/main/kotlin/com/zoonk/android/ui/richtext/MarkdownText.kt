@@ -127,14 +127,20 @@ internal class MarkdownDocument(
 internal fun parseMarkdown(markdown: String): MarkdownDocument {
     val (text, formulas) = takeOutFormulas(markdown)
     val root = MARKDOWN.parse(text)
-    root.accept(FormulasInCodeAsWritten(formulas))
+    root.accept(RestoreMarkdownLiterals(formulas))
     return MarkdownDocument(root, formulas)
 }
 
-private class FormulasInCodeAsWritten(
+private class RestoreMarkdownLiterals(
     private val formulas: List<MarkdownFormula>,
 ) : AbstractVisitor() {
-    private fun asWritten(code: String) = FORMULA.replace(code) { formulas[it.groupValues[1].toInt()].source }
+    private fun asWritten(text: String) =
+        FORMULA.replace(text) { match ->
+            match.groupValues[1]
+                .toIntOrNull()
+                ?.let(formulas::getOrNull)
+                ?.source ?: match.value
+        }
 
     override fun visit(code: Code) {
         code.literal = asWritten(code.literal)
@@ -146,6 +152,15 @@ private class FormulasInCodeAsWritten(
 
     override fun visit(indentedCodeBlock: IndentedCodeBlock) {
         indentedCodeBlock.literal = asWritten(indentedCodeBlock.literal)
+    }
+
+    override fun visit(link: Link) {
+        if (FORMULA.containsMatchIn(link.destination)) {
+            val source = asWritten(link.destination)
+            val parsed = MARKDOWN.parse("[link](<$source>)").firstChild?.firstChild as? Link
+            if (parsed != null) link.destination = parsed.destination
+        }
+        visitChildren(link)
     }
 }
 
@@ -251,6 +266,24 @@ private fun takeOutInline(
         val character = text[index]
 
         if (character == '\\' && index + 1 < text.length) {
+            val bracket = bracketFormula(text, index)
+            if (bracket != null) {
+                val prefix = linePrefix(text, index)
+                val quote = quoteOf(prefix).trimEnd()
+                if (bracket.display) {
+                    output
+                        .append('\n')
+                        .append(quote)
+                        .append('\n')
+                        .append(prefix)
+                }
+                output.append(placeholder(formulas.size))
+                if (bracket.display) output.append('\n').append(quote)
+                formulas += bracket
+                index += bracket.source.length
+                continue
+            }
+
             output.append(character).append(text[index + 1])
             index += 2
             continue
@@ -283,6 +316,47 @@ private fun takeOutInline(
     }
 
     return output.toString()
+}
+
+private val BLANK_LINE = Regex("\n[ \t]*\n")
+
+private fun linePrefix(
+    text: String,
+    index: Int,
+): String = text.substring(text.lastIndexOf('\n', index - 1) + 1, index)
+
+private fun bracketFormula(
+    text: String,
+    start: Int,
+): MarkdownFormula? {
+    if (text.getOrNull(start - 1) == '\\') return null
+    val slashes = runLength(text, start)
+    val opener = start + slashes
+    val delimiter = text.getOrNull(opener)
+    if (slashes > 2 || (delimiter != '(' && delimiter != '[')) return null
+
+    val close = "\\".repeat(slashes) + if (delimiter == '(') ')' else ']'
+    val closing = text.indexOf(close, opener + 1)
+    if (closing < 0) return null
+
+    val end = closing + close.length
+    val before = linePrefix(text, start)
+    val after = text.substring(end).substringBefore('\n')
+    val display = delimiter == '['
+    if (display && (bodyOf(before).isNotBlank() || after.isNotBlank())) return null
+
+    val indent = if (display) bodyOf(before) else ""
+    val quoted = depthOf(before) > 0
+    val latex =
+        text
+            .substring(opener + 1, closing)
+            .split('\n')
+            .mapIndexed { index, line -> if (index > 0 && quoted) bodyOf(line) else line }
+            .joinToString("\n") { it.removePrefix(indent) }
+            .trim()
+    if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null
+    val value = if (!display && quoted) latex.replace('\n', ' ') else latex
+    return MarkdownFormula(display = display, latex = value, source = text.substring(start, end))
 }
 
 private fun runLength(

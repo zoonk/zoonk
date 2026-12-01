@@ -844,6 +844,27 @@ describe("tutor answers", () => {
     expect(stylesheets).toHaveLength(0);
   });
 
+  it("typesets LaTeX delimiters as the answer streams and after it finishes", async () => {
+    const { api, lesson } = lessonWithTutor();
+    const stream = tutorAnswerStream();
+    api.next("answer", () => Promise.resolve(stream.response));
+    playLesson({ lesson });
+
+    const sheet = await openTutor();
+    await ask(sheet, "What is the starting value?");
+    stream.write(String.raw`The starting value is \(S_`);
+    await expect.element(sheet.getByText(/The starting value is/u)).toBeVisible();
+    await expectCount(sheet.getByRole("math"), 0);
+
+    stream.write(String.raw`0\). Keep $5 as text.`);
+    await expectMathVisible(sheet.getByRole("math"));
+    await expect.element(sheet.getByText(/Keep \$5 as text\./u)).toBeVisible();
+
+    stream.finish();
+    stream.close();
+    await expectMathVisible(sheet.getByRole("math"));
+  });
+
   it("draws a boxed result's box and a cancelled factor's stroke, in forced colors too", async () => {
     const { api, lesson } = lessonWithTutor();
 

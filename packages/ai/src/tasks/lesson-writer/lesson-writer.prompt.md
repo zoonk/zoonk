@@ -72,7 +72,7 @@ Each check asks something new. Apart from that practice after a worked example, 
 {{ACTIVITY}}
 ## Application (the last screen)
 
-The lesson's skills applied to a realistic situation the learner can picture: their money, their city, their phone, their job. Write it as a `check` or a `mathCheck`{{#shortAnswers}} (or a `typedAnswer`){{/shortAnswers}} whose `context` sets the scene and names a concrete place where this idea shows up in real life (a named product, service, law, device, city or everyday moment), never a generic "at your job", "many apps" or "in the real world". The learner does the work: don't hand them the intermediate results the question asks for. When its plan names an `Activity template`, write it as that `activity` instead (see "Activity"), set in the same kind of realistic situation, its check grading what the learner produced.
+The lesson's skills applied to a realistic situation the learner can picture: their money, their city, their phone, their job. Write it as a `check` or a `mathCheck`{{#shortAnswers}} (or a `typedAnswer`){{/shortAnswers}} whose `context` sets the scene and names a concrete place where this idea shows up in real life (a named product, service, law, device, city or everyday moment), never a generic "at your job", "many apps" or "in the real world". The learner does the work: don't hand them the intermediate results the question asks for. When its plan names an `Activity template`, use that `activity` and grade what the learner produced.
 
 # The chapter's other lessons
 

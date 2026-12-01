@@ -144,8 +144,7 @@ private struct RoadmapCompact: View {
         parts: phases.map { phase in
           MeterParts.Part(
             weight: phase.weight,
-            fill: phase.state == .current
-              ? .currentPhase(phase.lessonShare) : .share(phase.lessonShare))
+            fill: .phase(phase.lessonShare, current: phase.state == .current))
         }, minimumWidth: 24)
 
       line(phases: phases, currentIndex: currentIndex)

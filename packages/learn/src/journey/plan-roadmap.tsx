@@ -27,25 +27,31 @@ function RoadmapCompact({
   const content = (
     <>
       <MeterParts as="span">
-        {phases.map((phase) => (
-          <MeterPart
-            as="span"
-            className={cn(
-              "relative min-w-0 basis-6 overflow-hidden",
-              phase.state === "current" && BAND_STATE_CLASS.current,
-            )}
-            key={phase.index}
-            weight={getPhaseWeight(phase)}
-          >
-            <span
+        {phases.map((phase) => {
+          const share = getLessonShare(phase);
+
+          return (
+            <MeterPart
+              as="span"
               className={cn(
-                "absolute inset-y-0 left-0",
-                phase.state === "current" ? "bg-success/30" : "bg-success",
+                "relative min-w-0 basis-6 overflow-hidden",
+                phase.state === "current" && BAND_STATE_CLASS.current,
               )}
-              style={{ width: `${getLessonShare(phase) * PERCENT}%` }}
-            />
-          </MeterPart>
-        ))}
+              key={phase.index}
+              weight={getPhaseWeight(phase)}
+            >
+              {share > 0 && (
+                <span
+                  className={cn(
+                    "rounded-meter absolute inset-y-0 left-0 max-w-full min-w-1.5",
+                    phase.state === "current" ? "bg-success/30" : "bg-success",
+                  )}
+                  style={{ width: `${share * PERCENT}%` }}
+                />
+              )}
+            </MeterPart>
+          );
+        })}
       </MeterParts>
 
       {position && (

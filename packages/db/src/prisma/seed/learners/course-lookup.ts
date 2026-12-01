@@ -74,7 +74,12 @@ export function courseLookup(course: SeedCourse, language: SeedLanguage, skillId
       return skill.name.in(language);
     },
     step: (lesson: string, position: number) =>
-      libraryIds.step(course.key, lesson, position, language),
+      libraryIds.step(
+        course.key,
+        lesson,
+        findLesson(course, lesson).lesson.steps?.[position]?.seedKey ?? position,
+        language,
+      ),
   };
 }
 

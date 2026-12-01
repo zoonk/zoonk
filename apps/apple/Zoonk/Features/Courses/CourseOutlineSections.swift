@@ -170,8 +170,6 @@ struct CourseOutlineSections: View {
 }
 
 private struct CourseLevelOutline: View {
-  private static let named = 3
-
   let band: CourseLevelBand
   let course: Course
   let learner: OutlineLearner
@@ -188,28 +186,52 @@ private struct CourseLevelOutline: View {
           chapters: band.chapters, course: course, learner: learner,
           disclosures: $disclosures, key: key)
       } label: {
-        VStack(alignment: .leading, spacing: 2) {
-          LabeledContent {
-            Text(
-              "\(band.chapters.count) chapters", tableName: "Courses",
-              comment: "How many chapters a course or an exam area has"
-            )
-            .typeStyle(.data)
-          } label: {
-            LevelTitle(level: band.level, isHere: learner.isHere(level: band.level))
-          }
-
-          if !isExpanded.wrappedValue {
-            Text(
-              verbatim: band.chapters.prefix(Self.named).map(\.title).joinedFacts()
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-          }
+        OutlineZoneLabel(chapters: band.chapters, expanded: isExpanded.wrappedValue) {
+          LevelTitle(level: band.level, isHere: learner.isHere(level: band.level))
         }
-        .accessibilityElement(children: .combine)
       }
     }
+  }
+}
+
+private struct OutlineZoneLabel<Title: View>: View {
+  let chapters: [CourseChapter]
+  let expanded: Bool
+  @ViewBuilder let title: Title
+
+  private var count: some View {
+    Text(
+      "\(chapters.count) chapters", tableName: "Courses",
+      comment: "How many chapters a course or an exam area has"
+    )
+    .typeStyle(.data)
+    .foregroundStyle(.mutedForeground)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          title
+          count
+        }
+        .fixedSize(horizontal: true, vertical: false)
+
+        VStack(alignment: .leading, spacing: 4) {
+          title
+          count
+        }
+      }
+
+      if !expanded {
+        ForEach(chapters.prefix(3)) { chapter in
+          Text(verbatim: chapter.title)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -323,8 +345,6 @@ private struct YouAreHere: View {
 
 /// A chapter the estimate can't place in an area yet isn't listed. Chapters keep the course's order.
 private struct CourseAreaOutline: View {
-  private static let named = 3
-
   let areaOf: [String: String]
   let areas: [String]
   let chapters: [CourseChapter]
@@ -359,27 +379,10 @@ private struct CourseAreaOutline: View {
               chapters: areaChapters, course: course, learner: learner,
               disclosures: $disclosures, key: key)
           } label: {
-            VStack(alignment: .leading, spacing: 2) {
-              LabeledContent {
-                Text(
-                  "\(areaChapters.count) chapters", tableName: "Courses",
-                  comment: "How many chapters a course or an exam area has"
-                )
-                .typeStyle(.data)
-              } label: {
-                Text(name)
-                  .typeStyle(.body.weight(.semibold))
-              }
-
-              if !isExpanded.wrappedValue {
-                Text(
-                  verbatim: areaChapters.prefix(Self.named).map(\.title).joinedFacts()
-                )
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-              }
+            OutlineZoneLabel(chapters: areaChapters, expanded: isExpanded.wrappedValue) {
+              Text(name)
+                .typeStyle(.body.weight(.semibold))
             }
-            .accessibilityElement(children: .combine)
           }
         }
       }
