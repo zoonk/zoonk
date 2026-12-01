@@ -7,7 +7,7 @@ import { type MathPlugin, type PluginConfig } from "streamdown";
 
 /** Math in an answer: Streamdown's math plugin reads `$$…$$` only, so single dollars stay text. */
 function needsMath(text: string): boolean {
-  return text.includes("$$");
+  return text.includes("$$") || text.includes(String.raw`\(`) || text.includes(String.raw`\[`);
 }
 
 const MERMAID_FENCE = /(?:`{3,}|~{3,})[ \t]*mermaid/iu;

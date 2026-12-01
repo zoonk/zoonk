@@ -165,6 +165,50 @@
     {
       "formulas": [],
       "text": "Before $$x\n\nAfter y$$ end"
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "S_0"
+        },
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "The value \\(S_0\\) starts at $5 and \\(t\\) counts hours."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "The value \\\\(t\\\\) counts hours."
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "The speed is:\n\n\\[\nv = \\sqrt{2gh}\n\\]\n\nIt grows with height."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "Use `\\(x\\)` as code.\n\n```text\n\\[x\\]\n```\n\nThen use \\(t\\) as math."
+    },
+    {
+      "formulas": [],
+      "text": "An incomplete formula \\(x + 1"
     }
   ]
 }

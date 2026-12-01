@@ -251,6 +251,16 @@ private fun takeOutInline(
         val character = text[index]
 
         if (character == '\\' && index + 1 < text.length) {
+            val bracket = bracketFormula(text, index)
+            if (bracket != null) {
+                if (bracket.display) output.append("\n\n")
+                output.append(placeholder(formulas.size))
+                if (bracket.display) output.append("\n\n")
+                formulas += bracket
+                index += bracket.source.length
+                continue
+            }
+
             output.append(character).append(text[index + 1])
             index += 2
             continue
@@ -283,6 +293,32 @@ private fun takeOutInline(
     }
 
     return output.toString()
+}
+
+private val BLANK_LINE = Regex("\n[ \t]*\n")
+
+private fun bracketFormula(
+    text: String,
+    start: Int,
+): MarkdownFormula? {
+    if (text.getOrNull(start - 1) == '\\') return null
+    val slashes = runLength(text, start)
+    val opener = start + slashes
+    val delimiter = text.getOrNull(opener)
+    if (slashes > 2 || (delimiter != '(' && delimiter != '[')) return null
+
+    val close = "\\".repeat(slashes) + if (delimiter == '(') ')' else ']'
+    val closing = text.indexOf(close, opener + 1)
+    if (closing < 0) return null
+
+    val latex = text.substring(opener + 1, closing).trim()
+    if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null
+
+    val end = closing + close.length
+    val before = text.substring(text.lastIndexOf('\n', start - 1) + 1, start)
+    val after = text.substring(end).substringBefore('\n')
+    val display = delimiter == '[' && before.isBlank() && after.isBlank()
+    return MarkdownFormula(display = display, latex = latex, source = text.substring(start, end))
 }
 
 private fun runLength(

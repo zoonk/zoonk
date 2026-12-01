@@ -1,7 +1,7 @@
 import Foundation
 
-/// A port of how the web's `TutorMarkdown` finds math (remark-math, single dollars off): only
-/// `$$…$$`, never inside code. `TutorAnswerBlockTests` holds it to `tutor-math-native-fixtures.json`.
+/// Buddy math accepts paired dollars and LaTeX delimiters outside code. `TutorAnswerBlockTests`
+/// holds it to the web's fixtures.
 struct TutorFormula: Equatable {
   let display: Bool
   let latex: String
@@ -115,6 +115,15 @@ struct TutorFormula: Equatable {
       let character = characters[index]
 
       if character == "\\" && index + 1 < characters.count {
+        if let bracket = bracketFormula(characters, from: index) {
+          output +=
+            bracket.formula.display
+            ? "\n\n" + placeholder(formulas.count) + "\n\n" : placeholder(formulas.count)
+          formulas.append(bracket.formula)
+          index = bracket.end
+          continue
+        }
+
         output.append(character)
         output.append(characters[index + 1])
         index += 2
@@ -149,6 +158,35 @@ struct TutorFormula: Equatable {
     }
 
     return output
+  }
+
+  private static func bracketFormula(_ characters: [Character], from start: Int)
+    -> (end: Int, formula: TutorFormula)?
+  {
+    let slashes = characters[start...].prefix { $0 == "\\" }.count
+    let opener = start + slashes
+
+    guard start == 0 || characters[start - 1] != "\\", slashes <= 2, opener < characters.count
+    else { return nil }
+    let delimiter = characters[opener]
+    guard delimiter == "(" || delimiter == "[" else { return nil }
+
+    let tail = String(characters[(opener + 1)...])
+    let close = String(repeating: "\\", count: slashes) + (delimiter == "(" ? ")" : "]")
+    guard let match = tail.range(of: close) else { return nil }
+
+    let latex = tail[..<match.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !latex.isEmpty, !latex.contains(/\n[ \t]*\n/) else { return nil }
+
+    let end = opener + 1 + tail.distance(from: tail.startIndex, to: match.upperBound)
+    let before = String(characters[..<start].reversed().prefix { $0 != "\n" })
+    let after = String(characters[end...].prefix { $0 != "\n" })
+    let display =
+      delimiter == "[" && before.allSatisfy(\.isWhitespace)
+      && after.allSatisfy(\.isWhitespace)
+    return (
+      end, TutorFormula(display: display, latex: latex, source: String(characters[start..<end]))
+    )
   }
 
   private static func closingRun(_ characters: [Character], from open: Int, length: Int) -> Int? {

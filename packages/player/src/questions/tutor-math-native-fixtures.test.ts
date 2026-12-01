@@ -1,4 +1,5 @@
 import { math } from "@streamdown/math";
+import { normalizeTutorMath } from "@zoonk/utils/markdown-text";
 import remarkParse from "remark-parse";
 import { defaultRemarkPlugins } from "streamdown";
 import { unified } from "unified";
@@ -28,6 +29,11 @@ const CASES = [
   "> It is $$x\n> + y$$ in a quote.",
   "Before $$x\n## Heading\ny$$ end",
   "Before $$x\n\nAfter y$$ end",
+  String.raw`The value \(S_0\) starts at $5 and \(t\) counts hours.`,
+  String.raw`The value \\(t\\) counts hours.`,
+  "The speed is:\n\n\\[\nv = \\sqrt{2gh}\n\\]\n\nIt grows with height.",
+  "Use `\\(x\\)` as code.\n\n```text\n\\[x\\]\n```\n\nThen use \\(t\\) as math.",
+  String.raw`An incomplete formula \(x + 1`,
 ] as const;
 
 type MarkdownNode = { children?: MarkdownNode[]; type: string; value?: string };
@@ -49,7 +55,7 @@ const parser = unified()
 describe("buddy math as native apps must find it", () => {
   it("lists the formulas the web typesets in each answer", async () => {
     const cases = CASES.map((text) => ({
-      formulas: collectFormulas(parser.runSync(parser.parse(text))),
+      formulas: collectFormulas(parser.runSync(parser.parse(normalizeTutorMath(text)))),
       text,
     }));
 
