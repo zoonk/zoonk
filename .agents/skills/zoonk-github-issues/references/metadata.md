@@ -1,6 +1,6 @@
-# Type, priority and labels
+# Type, priority, status and labels
 
-Every new issue gets one type, a priority and at least one label, in GitHub's own fields.
+Every new issue gets one type, a priority, the Todo status and at least one label, in GitHub's own fields.
 
 ## Type
 
@@ -42,6 +42,21 @@ gh api graphql -f query='
 ```
 
 When updating an issue, change its priority only when what you learned changes its severity or shows its fix needs one of the changes above.
+
+## Status
+
+An issue's status is GitHub's own issue status, not a project's Status field. **Todo** means ready for anyone to take, **In progress** and **In review** mean someone is on it, and closing an issue sets **Done**, **Not planned** or **Duplicate** from how it closed. **Backlog**, which GitHub gives an issue filed on its website, means parked: scheduled runs leave it alone. Give every issue you file Todo right after creating it, and set In progress when you take one ([addressing an issue](../../zoonk-address-issue/SKILL.md#4-mark-them-in-progress)):
+
+```sh
+gh api graphql -f query='
+  mutation($issueId: ID!, $statusId: ID!) {
+    setIssueStatus(input: {issueId: $issueId, statusId: $statusId}) { issue { url status { name } } }
+  }' -f issueId="$(gh issue view <number> --repo zoonk/zoonk --json id --jq .id)" \
+  -f statusId="$(gh api graphql -f query='{ repository(owner: "zoonk", name: "zoonk") { planningStatuses(first: 20) { nodes { id name } } } }' \
+    --jq '.data.repository.planningStatuses.nodes[] | select(.name == "<status>") | .id')"
+```
+
+Search finds issues by status (`gh api -X GET search/issues -f q='repo:zoonk/zoonk is:issue is:open status:Todo label:<label>'`), and the REST issue carries it as `status.name`; `gh issue list --json` can't read it.
 
 ## Labels
 

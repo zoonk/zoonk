@@ -18,8 +18,8 @@ Before writing an issue, search open and closed issues across **every** platform
 - the screen's label or name to catch any open redesign or sweep issue covering that surface
 
 ```sh
-gh issue list --repo zoonk/zoonk --state all --search "<words>" --json number,title,state,labels,projectItems \
-  --jq '.[] | "#\(.number) \(.state) \([.projectItems[].status.name] | join(",")) [\([.labels[].name] | join(","))]: \(.title)"'
+gh api -X GET search/issues -f q='repo:zoonk/zoonk is:issue <words>' \
+  --jq '.items[] | "#\(.number) \(.state) \(.status.name // "") [\([.labels[].name] | join(","))]: \(.title)"'
 ```
 
 Read the close matches and the issues they link to, then decide by whether a single PR should fix them together:
@@ -29,8 +29,8 @@ Read the close matches and the issues they link to, then decide by whether a sin
   - the same root cause, shared component, file, rule, eval suite or test suite, so fixing both in one PR avoids conflict or duplicate work (for example, two small layout faults in the same toolbar or two scorer bugs in the same eval suite)
   - visual or copy polish on a screen already covered by a broader open redesign issue
 - **How to update it:**
-  - If its [Zoonk Development](https://github.com/orgs/zoonk/projects/37) status is **Todo** (or unset): post a comment with only what's new (another platform, device, file path, repro or edge case), add any newly covered folder labels (`--add-label`), and raise its Priority if the new find increases severity ([metadata](references/metadata.md)).
-  - If its status is **In Progress** or **In Review**: an agent is already on it and may miss a late comment. Do not silently edit its labels or widen its scope; comment with what's new and tell that agent if it runs on this machine, finding it the way [addressing an issue](../zoonk-address-issue/SKILL.md#3-make-sure-nobody-else-is-on-them) does. File a separate linked issue only if the active PR should not absorb the extra scope.
+  - If its status is **Backlog** or **Todo** (or unset): post a comment with only what's new (another platform, device, file path, repro or edge case), add any newly covered folder labels (`--add-label`), and raise its Priority if the new find increases severity ([metadata](references/metadata.md)).
+  - If its status is **In progress** or **In review**: an agent is already on it and may miss a late comment. Do not silently edit its labels or widen its scope; comment with what's new and tell that agent if it runs on this machine, finding it the way [addressing an issue](../zoonk-address-issue/SKILL.md#3-make-sure-nobody-else-is-on-them) does. File a separate linked issue only if the active PR should not absorb the extra scope.
 - **File a new issue** only when no open issue shares the fix, and [link related issues](references/linking.md). Group small finds that share a cause, component, screen or suite into one coherent, PR-sized issue — avoid both one-line micro-issues that split one component's fixes and multi-screen catch-all dumps that collide with dedicated issues.
 - **Only a closed issue matches:** if it was fixed and the problem is back, file a new issue and mention the old one.
 
@@ -54,17 +54,17 @@ Do not add architecture, file lists, scope/non-goals, implementation steps, acce
 
 A thread started for a find outside someone's task confirms the find before filing: follow [a find from another task](references/another-task.md).
 
-## Type, priority, labels and links
+## Type, priority, status, labels and links
 
-Give every new issue one type, a priority in GitHub's Priority field and at least one label ([type, priority and labels](references/metadata.md)), and set every relationship that holds: blocked by (an upstream bug included), parent, duplicate ([link related issues](references/linking.md)). An issue you update gets any that's missing.
+Give every new issue one type, a priority in GitHub's Priority field, the Todo status and at least one label ([type, priority, status and labels](references/metadata.md)), and set every relationship that holds: blocked by (an upstream bug included), parent, duplicate ([link related issues](references/linking.md)). An issue you update gets any that's missing.
 
 ## Check again right before filing
 
 Drafting and checking an issue takes a while, and another agent may file the same find, or a related one, in the meantime. Right before you create the issue, look again. GitHub's search can take a few minutes to include a new issue, so also list the newest open issues, which come straight from the repository:
 
 ```sh
-gh issue list --repo zoonk/zoonk --state open --limit 30 --json number,title,createdAt,projectItems \
-  --jq '.[] | "#\(.number) \(.createdAt) \([.projectItems[].status.name] | join(",")): \(.title)"'
+gh api 'repos/zoonk/zoonk/issues?state=open&per_page=30' \
+  --jq '.[] | select(.pull_request | not) | "#\(.number) \(.created_at) \(.status.name // ""): \(.title)"'
 ```
 
 Run your searches again as well. Handle a new match as in [related issues](#related-issues): add to it, or put your finds together with it, instead of filing another issue.
@@ -72,7 +72,7 @@ Run your searches again as well. Handle a new match as in [related issues](#rela
 ## Publication and metadata
 
 - Prefer a structured tool argument or `gh issue create --title "..." --body-file <path>` for multiline text. Verify the destination repository from current context or GitHub configuration.
-- Use GitHub's native fields for the type, priority and relationships, rather than repeating them in the body.
+- Use GitHub's native fields for the type, priority, status and relationships, rather than repeating them in the body.
 - Verify issue numbers before cross-referencing them. Local spec numbers and filenames are not GitHub issue numbers; keep a mapping when publishing a breakdown.
 - Make the issue self-contained. Temporary local paths are not usable context for a GitHub reader.
 - Confirm the created or updated issue and return its link. If a create or a batch partly fails, report completed work and inspect live state before retrying, so a retry doesn't file a duplicate.
