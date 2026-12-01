@@ -29,7 +29,16 @@ export function SourceRow({ source }: { source: ListedSource }) {
       <AdminNameCell
         href={`/sources/${source.id}`}
         icon={<SourceKindIcon kind={source.kind} />}
-        note={publisher || language ? <FactSegments facts={[publisher, language]} /> : null}
+        note={
+          publisher || language ? (
+            <>
+              <span className="block truncate md:hidden">{publisher || language}</span>
+              <span className="hidden md:block">
+                <FactSegments facts={[publisher, language]} />
+              </span>
+            </>
+          ) : null
+        }
         title={source.title ?? "Private upload"}
       />
       <TableCell>{capitalize(source.kind)}</TableCell>
