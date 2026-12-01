@@ -149,6 +149,7 @@ async function expectWrappedLoop() {
 
   for (const number of [2, 3, 4, 5]) {
     const starts = lineRows(number).map((row) => row.start);
+
     expect(
       Math.max(...starts) - Math.min(...starts),
       `line ${number}'s row start spread`,

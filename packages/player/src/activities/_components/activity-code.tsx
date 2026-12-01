@@ -118,12 +118,16 @@ export function ActivityCodeEditor({
             ),
           )}
 
-          <div className="relative col-start-2 row-span-full min-h-lh min-w-0">
+          <div className="relative col-start-2 row-span-full -my-3 min-h-12 min-w-0">
             <textarea
               autoCapitalize="off"
               autoComplete="off"
               autoCorrect="off"
-              className={cn(FIELD_RESET, CODE_INPUT_TEXT, "wrap-anywhere whitespace-pre-wrap")}
+              className={cn(
+                FIELD_RESET,
+                CODE_INPUT_TEXT,
+                "py-[calc(0.75rem/0.875)] wrap-anywhere whitespace-pre-wrap",
+              )}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={(event) => {
                 if (onSubmit && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
