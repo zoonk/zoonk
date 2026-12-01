@@ -31,8 +31,8 @@ import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.TodayProgress
-import com.zoonk.api.models.TodayProgressPreparation
 import com.zoonk.api.models.TodayProgressLessons
+import com.zoonk.api.models.TodayProgressPreparation
 import kotlin.math.max
 import kotlin.math.min
 

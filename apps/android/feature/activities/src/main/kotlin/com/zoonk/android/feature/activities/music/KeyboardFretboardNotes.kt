@@ -4,12 +4,12 @@ import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
-import com.zoonk.api.models.LessonStepAnswerActivityAnswerNotes
 import com.zoonk.api.models.KeyboardTarget
 import com.zoonk.api.models.KeyboardTargetChord
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNotesValue as NotesAnswerValue
-import com.zoonk.api.models.KeyboardTarget.KeyboardTargetNotesValue as NotesTargetValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerNotes
 import com.zoonk.api.models.KeyboardTarget.KeyboardTargetChordValue as ChordTargetValue
+import com.zoonk.api.models.KeyboardTarget.KeyboardTargetNotesValue as NotesTargetValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNotesValue as NotesAnswerValue
 
 sealed interface NoteTarget {
     /** Its pitch classes, sorted, or none when a note isn't one. */

@@ -19,8 +19,8 @@ import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPlacementTest
-import com.zoonk.api.models.PlanPlacementTestLearn
 import com.zoonk.api.models.PlanPlacementTestLanguage
+import com.zoonk.api.models.PlanPlacementTestLearn
 
 /** The test's first sitting, for a learner who hasn't started it and whose time doesn't cover everything: where a focus would help most. */
 fun focusTestOffer(plan: Plan): FocusTestOffer? =

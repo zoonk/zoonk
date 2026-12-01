@@ -5,19 +5,19 @@ import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerAssignment
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerChoice
-import com.zoonk.api.models.LessonStepAnswerActivityAnswerSelection
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerGrid
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinks
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinksLinksInner
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerNumeric
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerOrder
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerSelectionValue as SelectionAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerSelection
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue as ChoiceAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerGridValue as GridAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerLinksValue as LinksAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue as OrderAnswerValue
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerSelectionValue as SelectionAnswerValue
 
 fun choiceAnswer(optionId: String): ActivityAnswer =
     ChoiceAnswerValue(LessonStepAnswerActivityAnswerChoice(LessonStepAnswerActivityAnswerChoice.Kind.CHOICE, optionId))

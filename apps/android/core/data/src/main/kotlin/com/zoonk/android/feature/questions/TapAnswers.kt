@@ -1,10 +1,10 @@
 package com.zoonk.android.feature.questions
 
 import com.zoonk.api.models.ChoiceAnswer
+import com.zoonk.api.models.ChoiceAnswerDontKnow
+import com.zoonk.api.models.ChoiceAnswerIsTrue
 import com.zoonk.api.models.ChoiceAnswerSelectedIndex
 import com.zoonk.api.models.ChoiceAnswerSelectedIndexes
-import com.zoonk.api.models.ChoiceAnswerIsTrue
-import com.zoonk.api.models.ChoiceAnswerDontKnow
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.OrderAnswer
 import com.zoonk.api.models.TapAnswer

@@ -66,10 +66,10 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswerCurveShift
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLineCrossingValue as LineCrossingContent
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLineCrossingValue as LineCrossingContent
 
 val lineCrossingRenderer =
     ActivityRenderer(
@@ -88,7 +88,9 @@ private fun curveShiftAnswer(
 ): ActivityAnswer? {
     if (offset == 0.0) return null
     val direction = LessonStepAnswerActivityAnswerCurveShift.Direction.valueOf(LineCrossingModel.direction(offset, axis).name)
-    return CurveShiftAnswerValue(LessonStepAnswerActivityAnswerCurveShift(curve, direction, LessonStepAnswerActivityAnswerCurveShift.Kind.CURVE_SHIFT))
+    return CurveShiftAnswerValue(
+        LessonStepAnswerActivityAnswerCurveShift(curve, direction, LessonStepAnswerActivityAnswerCurveShift.Kind.CURVE_SHIFT),
+    )
 }
 
 private val ActivityAnswer?.curveShift get() = (this as? CurveShiftAnswerValue)?.value

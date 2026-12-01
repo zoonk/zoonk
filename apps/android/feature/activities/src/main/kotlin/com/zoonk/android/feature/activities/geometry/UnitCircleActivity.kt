@@ -66,9 +66,9 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentUnitCircleValue as UnitCircleContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.Show as Trig
-import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 
 val unitCircleRenderer =
     ActivityRenderer(

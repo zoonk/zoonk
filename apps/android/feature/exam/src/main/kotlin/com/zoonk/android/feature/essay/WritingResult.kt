@@ -71,8 +71,8 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingPromptOutput
 import com.zoonk.api.models.WritingRangeOutput
-import com.zoonk.api.models.WritingResultOutputPoints
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
+import com.zoonk.api.models.WritingResultOutputPoints
 
 /**
  * A graded written answer: with a scale, the range, its parts and the passage to rewrite; without

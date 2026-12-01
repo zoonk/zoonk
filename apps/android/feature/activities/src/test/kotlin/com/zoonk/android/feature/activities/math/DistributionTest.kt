@@ -4,8 +4,8 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplor
 import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniform
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniformValue as UniformValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionNormalValue as NormalValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniformValue as UniformValue
 
 /** Expected values are what main's `distribution.ts` and core's `distributionExplorer` value return for the same input; tick spacing is Android's own. */
 class DistributionTest {

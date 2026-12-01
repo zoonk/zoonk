@@ -11,20 +11,20 @@ import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ExplanationLesson
+import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonTutorSuggestion
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.PlayableLibraryLessonResponse
 import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
-import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
-import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
-import com.zoonk.api.models.PlayableLibraryStepHookContent
-import com.zoonk.api.models.LessonExercise
-import com.zoonk.api.models.PlayableLibraryStepLanguageExercise
 import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments
 import com.zoonk.api.models.PlayableLibraryStepActivityImage
 import com.zoonk.api.models.PlayableLibraryStepActivityOptionPicturesValue
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
+import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
+import com.zoonk.api.models.PlayableLibraryStepHookContent
+import com.zoonk.api.models.PlayableLibraryStepLanguageExercise
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.StepMarks
 import kotlinx.serialization.SerializationStrategy
@@ -36,9 +36,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
-import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
 
 /** What `/learn/{lessonId}` opens to: its screens, its outline waiting to be written, or a visitor's gate. */
 @Immutable

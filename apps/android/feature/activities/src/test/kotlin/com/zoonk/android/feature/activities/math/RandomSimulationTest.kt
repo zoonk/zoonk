@@ -7,8 +7,8 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFi
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentRandomSimulationValue as RandomSimulationContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingValue as SamplingFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceValue as ChanceFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingValue as SamplingFields
 
 /** Expected values are what main's `chance.ts`, `sampling.ts` and core's chances return, from main's own seeds. */
 class RandomSimulationTest {

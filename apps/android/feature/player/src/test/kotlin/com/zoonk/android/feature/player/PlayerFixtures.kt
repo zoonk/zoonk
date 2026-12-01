@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.player
 
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
-import com.zoonk.api.models.ActivityCheck
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.ChallengeStepContent
@@ -21,13 +20,14 @@ import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
-import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLabeledDiagramFieldsPicture as OptionPicture
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 
 fun explanationStep(
     id: String,

@@ -72,14 +72,14 @@ import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
-import com.zoonk.api.models.ActivityCheck
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCombinationGridValue as CombinationGridContent
+import com.zoonk.api.models.ActivityCheck
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
-import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCombinationGridValue as CombinationGridContent
 
 val combinationGridRenderer =
     ActivityRenderer(

@@ -17,10 +17,8 @@ import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.OpenStudyDayRequest
 import com.zoonk.api.models.OpenStudyDayTarget
 import com.zoonk.api.models.OpenStudyDayTargetNext
-import com.zoonk.api.models.OpenStudyDayTargetRef
 import com.zoonk.api.models.OpenStudyDayTargetNextShown
-import com.zoonk.api.models.StudyCheckpointRef
-import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
+import com.zoonk.api.models.OpenStudyDayTargetRef
 import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockOpening
@@ -32,7 +30,9 @@ import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockOpeningUnwrittenLesson
 import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
+import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
 import com.zoonk.api.models.StudyCheckpoint
+import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import kotlinx.datetime.LocalDate

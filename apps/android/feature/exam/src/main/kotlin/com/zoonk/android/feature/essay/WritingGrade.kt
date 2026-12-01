@@ -3,12 +3,12 @@ package com.zoonk.android.feature.essay
 import androidx.compose.runtime.Immutable
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WritingResultOutput
-import com.zoonk.api.models.WritingResultOutputPoints
-import com.zoonk.api.models.WritingResultOutputPointsRowsInner
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
 import com.zoonk.api.models.WritingResultOutputLevelsErrorsInner
 import com.zoonk.api.models.WritingResultOutputLevelsNextStep
 import com.zoonk.api.models.WritingResultOutputLevelsProgress
+import com.zoonk.api.models.WritingResultOutputPoints
+import com.zoonk.api.models.WritingResultOutputPointsRowsInner
 
 /**
  * A graded written answer, one shape for both of the API's kinds: [points] is there only when the

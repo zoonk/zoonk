@@ -8,9 +8,9 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.api.models.ActivityBaseMap
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityRoundedAnswer
-import com.zoonk.api.models.ActivityCheck
 
 /** [Explore] draws the canvas on an explanation screen: nothing to answer, and [ActivityProps.expected] is the solved end state when the template checks only that. */
 enum class ActivityPhase { Answering, Checked, Explore }

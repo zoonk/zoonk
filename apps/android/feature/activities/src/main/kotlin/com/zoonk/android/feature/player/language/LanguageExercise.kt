@@ -5,16 +5,16 @@ import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.api.models.LessonExerciseFillBlankContent
-import com.zoonk.api.models.LessonExerciseMatchColumnsContentPairsInner
-import com.zoonk.api.models.LessonExerciseMultipleChoiceContent
+import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonExerciseAlphabetContent
 import com.zoonk.api.models.LessonExerciseAlphabetFillBlankOptionsInner
 import com.zoonk.api.models.LessonExerciseAlphabetReadingPromptWordsInner
 import com.zoonk.api.models.LessonExerciseAlphabetSentence
 import com.zoonk.api.models.LessonExerciseAlphabetTranslationOptionsInner
 import com.zoonk.api.models.LessonExerciseAlphabetWord
-import com.zoonk.api.models.LessonExercise
+import com.zoonk.api.models.LessonExerciseFillBlankContent
+import com.zoonk.api.models.LessonExerciseMatchColumnsContentPairsInner
+import com.zoonk.api.models.LessonExerciseMultipleChoiceContent
 
 // The contract's names for a language screen's parts, so code reads by meaning, not by union position.
 typealias ExerciseWord = LessonExerciseAlphabetWord

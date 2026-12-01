@@ -529,7 +529,9 @@ private fun ColumnScope.QuestionStep(
 
         OnboardingStep.PLACEMENT -> {
             fun placementAnswer(attemptId: UUID? = null) =
-                OnboardingAnswerInputPlacementValue(OnboardingAnswerInputPlacement(OnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId))
+                OnboardingAnswerInputPlacementValue(
+                    OnboardingAnswerInputPlacement(OnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId),
+                )
             val placed = {
                 vm.answer(placementAnswer(), from = OnboardingStep.PLACEMENT, showFailure = false)
             }

@@ -79,11 +79,11 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftEditContentCountry
-import com.zoonk.api.models.OnboardingDraftEditName
-import com.zoonk.api.models.OnboardingDraftEditTargetDate
 import com.zoonk.api.models.OnboardingDraftEditDetails
-import com.zoonk.api.models.OnboardingDraftEditTargetRegion
+import com.zoonk.api.models.OnboardingDraftEditName
 import com.zoonk.api.models.OnboardingDraftEditStudyTime
+import com.zoonk.api.models.OnboardingDraftEditTargetDate
+import com.zoonk.api.models.OnboardingDraftEditTargetRegion
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
@@ -558,7 +558,9 @@ private fun draftEdit(
 ): OnboardingDraftEdit =
     when (field) {
         EditableField.StudyTime -> {
-            OnboardingDraftEdit.OnboardingDraftEditStudyTimeValue(OnboardingDraftEditStudyTime(OnboardingDraftEditStudyTime.Field.STUDY_TIME, value))
+            OnboardingDraftEdit.OnboardingDraftEditStudyTimeValue(
+                OnboardingDraftEditStudyTime(OnboardingDraftEditStudyTime.Field.STUDY_TIME, value),
+            )
         }
 
         EditableField.ContentCountry -> {

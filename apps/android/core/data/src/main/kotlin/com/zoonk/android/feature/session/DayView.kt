@@ -8,7 +8,6 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCapsulesInner
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudyBlockMapsInner
-import com.zoonk.api.models.WritingAvailability
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyExtraTime
@@ -25,6 +24,7 @@ import com.zoonk.api.models.UnstartedStudyDay
 import com.zoonk.api.models.UnstartedStudyDayBlocksInner
 import com.zoonk.api.models.UnstartedStudyDayMissionsInner
 import com.zoonk.api.models.UnstartedStudyDayMissionsInnerOpens
+import com.zoonk.api.models.WritingAvailability
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID

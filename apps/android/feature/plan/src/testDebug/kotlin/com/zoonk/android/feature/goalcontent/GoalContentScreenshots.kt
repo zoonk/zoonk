@@ -49,9 +49,9 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
 import com.zoonk.api.models.GoalChapter
-import com.zoonk.api.models.WritingAvailabilityOpen
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.WritingAvailabilityOpen
 import com.zoonk.api.models.WritingTask
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerAnswersInnerCriteria

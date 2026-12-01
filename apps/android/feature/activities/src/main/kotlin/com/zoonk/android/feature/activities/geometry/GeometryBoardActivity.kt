@@ -66,8 +66,8 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardField
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentGeometryBoardValue as GeometryBoardContent
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentGeometryBoardValue as GeometryBoardContent
 
 val geometryBoardRenderer =
     ActivityRenderer(

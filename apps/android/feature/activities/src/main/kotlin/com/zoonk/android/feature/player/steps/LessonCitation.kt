@@ -12,9 +12,9 @@ import com.zoonk.android.ui.components.SourcesChip
 import com.zoonk.android.ui.components.materialCitationLabel
 import com.zoonk.api.models.LessonStepCitationMaterial
 import kotlin.time.toJavaInstant
-import com.zoonk.api.models.LessonStepCitation.LessonStepCitationSourceValue as SourceCitation
-import com.zoonk.api.models.LessonStepCitation.LessonStepCitationNotInMaterialValue as NotInMaterial
 import com.zoonk.api.models.LessonStepCitation.LessonStepCitationMaterialValue as MaterialCitation
+import com.zoonk.api.models.LessonStepCitation.LessonStepCitationNotInMaterialValue as NotInMaterial
+import com.zoonk.api.models.LessonStepCitation.LessonStepCitationSourceValue as SourceCitation
 
 /** Main's `LessonCitation`: the page of the learner's material a screen comes from, the public source it was checked against, or neither. */
 @Composable

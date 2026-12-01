@@ -31,8 +31,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
-import com.zoonk.api.models.CoursePlanEstimateCalendar
 import com.zoonk.api.models.CoursePlanEstimateAreas
+import com.zoonk.api.models.CoursePlanEstimateCalendar
 import com.zoonk.api.models.CoursePlanExample
 
 internal val CoursePlanEstimate.undated: CoursePlanEstimateCalendar?

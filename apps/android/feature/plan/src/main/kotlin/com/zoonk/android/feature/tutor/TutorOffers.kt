@@ -65,16 +65,16 @@ import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.TutorToolOffer
-import com.zoonk.api.models.TutorToolOfferStartGoal
 import com.zoonk.api.models.TutorToolOfferChapterTest
 import com.zoonk.api.models.TutorToolOfferConversationCall
-import com.zoonk.api.models.TutorToolOfferMockExam
+import com.zoonk.api.models.TutorToolOfferCountry
 import com.zoonk.api.models.TutorToolOfferEssay
 import com.zoonk.api.models.TutorToolOfferMistakes
+import com.zoonk.api.models.TutorToolOfferMockExam
 import com.zoonk.api.models.TutorToolOfferPronunciation
-import com.zoonk.api.models.TutorToolOfferVariety
-import com.zoonk.api.models.TutorToolOfferCountry
+import com.zoonk.api.models.TutorToolOfferStartGoal
 import com.zoonk.api.models.TutorToolOfferStartGoalCourse
+import com.zoonk.api.models.TutorToolOfferVariety
 
 /** A place or practice the buddy offers under its answer; each opens only from the learner's tap. */
 @Composable

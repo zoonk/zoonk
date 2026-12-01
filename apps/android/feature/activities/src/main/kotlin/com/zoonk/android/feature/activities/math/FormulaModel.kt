@@ -4,10 +4,10 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner
 import kotlin.math.max
 import kotlin.math.min
 

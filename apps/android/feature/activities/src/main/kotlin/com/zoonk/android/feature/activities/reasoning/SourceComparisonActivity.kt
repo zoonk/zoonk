@@ -63,8 +63,8 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSourceComparisonFieldsSourcesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSourceComparisonValue as SourceComparisonContent
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSourceComparisonValue as SourceComparisonContent
 
 val sourceComparisonRenderer =
     ActivityRenderer(

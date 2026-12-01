@@ -6,19 +6,19 @@ import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonRunAnswerResult
 import com.zoonk.api.models.LessonStepAnswer
-import com.zoonk.api.models.LessonStepAnswerCheck
-import com.zoonk.api.models.LessonStepAnswerTypedAnswer
-import com.zoonk.api.models.LessonStepAnswerTranslation
-import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerActivity
 import com.zoonk.api.models.LessonStepAnswerChallenge
+import com.zoonk.api.models.LessonStepAnswerCheck
 import com.zoonk.api.models.LessonStepAnswerFillBlank
 import com.zoonk.api.models.LessonStepAnswerListening
 import com.zoonk.api.models.LessonStepAnswerMatchColumns
 import com.zoonk.api.models.LessonStepAnswerMatchColumnsUserPairsInner
 import com.zoonk.api.models.LessonStepAnswerMultipleChoice
-import com.zoonk.api.models.LessonStepAnswerReading
 import com.zoonk.api.models.LessonStepAnswerOutput
+import com.zoonk.api.models.LessonStepAnswerReading
+import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
+import com.zoonk.api.models.LessonStepAnswerTranslation
+import com.zoonk.api.models.LessonStepAnswerTypedAnswer
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LessonStepCheckResultCorrectionsInner
 import com.zoonk.api.models.LessonStepCheckResultKeyPointsInner
@@ -139,11 +139,15 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
         }
 
         is LessonAnswer.FillBlank -> {
-            LessonStepAnswer.LessonStepAnswerFillBlankValue(LessonStepAnswerFillBlank(LessonStepAnswerFillBlank.Kind.FILL_BLANK, userAnswers))
+            LessonStepAnswer.LessonStepAnswerFillBlankValue(
+                LessonStepAnswerFillBlank(LessonStepAnswerFillBlank.Kind.FILL_BLANK, userAnswers),
+            )
         }
 
         is LessonAnswer.Listening -> {
-            LessonStepAnswer.LessonStepAnswerListeningValue(LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING))
+            LessonStepAnswer.LessonStepAnswerListeningValue(
+                LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING),
+            )
         }
 
         is LessonAnswer.MatchColumns -> {

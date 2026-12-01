@@ -1,13 +1,13 @@
 package com.zoonk.android.feature.activities.code
 
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerPattern
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerRows
-import com.zoonk.api.models.LessonStepAnswerActivityAnswerOutput
 import java.util.UUID
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOutputValue as OutputAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerPatternValue as PatternAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerRowsValue as RowsAnswerValue
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOutputValue as OutputAnswerValue
 
 /** [runId] names the run on our servers that printed [output], whose output the check reads there. */
 fun outputAnswer(

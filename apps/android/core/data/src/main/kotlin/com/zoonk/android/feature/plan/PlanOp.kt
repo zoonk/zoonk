@@ -4,28 +4,28 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PlanFocusPart
 import com.zoonk.api.models.PlanOperation
-import com.zoonk.api.models.PlanOperationSetDailyMinutes
-import com.zoonk.api.models.PlanOperationSetWeekdayMinutes
-import com.zoonk.api.models.PlanOperationRestoreActivities
-import com.zoonk.api.models.PlanOperationSetPracticeBias
-import com.zoonk.api.models.PlanOperationSetDifficultyBias
-import com.zoonk.api.models.PlanOperationSetWrittenCadence
-import com.zoonk.api.models.PlanOperationSetFullCourse
-import com.zoonk.api.models.PlanOperationSetBaseChoices
-import com.zoonk.api.models.PlanOperationSetBaseChoicesChoicesInner
+import com.zoonk.api.models.PlanOperationAddLightWeek
 import com.zoonk.api.models.PlanOperationFitLessons
+import com.zoonk.api.models.PlanOperationFocusAreas
+import com.zoonk.api.models.PlanOperationMoveWeeklyEvent
+import com.zoonk.api.models.PlanOperationOutput
+import com.zoonk.api.models.PlanOperationReduceAreas
+import com.zoonk.api.models.PlanOperationRestoreActivities
+import com.zoonk.api.models.PlanOperationRestoreAreas
 import com.zoonk.api.models.PlanOperationSetAim
 import com.zoonk.api.models.PlanOperationSetAreaStart
+import com.zoonk.api.models.PlanOperationSetBaseChoices
+import com.zoonk.api.models.PlanOperationSetBaseChoicesChoicesInner
+import com.zoonk.api.models.PlanOperationSetDailyMinutes
+import com.zoonk.api.models.PlanOperationSetDifficultyBias
 import com.zoonk.api.models.PlanOperationSetExtras
-import com.zoonk.api.models.PlanOperationAddLightWeek
-import com.zoonk.api.models.PlanOperationMoveWeeklyEvent
+import com.zoonk.api.models.PlanOperationSetFullCourse
+import com.zoonk.api.models.PlanOperationSetPracticeBias
 import com.zoonk.api.models.PlanOperationSetTargetDate
-import com.zoonk.api.models.PlanOperationFocusAreas
-import com.zoonk.api.models.PlanOperationSkipAreas
-import com.zoonk.api.models.PlanOperationRestoreAreas
-import com.zoonk.api.models.PlanOperationReduceAreas
+import com.zoonk.api.models.PlanOperationSetWeekdayMinutes
+import com.zoonk.api.models.PlanOperationSetWrittenCadence
 import com.zoonk.api.models.PlanOperationSkipActivities
-import com.zoonk.api.models.PlanOperationOutput
+import com.zoonk.api.models.PlanOperationSkipAreas
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -302,12 +302,18 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 fun PlanOp.toOperation(): PlanOperation? =
     when (this) {
         is PlanOp.DailyMinutes -> {
-            PlanOperation.PlanOperationSetDailyMinutesValue(PlanOperationSetDailyMinutes(PlanOperationSetDailyMinutes.Kind.SET_DAILY_MINUTES, minutes.toLong()))
+            PlanOperation.PlanOperationSetDailyMinutesValue(
+                PlanOperationSetDailyMinutes(PlanOperationSetDailyMinutes.Kind.SET_DAILY_MINUTES, minutes.toLong()),
+            )
         }
 
         is PlanOp.WeekdayMinutes -> {
             PlanOperation.PlanOperationSetWeekdayMinutesValue(
-                PlanOperationSetWeekdayMinutes(PlanOperationSetWeekdayMinutes.Kind.SET_WEEKDAY_MINUTES, minutes.toLong(), weekdays.map(Int::toLong)),
+                PlanOperationSetWeekdayMinutes(
+                    PlanOperationSetWeekdayMinutes.Kind.SET_WEEKDAY_MINUTES,
+                    minutes.toLong(),
+                    weekdays.map(Int::toLong),
+                ),
             )
         }
 
@@ -328,7 +334,9 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.TargetDate -> {
-            PlanOperation.PlanOperationSetTargetDateValue(PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date?.toKotlinLocalDate()))
+            PlanOperation.PlanOperationSetTargetDateValue(
+                PlanOperationSetTargetDate(PlanOperationSetTargetDate.Kind.SET_TARGET_DATE, date?.toKotlinLocalDate()),
+            )
         }
 
         is PlanOp.FocusAreas -> {
@@ -371,11 +379,15 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.PracticeBias -> {
-            PlanOperation.PlanOperationSetPracticeBiasValue(PlanOperationSetPracticeBias(contractEnum(bias), PlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS))
+            PlanOperation.PlanOperationSetPracticeBiasValue(
+                PlanOperationSetPracticeBias(contractEnum(bias), PlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS),
+            )
         }
 
         is PlanOp.DifficultyBias -> {
-            PlanOperation.PlanOperationSetDifficultyBiasValue(PlanOperationSetDifficultyBias(contractEnum(bias), PlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS))
+            PlanOperation.PlanOperationSetDifficultyBiasValue(
+                PlanOperationSetDifficultyBias(contractEnum(bias), PlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS),
+            )
         }
 
         is PlanOp.WrittenCadence -> {
@@ -385,7 +397,9 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.FullCourse -> {
-            PlanOperation.PlanOperationSetFullCourseValue(PlanOperationSetFullCourse(fullCourse, PlanOperationSetFullCourse.Kind.SET_FULL_COURSE))
+            PlanOperation.PlanOperationSetFullCourseValue(
+                PlanOperationSetFullCourse(fullCourse, PlanOperationSetFullCourse.Kind.SET_FULL_COURSE),
+            )
         }
 
         is PlanOp.BaseChoices -> {
@@ -418,7 +432,9 @@ fun PlanOp.toOperation(): PlanOperation? =
         }
 
         is PlanOp.Extras -> {
-            PlanOperation.PlanOperationSetExtrasValue(PlanOperationSetExtras(kind = PlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds))
+            PlanOperation.PlanOperationSetExtrasValue(
+                PlanOperationSetExtras(kind = PlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds),
+            )
         }
 
         is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, PlanOp.FitPhaseDates, is PlanOp.ExamChoice,

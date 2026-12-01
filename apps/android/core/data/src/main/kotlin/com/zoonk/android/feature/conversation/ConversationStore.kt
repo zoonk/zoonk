@@ -20,10 +20,10 @@ import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationCompletionInput
 import com.zoonk.api.models.LanguageConversationStartInput
-import com.zoonk.api.models.LanguageConversationStartInputPractice
 import com.zoonk.api.models.LanguageConversationStartInputCheckpoint
-import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import com.zoonk.api.models.LanguageConversationStartInputExamSpeaking
+import com.zoonk.api.models.LanguageConversationStartInputPractice
+import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import java.util.UUID
 
 /** The calls a learner starts, each from a tap: a unit's practice call, a checkpoint's, a speaking mock and an exam task. */
