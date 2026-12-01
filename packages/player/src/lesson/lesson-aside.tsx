@@ -15,6 +15,7 @@ import { TaskAside, TaskAsideContent } from "@zoonk/learn/_components/task-layou
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { parseRichBlocks } from "@zoonk/learn/rich-text/rich-text-parser";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -45,6 +46,7 @@ function WorkedExampleRecap({
 }) {
   const t = useExtracted();
   const { content } = step;
+  const hasCodeResult = parseRichBlocks(content.result).some((block) => block.kind === "code");
 
   return (
     <>
@@ -73,10 +75,17 @@ function WorkedExampleRecap({
         })}
       </ol>
 
-      <p className={RECAP_TEXT_CLASS}>
-        <span className="text-muted-foreground font-medium">{t("Result")}</span>{" "}
-        <LessonRichText mark={mark} text={content.result} />
-      </p>
+      {hasCodeResult ? (
+        <div className={cn(RECAP_TEXT_CLASS, "flex flex-col gap-1")}>
+          <p className="text-muted-foreground font-medium">{t("Result")}</p>
+          <RichTextBlocks mark={mark} text={content.result} />
+        </div>
+      ) : (
+        <p className={RECAP_TEXT_CLASS}>
+          <span className="text-muted-foreground font-medium">{t("Result")}</span>{" "}
+          <LessonRichText mark={mark} text={content.result} />
+        </p>
+      )}
     </>
   );
 }
@@ -122,7 +131,7 @@ function useScreenRecap() {
   return { mark, recap };
 }
 
-export function LessonRecapRow() {
+export function LessonRecapRow({ withinStep = false }: { withinStep?: boolean }) {
   const t = useExtracted();
   const { state } = useLessonPlayer();
   const { mark, recap } = useScreenRecap();
@@ -132,9 +141,10 @@ export function LessonRecapRow() {
   }
 
   const { title } = recap.step.content;
+  const Frame = withinStep ? "div" : PlayerContentFrame;
 
   return (
-    <PlayerContentFrame className="with-aside:hidden pb-6" data-slot="lesson-recap-row">
+    <Frame className={cn("with-aside:hidden", !withinStep && "pb-6")} data-slot="lesson-recap-row">
       <Disclosure
         description={title ? <LessonRichText text={title} /> : undefined}
         icon={
@@ -151,7 +161,7 @@ export function LessonRecapRow() {
           <RecapBody mark={mark} step={recap.step} />
         </div>
       </Disclosure>
-    </PlayerContentFrame>
+    </Frame>
   );
 }
 

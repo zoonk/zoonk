@@ -623,7 +623,11 @@ fun CodeBlock(
     language: String?,
     modifier: Modifier = Modifier,
 ) {
-    CodeListing(code, language, stringResource(R.string.richtext_code), modifier, CodeFrameVariant.Panel)
+    if (isProgramOutputLanguage(language)) {
+        ProgramOutput(code, modifier)
+    } else {
+        CodeListing(code, language, stringResource(R.string.richtext_code), modifier, CodeFrameVariant.Panel)
+    }
 }
 
 /**

@@ -716,20 +716,14 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "KheRTj"
-msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, other {{lines}번 줄을 수정하세요}}"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "내 코드 보기"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-#: src/activities/code-tracer/tracer-parts.tsx
-msgctxt "h2vipu"
-msgid "Code"
-msgstr "코드"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "X268UI"
-msgid "Line {number}, yours to edit"
-msgstr "직접 수정할 수 있는 {number}번 줄"
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "작동하는 코드 보기"
 
 #: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
@@ -741,6 +735,22 @@ msgctxt "t2s1c-"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}"
 msgstr "{language} 프로그램은 {count, plural, other {#줄}}로 되어 있어요. 수정할 수 있는 줄을 고치고 실행한 뒤, 출력 결과를 예상 출력과 비교해 보세요: {expected}"
 
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "KheRTj"
+msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
+msgstr "{count, plural, other {{lines}번 줄을 수정하세요}}"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "코드"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "X268UI"
+msgid "Line {number}, yours to edit"
+msgstr "직접 수정할 수 있는 {number}번 줄"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -750,6 +760,11 @@ msgstr "너무 오래 걸려서 실행이 중지됐어요. 끝나지 않는 반�
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}초 후에 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Uv5Aq1"
+msgid "Line {line}. Check the punctuation and matching quotes on this line. <error></error>"
+msgstr "{line}번째 줄. 이 줄의 문장 부호와 짝이 맞는 따옴표를 확인해 보세요. <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "BToKcU"

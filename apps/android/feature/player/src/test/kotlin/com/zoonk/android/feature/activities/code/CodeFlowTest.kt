@@ -270,13 +270,37 @@ class CodeFlowTest {
         val pending = CompletableDeferred<Unit>()
         scripted.gate = pending
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
-        harness.tap("Check")
+        line(2).performKeyInput {
+            keyDown(Key.CtrlLeft)
+            pressKey(Key.Enter)
+            keyUp(Key.CtrlLeft)
+        }
         shows("Not quite")
         pending.complete(Unit)
         rule.waitForIdle()
 
         rule.onNodeWithText("second").assertDoesNotExist()
         assertEquals(listOf(outputAnswer("first\n")), graded)
+    }
+
+    @Test
+    fun startingOverClearsTheAnswerAndTheNextCheckUsesAFreshRun() {
+        play(javaScriptRunner, javaScriptExpected, isCorrect = true) { request ->
+            ScriptedSandbox.printed(if ("n * 2" in request.code) "[ 2, 4, 6 ]\n" else "[ 1, 2, 3 ]\n")
+        }
+
+        tap("Run")
+        waitForCheckEnabled()
+        tap("Start over")
+        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithText("[ 1, 2, 3 ]").assertDoesNotExist()
+
+        line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
+        line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
+        waitForCheckEnabled()
+        harness.tap("Check")
+        shows("Correct!")
+        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
     }
 
     @Test

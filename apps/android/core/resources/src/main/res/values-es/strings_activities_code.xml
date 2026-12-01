@@ -25,7 +25,6 @@
   "activities_code_hint_mistake": "73e147f149d61eb4564c499f2cacbff844445d540b6fba85da77fb1e26f90485",
   "activities_code_line_yours": "0adf49538e6a8f8137e867df2d5c7699b364b1f2d8aeb8e8e9679789bcea581d",
   "activities_code_no_table": "191ae11781ffe13ee4296f32f108b33efb4ba35a8e54443d4e1e754e64f9360e",
-  "activities_code_not_quite": "99a5d15d42bb4fce2ba099ca2c9f83342f8247244aece6c68e0cf065320f6388",
   "activities_code_not_set": "92f6c056be618af5b34848319caf3990190c819b892963c501914d05c12c597d",
   "activities_code_nothing_printed": "55af8c33b54f3c9292825590f532928fab354b7a63ea4af2a31cc0c8da1975b2",
   "activities_code_output": "51354010a868895235a7d6601c29834410082f9ab61746510f53e11d11ea587a",
@@ -63,6 +62,8 @@
   "activities_code_should_not_match": "42e72b2c50d8ff5a84ea9500357ac07a0d275bd0894a7d0d1dcce4b43bd08541",
   "activities_code_show_another_hint": "1075b295021ce04b633e04d01fba6f07a503faf2ffd17392b1cf387dfa2f4a56",
   "activities_code_show_hint": "acc7507137c374b612a607b29a8510351dd7664ef91649b8324f3e99cf6aa308",
+  "activities_code_show_working": "2771eebf5f259689d4a633a4aa8927dc0205818a2e3f75e771e3290c8eded7d9",
+  "activities_code_show_yours": "f0f945d212451cef1748d5c921341c6ee457f8ff8c59150f9669122b66b59f11",
   "activities_code_snippet_any": "2853e0cc2ca671f528a665c3b5c1187b65f67f95ee30c8ef3c425837c46082b9",
   "activities_code_snippet_digit": "45355289aba95f9f4ae3030054790b905ab4c8fd76c56a6068bb82d8629c2705",
   "activities_code_snippet_divided_by": "6a74563a7c0d7cb5cad8465de5d2d3c083cb0076056aeae99f6b16eac09e2a79",
@@ -91,6 +92,7 @@
   "activities_code_step_to_see": "6ea2a12693498e9bd7a313fbc2fedb4fbf65c386c55e596c7f02f0c87bd12eb9",
   "activities_code_stopped_after": "826c7e9ff48a5d0df4a1021a7b2d4c9fb5e53dac62b2685043dacec608b8f03e",
   "activities_code_symbols": "c564fcae24dc02ee2175d2afa733495fea7742a5867c3defab62ade4f721f103",
+  "activities_code_syntax_hint": "adb53026db29f91cfb5996b0f483877530765b37d1e5edf59570ecd9110d3944",
   "activities_code_table_named": "ed7a26f6b39fc1a01e2f1fb448ba19ca67c3c6bf0cdc5fefb7a017a6b028a694",
   "activities_code_table_rows": "d27bae19689ecb9afe51696527bc4a8701cc22a58a4809b2f59b4c76ab2a15c7",
   "activities_code_too_long": "6850bc8750f7d78edcc29fc9d0c225665cc1f687e74c673f8f863e01e86eee7c",
@@ -143,6 +145,9 @@
     <string name="activities_code_changed_code">Cambiaste el código. Ejecútalo de nuevo para ver la nueva salida.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">Línea %1$d: %2$s</string>
+    <string name="activities_code_syntax_hint">Línea %1$d. Revisa la puntuación y que las comillas de apertura y cierre coincidan en esta línea. %2$s</string>
+    <string name="activities_code_show_working">Mostrar el código que funciona</string>
+    <string name="activities_code_show_yours">Mostrar tu código</string>
     <plurals name="activities_code_stopped_after">
         <item quantity="one">Se detuvo después de %d segundo. ¿Hay un ciclo que nunca termina?</item>
         <item quantity="many">Se detuvo después de %d segundos. ¿Hay un ciclo que nunca termina?</item>
@@ -150,8 +155,6 @@
     </plurals>
     <string name="activities_code_took_too_long">Se detuvo porque tardó demasiado. ¿Hay un bucle que nunca termina?</string>
     <string name="activities_code_too_much_output">Se detuvo porque imprimió demasiado. ¿Hay un ciclo que nunca termina?</string>
-    <!-- Before the feedback for a likely mistake the program's output shows. -->
-    <string name="activities_code_not_quite">No del todo:</string>
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Tu patrón</string>
     <string name="activities_code_your_formula">Tu fórmula</string>

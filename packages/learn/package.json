@@ -101,6 +101,7 @@
     "./checkpoints/checkpoint-screen": "./src/checkpoints/checkpoint-screen.tsx",
     "./checkpoints/trickster-art": "./src/checkpoints/trickster-art.tsx",
     "./code/code-listing": "./src/code/code-listing.tsx",
+    "./code/program-output": "./src/code/program-output.tsx",
     "./code/highlight-code": "./src/code/highlight-code.ts",
     "./code/spoken-code": "./src/code/spoken-code.ts",
     "./completed-lessons/completed-lessons-screen": "./src/completed-lessons/completed-lessons-screen.tsx",

@@ -716,20 +716,14 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "KheRTj"
-msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, one {Şu satırı düzenle: {lines}} other {Şu satırları düzenle: {lines}}}"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Kodunu göster"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-#: src/activities/code-tracer/tracer-parts.tsx
-msgctxt "h2vipu"
-msgid "Code"
-msgstr "Kod"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "X268UI"
-msgid "Line {number}, yours to edit"
-msgstr "{number} numaralı satır, düzenleyebilirsin"
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Çalışan kodu göster"
 
 #: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
@@ -741,6 +735,22 @@ msgctxt "t2s1c-"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}"
 msgstr "{language} dilinde {count, plural, other {# satırlık}} bir program. Sana ayrılan satırları düzenle, programı çalıştır ve çıktısını beklenen çıktıyla karşılaştır: {expected}"
 
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "KheRTj"
+msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
+msgstr "{count, plural, one {Şu satırı düzenle: {lines}} other {Şu satırları düzenle: {lines}}}"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "Kod"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "X268UI"
+msgid "Line {number}, yours to edit"
+msgstr "{number} numaralı satır, düzenleyebilirsin"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -750,6 +760,11 @@ msgstr "Çok uzun sürdüğü için durduruldu. Hiç bitmeyen bir döngü mü va
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds} saniye sonra durduruldu. Hiç bitmeyen bir döngü mü var?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Uv5Aq1"
+msgid "Line {line}. Check the punctuation and matching quotes on this line. <error></error>"
+msgstr "{line}. satır. Bu satırdaki noktalama işaretlerini ve eşleşen tırnakları kontrol et. <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "BToKcU"

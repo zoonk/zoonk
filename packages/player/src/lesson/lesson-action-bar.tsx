@@ -146,6 +146,7 @@ export function LessonActionBar() {
           <QuestionMainAction
             action={primary.label}
             busy={primary.busy}
+            className="[body:has([data-code-run-field]:focus)_&_[data-slot=shortcut-kbd]]:invisible"
             disabled={primary.disabled}
             enter="host"
             id={LESSON_PRIMARY_ID}

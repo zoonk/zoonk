@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CODE_FIELD_TEXT,
+  CODE_EDITOR_TEXT,
   CodeLineNumber,
   CodeTokens,
   codeIndent,
@@ -18,7 +18,11 @@ import { keyedByPosition } from "../_utils/position-keys";
 import { ACTIVITY_FIELD_CLASS } from "./activity-canvas";
 
 const FIELD_RESET =
-  "col-start-1 row-start-1 m-0 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre text-transparent caret-foreground outline-none selection:bg-viz-accent-soft placeholder:text-muted-foreground";
+  "m-0 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre text-transparent caret-foreground outline-none selection:bg-viz-accent-soft placeholder:text-muted-foreground";
+
+// Keep iOS's focus zoom threshold while matching the 14px code drawn under the field.
+export const CODE_INPUT_TEXT =
+  "absolute start-0 top-0 h-[calc(100%/0.875)] w-[calc(100%/0.875)] origin-top-left scale-[0.875] text-base/[calc(1.5rem/0.875)]";
 
 /**
  * `tokens` are the line's colors as the whole program reads them, so a comment or string that
@@ -39,23 +43,23 @@ export function ActivityCodeLineInput({
   const hang = wrapIndent(codeIndent(value));
 
   return (
-    <span className="grid min-w-0 flex-1" data-slot="activity-code-line-input">
+    <span className="relative grid min-w-0 flex-1" data-slot="activity-code-line-input">
       <span
         aria-hidden="true"
-        className="col-start-1 row-start-1 wrap-anywhere whitespace-pre-wrap"
+        className="col-start-1 row-start-1 py-2.5 wrap-anywhere whitespace-pre-wrap"
         style={hang}
       >
         <CodeTokens field tokens={gluedTokens(tokens)} />
       </span>
 
-      {/* Reaches a 44 px tap target into the rows around it, so its own row keeps one line height. */}
       <textarea
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect="off"
         className={cn(
           FIELD_RESET,
-          "relative z-10 -my-(--target-pad) w-full py-(--target-pad) wrap-anywhere whitespace-pre-wrap [--target-pad:max(0px,calc((44px-1lh)/2))]",
+          CODE_INPUT_TEXT,
+          "z-10 py-[calc(5lh/12)] wrap-anywhere whitespace-pre-wrap",
         )}
         onChange={(event) => onChange(ungluedIndent(event.target.value.replaceAll(/[\r\n]/gu, "")))}
         rows={1}
@@ -95,7 +99,7 @@ export function ActivityCodeEditor({
         <div
           className={cn(
             "grid w-full grid-cols-[max-content_minmax(0,1fr)] px-3 py-3",
-            CODE_FIELD_TEXT,
+            CODE_EDITOR_TEXT,
           )}
           style={{ gridTemplateRows: `repeat(${lines.length}, auto)` }}
         >
@@ -114,29 +118,28 @@ export function ActivityCodeEditor({
             ),
           )}
 
-          <textarea
-            autoCapitalize="off"
-            autoComplete="off"
-            autoCorrect="off"
-            className={cn(
-              FIELD_RESET,
-              "relative col-start-2 row-span-full -my-3 min-h-lh w-full py-3 wrap-anywhere whitespace-pre-wrap [font:inherit]",
-            )}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (onSubmit && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                event.preventDefault();
-                onSubmit();
-              }
-            }}
-            ref={editorRef}
-            rows={lines.length}
-            spellCheck={false}
-            value={value}
-            wrap="soft"
-            {...props}
-            {...kept}
-          />
+          <div className="relative col-start-2 row-span-full min-h-lh min-w-0">
+            <textarea
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              className={cn(FIELD_RESET, CODE_INPUT_TEXT, "wrap-anywhere whitespace-pre-wrap")}
+              onChange={(event) => onChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (onSubmit && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                  event.preventDefault();
+                  onSubmit();
+                }
+              }}
+              ref={editorRef}
+              rows={lines.length}
+              spellCheck={false}
+              value={value}
+              wrap="soft"
+              {...props}
+              {...kept}
+            />
+          </div>
         </div>
       </SidewaysScroll>
     </div>

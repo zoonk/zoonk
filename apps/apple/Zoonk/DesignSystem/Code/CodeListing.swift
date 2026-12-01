@@ -90,6 +90,7 @@ struct CodeLine<Content: View>: View {
   let digits: Int
   var tone = Tone.plain
   var spoken: String?
+  var field = false
   @ViewBuilder let content: Content
 
   @Environment(\.codeWraps) private var wraps
@@ -144,6 +145,9 @@ struct CodeLine<Content: View>: View {
       if wraps {
         ContinuationMarks(rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize))
           .frame(width: gutter)
+          .padding(
+            .vertical,
+            field ? CodeLineField.verticalInset(dynamicTypeSize, legibility: legibilityWeight) : 0)
       }
     }
 
@@ -440,6 +444,17 @@ struct CodeBlock: View {
   let language: String?
 
   var body: some View {
+    if let language, ["text", "plaintext", "txt"].contains(language) {
+      ProgramOutputText(text: code)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.muted, in: .rect(cornerRadius: Radius.xl))
+    } else {
+      listing
+    }
+  }
+
+  private var listing: some View {
     CodeListing(code: code, language: language, variant: .panel)
       .foregroundStyle(Color(.foreground))
       .textSelection(.disabled)
@@ -461,6 +476,31 @@ struct CodeBlock: View {
           "Code", tableName: "DesignSystem",
           comment:
             "Name of a block of program code in a lesson or a question, read by screen readers."))
+  }
+}
+
+struct ProgramOutputText: View {
+  let text: String
+  var underlineScalars: Range<Int>?
+
+  var body: some View {
+    rendered
+      .typeStyle(.code)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .environment(\.layoutDirection, .leftToRight)
+      .textSelection(.enabled)
+  }
+
+  private var rendered: Text {
+    guard let underlineScalars else { return Text(verbatim: text) }
+
+    var marked = AttributedString(text)
+    let scalars = marked.unicodeScalars
+    let start = scalars.index(scalars.startIndex, offsetBy: underlineScalars.lowerBound)
+    let end = scalars.index(start, offsetBy: underlineScalars.count)
+    marked[start..<end].underlineStyle = .single
+    return Text(marked)
   }
 }
 

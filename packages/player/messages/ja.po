@@ -716,20 +716,14 @@ msgid "{span}: {change}."
 msgstr "{span}：{change}。"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "KheRTj"
-msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, other {{lines}行目を編集してください}}"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "自分のコードを表示"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-#: src/activities/code-tracer/tracer-parts.tsx
-msgctxt "h2vipu"
-msgid "Code"
-msgstr "コード"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "X268UI"
-msgid "Line {number}, yours to edit"
-msgstr "{number}行目、編集できます"
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "動作するコードを表示"
 
 #: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
@@ -741,6 +735,22 @@ msgctxt "t2s1c-"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}"
 msgstr "{language}で書かれた{count, plural, other {#行のプログラムです}}。編集できる行を書き換えて実行し、出力が次の内容と一致するか確かめてください：{expected}"
 
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "KheRTj"
+msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
+msgstr "{count, plural, other {{lines}行目を編集してください}}"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "コード"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "X268UI"
+msgid "Line {number}, yours to edit"
+msgstr "{number}行目、編集できます"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -750,6 +760,11 @@ msgstr "時間がかかりすぎたため停止しました。終わらないル
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "{seconds}秒で停止しました。終わらないループはありませんか？"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Uv5Aq1"
+msgid "Line {line}. Check the punctuation and matching quotes on this line. <error></error>"
+msgstr "{line}行目。この行の句読点と対応する引用符を確認してください。<error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "BToKcU"

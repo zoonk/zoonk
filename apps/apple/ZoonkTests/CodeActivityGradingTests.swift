@@ -19,6 +19,38 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
+  @Test func outputDifferenceMarksTheOriginalSpansInTheFirstChangedLine() {
+    let output = "\n  🧪 First \t\r\n  two!\nOther"
+    let expected = "🧪 First\n  too!\nAnother"
+    let difference = CodeOutputDifference.comparing(output, expected: expected)
+    #expect(difference?.output == 17..<18)
+    #expect(difference?.expected == 11..<12)
+  }
+
+  @Test func outputDifferenceMarksOnlyThePaneWithExtraText() {
+    let missingLine = CodeOutputDifference.comparing("Top", expected: "Top\nBottom\nLast")
+    #expect(missingLine?.output == nil)
+    #expect(missingLine?.expected == 4..<10)
+
+    let extraLetter = CodeOutputDifference.comparing("Hello word!", expected: "Hello world!")
+    #expect(extraLetter?.output == nil)
+    #expect(extraLetter?.expected == 9..<10)
+
+    #expect(CodeOutputDifference.comparing(" \n ", expected: "Top") == nil)
+  }
+
+  @Test(
+    arguments: [
+      "SyntaxError: invalid syntax. Perhaps you forgot a comma?",
+      "SyntaxError: unterminated string literal (detected at line 2)",
+      "SyntaxError: '(' was never closed",
+      "SyntaxError: expected ':'",
+    ])
+  func givesABeginnerHintForRecognizablePythonSyntaxDiagnostics(_ diagnostic: String) {
+    #expect(DeviceInterpreter.hasPythonSyntaxHint(diagnostic))
+    #expect(!DeviceInterpreter.hasPythonSyntaxHint("SyntaxError: invalid syntax"))
+  }
+
   /// Core compares output byte for byte, so "é" written as one character doesn't match "e" with
   /// an accent, and a correction that prints the other form replaces the run it follows.
   @Test @MainActor func outputComparesByteForByteAsCoreDoes() throws {

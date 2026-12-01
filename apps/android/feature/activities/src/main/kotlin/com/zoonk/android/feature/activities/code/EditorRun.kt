@@ -49,6 +49,11 @@ class EditorRun(
         isRunning = false
     }
 
+    fun clearResult() {
+        shownCode = null
+        isStale = false
+    }
+
     companion object {
         val Saver =
             listSaver<EditorRun, Any?>(

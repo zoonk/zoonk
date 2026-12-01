@@ -716,20 +716,14 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "KheRTj"
-msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, =1 {Edite a linha {lines}} other {Edite as linhas {lines}}}"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Mostrar seu código"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-#: src/activities/code-tracer/tracer-parts.tsx
-msgctxt "h2vipu"
-msgid "Code"
-msgstr "Código"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "X268UI"
-msgid "Line {number}, yours to edit"
-msgstr "Linha {number}, para você editar"
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Mostrar código funcional"
 
 #: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
@@ -741,6 +735,22 @@ msgctxt "t2s1c-"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}"
 msgstr "Um programa em {language} com {count, plural, one {# linha} other {# linhas}}. Edite suas linhas, execute o programa e compare a saída com a esperada: {expected}"
 
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "KheRTj"
+msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
+msgstr "{count, plural, =1 {Edite a linha {lines}} other {Edite as linhas {lines}}}"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "Código"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "X268UI"
+msgid "Line {number}, yours to edit"
+msgstr "Linha {number}, para você editar"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -750,6 +760,11 @@ msgstr "Interrompido porque demorou demais. Será que há um loop que nunca term
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "A execução parou após {seconds} segundos. Será que há um loop que nunca termina?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Uv5Aq1"
+msgid "Line {line}. Check the punctuation and matching quotes on this line. <error></error>"
+msgstr "Linha {line}. Confira a pontuação e se as aspas estão fechadas corretamente nesta linha. <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "BToKcU"

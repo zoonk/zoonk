@@ -105,7 +105,7 @@ struct PatternTesterCanvas: View {
             .foregroundStyle(.mutedForeground)
 
           Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
-            .typeStyle(.reading.monospaced())
+            .typeStyle(.code)
             .textSelection(.enabled)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -161,7 +161,7 @@ struct PatternTesterCanvas: View {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
     }
-    .typeStyle(.reading.monospaced())
+    .typeStyle(.code)
     .fieldBorder(isFocused: isFocused)
   }
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,8 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.android.feature.player.steps.LessonStepVisual
 import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.ui.code.ProgramOutput
+import com.zoonk.android.ui.code.isProgramOutputLanguage
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MarkIcon
@@ -35,6 +38,7 @@ import com.zoonk.android.ui.components.isBlankWords
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.readWholeCodeFence
 import com.zoonk.android.ui.theme.withTabularFigures
 
 /**
@@ -102,6 +106,7 @@ private fun WorkedExampleRecap(
 ) {
     val style = MaterialTheme.typography.bodyMedium
     val stepsLabel = stringResource(R.string.player_worked_example_steps)
+    val output = remember(worked.result) { readWholeCodeFence(worked.result)?.takeIf { isProgramOutputLanguage(it.language) } }
 
     RichText(text = worked.problem, mark = mark, style = style)
 
@@ -127,7 +132,11 @@ private fun WorkedExampleRecap(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = style.copy(fontWeight = FontWeight.Medium),
         )
-        RichInlineText(text = worked.result, mark = mark, style = style)
+        if (output == null) {
+            RichInlineText(text = worked.result, mark = mark, style = style)
+        } else {
+            ProgramOutput(output.code, Modifier.fillMaxWidth())
+        }
     }
 
     LessonStepVisual(worked.visual)

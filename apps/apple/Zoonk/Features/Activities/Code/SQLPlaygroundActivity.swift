@@ -226,7 +226,7 @@ private struct SQLPlaygroundCanvas: View {
       )
       .codeColors(query, language: "sql")
       .lineLimit(3...)
-      .typeStyle(.body.monospaced())
+      .typeStyle(.code)
       .textFieldStyle(.plain)
       .focused($isEditorFocused)
       .fieldBorder(isFocused: isEditorFocused)

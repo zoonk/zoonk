@@ -33,14 +33,15 @@
     <string name="activities_code_changed_code">You changed the code. Run it again to see the new output.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">Line %1$d: %2$s</string>
+    <string name="activities_code_syntax_hint">Line %1$d. Check the punctuation and matching quotes on this line. %2$s</string>
+    <string name="activities_code_show_working">Show working code</string>
+    <string name="activities_code_show_yours">Show your code</string>
     <plurals name="activities_code_stopped_after">
         <item quantity="one">Stopped after %d second. Is there a loop that never ends?</item>
         <item quantity="other">Stopped after %d seconds. Is there a loop that never ends?</item>
     </plurals>
     <string name="activities_code_took_too_long">Stopped because it took too long. Is there a loop that never ends?</string>
     <string name="activities_code_too_much_output">Stopped because it printed too much. Is there a loop that never ends?</string>
-    <!-- Before the feedback for a likely mistake the program's output shows. -->
-    <string name="activities_code_not_quite">Not quite:</string>
 
     <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Your pattern</string>

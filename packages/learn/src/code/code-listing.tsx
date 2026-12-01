@@ -17,10 +17,8 @@ export { CodeTokens, gluedTokens } from "./code-tokens";
  * or `pretty` wrapping.
  */
 const CODE_TEXT = "font-mono text-block tracking-normal text-wrap [tab-size:4]";
-
-/** Code with a field in it: below 16px, iOS zooms in when the field takes focus. */
-export const CODE_FIELD_TEXT =
-  "font-mono text-base leading-7 tracking-normal text-wrap sm:text-sm sm:leading-6 [tab-size:4]";
+export const CODE_EDITOR_TEXT =
+  "font-mono text-sm leading-6 tracking-normal text-wrap [tab-size:4]";
 
 const CONTINUATION_ARROW =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>';
@@ -55,11 +53,22 @@ function SnippetContinuationMarks({ indent }: { indent: number }) {
  * A line's number, in a column that stays put while the code scrolls sideways under it, on the
  * code's own ground (`--code-surface`).
  */
-export function CodeLineNumber({ number, style }: { number: number; style?: React.CSSProperties }) {
+export function CodeLineNumber({
+  className,
+  number,
+  style,
+}: {
+  className?: string;
+  number: number;
+  style?: React.CSSProperties;
+}) {
   return (
     <span
       aria-hidden="true"
-      className="text-muted-foreground sticky left-0 z-10 col-start-1 flex w-(--code-gutter) flex-col self-stretch bg-(--code-surface) pr-1.5 text-right tabular-nums select-none"
+      className={cn(
+        "text-muted-foreground sticky left-0 z-10 col-start-1 flex w-(--code-gutter) flex-col self-stretch bg-(--code-surface) pr-1.5 text-right tabular-nums select-none",
+        className,
+      )}
       style={style}
     >
       {number}
@@ -82,12 +91,14 @@ const KEEPS_SHAPE = "@lg:whitespace-pre";
 export function CodeLine({
   children,
   className,
+  field = false,
   indent = 0,
   number,
   spoken,
   tone = "plain",
   ...props
 }: React.ComponentProps<"div"> & {
+  field?: boolean;
   indent?: number;
   number: number;
   spoken?: string;
@@ -100,12 +111,13 @@ export function CodeLine({
       data-tone={tone}
       {...props}
     >
-      <CodeLineNumber number={number} />
+      <CodeLineNumber className={cn(field && "py-2.5")} number={number} />
 
       <div
         aria-hidden={spoken === undefined ? undefined : true}
         className={cn(
           "min-w-0 rounded-lg px-1.5 wrap-anywhere whitespace-pre-wrap",
+          field && "[&:not(:has(textarea))]:py-2.5",
           KEEPS_SHAPE,
           tone === "current" &&
             "bg-viz-highlight-soft rounded-l-none shadow-[inset_3px_0_0_var(--color-viz-highlight)]",
@@ -135,8 +147,7 @@ const CODE_SURFACE: Record<CodeFrameVariant, string> = {
 
 /**
  * The code's `lines`, which wrap in a narrow block and scroll sideways in a wide one, as a table
- * does, their numbers staying put (`label` says what scrolls). `field` sizes it for a field inside
- * it. Code reads left to right in every language.
+ * does, their numbers staying put (`label` says what scrolls). Code reads left to right.
  */
 export function CodeFrame({
   children,
@@ -165,7 +176,7 @@ export function CodeFrame({
     <SidewaysScroll
       className={cn(
         "@container [--scroll-fade-x-inset:var(--code-gutter)]",
-        field ? CODE_FIELD_TEXT : CODE_TEXT,
+        field ? CODE_EDITOR_TEXT : CODE_TEXT,
         variant === "inset" && "-mx-2 pl-2",
         variant === "panel" && "bg-muted text-foreground rounded-xl pl-3 font-normal not-italic",
         className,

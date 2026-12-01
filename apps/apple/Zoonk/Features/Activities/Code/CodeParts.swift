@@ -28,7 +28,7 @@ struct RunFailure: View {
 
   static func code(_ text: String) -> AttributedString {
     var code = AttributedString(text)
-    code.font = TypeStyle.body.monospaced().attributeFont
+    code.font = TypeStyle.code.attributeFont
     return code
   }
 
@@ -108,6 +108,7 @@ struct CodeRunBar: View {
   let retry: () -> Void
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
+  var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
 
   /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
   var body: some View {
@@ -150,7 +151,7 @@ struct CodeRunBar: View {
     }
     .buttonStyle(.outline)
     .disabled(!canRun)
-    .keyboardShortcut(.return, modifiers: .command)
+    .keyboardShortcut(shortcut)
   }
 }
 
@@ -198,7 +199,7 @@ struct CodeSnippetBar: View {
             insert(snippet)
           } label: {
             Text(verbatim: snippet.label)
-              .typeStyle(.body.monospaced())
+              .typeStyle(.code)
           }
           .buttonStyle(SnippetKeyStyle())
           .accessibilityLabel(

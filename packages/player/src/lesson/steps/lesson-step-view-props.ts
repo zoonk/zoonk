@@ -8,6 +8,7 @@ export type LessonStepViewProps<TStep extends PlayableLibraryStep = PlayableLibr
   answer: LessonPlayerAnswer | undefined;
   isLocked: boolean;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
+  recap?: React.ReactNode;
   result: LessonStepResult | undefined;
   step: TStep;
 };

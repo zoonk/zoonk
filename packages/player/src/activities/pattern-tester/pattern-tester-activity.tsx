@@ -1,6 +1,7 @@
 "use client";
 
 import { isSpreadsheetFormula } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
+import { CODE_EDITOR_TEXT } from "@zoonk/learn/code/code-listing";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -12,6 +13,7 @@ import {
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -156,7 +158,8 @@ export function PatternTesterActivity({
         <div
           className={cn(
             ACTIVITY_FIELD_CLASS,
-            "flex h-11 items-center gap-0.5 px-3 font-mono text-base",
+            CODE_EDITOR_TEXT,
+            "flex h-11 items-center gap-0.5 px-3",
           )}
         >
           {isRegex && (
@@ -165,20 +168,25 @@ export function PatternTesterActivity({
             </span>
           )}
 
-          <input
-            autoCapitalize="off"
-            autoComplete="off"
-            autoCorrect="off"
-            className="placeholder:text-muted-foreground h-11 min-w-0 flex-1 bg-transparent outline-none"
-            id={inputId}
-            onChange={(event) => change(event.target.value)}
-            placeholder={isRegex ? undefined : formulaPlaceholder(names)}
-            readOnly={isChecked}
-            ref={fieldRef}
-            spellCheck={false}
-            value={pattern}
-            {...kept}
-          />
+          <span className="relative h-11 min-w-0 flex-1">
+            <input
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              className={cn(
+                CODE_INPUT_TEXT,
+                "placeholder:text-muted-foreground min-w-0 bg-transparent outline-none",
+              )}
+              id={inputId}
+              onChange={(event) => change(event.target.value)}
+              placeholder={isRegex ? undefined : formulaPlaceholder(names)}
+              readOnly={isChecked}
+              ref={fieldRef}
+              spellCheck={false}
+              value={pattern}
+              {...kept}
+            />
+          </span>
 
           {isRegex && (
             <span aria-hidden="true" className="text-muted-foreground">

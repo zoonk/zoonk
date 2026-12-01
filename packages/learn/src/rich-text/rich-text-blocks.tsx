@@ -2,6 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
 import { CodeBlock } from "../code/code-listing";
+import { ProgramOutput, isProgramOutputFence } from "../code/program-output";
 import {
   type RichInlineSegment,
   RichInlineSegments,
@@ -77,6 +78,10 @@ function RichBlockView({
   }
 
   if (block.kind === "code") {
+    if (isProgramOutputFence(block.language)) {
+      return <ProgramOutput className="bg-muted rounded-xl px-3 py-2.5" text={block.code} />;
+    }
+
     return <CodeBlock code={block.code} language={block.language} />;
   }
 

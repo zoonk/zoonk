@@ -56,6 +56,14 @@ export function useEditorRun<Answer>({
     settle();
   }
 
+  function reset() {
+    active.current = null;
+    edited.current = null;
+    shown.current = { answer: null, code: null };
+    setIsRunning(false);
+    settle();
+  }
+
   function start(): number | null {
     if (active.current !== null) {
       return null;
@@ -85,5 +93,5 @@ export function useEditorRun<Answer>({
     return active.current === run;
   }
 
-  return { edit, finish, isActive, isRunning, isStale, show, start };
+  return { edit, finish, isActive, isRunning, isStale, reset, show, start };
 }

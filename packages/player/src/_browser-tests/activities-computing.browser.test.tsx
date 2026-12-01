@@ -102,7 +102,32 @@ describe("computing activities", () => {
     await expectVerdict("Not quite");
   });
 
-  it("code runner: output wider than its box can be reached and scrolled by keyboard", async () => {
+  it("code runner: guides the learner when Python's syntax diagnostic suggests a comma", async () => {
+    openActivity({
+      content: {
+        ...activityContentFixtures.codeRunner,
+        fields: {
+          editableLines: [1],
+          expectedOutput: "Good morning!",
+          language: "python",
+          mistakes: [],
+          solution: 'print("Good morning!")',
+          starterCode: "print(Good morning!)",
+        },
+      },
+      template: "codeRunner",
+    });
+
+    await page.getByRole("button", { name: "Run" }).click();
+
+    await expect
+      .element(page.getByText(/Check the punctuation and matching quotes/u))
+      .toBeVisible();
+
+    await expect.element(page.getByText(/SyntaxError: invalid syntax/u)).toBeVisible();
+  });
+
+  it("code runner: long output wraps within the phone's output box", async () => {
     const wide = {
       ...javascriptRunner,
       fields: {
@@ -114,11 +139,14 @@ describe("computing activities", () => {
     await atViewport({ height: 800, width: 320 }, async () => {
       openActivity({ content: wide, template: "codeRunner" });
       await page.getByRole("button", { name: "Run" }).click();
-      await expect.element(page.getByText(/^wide(?: wide)+$/u)).toBeVisible();
+      const result = page.getByText(/^wide(?: wide)+\s*$/u);
+      await expect.element(result).toBeVisible();
 
-      await expect
-        .element(page.getByRole("group", { name: "Output" }))
-        .toHaveAttribute("tabindex", "0");
+      const text = result.element();
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      expect(range.getClientRects().length).toBeGreaterThan(1);
+      expect(text.scrollWidth).toBe(text.clientWidth);
     });
   });
 

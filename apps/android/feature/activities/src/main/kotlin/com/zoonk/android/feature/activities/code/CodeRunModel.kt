@@ -60,6 +60,11 @@ class CodeRunModel(
 
     private var unanswered: Unanswered? = null
 
+    fun clearResult() {
+        result.clear()
+        if (issue.value !is ServerRunIssue.Limited) issue.clear()
+    }
+
     fun run(
         code: String,
         language: String,

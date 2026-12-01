@@ -12,7 +12,7 @@ struct CodeLineFieldTests {
   private func field(_ text: String, tokens: [CodeHighlight.Token]) -> CodeLineField {
     CodeLineField(
       text: .constant(text), isEditing: .constant(false), tokens: tokens, label: "Line 3",
-      onSubmit: {})
+      onSubmit: {}, onCheck: {})
   }
 
   private func color(of word: String, in view: UITextView) -> UIColor? {
@@ -26,7 +26,8 @@ struct CodeLineFieldTests {
   {
     let view = CodeLineTextView()
     coordinator.parent = field
-    coordinator.style = .init(font: .monospacedSystemFont(ofSize: 15, weight: .regular), rowGap: 0)
+    coordinator.style = .init(
+      font: .monospacedSystemFont(ofSize: 15, weight: .regular), rowGap: 0, verticalInset: 0)
     coordinator.show(field.text, in: view)
     return view
   }
@@ -72,7 +73,7 @@ struct CodeLineFieldTests {
     let view = CodeLineTextView()
     view.frame = CGRect(x: 0, y: 0, width: column * 24, height: 400)
     coordinator.parent = line
-    coordinator.style = .init(font: font, rowGap: 0)
+    coordinator.style = .init(font: font, rowGap: 0, verticalInset: 0)
     coordinator.show(text, in: view)
 
     let layout = view.layoutManager

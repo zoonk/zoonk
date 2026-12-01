@@ -58,7 +58,6 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,7 +77,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
@@ -163,19 +161,7 @@ internal val codeKeyboard =
 
 private fun KeyEvent.isEnter() = key == Key.Enter || key == Key.NumPadEnter
 
-/**
- * Measures a field at a 48 dp touch height but takes only its rows' room, at least one code [line]'s, reaching into the
- * lines around it, so an editable line keeps the listing's rhythm.
- */
-private fun Modifier.reachingNeighbors(line: Dp): Modifier =
-    layout { measurable, constraints ->
-        val rows = maxOf(measurable.minIntrinsicHeight(constraints.maxWidth), line.roundToPx())
-        val touch = maxOf(constraints.minHeight, TOUCH_HEIGHT.roundToPx(), rows)
-        val placeable = measurable.measure(constraints.copy(minHeight = touch, maxHeight = maxOf(constraints.maxHeight, touch)))
-        layout(placeable.width, rows) { placeable.placeRelative(0, (rows - placeable.height) / 2) }
-    }
-
-private val TOUCH_HEIGHT = 48.dp
+internal val CODE_FIELD_TOUCH_HEIGHT = 48.dp
 
 /** One line stays one line: a pasted line break goes, as main's field drops it. */
 private val OneLine =
@@ -202,8 +188,9 @@ internal fun CodeLineField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     deepest: Int = 0,
+    onCheck: (() -> Unit)? = null,
 ) {
-    val style = MaterialTheme.zoonkType.codeField
+    val style = MaterialTheme.zoonkType.code
     val hang = rememberWrapHang()
     val column = codeColumnWidth(style)
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
@@ -217,11 +204,14 @@ internal fun CodeLineField(
         modifier =
             modifier
                 .then(hang.measure)
-                .reachingNeighbors(with(LocalDensity.current) { style.lineHeight.toDp() })
+                .heightIn(min = CODE_FIELD_TOUCH_HEIGHT)
                 .semantics { contentDescription = label }
                 .onPreviewKeyEvent { event ->
-                    if (event.isEnter() && event.type == KeyEventType.KeyDown) onSubmit()
-                    event.isEnter()
+                    if (!event.isEnter()) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                        if (event.isCtrlPressed || event.isMetaPressed) onCheck?.invoke() else onSubmit()
+                    }
+                    true
                 },
         readOnly = readOnly,
         inputTransformation = OneLine,
@@ -256,7 +246,7 @@ internal fun CodeEditor(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val style = MaterialTheme.zoonkType.codeField.copy(color = colors.onSurface)
+    val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)
     var focused by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth().codeField(colors, focused)) {
         BasicTextField(
@@ -265,7 +255,7 @@ internal fun CodeEditor(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = EDITOR_PADDING, vertical = 12.dp)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = CODE_FIELD_TOUCH_HEIGHT)
                     .focusRequester(focusRequester)
                     .onFocusChanged { focused = it.isFocused }
                     .semantics { contentDescription = label }
