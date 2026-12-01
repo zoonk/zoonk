@@ -89,6 +89,7 @@ describe("planning the checks a diff needs", () => {
     assert.match(test?.needs.join("; ") ?? "", /test database/u);
     assert.equal(commands(result).typecheck, "pnpm turbo typecheck --filter=...@zoonk/core");
     assert.equal(commands(result).lint, "pnpm lint packages/core/src/goals/read-goal.ts");
+    assert.equal(commands(result).audit, undefined);
 
     assert.deepEqual(
       result.questions.map((question) => question.id),
