@@ -22,14 +22,14 @@ const READ: Read = {
 };
 
 /** A white picture with a black bar at `left`; `compression` changes the bytes, never the pixels. */
-async function png({ compression, left = 10 }: { compression?: number; left?: number } = {}) {
+async function png({
+  bar = "#000",
+  compression,
+  left = 10,
+}: { bar?: string; compression?: number; left?: number } = {}) {
   return sharp({ create: { background: "#fff", channels: 4, height: SIZE, width: SIZE } })
     .composite([
-      {
-        input: { create: { background: "#000", channels: 4, height: 4, width: 12 } },
-        left,
-        top: 8,
-      },
+      { input: { create: { background: bar, channels: 4, height: 4, width: 12 } }, left, top: 8 },
     ])
     .png({ compressionLevel: compression })
     .toBuffer();
@@ -109,6 +109,12 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
 
   it("carries the read and its findings' states to the same pixels in different bytes", async () => {
     const { read } = await recapture({ picture: await png({ compression: 0 }) });
+
+    assert.deepEqual(read, { ...READ, carriedFrom: sha256(await png()) });
+  });
+
+  it("carries the read to a retake whose redraw moved no channel more than a level", async () => {
+    const { read } = await recapture({ picture: await png({ bar: "#010101" }) });
 
     assert.deepEqual(read, { ...READ, carriedFrom: sha256(await png()) });
   });
