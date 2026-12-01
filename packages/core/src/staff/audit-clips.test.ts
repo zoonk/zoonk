@@ -1,394 +1,364 @@
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
-import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import * as logger from "@zoonk/utils/logger";
 import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
-import { auditStoredClips } from "./audit-clips";
+import {
+  auditClaimedClip,
+  claimNextStaffJobItem,
+  endStaffJob,
+  failClipAuditItem,
+} from "./audit-clips";
+import { readClipAudit, startClipAudit } from "./clip-audit-jobs";
+import { readClipAuditProposal } from "./clip-audit-proposals";
 
-// Use the real staff login and database without calling the paid listening model.
 vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", () => ({ checkClipEnding: vi.fn() }));
 
 const listen = vi.mocked(checkClipEnding, { partial: true });
-const cutoff = "2026-11-27T12:00:00.000Z";
-const old = new Date("2026-11-26T12:00:00.000Z");
-const cursor = "ffffffff-ffff-4fff-8fff-000000000000";
+const cutoff = "2000-01-02";
+const old = new Date("2000-01-01");
+const input = { cutoff, kind: "words" };
+const ownedJobs: string[] = [];
+const ownedWords: string[] = [];
 
-function clipId(number: number, prefix = "ffffffff") {
-  return `${prefix}-ffff-4fff-8fff-${String(number).padStart(12, "0")}`;
-}
+async function wordFixture({
+  audioGeneratedAt = old,
+  privateOrg = false,
+  targetLanguage = "en",
+}: { audioGeneratedAt?: Date | null; privateOrg?: boolean; targetLanguage?: string } = {}) {
+  const { id: organizationId } = await (privateOrg
+    ? organizationFixture()
+    : aiOrganizationFixture());
 
-function clipUrl(number: number) {
-  return `https://example.test/${String(number)}.mp3`;
-}
-
-async function wordToAudit(number: number) {
-  const { id: organizationId } = await organizationFixture();
+  const key = crypto.randomUUID();
 
   const word = await prisma.word.create({
     data: {
-      audioUrl: clipUrl(number),
-      id: clipId(number, "fffffffe"),
+      audioGeneratedAt,
+      audioUrl: `https://example.test/${key}.mp3`,
       organizationId,
-      targetLanguage: "en",
-      word: "living in",
+      targetLanguage,
+      word: `living in ${key}`,
     },
   });
 
-  return {
-    audit: () =>
-      auditStoredClips({
-        input: { after: clipId(number - 1, "fffffffe"), kind: "words", limit: 1 },
-      }),
-    id: word.id,
-  };
+  ownedWords.push(word.id);
+  return word;
 }
 
-function priorFix({
-  beforeGeneratedAt,
-  beforeUrl = clipUrl(1),
-  createdAt,
-  id,
-  status,
-  revoice,
-}: {
-  beforeGeneratedAt?: string;
-  beforeUrl?: string;
-  createdAt?: Date;
-  id: string;
-  status: "proposed" | "approved" | "applied" | "rejected";
-  revoice: boolean;
-}) {
-  const change = revoice
-    ? {
-        before: {
-          audioGeneratedAt: beforeGeneratedAt ?? null,
-          audioModel: null,
-          audioPromptVersion: null,
-          audioRunId: null,
-          audioUrl: beforeUrl,
-        },
-        op: "revoice",
-        text: "living in",
-      }
-    : { fields: [{ after: "líving in", before: null, field: "romanization" }], op: "set" };
+async function makeJob(words: Awaited<ReturnType<typeof wordFixture>>[]) {
+  const job = await prisma.staffJob.create({
+    data: {
+      items: {
+        create: words.map((word, position) => ({
+          position,
+          source: word.audioUrl,
+          targetId: word.id,
+        })),
+      },
+      key: "words:2000-01-02T00:00:00.000Z",
+      kind: "clipAudit",
+      proposerId: crypto.randomUUID(),
+    },
+  });
 
+  ownedJobs.push(job.id);
+  return job.id;
+}
+
+async function runItem(jobId: string) {
+  const targetId = await claimNextStaffJobItem({ jobId, lane: 0 });
+
+  if (targetId) {
+    await auditClaimedClip({ jobId, targetId });
+  }
+
+  return targetId;
+}
+
+function revoiceFix(
+  word: Awaited<ReturnType<typeof wordFixture>>,
+  status: "proposed" | "rejected",
+) {
   return prisma.contentFix.create({
     data: {
       batchId: crypto.randomUUID(),
-      changes: [{ ...change, id, model: "Word" }],
-      createdAt,
+      changes: [
+        {
+          before: {
+            audioGeneratedAt: word.audioGeneratedAt?.toISOString() ?? null,
+            audioModel: null,
+            audioPromptVersion: null,
+            audioRunId: null,
+            audioUrl: word.audioUrl,
+          },
+          id: word.id,
+          model: "Word",
+          op: "revoice",
+          text: word.word,
+        },
+      ],
       effects: [],
       media: [],
       proposerClientId: "test",
       reason: "Fix the word",
       status,
       unit: "word",
-      unitId: id,
+      unitId: word.id,
     },
   });
 }
 
-describe(auditStoredClips, () => {
+describe("clip audit jobs", () => {
   beforeEach(async () => {
     const user = await userFixture({ role: "admin" });
-    const { accessToken } = await cliTokenFixture({ scopes: [STAFF_READ_SCOPE], user });
+
+    const { accessToken } = await cliTokenFixture({
+      scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE],
+      user,
+    });
 
     vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
-
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
-      if (url === clipUrl(11)) {
-        return new Response(null, { status: 404 });
-      }
-
-      if (url === clipUrl(13)) {
-        return new Response("wav", { headers: { "content-type": "audio/wav" } });
-      }
-
-      return new Response("mp3");
-    });
-
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("mp3"));
     listen.mockReset();
-    listen.mockResolvedValue({ data: { added: "none", heard: "living in" } });
-  });
 
-  it("replays the saved result without downloading or listening again", async () => {
-    const { audit, id } = await wordToAudit(31);
-    listen.mockResolvedValue({ data: { added: "speech", heard: "living in town" } });
-
-    const first = await audit();
-    const replay = await audit();
-
-    expect(first).toMatchObject({
-      entries: [{ added: "speech", heard: "living in town", id }],
-      listened: 1,
-      status: "ready",
+    listen.mockResolvedValue({
+      data: { added: "none", heard: "living in" },
+      provenance: { costUsd: 0.01 } as never,
     });
-
-    expect(replay).toStrictEqual(first);
-    expect(fetch).toHaveBeenCalledOnce();
-    expect(listen).toHaveBeenCalledOnce();
   });
 
-  it("reports a concurrent claim as unchecked while the first request listens", async () => {
-    const { audit, id } = await wordToAudit(32);
-    const finish = Promise.withResolvers<null>();
-
-    listen.mockImplementationOnce(async () => {
-      await finish.promise;
-      return { data: { added: "none", heard: "living in" } };
-    });
-
-    const requests = [audit(), audit()];
-    const unchecked = await Promise.race(requests).finally(() => finish.resolve(null));
-    const results = await Promise.all(requests);
-    const replay = await audit();
-
-    expect(unchecked).toMatchObject({
-      listened: 0,
-      status: "ready",
-      uncheckedEntries: [{ id, model: "Word" }],
-    });
-
-    expect(replay).toMatchObject({ entries: [], listened: 1, status: "ready" });
-    expect(results).toContainEqual(replay);
-    expect(fetch).toHaveBeenCalledOnce();
-    expect(listen).toHaveBeenCalledOnce();
+  afterEach(async () => {
+    const ids = ownedWords.splice(0);
+    await prisma.staffJob.deleteMany({ where: { id: { in: ownedJobs.splice(0) } } });
+    await prisma.clipEndingAudit.deleteMany({ where: { clipId: { in: ids } } });
+    await prisma.contentFix.deleteMany({ where: { unitId: { in: ids } } });
+    await prisma.word.deleteMany({ where: { id: { in: ids } } });
   });
 
-  it("listens to a replacement recording on the same word", async () => {
-    const { audit, id } = await wordToAudit(33);
-    listen.mockResolvedValueOnce({ data: { added: "speech", heard: "living in town" } });
-
-    await expect(audit()).resolves.toMatchObject({ flagged: 1, status: "ready" });
-
-    await prisma.word.update({ data: { audioUrl: clipUrl(34) }, where: { id } });
-
-    await expect(audit()).resolves.toMatchObject({ flagged: 0, listened: 1, status: "ready" });
-    expect(listen).toHaveBeenCalledTimes(2);
-    expect(fetch).toHaveBeenLastCalledWith(clipUrl(34), expect.any(Object));
-  });
-
-  it("retries a failed listen on the next request", async () => {
-    const { audit, id } = await wordToAudit(35);
-    listen.mockRejectedValueOnce(new Error("Provider unavailable"));
-
-    await expect(audit()).resolves.toMatchObject({
-      listened: 0,
-      status: "ready",
-      uncheckedEntries: [{ id, reason: "Listen failed." }],
-    });
-
-    await expect(audit()).resolves.toMatchObject({ listened: 1, status: "ready", unchecked: 0 });
-    expect(listen).toHaveBeenCalledTimes(2);
-  });
-
-  it("reclaims an expired audit and saves its verdict", async () => {
-    const { audit, id } = await wordToAudit(36);
-    const recording = { audioUrl: clipUrl(36), clipId: id, unit: "word" } as const;
-
-    await prisma.clipEndingAudit.create({ data: { ...recording, claimExpiresAt: new Date(0) } });
-
-    await expect(audit()).resolves.toMatchObject({ listened: 1, status: "ready", unchecked: 0 });
-    expect(listen).toHaveBeenCalledOnce();
-
-    await expect(
-      prisma.clipEndingAudit.findUnique({ where: { recording } }),
-    ).resolves.toMatchObject({ added: "none", heard: "living in" });
-  });
-
-  it("pages by ID, includes legacy timestamps, and skips only waiting fixes targeting audio", async () => {
-    const { id: organizationId } = await organizationFixture();
-
-    await prisma.word.createMany({
-      data: [
-        { audioGeneratedAt: old, audioUrl: clipUrl(1), id: clipId(1), word: "living in" },
-        { audioUrl: clipUrl(2), id: clipId(2), word: "sitting in" },
-        { id: clipId(3), word: "no clip" },
-        {
-          audioGeneratedAt: new Date(cutoff),
-          audioUrl: clipUrl(4),
-          id: clipId(4),
-          word: "new clip",
-        },
-        { audioUrl: clipUrl(5), id: clipId(5), word: "working in" },
-        { audioUrl: clipUrl(6), id: clipId(6), word: "staying in" },
-      ].map((word) => ({ ...word, organizationId, targetLanguage: "en" })),
-    });
-
-    await Promise.all([
-      priorFix({ id: clipId(1), revoice: true, status: "proposed" }),
-      priorFix({ id: clipId(2), revoice: false, status: "approved" }),
-      priorFix({ id: clipId(5), revoice: true, status: "approved" }),
-      priorFix({ id: clipId(6), revoice: true, status: "applied" }),
+  it("takes one shared library snapshot and concurrent equivalent starts join it", async () => {
+    const [before, unstamped, boundary, privateClip] = await Promise.all([
+      wordFixture(),
+      wordFixture({ audioGeneratedAt: null }),
+      wordFixture({ audioGeneratedAt: new Date(cutoff) }),
+      wordFixture({ privateOrg: true }),
     ]);
 
-    const input = { kind: "words", limit: 2, voicedBefore: cutoff };
-    const first = await auditStoredClips({ input: { ...input, after: cursor } });
-
-    expect(first).toMatchObject({
-      entries: [],
-      fixes: [],
-      flagged: 0,
-      listened: 1,
-      next: clipId(2),
-      skipped: 1,
-      unchecked: 0,
-      uncheckedEntries: [],
+    await prisma.clipEndingAudit.create({
+      data: {
+        added: "none",
+        audioUrl: before.audioUrl!,
+        claimExpiresAt: old,
+        clipId: before.id,
+        unit: "word",
+      },
     });
 
-    expect(listen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: "sitting in" }));
+    const results = await Promise.all([
+      startClipAudit(input),
+      startClipAudit({ ...input, cutoff: "2000-01-01T19:00:00-05:00" }),
+    ]);
 
-    const second = await auditStoredClips({ input: { ...input, after: clipId(2) } });
+    const started = results.find((result) => result.status === "started");
 
-    expect(second).toMatchObject({
-      entries: [],
-      fixes: [],
-      flagged: 0,
-      listened: 1,
-      next: null,
-      skipped: 1,
-      unchecked: 0,
-      uncheckedEntries: [],
-    });
+    if (!started || !("job" in started) || !started.job) {
+      throw new Error(JSON.stringify(results));
+    }
 
-    expect(listen).toHaveBeenLastCalledWith(expect.objectContaining({ text: "staying in" }));
-    expect(listen).toHaveBeenCalledTimes(2);
-  });
+    const { id: jobId } = started.job;
+    ownedJobs.push(jobId);
 
-  it("listens once with the audit model and identifies every unchecked clip", async () => {
-    const { id: organizationId } = await organizationFixture();
-    const logError = vi.spyOn(logger, "logError");
-
-    await prisma.sentence.createMany({
-      data: [
-        { audioUrl: clipUrl(11), id: clipId(11), sentence: "Missing recording." },
-        { audioUrl: clipUrl(12), id: clipId(12), sentence: "The listen fails." },
-        { audioUrl: clipUrl(13), id: clipId(13), sentence: "Confirmed." },
-        { audioUrl: clipUrl(14), id: clipId(14), sentence: "Clean." },
-      ].map((sentence) => ({ ...sentence, organizationId, targetLanguage: "en" })),
-    });
-
-    listen.mockImplementation(async ({ text }) => {
-      if (text === "The listen fails.") {
-        throw new Error(text);
-      }
-
-      return {
-        data:
-          text === "Clean."
-            ? { added: "none", heard: text }
-            : { added: "sound", heard: `${text} [laugh]` },
-      };
-    });
-
-    const result = await auditStoredClips({ input: { after: cursor, kind: "sentences" } });
-
-    expect(result).toMatchObject({
-      entries: [{ added: "sound", heard: "Confirmed. [laugh]", id: clipId(13), model: "Sentence" }],
-      fixes: [{ changes: [{ id: clipId(13), model: "Sentence", revoice: true }] }],
-      flagged: 1,
-      listened: 2,
-      next: null,
-      skipped: 0,
-      unchecked: 2,
-      uncheckedEntries: [
-        { id: clipId(11), model: "Sentence", reason: "Download returned HTTP 404." },
-        { id: clipId(12), model: "Sentence", reason: "Listen failed." },
-      ],
-    });
-
-    expect(listen).toHaveBeenCalledTimes(3);
-
-    const wavDownload = vi.mocked(fetch).mock.calls.find(([url]) => url === clipUrl(13));
-    const wavListen = listen.mock.calls.find(([{ text }]) => text === "Confirmed.");
-
-    expect(wavDownload?.[1]?.signal).toBeInstanceOf(AbortSignal);
-    expect(wavListen?.[0].abortSignal).toBeInstanceOf(AbortSignal);
-    expect(wavListen?.[0].abortSignal).not.toBe(wavDownload?.[1]?.signal);
-
-    expect(listen).toHaveBeenCalledWith(
-      expect.objectContaining({
-        mediaType: "audio/wav",
-        model: "google/gemini-3.8-flash",
-        serviceTier: undefined,
-        text: "Confirmed.",
-      }),
+    expect(results).toContainEqual(
+      expect.objectContaining({ job: expect.objectContaining({ id: jobId }), status: "joined" }),
     );
 
-    expect(logError).toHaveBeenCalledWith("staff.audit-clips.unchecked", {
-      errorName: "Error",
-      id: clipId(12),
-      model: "Sentence",
-      reason: "Listen failed.",
-      statusCode: undefined,
+    await expect(startClipAudit({ ...input, cutoff: "2000-01-03" })).resolves.toMatchObject({
+      job: { id: jobId },
+      status: "busy",
     });
 
-    expect(JSON.stringify(logError.mock.calls)).not.toContain("The listen fails.");
-    logError.mockRestore();
+    const targets = await prisma.staffJobItem.findMany({
+      select: { targetId: true },
+      where: { jobId },
+    });
+
+    expect(targets.map(({ targetId }) => targetId)).toStrictEqual(
+      expect.arrayContaining([before.id, unstamped.id]),
+    );
+
+    expect(targets.map(({ targetId }) => targetId)).not.toContain(boundary.id);
+    expect(targets.map(({ targetId }) => targetId)).not.toContain(privateClip.id);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("only proposes supported voices and skips unchanged clips with a latest rejected revoice", async () => {
-    const { id: organizationId } = await organizationFixture();
+  it("counts new verdicts against the rolling cap and keeps cached audits free", async () => {
+    const word = await wordFixture();
 
-    await prisma.word.createMany({
-      data: [
-        { audioUrl: clipUrl(21), id: clipId(21), word: "Unchanged after rejection" },
-        { audioUrl: clipUrl(22), id: clipId(22), word: "New clip after rejection" },
-        { audioUrl: clipUrl(23), id: clipId(23), word: "Newer revoice was applied" },
-        { audioUrl: clipUrl(24), id: clipId(24), targetLanguage: "zxx", word: "No voice" },
-      ].map((word) => ({
-        audioGeneratedAt: new Date(cutoff),
-        organizationId,
-        targetLanguage: "en",
-        ...word,
-      })),
+    const spent = await prisma.staffJob.create({
+      data: {
+        endedAt: new Date(),
+        key: "spent",
+        kind: "clipAudit",
+        proposerId: crypto.randomUUID(),
+        reserved: 40_000,
+      },
     });
 
-    await Promise.all([
-      priorFix({
-        beforeGeneratedAt: cutoff,
-        beforeUrl: clipUrl(21),
-        id: clipId(21),
-        revoice: true,
-        status: "rejected",
-      }),
-      priorFix({
-        beforeGeneratedAt: old.toISOString(),
-        beforeUrl: clipUrl(22),
-        id: clipId(22),
-        revoice: true,
-        status: "rejected",
-      }),
-      priorFix({
-        beforeGeneratedAt: cutoff,
-        beforeUrl: clipUrl(23),
-        createdAt: old,
-        id: clipId(23),
-        revoice: true,
-        status: "rejected",
-      }),
-      priorFix({ beforeUrl: clipUrl(23), id: clipId(23), revoice: true, status: "applied" }),
+    ownedJobs.push(spent.id);
+
+    await expect(startClipAudit(input)).resolves.toMatchObject({ status: "limited" });
+
+    await expect(
+      prisma.staffJob.count({ where: { endedAt: null, kind: "clipAudit" } }),
+    ).resolves.toBe(0);
+
+    await prisma.clipEndingAudit.create({
+      data: {
+        added: "none",
+        audioUrl: word.audioUrl!,
+        claimExpiresAt: old,
+        clipId: word.id,
+        unit: "word",
+      },
+    });
+
+    const result = await startClipAudit(input);
+
+    if (!("job" in result) || !result.job) {
+      throw new Error(JSON.stringify(result));
+    }
+
+    ownedJobs.push(result.job.id);
+
+    await expect(
+      prisma.staffJob.findUnique({ where: { id: result.job.id } }),
+    ).resolves.toMatchObject({ reserved: 0 });
+
+    expect(listen).not.toHaveBeenCalled();
+  });
+
+  it("keeps the claim recoverable and records the verdict and its cost once for reruns", async () => {
+    const word = await wordFixture();
+    const jobId = await makeJob([word]);
+    const item = { jobId, targetId: word.id };
+    const paused = Promise.withResolvers<null>();
+    const listening = Promise.withResolvers<null>();
+
+    const result = {
+      data: { added: "speech", heard: "living in town" } as const,
+      provenance: { costUsd: 0.014 } as never,
+    };
+
+    listen.mockImplementationOnce(async () => {
+      listening.resolve(null);
+      await paused.promise;
+      return result;
+    });
+
+    await expect(claimNextStaffJobItem({ jobId, lane: 0 })).resolves.toBe(word.id);
+    await expect(claimNextStaffJobItem({ jobId, lane: 0 })).resolves.toBe(word.id);
+    await expect(claimNextStaffJobItem({ jobId, lane: 1 })).resolves.toBeNull();
+
+    const first = auditClaimedClip(item);
+    await listening.promise;
+    await expect(auditClaimedClip(item)).rejects.toThrow("holds this recording");
+    paused.resolve(null);
+    await first;
+
+    await endStaffJob(jobId);
+
+    await expect(readClipAudit({ jobId })).resolves.toMatchObject({
+      job: { costUsd: 0.014, counts: { flagged: 1 }, proposals: 1 },
+      status: "ready",
+    });
+
+    const rerun = await makeJob([word]);
+    await runItem(rerun);
+    await endStaffJob(rerun);
+
+    await expect(readClipAudit({ jobId: rerun })).resolves.toMatchObject({
+      job: { costUsd: 0, counts: { flagged: 1 } },
+    });
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(listen).toHaveBeenCalledOnce();
+  });
+
+  it("releases failed model attempts and reports final failures without hiding other verdicts", async () => {
+    const [failed, flagged, unsupported] = await Promise.all([
+      wordFixture(),
+      wordFixture(),
+      wordFixture({ targetLanguage: "zxx" }),
     ]);
 
-    listen.mockResolvedValue({ data: { added: "speech", heard: "Extra words" } });
+    const jobId = await makeJob([failed, flagged, unsupported]);
 
-    const result = await auditStoredClips({ input: { after: clipId(20), kind: "words" } });
+    listen.mockRejectedValueOnce(new Error("Provider unavailable"));
+    listen.mockRejectedValueOnce(new Error("Provider unavailable"));
 
-    expect(result).toMatchObject({
-      entries: [{ id: clipId(22) }, { id: clipId(23) }, { id: clipId(24) }],
-      fixes: [
-        { changes: [{ id: clipId(22), model: "Word", revoice: true }] },
-        { changes: [{ id: clipId(23), model: "Word", revoice: true }] },
-      ],
-      listened: 3,
-      skipped: 1,
-      unchecked: 0,
+    listen.mockResolvedValue({
+      data: { added: "sound", heard: "Extra sound" },
+      provenance: { costUsd: 0.01 } as never,
     });
 
-    expect(listen).toHaveBeenCalledTimes(3);
+    await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
+    await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
+    await failClipAuditItem({ jobId, targetId: failed.id });
+    await runItem(jobId);
+    await runItem(jobId);
+    await endStaffJob(jobId);
+
+    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
+      proposal: { fixes: [{ changes: [{ id: flagged.id, model: "Word", revoice: true }] }] },
+      unchecked: [{ id: failed.id, reason: "Listen failed." }],
+      unsupported: [{ heard: "Extra sound", id: unsupported.id }],
+    });
+
+    await prisma.word.update({
+      data: { audioUrl: "https://example.test/new.mp3" },
+      where: { id: flagged.id },
+    });
+
+    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
+      proposal: { fixes: [] },
+      stale: [{ id: flagged.id }],
+    });
+  });
+
+  it("skips a replaced recording and honors pending and rejected revoice fixes at claim time", async () => {
+    const [changed, proposed, rejected, eligible] = await Promise.all([
+      wordFixture(),
+      wordFixture(),
+      wordFixture(),
+      wordFixture(),
+    ]);
+
+    const jobId = await makeJob([changed, proposed, rejected, eligible]);
+
+    await Promise.all([
+      prisma.word.update({
+        data: { audioUrl: "https://example.test/new.mp3" },
+        where: { id: changed.id },
+      }),
+      revoiceFix(proposed, "proposed"),
+      revoiceFix(rejected, "rejected"),
+    ]);
+
+    await runItem(jobId);
+    await runItem(jobId);
+    await runItem(jobId);
+    await runItem(jobId);
+    await endStaffJob(jobId);
+
+    await expect(readClipAudit({ jobId })).resolves.toMatchObject({
+      job: { counts: { clean: 1, skipped: 3 } },
+    });
+
+    expect(listen).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ text: eligible.word }),
+    );
   });
 });

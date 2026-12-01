@@ -1,12 +1,15 @@
 enum StaffJobKind {
   /// Drafting the activities older lessons lack, as content fixes.
   lessonActivities @map("lesson_activities")
+  clipAudit        @map("clip_audit")
 }
 
 enum StaffJobItemStatus {
   queued
   running
   drafted
+  clean
+  flagged
   skipped
   failed
 }
@@ -18,8 +21,10 @@ model StaffJob {
   id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
   kind       StaffJobKind
   proposerId String         @map("proposer_id") @db.Uuid
-  /// sha256 of the sorted target ids, so the same command joins the job it started while it runs.
+  /// Identifies the input, so the same command joins this proposer’s running job.
   key        String
+  /// Number of recordings without a saved verdict when an audit starts.
+  reserved   Int?
   /// Set once no target is queued or running.
   endedAt    DateTime?      @map("ended_at")
   createdAt  DateTime       @default(now()) @map("created_at")
