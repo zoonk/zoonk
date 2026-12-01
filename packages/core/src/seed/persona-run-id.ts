@@ -2,3 +2,6 @@
 export function personaRunId(id: string): string {
   return `persona-wait-${id}`;
 }
+
+/** Only persona copies' own mock questions carry it, so one no sitting holds can be deleted. */
+export const SEEDED_MOCK_RUN_ID = "persona-mock";

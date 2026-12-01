@@ -1,7 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
+import { getMock } from "../exams/mocks/get-mock";
 import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
@@ -84,6 +86,39 @@ describe("a persona's copy in a named scenario state", () => {
       endedAt: expect.any(Date),
       status: "completed",
     });
+  });
+
+  it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
+    const examBlueprintId = libraryIds.blueprint("enem", "pt");
+    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
+    const before = await prisma.item.count({ where: drawable });
+
+    const { goalId, opening, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-in-progress",
+    });
+
+    mockSession(userId);
+    const sitting = await getMock(opening?.id ?? "");
+
+    expect(sitting).toMatchObject({
+      mock: {
+        current: { questions: expect.arrayContaining([expect.anything()]) },
+        status: "running",
+      },
+      status: "ready",
+    });
+
+    const deadline = sitting.status === "ready" ? sitting.mock.current?.deadline : undefined;
+    expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
+
+    await expect(getTodayView({ goalId })).resolves.toMatchObject({
+      today: { session: { state: "underway" } },
+    });
+
+    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 
   it("lands on Today with a rest day", async () => {

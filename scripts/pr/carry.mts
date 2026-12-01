@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { compareShots } from "./compare.mts";
-import { type CaptureItem, type Retake } from "./media.mts";
+import { type CaptureItem, type Read, type Retake } from "./media.mts";
 import { sha256File } from "./provenance.mts";
 
 /** A read holds only for the same state, drawn at the same size, scale, language and scheme. */
@@ -24,23 +24,41 @@ async function samePixels(earlier: string, now: string): Promise<boolean> {
   return box === undefined;
 }
 
-async function readPicture(earlier: CaptureItem, folder: string) {
-  const read = earlier.read ?? earlier.retakes?.read;
-  const file = earlier.read ? earlier.file : earlier.retakes?.file;
+async function findPicture(folder: string, file: string | undefined, sha256: string | undefined) {
+  const path = file === undefined ? undefined : resolve(folder, file);
+  const actual = path && existsSync(path) ? await sha256File(path) : undefined;
+  return path && actual && (!sha256 || sha256 === actual) ? { path, sha256: actual } : undefined;
+}
 
-  if (!read) {
+/** A read carried across redraw noise keeps the picture it saw in `earlier/`, so noise can't add up. */
+type ReadPicture = { file?: string; path?: string; read: Read; sha256?: string };
+
+async function readPicture(earlier: CaptureItem, folder: string): Promise<ReadPicture | undefined> {
+  if (earlier.read) {
+    const { carriedFrom } = earlier.read;
+    const file = `earlier/${earlier.file}`;
+
+    const found =
+      (carriedFrom ? await findPicture(folder, file, carriedFrom) : undefined) ??
+      (await findPicture(folder, earlier.file, earlier.sha256));
+
+    return { file, read: earlier.read, ...(found ?? { sha256: earlier.sha256 }) };
+  }
+
+  if (!earlier.retakes) {
     return;
   }
 
-  const recordedHash = earlier.read ? earlier.sha256 : earlier.retakes?.sha256;
-  const path = file === undefined ? undefined : resolve(folder, file);
-  const actualHash = path && existsSync(path) ? await sha256File(path) : undefined;
+  const { file, read, sha256 } = earlier.retakes;
+  const found = await findPicture(folder, file, sha256);
+  return found ? { file, read, ...found } : { read, sha256 };
+}
 
-  if (!file || !path || !actualHash || (recordedHash && recordedHash !== actualHash)) {
-    return { read, sha256: recordedHash };
+async function keepPicture(path: string, to: string) {
+  if (path !== to) {
+    await mkdir(dirname(to), { recursive: true });
+    await copyFile(path, to);
   }
-
-  return { file: earlier.read ? `earlier/${file}` : file, path, read, sha256: actualHash };
 }
 
 async function carryRead({
@@ -68,6 +86,10 @@ async function carryRead({
     sha256 &&
     (sha256 === item.sha256 || (item.kind === "shot" && path && (await samePixels(path, picture))))
   ) {
+    if (file && path && sha256 !== item.sha256) {
+      await keepPicture(path, resolve(keep, file));
+    }
+
     return { ...item, read: { ...read, carriedFrom: read.carriedFrom ?? sha256 } };
   }
 
@@ -75,13 +97,7 @@ async function carryRead({
     return { ...item, retakes: { read } };
   }
 
-  const to = resolve(keep, file);
-
-  if (path !== to) {
-    await mkdir(dirname(to), { recursive: true });
-    await copyFile(path, to);
-  }
-
+  await keepPicture(path, resolve(keep, file));
   const retakes: Retake = { file, read, sha256 };
   return { ...item, retakes };
 }

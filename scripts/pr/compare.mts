@@ -4,6 +4,12 @@ import { type Sides, pairItems } from "./media.mts";
 
 const BYTES_PER_PIXEL = 4;
 
+/**
+ * Chromium can redraw the same SVG with anti-aliasing a level off from one paint to the next; no
+ * eye or reader sees a channel move this little, so a retake keeps its read.
+ */
+const UNSEEN_LEVELS = 2;
+
 type Box = { height: number; width: number; x: number; y: number };
 
 /** In the shots' own pixels; `share` is the part of them that differ. */
@@ -20,10 +26,31 @@ async function readPixels(image: Buffer | string) {
 
 type Pixels = Awaited<ReturnType<typeof readPixels>>;
 
-function pixelAt(image: Pixels, x: number, y: number): number | undefined {
-  return x < image.width && y < image.height
-    ? image.data.readUInt32BE((y * image.width + x) * BYTES_PER_PIXEL)
-    : undefined;
+function offsetOf(image: Pixels, x: number, y: number): number | undefined {
+  return x < image.width && y < image.height ? (y * image.width + x) * BYTES_PER_PIXEL : undefined;
+}
+
+function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
+  const left = offsetOf(first, x, y);
+  const right = offsetOf(second, x, y);
+
+  if (left === undefined || right === undefined) {
+    return left !== right;
+  }
+
+  if (first.data.readUInt32BE(left) === second.data.readUInt32BE(right)) {
+    return false;
+  }
+
+  for (let channel = 0; channel < BYTES_PER_PIXEL; channel += 1) {
+    const moved = first.data.readUInt8(left + channel) - second.data.readUInt8(right + channel);
+
+    if (Math.abs(moved) > UNSEEN_LEVELS) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /** Shots of different sizes compare from their top-left corner: what only one covers changed. */
@@ -48,7 +75,7 @@ export async function compareShots(
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (pixelAt(first, x, y) !== pixelAt(second, x, y)) {
+      if (differs(first, second, x, y)) {
         changed += 1;
         left = Math.min(left, x);
         top = Math.min(top, y);
