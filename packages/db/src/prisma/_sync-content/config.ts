@@ -1,8 +1,5 @@
-import { config } from "dotenv";
 import { requireCheckoutDatabase } from "../../checkout-database";
 import { getUnpooledDatabaseUrl, isLocalDevelopmentDatabase } from "../../local-database";
-
-config();
 
 function getRequiredEnvironmentVariable(name: string): string {
   const value = process.env[name];

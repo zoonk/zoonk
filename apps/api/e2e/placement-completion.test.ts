@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
 import { learnerGoalFixture } from "../../../packages/core/src/learner/_test-utils/learner-goal";
-import { lowGuessTapItems } from "../../../packages/core/src/learner/_test-utils/placement-tap-items";
+import { lowGuessOrderItems } from "../../../packages/core/src/learner/_test-utils/placement-tap-items";
 import {
   languageLevelTestOutViewSchema,
   languageLevelTestResultSchema,
@@ -34,9 +34,8 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
       userId: user.id,
     });
 
-    const banks = await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
-    const taps = banks.flat();
-    const answers = new Map(taps.map(({ item, answer }) => [item.id, answer] as const));
+    const banks = await Promise.all(skills.map((skill) => lowGuessOrderItems(skill.id)));
+    const orders = new Map(banks.flat().map(({ item, steps }) => [item.id, steps]));
     const goalPath = `/v1/goals/${goal.id}`;
     const path = `${goalPath}/placement`;
 
@@ -71,11 +70,14 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
       }
 
       const { itemId } = question;
+      const steps = orders.get(itemId);
 
       const placed = await readBody({
         response: await apiContext.post(`${path}/answers`, {
           data: {
-            answer: answers.get(itemId) ?? tapOption(question.options),
+            answer: steps
+              ? { order: steps.map((step) => question.options?.indexOf(step) ?? -1) }
+              : tapOption(question.options),
             attemptId,
             durationMs: 1000,
             itemId,
@@ -140,7 +142,7 @@ test("language placement keeps the level result and hides an unavailable test-ou
   try {
     const { goal, items, lessons, skills } = await languageGoalFixture({ userId: user.id });
     const attemptId = randomUUID();
-    const pair = { language: `pt-x-${uniqueTag(5)}`, targetLanguage: "en" };
+    const pair = { language: fixtureLanguageCode(), targetLanguage: "en" };
     const ahead = items.slice(2);
 
     await Promise.all([

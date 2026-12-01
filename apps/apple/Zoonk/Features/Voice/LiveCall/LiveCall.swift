@@ -332,6 +332,17 @@ final class LiveCall {
     await start()
   }
 
+  /// Returns whether the caller should show the intro again.
+  func endFromControl() -> Bool {
+    if phase == .connecting, !continuing {
+      cancel()
+      return true
+    }
+
+    hangUp()
+    return false
+  }
+
   /// The learner hung up: at once, with no goodbye, as a phone does. A reconnect still ringing
   /// stops calling, and the call ends on what was said.
   func hangUp() {

@@ -34,7 +34,7 @@ export default defineConfig({
         inline: ["next-intl", "use-intl"],
       },
     },
-    setupFiles: "./setup-tests.ts",
+    setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-tests.ts"],
     // On CI two real-database suites share a 4-vCPU runner, where a 1-second test takes four or five.
     testTimeout: 15_000,
   },

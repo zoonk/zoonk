@@ -3,12 +3,11 @@ import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/lea
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { mergeSkillForAdmin } from "../library/skills/merge-skill";
-import { getSession } from "../users/get-session";
 import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { getGoalPreparation } from "./get-goal-preparation";
 
@@ -99,9 +98,7 @@ describe("preparation after taking a subject out", () => {
         const admin = await userFixture({ role: "admin" });
         const survivor = await skillFixture();
 
-        vi.mocked(getSession).mockResolvedValue({
-          user: { id: admin.id, role: "admin" },
-        } as Awaited<ReturnType<typeof getSession>>);
+        mockAdminSession(admin.id);
 
         const merged = await mergeSkillForAdmin({
           duplicateId: removed.id,

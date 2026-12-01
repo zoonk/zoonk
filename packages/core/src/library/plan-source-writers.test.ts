@@ -32,6 +32,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
+import { mockAdminSession } from "../_test-utils/mock-session";
 import {
   ENGLISH,
   LANGUAGES,
@@ -52,7 +53,6 @@ import {
 } from "../staff/content-fixes/_utils/apply-content-fix";
 import { type StoredChange, contentFixChangesSchema } from "../staff/content-fixes/contract";
 import { prepareProposedChange } from "../staff/content-fixes/handlers/registry";
-import { getSession } from "../users/get-session";
 import { writePlanInputs } from "./_utils/plan-input-write";
 import { attachChapterToCourse } from "./chapters/attach-course-chapter";
 import { addCoveredExamSkills } from "./curriculum/_test-utils/covered-exam-skills";
@@ -1667,9 +1667,7 @@ async function graphResetCase(): Promise<WriterCase> {
 
   const plan = await examPlan(blueprint.id);
 
-  vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
+  mockAdminSession(admin.id);
 
   return {
     expectWritten: () =>

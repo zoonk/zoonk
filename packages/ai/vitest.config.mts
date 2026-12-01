@@ -32,5 +32,6 @@ export default defineConfig({
       },
       { extends: true, test: { include: OWN_MOCKS, name: "own-mocks" } },
     ],
+    setupFiles: ["./setup-test-provider.ts"],
   },
 });

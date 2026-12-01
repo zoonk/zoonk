@@ -8,6 +8,17 @@ describe("no AI spend", () => {
     vi.resetModules();
   });
 
+  it("uses the test-disabled gateway for a model named by ID", async () => {
+    const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
+    vi.stubGlobal("fetch", network);
+
+    await expect(
+      generateText({ maxRetries: 0, model: "openai/gpt-test", prompt: "Hello" }),
+    ).rejects.toThrow(/AI Gateway calls are disabled during tests/u);
+
+    expect(network).not.toHaveBeenCalled();
+  });
+
   it.each(["1", "true"])(
     "keeps paid providers offline with the switch set to %s",
     async (value) => {

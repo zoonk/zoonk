@@ -1,6 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
-import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
+import {
+  fixtureLanguageCode,
+  levelTestQuestions,
+  storeLevelTestBankFixture,
+} from "@zoonk/testing/fixtures/level-tests";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag, revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
@@ -61,8 +65,7 @@ describe("returning to the Plan after answering a test question", () => {
   });
 
   it("shows the next question of the language level test", async () => {
-    const { goal, user } = await languageGoalFixture();
-    const pair = { language: "pt", targetLanguage: "en" };
+    const pair = { language: fixtureLanguageCode(), targetLanguage: "en" };
 
     const content = {
       confirmations: [],
@@ -70,11 +73,12 @@ describe("returning to the Plan after answering a test question", () => {
       speaking: [],
     };
 
-    await prisma.languageLevelTest.upsert({
-      create: { ...pair, content, model: "test", promptVersion: "test", runId: "test" },
-      update: { content },
-      where: { languagePair: pair },
-    });
+    const [{ goal, user }] = await Promise.all([
+      languageGoalFixture(),
+      storeLevelTestBankFixture({ content, pair }),
+    ]);
+
+    await prisma.goal.update({ data: pair, where: { id: goal.id } });
 
     mockSession(user.id);
     const started = await startLanguageLevelTest({ goalId: goal.id });

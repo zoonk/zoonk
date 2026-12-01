@@ -5,13 +5,12 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { mergeSkillForAdmin } from "../library/skills/merge-skill";
-import { getSession } from "../users/get-session";
 import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { loadGoalPlannerLessons } from "./_utils/planner-lessons";
 import { parsePlanGraph } from "./planner/plan-state";
@@ -70,17 +69,7 @@ describe("shared exams follow saved lessons", () => {
         }),
       ]);
 
-      mockSession(admin.id);
-      const session = await getSession();
-
-      if (!session) {
-        throw new Error("Expected the admin session");
-      }
-
-      vi.mocked(getSession).mockResolvedValue({
-        ...session,
-        user: { ...session.user, role: "admin" },
-      });
+      mockAdminSession(admin.id);
 
       await expect(
         mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: skill.id }),

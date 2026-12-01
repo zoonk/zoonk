@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.InetAddress
 import java.util.UUID
 
 class ApiServicesTest {
@@ -25,7 +26,7 @@ class ApiServicesTest {
 
     @Before
     fun start() {
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         services = ApiServices(server.url("/v1/"), OkHttpClient())
     }
 

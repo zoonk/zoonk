@@ -2,8 +2,8 @@ import { type Skill } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { mockAdminSession } from "../../_test-utils/mock-session";
 import { mergeSkillForAdmin } from "../../library/skills/merge-skill";
-import { getSession } from "../../users/get-session";
 import { readSurvivorOf } from "./plan-library-rows";
 
 // Vitest does not retain Next cache entries; model one that another app's invalidation cannot expire.
@@ -36,9 +36,7 @@ describe("skill merges across apps", () => {
     const before = await readSurvivorOf([duplicate.id], "shared");
     expect(before(duplicate.id)).toBe(duplicate.id);
 
-    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-      ReturnType<typeof getSession>
-    >);
+    mockAdminSession(admin.id);
 
     await expect(
       mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),

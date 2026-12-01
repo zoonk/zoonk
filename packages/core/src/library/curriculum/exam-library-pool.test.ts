@@ -14,9 +14,9 @@ import {
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession } from "../../_test-utils/mock-session";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
-import { getSession } from "../../users/get-session";
 import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { findExamLibrary } from "./exam-library-skills";
 
@@ -95,9 +95,7 @@ describe("an exam's reusable Library skill pool", () => {
       itemFixture({ examBlueprintId: otherBlueprint.id, language: "pt", skillId: other.id }),
     ]);
 
-    vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-      ReturnType<typeof getSession>
-    >);
+    mockAdminSession(admin.id);
 
     await expect(
       mergeSkillForAdmin({ duplicateId: merged.id, survivorId: survivor.id }),

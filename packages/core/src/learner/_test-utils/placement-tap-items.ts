@@ -9,31 +9,41 @@ import {
 
 type TapItem = { answer: { order: number[] }; item: Item };
 
-export async function lowGuessTapItems(skillId: string): Promise<TapItem[]> {
+export async function lowGuessOrderItems(skillId: string) {
   return Promise.all(
     ["D", "E", "F"].map(async (end) => {
+      const steps = ["A", "B", "C", end];
+
       const item = await itemFixture({
-        content: { question: "Order the steps", reason: "Sequence", steps: ["A", "B", "C", end] },
+        content: { question: "Order the steps", reason: "Sequence", steps },
         format: "order",
         skillId,
       });
 
-      const parsed = parseOrderItem(item);
-
-      if (!parsed) {
-        throw new Error("Expected an order item");
-      }
-
-      return {
-        answer: gradeOrder({
-          answer: { dontKnow: true },
-          blockId: getPlacementBlockId(parsed),
-          item: parsed,
-        }).correctAnswer,
-        item,
-      };
+      return { item, steps };
     }),
   );
+}
+
+export async function lowGuessTapItems(skillId: string): Promise<TapItem[]> {
+  const items = await lowGuessOrderItems(skillId);
+
+  return items.map(({ item }) => {
+    const parsed = parseOrderItem(item);
+
+    if (!parsed) {
+      throw new Error("Expected an order item");
+    }
+
+    return {
+      answer: gradeOrder({
+        answer: { dontKnow: true },
+        blockId: getPlacementBlockId(parsed),
+        item: parsed,
+      }).correctAnswer,
+      item,
+    };
+  });
 }
 
 type BankEntry = { answer: { selectedIndex: number } | TapItem["answer"]; item: Item };

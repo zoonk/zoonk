@@ -1,9 +1,9 @@
 import { prisma, sql } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { getSession } from "../../users/get-session";
+import { mockAdminSession } from "../../_test-utils/mock-session";
 import { setSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
@@ -24,9 +24,7 @@ describe("concurrent merges joined by a prerequisite", () => {
 
       await skillPrerequisiteFixture({ prerequisiteId: second.id, skillId: first.id });
 
-      vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-        ReturnType<typeof getSession>
-      >);
+      mockAdminSession(admin.id);
 
       const key = crypto.randomUUID();
       const trigger = `merge_gate_${key.replaceAll("-", "")}`;
