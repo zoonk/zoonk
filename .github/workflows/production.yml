@@ -74,5 +74,5 @@ jobs:
         run: pnpm deploy prepare-migration
       - name: Migrate production once
         run: pnpm --filter @zoonk/db db:deploy
-      - name: Deploy all production apps concurrently on Turbo machines
+      - name: Deploy all production apps concurrently
         run: pnpm deploy production

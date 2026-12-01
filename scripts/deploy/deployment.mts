@@ -232,9 +232,7 @@ async function deployApp({
       project: project.id,
       ...(target === "staging" ? { customEnvironmentSlugOrId: "staging" } : {}),
       // A production build stays off its domain until every app's build is ready (see `promote`).
-      ...(target === "production"
-        ? { autoAssignCustomDomains: false, buildMachine: "turbo", target: "production" }
-        : {}),
+      ...(target === "production" ? { autoAssignCustomDomains: false, target: "production" } : {}),
     },
     method: "POST",
     path: "/v13/deployments",
