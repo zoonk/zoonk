@@ -66,11 +66,11 @@ When shared Library content is wrong (a lesson, screen, question, word, sentence
 
 ### Audit shared clips
 
-Use `pnpm zoonk staff audit-clips <words|sentences> --limit 10 --voiced-before <release time in ISO format>` to sample older clips for extra speech or sounds. The default page is 24 clips and the maximum is 96. Rerunning the audit reuses saved verdicts for the same recordings. The audit skips clips with an audio fix awaiting review or application and clips that still match the recording in their latest rejected revoice fix.
+Run `pnpm zoonk staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>` with a staff login that can propose fixes. Use a directory outside the repository for each audit. The command follows one job and periodically resumes stopped lanes. Run it again with the same cutoff to join an active job or check what still has no verdict.
 
-When `unchecked` is greater than zero, inspect `uncheckedEntries` for each clip's ID, model, and reason. Resolve the failure or wait for the other audit to finish, then retry from the same starting cursor before using `next`. Report the unchecked IDs if they still fail. The CLI prints the page JSON and exits 1 when every attempted clip is unchecked. Continue with `--after <next>` and the same cutoff until `next` is null.
+The audit covers shared Library recordings voiced before the cutoff and recordings without a voicing date. It reuses saved verdicts for unchanged recordings, skips recordings covered by pending or unchanged rejected revoice fixes, and reserves up to 40,000 new checks across staff per rolling 24 hours.
 
-Collect the `fixes` entries into `{ "reason": "…", "fixes": [...] }` files of at most 250 entries. Check and propose each batch with the [usual content-fix commands](references/propose-a-fix.md). Flagged clips in languages without a supported voice appear in `entries` for staff review.
+Review `audit-report.json` for unchecked clips and their reasons, stale recordings, and flagged clips without a supported voice. Each `audit-proposal-N.json` holds up to 250 revoice fixes. Check and propose them with the [usual content-fix commands](references/propose-a-fix.md).
 
 ## Local development
 

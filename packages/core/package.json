@@ -747,6 +747,8 @@
     "./sessions/stop-study-session": "./src/sessions/stop-study-session.ts",
     "./sessions/summary-visit-contract": "./src/sessions/summary-visit-contract.ts",
     "./staff/audit-clips": "./src/staff/audit-clips.ts",
+    "./staff/clip-audit-jobs": "./src/staff/clip-audit-jobs.ts",
+    "./staff/clip-audit-proposals": "./src/staff/clip-audit-proposals.ts",
     "./staff/content-fixes/batches": "./src/staff/content-fixes/batches.ts",
     "./staff/content-fixes/contract": "./src/staff/content-fixes/contract.ts",
     "./staff/content-fixes/decide-content-fix": "./src/staff/content-fixes/decide-content-fix.ts",
