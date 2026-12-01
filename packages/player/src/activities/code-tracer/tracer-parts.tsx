@@ -12,35 +12,31 @@ export function TracerVariables({ values }: { values: readonly WatchedValue[] })
   const t = useExtracted();
 
   return (
-    <dl
-      aria-label={t("Variables")}
-      className="-mx-2 grid gap-1 font-mono"
-      style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, 1fr))` }}
-    >
+    <dl aria-label={t("Variables")} className="-mx-2 flex flex-wrap gap-1 font-mono">
       {values.map((item) => (
         <div
           className={cn(
-            "flex min-w-0 flex-col rounded-xl px-2 py-1.5",
+            "flex w-max max-w-full shrink-0 flex-col rounded-xl px-2 py-1.5",
             item.changed && "bg-viz-highlight-soft",
           )}
           key={item.name}
         >
           <dt
             className={cn(
-              "text-xs wrap-anywhere",
+              "text-xs wrap-break-word",
               item.changed ? "text-viz-highlight" : "text-muted-foreground",
             )}
           >
             {item.name}
           </dt>
-          <dd className="text-base font-semibold wrap-anywhere tabular-nums">
+          <dd className="text-base font-semibold wrap-break-word tabular-nums">
             {item.changed && item.previous !== null && (
               <span className="text-viz-highlight mr-1 text-xs font-normal">
                 {t("{value} →", { value: item.previous })}
               </span>
             )}
             {item.value ?? (
-              <span className="text-muted-foreground font-normal">{t("not set")}</span>
+              <span className="text-muted-foreground font-sans font-normal">{t("not set")}</span>
             )}
           </dd>
         </div>

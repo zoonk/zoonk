@@ -183,18 +183,18 @@ describe(runPrograms, () => {
     expect(traced?.status).toBe("done");
 
     expect(traced?.steps).toStrictEqual([
-      { line: 1, values: [{ kind: "number", value: 0 }, null, null] },
-      { line: 2, values: [{ kind: "number", value: 0 }, { kind: "number", value: 2 }, null] },
-      { line: 3, values: [{ kind: "number", value: 2 }, { kind: "number", value: 2 }, null] },
-      { line: 2, values: [{ kind: "number", value: 2 }, { kind: "number", value: 3 }, null] },
-      { line: 3, values: [{ kind: "number", value: 5 }, { kind: "number", value: 3 }, null] },
-      { line: 2, values: [{ kind: "number", value: 5 }, { kind: "number", value: 3 }, null] },
+      { line: 1, values: [{ kind: "text", text: "0" }, null, null] },
+      { line: 2, values: [{ kind: "text", text: "0" }, { kind: "text", text: "2" }, null] },
+      { line: 3, values: [{ kind: "text", text: "2" }, { kind: "text", text: "2" }, null] },
+      { line: 2, values: [{ kind: "text", text: "2" }, { kind: "text", text: "3" }, null] },
+      { line: 3, values: [{ kind: "text", text: "5" }, { kind: "text", text: "3" }, null] },
+      { line: 2, values: [{ kind: "text", text: "5" }, { kind: "text", text: "3" }, null] },
       {
         line: 4,
         values: [
-          { kind: "number", value: 5 },
-          { kind: "number", value: 3 },
-          { kind: "string", value: "done" },
+          { kind: "text", text: "5" },
+          { kind: "text", text: "3" },
+          { kind: "text", text: "done" },
         ],
       },
     ]);

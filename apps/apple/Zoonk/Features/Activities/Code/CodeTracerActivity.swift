@@ -178,15 +178,10 @@ private struct CodeTracerCanvas: View {
   }
 
   private var variables: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .top, spacing: 4) {
-        variableCells
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        variableCells
-      }
+    FlowLayout(spacing: 4, alignment: .top) {
+      variableCells
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, -8)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -206,7 +201,7 @@ private struct CodeTracerCanvas: View {
           .typeStyle(.data)
           .foregroundStyle(changed ? AnyShapeStyle(.vizHighlight) : AnyShapeStyle(.mutedForeground))
 
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        FlowLayout(spacing: 4, alignment: .firstTextBaseline) {
           if changed, let previous {
             Text(
               "\(previous) →", tableName: "ActivitiesCode",
@@ -230,7 +225,6 @@ private struct CodeTracerCanvas: View {
       }
       .padding(.horizontal, 8)
       .padding(.vertical, 6)
-      .frame(maxWidth: .infinity, alignment: .leading)
       .background(
         changed ? Color.vizHighlight.opacity(0.15) : .clear,
         in: .rect(cornerRadius: Radius.xl)

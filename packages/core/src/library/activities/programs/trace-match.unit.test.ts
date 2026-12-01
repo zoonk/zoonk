@@ -20,17 +20,17 @@ const events: TraceStep[] = [
 function mismatch(
   trace: { line: number; values: { name: string; value: boolean | number | string }[] }[],
 ) {
-  return findTraceMismatch({ events, language: "python", trace, watch });
+  return findTraceMismatch({ events, trace, watch });
 }
 
 describe(findTraceMismatch, () => {
-  it("accepts a trace that skips lines, however its values are written", () => {
+  it("accepts a trace that skips lines, and uses the printed values", () => {
     expect(
       mismatch([
         { line: 1, values: [{ name: "total", value: 0 }] },
-        { line: 2, values: [{ name: "items", value: "[2, 3]" }] },
+        { line: 2, values: [{ name: "items", value: "[ 2, 3 ]" }] },
         { line: 3, values: [{ name: "total", value: "5" }] },
-        { line: 4, values: [{ name: "done", value: "True" }] },
+        { line: 4, values: [{ name: "done", value: "true" }] },
       ]),
     ).toBeNull();
   });
@@ -63,8 +63,8 @@ describe(findTraceMismatch, () => {
     expect(
       mismatch([
         { line: 1, values: [{ name: "total", value: 0 }] },
-        { line: 2, values: [{ name: "items", value: "[2, 3]" }] },
-        { line: 3, values: [{ name: "items", value: "[2, 3]" }] },
+        { line: 2, values: [{ name: "items", value: "[ 2, 3 ]" }] },
+        { line: 3, values: [{ name: "items", value: "[ 2, 3 ]" }] },
       ]),
     ).toStrictEqual({
       index: 2,
@@ -76,7 +76,7 @@ describe(findTraceMismatch, () => {
   it("lets a kept value stand once its variable is gone", () => {
     expect(
       mismatch([
-        { line: 2, values: [{ name: "items", value: "[2, 3]" }] },
+        { line: 2, values: [{ name: "items", value: "[ 2, 3 ]" }] },
         { line: 4, values: [{ name: "done", value: true }] },
       ]),
     ).toBeNull();
