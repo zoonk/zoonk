@@ -1,7 +1,24 @@
 import { assert, constantFrom, pre, property, string } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { findUnrenderedMarkdown } from "./text-flaws";
-import { repairMarkdown, toPlainLine } from "./text-repairs";
+import { repairMarkdown, repairTerminalPunctuation, toPlainLine } from "./text-repairs";
+
+describe("lesson prose punctuation", () => {
+  it.each([
+    ["It prints Thank you!.", "It prints Thank you!"],
+    ["Did the loop end?.", "Did the loop end?"],
+    ['It prints "Thank you!".', 'It prints "Thank you!"'],
+    ["It prints `Thank you!`.", "It prints `Thank you!`"],
+    ["The program has stopped..\nTry again.", "The program has stopped.\nTry again."],
+    [
+      "Wait...\n`Thank you!.`\n```text\nThank you!.\n```",
+      "Wait...\n`Thank you!.`\n```text\nThank you!.\n```",
+    ],
+    ['The string is "Thank you!."', 'The string is "Thank you!."'],
+  ])("repairs %s", (input, expected) => {
+    expect(repairTerminalPunctuation(input)).toBe(expected);
+  });
+});
 
 describe(repairMarkdown, () => {
   it("leaves text the player renders exactly as written", () => {

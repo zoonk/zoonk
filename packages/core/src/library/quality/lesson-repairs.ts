@@ -7,7 +7,7 @@ import {
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { repairNegativeMoney } from "@zoonk/utils/negative-money";
 import { type TextLayout } from "@zoonk/utils/text-flaws";
-import { repairMarkdown } from "@zoonk/utils/text-repairs";
+import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-repairs";
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { getQuotableTexts, holdsQuote } from "../steps/question-bases";
 import { mapScreenTexts } from "./_utils/screen-texts";
@@ -16,7 +16,9 @@ const MIN_OPTIONS = 2;
 
 /** Every text gets the same repairs, so a quote still matches the sentence it cites. */
 function repairProse({ layout, text }: { layout: TextLayout; text: string }): string {
-  return repairNegativeMoney({ text: repairMarkdown({ layout, text }) });
+  return repairNegativeMoney({
+    text: repairMarkdown({ layout, text: repairTerminalPunctuation(text) }),
+  });
 }
 
 function repairText({ layout, text }: { layout: TextLayout; text: string }): string {

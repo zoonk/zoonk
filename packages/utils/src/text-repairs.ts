@@ -20,6 +20,16 @@ const LINK = new RegExp(MARKDOWN_LINK.source, "gu");
 const ANGLE_LINK = new RegExp(AUTOLINK.source, "giu");
 
 const LINE_BREAK = /\s*\n\s*/gu;
+const REDUNDANT_PERIOD = /(?<!\.)(?<ending>[.!?]["'”’`]*)\.(?=[ \t\r]*$)/u;
+
+export function repairTerminalPunctuation(text: string): string {
+  const lines = text.split("\n");
+  const code = findCodeFenceLines(lines);
+
+  return lines
+    .map((line, index) => (code.has(index) ? line : line.replace(REDUNDANT_PERIOD, "$<ending>")))
+    .join("\n");
+}
 
 /** Taking out a mark can leave its neighbor stray ("_**a" leaves "_a"), so it repeats until none is. */
 function removeStrayEmphasis(line: string): string {
