@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
@@ -37,6 +38,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimateAnyOf1
@@ -178,7 +180,7 @@ private fun ChapterGroup(
         title = title,
         titleMark = titleMark,
         aside = pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
-        closedSummary = chapters.take(CHAPTERS_NAMED).map { it.title }.factsLine(),
+        closedSummary = chapters.take(CHAPTERS_NAMED).map { it.title },
         openByDefault = openByDefault,
         disclosures = disclosures,
         content = content,
@@ -190,7 +192,7 @@ private fun ChapterGroup(
 internal fun OutlineZone(
     title: String,
     aside: String,
-    closedSummary: String?,
+    closedSummary: List<String>?,
     openByDefault: Boolean,
     disclosures: Disclosures,
     titleMark: (@Composable () -> Unit)? = null,
@@ -199,6 +201,10 @@ internal fun OutlineZone(
     val key = "zone:$title"
     val open = disclosures.isOpen(key, openByDefault)
     val state = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+    val wideLesson =
+        closedSummary == null &&
+            windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val stackedLesson = closedSummary == null && !wideLesson
 
     Column {
         HorizontalDivider()
@@ -215,14 +221,15 @@ internal fun OutlineZone(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = if (wideLesson) Arrangement.SpaceBetween else Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
+                    maxItemsInEachRow = if (stackedLesson) 1 else Int.MAX_VALUE,
                 ) {
                     Row(
-                        modifier = Modifier.padding(end = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -236,7 +243,9 @@ internal fun OutlineZone(
                     )
                 }
                 if (closedSummary != null && !open) {
-                    Text(closedSummary, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    closedSummary.forEach { chapter ->
+                        Text(chapter, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
             Icon(

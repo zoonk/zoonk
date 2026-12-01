@@ -31,13 +31,24 @@ function measureLeast(list: HTMLElement, bands: HTMLElement[], fit: BandFit) {
 
 /** `BandTodayTick` breaks around the current band's name, whose lines only the layout knows. */
 function measureTodayName(list: HTMLElement) {
-  const name = list
-    .querySelector('[data-slot="today-tick"]')
-    ?.parentElement?.querySelector<HTMLElement>('[data-slot="band-name"]');
+  const tick = list.querySelector<HTMLElement>('[data-slot="today-tick"]');
+  const name = tick?.parentElement?.querySelector<HTMLElement>('[data-slot="band-name"]');
 
-  if (name) {
-    list.style.setProperty("--band-name-height", `${name.offsetHeight}px`);
+  if (!tick || !name) {
+    return;
   }
+
+  const gap = 2;
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  const { left, right } = tick.getBoundingClientRect();
+
+  const crossesName = [...range.getClientRects()].some(
+    (box) => box.width > 0 && left <= box.right + gap && right >= box.left - gap,
+  );
+
+  tick.style.setProperty("--band-name-height", `${name.offsetHeight}px`);
+  tick.style.setProperty("--band-tick-mask", crossesName ? "" : "none");
 }
 
 function fitBands(list: HTMLElement | null) {

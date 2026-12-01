@@ -12,6 +12,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { libraryIds } from "../../../../db/src/prisma/seed/library/library-ids";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
@@ -68,6 +69,40 @@ async function apply(changes: object[]) {
 }
 
 describe("publishing one reviewed lesson screen version", () => {
+  it("can check the seeded rent lesson without changing its screens or vocabulary", async () => {
+    const lessonId = libraryIds.lesson("english", "how-much-is-the-rent", "pt");
+
+    const screens = await prisma.step.findMany({
+      orderBy: { position: "asc" },
+      select: { id: true, version: true },
+      where: { lessonId, ...CURRENT_STEPS },
+    });
+
+    const [first] = screens;
+
+    if (!first) {
+      throw new Error("Missing the seeded rent lesson screens");
+    }
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        {
+          changes: [
+            change(
+              lessonId,
+              screens.map(({ id }) => ({ id })),
+              { version: first.version },
+            ),
+          ],
+          reason,
+        },
+        { check: true },
+      ),
+    ).resolves.toMatchObject({ status: "checked" });
+  });
+
   it("reorders, edits, removes and adds screens, remaps quotes and restores the reviewed snapshot after the retired sweep", async () => {
     const { lesson, reading, check } = await publishedLesson();
 

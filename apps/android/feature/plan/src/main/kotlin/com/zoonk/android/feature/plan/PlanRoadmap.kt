@@ -250,8 +250,9 @@ private fun RoadmapMeter(
             val left = if (rtl) size.width - start - width else start
             val current = phase.state == PlanPhase.State.CURRENT
             drawRoundRect(track, Offset(left, 0f), Size(width, size.height), radius)
-            val done = width * phase.lessonShare()
-            if (done > 0) {
+            val share = phase.lessonShare()
+            if (share > 0) {
+                val done = (width * share).coerceAtLeast(size.height).coerceAtMost(width)
                 drawRoundRect(
                     if (current) fill.copy(alpha = CURRENT_FILL_ALPHA) else fill,
                     Offset(if (rtl) left + width - done else left, 0f),
@@ -722,9 +723,15 @@ private fun PhaseBand(
                 if (current &&
                     share > 0
                 ) {
-                    val width = size.width * share
+                    val radius = BAND_RADIUS.toPx()
+                    val width = (size.width * share).coerceAtLeast(radius * 2).coerceAtMost(size.width)
                     val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
-                    drawRect(colors.tertiary.copy(alpha = COVERED_ALPHA), Offset(left, 0f), Size(width, size.height))
+                    drawRoundRect(
+                        colors.tertiary.copy(alpha = COVERED_ALPHA),
+                        Offset(left, 0f),
+                        Size(width, size.height),
+                        CornerRadius(radius),
+                    )
                 }
                 todayShare?.let { drawTodayThrough(todayX(it), ink, nameSize) }
             },

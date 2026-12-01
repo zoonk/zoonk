@@ -132,17 +132,18 @@ function ZoneLabel({
   summary: ReactNode;
 }) {
   return (
-    <span className="grid min-w-0 flex-1 gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
-      <span>{summary}</span>
-
-      {aside && (
-        <span className="text-muted-foreground font-mono text-xs font-normal tabular-nums">
-          {aside}
-        </span>
-      )}
+    <span className="flex min-w-0 flex-1 flex-col gap-2">
+      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span>{summary}</span>
+        {aside && (
+          <span className="text-muted-foreground font-mono text-xs font-normal tabular-nums">
+            {aside}
+          </span>
+        )}
+      </span>
 
       {closedDetail && (
-        <span className="text-muted-foreground text-compact leading-snug font-normal text-balance group-open/zone:hidden sm:col-start-1 sm:text-sm">
+        <span className="text-muted-foreground text-compact leading-snug font-normal group-open/zone:hidden sm:text-sm">
           {closedDetail}
         </span>
       )}

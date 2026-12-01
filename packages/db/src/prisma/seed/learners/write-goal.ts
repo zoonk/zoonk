@@ -43,6 +43,10 @@ export function planItemId(learner: SeedLearner, goal: SeedGoal, position: numbe
   return seedId(`learner:${learner.key}:goal:${goal.key}:item:${position}`);
 }
 
+export function learnerGoalId(learner: SeedLearner, goal: SeedGoal): string {
+  return seedId(`learner:${learner.key}:goal:${goal.key}`);
+}
+
 type WrittenItem = { day: number; id: string; item: SeedPlanItem; lesson?: string };
 
 /** Weeks run Monday to Sunday, as the planner's do. */
@@ -186,7 +190,7 @@ async function writePlanChanges(
 
 export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<string> {
   const { learner, lookup, now, prisma, userId } = scope;
-  const goalId = seedId(`learner:${learner.key}:goal:${goal.key}`);
+  const goalId = learnerGoalId(learner, goal);
   const planId = seedId(`learner:${learner.key}:goal:${goal.key}:plan`);
 
   const title = localizeText(goal.title, learner.language);
@@ -233,7 +237,7 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
   await prisma.goal.upsert({
     create: { id: goalId, ...goalData },
     update: goalData,
-    where: { id: goalId },
+    where: { id: goalId, userId },
   });
 
   await prisma.plan.upsert({

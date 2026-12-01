@@ -32,6 +32,8 @@ export type SeedItem = {
 export type SeedStep = {
   kind: StepKind;
   content: LocalizedObject;
+  /** Stable identity for a screen whose position can move. */
+  seedKey?: string;
   /** The lesson's first skill when absent. */
   skill?: string;
   word?: string;

@@ -105,7 +105,10 @@ export const scientificNotationLesson: SeedLesson = {
         ),
         steps: [
           {
-            math: t(String.raw`0.000000000\underline{5}3`, String.raw`0{,}000000000\underline{5}3`),
+            math: t(
+              String.raw`0.0000000000\underline{5}3`,
+              String.raw`0{,}0000000000\underline{5}3`,
+            ),
             text: t(
               "Find the first digit that isn't zero: 5.",
               "Ache o primeiro algarismo diferente de zero: 5.",

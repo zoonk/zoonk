@@ -15,6 +15,7 @@ import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getMemoryCacheTag } from "../cache/tags";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { recordLearnerAnswer } from "../learner/record-learner-answer";
+import { restoreRemovedMemoryFact } from "./_utils/memory-writes";
 import { checkFactSensitivity } from "./check-fact-sensitivity";
 import { deleteMemoryFact } from "./delete-memory-fact";
 import { exportCurrentUserMemory } from "./export-current-user-memory";
@@ -447,6 +448,29 @@ describe(deleteMemoryFact, () => {
 
     await expect(deleteMemoryFact(theirs.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(deleteMemoryFact(deleted.id)).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("limits standalone restoration to the root of deleted history", async () => {
+    const user = await useLearner();
+    const current = await memoryFactFixture({ userId: user.id });
+
+    const history = await memoryFactFixture({
+      status: "superseded",
+      supersededById: current.id,
+      userId: user.id,
+    });
+
+    await deleteMemoryFact(current.id);
+
+    await expect(
+      prisma.$transaction((transaction) =>
+        restoreRemovedMemoryFact({ factId: history.id, transaction, userId: user.id }),
+      ),
+    ).resolves.toBeNull();
+
+    await expect(
+      prisma.memoryFact.findUniqueOrThrow({ where: { id: history.id } }),
+    ).resolves.toMatchObject({ status: "deleted", supersededById: current.id });
   });
 });
 

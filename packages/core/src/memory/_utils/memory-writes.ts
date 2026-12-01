@@ -186,7 +186,7 @@ export async function restoreRemovedMemoryFact({
   userId: string;
 }): Promise<MemoryFact | null> {
   const fact = await transaction.memoryFact.findFirst({
-    where: { id: factId, status: "deleted", userId },
+    where: { id: factId, status: "deleted", supersededById: null, userId },
   });
 
   if (!fact) {

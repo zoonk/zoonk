@@ -25,6 +25,7 @@ export function BandFace({
   const t = useExtracted();
   const phaseRowName = usePhaseRowName();
   const name = phaseRowName(phase);
+  const share = getLessonShare(phase);
 
   return (
     <>
@@ -41,7 +42,7 @@ export function BandFace({
       <AxisDateSizer isLast={isLast} labelled={labelled} phase={phase} />
       {phase.state === "current" && <span className="sr-only">{t(", you are here")}</span>}
       {phase.state === "done" && <span className="sr-only">{t(", done")}</span>}
-      {phase.state === "current" && (
+      {phase.state === "current" && share > 0 && (
         // A tint over the part already covered, under the name: a line at the band's edge read as
         // a thicker ring.
         <span
@@ -49,8 +50,8 @@ export function BandFace({
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
         >
           <span
-            className="bg-success/30 absolute inset-y-0 left-0"
-            style={{ width: `${getLessonShare(phase) * PERCENT}%` }}
+            className="bg-success/30 absolute inset-y-0 left-0 max-w-full min-w-3 rounded-md"
+            style={{ width: `${share * PERCENT}%` }}
           />
         </span>
       )}

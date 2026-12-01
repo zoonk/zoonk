@@ -9,8 +9,8 @@ struct MeterParts: View {
       case color(Color)
       /// The track, filled in `color` from its start this far (0 to 1).
       case share(Double, color: Color = .success)
-      /// Main's current phase on the roadmap: the track, faintly filled this far (0 to 1).
-      case currentPhase(Double)
+      /// A roadmap phase, with a visible minimum when any of it is complete.
+      case phase(Double, current: Bool)
     }
 
     var weight = 1.0
@@ -64,10 +64,11 @@ struct MeterParts: View {
         case .share(let filled, let color):
           fill(
             rect, share: filled, with: color, track: !part.ringed, radius: radius, in: context)
-        case .currentPhase(let filled):
+        case .phase(let filled, let current):
           fill(
-            rect, share: filled, with: .success.opacity(0.3), track: !part.ringed, radius: radius,
-            in: context)
+            rect, share: filled, with: current ? .success.opacity(0.3) : .success,
+            track: !part.ringed, radius: radius,
+            rounded: true, in: context)
         }
 
         if part.ringed {
@@ -88,7 +89,7 @@ struct MeterParts: View {
   /// The track, filled in `color` from its start this far (0 to 1).
   private func fill(
     _ rect: CGRect, share: Double, with color: Color, track drawsTrack: Bool, radius: Double,
-    in context: GraphicsContext
+    rounded: Bool = false, in context: GraphicsContext
   ) {
     let track = Path(roundedRect: rect, cornerRadius: radius)
     var part = context
@@ -96,11 +97,11 @@ struct MeterParts: View {
       part.fill(track, with: .color(.surface3))
     }
     part.clip(to: track)
-    part.fill(
-      Path(
-        CGRect(
-          origin: rect.origin,
-          size: CGSize(width: rect.width * min(max(share, 0), 1), height: rect.height))),
-      with: .color(color))
+    guard share > 0 else { return }
+
+    let width = min(rect.width, max(rect.width * share, rounded ? radius * 2 : 0))
+    let filled = CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height)
+    let shape = rounded ? Path(roundedRect: filled, cornerRadius: radius) : Path(filled)
+    part.fill(shape, with: .color(color))
   }
 }
