@@ -22,7 +22,6 @@ export async function upsertDailyProgress(
     dayOfWeek: params.date.getUTCDay(),
     energyAtEnd: params.clampedEnergy,
     incorrectAnswers: params.score.incorrectCount,
-    interactiveCompleted: Number(params.finished),
     lessonsCompleted: Number(params.finished),
     timeSpentSeconds: params.durationSeconds,
     userId: params.userId,
@@ -33,7 +32,6 @@ export async function upsertDailyProgress(
     correctAnswers: { increment: params.score.correctCount },
     energyAtEnd: params.clampedEnergy,
     incorrectAnswers: { increment: params.score.incorrectCount },
-    interactiveCompleted: { increment: Number(params.finished) },
     lessonsCompleted: { increment: Number(params.finished) },
     timeSpentSeconds: { increment: params.durationSeconds },
   };

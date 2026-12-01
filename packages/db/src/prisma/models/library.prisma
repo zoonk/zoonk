@@ -189,14 +189,12 @@ model Lesson {
 /// A staff draft of the activities an older lesson's skills call for, kept for the plan and screens
 /// it was drafted from, so drafting that lesson again replays it without model calls.
 model LessonActivityDraft {
-  lessonId       String    @map("lesson_id") @db.Uuid
+  lessonId  String   @map("lesson_id") @db.Uuid
   /// The fingerprint of the lesson's plan and live screens (`readLessonRepairBase`), and for a
   /// language lesson its words and sentences too.
-  base           String
-  /// Unused.
-  claimExpiresAt DateTime? @map("claim_expires_at") @ignore
-  draft          Json?
-  createdAt      DateTime  @default(now()) @map("created_at")
+  base      String
+  draft     Json?
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@id([lessonId, base], name: "source")
   @@map("lesson_activity_drafts")
