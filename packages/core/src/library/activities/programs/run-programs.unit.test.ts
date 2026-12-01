@@ -145,6 +145,26 @@ describe(runPrograms, () => {
     });
   });
 
+  it("does not invoke an object's custom string conversion while watching it", async () => {
+    const [run] = await runPrograms([
+      {
+        code: [
+          "class Dog:",
+          "    def __str__(self):",
+          "        return self.name",
+          "    def __init__(self):",
+          "        name = 'Rex'",
+          "        self.name = name",
+          "print(Dog())",
+        ].join("\n"),
+        kind: "python",
+        watch: ["self"],
+      },
+    ]);
+
+    expect(run).toMatchObject({ error: null, output: "Rex\n", status: "done" });
+  });
+
   it("runs Python like the player, with errors on their line, no network, host files or JavaScript, and traced runs", async () => {
     const [sum, failing, sandboxed, traced] = await runPrograms([
       { code: "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)", kind: "python" },
@@ -183,17 +203,17 @@ describe(runPrograms, () => {
     expect(traced?.status).toBe("done");
 
     expect(traced?.steps).toStrictEqual([
-      { line: 1, values: [{ kind: "number", value: 0 }, null, null] },
-      { line: 2, values: [{ kind: "number", value: 0 }, { kind: "number", value: 2 }, null] },
-      { line: 3, values: [{ kind: "number", value: 2 }, { kind: "number", value: 2 }, null] },
-      { line: 2, values: [{ kind: "number", value: 2 }, { kind: "number", value: 3 }, null] },
-      { line: 3, values: [{ kind: "number", value: 5 }, { kind: "number", value: 3 }, null] },
-      { line: 2, values: [{ kind: "number", value: 5 }, { kind: "number", value: 3 }, null] },
+      { line: 1, values: [{ kind: "text", text: "0" }, null, null] },
+      { line: 2, values: [{ kind: "text", text: "0" }, { kind: "text", text: "2" }, null] },
+      { line: 3, values: [{ kind: "text", text: "2" }, { kind: "text", text: "2" }, null] },
+      { line: 2, values: [{ kind: "text", text: "2" }, { kind: "text", text: "3" }, null] },
+      { line: 3, values: [{ kind: "text", text: "5" }, { kind: "text", text: "3" }, null] },
+      { line: 2, values: [{ kind: "text", text: "5" }, { kind: "text", text: "3" }, null] },
       {
         line: 4,
         values: [
-          { kind: "number", value: 5 },
-          { kind: "number", value: 3 },
+          { kind: "text", text: "5" },
+          { kind: "text", text: "3" },
           { kind: "string", value: "done" },
         ],
       },

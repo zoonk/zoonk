@@ -4,11 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +32,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -179,47 +178,48 @@ private fun CodeTracerActivity(props: ActivityProps) {
 private fun TracerVariables(values: List<WatchedValue>) {
     val colors = MaterialTheme.colorScheme
     val highlight = MaterialTheme.zoonk.vizHighlight
+    val highlightText = MaterialTheme.zoonk.vizHighlightText
     val mono = GeistMono
     val label = stringResource(R.string.activities_code_variables)
-    Row(
+    FlowRow(
         Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
             .semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         values.forEach { item ->
             Column(
                 Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
                     .clip(RoundedCornerShape(ZoonkRadius.option))
                     .then(if (item.changed) Modifier.background(highlight.copy(alpha = SOFT_ALPHA)) else Modifier)
                     .semantics(mergeDescendants = true) {}
-                    .padding(vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 Text(
                     item.name,
-                    color = if (item.changed) highlight else colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = mono),
+                    color = if (item.changed) highlightText else colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = mono, hyphens = Hyphens.None),
                 )
-                val was = item.previous?.takeIf { item.changed }?.let { stringResource(R.string.activities_code_value_was, it) }
-                val wasStyle =
-                    MaterialTheme.typography.labelSmall
-                        .toSpanStyle()
-                        .copy(color = highlight, fontFamily = mono)
-                Text(
-                    buildAnnotatedString {
-                        was?.let { withStyle(wasStyle) { append("$it ") } }
-                        append(item.value ?: stringResource(R.string.activities_code_not_set))
-                    },
-                    color = if (item.value == null) colors.onSurfaceVariant else colors.onSurface,
-                    style =
-                        MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = mono,
-                            fontWeight = if (item.value == null) FontWeight.Normal else FontWeight.SemiBold,
-                        ),
-                )
+                val value = item.value
+                val body = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.None)
+                if (value == null) {
+                    Text(stringResource(R.string.activities_code_not_set), color = colors.onSurfaceVariant, style = body)
+                } else {
+                    val was = item.previous?.takeIf { item.changed }?.let { stringResource(R.string.activities_code_value_was, it) }
+                    val wasStyle =
+                        MaterialTheme.typography.labelSmall
+                            .toSpanStyle()
+                            .copy(color = highlightText, fontFamily = mono)
+                    Text(
+                        buildAnnotatedString {
+                            was?.let { withStyle(wasStyle) { append("$it ") } }
+                            append(value)
+                        },
+                        color = colors.onSurface,
+                        style = body.copy(fontFamily = mono, fontWeight = FontWeight.SemiBold),
+                    )
+                }
             }
         }
     }

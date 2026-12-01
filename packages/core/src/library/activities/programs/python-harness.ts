@@ -19,12 +19,6 @@ class TooManySteps(Exception):
 _state = {"events": [], "pending": {}, "watch": [], "limit": 0}
 
 def _describe(value):
-    if isinstance(value, bool):
-        return ["boolean", value]
-    if isinstance(value, int) and abs(value) <= 2 ** 53:
-        return ["number", value]
-    if isinstance(value, float) and value == value and abs(value) != float("inf"):
-        return ["number", value]
     if isinstance(value, str):
         return ["string", value]
     return ["text", repr(value)[:200]]

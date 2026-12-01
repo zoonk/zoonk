@@ -178,15 +178,10 @@ private struct CodeTracerCanvas: View {
   }
 
   private var variables: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .top, spacing: 4) {
-        variableCells
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        variableCells
-      }
+    FlowLayout(spacing: 4, alignment: .top) {
+      variableCells
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, -8)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -204,16 +199,17 @@ private struct CodeTracerCanvas: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: name)
           .typeStyle(.data)
-          .foregroundStyle(changed ? AnyShapeStyle(.vizHighlight) : AnyShapeStyle(.mutedForeground))
+          .foregroundStyle(
+            changed ? AnyShapeStyle(.vizHighlightText) : AnyShapeStyle(.mutedForeground))
 
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        FlowLayout(spacing: 4, alignment: .firstTextBaseline) {
           if changed, let previous {
             Text(
               "\(previous) →", tableName: "ActivitiesCode",
               comment: "A variable's value before it changed"
             )
             .typeStyle(.data)
-            .foregroundStyle(.vizHighlight)
+            .foregroundStyle(.vizHighlightText)
           }
 
           if let value {
@@ -230,7 +226,6 @@ private struct CodeTracerCanvas: View {
       }
       .padding(.horizontal, 8)
       .padding(.vertical, 6)
-      .frame(maxWidth: .infinity, alignment: .leading)
       .background(
         changed ? Color.vizHighlight.opacity(0.15) : .clear,
         in: .rect(cornerRadius: Radius.xl)

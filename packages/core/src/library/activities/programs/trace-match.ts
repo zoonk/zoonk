@@ -2,59 +2,15 @@ import { type TraceStep, type TracedValue } from "./program-runs";
 
 type TraceValue = boolean | number | string;
 type WrittenStep = { line: number; values: readonly { name: string; value: TraceValue }[] };
-type Language = "javascript" | "python";
 
 type ShownValue = { listed: boolean; name: string; value: TraceValue };
 
-/** 0.1 + 0.2 may be written as 0.3. */
-const NUMBER_TOLERANCE = 1e-9;
-const NOTHING = new Set(["none", "null", "undefined"]);
-
-function canonical(text: string): string {
-  return text.replaceAll(/\s+/gu, "").replaceAll('"', "'").toLowerCase();
+function describeValue(value: TracedValue): string {
+  return value.kind === "text" ? value.text : String(value.value);
 }
 
-function sameNumber(written: TraceValue, actual: number): boolean {
-  const value =
-    typeof written === "number" || (typeof written === "string" && written.trim() !== "")
-      ? Number(written)
-      : Number.NaN;
-
-  return Math.abs(value - actual) <= NUMBER_TOLERANCE * Math.max(1, Math.abs(actual));
-}
-
-function sameValue(written: TraceValue, actual: TracedValue): boolean {
-  switch (actual.kind) {
-    case "boolean":
-      return String(written).trim().toLowerCase() === String(actual.value);
-    case "number":
-      return sameNumber(written, actual.value);
-    case "string":
-      return [actual.value, `'${actual.value}'`, `"${actual.value}"`].includes(String(written));
-    case "text": {
-      const [first, second] = [canonical(String(written)), canonical(actual.text)];
-      return first === second || (NOTHING.has(first) && NOTHING.has(second));
-    }
-    default:
-      return false;
-  }
-}
-
-const PYTHON_BOOLEANS = { false: "False", true: "True" } as const;
-
-function describeValue(value: TracedValue, language: Language): string {
-  switch (value.kind) {
-    case "boolean":
-      return language === "python" ? PYTHON_BOOLEANS[`${value.value}`] : String(value.value);
-    case "number":
-      return String(value.value);
-    case "string":
-      return JSON.stringify(value.value);
-    case "text":
-      return value.text;
-    default:
-      return "";
-  }
+function describeMismatchValue(value: TracedValue): string {
+  return value.kind === "string" ? JSON.stringify(value.value) : describeValue(value);
 }
 
 function shownValues(trace: readonly WrittenStep[], watch: readonly string[]): ShownValue[][] {
@@ -82,28 +38,18 @@ function actualValue(event: TraceStep, watch: readonly string[], name: string) {
 }
 
 function showsTruth(item: ShownValue, actual: TracedValue | null): boolean {
-  if (item.listed) {
-    return actual !== null && sameValue(item.value, actual);
-  }
-
-  return (
-    actual === null ||
-    (actual.kind === "text" && actual.text === "undefined") ||
-    sameValue(item.value, actual)
-  );
+  return actual === null ? !item.listed : String(item.value) === describeValue(actual);
 }
 
 function stepMismatch({
   events,
   index,
-  language,
   shown,
   step,
   watch,
 }: {
   events: readonly TraceStep[];
   index: number;
-  language: Language;
   shown: readonly ShownValue[];
   step: WrittenStep;
   watch: readonly string[];
@@ -126,21 +72,17 @@ function stepMismatch({
   const actual = actualValue(event, watch, wrong.name);
   const kept = wrong.listed ? "" : " (kept from an earlier step, so list its new value here)";
 
-  const real = actual
-    ? `it's ${describeValue(actual, language)}`
-    : `${wrong.name} doesn't exist yet`;
+  const real = actual ? `it's ${describeMismatchValue(actual)}` : `${wrong.name} doesn't exist yet`;
 
   return `${where} and shows ${wrong.name} = ${String(wrong.value)}${kept}, but running the code, ${real} there`;
 }
 
 export function findTraceMismatch({
   events,
-  language,
   trace,
   watch,
 }: {
   events: readonly TraceStep[];
-  language: Language;
   trace: readonly WrittenStep[];
   watch: readonly string[];
 }): { index: number; message: string } | null {
@@ -172,7 +114,6 @@ export function findTraceMismatch({
     const message = stepMismatch({
       events: events.slice(state.cursor),
       index,
-      language,
       shown: stepShown,
       step,
       watch,

@@ -1,5 +1,6 @@
 import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
+import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
 import { verifyActivityPrograms } from "./verify-activity-programs";
 
@@ -55,6 +56,28 @@ const pythonTracer = withFields(fixtures.codeTracer, {
   watch: ["total", "n"],
 });
 
+const pythonDivisionTrace = (value: number | string) =>
+  withFields(fixtures.codeTracer, {
+    code: "result = 20\nresult = (7 + 3) / 2 * 4\nprint(result)",
+    language: "python",
+    pauses: [
+      {
+        options: [
+          { id: "a", text: "20" },
+          { id: "b", text: "20.0" },
+        ],
+        question: "What does Python print?",
+        step: 1,
+        variable: "result",
+      },
+    ],
+    trace: [
+      { line: 1, values: [{ name: "result", value: 20 }] },
+      { line: 2, values: [{ name: "result", value }] },
+    ],
+    watch: ["result"],
+  });
+
 describe(verifyActivityPrograms, () => {
   it("passes code activities whose answers match real runs, and skips other templates", async () => {
     await expect(
@@ -101,6 +124,27 @@ describe(verifyActivityPrograms, () => {
         path: "fields.expectedOutput",
       },
     ]);
+  });
+
+  it("uses the Python float as printed, including in the prediction answer", async () => {
+    const correct = pythonDivisionTrace("20.0");
+
+    await expect(verifyActivityPrograms([pythonDivisionTrace(20), correct])).resolves.toStrictEqual(
+      [
+        [
+          {
+            code: "answerMismatch",
+            message:
+              "Step 2 is line 2 and shows result = 20, but running the code, it's 20.0 there",
+            path: "fields.trace.1",
+          },
+        ],
+        [],
+      ],
+    );
+
+    expect(checkActivityAnswer(correct, { kind: "assignment", pairs: { 0: "b" } })).toBe(true);
+    expect(checkActivityAnswer(correct, { kind: "assignment", pairs: { 0: "a" } })).toBe(false);
   });
 
   it("holds back a code runner whose solution fails or whose starter code already works", async () => {

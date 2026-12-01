@@ -139,9 +139,7 @@ function codeTracerCheck(content: ContentOf<"codeTracer">): ProgramCheck {
   return {
     jobs: [job],
     judge: ([run]) => {
-      const mismatch = run
-        ? findTraceMismatch({ events: run.steps, language, trace, watch })
-        : null;
+      const mismatch = run ? findTraceMismatch({ events: run.steps, trace, watch }) : null;
 
       return [
         ...runIssues({ kind: language, path: "fields.code", run, what: "The code" }),
