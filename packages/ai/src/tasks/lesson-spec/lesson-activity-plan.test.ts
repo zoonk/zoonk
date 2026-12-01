@@ -1,7 +1,11 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import { applyLessonActivityPlan, planLessonActivities } from "./lesson-activity-plan";
+import {
+  applyLessonActivityPlan,
+  getLessonActivityPlanVersion,
+  planLessonActivities,
+} from "./lesson-activity-plan";
 import { type LessonScreen, type LessonSpec } from "./lesson-spec-rules";
 import type * as Ai from "ai";
 
@@ -113,6 +117,18 @@ describe(applyLessonActivityPlan, () => {
 
     expect(changes).toStrictEqual([{ activityTemplate: "codeRunner", index: 5 }]);
     expect(revised.screens[3]).toStrictEqual(spec().screens[3]);
+  });
+});
+
+describe(getLessonActivityPlanVersion, () => {
+  const runner = { description: "Run and fix code.", explore: false, id: "codeRunner" };
+
+  it("stays the same for the same templates and changes with what a template says", () => {
+    expect(getLessonActivityPlanVersion([runner])).toBe(getLessonActivityPlanVersion([runner]));
+
+    expect(getLessonActivityPlanVersion([runner])).not.toBe(
+      getLessonActivityPlanVersion([{ ...runner, description: "Run and fix Java code." }]),
+    );
   });
 });
 

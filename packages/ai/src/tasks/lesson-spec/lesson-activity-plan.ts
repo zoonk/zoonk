@@ -1,4 +1,5 @@
 import "server-only";
+import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -75,6 +76,15 @@ function formatTemplates(templates: readonly ActivityTemplateOption[]): string {
         : `- ${template.id}: ${template.description}`,
     )
     .join("\n");
+}
+
+/** Changes with the planner's rules, model or template choices, never with the lesson it plans. */
+export function getLessonActivityPlanVersion(
+  activityTemplates: readonly ActivityTemplateOption[],
+): string {
+  return getPromptVersion({
+    systemPrompt: [systemPrompt, defaultModel, formatTemplates(activityTemplates)].join("\n"),
+  });
 }
 
 function formatScreens(screens: readonly PublishedLessonScreen[]): string {

@@ -109,7 +109,10 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
   "@zoonk/ai/tasks/language/transcribe-speech": { transcribeSpeech: vi.fn() },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
-  "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan": { planLessonActivities: vi.fn() },
+  "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan": {
+    getLessonActivityPlanVersion: vi.fn(),
+    planLessonActivities: vi.fn(),
+  },
   "@zoonk/ai/tasks/lesson-writer/lesson-activities": { writeLessonActivities: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
@@ -162,6 +165,10 @@ export async function resetBoundaries(): Promise<void> {
       fn.mockReset();
     }
   });
+
+  boundaries[
+    "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan"
+  ].getLessonActivityPlanVersion.mockReturnValue("test-plan");
 
   const liveCall = boundaries["@zoonk/ai/tasks/language/live-call-session"];
   liveCall.isLiveCallAvailable.mockReturnValue(true);

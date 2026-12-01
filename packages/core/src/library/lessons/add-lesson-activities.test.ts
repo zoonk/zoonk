@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type PlannedActivityChange,
+  getLessonActivityPlanVersion,
   planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
@@ -325,6 +326,29 @@ describe(advanceLessonActivitiesDraft, () => {
 
     expect(planLessonActivities).toHaveBeenCalledOnce();
     expect(writeLessonActivities).toHaveBeenCalledOnce();
+  });
+
+  it("plans a skipped lesson again once the planner changes", async () => {
+    const { lesson } = await publishLesson();
+    mockPlan([]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+
+    await draftLessonActivities({ lessonId: lesson.id });
+    expect(planLessonActivities).toHaveBeenCalledOnce();
+
+    vi.mocked(getLessonActivityPlanVersion).mockReturnValue("next-plan");
+    mockPlan();
+    mockWrite(runner());
+    mockReview();
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "drafted",
+    });
+
+    expect(planLessonActivities).toHaveBeenCalledTimes(2);
   });
 
   it("drops a draft whose lesson changed while it was drafted", async () => {

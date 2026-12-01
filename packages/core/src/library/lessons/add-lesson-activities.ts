@@ -1,10 +1,12 @@
 import "server-only";
 import {
   type PlannedActivityChange,
+  getLessonActivityPlanVersion,
   type planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { prisma } from "@zoonk/db";
+import { listPlannerTemplates } from "../activities/writer-templates";
 import {
   type LanguageDraftState,
   checkLanguageDraft,
@@ -135,10 +137,12 @@ async function readPath(lessonId: string): Promise<Path> {
   return { key: base, path: "lesson" };
 }
 
-/** The key a draft of the lesson would be saved under now, or null when it can't get one. */
-async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
-  const path = await readPath(lessonId);
-  return "key" in path ? path.key : null;
+/**
+ * The planner a lesson's draft came from, kept with the draft so a lesson it skipped is planned again
+ * once its rules or templates change. A language lesson has no planner.
+ */
+function readPlannerVersion(path: Extract<Path, { key: string }>): string | null {
+  return path.path === "lesson" ? getLessonActivityPlanVersion(listPlannerTemplates()) : null;
 }
 
 /**
@@ -165,7 +169,9 @@ export async function readLessonActivitiesSource(lessonId: string): Promise<stri
   return lesson.targetLanguage ? readLanguageDraftKey({ base, lessonId }) : base;
 }
 
-function isSavedDraft(stored: unknown): stored is LessonActivitiesDraft {
+type SavedDraft = LessonActivitiesDraft & { planner?: string | null };
+
+function isSavedDraft(stored: unknown): stored is SavedDraft {
   return typeof stored === "object" && stored !== null && "status" in stored;
 }
 
@@ -181,8 +187,9 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
     where: { source: { base: path.key, lessonId } },
   });
 
-  if (isSavedDraft(saved?.draft)) {
-    return done({ costUsd: 0, key: path.key, lessonId, outcome: saved.draft });
+  if (isSavedDraft(saved?.draft) && (saved.draft.planner ?? null) === readPlannerVersion(path)) {
+    const { planner: _planner, ...outcome } = saved.draft;
+    return done({ costUsd: 0, key: path.key, lessonId, outcome });
   }
 
   const stage = path.path === "language" ? "languageWrite" : "plan";
@@ -194,9 +201,9 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
  * of its practice screens become the activity built for the skill, the writer writes only those (once
  * more those whose content or programs fail), and the lesson check reviews the result. A language
  * lesson gets the dialogue and pattern table it lacks instead. Each call takes one stage and makes at
- * most one model call, so a workflow step runs each. A lesson drafted before, unchanged since,
- * replays its draft. Nothing changes in the lesson: a staff person proposes the fix and another
- * approves it.
+ * most one model call, so a workflow step runs each. A lesson drafted before replays its draft while
+ * neither it nor the planner changed. Nothing changes in the lesson: a staff person proposes the fix
+ * and another approves it.
  */
 export function advanceLessonActivitiesDraft({
   analytics,
@@ -240,13 +247,17 @@ export async function saveLessonActivitiesDraft(
     return outcome;
   }
 
-  if ((await readLessonActivitiesKey(lessonId)) !== key) {
+  const path = await readPath(lessonId);
+
+  if (!("key" in path) || path.key !== key) {
     return skipped(lessonId, "It changed while it was drafted. Draft it again.");
   }
 
+  const draft = { ...outcome, planner: readPlannerVersion(path) };
+
   await prisma.lessonActivityDraft.upsert({
-    create: { base: key, draft: outcome, lessonId },
-    update: { draft: outcome },
+    create: { base: key, draft, lessonId },
+    update: { draft },
     where: { source: { base: key, lessonId } },
   });
 
