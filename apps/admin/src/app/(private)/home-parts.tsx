@@ -127,7 +127,11 @@ export function AttentionTilesSkeleton() {
 }
 
 function trendOf(number: WeekNumber, title: string) {
-  return { before: WEEK_DAYS, label: `${title} a day, the last 14 days`, values: number.daily };
+  return {
+    before: WEEK_DAYS,
+    label: `${title} a day, the last 14 complete days`,
+    values: number.daily,
+  };
 }
 
 export function WeekTiles({

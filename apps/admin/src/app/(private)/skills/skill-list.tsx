@@ -13,9 +13,9 @@ import { SkillRow } from "./skill-row";
 
 const columns: AdminTableColumn[] = [
   { label: "Skill", twoLines: true },
-  { align: "right", label: "Lessons" },
-  { align: "right", label: "Practice questions", size: "wide" },
-  { align: "right", label: "Learners" },
+  { align: "right", label: "Lessons", phone: "fact" },
+  { align: "right", label: "Practice questions", phone: "hide", size: "wide" },
+  { align: "right", label: "Learners", phone: "hide" },
 ];
 
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */

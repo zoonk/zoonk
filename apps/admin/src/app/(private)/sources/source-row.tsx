@@ -5,6 +5,7 @@ import { SourceKindIcon } from "@/components/source-kind-icon";
 import { type ListedSource } from "@/data/sources/list-sources";
 import { capitalize, formatCount, formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
@@ -20,19 +21,30 @@ function usedBy({ examBlueprints, learnerSources }: ListedSource["_count"]): str
 
 /** Private uploads show a fixed label: their title is dropped before it reaches this row. */
 export function SourceRow({ source }: { source: ListedSource }) {
+  const publisher = source.title ? source.publisher : null;
+  const language = languageName(source.language);
+
   return (
     <AdminTableRow>
       <AdminNameCell
         href={`/sources/${source.id}`}
         icon={<SourceKindIcon kind={source.kind} />}
-        note={[source.title ? source.publisher : null, languageName(source.language)]
-          .filter(Boolean)
-          .join(FACT_SEPARATOR)}
+        note={
+          publisher || language ? (
+            <>
+              <span className="block truncate md:hidden">{publisher || language}</span>
+              <span className="hidden md:block">
+                <FactSegments facts={[publisher, language]} />
+              </span>
+            </>
+          ) : null
+        }
         title={source.title ?? "Private upload"}
       />
       <TableCell>{capitalize(source.kind)}</TableCell>
       <TableCell>{formatDate(source.fetchedAt)}</TableCell>
       <TableCell>
+        {source.validUntil ? <span className="md:hidden">Until </span> : null}
         <AdminCheckDate date={source.validUntil} emptyLabel="—" kind="valid-until" />
       </TableCell>
       <TableCell>{usedBy(source._count) || "—"}</TableCell>

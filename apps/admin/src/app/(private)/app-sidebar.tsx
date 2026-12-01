@@ -35,6 +35,7 @@ function AdminNav({ counts, onNavigate }: { counts: AdminNavCounts; onNavigate?:
   return adminNavigation.map((group) => (
     <SidebarSection
       aria-label={group.label ?? "Home"}
+      className="lg:gap-0"
       key={group.label ?? "home"}
       label={group.label}
     >
@@ -79,7 +80,7 @@ function AdminSidebarContent({
 }: AdminSidebarProps & { onNavigate?: () => void }) {
   return (
     <>
-      <SidebarBody className="gap-3">
+      <SidebarBody className="gap-3 lg:gap-2">
         <AdminNav counts={counts} onNavigate={onNavigate} />
       </SidebarBody>
 

@@ -14,10 +14,10 @@ import { ItemRow } from "./item-row";
 
 const columns: AdminTableColumn[] = [
   { label: "Question", twoLines: true },
-  { label: "Skill", size: "long" },
-  { label: "Format", size: "wide" },
-  { align: "right", label: "Answers" },
-  { align: "right", label: "Right" },
+  { label: "Skill", phone: "hide", size: "long" },
+  { label: "Format", phone: "hide", size: "wide" },
+  { align: "right", label: "Answers", phone: "fact" },
+  { align: "right", label: "Right", phone: "hide" },
 ];
 
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */

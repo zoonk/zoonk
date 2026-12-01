@@ -36,9 +36,9 @@ function messageColumns(filter: FeedbackFilter): AdminTableColumn[] {
   // stay where they are when the view changes.
   return [
     { label: "Message", twoLines: true },
-    ...(filter === "all" ? [{ label: "State" }] : []),
-    { label: "About", size: "text" },
-    { align: "right", label: "Sent" },
+    ...(filter === "all" ? [{ label: "State", phone: "fact" as const }] : []),
+    { label: "About", phone: "hide", size: "text" },
+    { align: "right", label: "Sent", phone: "fact" },
   ];
 }
 

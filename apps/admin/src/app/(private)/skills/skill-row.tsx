@@ -1,4 +1,5 @@
 import { AdminNameCell } from "@/components/admin-name-cell";
+import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type ListedSkill } from "@/data/skills/list-skills";
 import { toWords } from "@/lib/format";
@@ -21,7 +22,7 @@ export function SkillRow({ skill }: { skill: ListedSkill }) {
           .join(FACT_SEPARATOR)}
         title={skill.name}
       />
-      <TableCell numeric>{skill._count.lessons.toLocaleString("en")}</TableCell>
+      <AdminTableCount count={skill._count.lessons} one="lesson" />
       <TableCell numeric>{skill._count.items.toLocaleString("en")}</TableCell>
       <TableCell numeric>{skill._count.learnerSkills.toLocaleString("en")}</TableCell>
     </AdminTableRow>

@@ -3,6 +3,7 @@ import {
   type AdminTableColumn,
   AdminTableColumns,
   AdminTableColumnsSkeleton,
+  AdminTableCount,
   emptyListLabel,
 } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
@@ -17,10 +18,10 @@ import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
 const columns: AdminTableColumn[] = [
   { label: "Lesson", twoLines: true },
-  { label: "Course and chapter", size: "text", twoLines: true },
-  { label: "State", size: "wide" },
-  { align: "right", label: "Screens" },
-  { align: "right", label: "Updated" },
+  { label: "Course and chapter", phone: "hide", size: "text", twoLines: true },
+  { label: "State", phone: "fact", size: "wide" },
+  { align: "right", label: "Screens", phone: "fact" },
+  { align: "right", label: "Updated", phone: "hide" },
 ];
 
 function LessonState({ lesson }: { lesson: ListedLibraryLesson }) {
@@ -61,7 +62,7 @@ function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
       <TableCell>
         <LessonState lesson={lesson} />
       </TableCell>
-      <TableCell numeric>{lesson._count.steps.toLocaleString("en")}</TableCell>
+      <AdminTableCount count={lesson._count.steps} one="screen" />
       <TableCell>{formatDate(lesson.updatedAt)}</TableCell>
     </AdminTableRow>
   );

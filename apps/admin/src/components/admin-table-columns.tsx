@@ -20,6 +20,7 @@ export type AdminTableColumn = {
   /** The column that takes the room the others leave. The first one, unless another says so. */
   fill?: boolean;
   label: string;
+  phone?: "fact" | "hide";
   /** Makes the header a link that sorts the list by this column, highest or newest first. */
   sort?: { href: string; isActive: boolean };
   /**
@@ -78,8 +79,24 @@ const PHONE_LABELED_CELL_CLASS = [
   "max-md:[&_td:nth-child(8)]:ps-32 max-md:[&_td:nth-child(8)]:before:content-(--column-8)",
 ] as const;
 
+const PHONE_HIDDEN_CELL_CLASS = [
+  "",
+  "max-md:[&_td:nth-child(2)]:hidden",
+  "max-md:[&_td:nth-child(3)]:hidden",
+  "max-md:[&_td:nth-child(4)]:hidden",
+  "max-md:[&_td:nth-child(5)]:hidden",
+  "max-md:[&_td:nth-child(6)]:hidden",
+  "max-md:[&_td:nth-child(7)]:hidden",
+  "max-md:[&_td:nth-child(8)]:hidden",
+] as const;
+
+const PHONE_COMPACT_ROW_CLASS =
+  "max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-[minmax(0,1fr)_repeat(var(--phone-facts),auto)] max-md:[&_tbody_tr]:items-center max-md:[&_tbody_tr]:gap-x-3 max-md:[&_td:not(:first-child)]:text-right";
+
 function phoneColumnLabels(columns: AdminTableColumn[]) {
-  const labeled = columns.flatMap((column, index) => (index > 0 && column.label ? [index] : []));
+  const labeled = columns.flatMap((column, index) =>
+    index > 0 && column.label && !column.phone ? [index] : [],
+  );
 
   return {
     className: labeled.map((index) => PHONE_LABELED_CELL_CLASS[index]),
@@ -145,9 +162,11 @@ function AdminTable({
   columns: AdminTableColumn[];
 }) {
   const phone = phoneColumnLabels(columns);
+  const phoneFacts = columns.filter((column) => column.phone === "fact").length;
 
   const style: CSSPropertiesWithVariables = {
     "--facts-width": factsWidth(columns),
+    "--phone-facts": phoneFacts,
     ...phone.style,
   };
 
@@ -158,6 +177,10 @@ function AdminTable({
         CONTROL_CELL_CLASS,
         FIXED_TABLE_CLASS,
         PHONE_ROWS_CLASS,
+        phoneFacts > 0 && PHONE_COMPACT_ROW_CLASS,
+        columns.flatMap((column, index) =>
+          column.phone === "hide" ? [PHONE_HIDDEN_CELL_CLASS[index]] : [],
+        ),
         phone.className,
         rightCellClass(columns),
       )}
@@ -274,6 +297,23 @@ export function AdminTableColumnsSkeleton({ columns }: { columns: AdminTableColu
         <AdminTableColumnsSkeletonRow columns={columns} />
       </AdminTableSkeletonRows>
     </AdminTable>
+  );
+}
+
+export function AdminTableCount({
+  count,
+  one,
+  many = `${one}s`,
+}: {
+  count: number;
+  one: string;
+  many?: string;
+}) {
+  return (
+    <TableCell numeric>
+      {count.toLocaleString("en")}
+      <span className="text-muted-foreground font-sans md:hidden"> {count === 1 ? one : many}</span>
+    </TableCell>
   );
 }
 
