@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type DayEntry, findDayTap, getEntryExpiry, hasLeftEntry } from "./day-entry";
+import { type DayEntry, findDayTap, hasLeftEntry } from "./day-entry";
 
 const NOW = Date.parse("2026-10-15T12:00:00.000Z");
-const DAY_ENDS_AT = Date.parse("2026-10-16T00:00:00.000Z");
 const LOCAL_DATE = new Date("2026-10-15T00:00:00.000Z");
 const HREF = "/session?goal=goal-x";
 
@@ -17,7 +16,6 @@ function entry(overrides: Partial<DayEntry> = {}): DayEntry {
             { position: 0, status: "pending" },
             { position: 1, status: "pending" },
           ] as unknown as DayEntry["day"]["shown"]["day"]["blocks"],
-          dayEndsAt: DAY_ENDS_AT,
           lessonsComing: false,
           localDate: LOCAL_DATE,
           minutes: { dailyGoal: 20, done: 0, left: 20, planned: 20 },
@@ -49,22 +47,6 @@ function entry(overrides: Partial<DayEntry> = {}): DayEntry {
 }
 
 const scope = { href: HREF, learner: "learner" };
-
-describe(getEntryExpiry, () => {
-  it("holds a tap while its POST is out, however slow, so its reply still moves the screen on", () => {
-    expect(getEntryExpiry({ dayEndsAt: DAY_ENDS_AT, settledAt: null })).toBe(DAY_ENDS_AT);
-  });
-
-  it("lets a reply nothing applied go a minute after it arrived", () => {
-    expect(getEntryExpiry({ dayEndsAt: DAY_ENDS_AT, settledAt: NOW })).toBe(NOW + 60_000);
-  });
-
-  it("never outlives the day it showed: yesterday's step is never drawn after midnight", () => {
-    expect(getEntryExpiry({ dayEndsAt: DAY_ENDS_AT, settledAt: DAY_ENDS_AT - 1000 })).toBe(
-      DAY_ENDS_AT,
-    );
-  });
-});
 
 describe(findDayTap, () => {
   const blocks = [

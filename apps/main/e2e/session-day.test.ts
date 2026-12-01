@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
@@ -40,6 +41,35 @@ async function acceptLessonWriting(page: Page) {
   });
 
   return { asked, runId };
+}
+
+function dayBefore(date: Date | null): Date | null {
+  return date && new Date(date.getTime() - MS_PER_DAY);
+}
+
+/** The day ends for the server: its date and every moment in it move back a day, past the hour a day carries over. */
+async function moveDayBack(sessionId: string) {
+  const session = await prisma.studySession.findUniqueOrThrow({
+    include: { blocks: true },
+    where: { id: sessionId },
+  });
+
+  await prisma.$transaction([
+    prisma.studySession.update({
+      data: {
+        endedAt: dayBefore(session.endedAt),
+        localDate: new Date(session.localDate.getTime() - MS_PER_DAY),
+        startedAt: dayBefore(session.startedAt),
+      },
+      where: { id: sessionId },
+    }),
+    ...session.blocks.map((block) =>
+      prisma.studySessionBlock.update({
+        data: { completedAt: dayBefore(block.completedAt), startedAt: dayBefore(block.startedAt) },
+        where: { id: block.id },
+      }),
+    ),
+  ]);
 }
 
 async function createFirstWeekDay() {
@@ -477,6 +507,35 @@ test.describe("Today's session", () => {
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
+
+    await page.context().close();
+  });
+
+  test("a session left open after its day ended sends Try again to Today", async ({ browser }) => {
+    const { lesson, session, user } = await createStudyDay({
+      reviewDone: true,
+      writtenLesson: false,
+    });
+
+    const [block] = await Promise.all([
+      prisma.studySessionBlock.findFirstOrThrow({
+        where: { lessonId: lesson.id, sessionId: session.id },
+      }),
+      prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } }),
+      moveDayBack(session.id),
+    ]);
+
+    const page = await openAs(browser, user);
+    const { asked } = await acceptLessonWriting(page);
+
+    await page.goto(`/session?block=${block.id}`);
+    const retry = page.getByRole("button", { name: "Try again" });
+    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expectHydrated(retry);
+
+    await retry.click();
+    await expect(page).toHaveURL(/\/today$/u);
+    expect(asked).toStrictEqual([]);
 
     await page.context().close();
   });
