@@ -47,6 +47,37 @@ function dayBefore(date: Date | null): Date | null {
   return date && new Date(date.getTime() - MS_PER_DAY);
 }
 
+/**
+ * Records each time the text appears or goes, however briefly, from now on: `[true, false]` is one
+ * screen that showed it and then went on. Soft navigations keep the page, so it records across them.
+ */
+async function recordText(page: Page, text: string) {
+  await page.evaluate((watched) => {
+    const seen: boolean[] = [];
+
+    const note = () => {
+      const shown = document.body.innerText.includes(watched);
+
+      if (seen.at(-1) !== shown) {
+        seen.push(shown);
+      }
+    };
+
+    note();
+
+    new MutationObserver(note).observe(document.body, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+
+    Object.assign(globalThis, { [`seen:${watched}`]: seen });
+  }, text);
+
+  return () =>
+    page.evaluate((watched) => Reflect.get(globalThis, `seen:${watched}`) as boolean[], text);
+}
+
 /** The day ends for the server: its date and every moment in it move back a day, past the hour a day carries over. */
 async function moveDayBack(sessionId: string) {
   const session = await prisma.studySession.findUniqueOrThrow({
@@ -501,12 +532,19 @@ test.describe("Today's session", () => {
       expect(reads.readiness).toBeGreaterThanOrEqual(before + 2);
     }).toPass({ timeout: 10_000 });
 
+    const [ready, failure] = await Promise.all([
+      recordText(page, "Your lesson is ready."),
+      recordText(page, "Something went wrong on our side"),
+    ]);
+
     await retry.click();
     await expect(page).toHaveURL((url) => url.searchParams.get("generation") === runId);
     expect(asked).toStrictEqual(["POST"]);
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
+    expect(await ready()).toStrictEqual([false]);
+    expect(await failure()).toStrictEqual([true, false]);
 
     await page.context().close();
   });
@@ -532,10 +570,12 @@ test.describe("Today's session", () => {
     const retry = page.getByRole("button", { name: "Try again" });
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
     await expectHydrated(retry);
+    const ready = await recordText(page, "Your lesson is ready.");
 
     await retry.click();
     await expect(page).toHaveURL(/\/today$/u);
     expect(asked).toStrictEqual([]);
+    expect(await ready()).toStrictEqual([false]);
 
     await page.context().close();
   });

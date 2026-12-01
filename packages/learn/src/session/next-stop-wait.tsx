@@ -24,7 +24,7 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LessonWaitStatus } from "../wait/lesson-wait-status";
 import { WaitContent } from "../wait/wait-screen";
-import { type NextStopActions, type NextStopLesson } from "./next-stop";
+import { type NextStopActions, type NextStopLesson, type NextStopTap } from "./next-stop";
 import { type DayStep } from "./session-types";
 import { useBlockTitle } from "./use-block-copy";
 import { useSessionAction } from "./use-session-action";
@@ -224,6 +224,17 @@ export function AlternativeButton({
       {label(alternative)}
     </EnterButton>
   );
+}
+
+/** A tap draws its step opening, but only a lesson that really got written while they waited says so. */
+export function getDrawnLesson({
+  lesson,
+  tap,
+}: {
+  lesson: NextStopLesson;
+  tap: NextStopTap | null;
+}): NextStopLesson {
+  return tap ? "ready" : lesson;
 }
 
 /**
