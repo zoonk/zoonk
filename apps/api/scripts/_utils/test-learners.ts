@@ -62,10 +62,9 @@ export async function countSharedLibrary() {
   return { courses, lessons, skills };
 }
 
-/** On the local database, every one of these rows is a test's. */
-/** The questions `--state mock-in-progress` wrote for its copies' own sittings. */
 const COPY_MOCK_QUESTIONS = { runId: SEEDED_MOCK_RUN_ID };
 
+/** On the local database, every one of these rows is a test's. */
 export async function countTestLeftovers() {
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.count(),

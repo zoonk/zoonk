@@ -250,7 +250,6 @@ async function seedMistakes({ goal, userId }: SeedContext) {
   return "/mistakes";
 }
 
-/** `--state mock-in-progress` started the copy's mock through core; this only finds it. */
 async function findRunningMock({ userId }: SeedContext) {
   const { blockId } = await prisma.mockExam.findFirstOrThrow({
     where: { blockId: { not: null }, status: "active", userId },

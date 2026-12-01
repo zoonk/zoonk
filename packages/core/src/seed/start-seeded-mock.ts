@@ -14,7 +14,7 @@ import { findStudySessionFor } from "../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../sessions/block-payload";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 
-/** Moves the plan's next mock to today, so the seeded day is the mock day core plans for it. */
+/** Call before today is planned, so the day core plans is that mock's day. */
 export async function scheduleSeededMock({
   goalId,
   localDate,
@@ -34,7 +34,7 @@ export async function scheduleSeededMock({
   await prisma.planItem.update({ data: { scheduledFor: localDate }, where: { id: next.id } });
 }
 
-/** Copies of the seed's questions in the goal's language, enough in each area to fill the paper. */
+/** Each area gets the whole paper's count: how a paper splits across areas is decided at its start. */
 async function writeOwnQuestions({
   goal,
   perArea,

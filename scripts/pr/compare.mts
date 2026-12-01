@@ -30,7 +30,6 @@ function offsetOf(image: Pixels, x: number, y: number): number | undefined {
   return x < image.width && y < image.height ? (y * image.width + x) * BYTES_PER_PIXEL : undefined;
 }
 
-/** A pixel only one shot covers changed; one both cover changed when a channel moved past the noise. */
 function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
   const left = offsetOf(first, x, y);
   const right = offsetOf(second, x, y);
