@@ -22,7 +22,11 @@ describe("which vulnerable dependencies a change brings in", () => {
     const before = [exposure({ path: "api>workflow>@workflow/core>zod", version: "4.5.4" })];
     const now = [exposure({ path: "api>workflow>@workflow/errors>zod", version: "4.5.4" })];
 
-    assert.equal(isNew(describeExposures({ before, now })), false);
+    const lines = describeExposures({ before, now });
+
+    assert.equal(isNew(lines), false);
+    assert.ok(lines[0]?.includes("weekly dependency update"));
+    assert.ok(lines[0]?.includes("don't file an issue"));
   });
 
   it("blames the change for a version the base's production install didn't have", () => {

@@ -107,7 +107,7 @@ export function describeExposures({
     const { advisory, path, version } = exposure;
 
     const label = known.has(key(exposure))
-      ? "**Vulnerable dependency already installed**"
+      ? "**Vulnerable dependency already installed** (the weekly dependency update handles it; don't file an issue)"
       : "**must fix** **Vulnerable dependency this change adds**";
 
     return [

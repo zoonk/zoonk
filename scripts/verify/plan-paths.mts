@@ -54,7 +54,10 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
             "audit",
             "pnpm audit --audit-level high",
             "the lockfile or the install policy changed",
-            { evidence: "no high or critical advisory" },
+            {
+              evidence:
+                "no high or critical advisory added by this change; pre-existing advisories wait for the weekly dependency update and get no GitHub issue",
+            },
           ),
         ]
       : []),
