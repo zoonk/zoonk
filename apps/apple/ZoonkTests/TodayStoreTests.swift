@@ -38,9 +38,7 @@ final class TodayStoreTests: XCTestCase {
     let today: TodayView = try StudyJSON.recode(wire)
 
     XCTAssertEqual(today.session.id, id)
-    guard case .StudyMissionOpensPronunciation? = today.session.missions.first?.opens else {
-      return XCTFail("Expected the pronunciation mission")
-    }
+    XCTAssertEqual(today.session.missions.first?.opens?.kind, "pronunciation")
   }
 
   func testSavedTodayRejectsAMissingOrMistypedSessionId() {
