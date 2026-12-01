@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepares an Ubuntu 24.04 machine, as root or a user with passwordless sudo, to run Zoonk: Node.js
 # and pnpm from .tool-versions, PostgreSQL 18 from apt.postgresql.org as a service, the dependencies,
-# Playwright's Chromium and the local databases. Safe to rerun; `start.sh` is the per-session part.
+# Playwright's Chromium, FFmpeg and the local databases. Safe to rerun; `start.sh` is the per-session part.
 set -euo pipefail
 
 # shellcheck source=scripts/cloud/start.sh
@@ -169,6 +169,21 @@ install_browser() {
   pnpm exec playwright install --with-deps chromium
 }
 
+# `pnpm pr:capture --video` saves MP4 with it, which iPhone and iPad apps play, and WebM without.
+install_ffmpeg() {
+  if command -v ffmpeg > /dev/null; then
+    return
+  fi
+
+  as_root apt-get update -qq
+  as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+}
+
+install_browser_and_ffmpeg() {
+  install_browser
+  install_ffmpeg
+}
+
 main() {
   if ! command -v curl > /dev/null; then
     as_root apt-get update -qq
@@ -187,11 +202,12 @@ main() {
   finish postgres
   configure_postgres
 
-  # Playwright installs Chromium's system libraries with apt, so it waits for PostgreSQL's install.
-  in_background browser install_browser
+  # Playwright installs Chromium's system libraries with apt, so it waits for PostgreSQL's install,
+  # and FFmpeg's install waits for Playwright's.
+  in_background browser-and-ffmpeg install_browser_and_ffmpeg
   step "Starting PostgreSQL and preparing the databases"
   start
-  finish browser
+  finish browser-and-ffmpeg
 
   if ! env PATH="$ORIGINAL_PATH" node --version 2>/dev/null | grep -q "^v$NODE_MAJOR\."; then
     echo "Other shells may still find another Node.js first: put $NODE_HOME/bin at the front of PATH."
