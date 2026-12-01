@@ -87,7 +87,6 @@ const PROGRAM_RUNTIMES = [
 ];
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["**.local"],
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   env: {

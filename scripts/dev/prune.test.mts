@@ -23,12 +23,12 @@ test("brings the proxy back while live apps still use its routes", () => {
   try {
     prunePortless({
       currentDirectory: process.cwd(),
-      environment: { PORTLESS_LAN: "1", PORTLESS_STATE_DIR: stateDirectory },
+      environment: { PORTLESS_STATE_DIR: stateDirectory },
     });
 
     expect(command.mock.calls.map(([, args]) => args)).toStrictEqual([
       ["exec", "portless", "prune"],
-      ["exec", "portless", "proxy", "start", "--skip-trust"],
+      ["exec", "portless", "proxy", "start"],
     ]);
   } finally {
     rmSync(stateDirectory, { force: true, recursive: true });
@@ -37,7 +37,7 @@ test("brings the proxy back while live apps still use its routes", () => {
 
 test("leaves the proxy stopped when only its port file is left", () => {
   const stateDirectory = mkdtempSync(join(tmpdir(), "zoonk-portless-prune-"));
-  writeFileSync(new RouteStore(stateDirectory).portFilePath, "1356");
+  writeFileSync(new RouteStore(stateDirectory).portFilePath, "1355");
   const command = vi.mocked(execFileSync).mockReturnValue(Buffer.alloc(0));
 
   try {
@@ -54,7 +54,7 @@ test("leaves the proxy stopped when only its port file is left", () => {
   }
 });
 
-test("leaves a mode without a proxy or live apps stopped", () => {
+test("skips proxy startup when there are no routes", () => {
   const stateDirectory = mkdtempSync(join(tmpdir(), "zoonk-portless-prune-"));
   const command = vi.mocked(execFileSync).mockReturnValue(Buffer.alloc(0));
 

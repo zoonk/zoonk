@@ -3,7 +3,6 @@ import { tailwindRules } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["**.local"],
   experimental: { turbopackRustReactCompiler: true },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,

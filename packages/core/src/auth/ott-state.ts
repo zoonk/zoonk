@@ -8,7 +8,6 @@ function byteToHex(byte: number): string {
   return byte.toString(HEX_RADIX).padStart(2, "0");
 }
 
-/** Unlike `randomUUID`, `getRandomValues` works on insecure LAN development origins. */
 export function createLoginState(): string {
   const randomBytes = globalThis.crypto.getRandomValues(new Uint8Array(LOGIN_STATE_BYTE_LENGTH));
 

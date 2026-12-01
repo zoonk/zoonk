@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { homedir } from "node:os";
 import { RouteStore } from "portless";
 import { getPortlessEnvironment } from "./config.mts";
 import { getPnpmCommand } from "./process.mts";
@@ -29,13 +28,8 @@ export function prunePortless({
 }
 
 if (import.meta.main) {
-  for (const lanMode of [false, true]) {
-    prunePortless({
-      currentDirectory: process.cwd(),
-      environment: {
-        ...process.env,
-        ...getPortlessEnvironment({ homeDirectory: homedir(), lanMode }),
-      },
-    });
-  }
+  prunePortless({
+    currentDirectory: process.cwd(),
+    environment: { ...process.env, ...getPortlessEnvironment() },
+  });
 }

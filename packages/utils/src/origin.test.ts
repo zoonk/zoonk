@@ -75,7 +75,7 @@ describe(getAppProtocol, () => {
   });
 
   it.each([
-    ["development", "https://api.zoonk.local:1356", "https"],
+    ["development", "https://api.zoonk.localhost:1355", "https"],
     ["development", "http://api.zoonk.localhost:1355", "http"],
     ["production", "http://api.zoonk.localhost:1355", "https"],
   ])("uses the correct protocol in %s with Portless URL %s", (environment, url, expected) => {
@@ -102,13 +102,7 @@ describe(getAllowedHosts, () => {
     vi.stubEnv("NODE_ENV", "development");
 
     expect(getAllowedHosts()).toStrictEqual(
-      expect.arrayContaining([
-        "localhost:*",
-        "*.localhost",
-        "*.localhost:*",
-        "*.local",
-        "*.local:*",
-      ]),
+      expect.arrayContaining(["localhost:*", "*.localhost", "*.localhost:*"]),
     );
   });
 
@@ -124,13 +118,7 @@ describe(getAllowedHosts, () => {
     vi.stubEnv("E2E_TESTING", "false");
 
     expect(getAllowedHosts()).not.toStrictEqual(
-      expect.arrayContaining([
-        "localhost:*",
-        "*.localhost",
-        "*.localhost:*",
-        "*.local",
-        "*.local:*",
-      ]),
+      expect.arrayContaining(["localhost:*", "*.localhost", "*.localhost:*"]),
     );
   });
 
@@ -154,12 +142,7 @@ describe(getDevelopmentTrustedOrigins, () => {
     vi.stubEnv("NODE_ENV", "development");
 
     expect(getDevelopmentTrustedOrigins()).toStrictEqual(
-      expect.arrayContaining([
-        "http://*.localhost:*",
-        "https://*.localhost:*",
-        "http://*.local:*",
-        "https://*.local:*",
-      ]),
+      expect.arrayContaining(["http://*.localhost:*", "https://*.localhost:*"]),
     );
   });
 
@@ -242,11 +225,11 @@ describe(isCorsAllowedOrigin, () => {
   });
 
   describe("Portless hosts", () => {
-    it("allows named localhost and LAN origins in development", () => {
+    it("trusts only named localhost origins among local domains in development", () => {
       expect(isCorsAllowedOrigin("http://main.zoonk.localhost:1355")).toBe(true);
       expect(isCorsAllowedOrigin("https://api.zoonk.localhost")).toBe(true);
-      expect(isCorsAllowedOrigin("http://main.zoonk.wills-mac-studio.local:1356")).toBe(true);
-      expect(isCorsAllowedOrigin("https://api.zoonk.wills-mac-studio.local")).toBe(true);
+      expect(isCorsAllowedOrigin("http://main.zoonk.device.local:1355")).toBe(false);
+      expect(isCorsAllowedOrigin("https://api.zoonk.device.local")).toBe(false);
     });
 
     it("rejects malformed origins that resemble Portless hosts", () => {
@@ -262,7 +245,7 @@ describe(isCorsAllowedOrigin, () => {
         vi.stubEnv("VERCEL_ENV", environment);
         vi.stubEnv("E2E_TESTING", "false");
         expect(isCorsAllowedOrigin("http://main.zoonk.localhost:1355")).toBe(false);
-        expect(isCorsAllowedOrigin("http://main.zoonk.wills-mac-studio.local:1356")).toBe(false);
+        expect(isCorsAllowedOrigin("http://main.zoonk.device.local:1355")).toBe(false);
       },
     );
   });

@@ -53,7 +53,6 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
 }));
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["**.local"],
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
