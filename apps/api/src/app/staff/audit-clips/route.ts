@@ -18,6 +18,8 @@ export const POST = withApiErrorBoundary(async (request: Request) => {
         { status: httpStatus.accepted },
       );
     case "busy":
+      await runClipAuditLanes(result.job.id);
+
       return createErrorResponse({
         code: "BUSY",
         details: { job: result.job },

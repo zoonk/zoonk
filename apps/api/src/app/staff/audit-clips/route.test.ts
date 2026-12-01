@@ -1,7 +1,8 @@
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { start } from "workflow/api";
 import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { staffRequest } from "../_test-utils/requests";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
@@ -41,6 +42,38 @@ describe("staff clip audit authority", () => {
     await expect(call({ kind: input.kind, voicedBefore: input.cutoff })).resolves.toMatchObject({
       status: 400,
     });
+  });
+
+  it("restarts the admitted audit when another proposer is told the job is busy", async () => {
+    const proposer = await userFixture({ role: "admin" });
+
+    const job = await prisma.staffJob.create({
+      data: {
+        items: { create: { position: 0, targetId: crypto.randomUUID() } },
+        key: "words:2000-01-01T00:00:00.000Z",
+        kind: "clipAudit",
+        proposerId: proposer.id,
+      },
+    });
+
+    try {
+      await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
+      vi.mocked(start).mockResolvedValue({ runId: "restarted-audit-lane" } as never);
+      const response = await call();
+      expect(response.status).toBe(409);
+
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: "BUSY", details: { job: { id: job.id } } },
+      });
+
+      expect(start).toHaveBeenCalledExactlyOnceWith(
+        expect.any(Function),
+        [{ jobId: job.id, lane: 0 }],
+        { experimental_hook: { token: `clip-audit:${job.id}:lane:0` } },
+      );
+    } finally {
+      await prisma.staffJob.delete({ where: { id: job.id } });
+    }
   });
 
   it.each([
