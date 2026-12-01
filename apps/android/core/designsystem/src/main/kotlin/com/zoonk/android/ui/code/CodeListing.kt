@@ -624,7 +624,13 @@ fun CodeBlock(
     modifier: Modifier = Modifier,
 ) {
     if (isProgramOutputLanguage(language)) {
-        ProgramOutput(code, modifier)
+        ProgramOutput(
+            code,
+            modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
+                .padding(horizontal = PANEL_PADDING, vertical = PANEL_PADDING_Y),
+        )
     } else {
         CodeListing(code, language, stringResource(R.string.richtext_code), modifier, CodeFrameVariant.Panel)
     }

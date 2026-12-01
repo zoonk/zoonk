@@ -28,7 +28,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.android.feature.player.steps.LessonStepVisual
 import com.zoonk.android.feature.player.steps.count
-import com.zoonk.android.ui.code.ProgramOutput
+import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.isProgramOutputLanguage
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -135,7 +135,7 @@ private fun WorkedExampleRecap(
         if (output == null) {
             RichInlineText(text = worked.result, mark = mark, style = style)
         } else {
-            ProgramOutput(output.code, Modifier.fillMaxWidth())
+            CodeBlock(output.code, output.language)
         }
     }
 

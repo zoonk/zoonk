@@ -580,6 +580,10 @@ describe("a code runner in a language our servers run", () => {
       expect(expectedBox.top).toBeGreaterThan(printedBox.bottom);
       expect(rangeWidth(printedValue)).toBeLessThanOrEqual(printedBox.width);
       expect(rangeWidth(expectedValue)).toBeLessThanOrEqual(expectedBox.width);
+      expect(printedValue.scrollWidth).toBeLessThanOrEqual(printedValue.clientWidth);
+      expect(expectedValue.scrollWidth).toBeLessThanOrEqual(expectedValue.clientWidth);
+      expect(printedBox.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+      expect(expectedBox.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     });
 
     it("holds the recap above feedback and preserves the example’s printed lines", async () => {

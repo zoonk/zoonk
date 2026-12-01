@@ -32,6 +32,6 @@ fun ProgramOutput(
         text = output,
         modifier = modifier,
         color = color,
-        style = MaterialTheme.zoonkType.code.copy(textDirection = TextDirection.ContentOrLtr),
+        style = MaterialTheme.zoonkType.code.copy(textDirection = TextDirection.Ltr),
     )
 }
