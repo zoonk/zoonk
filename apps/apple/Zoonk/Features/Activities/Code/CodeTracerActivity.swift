@@ -199,7 +199,8 @@ private struct CodeTracerCanvas: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: name)
           .typeStyle(.data)
-          .foregroundStyle(changed ? AnyShapeStyle(.vizHighlight) : AnyShapeStyle(.mutedForeground))
+          .foregroundStyle(
+            changed ? AnyShapeStyle(.vizHighlightText) : AnyShapeStyle(.mutedForeground))
 
         FlowLayout(spacing: 4, alignment: .firstTextBaseline) {
           if changed, let previous {
@@ -208,7 +209,7 @@ private struct CodeTracerCanvas: View {
               comment: "A variable's value before it changed"
             )
             .typeStyle(.data)
-            .foregroundStyle(.vizHighlight)
+            .foregroundStyle(.vizHighlightText)
           }
 
           if let value {

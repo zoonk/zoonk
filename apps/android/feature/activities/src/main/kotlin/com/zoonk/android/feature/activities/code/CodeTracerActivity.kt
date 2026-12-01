@@ -178,6 +178,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
 private fun TracerVariables(values: List<WatchedValue>) {
     val colors = MaterialTheme.colorScheme
     val highlight = MaterialTheme.zoonk.vizHighlight
+    val highlightText = MaterialTheme.zoonk.vizHighlightText
     val mono = GeistMono
     val label = stringResource(R.string.activities_code_variables)
     FlowRow(
@@ -197,7 +198,7 @@ private fun TracerVariables(values: List<WatchedValue>) {
             ) {
                 Text(
                     item.name,
-                    color = if (item.changed) highlight else colors.onSurfaceVariant,
+                    color = if (item.changed) highlightText else colors.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = mono, hyphens = Hyphens.None),
                 )
                 val value = item.value
@@ -209,7 +210,7 @@ private fun TracerVariables(values: List<WatchedValue>) {
                     val wasStyle =
                         MaterialTheme.typography.labelSmall
                             .toSpanStyle()
-                            .copy(color = highlight, fontFamily = mono)
+                            .copy(color = highlightText, fontFamily = mono)
                     Text(
                         buildAnnotatedString {
                             was?.let { withStyle(wasStyle) { append("$it ") } }

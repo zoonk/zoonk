@@ -24,14 +24,14 @@ export function TracerVariables({ values }: { values: readonly WatchedValue[] })
           <dt
             className={cn(
               "text-xs wrap-break-word",
-              item.changed ? "text-viz-highlight" : "text-muted-foreground",
+              item.changed ? "text-viz-highlight-text" : "text-muted-foreground",
             )}
           >
             {item.name}
           </dt>
           <dd className="text-base font-semibold wrap-break-word tabular-nums">
             {item.changed && item.previous !== null && (
-              <span className="text-viz-highlight mr-1 text-xs font-normal">
+              <span className="text-viz-highlight-text mr-1 text-xs font-normal">
                 {t("{value} →", { value: item.previous })}
               </span>
             )}
