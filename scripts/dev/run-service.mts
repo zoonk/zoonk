@@ -18,7 +18,6 @@ if (!serviceName) {
 }
 
 const currentDirectory = process.cwd();
-const lanMode = process.argv.includes("--lan") || process.env.PORTLESS_LAN === "1";
 
 /**
  * The service stops with the `pnpm dev` or `pnpm start` that launched its stack, and with this
@@ -29,7 +28,7 @@ const launcherPids = stackLauncherPid ? [Number(stackLauncherPid), process.pid] 
 
 const environment = {
   ...process.env,
-  ...getPortlessEnvironment({ homeDirectory: homedir(), lanMode }),
+  ...getPortlessEnvironment(),
   ...getStopWithLauncherEnvironment({ environment: process.env, launcherPids }),
 };
 

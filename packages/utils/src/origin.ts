@@ -73,13 +73,7 @@ export function buildAuthLoginUrl({
 
 const ZOONK_DOMAINS = ["zoonk.com", "zoonk.dev"];
 
-const LOCAL_DEVELOPMENT_HOSTS = [
-  "localhost:*",
-  "*.localhost",
-  "*.localhost:*",
-  "*.local",
-  "*.local:*",
-];
+const LOCAL_DEVELOPMENT_HOSTS = ["localhost:*", "*.localhost", "*.localhost:*"];
 
 export function getAllowedHosts(): string[] {
   return [
@@ -104,7 +98,7 @@ function isDomainOrSubdomain(hostname: string, domain: string): boolean {
 }
 
 function isLocalDevelopmentHostname(hostname: string): boolean {
-  return hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local");
+  return hostname === "localhost" || hostname.endsWith(".localhost");
 }
 
 export function getDevelopmentTrustedOrigins(): string[] {

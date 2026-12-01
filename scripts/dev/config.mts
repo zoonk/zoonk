@@ -58,10 +58,7 @@ export function getServiceName({
 
 export function getServiceUrl({
   currentDirectory,
-  environment = {
-    ...process.env,
-    ...getPortlessEnvironment({ homeDirectory: homedir(), lanMode: false }),
-  },
+  environment = { ...process.env, ...getPortlessEnvironment() },
   projectName = getProjectName({ currentDirectory, environment }),
   serviceName,
 }: {
@@ -80,22 +77,12 @@ export function getServiceUrl({
   }).trim();
 }
 
-/**
- * LAN mode keeps separate state, so device testing never reconfigures another agent's localhost
- * proxy.
- */
-export function getPortlessEnvironment({
-  homeDirectory,
-  lanMode,
-}: {
-  homeDirectory: string;
-  lanMode: boolean;
-}) {
+export function getPortlessEnvironment() {
   return {
-    PORTLESS_HTTPS: lanMode ? "1" : "0",
-    PORTLESS_LAN: lanMode ? "1" : "0",
-    PORTLESS_PORT: lanMode ? "1356" : "1355",
-    PORTLESS_STATE_DIR: join(homeDirectory, lanMode ? ".portless-zoonk-lan" : ".portless-zoonk"),
+    PORTLESS_HTTPS: "0",
+    PORTLESS_LAN: "0",
+    PORTLESS_PORT: "1355",
+    PORTLESS_STATE_DIR: join(homedir(), ".portless-zoonk"),
     PORTLESS_SYNC_HOSTS: "0",
   };
 }

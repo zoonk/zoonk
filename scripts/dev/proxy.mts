@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
   closeSync,
-  existsSync,
   fstatSync,
   openSync,
   readFileSync,
@@ -11,7 +10,6 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RouteStore } from "portless";
 import { z } from "zod";
 import { getPnpmCommand } from "./process.mts";
 
@@ -118,7 +116,6 @@ export function startProxy({
 }): void {
   const pnpmCommand = getPnpmCommand(environment);
   const stateDirectory = String(environment.PORTLESS_STATE_DIR);
-  const lanMode = environment.PORTLESS_LAN === "1";
 
   try {
     trimProxyLog(join(stateDirectory, "proxy.log"));
@@ -127,29 +124,15 @@ export function startProxy({
     process.stderr.write(`Couldn't trim the proxy log: ${String(error)}\n`);
   }
 
-  const portless = (command: string, ...args: string[]) =>
-    execFileSync(
-      pnpmCommand.command,
-      [...pnpmCommand.args, "exec", "portless", "proxy", command, ...args],
-      { cwd: currentDirectory, env: environment, stdio: ["ignore", "ignore", "inherit"] },
-    );
-
-  const start = () => (lanMode ? portless("start", "--skip-trust") : portless("start"));
-
-  if (
-    lanMode &&
-    getRunningProxyVersion(stateDirectory) &&
-    !existsSync(join(stateDirectory, "proxy.tls"))
-  ) {
-    if (new RouteStore(stateDirectory).loadRoutes().length > 0) {
-      throw new Error("The LAN proxy is still serving HTTP. Stop the other LAN stacks and retry.");
-    }
-
-    portless("stop");
-  }
+  const portless = (command: string) =>
+    execFileSync(pnpmCommand.command, [...pnpmCommand.args, "exec", "portless", "proxy", command], {
+      cwd: currentDirectory,
+      env: environment,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
 
   // Check the version after starting, so it is the proxy that won any concurrent start.
-  start();
+  portless("start");
 
   const proxyVersion = getRunningProxyVersion(stateDirectory);
 
@@ -163,6 +146,6 @@ export function startProxy({
     );
 
     portless("stop");
-    start();
+    portless("start");
   }
 }

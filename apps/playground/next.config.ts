@@ -4,7 +4,6 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 /** A local tool for developers: it's never deployed, so it has no auth and no image hosts. */
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["**.local"],
   cacheComponents: true,
   experimental: { turbopackRustReactCompiler: true, typedEnv: true },
   pageExtensions: ["ts", "tsx"],

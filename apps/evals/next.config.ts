@@ -2,7 +2,6 @@ import { tailwindRules } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["**.local"],
   cacheComponents: true,
   experimental: { turbopackRustReactCompiler: true, typedEnv: true },
   images: {

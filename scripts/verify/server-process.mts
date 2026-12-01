@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getPortlessEnvironment } from "../dev/config.mts";
 import { getPnpmCommand } from "../dev/process.mts";
@@ -40,7 +39,7 @@ function findPortlessPort(url: URL): string | undefined {
 
   const routes = read(pnpm.command, [...pnpm.args, "exec", "portless", "list"], {
     ...process.env,
-    ...getPortlessEnvironment({ homeDirectory: homedir(), lanMode: false }),
+    ...getPortlessEnvironment(),
   });
 
   const route = routes.split("\n").find((line) => line.trim().startsWith(`${url.origin} `));
