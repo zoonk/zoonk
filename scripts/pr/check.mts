@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { extname, resolve } from "node:path";
 import { type JudgedAlignment, readJudgedAlignment } from "./alignment-report.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
 import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
@@ -194,6 +194,10 @@ async function pictureProblems({
 
   if (!existsSync(picture)) {
     return { entries: [], problems: [{ kind: "missing", picture }] };
+  }
+
+  if (extname(picture).toLowerCase() === ".webm") {
+    return { entries: [], problems: [{ kind: "webm", picture }] };
   }
 
   const sha256 = await sha256File(picture);

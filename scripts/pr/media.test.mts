@@ -21,7 +21,7 @@ function shot(name: string, viewport: "laptop" | "phone" = "phone"): CaptureItem
   return { ...FACTS, file: `${viewport}/light/${name}.png`, kind: "shot", name, viewport };
 }
 
-const VIDEO: CaptureItem = { ...FACTS, file: "phone/light.webm", kind: "video", viewport: "phone" };
+const VIDEO: CaptureItem = { ...FACTS, file: "phone/light.mp4", kind: "video", viewport: "phone" };
 
 const SIDES = {
   after: [shot("today"), shot("plan"), shot("today", "laptop"), VIDEO],
@@ -57,7 +57,7 @@ describe("the before-and-after section", () => {
 
     assert.match(
       markdown,
-      /\*\*Before\*\*\n\n!\[\]\(tmp\/pr-media\/before\/phone\/light\.webm\)\n\n\*\*After\*\*\n\n!\[\]\(tmp\/pr-media\/after\/phone\/light\.webm\)\n\n<\/details>/u,
+      /\*\*Before\*\*\n\n!\[\]\(tmp\/pr-media\/before\/phone\/light\.mp4\)\n\n\*\*After\*\*\n\n!\[\]\(tmp\/pr-media\/after\/phone\/light\.mp4\)\n\n<\/details>/u,
     );
   });
 
@@ -75,8 +75,8 @@ describe("the before-and-after section", () => {
       "tmp/pr-media/after/phone/light/today.png",
       "tmp/pr-media/before/laptop/light/today.png",
       "tmp/pr-media/after/laptop/light/today.png",
-      "tmp/pr-media/before/phone/light.webm",
-      "tmp/pr-media/after/phone/light.webm",
+      "tmp/pr-media/before/phone/light.mp4",
+      "tmp/pr-media/after/phone/light.mp4",
     ]);
   });
 

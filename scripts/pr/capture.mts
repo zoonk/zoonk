@@ -12,7 +12,7 @@ import { readBuildInputs } from "./inputs.mts";
 import { SIDES, buildOf } from "./media.mts";
 import { capturePersonaWait } from "./persona-wait.mts";
 import { readCheckoutBuild, sha256Text } from "./provenance.mts";
-import { type Steps, captureSide, visitPaths } from "./record.mts";
+import { type Steps, assertFfmpeg, captureSide, visitPaths } from "./record.mts";
 import { writeSection } from "./section.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -32,7 +32,7 @@ unresolved. zoonk-commit's "Show the change" says when and how.
                       visiting paths; shot(name, { settle: false }) shoots without waiting
   --wait              replay a running generation for the single path from dev:persona
                       --state plan-building or --state lesson-writing (requires --email)
-  --video             also record each screen while it runs
+  --video             also record each screen while it runs, as an MP4 (needs FFmpeg)
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})
   --schemes <list>    light by default (light, dark)
   --app <name>        the app to capture: main by default, or another such as api or admin
@@ -88,6 +88,10 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
   }
 
   assertBrowserLaunchAllowed();
+
+  if (values.video) {
+    await assertFfmpeg();
+  }
 
   const out = resolve(values.out);
 

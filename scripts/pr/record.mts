@@ -1,6 +1,8 @@
 /* oxlint-disable no-await-in-loop -- One screen at a time: steps may change the learner's state. */
+import { execFile } from "node:child_process";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, posix } from "node:path";
+import { promisify } from "node:util";
 import {
   type Browser,
   type BrowserContextOptions,
@@ -27,6 +29,29 @@ import {
 import { type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
 
 const DEFAULT_TEXT_PX = 16;
+
+const run = promisify(execFile);
+
+/** Run before any steps, since they can change a learner's state for a recording that can't be saved. */
+export async function assertFfmpeg(): Promise<void> {
+  await run("ffmpeg", ["-version"]).catch((error: unknown) => {
+    throw new Error(
+      "--video needs FFmpeg to save each recording as an MP4 (on macOS: brew install ffmpeg).",
+      { cause: error },
+    );
+  });
+}
+
+/**
+ * Playwright records only WebM, which Apple's native players can't open, so the video wouldn't play
+ * in iPhone and iPad apps that show a PR. H.264 in MP4 plays everywhere.
+ */
+async function saveAsMp4(recording: string): Promise<void> {
+  const webm = `${recording}.webm`;
+  const h264 = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
+  await run("ffmpeg", ["-v", "error", "-y", "-i", webm, "-an", ...h264, `${recording}.mp4`]);
+  await rm(webm);
+}
 
 /**
  * Waits until the page stops changing, unless `settle` is false, as for a loading state.
@@ -208,7 +233,7 @@ async function captureScreen({
     await steps({ page, scheme, shot, viewport });
 
     if (video) {
-      items.push({ ...(await describe()), file: `${screen}.webm`, kind: "video" });
+      items.push({ ...(await describe()), file: `${screen}.mp4`, kind: "video" });
     }
   } finally {
     if (video) {
@@ -216,6 +241,10 @@ async function captureScreen({
     }
 
     await context.close();
+  }
+
+  if (video) {
+    await saveAsMp4(join(folder, screen));
   }
 
   return { captures, items };
