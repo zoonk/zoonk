@@ -13,7 +13,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clonePersona, createPersona } from "./personas";
-import { findTestLearners, removeTestLearner } from "./test-learners";
+import { countTestLeftovers, findTestLearners, removeTestLearner } from "./test-learners";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
@@ -435,6 +435,18 @@ describe("persona command", () => {
 
       expect([users, goals, attempts, events, sessions, skills]).toStrictEqual([0, 0, 0, 0, 0, 0]);
       expect(seeded).toBe(1);
+    });
+
+    it("leaves a running mock's own questions until removing its copy frees them", async () => {
+      const { email, userId } = await createPersona({ name: "ana", state: "mock-in-progress" });
+      const held = await prisma.mockItemUse.count({ where: { userId } });
+      const before = await countTestLeftovers();
+
+      await removeTestLearner({ email, id: userId, name: "Ana" });
+      const after = await countTestLeftovers();
+
+      expect(held).toBeGreaterThan(0);
+      expect(after.mockQuestions - before.mockQuestions).toBe(held);
     });
   });
 

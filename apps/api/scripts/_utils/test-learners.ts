@@ -62,7 +62,8 @@ export async function countSharedLibrary() {
   return { courses, lessons, skills };
 }
 
-const COPY_MOCK_QUESTIONS = { runId: SEEDED_MOCK_RUN_ID };
+/** A question a kept learner's sitting still holds stays, or that sitting couldn't load it. */
+const COPY_MOCK_QUESTIONS = { mockUses: { none: {} }, runId: SEEDED_MOCK_RUN_ID };
 
 /** On the local database, every one of these rows is a test's. */
 export async function countTestLeftovers() {
