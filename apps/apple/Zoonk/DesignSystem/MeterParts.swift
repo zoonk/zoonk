@@ -9,8 +9,8 @@ struct MeterParts: View {
       case color(Color)
       /// The track, filled in `color` from its start this far (0 to 1).
       case share(Double, color: Color = .success)
-      /// Main's current phase on the roadmap: the track, faintly filled this far (0 to 1).
-      case currentPhase(Double)
+      /// A roadmap phase, with a visible minimum when any of it is complete.
+      case phase(Double, current: Bool)
     }
 
     var weight = 1.0
@@ -64,9 +64,10 @@ struct MeterParts: View {
         case .share(let filled, let color):
           fill(
             rect, share: filled, with: color, track: !part.ringed, radius: radius, in: context)
-        case .currentPhase(let filled):
+        case .phase(let filled, let current):
           fill(
-            rect, share: filled, with: .success.opacity(0.3), track: !part.ringed, radius: radius,
+            rect, share: filled, with: current ? .success.opacity(0.3) : .success,
+            track: !part.ringed, radius: radius,
             rounded: true, in: context)
         }
 

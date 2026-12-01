@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
@@ -37,6 +38,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimateAnyOf1
@@ -199,6 +201,10 @@ internal fun OutlineZone(
     val key = "zone:$title"
     val open = disclosures.isOpen(key, openByDefault)
     val state = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+    val wideLesson =
+        closedSummary == null &&
+            windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val stackedLesson = closedSummary == null && !wideLesson
 
     Column {
         HorizontalDivider()
@@ -218,10 +224,12 @@ internal fun OutlineZone(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (wideLesson) Arrangement.SpaceBetween else Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
+                    maxItemsInEachRow = if (stackedLesson) 1 else Int.MAX_VALUE,
                 ) {
                     Row(
-                        modifier = Modifier.padding(end = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
