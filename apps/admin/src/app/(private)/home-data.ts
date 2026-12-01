@@ -8,8 +8,9 @@ import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getLearningTimeTrend } from "@/data/stats/get-learning-time-trend";
 import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
 
 export type AttentionItem = {
@@ -127,7 +128,9 @@ function halves(daily: number[]): WeekNumber {
  * since someone who studied on three days is one learner.
  */
 export async function loadWeek(now: Date) {
-  const end = new Date(toUTCMidnight(now).getTime() - 1);
+  // Progress is keyed by learner-local date. Close each date after it ends in UTC−12.
+  const lastLocalMidnight = getDateInTimeZone({ date: now, timeZone: "Etc/GMT+12" });
+  const end = new Date(lastLocalMidnight.getTime() - 1);
 
   const { currentPeriodStart, previousPeriodStart } = getRollingUtcDateWindowStarts({
     days: WEEK_DAYS,

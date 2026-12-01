@@ -23,9 +23,10 @@ import Link from "next/link";
 function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: UserGoal }) {
   const title = <span className="text-sm font-medium">{goal.title}</span>;
 
-  const goalKind = goal.targetLanguage
-    ? `Learn ${languageName(goal.targetLanguage)}`
-    : `${toWords(goal.kind)} goal`;
+  const goalKind =
+    goal.kind === "language" && goal.targetLanguage
+      ? `Learn ${languageName(goal.targetLanguage)}`
+      : `${toWords(goal.kind)} goal`;
 
   return (
     <li className="flex flex-col gap-2.5 py-3.5">
