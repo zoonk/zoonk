@@ -28,16 +28,24 @@ async function scopeGuestSeed({ learner, prisma, userId }: Omit<LearnerScope, "l
     return learner;
   }
 
+  const id = learnerGoalId(learner, learner.goal);
+
   const legacyGoal = await prisma.goal.findUnique({
     select: { activeProfile: { select: { userId: true } }, userId: true },
-    where: { id: learnerGoalId(learner, learner.goal) },
+    where: { id },
   });
 
-  if (
-    legacyGoal?.userId === userId &&
-    (!legacyGoal.activeProfile || legacyGoal.activeProfile.userId === userId)
-  ) {
-    return learner;
+  if (legacyGoal?.userId === userId) {
+    const activeOwner = legacyGoal.activeProfile?.userId;
+
+    if (!activeOwner || activeOwner === userId) {
+      return learner;
+    }
+
+    await prisma.goal.updateMany({
+      data: { userId: activeOwner },
+      where: { activeProfile: { userId: activeOwner }, id, userId },
+    });
   }
 
   return {

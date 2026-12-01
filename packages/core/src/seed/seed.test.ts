@@ -1,11 +1,14 @@
 import { prisma } from "@zoonk/db";
 import { SEED_PERSONA_NAMES } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { after } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { guest } from "../../../db/src/prisma/seed/learners/personas/guest";
+import { learnerGoalId } from "../../../db/src/prisma/seed/learners/write-goal";
 import { writeLearner } from "../../../db/src/prisma/seed/learners/write-learner";
 import { session as sessionBoundary } from "../_test-utils/test-boundaries";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
@@ -70,6 +73,30 @@ describe("seeded guest", () => {
     await expect(prisma.attempt.count({ where: { userId: account.id } })).resolves.toBe(
       guest.attempts.length,
     );
+  });
+
+  it("returns a goal taken by a previous failed reseed to the account that still has it active", async () => {
+    const key = crypto.randomUUID();
+    const learner = { ...guest, email: `seed-guest-${key}@zoonk.test`, key };
+
+    const [anonymous, account] = await Promise.all([
+      userFixture({ email: learner.email, isAnonymous: true }),
+      userFixture(),
+    ]);
+
+    const previous = await goalFixture({
+      id: learnerGoalId(learner, learner.goal),
+      userId: anonymous.id,
+    });
+
+    await learningProfileFixture({ activeGoalId: previous.id, userId: account.id });
+    const seeded = await writeLearner({ learner, now: FRIDAY, prisma });
+
+    expect(seeded.goalId).not.toBe(previous.id);
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: previous.id } }),
+    ).resolves.toMatchObject({ userId: account.id });
   });
 });
 
