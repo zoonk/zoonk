@@ -5,6 +5,7 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type ListeningPart,
+  // oxlint-disable-next-line zoonk/no-current-prompt-version -- Keys one recording's scratch parts, kept a week so a retry skips them; never a stored clip. A retry after a voice change re-records, so one clip never mixes two voicings.
   getListeningVoicePromptVersion,
   voiceListeningPart,
 } from "@zoonk/ai/tasks/audio/voice-listening-script";

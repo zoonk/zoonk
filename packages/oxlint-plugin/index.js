@@ -1,6 +1,7 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
+import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
 import noGetExtractedInPromise from "./rules/no-get-extracted-in-promise.js";
@@ -27,6 +28,7 @@ export default eslintCompatPlugin({
   rules: {
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
+    "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,
     "no-get-extracted-in-promise": noGetExtractedInPromise,

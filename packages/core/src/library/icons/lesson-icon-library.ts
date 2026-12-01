@@ -3,6 +3,7 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type IconCandidate } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
+  // oxlint-disable-next-line zoonk/no-current-prompt-version -- Labels a new icon with the style that drew it; no lookup reads it.
   LESSON_ICON_STYLE_VERSION,
   generateLessonIconImage,
 } from "@zoonk/ai/tasks/icons/lesson-icon-image";

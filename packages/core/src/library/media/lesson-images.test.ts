@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+// oxlint-disable-next-line zoonk/no-current-prompt-version -- Asserts the label a new picture gets.
 import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";

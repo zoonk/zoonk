@@ -78,6 +78,20 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
+      'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',
+    ],
+    good: [
+      'import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'import { type TaskProvenance } from "@zoonk/ai/provenance/task-provenance";',
+      'import type { PromptVersion } from "@zoonk/ai/versions";',
+      'import { findLearnerVersion } from "./learner-lesson-versions";',
+    ],
+    rule: "no-current-prompt-version",
+  },
+  {
+    bad: [
       'export const A = <div role="dialog" />;',
       'export const B = <section role={"alertdialog"} />;',
     ],
