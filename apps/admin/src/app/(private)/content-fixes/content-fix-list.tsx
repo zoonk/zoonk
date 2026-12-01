@@ -17,15 +17,15 @@ type SearchParams = PageProps<"/content-fixes">["searchParams"];
 
 const WAITING_COLUMNS: AdminTableColumn[] = [
   { label: "Fix", twoLines: true },
-  { label: "Proposed by", size: "wide" },
-  { align: "right", label: "Proposed" },
+  { label: "Proposed by", phone: "hide", size: "wide" },
+  { align: "right", label: "Proposed", phone: "fact" },
 ];
 
 const DECIDED_COLUMNS: AdminTableColumn[] = [
   { label: "Fix", twoLines: true },
-  { label: "Decision", size: "wide" },
-  { label: "Decided by", size: "wide" },
-  { align: "right", label: "Decided" },
+  { label: "Decision", phone: "fact", size: "wide" },
+  { label: "Decided by", phone: "hide", size: "wide" },
+  { align: "right", label: "Decided", phone: "fact" },
 ];
 
 async function readView(searchParams: SearchParams): Promise<"decided" | "waiting"> {

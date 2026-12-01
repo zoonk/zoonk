@@ -33,6 +33,7 @@ export function SourceRow({ source }: { source: ListedSource }) {
       <TableCell>{capitalize(source.kind)}</TableCell>
       <TableCell>{formatDate(source.fetchedAt)}</TableCell>
       <TableCell>
+        {source.validUntil ? <span className="md:hidden">Until </span> : null}
         <AdminCheckDate date={source.validUntil} emptyLabel="—" kind="valid-until" />
       </TableCell>
       <TableCell>{usedBy(source._count) || "—"}</TableCell>

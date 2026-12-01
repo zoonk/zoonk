@@ -1,4 +1,5 @@
 import { AdminNameCell } from "@/components/admin-name-cell";
+import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type ItemAnswerStats, getItemAccuracy } from "@/data/items/get-item-answer-stats";
 import { type ListedItem } from "@/data/items/list-items";
@@ -22,10 +23,7 @@ export function ItemRow({ answerStats, item }: { answerStats: ItemAnswerStats; i
         <span className="line-clamp-2">{item.skill.name}</span>
       </TableCell>
       <TableCell>{ITEM_FORMAT_LABELS[item.format]}</TableCell>
-      <TableCell numeric>
-        <span className="sr-only">Answers: </span>
-        {answerStats.attempts.toLocaleString("en")}
-      </TableCell>
+      <AdminTableCount count={answerStats.attempts} one="answer" />
       {answerStats.attempts > 0 ? (
         <TableCell numeric>{formatPercent(getItemAccuracy(answerStats))}</TableCell>
       ) : (

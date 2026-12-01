@@ -1,5 +1,6 @@
 import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminNameCell } from "@/components/admin-name-cell";
+import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type ListedExam } from "@/data/exams/list-exams";
 import { countryName } from "@/lib/country-name";
@@ -20,7 +21,7 @@ export function ExamRow({ exam }: { exam: ListedExam }) {
       />
       <TableCell>{countryName(exam.country)}</TableCell>
       <TableCell className="text-right">{formatExamDate(exam.examDate)}</TableCell>
-      <TableCell numeric>{exam._count.goals.toLocaleString("en")}</TableCell>
+      <AdminTableCount count={exam._count.goals} one="goal" />
       <TableCell>
         <AdminCheckDate date={exam.nextCheckAt} emptyLabel="—" kind="next-check" />
       </TableCell>

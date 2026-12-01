@@ -10,10 +10,10 @@ import { ExamRow } from "./exam-row";
 
 const columns: AdminTableColumn[] = [
   { label: "Exam", twoLines: true },
-  { label: "Country", size: "wide" },
-  { align: "right", label: "Exam date" },
-  { align: "right", label: "Goals" },
-  { align: "right", label: "Next check", size: "text" },
+  { label: "Country", phone: "hide", size: "wide" },
+  { align: "right", label: "Exam date", phone: "fact" },
+  { align: "right", label: "Goals", phone: "fact" },
+  { align: "right", label: "Next check", phone: "hide", size: "text" },
 ];
 
 export async function ExamList({ searchParams }: Pick<PageProps<"/exams">, "searchParams">) {

@@ -3,7 +3,7 @@ const userSorts = [defaultUserSort, "brain-power"] as const;
 
 export type UserSort = (typeof userSorts)[number];
 
-export function parseUserSort(value: string | string[] | undefined): UserSort {
+export function parseUserSort(value?: string | string[]): UserSort {
   const sort = Array.isArray(value) ? value[0] : value;
 
   return isUserSort(sort) ? sort : defaultUserSort;

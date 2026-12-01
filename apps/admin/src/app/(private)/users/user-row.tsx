@@ -1,3 +1,4 @@
+import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
 import { StateMark } from "@/components/state-mark";
@@ -22,10 +23,11 @@ export function UserRow({
         )}
       </TableCell>
 
-      <TableCell numeric>
-        <span className="sr-only">Brain Power: </span>
-        {Number(user.progress?.totalBrainPower ?? 0).toLocaleString("en")}
-      </TableCell>
+      <AdminTableCount
+        count={Number(user.progress?.totalBrainPower ?? 0)}
+        many="Brain Power"
+        one="Brain Power"
+      />
 
       <TableCell className="text-muted-foreground">
         {user.progress ? formatDate(user.progress.lastActiveAt) : "Never"}

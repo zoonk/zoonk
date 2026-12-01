@@ -11,7 +11,13 @@ import { parseSearchParams } from "@/lib/parse-search-params";
 import { type UserSort, getUserSortQueryValue, parseUserSort } from "@/lib/user-sort";
 import { UserRow } from "./user-row";
 
-function userColumns({ search, sort }: { search?: string; sort?: UserSort }): AdminTableColumn[] {
+function userColumns({
+  search,
+  sort = parseUserSort(),
+}: {
+  search?: string;
+  sort?: UserSort;
+}): AdminTableColumn[] {
   const sortBy = (column: UserSort) => ({
     href: buildAdminHref({
       params: { search, sort: getUserSortQueryValue(column) },
@@ -23,9 +29,19 @@ function userColumns({ search, sort }: { search?: string; sort?: UserSort }): Ad
   return [
     { label: "User", twoLines: true },
     { label: "Plan", phone: "fact" },
-    { align: "right", label: "Brain Power", phone: "fact", sort: sortBy("brain-power") },
+    {
+      align: "right",
+      label: "Brain Power",
+      phone: sort === "brain-power" ? "fact" : "hide",
+      sort: sortBy("brain-power"),
+    },
     { align: "right", label: "Last active", phone: "hide" },
-    { align: "right", label: "Joined", phone: "hide", sort: sortBy("newest-signups") },
+    {
+      align: "right",
+      label: "Joined",
+      phone: sort === "newest-signups" ? "fact" : "hide",
+      sort: sortBy("newest-signups"),
+    },
   ];
 }
 

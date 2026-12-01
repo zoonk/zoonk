@@ -54,12 +54,12 @@ export function formatChartTick({
   }
 
   if (format === "usd") {
-    const digits = maximumFractionDigits > 0 ? Math.max(2, maximumFractionDigits) : 0;
+    const minimumFractionDigits = !compact && maximumFractionDigits > 0 ? 2 : 0;
 
     return value.toLocaleString("en", {
       currency: "USD",
-      maximumFractionDigits: digits,
-      minimumFractionDigits: Math.min(2, digits),
+      maximumFractionDigits: Math.max(minimumFractionDigits, maximumFractionDigits),
+      minimumFractionDigits,
       notation: compact ? "compact" : "standard",
       style: "currency",
     });

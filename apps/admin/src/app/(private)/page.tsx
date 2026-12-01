@@ -1,5 +1,5 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
-import { AdminSection } from "@/components/admin-section";
+import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { loadAttention, loadWeek } from "./home-data";
@@ -55,9 +55,9 @@ export default function Home() {
             anything drawn under their skeleton would jump when they load. */}
         <Suspense
           fallback={
-            <AdminSection title="Inbox and alerts">
+            <AdminSectionSkeleton>
               <AttentionTilesSkeleton />
-            </AdminSection>
+            </AdminSectionSkeleton>
           }
         >
           <HomeAttention />

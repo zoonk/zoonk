@@ -300,6 +300,23 @@ export function AdminTableColumnsSkeleton({ columns }: { columns: AdminTableColu
   );
 }
 
+export function AdminTableCount({
+  count,
+  one,
+  many = `${one}s`,
+}: {
+  count: number;
+  one: string;
+  many?: string;
+}) {
+  return (
+    <TableCell numeric>
+      {count.toLocaleString("en")}
+      <span className="text-muted-foreground font-sans md:hidden"> {count === 1 ? one : many}</span>
+    </TableCell>
+  );
+}
+
 /** What an empty list says: the search that found nothing, or that there's nothing yet. */
 export function emptyListLabel({ noun, search }: { noun: string; search?: string }): string {
   return search ? `No ${noun} match "${search}".` : `No ${noun} yet.`;

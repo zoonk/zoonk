@@ -3,6 +3,7 @@ import {
   type AdminTableColumn,
   AdminTableColumns,
   AdminTableColumnsSkeleton,
+  AdminTableCount,
   emptyListLabel,
 } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
@@ -61,10 +62,7 @@ function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
       <TableCell>
         <LessonState lesson={lesson} />
       </TableCell>
-      <TableCell numeric>
-        <span className="sr-only">Screens: </span>
-        {lesson._count.steps.toLocaleString("en")}
-      </TableCell>
+      <AdminTableCount count={lesson._count.steps} one="screen" />
       <TableCell>{formatDate(lesson.updatedAt)}</TableCell>
     </AdminTableRow>
   );
