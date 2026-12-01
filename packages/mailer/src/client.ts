@@ -12,6 +12,9 @@ const SENDERS = {
   reminders: { address: "reminders@zoonk.com", apiKeyName: "MAILER_REMINDERS_API_KEY" },
 } as const;
 
+/** RFC 2606 and RFC 6761 reserve these top-level domains, so no mail to them can arrive; sending one only bounces and hurts our sender reputation. */
+const UNDELIVERABLE_TLDS = new Set(["example", "invalid", "localhost", "test"]);
+
 type SendEmailParams = {
   to: string;
   subject: string;
@@ -42,6 +45,10 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
 
   if (!apiKey) {
     return handleMissingMailerApiKey(params);
+  }
+
+  if (isUndeliverable(to)) {
+    return { data: Response.json({ ok: true }), error: null };
   }
 
   try {
@@ -79,6 +86,12 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
   } catch (error) {
     return { data: null, error: toError(error) };
   }
+}
+
+function isUndeliverable(address: string): boolean {
+  const tld = address.trim().toLowerCase().split("@").at(-1)?.split(".").at(-1);
+
+  return Boolean(tld && UNDELIVERABLE_TLDS.has(tld));
 }
 
 /** Outside development, a missing key fails instead of logging the email, so sign-in codes never reach logs. */

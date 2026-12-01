@@ -102,6 +102,34 @@ describe("sendEmail", () => {
     expect(JSON.stringify(info.mock.calls)).not.toContain(otpBody);
   });
 
+  it("skips addresses on reserved domains that can never receive mail, and still sends the rest", async () => {
+    vi.stubEnv("MAILER_API_KEY", "hello-key");
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ok: true }));
+    const sendEmail = await getSendEmail();
+
+    const skipped = await Promise.all(
+      [
+        "walk-9f5b0fca@zoonk.test",
+        "Agent@Zoonk.TEST",
+        "a@b.example",
+        "a@b.invalid",
+        "a@localhost",
+      ].map((to) => sendEmail({ htmlBody: otpBody, subject: "Your OTP code", to })),
+    );
+
+    expect(skipped.map(({ error }) => error)).toStrictEqual([null, null, null, null, null]);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await sendEmail({
+      htmlBody: otpBody,
+      subject: "Your OTP code",
+      to: "learner@zoonk.testing.com",
+    });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("sends reminders from their own agent with custom headers, and reports a refusal's status", async () => {
     vi.stubEnv("MAILER_REMINDERS_API_KEY", "reminders-key");
 
