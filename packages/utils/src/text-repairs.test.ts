@@ -9,6 +9,14 @@ describe("lesson prose punctuation", () => {
     ["Did the loop end?.", "Did the loop end?"],
     ['It prints "Thank you!".', 'It prints "Thank you!"'],
     ["It prints `Thank you!`.", "It prints `Thank you!`"],
+    ["It prints **Thank you!**.", "It prints **Thank you!**"],
+    [
+      "Read [Did the loop end?](https://example.test/loop).",
+      "Read [Did the loop end?](https://example.test/loop)",
+    ],
+    ["**Wait...**.", "**Wait...**."],
+    ["これは文です。.", "これは文です。"],
+    ["「你好吗？」.", "「你好吗？」"],
     ["The program has stopped..\nTry again.", "The program has stopped.\nTry again."],
     [
       "Wait...\n`Thank you!.`\n```text\nThank you!.\n```",

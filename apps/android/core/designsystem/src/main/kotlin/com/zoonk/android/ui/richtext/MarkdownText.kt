@@ -127,14 +127,20 @@ internal class MarkdownDocument(
 internal fun parseMarkdown(markdown: String): MarkdownDocument {
     val (text, formulas) = takeOutFormulas(markdown)
     val root = MARKDOWN.parse(text)
-    root.accept(FormulasInCodeAsWritten(formulas))
+    root.accept(RestoreMarkdownLiterals(formulas))
     return MarkdownDocument(root, formulas)
 }
 
-private class FormulasInCodeAsWritten(
+private class RestoreMarkdownLiterals(
     private val formulas: List<MarkdownFormula>,
 ) : AbstractVisitor() {
-    private fun asWritten(code: String) = FORMULA.replace(code) { formulas[it.groupValues[1].toInt()].source }
+    private fun asWritten(text: String) =
+        FORMULA.replace(text) { match ->
+            match.groupValues[1]
+                .toIntOrNull()
+                ?.let(formulas::getOrNull)
+                ?.source ?: match.value
+        }
 
     override fun visit(code: Code) {
         code.literal = asWritten(code.literal)
@@ -146,6 +152,15 @@ private class FormulasInCodeAsWritten(
 
     override fun visit(indentedCodeBlock: IndentedCodeBlock) {
         indentedCodeBlock.literal = asWritten(indentedCodeBlock.literal)
+    }
+
+    override fun visit(link: Link) {
+        if (FORMULA.containsMatchIn(link.destination)) {
+            val source = asWritten(link.destination)
+            val parsed = MARKDOWN.parse("[link](<$source>)").firstChild?.firstChild as? Link
+            if (parsed != null) link.destination = parsed.destination
+        }
+        visitChildren(link)
     }
 }
 
@@ -253,9 +268,17 @@ private fun takeOutInline(
         if (character == '\\' && index + 1 < text.length) {
             val bracket = bracketFormula(text, index)
             if (bracket != null) {
-                if (bracket.display) output.append("\n\n").append(linePrefix(text, index))
+                val prefix = linePrefix(text, index)
+                val quote = quoteOf(prefix).trimEnd()
+                if (bracket.display) {
+                    output
+                        .append('\n')
+                        .append(quote)
+                        .append('\n')
+                        .append(prefix)
+                }
                 output.append(placeholder(formulas.size))
-                if (bracket.display) output.append("\n\n")
+                if (bracket.display) output.append('\n').append(quote)
                 formulas += bracket
                 index += bracket.source.length
                 continue
@@ -320,13 +343,14 @@ private fun bracketFormula(
     val before = linePrefix(text, start)
     val after = text.substring(end).substringBefore('\n')
     val display = delimiter == '['
-    if (display && (before.isNotBlank() || after.isNotBlank())) return null
+    if (display && (bodyOf(before).isNotBlank() || after.isNotBlank())) return null
 
-    val indent = if (display) before else ""
+    val indent = if (display) bodyOf(before) else ""
     val latex =
         text
             .substring(opener + 1, closing)
             .split('\n')
+            .mapIndexed { index, line -> if (index > 0 && display && depthOf(before) > 0) bodyOf(line) else line }
             .joinToString("\n") { it.removePrefix(indent) }
             .trim()
     if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null

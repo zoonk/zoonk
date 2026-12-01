@@ -34,14 +34,27 @@ struct TutorFormula: Equatable {
           if case .codeBlock = $0.kind { true } else { false }
         } == true
 
+      var attributes = run.attributes
+      if let link = run.link {
+        let destination = link.absoluteString.replacing(/%EE%80%80(\d+)%EE%80%81/) {
+          Int($0.1).flatMap { formulas.indices.contains($0) ? formulas[$0].source : nil }
+            ?? String($0.0)
+        }
+        if destination != link.absoluteString {
+          attributes.link =
+            (try? AttributedString(markdown: "[link](<\(destination)>)"))?
+            .runs.first?.link
+        }
+      }
+
       text +=
         isCode
         ? AttributedString(
           String(parsed[run.range].characters).replacing(/\x{E000}(\d+)\x{E001}/) {
             Int($0.1).flatMap { formulas.indices.contains($0) ? formulas[$0].source : nil }
               ?? String($0.0)
-          }, attributes: run.attributes)
-        : AttributedString(parsed[run.range])
+          }, attributes: attributes)
+        : AttributedString(String(parsed[run.range].characters), attributes: attributes)
     }
 
     return (text, formulas)
@@ -174,15 +187,19 @@ struct TutorFormula: Equatable {
     guard let match = tail.range(of: close) else { return nil }
 
     let end = opener + 1 + tail.distance(from: tail.startIndex, to: match.upperBound)
-    let before = String(characters[..<start].reversed().prefix { $0 != "\n" }.reversed())
+    let before = Quote(String(characters[..<start].reversed().prefix { $0 != "\n" }.reversed()))
     let after = String(characters[end...].prefix { $0 != "\n" })
     let display = delimiter == "["
-    guard !display || (before.allSatisfy(\.isWhitespace) && after.allSatisfy(\.isWhitespace))
+    guard !display || (before.body.allSatisfy(\.isWhitespace) && after.allSatisfy(\.isWhitespace))
     else { return nil }
 
-    let indent = display ? before : ""
+    let indent = display ? before.body : ""
     let latex = tail[..<match.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
-      .map { $0.hasPrefix(indent) ? $0.dropFirst(indent.count) : $0 }
+      .enumerated().map { index, line in
+        let body =
+          index > 0 && display && before.depth > 0 ? Quote(String(line)).body : String(line)
+        return body.hasPrefix(indent) ? String(body.dropFirst(indent.count)) : body
+      }
       .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     guard !latex.isEmpty, !latex.contains(/\n[ \t]*\n/) else { return nil }
 

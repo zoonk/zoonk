@@ -47,6 +47,14 @@ final class TutorAnswerBlockTests: XCTestCase {
     XCTAssertTrue(streaming.runs.allSatisfy { $0.link == nil })
   }
 
+  func testMathDelimitersLeaveLinkDestinationsIntact() throws {
+    let markdown = #"Read [the example](https://example.test/value\(x\)), then use \(x^2\)."#
+    let original = try AttributedString(markdown: markdown)
+    let rendered = try XCTUnwrap(TutorFormula.parse(markdown)?.text)
+
+    XCTAssertEqual(rendered.runs.compactMap(\.link), original.runs.compactMap(\.link))
+  }
+
   /// Written by `tutor-math-native-fixtures.test.ts` from the web's remark-math setup.
   private struct Fixtures: Decodable {
     struct Case: Decodable {

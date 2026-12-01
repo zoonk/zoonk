@@ -38,6 +38,8 @@ const CASES = [
   String.raw`- \[x\] Done`,
   "Read `arr` \\[0\\]",
   "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next",
+  "> Speed:\n> \\[\n> v = \\sqrt{2gh}\n> \\]\n> The result grows with height.",
+  String.raw`Read [the example](https://example.test/value\(x\)), then use \(x^2\).`,
 ] as const;
 
 type MarkdownNode = { children?: MarkdownNode[]; type: string; value?: string };
@@ -57,6 +59,22 @@ const parser = unified()
   .use([math.remarkPlugin]);
 
 describe("buddy math as native apps must find it", () => {
+  it("keeps display math inside its blockquote", () => {
+    const markdown = normalizeTutorMath("> Compute:\n> \\[\n> x^2\n> \\]\n> Continue.");
+    const tree: MarkdownNode = parser.runSync(parser.parse(markdown));
+
+    expect(tree.children?.map(({ type }) => type)).toStrictEqual(["blockquote"]);
+    expect(collectFormulas(tree)).toStrictEqual([{ display: true, latex: "x^2" }]);
+  });
+
+  it("preserves a link's escaped parentheses while typesetting its label and the surrounding prose", () => {
+    const original = String.raw`[\(x\)](https://example.test/value\(x\)), then \(y\).`;
+
+    expect(normalizeTutorMath(original)).toBe(
+      String.raw`[$$x$$](https://example.test/value\(x\)), then $$y$$.`,
+    );
+  });
+
   it("keeps a bracketed display formula under its list item", () => {
     const markdown = normalizeTutorMath("1. Compute:\n   \\[\n   x^2\n   \\]\n2. Next");
     const tree: MarkdownNode = parser.runSync(parser.parse(markdown));

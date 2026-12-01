@@ -2,6 +2,7 @@ package com.zoonk.android.ui.richtext
 
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.IndentedCodeBlock
+import org.commonmark.node.Link
 import org.commonmark.node.ListItem
 import org.commonmark.node.OrderedList
 import org.commonmark.node.Paragraph
@@ -10,6 +11,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MarkdownFormulasTest {
+    @Test
+    fun mathDelimitersLeaveLinkDestinationsIntact() {
+        val document = parseMarkdown("[the example](https://example.test/value\\(x\\)), then use \\(x^2\\).")
+        val link = document.root.firstChild.firstChild as Link
+
+        assertEquals("https://example.test/value(x)", link.destination)
+    }
+
     @Test
     fun takesOutDisplayFormulasSoMarkdownNeverReadsTheirMarks() {
         val (text, formulas) = takeOutFormulas("Pay $$\\frac{a_1 * b_1}{2}$$ now, not \$5 or \$10.")

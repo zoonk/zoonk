@@ -331,6 +331,9 @@ describe(segmentLearnerWords, () => {
     ["毎日曜に泳ぎます。", ["毎日曜に", "泳ぎます。"]],
     ["今日子さんに会います。", ["今日子さんに", "会います。"]],
     ["今日子供と出かけます。", ["今日", "子供と", "出かけます。"]],
+    ["毎日、写真を撮ります。", ["毎日、", "写真を", "撮ります。"]],
+    ["毎日Netflixを見ます。", ["毎日", "Netflixを", "見ます。"]],
+    ["今日2時に会います。", ["今日", "2時に", "会います。"]],
   ])("splits Japanese %j into phrases", (text, phrases) => {
     expect(segmentLearnerWords(text)).toStrictEqual(phrases);
   });

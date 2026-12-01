@@ -230,6 +230,24 @@
         }
       ],
       "text": "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next"
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "> Speed:\n> \\[\n> v = \\sqrt{2gh}\n> \\]\n> The result grows with height."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "x^2"
+        }
+      ],
+      "text": "Read [the example](https://example.test/value\\(x\\)), then use \\(x^2\\)."
     }
   ]
 }

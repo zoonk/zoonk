@@ -4,14 +4,25 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { findMathOutsideCode } from "./math-spans";
 
-function codeRanges(node: Nodes): { end: number; start: number }[] {
-  if (node.type === "code" || node.type === "inlineCode") {
-    const start = node.position?.start.offset;
-    const end = node.position?.end.offset;
-    return start === undefined || end === undefined ? [] : [{ end, start }];
+const QUOTE_PREFIX = /^(?: {0,3}> ?)*/u;
+
+function protectedRanges(node: Nodes, markdown: string): { end: number; start: number }[] {
+  const children =
+    "children" in node ? node.children.flatMap((child) => protectedRanges(child, markdown)) : [];
+
+  const end = node.position?.end.offset;
+  const start = node.position?.start.offset;
+
+  if (node.type === "link" || "url" in node || node.type === "code" || node.type === "inlineCode") {
+    const from =
+      node.type === "link" && markdown[start ?? -1] === "["
+        ? (node.children.at(-1)?.position?.end.offset ?? start)
+        : start;
+
+    return from === undefined || end === undefined ? children : [...children, { end, start: from }];
   }
 
-  return "children" in node ? node.children.flatMap((child) => codeRanges(child)) : [];
+  return children;
 }
 
 function normalizeMathInProse({
@@ -36,7 +47,9 @@ function normalizeMathInProse({
   const content = span.content.trim();
   const linePrefix = markdown.slice(markdown.lastIndexOf("\n", start - 1) + 1, start);
   const lineSuffix = markdown.slice(end).split("\n", 1)[0];
-  const block = !linePrefix.trim() && !lineSuffix?.trim();
+  const quote = QUOTE_PREFIX.exec(linePrefix)?.[0] ?? "";
+  const indent = linePrefix.slice(quote.length);
+  const block = !indent.trim() && !lineSuffix?.trim();
   const remaining = normalizeMathInProse({ from: end, markdown, to });
 
   if (
@@ -55,7 +68,8 @@ function normalizeMathInProse({
 
   const latex = span.content
     .split("\n")
-    .map((line) => (line.startsWith(linePrefix) ? line.slice(linePrefix.length) : line))
+    .map((line, index) => (index > 0 && quote ? line.replace(QUOTE_PREFIX, "") : line))
+    .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
     .join("\n")
     .trim();
 
@@ -63,7 +77,9 @@ function normalizeMathInProse({
     .map((line) => `${linePrefix}${line}`)
     .join("\n");
 
-  return `${before}\n\n${formula}\n\n${remaining}`;
+  return quote
+    ? `${before}\n${quote.trimEnd()}\n${formula}\n${quote.trimEnd()}${remaining}`
+    : `${before}\n\n${formula}\n\n${remaining}`;
 }
 
 export function normalizeTutorMath(markdown: string): string {
@@ -71,11 +87,11 @@ export function normalizeTutorMath(markdown: string): string {
     return markdown;
   }
 
-  const code = codeRanges(fromMarkdown(markdown));
+  const protectedSpans = protectedRanges(fromMarkdown(markdown), markdown);
   let cursor = 0;
   let normalized = "";
 
-  for (const { end, start } of code) {
+  for (const { end, start } of protectedSpans) {
     normalized +=
       normalizeMathInProse({ from: cursor, markdown, to: start }) + markdown.slice(start, end);
 
