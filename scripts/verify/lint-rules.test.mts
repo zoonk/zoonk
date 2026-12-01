@@ -95,6 +95,8 @@ const FIXTURES: Fixture[] = [
       'import { findLearnerVersion } from "./learner-lesson-versions";',
       "export const C = row.promptVersion === provenance.promptVersion;",
       "export async function D() { const { provenance } = await planLessonActivities(input); return provenance.promptVersion; }",
+      "export async function H() { return (await import(path)).promptVersion; }",
+      "export async function I() { return (await import(1)).promptVersion; }",
     ],
     rule: "no-current-prompt-version",
   },

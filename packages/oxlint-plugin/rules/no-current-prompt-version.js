@@ -4,11 +4,11 @@ const PROMPT_VERSION_MODULE = "@zoonk/utils/prompt-version";
 const VERSION_NAME = /version/iu;
 
 function isAiModule(source) {
-  return source === "@zoonk/ai" || source.startsWith("@zoonk/ai/");
+  return typeof source === "string" && (source === "@zoonk/ai" || source.startsWith("@zoonk/ai/"));
 }
 
 function isWatchedModule(source) {
-  return typeof source === "string" && (source === PROMPT_VERSION_MODULE || isAiModule(source));
+  return source === PROMPT_VERSION_MODULE || isAiModule(source);
 }
 
 function nameOf(node) {
@@ -89,7 +89,7 @@ export default defineRule({
       MemberExpression(node) {
         if (
           VERSION_NAME.test(propertyName(node) ?? "") &&
-          (aiBindings.has(readRoot(node.object)) || isAiModule(importedSource(node.object) ?? ""))
+          (aiBindings.has(readRoot(node.object)) || isAiModule(importedSource(node.object)))
         ) {
           context.report({ messageId: "version", node });
         }
