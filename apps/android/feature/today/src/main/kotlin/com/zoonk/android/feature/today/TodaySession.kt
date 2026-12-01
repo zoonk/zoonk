@@ -551,7 +551,7 @@ private fun TodayDayStatus(
         }
 
         StudySession.State.AHEAD -> {
-            val finished = model.today.progress?.status is PlanStatus.PlanStatusOneOf4Value
+            val finished = model.today.progress?.status is PlanStatus.PlanStatusFinishedValue
             TodayStatusLine(
                 R.drawable.ic_auto_awesome,
                 stringResource(if (finished) R.string.today_plan_finished else R.string.today_nothing_new),

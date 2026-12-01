@@ -76,17 +76,17 @@ import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoicePick
 import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputOneOf1
-import com.zoonk.api.models.OnboardingAnswerInputOneOf11
-import com.zoonk.api.models.OnboardingAnswerInputOneOf2
-import com.zoonk.api.models.OnboardingAnswerInputOneOf3
-import com.zoonk.api.models.OnboardingAnswerInputOneOf4
-import com.zoonk.api.models.OnboardingAnswerInputOneOf5
-import com.zoonk.api.models.OnboardingAnswerInputOneOf6
-import com.zoonk.api.models.OnboardingAnswerInputOneOf7
-import com.zoonk.api.models.OnboardingAnswerInputOneOf8
+import com.zoonk.api.models.OnboardingAnswerInputBuddy
+import com.zoonk.api.models.OnboardingAnswerInputExamChoice
+import com.zoonk.api.models.OnboardingAnswerInputFollowUps
+import com.zoonk.api.models.OnboardingAnswerInputLevel
+import com.zoonk.api.models.OnboardingAnswerInputPurpose
+import com.zoonk.api.models.OnboardingAnswerInputReason
+import com.zoonk.api.models.OnboardingAnswerInputRole
+import com.zoonk.api.models.OnboardingAnswerInputTarget
+import com.zoonk.api.models.OnboardingAnswerInputTargetDate
 import com.zoonk.api.models.OnboardingDateProblem
-import com.zoonk.api.models.OnboardingDateProblemOneOf2
+import com.zoonk.api.models.OnboardingDateProblemNoSitting
 import com.zoonk.api.models.OnboardingExamDays
 import com.zoonk.api.models.OnboardingExamSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
@@ -208,38 +208,38 @@ internal fun ColumnScope.PurposeStep(
     pending: Boolean,
     onAnswer: (OnboardingAnswerInput) -> Unit,
 ) {
-    var purpose by rememberSaveable { mutableStateOf<OnboardingAnswerInputOneOf1.Purpose?>(null) }
-    val answer = { picked: OnboardingAnswerInputOneOf1.Purpose ->
+    var purpose by rememberSaveable { mutableStateOf<OnboardingAnswerInputPurpose.Purpose?>(null) }
+    val answer = { picked: OnboardingAnswerInputPurpose.Purpose ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf1Value(
-                OnboardingAnswerInputOneOf1(picked, OnboardingAnswerInputOneOf1.Question.PURPOSE),
+            OnboardingAnswerInput.OnboardingAnswerInputPurposeValue(
+                OnboardingAnswerInputPurpose(picked, OnboardingAnswerInputPurpose.Question.PURPOSE),
             ),
         )
     }
     val choices =
         listOf(
             Choice(
-                OnboardingAnswerInputOneOf1.Purpose.OVERVIEW,
+                OnboardingAnswerInputPurpose.Purpose.OVERVIEW,
                 stringResource(R.string.onboarding_purpose_overview),
                 stringResource(R.string.onboarding_purpose_overview_description),
             ),
             Choice(
-                OnboardingAnswerInputOneOf1.Purpose.DEEP,
+                OnboardingAnswerInputPurpose.Purpose.DEEP,
                 stringResource(R.string.onboarding_purpose_deep),
                 stringResource(R.string.onboarding_purpose_deep_description),
             ),
-            Choice(OnboardingAnswerInputOneOf1.Purpose.WORK, stringResource(R.string.onboarding_purpose_work)),
+            Choice(OnboardingAnswerInputPurpose.Purpose.WORK, stringResource(R.string.onboarding_purpose_work)),
             Choice(
-                OnboardingAnswerInputOneOf1.Purpose.CAREER_CHANGE,
+                OnboardingAnswerInputPurpose.Purpose.CAREER_CHANGE,
                 stringResource(R.string.onboarding_purpose_career_change),
                 stringResource(R.string.onboarding_purpose_career_change_description),
             ),
             Choice(
-                OnboardingAnswerInputOneOf1.Purpose.REFRESH,
+                OnboardingAnswerInputPurpose.Purpose.REFRESH,
                 stringResource(R.string.onboarding_purpose_refresh),
                 stringResource(R.string.onboarding_purpose_refresh_description),
             ),
-            Choice(OnboardingAnswerInputOneOf1.Purpose.OTHER, stringResource(R.string.onboarding_purpose_other)),
+            Choice(OnboardingAnswerInputPurpose.Purpose.OTHER, stringResource(R.string.onboarding_purpose_other)),
         )
 
     StepForm(
@@ -270,9 +270,9 @@ internal fun ColumnScope.LevelStep(
     var level by remember { mutableStateOf(initial) }
     val answer = { picked: LevelChoice ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf8Value(
-                OnboardingAnswerInputOneOf8(
-                    OnboardingAnswerInputOneOf8.Question.LEVEL,
+            OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
+                OnboardingAnswerInputLevel(
+                    OnboardingAnswerInputLevel.Question.LEVEL,
                     level = (picked as? LevelChoice.Own)?.level,
                     // The learner asked for the test, so it starts without its offer.
                     requestPlacement = true.takeIf { picked == LevelChoice.QuickTest },
@@ -303,22 +303,22 @@ internal fun LevelChoiceList(
     val choices: List<Choice<LevelChoice>> =
         listOf(
             Choice<LevelChoice>(
-                LevelChoice.Own(OnboardingAnswerInputOneOf8.Level.NONE),
+                LevelChoice.Own(OnboardingAnswerInputLevel.Level.NONE),
                 stringResource(R.string.onboarding_level_none),
                 stringResource(R.string.onboarding_level_none_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputOneOf8.Level.BASIC),
+                LevelChoice.Own(OnboardingAnswerInputLevel.Level.BASIC),
                 stringResource(R.string.onboarding_level_basic),
                 stringResource(R.string.onboarding_level_basic_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputOneOf8.Level.INTERMEDIATE),
+                LevelChoice.Own(OnboardingAnswerInputLevel.Level.INTERMEDIATE),
                 stringResource(R.string.onboarding_level_intermediate),
                 stringResource(R.string.onboarding_level_intermediate_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputOneOf8.Level.ADVANCED),
+                LevelChoice.Own(OnboardingAnswerInputLevel.Level.ADVANCED),
                 stringResource(R.string.onboarding_level_advanced),
                 stringResource(R.string.onboarding_level_advanced_description),
             ),
@@ -350,15 +350,15 @@ internal fun ColumnScope.SubjectsLevelStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf8Value(
-                    OnboardingAnswerInputOneOf8(OnboardingAnswerInputOneOf8.Question.LEVEL, knownSubjects = known, level = null),
+                OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
+                    OnboardingAnswerInputLevel(OnboardingAnswerInputLevel.Question.LEVEL, knownSubjects = known, level = null),
                 ),
             )
         },
         onSkip = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf8Value(
-                    OnboardingAnswerInputOneOf8(OnboardingAnswerInputOneOf8.Question.LEVEL, level = OnboardingAnswerInputOneOf8.Level.NONE),
+                OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
+                    OnboardingAnswerInputLevel(OnboardingAnswerInputLevel.Question.LEVEL, level = OnboardingAnswerInputLevel.Level.NONE),
                 ),
             )
         },
@@ -395,8 +395,8 @@ internal fun ColumnScope.TextStep(
     val value = words.values[0]
     val answer = { text: String? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf4Value(
-                OnboardingAnswerInputOneOf4(OnboardingAnswerInputOneOf4.Question.TARGET, text),
+            OnboardingAnswerInput.OnboardingAnswerInputTargetValue(
+                OnboardingAnswerInputTarget(OnboardingAnswerInputTarget.Question.TARGET, text),
             ),
         )
     }
@@ -454,8 +454,8 @@ internal fun ColumnScope.FollowUpsStep(
     val answers = words.values
     val send = { values: List<String?> ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf6Value(
-                OnboardingAnswerInputOneOf6(values, OnboardingAnswerInputOneOf6.Question.FOLLOW_UPS),
+            OnboardingAnswerInput.OnboardingAnswerInputFollowUpsValue(
+                OnboardingAnswerInputFollowUps(values, OnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
             ),
         )
     }
@@ -499,23 +499,23 @@ internal fun ColumnScope.RoleStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf2Value(
+                OnboardingAnswerInput.OnboardingAnswerInputRoleValue(
                     if (careerChange) {
-                        OnboardingAnswerInputOneOf2(
-                            OnboardingAnswerInputOneOf2.Question.ROLE,
+                        OnboardingAnswerInputRole(
+                            OnboardingAnswerInputRole.Question.ROLE,
                             role = answer(role),
                             targetPosition = answer(second),
                         )
                     } else {
-                        OnboardingAnswerInputOneOf2(OnboardingAnswerInputOneOf2.Question.ROLE, role = answer(role), tasks = answer(second))
+                        OnboardingAnswerInputRole(OnboardingAnswerInputRole.Question.ROLE, role = answer(role), tasks = answer(second))
                     },
                 ),
             )
         },
         onSkip = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf2Value(
-                    OnboardingAnswerInputOneOf2(OnboardingAnswerInputOneOf2.Question.ROLE),
+                OnboardingAnswerInput.OnboardingAnswerInputRoleValue(
+                    OnboardingAnswerInputRole(OnboardingAnswerInputRole.Question.ROLE),
                 ),
             )
         },
@@ -573,13 +573,13 @@ internal fun ColumnScope.DateStep(
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
     val gone =
-        problem is OnboardingDateProblem.OnboardingDateProblemOneOfValue ||
-            problem is OnboardingDateProblem.OnboardingDateProblemOneOf1Value
+        problem is OnboardingDateProblem.OnboardingDateProblemPassedValue ||
+            problem is OnboardingDateProblem.OnboardingDateProblemTodayValue
     val kept = initialDate.takeUnless { gone }
     var otherDate by rememberSaveable { mutableStateOf(examDay == null || (kept != null && kept != examDay)) }
     val passedNote =
         initialDate?.takeIf { gone }?.let {
-            if (problem is OnboardingDateProblem.OnboardingDateProblemOneOf1Value) {
+            if (problem is OnboardingDateProblem.OnboardingDateProblemTodayValue) {
                 stringResource(R.string.onboarding_date_is_today)
             } else {
                 stringResource(R.string.onboarding_date_passed, formatDate(it, currentLocale(), DateStyle.Long))
@@ -587,8 +587,8 @@ internal fun ColumnScope.DateStep(
         }
     val answer = { date: LocalDate? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf5Value(
-                OnboardingAnswerInputOneOf5(OnboardingAnswerInputOneOf5.Question.TARGET_DATE, date?.toKotlinLocalDate()),
+            OnboardingAnswerInput.OnboardingAnswerInputTargetDateValue(
+                OnboardingAnswerInputTargetDate(OnboardingAnswerInputTargetDate.Question.TARGET_DATE, date?.toKotlinLocalDate()),
             ),
         )
     }
@@ -625,7 +625,7 @@ internal fun ColumnScope.DateStep(
     val today = LocalDate.now(goalZone(timeZone))
     val picked = date?.let(LocalDate::parse)
     val noSitting =
-        (problem as? OnboardingDateProblem.OnboardingDateProblemOneOf2Value)
+        (problem as? OnboardingDateProblem.OnboardingDateProblemNoSittingValue)
             ?.value
             ?.takeIf { picked != null && YearMonth.from(picked) == YearMonth.from(it.month.toJavaLocalDate()) }
 
@@ -676,7 +676,7 @@ internal fun ColumnScope.DateStep(
 
 @Composable
 private fun NoSittingLine(
-    noSitting: OnboardingDateProblemOneOf2,
+    noSitting: OnboardingDateProblemNoSitting,
     pending: Boolean,
     onUse: (LocalDate) -> Unit,
 ) {
@@ -754,9 +754,9 @@ internal fun ColumnScope.ExamChoiceStep(
     val takes = choices.sumOf { it.take }
     val answer = { picked: Map<String, List<String>> ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOf7Value(
-                OnboardingAnswerInputOneOf7(
-                    OnboardingAnswerInputOneOf7.Question.EXAM_CHOICE,
+            OnboardingAnswerInput.OnboardingAnswerInputExamChoiceValue(
+                OnboardingAnswerInputExamChoice(
+                    OnboardingAnswerInputExamChoice.Question.EXAM_CHOICE,
                     choices = choices.mapNotNull { choice -> picked[choice.group]?.let { ExamChoicePick(choice.group, it) } },
                     timeZone = TimeZone.getDefault().id,
                 ),
@@ -778,8 +778,8 @@ internal fun ColumnScope.ExamChoiceStep(
             } else {
                 {
                     onAnswer(
-                        OnboardingAnswerInput.OnboardingAnswerInputOneOf7Value(
-                            OnboardingAnswerInputOneOf7(OnboardingAnswerInputOneOf7.Question.EXAM_CHOICE, choices = null),
+                        OnboardingAnswerInput.OnboardingAnswerInputExamChoiceValue(
+                            OnboardingAnswerInputExamChoice(OnboardingAnswerInputExamChoice.Question.EXAM_CHOICE, choices = null),
                         ),
                     )
                 }
@@ -836,8 +836,8 @@ internal fun ColumnScope.BuddyStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputOneOf11Value(
-                    OnboardingAnswerInputOneOf11(
+                OnboardingAnswerInput.OnboardingAnswerInputBuddyValue(
+                    OnboardingAnswerInputBuddy(
                         BuddyInput(
                             kind = BuddyInput.Kind.entries.first { it.value == kind.key },
                             name =
@@ -846,7 +846,7 @@ internal fun ColumnScope.BuddyStep(
                                     .trim()
                                     .ifEmpty { null },
                         ),
-                        OnboardingAnswerInputOneOf11.Question.BUDDY,
+                        OnboardingAnswerInputBuddy.Question.BUDDY,
                     ),
                 ),
             )

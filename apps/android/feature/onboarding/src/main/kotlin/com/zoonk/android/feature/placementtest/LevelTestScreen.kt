@@ -61,11 +61,11 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestOneOf1LevelsInner
-import com.zoonk.api.models.LanguageLevelTestOneOfResultRangesValue
 import com.zoonk.api.models.LanguageLevelTestOut
 import com.zoonk.api.models.LanguageLevelTestOutNext
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.TrueFalseLabels
@@ -110,7 +110,7 @@ private fun ColumnScope.LevelTestPlanFlow(
     val planResource = app.plans.plan[goal.id]
     val plan by planResource.collectShown()
     val scope = rememberCoroutineScope()
-    val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestOneOf1Value)?.value
+    val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue)?.value
     val testOutLevel = row?.nextTestOutLevel?.value
     val opened by store.levelTest(goalId, null).collectShown()
     // Coming back to a test left open goes on with it; a finished one is offered again.
@@ -231,9 +231,9 @@ internal fun languageTest(
 internal val LanguageLevelTest.openAttemptId: UUID?
     get() =
         when (this) {
-            is LanguageLevelTest.LanguageLevelTestOneOf2Value -> null
-            is LanguageLevelTest.LanguageLevelTestOneOfValue -> value.attemptId
-            is LanguageLevelTest.LanguageLevelTestOneOf1Value -> value.attemptId
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.attemptId
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.attemptId
         }
 
 /** The read's latest sitting has its own result; a retake's read still carries the earlier test's until it ends. */
@@ -241,9 +241,9 @@ internal val LanguageLevelTest.isFinished: Boolean
     get() {
         val result =
             when (this) {
-                is LanguageLevelTest.LanguageLevelTestOneOf2Value -> null
-                is LanguageLevelTest.LanguageLevelTestOneOfValue -> value.result
-                is LanguageLevelTest.LanguageLevelTestOneOf1Value -> value.result
+                is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
+                is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.result
+                is LanguageLevelTest.LanguageLevelTestReadyValue -> value.result
             }
         return result != null && result.attemptId == openAttemptId
     }
@@ -251,17 +251,17 @@ internal val LanguageLevelTest.isFinished: Boolean
 internal val LanguageLevelTest.total: Long
     get() =
         when (this) {
-            is LanguageLevelTest.LanguageLevelTestOneOf2Value -> 0
-            is LanguageLevelTest.LanguageLevelTestOneOfValue -> value.total
-            is LanguageLevelTest.LanguageLevelTestOneOf1Value -> value.total
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> 0
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.total
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.total
         }
 
 internal val LanguageLevelTest.estimatedMinutes: Long
     get() =
         when (this) {
-            is LanguageLevelTest.LanguageLevelTestOneOf2Value -> 0
-            is LanguageLevelTest.LanguageLevelTestOneOfValue -> value.estimatedMinutes
-            is LanguageLevelTest.LanguageLevelTestOneOf1Value -> value.estimatedMinutes
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> 0
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.estimatedMinutes
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.estimatedMinutes
         }
 
 /**
@@ -321,7 +321,7 @@ internal fun ColumnScope.LevelResult(
 
 /** Each tested skill's range on its bar, "Not tested yet" for one whose questions weren't finished. */
 @Composable
-private fun levelRows(ranges: Map<String, LanguageLevelTestOneOfResultRangesValue>): List<LevelRow> =
+private fun levelRows(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<LevelRow> =
     RANGE_SKILLS.map { (key, skill) ->
         val range = ranges[key]
         val name =
@@ -485,6 +485,6 @@ private const val LISTENING = "listening"
 
 private val RANGE_SKILLS =
     listOf(
-        READING to LanguageLevelTestOneOf1LevelsInner.Skill.READING,
-        LISTENING to LanguageLevelTestOneOf1LevelsInner.Skill.LISTENING,
+        READING to LanguageLevelTestResultLevelsInner.Skill.READING,
+        LISTENING to LanguageLevelTestResultLevelsInner.Skill.LISTENING,
     )

@@ -203,7 +203,7 @@ final class OnboardingStore {
   func createGoals(
     _ goals: [Components.Schemas.GoalDraftOutput],
     from draftID: String,
-    schedule: Components.Schemas.GoalUnderstanding.Case1Payload.SchedulePayload,
+    schedule: Components.Schemas.GoalUnderstandingGoals.SchedulePayload,
     timeZone: String
   ) async throws -> String {
     try await create(

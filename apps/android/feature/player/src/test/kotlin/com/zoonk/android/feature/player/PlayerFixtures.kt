@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.player
 
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
-import com.zoonk.android.feature.player.model.ActivityCheck
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.ChallengeStepContent
@@ -21,13 +20,14 @@ import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf4ContentOneOf
-import com.zoonk.api.models.PlayableLibraryStepAnyOf6ContentIdeasInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf8ContentStepsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOf3ContentExampleLineSlot as ExampleLineSlot
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf11FieldsPicture as OptionPicture
+import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
+import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
+import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentLabeledDiagramFieldsPicture as OptionPicture
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 
 fun explanationStep(
     id: String,
@@ -57,7 +57,7 @@ fun workedExampleStep(id: String) =
                 result = "20",
                 steps =
                     listOf("Split 80 into four parts", "Each part is 20", "So 25% is 20")
-                        .map { PlayableLibraryStepAnyOf8ContentStepsInner(text = it) },
+                        .map { PlayableLibraryStepWorkedExampleContentStepsInner(text = it) },
             ),
         ),
     )
@@ -90,7 +90,7 @@ fun hookGuessStep(id: String) =
                 options = listOf(GuessOption("yes", false, "Yes"), GuessOption("no", true, "No")),
                 question = "Guess?",
                 reveal = "No, and here's why.",
-                variant = PlayableLibraryStepAnyOf4ContentOneOf.Variant.GUESS,
+                variant = PlayableLibraryStepHookContentGuess.Variant.GUESS,
             ),
         ),
     )
@@ -153,7 +153,7 @@ fun lessonMapStep() =
     )
 
 fun summaryStep(id: String) =
-    LessonStep(id, null, StepContent.Summary(SummaryStepContent(listOf(PlayableLibraryStepAnyOf6ContentIdeasInner("One idea.")))))
+    LessonStep(id, null, StepContent.Summary(SummaryStepContent(listOf(PlayableLibraryStepSummaryContentIdeasInner("One idea.")))))
 
 fun fillBlankStep(id: String) =
     LessonStep(

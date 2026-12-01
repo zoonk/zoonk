@@ -1,12 +1,12 @@
 package com.zoonk.android.feature.activities.reasoning
 
 import com.zoonk.android.feature.activities.jsNumberText
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf14Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCombinationGridFields
 import kotlin.math.abs
 import kotlin.math.max
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf14Fields.PlayableLibraryStepAnyOfContentOneOf14FieldsOneOf1Value as SumFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf14Fields.PlayableLibraryStepAnyOfContentOneOf14FieldsOneOf2Value as ProductFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf14Fields.PlayableLibraryStepAnyOfContentOneOf14FieldsOneOfValue as AlleleFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCombinationGridFields.PlayableLibraryStepActivityContentCombinationGridFieldsAllelesValue as AlleleFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCombinationGridFields.PlayableLibraryStepActivityContentCombinationGridFieldsProductValue as ProductFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCombinationGridFields.PlayableLibraryStepActivityContentCombinationGridFieldsSumValue as SumFields
 
 internal enum class GridRule { Alleles, Sum, Product }
 
@@ -68,7 +68,7 @@ internal data class CombinationGrid(
         }
 
     companion object {
-        fun of(fields: PlayableLibraryStepAnyOfContentOneOf14Fields): CombinationGrid? =
+        fun of(fields: PlayableLibraryStepActivityContentCombinationGridFields): CombinationGrid? =
             when (fields) {
                 is AlleleFields -> {
                     with(fields.value) {

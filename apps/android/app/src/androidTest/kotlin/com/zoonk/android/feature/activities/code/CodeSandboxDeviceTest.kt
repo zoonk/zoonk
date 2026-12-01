@@ -17,8 +17,8 @@ import org.junit.runner.RunWith
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsExpectedRowsInnerInner as Cell
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsTablesInnerColumnsInner as Column
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsExpectedRowsInnerInner as Cell
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsTablesInnerColumnsInner as Column
 
 // Python needs the network the first time, to load Pyodide from jsDelivr.
 @RunWith(AndroidJUnit4::class)

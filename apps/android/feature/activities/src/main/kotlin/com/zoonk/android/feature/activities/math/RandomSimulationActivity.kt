@@ -78,18 +78,18 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulation
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsChance
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsSampling
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf8Value as RandomSimulationContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1Value as SamplingMode
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8Fields.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOfValue as ChanceMode
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1Population.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1PopulationOneOfValue as ProportionPopulation
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOfModel.PlayableLibraryStepAnyOfContentOneOf8FieldsOneOfModelOneOf2Value as SharedBirthdayModel
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentRandomSimulationValue as RandomSimulationContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceValue as ChanceMode
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFields.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingValue as SamplingMode
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModel.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModelSharedBirthdayValue as SharedBirthdayModel
+import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingPopulation.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingPopulationProportionValue as ProportionPopulation
 
 val randomSimulationRenderer =
     ActivityRenderer(
@@ -111,7 +111,7 @@ private fun RandomSimulationActivity(props: ActivityProps) {
     val content = (props.content as RandomSimulationContent).value
     val seedText =
         remember(content.fields) {
-            seedText(ApiJson.encodeToJsonElement(PlayableLibraryStepAnyOfContentOneOf8Fields.serializer(), content.fields))
+            seedText(ApiJson.encodeToJsonElement(PlayableLibraryStepActivityContentRandomSimulationFields.serializer(), content.fields))
         }
     when (val fields = content.fields) {
         is ChanceMode -> ChanceSimulation(content, fields.value, seedText, props)
@@ -134,8 +134,8 @@ private fun revealCount(
 
 @Composable
 private fun ChanceSimulation(
-    content: PlayableLibraryStepAnyOfContentOneOf8,
-    fields: PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf,
+    content: PlayableLibraryStepActivityContentRandomSimulation,
+    fields: PlayableLibraryStepActivityContentRandomSimulationFieldsChance,
     seedText: String,
     props: ActivityProps,
 ) {
@@ -332,7 +332,7 @@ private fun RunningShareChart(
 
 @Composable
 private fun SamplingSimulation(
-    fields: PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1,
+    fields: PlayableLibraryStepActivityContentRandomSimulationFieldsSampling,
     seedText: String,
     props: ActivityProps,
 ) {
@@ -629,7 +629,7 @@ private fun SizeStops(
 
 @Composable
 private fun ExpectedSpread(
-    fields: PlayableLibraryStepAnyOfContentOneOf8FieldsOneOf1,
+    fields: PlayableLibraryStepActivityContentRandomSimulationFieldsSampling,
     sizes: List<Int>,
     isShare: Boolean,
     formatSize: (Int) -> String,

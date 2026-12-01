@@ -83,9 +83,9 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf13Value as MoleculeBuilderContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf1Value as InteractionCheckValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMoleculeBuilderValue as MoleculeBuilderContent
 
 val moleculeBuilderRenderer =
     ActivityRenderer(

@@ -21,7 +21,7 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -135,7 +135,7 @@ class CodeRunnerWindowTest {
     }
 
     private val ActivityAnswer?.runId: String?
-        get() = (this as? LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf9Value)?.value?.runId?.toString()
+        get() = (this as? LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOutputValue)?.value?.runId?.toString()
 }
 
 /** What outlives [CodeRunnerWindowActivity]'s recreations, as the app's container does. */

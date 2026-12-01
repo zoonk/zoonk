@@ -375,7 +375,7 @@ private fun ColumnScope.PlanCourseOffer(
         SetupContent { LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }) }
         return
     }
-    val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestOneOfValue)?.value
+    val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestLearnValue)?.value
     val offer = row?.offer
     val saved = row?.result?.phase()
     var retaking by rememberSaveable { mutableStateOf(false) }

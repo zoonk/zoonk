@@ -90,8 +90,9 @@ final class ContentWritingTests: XCTestCase {
     XCTAssertTrue(answers.isEmpty)
   }
 
-  private static let checkpoint = Components.Schemas.LanguageConversationStartInput.case2(
-    .init(blockId: "block-1", kind: .checkpoint))
+  private static let checkpoint = Components.Schemas.LanguageConversationStartInput
+    .LanguageConversationStartInputCheckpoint(
+      .init(blockId: "block-1", kind: .checkpoint))
 
   private func clients(_ transport: ContentWritingTransport) throws -> APIClientFactory {
     APIClientFactory(

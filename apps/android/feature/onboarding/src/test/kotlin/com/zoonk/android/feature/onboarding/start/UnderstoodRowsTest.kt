@@ -4,7 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingOneOf
+import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingExamDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,7 +21,7 @@ class UnderstoodRowsTest {
     private val today = LocalDate.of(2026, 10, 28)
     private val rows = UnderstoodRows(RuntimeEnvironment.getApplication().resources, Locale.US, is24Hour = false, today = today)
 
-    private fun understanding(json: String): GoalUnderstandingOneOf = ApiJson.decodeFromString(json)
+    private fun understanding(json: String): GoalUnderstandingGoals = ApiJson.decodeFromString(json)
 
     private fun day(
         date: String,
@@ -31,7 +31,7 @@ class UnderstoodRowsTest {
     ) =
         """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
 
-    private fun dateRow(understanding: GoalUnderstandingOneOf) =
+    private fun dateRow(understanding: GoalUnderstandingGoals) =
         rows.rows(understanding.goals.single()).single {
             it.editable ==
                 EditableField.TargetDate

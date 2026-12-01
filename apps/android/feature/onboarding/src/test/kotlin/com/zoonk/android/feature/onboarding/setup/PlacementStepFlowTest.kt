@@ -117,7 +117,7 @@ class PlacementStepFlowTest {
 
         assertEquals(listOf<UUID?>(null), api.finishedAttempts)
         assertEquals(0, api.sittingsStarted)
-        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputOneOf10Value
+        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
         assertEquals(null, answer.value.attemptId)
     }
 
@@ -155,7 +155,7 @@ class PlacementStepFlowTest {
         tap("Continue")
         rule.waitUntil(WAIT_MS) { api.answers.isNotEmpty() }
 
-        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputOneOf10Value
+        val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
         assertEquals(ID, answer.value.attemptId)
     }
 

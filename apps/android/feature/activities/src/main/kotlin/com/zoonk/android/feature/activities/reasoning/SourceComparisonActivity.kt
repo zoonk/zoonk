@@ -62,9 +62,9 @@ import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf25FieldsSourcesInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf25Value as SourceComparisonContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf1Value as InteractionCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSourceComparisonFieldsSourcesInner
+import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSourceComparisonValue as SourceComparisonContent
 
 val sourceComparisonRenderer =
     ActivityRenderer(
@@ -72,7 +72,7 @@ val sourceComparisonRenderer =
         canvas = { SourceComparisonActivity(it) },
     )
 
-private typealias Source = PlayableLibraryStepAnyOfContentOneOf25FieldsSourcesInner
+private typealias Source = PlayableLibraryStepActivityContentSourceComparisonFieldsSourcesInner
 
 private enum class PassageState { Unmarked, Marked, Correct, Incorrect, Missed }
 

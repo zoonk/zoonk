@@ -26,8 +26,8 @@ import com.zoonk.api.models.WritingDraft
 import com.zoonk.api.models.WritingResultOutput
 import com.zoonk.api.models.WritingStart
 import com.zoonk.api.models.WritingStartInput
-import com.zoonk.api.models.WritingStartOneOf1
-import com.zoonk.api.models.WritingStartOneOf2Task
+import com.zoonk.api.models.WritingStartLimitReachedTask
+import com.zoonk.api.models.WritingStartWriting
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
@@ -219,7 +219,7 @@ private inline fun <reified T> Response<*>.refusalBody(): T? =
         null
     }
 
-private fun WritingStartOneOf2Task.name(): WritingTaskName? {
+private fun WritingStartLimitReachedTask.name(): WritingTaskName? {
     val number = number ?: return null
     val total = total ?: return null
     return WritingTaskName(lines?.toInt(), number.toInt(), total.toInt(), distinctLines == true)
@@ -227,19 +227,19 @@ private fun WritingStartOneOf2Task.name(): WritingTaskName? {
 
 private fun WritingStart.toAnswer(): WritingStartAnswer =
     when (this) {
-        is WritingStart.WritingStartOneOf3Value -> {
+        is WritingStart.WritingStartUnknownValue -> {
             throw ApiException(ApiError.Unavailable)
         }
 
-        is WritingStart.WritingStartOneOfValue -> {
+        is WritingStart.WritingStartReadyValue -> {
             WritingStartAnswer.Ready(value.admissionId)
         }
 
-        is WritingStart.WritingStartOneOf1Value -> {
-            WritingStartAnswer.Writing(value.runId, drill = value.unit == WritingStartOneOf1.Unit.DRILL)
+        is WritingStart.WritingStartWritingValue -> {
+            WritingStartAnswer.Writing(value.runId, drill = value.unit == WritingStartWriting.Unit.DRILL)
         }
 
-        is WritingStart.WritingStartOneOf2Value -> {
+        is WritingStart.WritingStartLimitReachedValue -> {
             WritingStartAnswer.LimitReached(
                 value.returnsOn,
                 value.task?.let {
@@ -247,7 +247,7 @@ private fun WritingStart.toAnswer(): WritingStartAnswer =
                         it.description,
                         it.minutes.toInt(),
                         it.lines?.toInt(),
-                        drill = it.unit == WritingStartOneOf2Task.Unit.DRILL,
+                        drill = it.unit == WritingStartLimitReachedTask.Unit.DRILL,
                         name = it.name(),
                     )
                 },

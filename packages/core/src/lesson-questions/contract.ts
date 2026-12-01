@@ -96,30 +96,32 @@ export const createLessonQuestionInputSchema = z
 
 export type TutorTool = GoalTutorAppTool;
 
-const lessonQuestionContextSummarySchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("lesson") }).strict(),
-  z
-    .object({
-      answered: z.boolean().meta({ description: "Asked about their checked answer" }),
-      kind: z.literal("item"),
-    })
-    .strict(),
-  lessonQuestionScreenContextSchema,
-  z
-    .object({
-      kind: z.literal("step"),
-      stepId: uuidSchema().nullable(),
-      stepNumber: lessonQuestionStepNumberSchema,
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("answer"),
-      stepId: uuidSchema().nullable(),
-      stepNumber: lessonQuestionStepNumberSchema,
-    })
-    .strict(),
-]);
+const lessonQuestionContextSummarySchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("lesson") }).strict(),
+    z
+      .object({
+        answered: z.boolean().meta({ description: "Asked about their checked answer" }),
+        kind: z.literal("item"),
+      })
+      .strict(),
+    lessonQuestionScreenContextSchema,
+    z
+      .object({
+        kind: z.literal("step"),
+        stepId: uuidSchema().nullable(),
+        stepNumber: lessonQuestionStepNumberSchema,
+      })
+      .strict(),
+    z
+      .object({
+        kind: z.literal("answer"),
+        stepId: uuidSchema().nullable(),
+        stepNumber: lessonQuestionStepNumberSchema,
+      })
+      .strict(),
+  ])
+  .meta({ id: "LessonQuestionContext" });
 
 export const lessonQuestionResourceSchema = z
   .object({

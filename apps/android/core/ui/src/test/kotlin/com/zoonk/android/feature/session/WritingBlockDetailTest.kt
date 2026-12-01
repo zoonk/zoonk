@@ -4,8 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyBlockWritingAvailability
-import com.zoonk.api.models.StudyBlockWritingAvailabilityOneOf
+import com.zoonk.api.models.WritingAvailability
+import com.zoonk.api.models.WritingAvailabilityOpen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,8 +25,8 @@ class WritingBlockDetailTest {
                 canDo = null,
                 kind = StudyBlock.Kind.PRODUCE,
                 writingAvailability =
-                    StudyBlockWritingAvailability.StudyBlockWritingAvailabilityOneOfValue(
-                        StudyBlockWritingAvailabilityOneOf(status = StudyBlockWritingAvailabilityOneOf.Status.CONTINUE),
+                    WritingAvailability.WritingAvailabilityOpenValue(
+                        WritingAvailabilityOpen(status = WritingAvailabilityOpen.Status.CONTINUE),
                     ),
             )
         val blocks =

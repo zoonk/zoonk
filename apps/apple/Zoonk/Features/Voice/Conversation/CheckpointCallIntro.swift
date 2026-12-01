@@ -79,7 +79,8 @@ struct CheckpointCallIntro: View {
         }
       }
       .lonePage()
-    case .empty, .failed(.notFound), .loaded(.LanguageCheckpointCallNotLanguage), .loaded(.case7):
+    case .empty, .failed(.notFound), .loaded(.LanguageCheckpointCallNotLanguage),
+      .loaded(.LanguageCheckpointCallUnknown):
       NotFoundView()
     case .failed(let error) where error != .unauthorized:
       CallLoadFailed {
@@ -166,8 +167,9 @@ struct CheckpointCallIntro: View {
 
   /// Nil when the intro's call isn't written any more.
   private func started(writesFirst: Bool) async -> MutationResult<Refusable<String>>? {
-    let input = Components.Schemas.LanguageConversationStartInput.case2(
-      .init(blockId: blockId, kind: .checkpoint))
+    let input = Components.Schemas.LanguageConversationStartInput
+      .LanguageConversationStartInputCheckpoint(
+        .init(blockId: blockId, kind: .checkpoint))
 
     if writesFirst {
       return await voice.startConversation(input) { isWriting = true }

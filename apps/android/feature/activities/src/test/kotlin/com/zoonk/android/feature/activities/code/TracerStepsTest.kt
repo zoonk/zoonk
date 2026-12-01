@@ -4,10 +4,10 @@ import com.zoonk.android.feature.activities.assignmentAnswer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsPausesInner as Pause
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsTraceInner as TraceStep
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsTraceInnerValuesInner as Traced
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsTraceInnerValuesInnerValue as TraceValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInner as TraceStep
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInnerValuesInner as Traced
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInnerValuesInnerValue as TraceValue
 
 // Main's `tracer-steps.test.ts`.
 class TracerStepsTest {

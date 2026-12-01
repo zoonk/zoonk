@@ -142,7 +142,7 @@ internal fun estimateText(estimate: SpeakingEstimate): String {
     ) = if (first == last) first else "$first–$last"
 
     return when (estimate) {
-        is SpeakingEstimate.SpeakingEstimateOneOfValue -> {
+        is SpeakingEstimate.SpeakingEstimateUnknownValue -> {
             ""
         }
 

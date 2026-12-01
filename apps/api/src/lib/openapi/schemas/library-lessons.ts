@@ -58,6 +58,7 @@ const stepCitationSchema = z
   .meta({
     description:
       "Where the screen comes from. `material`: the page or slide of the learner's own material, for lessons built from it. `source`: a public document its facts come from (a law, an exam notice), with when it was last checked (`checkedAt`). `notInMaterial`: an explanation in a lesson built from the learner's material that no page of it supports",
+    id: "LessonStepCitation",
   });
 
 const screenPictureSchema = z

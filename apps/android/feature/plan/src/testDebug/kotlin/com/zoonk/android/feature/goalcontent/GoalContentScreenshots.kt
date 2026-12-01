@@ -49,15 +49,15 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
 import com.zoonk.api.models.GoalChapter
-import com.zoonk.api.models.StudyBlockWritingAvailabilityOneOf
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.WritingAvailabilityOpen
 import com.zoonk.api.models.WritingTask
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerAnswersInnerCriteria
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerWriteActionsInner
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerWriteActionsInnerAvailability
-import com.zoonk.api.models.WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOf
+import com.zoonk.api.models.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -264,17 +264,17 @@ class GoalContentScreenshots {
                 writeActions =
                     listOf(
                         WrittenPracticeSubjectsInnerWriteActionsInner(
-                            WrittenPracticeSubjectsInnerWriteActionsInnerAvailability.StudyBlockWritingAvailabilityOneOfValue(
-                                StudyBlockWritingAvailabilityOneOf(StudyBlockWritingAvailabilityOneOf.Status.AVAILABLE),
+                            WrittenPracticeSubjectsInnerWriteActionsInnerAvailability.WritingAvailabilityOpenValue(
+                                WritingAvailabilityOpen(WritingAvailabilityOpen.Status.AVAILABLE),
                             ),
                             taskKey = "short",
                         ),
                         WrittenPracticeSubjectsInnerWriteActionsInner(
                             WrittenPracticeSubjectsInnerWriteActionsInnerAvailability
-                                .WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOfValue(
-                                    WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOf(
+                                .WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoiceValue(
+                                    WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoice(
                                         listOf("Specialty"),
-                                        WrittenPracticeSubjectsInnerWriteActionsInnerAvailabilityOneOf.Status.NEEDS_CHOICE,
+                                        WrittenPracticeSubjectsItemWriteActionsItemAvailabilityNeedsChoice.Status.NEEDS_CHOICE,
                                     ),
                                 ),
                             taskKey = "long",

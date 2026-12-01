@@ -91,7 +91,7 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestOneOfResult
+import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.PlanFinishPrecision
@@ -782,11 +782,11 @@ class OnboardingScreenshots {
         val api =
             FakeOnboardingApi().apply {
                 val completed = levelTestOf(next = DONE_NEXT, answered = 10, total = 10, attemptId = ATTEMPT)
-                val ready = (completed as LanguageLevelTest.LanguageLevelTestOneOf1Value).value
+                val ready = (completed as LanguageLevelTest.LanguageLevelTestReadyValue).value
                 levelTest =
                     if (saved) {
-                        LanguageLevelTest.LanguageLevelTestOneOf1Value(
-                            ready.copy(result = ApiJson.decodeFromJsonElement(LanguageLevelTestOneOfResult.serializer(), result)),
+                        LanguageLevelTest.LanguageLevelTestReadyValue(
+                            ready.copy(result = ApiJson.decodeFromJsonElement(LanguageLevelTestPreparingResult.serializer(), result)),
                         )
                     } else {
                         completed

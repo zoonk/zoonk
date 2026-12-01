@@ -25,17 +25,19 @@ const MAX_TOLERANCE_MS = 200;
 
 const noteSchema = z.string().regex(NOTE_PATTERN);
 
-const keyboardTargetSchema = z.discriminatedUnion("kind", [
-  z
-    .object({ kind: z.literal("chord"), quality: z.enum(CHORD_QUALITIES), root: noteSchema })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("notes"),
-      notes: z.array(noteSchema).min(1).describe(aimForItems(NOTES_TARGET)),
-    })
-    .strict(),
-]);
+const keyboardTargetSchema = z
+  .discriminatedUnion("kind", [
+    z
+      .object({ kind: z.literal("chord"), quality: z.enum(CHORD_QUALITIES), root: noteSchema })
+      .strict(),
+    z
+      .object({
+        kind: z.literal("notes"),
+        notes: z.array(noteSchema).min(1).describe(aimForItems(NOTES_TARGET)),
+      })
+      .strict(),
+  ])
+  .meta({ id: "KeyboardTarget" });
 
 type KeyboardTarget = z.output<typeof keyboardTargetSchema>;
 

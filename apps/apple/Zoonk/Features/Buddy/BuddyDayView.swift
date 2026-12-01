@@ -111,7 +111,7 @@ struct BuddyDayView: View {
   }
 
   private func open(_ opens: Components.Schemas.StudyMissionOpens, isFirstStep: Bool) {
-    if case .case4 = opens {
+    if case .StudyMissionOpensBuddy = opens {
       ask()
       return
     }
@@ -188,7 +188,7 @@ struct BuddyDayView: View {
 
 extension Components.Schemas.StudyMissionOpens {
   fileprivate var blockID: String? {
-    if case .case1(let block) = self { block.blockId } else { nil }
+    if case .StudyMissionOpensBlock(let block) = self { block.blockId } else { nil }
   }
 }
 

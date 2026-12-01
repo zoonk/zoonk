@@ -224,7 +224,7 @@ class GoalSetupFlowTest {
         rule.onNodeWithText("Continue").performClick()
         rule.waitForIdle()
 
-        assertEquals(45L, (api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputOneOf9Value).value.dailyMinutes)
+        assertEquals(45L, (api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputScheduleValue).value.dailyMinutes)
     }
 
     @Test

@@ -49,12 +49,12 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf4FieldsStepsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentStepSolverFieldsStepsInner
 import kotlin.math.abs
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf4Value as StepSolverContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentStepSolverValue as StepSolverContent
 
-private typealias Step = PlayableLibraryStepAnyOfContentOneOf4FieldsStepsInner
+private typealias Step = PlayableLibraryStepActivityContentStepSolverFieldsStepsInner
 
 private enum class StepStatus { Done, Current, Later }
 

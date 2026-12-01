@@ -6,7 +6,7 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.questions.MatchSide
 import com.zoonk.android.feature.questions.MatchTry
 import com.zoonk.android.feature.questions.MatchWork
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf27Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMatchPairsFields
 
 internal data class MatchCard(
     val id: String,
@@ -15,12 +15,12 @@ internal data class MatchCard(
 )
 
 private fun sideCards(
-    fields: PlayableLibraryStepAnyOfContentOneOf27Fields,
+    fields: PlayableLibraryStepActivityContentMatchPairsFields,
     side: MatchSide,
 ): List<MatchCard> = fields.pairs.map { MatchCard(it.id, if (side == MatchSide.Left) it.left else it.right, it.why) }
 
 /** Main's `arrangeMatchColumns`: both columns shuffled the same way on every load, no pair side by side. */
-internal fun arrangeMatchColumns(fields: PlayableLibraryStepAnyOfContentOneOf27Fields): Pair<List<MatchCard>, List<MatchCard>> {
+internal fun arrangeMatchColumns(fields: PlayableLibraryStepActivityContentMatchPairsFields): Pair<List<MatchCard>, List<MatchCard>> {
     val seed = fields.pairs.joinToString(" ") { it.id }
     val left = seededShuffle(sideCards(fields, MatchSide.Left), "left $seed")
     val rightCards = sideCards(fields, MatchSide.Right)

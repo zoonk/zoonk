@@ -3,9 +3,9 @@ package com.zoonk.android.feature.activities.code
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.jsNumberText
 import com.zoonk.android.feature.player.model.ActivityAnswer
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsPausesInner as Pause
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsTraceInner as TraceStep
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf17FieldsTraceInnerValuesInnerValue as TraceValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInner as TraceStep
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInnerValuesInnerValue as TraceValue
 
 /** A watched variable at a step: [previous] is its value one step before, null when it had none. */
 data class WatchedValue(

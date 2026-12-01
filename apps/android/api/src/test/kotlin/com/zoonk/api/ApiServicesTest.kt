@@ -1,7 +1,7 @@
 package com.zoonk.api
 
 import com.zoonk.api.models.LanguageConversationStartInput
-import com.zoonk.api.models.LanguageConversationStartInputOneOf2
+import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import com.zoonk.api.models.MeUpdate
 import com.zoonk.api.models.StudyBlockStart
 import kotlinx.coroutines.test.runTest
@@ -107,8 +107,8 @@ class ApiServicesTest {
         }
 
     private fun speakingMock() =
-        LanguageConversationStartInput.LanguageConversationStartInputOneOf2Value(
-            LanguageConversationStartInputOneOf2(goalId, LanguageConversationStartInputOneOf2.Kind.SPEAKING_MOCK),
+        LanguageConversationStartInput.LanguageConversationStartInputSpeakingMockValue(
+            LanguageConversationStartInputSpeakingMock(goalId, LanguageConversationStartInputSpeakingMock.Kind.SPEAKING_MOCK),
         )
 
     private fun json(

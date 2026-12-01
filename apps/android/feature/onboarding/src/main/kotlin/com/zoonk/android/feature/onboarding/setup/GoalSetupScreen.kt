@@ -91,8 +91,8 @@ import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput.OnboardingAnswerInputOneOf10Value
-import com.zoonk.api.models.OnboardingAnswerInputOneOf10
+import com.zoonk.api.models.OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
+import com.zoonk.api.models.OnboardingAnswerInputPlacement
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.OnboardingStep
 import kotlinx.datetime.toJavaLocalDate
@@ -529,7 +529,9 @@ private fun ColumnScope.QuestionStep(
 
         OnboardingStep.PLACEMENT -> {
             fun placementAnswer(attemptId: UUID? = null) =
-                OnboardingAnswerInputOneOf10Value(OnboardingAnswerInputOneOf10(OnboardingAnswerInputOneOf10.Question.PLACEMENT, attemptId))
+                OnboardingAnswerInputPlacementValue(
+                    OnboardingAnswerInputPlacement(OnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId),
+                )
             val placed = {
                 vm.answer(placementAnswer(), from = OnboardingStep.PLACEMENT, showFailure = false)
             }
@@ -691,7 +693,7 @@ private fun Onboarding.subject(locale: Locale): String =
 private fun Goal.levelChoice(): LevelChoice? {
     val level =
         details.text("level")?.let { saved ->
-            com.zoonk.api.models.OnboardingAnswerInputOneOf8.Level.entries.find {
+            com.zoonk.api.models.OnboardingAnswerInputLevel.Level.entries.find {
                 it.value ==
                     saved
             }

@@ -4,8 +4,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import com.zoonk.api.models.ActivityExpectedRowsRowsInnerInner as ExpectedCell
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf12RowsInnerInner as AnswerCell
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf18FieldsExpectedRowsInnerInner as TableCell
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerRowsRowsInnerInner as AnswerCell
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsExpectedRowsInnerInner as TableCell
 
 typealias SqlRows = List<List<JsonPrimitive>>
 

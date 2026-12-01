@@ -1029,7 +1029,7 @@ private struct LessonWaitAlternative: View {
   let alternative: Components.Schemas.ReadyAlternative
 
   var body: some View {
-    if case .case3 = alternative { EmptyView() } else { content }
+    if case .ReadyAlternativeUnknown = alternative { EmptyView() } else { content }
   }
 
   private var content: some View {
@@ -1066,15 +1066,15 @@ private struct LessonWaitAlternative: View {
   }
 
   private var kind: LearnKind {
-    if case .case1 = alternative { .lesson } else { .review }
+    if case .ReadyAlternativeLesson = alternative { .lesson } else { .review }
   }
 
   private var title: Text {
     switch alternative {
-    case .case3: Text(verbatim: "")
-    case .case1(let lesson):
+    case .ReadyAlternativeUnknown: Text(verbatim: "")
+    case .ReadyAlternativeLesson(let lesson):
       Text(lesson.title)
-    case .case2(let review):
+    case .ReadyAlternativeReview(let review):
       Text(
         "Review \(review.dueSkills) ideas", tableName: "Player",
         comment: "Opens Today, where the ideas due for review are: ready while a lesson is written")
@@ -1083,11 +1083,11 @@ private struct LessonWaitAlternative: View {
 
   private func open() {
     switch alternative {
-    case .case3: break
-    case .case1(let lesson):
+    case .ReadyAlternativeUnknown: break
+    case .ReadyAlternativeLesson(let lesson):
       router.dismissTask()
       router.open(.lesson(lessonId: lesson.lessonId))
-    case .case2:
+    case .ReadyAlternativeReview:
       router.showRoot(of: .today)
     }
   }

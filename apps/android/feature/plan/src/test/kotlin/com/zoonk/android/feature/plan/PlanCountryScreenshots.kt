@@ -47,7 +47,7 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfileSuggestedInner
 import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.TutorToolOffer
-import com.zoonk.api.models.TutorToolOfferOneOf9
+import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -231,24 +231,24 @@ class PlanCountryScreenshots {
     ) {
         val routes = TutorRoutes({}, {}, {}, {}, callStarter { CallStart.Failed })
 
-        fun offer(kind: TutorToolOfferOneOf9.Kind) =
-            TutorToolOffer.TutorToolOfferOneOf9Value(
-                TutorToolOfferOneOf9(
+        fun offer(kind: TutorToolOfferCountry.Kind) =
+            TutorToolOffer.TutorToolOfferCountryValue(
+                TutorToolOfferCountry(
                     "PT",
                     "Portugal",
                     UUID.randomUUID(),
                     kind,
                     "pt",
-                    LearningProfileSuggestedInnerLessonVariety("pt", "BR").takeIf { kind == TutorToolOfferOneOf9.Kind.CONTENT_COUNTRY },
+                    LearningProfileSuggestedInnerLessonVariety("pt", "BR").takeIf { kind == TutorToolOfferCountry.Kind.CONTENT_COUNTRY },
                 ),
             )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ContentCountryRow(goal, goal.contentCountry!!, remember { EditorDrafts() }, onPick = {}, pending = false, failed = false)
             CountryFacts(general)
-            TutorOffer(offer(TutorToolOfferOneOf9.Kind.CONTENT_COUNTRY), routes, null, {})
-            TutorOffer(offer(TutorToolOfferOneOf9.Kind.CONTENT_COUNTRY), routes, OfferSave.Saved, {})
-            TutorOffer(offer(TutorToolOfferOneOf9.Kind.HOME_COUNTRY), routes, OfferSave.Failed, {})
-            TutorOffer(offer(TutorToolOfferOneOf9.Kind.HOME_COUNTRY), routes, OfferSave.Saved, {})
+            TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, null, {})
+            TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, OfferSave.Saved, {})
+            TutorOffer(offer(TutorToolOfferCountry.Kind.HOME_COUNTRY), routes, OfferSave.Failed, {})
+            TutorOffer(offer(TutorToolOfferCountry.Kind.HOME_COUNTRY), routes, OfferSave.Saved, {})
         }
     }
 

@@ -53,8 +53,9 @@ final class CallStartTests: XCTestCase {
     XCTAssertEqual(opened, [])
   }
 
-  private static let mock = Components.Schemas.LanguageConversationStartInput.case3(
-    .init(goalId: "c3b30782-4de7-8386-83fa-934eee74e049", kind: .speakingMock))
+  private static let mock = Components.Schemas.LanguageConversationStartInput
+    .LanguageConversationStartInputSpeakingMock(
+      .init(goalId: "c3b30782-4de7-8386-83fa-934eee74e049", kind: .speakingMock))
 
   private func makeVoice(_ transport: HeldCallTransport) -> VoiceServices {
     VoiceServices(

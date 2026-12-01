@@ -7,7 +7,7 @@ import com.zoonk.android.feature.questions.MatchSpot
 import com.zoonk.android.feature.questions.MatchWork
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf27Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMatchPairsFields
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -15,7 +15,7 @@ import org.junit.Test
 /** Main's `match-pairs-columns.test.ts` and `match-pairs-progress.test.ts`; the layout is what main's returns. */
 class MatchPairsModelTest {
     private val fields =
-        ApiJson.decodeFromString<PlayableLibraryStepAnyOfContentOneOf27Fields>(
+        ApiJson.decodeFromString<PlayableLibraryStepActivityContentMatchPairsFields>(
             """
             {
               "distractors": [

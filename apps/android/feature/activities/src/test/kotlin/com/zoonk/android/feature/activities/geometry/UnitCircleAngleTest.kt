@@ -4,7 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf7Fields.Show as Trig
+import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.Show as Trig
 
 /** Expected values are what main's `unit-circle-angle.ts` and core's unit circle value return for the same input. */
 class UnitCircleAngleTest {

@@ -20,10 +20,10 @@ import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationCompletionInput
 import com.zoonk.api.models.LanguageConversationStartInput
-import com.zoonk.api.models.LanguageConversationStartInputOneOf
-import com.zoonk.api.models.LanguageConversationStartInputOneOf1
-import com.zoonk.api.models.LanguageConversationStartInputOneOf2
-import com.zoonk.api.models.LanguageConversationStartInputOneOf3
+import com.zoonk.api.models.LanguageConversationStartInputCheckpoint
+import com.zoonk.api.models.LanguageConversationStartInputExamSpeaking
+import com.zoonk.api.models.LanguageConversationStartInputPractice
+import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import java.util.UUID
 
 /** The calls a learner starts, each from a tap: a unit's practice call, a checkpoint's, a speaking mock and an exam task. */
@@ -37,10 +37,10 @@ sealed interface CallRequest {
     ) : CallRequest {
         override val input
             get() =
-                LanguageConversationStartInput.LanguageConversationStartInputOneOfValue(
-                    LanguageConversationStartInputOneOf(
+                LanguageConversationStartInput.LanguageConversationStartInputPracticeValue(
+                    LanguageConversationStartInputPractice(
                         chapterId = chapterId,
-                        kind = LanguageConversationStartInputOneOf.Kind.PRACTICE,
+                        kind = LanguageConversationStartInputPractice.Kind.PRACTICE,
                         minutes = minutes.toDouble(),
                         goalId = goalId,
                     ),
@@ -52,8 +52,8 @@ sealed interface CallRequest {
     ) : CallRequest {
         override val input
             get() =
-                LanguageConversationStartInput.LanguageConversationStartInputOneOf1Value(
-                    LanguageConversationStartInputOneOf1(blockId, LanguageConversationStartInputOneOf1.Kind.CHECKPOINT),
+                LanguageConversationStartInput.LanguageConversationStartInputCheckpointValue(
+                    LanguageConversationStartInputCheckpoint(blockId, LanguageConversationStartInputCheckpoint.Kind.CHECKPOINT),
                 )
     }
 
@@ -62,8 +62,8 @@ sealed interface CallRequest {
     ) : CallRequest {
         override val input
             get() =
-                LanguageConversationStartInput.LanguageConversationStartInputOneOf2Value(
-                    LanguageConversationStartInputOneOf2(goalId, LanguageConversationStartInputOneOf2.Kind.SPEAKING_MOCK),
+                LanguageConversationStartInput.LanguageConversationStartInputSpeakingMockValue(
+                    LanguageConversationStartInputSpeakingMock(goalId, LanguageConversationStartInputSpeakingMock.Kind.SPEAKING_MOCK),
                 )
     }
 
@@ -73,8 +73,8 @@ sealed interface CallRequest {
     ) : CallRequest {
         override val input
             get() =
-                LanguageConversationStartInput.LanguageConversationStartInputOneOf3Value(
-                    LanguageConversationStartInputOneOf3(goalId, LanguageConversationStartInputOneOf3.Kind.EXAM_SPEAKING, task),
+                LanguageConversationStartInput.LanguageConversationStartInputExamSpeakingValue(
+                    LanguageConversationStartInputExamSpeaking(goalId, LanguageConversationStartInputExamSpeaking.Kind.EXAM_SPEAKING, task),
                 )
     }
 }

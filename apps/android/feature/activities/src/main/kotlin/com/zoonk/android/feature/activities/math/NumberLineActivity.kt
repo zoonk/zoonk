@@ -46,11 +46,11 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf1Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentNumberLineFields
 import kotlin.math.ceil
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf1Value as NumberLineContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNumberLineValue as NumberLineContent
 
-private typealias NumberLineFields = PlayableLibraryStepAnyOfContentOneOf1Fields
+private typealias NumberLineFields = PlayableLibraryStepActivityContentNumberLineFields
 
 val numberLineRenderer =
     ActivityRenderer(

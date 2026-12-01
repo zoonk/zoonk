@@ -22,7 +22,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalUnderstandingOneOf
+import com.zoonk.api.models.GoalUnderstandingGoals
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +40,7 @@ class UnderstoodLimitTest {
     @Test
     fun theGoalsCapGivesConfirmBackOnceItsDayComes() {
         var confirms = 0
-        val understanding: GoalUnderstandingOneOf = ApiJson.decodeFromString(goalsUnderstanding(title = "Learn Spanish"))
+        val understanding: GoalUnderstandingGoals = ApiJson.decodeFromString(goalsUnderstanding(title = "Learn Spanish"))
         compose.setContent {
             CompositionLocalProvider(LocalClock provides clock) {
                 ZoonkTheme {

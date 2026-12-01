@@ -6,7 +6,7 @@ import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.ui.format.exactFractionDigitsFor
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
-import com.zoonk.api.models.PlayableLibraryStepAnyOfMinTolerance
+import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
@@ -64,7 +64,7 @@ private fun NumericCheck.accepts(
         } == true ||
         isRoundedAnswer(answer, value)
 
-private fun PlayableLibraryStepAnyOfMinTolerance.Kind.toFormulaKind() =
+private fun PlayableLibraryStepActivityMinTolerance.Kind.toFormulaKind() =
     if (value == "absolute") ActivityExpectedFormulaTolerance.Kind.ABSOLUTE else ActivityExpectedFormulaTolerance.Kind.RELATIVE
 
 /** Utils' `isRoundedAnswer`: a number rounded no further than half its last place from [expected], and not so far it loses the value. */

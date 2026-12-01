@@ -96,9 +96,9 @@ import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestOneOf1LevelsInner
-import com.zoonk.api.models.LanguageLevelTestOneOf1NextOneOfQuestion
+import com.zoonk.api.models.LanguageLevelTestReadyNextQuestionQuestion
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
 import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
@@ -228,7 +228,7 @@ internal fun ColumnScope.LevelTestSteps(
 }
 
 private fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestResult? {
-    val test = (this as? LanguageLevelTest.LanguageLevelTestOneOf1Value)?.value ?: return null
+    val test = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value ?: return null
     val saved = test.result?.takeIf { it.attemptId == attemptId } ?: return null
     return LanguageLevelTestResult(levels = test.levels, result = saved.recode())
 }
@@ -494,14 +494,14 @@ internal fun LevelRows(
 }
 
 @Composable
-internal fun skillName(skill: LanguageLevelTestOneOf1LevelsInner.Skill): String {
+internal fun skillName(skill: LanguageLevelTestResultLevelsInner.Skill): String {
     return stringResource(
         when (skill) {
-            LanguageLevelTestOneOf1LevelsInner.Skill.READING -> R.string.onboarding_language_test_reading
-            LanguageLevelTestOneOf1LevelsInner.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageLevelTestOneOf1LevelsInner.Skill.LISTENING -> R.string.onboarding_language_test_listening
-            LanguageLevelTestOneOf1LevelsInner.Skill.SPEAKING -> R.string.onboarding_language_test_speaking
-            LanguageLevelTestOneOf1LevelsInner.Skill.WRITING -> R.string.onboarding_language_test_writing
+            LanguageLevelTestResultLevelsInner.Skill.READING -> R.string.onboarding_language_test_reading
+            LanguageLevelTestResultLevelsInner.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
+            LanguageLevelTestResultLevelsInner.Skill.LISTENING -> R.string.onboarding_language_test_listening
+            LanguageLevelTestResultLevelsInner.Skill.SPEAKING -> R.string.onboarding_language_test_speaking
+            LanguageLevelTestResultLevelsInner.Skill.WRITING -> R.string.onboarding_language_test_writing
         },
     )
 }

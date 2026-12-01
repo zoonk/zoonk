@@ -31,15 +31,15 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
-import com.zoonk.api.models.CoursePlanEstimateAnyOf
-import com.zoonk.api.models.CoursePlanEstimateAnyOf1
+import com.zoonk.api.models.CoursePlanEstimateAreas
+import com.zoonk.api.models.CoursePlanEstimateCalendar
 import com.zoonk.api.models.CoursePlanExample
 
-internal val CoursePlanEstimate.undated: CoursePlanEstimateAnyOf?
-    get() = (this as? CoursePlanEstimate.CoursePlanEstimateAnyOfValue)?.value
+internal val CoursePlanEstimate.undated: CoursePlanEstimateCalendar?
+    get() = (this as? CoursePlanEstimate.CoursePlanEstimateCalendarValue)?.value
 
-internal val CoursePlanEstimate.dated: CoursePlanEstimateAnyOf1?
-    get() = (this as? CoursePlanEstimate.CoursePlanEstimateAnyOf1Value)?.value
+internal val CoursePlanEstimate.dated: CoursePlanEstimateAreas?
+    get() = (this as? CoursePlanEstimate.CoursePlanEstimateAreasValue)?.value
 
 /**
  * Main's `CoursePlanWindow`: how long the whole course takes at the example's time a day, and its
@@ -118,7 +118,7 @@ private fun ResultLine(text: String) {
 
 @Composable
 private fun UndatedHeadline(
-    estimate: CoursePlanEstimateAnyOf,
+    estimate: CoursePlanEstimateCalendar,
     minutes: Long,
 ) {
     val weeks = formatNumber(estimate.weeks.toDouble(), currentLocale())
@@ -132,7 +132,7 @@ private fun UndatedHeadline(
 /** Minutes stay exact until they're written, so the totals are the day's own time, never a sum of rounded rows. */
 @Composable
 private fun FirstDay(
-    estimate: CoursePlanEstimateAnyOf,
+    estimate: CoursePlanEstimateCalendar,
     chapterTitles: Map<String, String>,
 ) {
     val locale = currentLocale()

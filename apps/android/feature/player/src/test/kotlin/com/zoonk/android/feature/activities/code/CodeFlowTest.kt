@@ -70,7 +70,7 @@ class CodeFlowTest {
         harness.codeSandbox = { scope -> ScriptedSandbox(scope, answer).also { scripted = it }.sandbox }
         harness.play(listOf(step)) {
             grade = { _, input ->
-                graded += (input.answer as? LessonStepAnswer.LessonStepAnswerOneOf3Value)?.value?.answer
+                graded += (input.answer as? LessonStepAnswer.LessonStepAnswerActivityValue)?.value?.answer
                 checkResult(isCorrect, expected = expected)
             }
         }

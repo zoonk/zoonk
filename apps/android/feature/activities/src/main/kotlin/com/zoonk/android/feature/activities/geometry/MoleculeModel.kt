@@ -3,16 +3,16 @@ package com.zoonk.android.feature.activities.geometry
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf5
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf5AtomsInner
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf5BondsInner
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerMolecule
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerMoleculeAtomsInner
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerMoleculeBondsInner
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf5Value as MoleculeAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerMoleculeValue as MoleculeAnswerValue
 
 internal data class BuildAtom(
     val element: String,
@@ -35,10 +35,10 @@ internal enum class AtomFill { Open, Full, Over }
 internal fun moleculeAnswer(build: MoleculeBuild): ActivityAnswer? =
     build.takeIf { it.atoms.isNotEmpty() }?.let {
         MoleculeAnswerValue(
-            LessonStepAnswerOneOf3AnswerOneOf5(
-                it.atoms.map { atom -> LessonStepAnswerOneOf3AnswerOneOf5AtomsInner(atom.element, atom.id) },
-                it.bonds.map { bond -> LessonStepAnswerOneOf3AnswerOneOf5BondsInner(bond.from, bond.order.toLong(), bond.to) },
-                LessonStepAnswerOneOf3AnswerOneOf5.Kind.MOLECULE,
+            LessonStepAnswerActivityAnswerMolecule(
+                it.atoms.map { atom -> LessonStepAnswerActivityAnswerMoleculeAtomsInner(atom.element, atom.id) },
+                it.bonds.map { bond -> LessonStepAnswerActivityAnswerMoleculeBondsInner(bond.from, bond.order.toLong(), bond.to) },
+                LessonStepAnswerActivityAnswerMolecule.Kind.MOLECULE,
             ),
         )
     }

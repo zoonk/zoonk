@@ -62,14 +62,14 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf2
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf15Fields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf15FieldsLinesInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf15FieldsShift.Direction
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf2Value as CurveShiftAnswerValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf15Value as LineCrossingContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf1Value as InteractionCheckValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerCurveShift
+import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
+import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLineCrossingValue as LineCrossingContent
 
 val lineCrossingRenderer =
     ActivityRenderer(
@@ -78,8 +78,8 @@ val lineCrossingRenderer =
         showsData = { true },
     )
 
-private typealias LineCrossingFields = PlayableLibraryStepAnyOfContentOneOf15Fields
-private typealias FieldLine = PlayableLibraryStepAnyOfContentOneOf15FieldsLinesInner
+private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
+private typealias FieldLine = PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
 
 private fun curveShiftAnswer(
     curve: String,
@@ -87,8 +87,10 @@ private fun curveShiftAnswer(
     axis: PlaceOrientation,
 ): ActivityAnswer? {
     if (offset == 0.0) return null
-    val direction = LessonStepAnswerOneOf3AnswerOneOf2.Direction.valueOf(LineCrossingModel.direction(offset, axis).name)
-    return CurveShiftAnswerValue(LessonStepAnswerOneOf3AnswerOneOf2(curve, direction, LessonStepAnswerOneOf3AnswerOneOf2.Kind.CURVE_SHIFT))
+    val direction = LessonStepAnswerActivityAnswerCurveShift.Direction.valueOf(LineCrossingModel.direction(offset, axis).name)
+    return CurveShiftAnswerValue(
+        LessonStepAnswerActivityAnswerCurveShift(curve, direction, LessonStepAnswerActivityAnswerCurveShift.Kind.CURVE_SHIFT),
+    )
 }
 
 private val ActivityAnswer?.curveShift get() = (this as? CurveShiftAnswerValue)?.value

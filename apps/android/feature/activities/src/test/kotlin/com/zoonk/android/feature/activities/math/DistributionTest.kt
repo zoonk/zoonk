@@ -1,26 +1,26 @@
 package com.zoonk.android.feature.activities.math
 
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf1
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionNormal
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniform
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf9FieldsDistribution.PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf1Value as UniformValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf9FieldsDistribution.PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOfValue as NormalValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionNormalValue as NormalValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniformValue as UniformValue
 
 /** Expected values are what main's `distribution.ts` and core's `distributionExplorer` value return for the same input; tick spacing is Android's own. */
 class DistributionTest {
     private val iq =
         NormalValue(
-            PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf(
-                PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf.Kind.NORMAL,
+            PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionNormal(
+                PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionNormal.Kind.NORMAL,
                 100.0,
                 15.0,
             ),
         )
     private val dice =
         UniformValue(
-            PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf1(
-                PlayableLibraryStepAnyOfContentOneOf9FieldsDistributionOneOf1.Kind.UNIFORM,
+            PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniform(
+                PlayableLibraryStepActivityContentDistributionExplorerFieldsDistributionUniform.Kind.UNIFORM,
                 6.0,
                 0.0,
             ),

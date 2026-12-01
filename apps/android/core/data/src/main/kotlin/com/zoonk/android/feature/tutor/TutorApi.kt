@@ -19,11 +19,12 @@ import com.zoonk.api.models.Error
 import com.zoonk.api.models.LessonQuestion
 import com.zoonk.api.models.LessonQuestionContext
 import com.zoonk.api.models.LessonQuestionContextInput
-import com.zoonk.api.models.LessonQuestionContextInputOneOf
-import com.zoonk.api.models.LessonQuestionContextInputOneOf1
-import com.zoonk.api.models.LessonQuestionContextInputOneOf2
-import com.zoonk.api.models.LessonQuestionContextInputOneOf3
-import com.zoonk.api.models.LessonQuestionContextInputOneOf4
+import com.zoonk.api.models.LessonQuestionContextInputAnswer
+import com.zoonk.api.models.LessonQuestionContextInputItem
+import com.zoonk.api.models.LessonQuestionContextInputKind
+import com.zoonk.api.models.LessonQuestionContextInputLesson
+import com.zoonk.api.models.LessonQuestionContextInputStep
+import com.zoonk.api.models.LessonQuestionContextKind
 import com.zoonk.api.models.LessonQuestionThread
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.TutorToolOffer
@@ -359,34 +360,34 @@ private val TutorScope.context: LessonQuestionContextInput
     get() =
         when (this) {
             is TutorScope.Plan -> {
-                screen(LessonQuestionContextInputOneOf3.Kind.PLAN)
+                screen(LessonQuestionContextInputKind.Kind.PLAN)
             }
 
             is TutorScope.Subject -> {
-                screen(LessonQuestionContextInputOneOf3.Kind.SUBJECT)
+                screen(LessonQuestionContextInputKind.Kind.SUBJECT)
             }
 
             is TutorScope.Chapter -> {
-                screen(LessonQuestionContextInputOneOf3.Kind.CHAPTER)
+                screen(LessonQuestionContextInputKind.Kind.CHAPTER)
             }
 
             is TutorScope.Mock -> {
-                screen(LessonQuestionContextInputOneOf3.Kind.MOCK)
+                screen(LessonQuestionContextInputKind.Kind.MOCK)
             }
 
             is TutorScope.Lesson -> {
-                LessonQuestionContextInput.LessonQuestionContextInputOneOfValue(
-                    LessonQuestionContextInputOneOf(
-                        LessonQuestionContextInputOneOf.Kind.LESSON,
+                LessonQuestionContextInput.LessonQuestionContextInputLessonValue(
+                    LessonQuestionContextInputLesson(
+                        LessonQuestionContextInputLesson.Kind.LESSON,
                         stepIds.map(UUID::fromString).takeIf { it.isNotEmpty() },
                     ),
                 )
             }
 
             is TutorScope.Step -> {
-                LessonQuestionContextInput.LessonQuestionContextInputOneOf1Value(
-                    LessonQuestionContextInputOneOf1(
-                        LessonQuestionContextInputOneOf1.Kind.STEP,
+                LessonQuestionContextInput.LessonQuestionContextInputStepValue(
+                    LessonQuestionContextInputStep(
+                        LessonQuestionContextInputStep.Kind.STEP,
                         stepId.id,
                         stepNumber.toLong(),
                         mistakeId = mistakeId?.id,
@@ -395,10 +396,10 @@ private val TutorScope.context: LessonQuestionContextInput
             }
 
             is TutorScope.Answer -> {
-                LessonQuestionContextInput.LessonQuestionContextInputOneOf2Value(
-                    LessonQuestionContextInputOneOf2(
+                LessonQuestionContextInput.LessonQuestionContextInputAnswerValue(
+                    LessonQuestionContextInputAnswer(
                         answer,
-                        LessonQuestionContextInputOneOf2.Kind.ANSWER,
+                        LessonQuestionContextInputAnswer.Kind.ANSWER,
                         stepId.id,
                         stepNumber.toLong(),
                         mistakeId = mistakeId?.id,
@@ -407,10 +408,10 @@ private val TutorScope.context: LessonQuestionContextInput
             }
 
             is TutorScope.Item -> {
-                LessonQuestionContextInput.LessonQuestionContextInputOneOf4Value(
-                    LessonQuestionContextInputOneOf4(
+                LessonQuestionContextInput.LessonQuestionContextInputItemValue(
+                    LessonQuestionContextInputItem(
                         answered,
-                        LessonQuestionContextInputOneOf4.Kind.ITEM,
+                        LessonQuestionContextInputItem.Kind.ITEM,
                         blockId?.id,
                         mistakeId = mistakeId?.id,
                     ),
@@ -418,8 +419,8 @@ private val TutorScope.context: LessonQuestionContextInput
             }
         }
 
-private fun screen(kind: LessonQuestionContextInputOneOf3.Kind) =
-    LessonQuestionContextInput.LessonQuestionContextInputOneOf3Value(LessonQuestionContextInputOneOf3(kind))
+private fun screen(kind: LessonQuestionContextInputKind.Kind) =
+    LessonQuestionContextInput.LessonQuestionContextInputKindValue(LessonQuestionContextInputKind(kind))
 
 private fun thread(thread: LessonQuestionThread) = TutorThread(thread.questions.map(::turn), thread.hasMore, thread.nextCursor?.toString())
 
@@ -452,11 +453,11 @@ private fun turn(
 
 private fun topic(context: LessonQuestionContext): String =
     when (context) {
-        is LessonQuestionContext.LessonQuestionContextOneOf1Value -> {
+        is LessonQuestionContext.LessonQuestionContextItemValue -> {
             itemTopic(context.value.answered)
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOf2Value -> {
+        is LessonQuestionContext.LessonQuestionContextStepValue -> {
             stepTopic(
                 TutorTurn.About.Step,
                 context.value.stepId?.toString(),
@@ -464,7 +465,7 @@ private fun topic(context: LessonQuestionContext): String =
             )
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOf3Value -> {
+        is LessonQuestionContext.LessonQuestionContextAnswerValue -> {
             stepTopic(
                 TutorTurn.About.Answer,
                 context.value.stepId?.toString(),
@@ -479,32 +480,32 @@ private fun topic(context: LessonQuestionContext): String =
 
 private fun about(context: LessonQuestionContext): TutorTurn.About =
     when (context) {
-        is LessonQuestionContext.LessonQuestionContextOneOf4Value -> {
+        is LessonQuestionContext.LessonQuestionContextUnknownValue -> {
             TutorTurn.About.Lesson
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOfValue -> {
+        is LessonQuestionContext.LessonQuestionContextLessonValue -> {
             TutorTurn.About.Lesson
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOf1Value -> {
+        is LessonQuestionContext.LessonQuestionContextItemValue -> {
             if (context.value.answered) TutorTurn.About.Answer else TutorTurn.About.Item
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOf2Value -> {
+        is LessonQuestionContext.LessonQuestionContextStepValue -> {
             TutorTurn.About.Step
         }
 
-        is LessonQuestionContext.LessonQuestionContextOneOf3Value -> {
+        is LessonQuestionContext.LessonQuestionContextAnswerValue -> {
             TutorTurn.About.Answer
         }
 
-        is LessonQuestionContext.LessonQuestionContextInputOneOf3Value -> {
+        is LessonQuestionContext.LessonQuestionContextKindValue -> {
             when (context.value.kind) {
-                LessonQuestionContextInputOneOf3.Kind.CHAPTER -> TutorTurn.About.Chapter
-                LessonQuestionContextInputOneOf3.Kind.PLAN -> TutorTurn.About.Plan
-                LessonQuestionContextInputOneOf3.Kind.MOCK -> TutorTurn.About.Mock
-                LessonQuestionContextInputOneOf3.Kind.SUBJECT -> TutorTurn.About.Subject
+                LessonQuestionContextKind.Kind.CHAPTER -> TutorTurn.About.Chapter
+                LessonQuestionContextKind.Kind.PLAN -> TutorTurn.About.Plan
+                LessonQuestionContextKind.Kind.MOCK -> TutorTurn.About.Mock
+                LessonQuestionContextKind.Kind.SUBJECT -> TutorTurn.About.Subject
             }
         }
     }

@@ -4,16 +4,16 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheckOneOfInputsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfFields
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfFieldsOutputsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfFieldsVariablesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner
 import kotlin.math.max
 import kotlin.math.min
 
-internal typealias FormulaFields = PlayableLibraryStepAnyOfContentOneOfFields
-internal typealias ModelOutput = PlayableLibraryStepAnyOfContentOneOfFieldsOutputsInner
-internal typealias ModelVariable = PlayableLibraryStepAnyOfContentOneOfFieldsVariablesInner
+internal typealias FormulaFields = PlayableLibraryStepActivityContentFormulaModelFields
+internal typealias ModelOutput = PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
+internal typealias ModelVariable = PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
 internal typealias ModelValues = Map<String, Double>
 internal typealias PlotPoints = List<Pair<Double, Double>>
 
@@ -55,7 +55,7 @@ internal data class ModelView(
 
 /** Where a numeric check's answer sits on the chart's x axis: a repeated input takes its last value, as core reads it. */
 internal fun answerX(
-    inputs: List<PlayableLibraryStepAnyOfContentOneOfCheckOneOfInputsInner>?,
+    inputs: List<PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner>?,
     axis: ModelVariable,
 ): Double = inputs?.lastOrNull { it.name == axis.name }?.`value` ?: axis.initial
 

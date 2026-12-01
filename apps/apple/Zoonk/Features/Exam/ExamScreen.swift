@@ -1087,7 +1087,10 @@ private struct ExamSpeakingMockAction: View {
 
   var body: some View {
     BusyButton(isBusy: start.isStarting || start.isWriting) {
-      start.start(.case3(.init(goalId: goalId, kind: .speakingMock)), voice: voice) {
+      start.start(
+        .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock)),
+        voice: voice
+      ) {
         router.open(.conversation(conversationId: $0))
       }
     } label: {

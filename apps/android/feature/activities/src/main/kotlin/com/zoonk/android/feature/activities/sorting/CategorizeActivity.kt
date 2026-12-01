@@ -76,12 +76,12 @@ import com.zoonk.android.ui.richtext.richText
 import com.zoonk.android.ui.richtext.toOneLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf26FieldsGroupsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf26FieldsItemsInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf26Value as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCategorizeFieldsGroupsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCategorizeFieldsItemsInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
-private typealias Group = PlayableLibraryStepAnyOfContentOneOf26FieldsGroupsInner
-private typealias Item = PlayableLibraryStepAnyOfContentOneOf26FieldsItemsInner
+private typealias Group = PlayableLibraryStepActivityContentCategorizeFieldsGroupsInner
+private typealias Item = PlayableLibraryStepActivityContentCategorizeFieldsItemsInner
 
 val categorizeRenderer =
     ActivityRenderer(

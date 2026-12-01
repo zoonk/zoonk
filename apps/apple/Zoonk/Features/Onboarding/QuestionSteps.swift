@@ -1049,12 +1049,12 @@ enum DateProblem: Equatable {
 
   init?(_ payload: Components.Schemas.Onboarding.DateProblemPayload?) {
     switch payload {
-    case .case1:
+    case .OnboardingDateProblemPassed:
       self = .passed
-    case .case2:
+    case .OnboardingDateProblemToday:
       self = .today
-    case .case4: return nil
-    case .case3(let noSitting):
+    case .OnboardingDateProblemUnknown: return nil
+    case .OnboardingDateProblemNoSitting(let noSitting):
       self = .noSitting(month: noSitting.month, closest: noSitting.closest)
     case nil:
       return nil

@@ -8,7 +8,6 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCapsulesInner
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudyBlockMapsInner
-import com.zoonk.api.models.StudyBlockWritingAvailability
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyExtraTime
@@ -25,6 +24,7 @@ import com.zoonk.api.models.UnstartedStudyDay
 import com.zoonk.api.models.UnstartedStudyDayBlocksInner
 import com.zoonk.api.models.UnstartedStudyDayMissionsInner
 import com.zoonk.api.models.UnstartedStudyDayMissionsInnerOpens
+import com.zoonk.api.models.WritingAvailability
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
@@ -72,18 +72,18 @@ data class SessionBar(
 enum class WritingRow { DraftSaved, Tomorrow }
 
 private fun writingRow(
-    availability: StudyBlockWritingAvailability?,
+    availability: WritingAvailability?,
     hasWritingDraft: Boolean?,
 ): WritingRow? =
     when {
-        availability is StudyBlockWritingAvailability.StudyBlockWritingAvailabilityOneOf1Value -> WritingRow.Tomorrow
+        availability is WritingAvailability.WritingAvailabilityTomorrowValue -> WritingRow.Tomorrow
         hasWritingDraft == true -> WritingRow.DraftSaved
         else -> null
     }
 
 /** The day a written task waiting for tomorrow's grading returns. */
-private fun StudyBlockWritingAvailability.returnsOn(): java.time.LocalDate? =
-    (this as? StudyBlockWritingAvailability.StudyBlockWritingAvailabilityOneOf1Value)?.value?.returnsOn?.toJavaLocalDate()
+private fun WritingAvailability.returnsOn(): java.time.LocalDate? =
+    (this as? WritingAvailability.WritingAvailabilityTomorrowValue)?.value?.returnsOn?.toJavaLocalDate()
 
 enum class EmptyDay { LessonsComing, LessonsToPrepare, NothingNew }
 
@@ -229,11 +229,11 @@ data class CheckpointFacts(
 val DayStep.checkpointFacts: CheckpointFacts?
     get() =
         when (val checkpoint = checkpoint) {
-            is StudyCheckpoint.StudyCheckpointOneOfValue -> {
+            is StudyCheckpoint.StudyCheckpointMockValue -> {
                 with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
             }
 
-            is StudyCheckpoint.StudyCheckpointOneOf1Value -> {
+            is StudyCheckpoint.StudyCheckpointLessonValue -> {
                 with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
             }
 
@@ -463,42 +463,42 @@ private fun UnstartedStudyDayMissionsInner.toDayMission(): DayMission? {
 
 fun StudyMissionOpens.toMissionOpens(): MissionOpens? =
     when (this) {
-        is StudyMissionOpens.StudyMissionOpensOneOf6Value -> null
-        is StudyMissionOpens.StudyMissionOpensOneOfValue -> MissionOpens.Block(blockId = value.blockId, position = null)
-        is StudyMissionOpens.StudyMissionOpensOneOf1Value -> MissionOpens.Pronunciation
-        is StudyMissionOpens.StudyMissionOpensOneOf2Value -> MissionOpens.Call(value.chapterId)
-        is StudyMissionOpens.StudyMissionOpensOneOf3Value -> MissionOpens.Buddy
-        is StudyMissionOpens.StudyMissionOpensOneOf4Value -> MissionOpens.AreaPractice(value.areaId)
-        is StudyMissionOpens.StudyMissionOpensOneOf5Value -> MissionOpens.MockChooser
+        is StudyMissionOpens.StudyMissionOpensUnknownValue -> null
+        is StudyMissionOpens.StudyMissionOpensBlockValue -> MissionOpens.Block(blockId = value.blockId, position = null)
+        is StudyMissionOpens.StudyMissionOpensPronunciationValue -> MissionOpens.Pronunciation
+        is StudyMissionOpens.StudyMissionOpensCallValue -> MissionOpens.Call(value.chapterId)
+        is StudyMissionOpens.StudyMissionOpensBuddyValue -> MissionOpens.Buddy
+        is StudyMissionOpens.StudyMissionOpensAreaPracticeValue -> MissionOpens.AreaPractice(value.areaId)
+        is StudyMissionOpens.StudyMissionOpensMockChooserValue -> MissionOpens.MockChooser
     }
 
 private fun UnstartedStudyDayMissionsInnerOpens.toMissionOpens(): MissionOpens? =
     when (this) {
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf6Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensUnknownValue -> {
             null
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsInnerOpensAnyOfValue -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensBlockValue -> {
             MissionOpens.Block(blockId = null, position = value.ref.position)
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf1Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensPronunciationValue -> {
             MissionOpens.Pronunciation
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf2Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensCallValue -> {
             MissionOpens.Call(value.chapterId)
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf3Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensBuddyValue -> {
             MissionOpens.Buddy
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf4Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensAreaPracticeValue -> {
             MissionOpens.AreaPractice(value.areaId)
         }
 
-        is UnstartedStudyDayMissionsInnerOpens.StudyMissionOpensOneOf5Value -> {
+        is UnstartedStudyDayMissionsInnerOpens.UnstartedStudyDayMissionsItemOpensMockChooserValue -> {
             MissionOpens.MockChooser
         }
     }

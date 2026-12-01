@@ -217,7 +217,7 @@ enum UnderstoodRows {
   }
 
   static func scheduleRow(
-    _ understood: Components.Schemas.GoalUnderstanding.Case1Payload
+    _ understood: Components.Schemas.GoalUnderstandingGoals
   ) -> UnderstoodRow? {
     let schedule = understood.schedule
     // The card shows the minutes only when the words said them.

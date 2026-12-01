@@ -427,7 +427,7 @@ internal fun SpeakingMockResult(
 ) {
     val feedback =
         when (val mock = (conversation.result?.feedback as? LanguageConversationResultFeedback.LanguageSpeakingMockFeedbackValue)?.value) {
-            is LanguageSpeakingMockFeedback.LanguageSpeakingMockFeedbackOneOfValue -> null
+            is LanguageSpeakingMockFeedback.LanguageSpeakingMockFeedbackUnknownValue -> null
             is LanguageSpeakingMockFeedback.LanguageIeltsSpeakingMockFeedbackValue -> mock.value.recode<_, MockFeedback>()
             is LanguageSpeakingMockFeedback.LanguageToeflSpeakingMockFeedbackValue -> mock.value.recode<_, MockFeedback>()
             null -> null

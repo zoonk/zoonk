@@ -9,8 +9,8 @@ import com.zoonk.android.feature.player.model.ChallengeSkill
 import com.zoonk.android.feature.player.model.ChallengeSlot
 import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.api.models.PlayableLibraryStepAnyOf1ContentNodesInnerChoicesInner.Quality
-import com.zoonk.api.models.PlayableLibraryStepAnyOf1ContentNodesInnerChoicesInnerNotesInner.Kind as NoteKind
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInner.Quality
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerNotesInner.Kind as NoteKind
 
 data class ChallengeMove(
     val node: ChallengeNode,

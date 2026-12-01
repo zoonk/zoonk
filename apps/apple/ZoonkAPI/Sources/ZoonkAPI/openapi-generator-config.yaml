@@ -20,6 +20,9 @@ typeOverrides:
     PlayableLibraryStep: LessonStep
     # A new reason keeps the row outside the plan, with the plain label.
     NotPlannedReason: Swift.String
+    StudyCheckpoint: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
+    StudyCheckpointRef: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointRefMock, Components.Schemas.StudyCheckpointRefLesson>"
+    StudyDay: ZoonkAPI.StudyDayResponse
 filter:
   operations:
     - acknowledgeTodayPlanChange

@@ -12,7 +12,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.api.models.AnytimeMock
 import com.zoonk.api.models.AnytimeMockInput
 import com.zoonk.api.models.AnytimeMockInputShape
-import com.zoonk.api.models.AnytimeMockInputShapeAnyOf
+import com.zoonk.api.models.AnytimeMockInputShapePractice
 import com.zoonk.api.models.MockShape
 import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.json.JsonArray
@@ -126,7 +126,7 @@ private fun MockShape.input(): AnytimeMockInputShape =
     if (kind == MockShape.Kind.WRITTEN) {
         AnytimeMockInputShape.WrittenTestShapeValue(WrittenTestShape(area = null, day = day, kind = WrittenTestShape.Kind.WRITTEN))
     } else {
-        AnytimeMockInputShape.AnytimeMockInputShapeAnyOfValue(
-            AnytimeMockInputShapeAnyOf(area, day, AnytimeMockInputShapeAnyOf.Kind.entries.first { it.value == kind.value }),
+        AnytimeMockInputShape.AnytimeMockInputShapePracticeValue(
+            AnytimeMockInputShapePractice(area, day, AnytimeMockInputShapePractice.Kind.entries.first { it.value == kind.value }),
         )
     }

@@ -111,7 +111,7 @@ class LevelTestTest {
         stopped: Boolean = false,
     ) = levelTestPhase(test, stopped)
 
-    private fun LanguageLevelTest.preparing() = (this as LanguageLevelTest.LanguageLevelTestOneOfValue).value
+    private fun LanguageLevelTest.preparing() = (this as LanguageLevelTest.LanguageLevelTestPreparingValue).value
 
     private companion object {
         const val ASKED_AT = 1_000_000L

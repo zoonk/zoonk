@@ -87,18 +87,18 @@ extension TutorPlaces {
         router.open(.logbook)
       case .mission(let opens):
         switch opens {
-        case .case7: break
-        case .case1(let block):
+        case .StudyMissionOpensUnknown: break
+        case .StudyMissionOpensBlock(let block):
           Task { await router.open(blockID: block.blockId) }
-        case .case2:
+        case .StudyMissionOpensPronunciation:
           router.open(.pronunciation())
-        case .case3(let call):
+        case .StudyMissionOpensCall(let call):
           router.open(.languageUnit(chapterId: call.chapterId))
-        case .case4:
+        case .StudyMissionOpensBuddy:
           router.select(.buddy)
-        case .case5(let area):
+        case .StudyMissionOpensAreaPractice(let area):
           router.open(.chapter(chapterId: area.areaId))
-        case .case6:
+        case .StudyMissionOpensMockChooser:
           router.open(.mockChooser)
         }
       case .missionStep(let destination):

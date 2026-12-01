@@ -28,7 +28,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsInnerAnyOf1Value
+import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsItemDeepenTopicValue
 import com.zoonk.api.models.PlanChangeDecisionInput.Status as Decision
 
 /** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
@@ -71,7 +71,7 @@ internal fun TutorPlanChange(
                     Column {
                         val anchor =
                             change.operations
-                                .filterIsInstance<PlanChangeOperationsInnerAnyOf1Value>()
+                                .filterIsInstance<PlanChangeOperationsItemDeepenTopicValue>()
                                 .firstOrNull()
                                 ?.value
                                 ?.anchorLessonId

@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.activities.geometry
 
 import com.zoonk.android.ui.components.cleanFloat
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf6Fields.Measure
+import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos

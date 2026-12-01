@@ -72,11 +72,11 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf24FieldsNodesInner
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf24Value as CauseEffectContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheck
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCauseEffectChainFieldsNodesInner
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCauseEffectChainValue as CauseEffectContent
 
-private typealias ChainNode = PlayableLibraryStepAnyOfContentOneOf24FieldsNodesInner
+private typealias ChainNode = PlayableLibraryStepActivityContentCauseEffectChainFieldsNodesInner
 
 val causeEffectChainRenderer =
     ActivityRenderer(

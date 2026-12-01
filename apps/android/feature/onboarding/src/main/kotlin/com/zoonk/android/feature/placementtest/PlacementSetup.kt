@@ -93,7 +93,7 @@ private fun ColumnScope.CourseSetup(
         return
     }
 
-    val offer = (placement?.test as? OnboardingPlacementTest.OnboardingPlacementTestOneOfValue)?.value?.offer
+    val offer = (placement?.test as? OnboardingPlacementTest.OnboardingPlacementTestCourseValue)?.value?.offer
     TestOffer(
         title = stringResource(R.string.placementtest_where_to_start),
         sentence = stringResource(R.string.placementtest_choose_description),

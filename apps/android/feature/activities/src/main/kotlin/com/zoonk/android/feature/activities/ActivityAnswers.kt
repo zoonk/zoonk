@@ -3,49 +3,49 @@ package com.zoonk.android.feature.activities
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf1
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf13
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf3
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf4
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf4LinksInner
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf7
-import com.zoonk.api.models.LessonStepAnswerOneOf3AnswerOneOf8
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf13Value as SelectionAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf1Value as ChoiceAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf3Value as GridAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf4Value as LinksAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf7Value as NumericAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOf8Value as OrderAnswerValue
-import com.zoonk.api.models.LessonStepAnswerOneOf3Answer.LessonStepAnswerOneOf3AnswerOneOfValue as AssignmentAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerAssignment
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerChoice
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerGrid
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinks
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinksLinksInner
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerNumeric
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerOrder
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerSelection
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue as ChoiceAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerGridValue as GridAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerLinksValue as LinksAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue as OrderAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerSelectionValue as SelectionAnswerValue
 
 fun choiceAnswer(optionId: String): ActivityAnswer =
-    ChoiceAnswerValue(LessonStepAnswerOneOf3AnswerOneOf1(LessonStepAnswerOneOf3AnswerOneOf1.Kind.CHOICE, optionId))
+    ChoiceAnswerValue(LessonStepAnswerActivityAnswerChoice(LessonStepAnswerActivityAnswerChoice.Kind.CHOICE, optionId))
 
 val ActivityAnswer?.choiceId: String? get() = (this as? ChoiceAnswerValue)?.value?.optionId
 
 fun numericAnswer(value: Double): ActivityAnswer =
-    NumericAnswerValue(LessonStepAnswerOneOf3AnswerOneOf7(LessonStepAnswerOneOf3AnswerOneOf7.Kind.NUMERIC, value))
+    NumericAnswerValue(LessonStepAnswerActivityAnswerNumeric(LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC, value))
 
 val ActivityAnswer?.numericValue: Double? get() = (this as? NumericAnswerValue)?.value?.`value`
 
 fun orderAnswer(ids: List<String>): ActivityAnswer =
-    OrderAnswerValue(LessonStepAnswerOneOf3AnswerOneOf8(ids, LessonStepAnswerOneOf3AnswerOneOf8.Kind.ORDER))
+    OrderAnswerValue(LessonStepAnswerActivityAnswerOrder(ids, LessonStepAnswerActivityAnswerOrder.Kind.ORDER))
 
 val ActivityAnswer?.orderIds: List<String>? get() = (this as? OrderAnswerValue)?.value?.ids
 
 fun selectionAnswer(ids: List<String>): ActivityAnswer =
-    SelectionAnswerValue(LessonStepAnswerOneOf3AnswerOneOf13(ids, LessonStepAnswerOneOf3AnswerOneOf13.Kind.SELECTION))
+    SelectionAnswerValue(LessonStepAnswerActivityAnswerSelection(ids, LessonStepAnswerActivityAnswerSelection.Kind.SELECTION))
 
 val ActivityAnswer?.selectionIds: List<String>? get() = (this as? SelectionAnswerValue)?.value?.ids
 
 fun gridAnswer(cells: List<String>): ActivityAnswer =
-    GridAnswerValue(LessonStepAnswerOneOf3AnswerOneOf3(cells, LessonStepAnswerOneOf3AnswerOneOf3.Kind.GRID))
+    GridAnswerValue(LessonStepAnswerActivityAnswerGrid(cells, LessonStepAnswerActivityAnswerGrid.Kind.GRID))
 
 val ActivityAnswer?.gridCells: List<String>? get() = (this as? GridAnswerValue)?.value?.cells
 
 fun assignmentAnswer(pairs: Map<String, String>): ActivityAnswer =
-    AssignmentAnswerValue(LessonStepAnswerOneOf3AnswerOneOf(LessonStepAnswerOneOf3AnswerOneOf.Kind.ASSIGNMENT, pairs))
+    AssignmentAnswerValue(LessonStepAnswerActivityAnswerAssignment(LessonStepAnswerActivityAnswerAssignment.Kind.ASSIGNMENT, pairs))
 
 val ActivityExpected?.numericValue: Double? get() = (this as? ActivityExpected.ActivityExpectedNumericValue)?.value?.`value`
 
@@ -73,9 +73,9 @@ val ActivityExpected?.assignmentPairs: Map<String, String>? get() =
 /** Links as cause-to-effect pairs, in the order the learner made them. */
 fun linksAnswer(links: List<Pair<String, String>>): ActivityAnswer =
     LinksAnswerValue(
-        LessonStepAnswerOneOf3AnswerOneOf4(
-            LessonStepAnswerOneOf3AnswerOneOf4.Kind.LINKS,
-            links.map { (from, to) -> LessonStepAnswerOneOf3AnswerOneOf4LinksInner(from, to) },
+        LessonStepAnswerActivityAnswerLinks(
+            LessonStepAnswerActivityAnswerLinks.Kind.LINKS,
+            links.map { (from, to) -> LessonStepAnswerActivityAnswerLinksLinksInner(from, to) },
         ),
     )
 

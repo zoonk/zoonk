@@ -14,11 +14,7 @@ final class TodayStoreTests: XCTestCase {
     )
     let futureSession = session.replacingOccurrences(
       of: #""status":"unstarted""#, with: #""status":"archived""#)
-    let wire: Components.Schemas.Today = try decode(
-      """
-      {"earlierWork":[],"goal":{"dateEstimated":false,"displayName":"Goal","id":"5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00","kind":"learn","title":"Goal"},
-      "lessonStatus":{},"progress":{"measure":"mastery"},"session":\(futureSession),"studiedToday":false,"userId":"5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"}
-      """)
+    let wire = try decodeToday(session: futureSession)
     let today: TodayView = try StudyJSON.recode(wire)
 
     XCTAssertEqual(today.session.state, .unrecognized)
@@ -27,6 +23,57 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(today.session.missions.first?.opens)
     XCTAssertEqual(today.session.localDate, "2026-10-28")
     XCTAssertEqual(today.session.missions.map(\.kind), [.review])
+  }
+
+  func testSavedTodayAcceptsAdditiveFieldsInItsResponseAndMission() throws {
+    let id = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
+    let session = dayJSON(
+      blocks: [], nextPosition: nil, id: id, emptyDay: nil, localDate: "2026-10-28",
+      goalID: id, state: "underway",
+      missions:
+        #"[{"done":0,"kind":"review","status":"todo","opens":{"kind":"pronunciation","hint":"new"},"total":1}]"#
+    )
+    let wire = try decodeToday(
+      session: session, extraFields: #","nextLevel":2"#)
+    let today: TodayView = try StudyJSON.recode(wire)
+
+    XCTAssertEqual(today.session.id, id)
+    XCTAssertEqual(today.session.missions.first?.opens?.kind, "pronunciation")
+  }
+
+  func testSavedTodayRejectsAMissingOrMistypedSessionId() {
+    let id = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
+    let session = dayJSON(
+      blocks: [], nextPosition: nil, id: nil, emptyDay: nil, localDate: "2026-10-28",
+      goalID: id, state: "underway")
+    XCTAssertThrowsError(
+      try decodeToday(
+        session: session.replacingOccurrences(
+          of: #""status":"unstarted""#, with: #""status":"active""#)))
+    XCTAssertThrowsError(
+      try decodeToday(
+        session: session.replacingOccurrences(
+          of: #""status":"unstarted""#, with: #""status":"paused","id":3"#)))
+  }
+
+  func testAnAdditiveIdDoesNotTurnAPreviewIntoASavedDay() throws {
+    let id = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
+    let session = dayJSON(
+      blocks: [], nextPosition: nil, id: nil, emptyDay: nil, localDate: "2026-10-28",
+      goalID: id, state: "underway")
+    let wire = try decodeToday(
+      session: session.replacingOccurrences(
+        of: #""status":"unstarted""#, with: #""status":"unstarted","id":"preview""#))
+    let today: TodayView = try StudyJSON.recode(wire)
+
+    XCTAssertEqual(today.session.status, .unstarted)
+    XCTAssertNil(today.session.id)
+  }
+
+  func testKnownMissionRejectsAMistypedTargetInsteadOfBecomingUnknown() {
+    XCTAssertThrowsError(
+      try decode(#"{"kind":"block","blockId":3,"hint":"new"}"#)
+        as Components.Schemas.StudyMissionOpens)
   }
 
   func testMalformedKnownMissionStillFailsDecoding() {
@@ -1115,6 +1162,16 @@ private func signedInCache() -> AppCache {
 
 private func decode<Value: Decodable>(_ json: String) throws -> Value {
   try JSONDecoder().decode(Value.self, from: Data(json.utf8))
+}
+
+private func decodeToday(session: String, extraFields: String = "") throws
+  -> Components.Schemas.Today
+{
+  try decode(
+    """
+    {"earlierWork":[],"goal":{"dateEstimated":false,"displayName":"Goal","id":"5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00","kind":"learn","title":"Goal"},
+    "lessonStatus":{},"progress":{"measure":"mastery"},"session":\(session),"studiedToday":false,"userId":"5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"\(extraFields)}
+    """)
 }
 
 private func json(_ value: String?) -> String {

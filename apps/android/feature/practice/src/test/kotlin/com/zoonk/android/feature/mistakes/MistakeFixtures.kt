@@ -113,7 +113,7 @@ internal class FakeMistakesApi(
     var finish: suspend (MistakePracticeFinishInput) -> MistakePracticeCompletion = { completion() },
 ) : MistakesApi {
     val rawAnswers = mutableListOf<MistakePracticeAnswerInput>()
-    val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputAnyOfValue).value }
+    val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
     val finishes = mutableListOf<MistakePracticeFinishInput>()
 
     override suspend fun practice(

@@ -16,11 +16,11 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.api.models.FocusTestOffer
 import com.zoonk.api.models.FocusTestSummary
-import com.zoonk.api.models.LanguageLevelTestOneOfResultRangesValue
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPlacementTest
-import com.zoonk.api.models.PlanPlacementTestOneOf
-import com.zoonk.api.models.PlanPlacementTestOneOf1
+import com.zoonk.api.models.PlanPlacementTestLanguage
+import com.zoonk.api.models.PlanPlacementTestLearn
 
 /** The test's first sitting, for a learner who hasn't started it and whose time doesn't cover everything: where a focus would help most. */
 fun focusTestOffer(plan: Plan): FocusTestOffer? =
@@ -70,7 +70,7 @@ internal fun PlanFocusTestRow(
 
 /** "B1–B2": the levels a skill's answers place it between, never one level it can't promise. */
 @Composable
-fun levelRange(range: LanguageLevelTestOneOfResultRangesValue): String =
+fun levelRange(range: LanguageLevelTestResultResultRangesValue): String =
     if (range.low.value ==
         range.high.value
     ) {
@@ -81,7 +81,7 @@ fun levelRange(range: LanguageLevelTestOneOfResultRangesValue): String =
 
 /** A language test's ranges, reading then listening, each named by its skill. */
 @Composable
-fun levelRangeFacts(ranges: Map<String, LanguageLevelTestOneOfResultRangesValue>): List<String> =
+fun levelRangeFacts(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<String> =
     listOfNotNull(
         ranges[READING]?.let { stringResource(R.string.placementtest_reading_range, levelRange(it)) },
         ranges[LISTENING]?.let { stringResource(R.string.placementtest_listening_range, levelRange(it)) },
@@ -121,15 +121,15 @@ private fun questionOf(
 @Composable
 private fun placementTestLine(test: PlanPlacementTest): String =
     when (test) {
-        is PlanPlacementTest.PlanPlacementTestOneOf2Value -> {
+        is PlanPlacementTest.PlanPlacementTestUnknownValue -> {
             ""
         }
 
-        is PlanPlacementTest.PlanPlacementTestOneOf1Value -> {
+        is PlanPlacementTest.PlanPlacementTestLanguageValue -> {
             val row = test.value
             val result = row.result
             when {
-                row.state == PlanPlacementTestOneOf1.State.CONTINUE -> {
+                row.state == PlanPlacementTestLanguage.State.CONTINUE -> {
                     factsLine(
                         stringResource(R.string.placementtest_in_progress),
                         row.total?.let { questionOf(row.answered ?: 0, it) },
@@ -146,7 +146,7 @@ private fun placementTestLine(test: PlanPlacementTest): String =
             }
         }
 
-        is PlanPlacementTest.PlanPlacementTestOneOfValue -> {
+        is PlanPlacementTest.PlanPlacementTestLearnValue -> {
             val row = test.value
             val attempt = row.attempt
             val result = row.result
@@ -166,25 +166,25 @@ private fun placementTestLine(test: PlanPlacementTest): String =
         }
     }
 
-val PlanPlacementTest.isLanguage: Boolean get() = this is PlanPlacementTest.PlanPlacementTestOneOf1Value
+val PlanPlacementTest.isLanguage: Boolean get() = this is PlanPlacementTest.PlanPlacementTestLanguageValue
 
 /** A language course's test is its level test. */
 val PlanPlacementTest.opensLevelTest: Boolean
-    get() = this is PlanPlacementTest.PlanPlacementTestOneOf1Value
+    get() = this is PlanPlacementTest.PlanPlacementTestLanguageValue
 
 /** A test there's nothing left to check with has no row, as main hides it. */
 fun PlanPlacementTest.isShown(): Boolean =
     when (this) {
-        is PlanPlacementTest.PlanPlacementTestOneOf2Value -> {
+        is PlanPlacementTest.PlanPlacementTestUnknownValue -> {
             false
         }
 
-        is PlanPlacementTest.PlanPlacementTestOneOfValue -> {
-            value.state != PlanPlacementTestOneOf.State.START || value.estimatedMinutes > 0
+        is PlanPlacementTest.PlanPlacementTestLearnValue -> {
+            value.state != PlanPlacementTestLearn.State.START || value.estimatedMinutes > 0
         }
 
-        is PlanPlacementTest.PlanPlacementTestOneOf1Value -> {
-            value.state != PlanPlacementTestOneOf1.State.START ||
+        is PlanPlacementTest.PlanPlacementTestLanguageValue -> {
+            value.state != PlanPlacementTestLanguage.State.START ||
                 value.estimatedMinutes > 0
         }
     }

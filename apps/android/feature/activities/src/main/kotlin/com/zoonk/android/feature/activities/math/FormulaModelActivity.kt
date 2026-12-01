@@ -52,12 +52,12 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
 import java.util.Locale
 import kotlin.math.abs
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOfValue as FormulaModelContent
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOf2Value as NumericCheckValue
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOfCheck.PlayableLibraryStepAnyOfContentOneOfCheckOneOfValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFormulaModelValue as FormulaModelContent
 
 val formulaModelRenderer =
     ActivityRenderer(
@@ -89,7 +89,7 @@ private fun FormulaModelActivity(props: ActivityProps) {
 
 @Composable
 private fun FormulaModelBoard(
-    content: PlayableLibraryStepAnyOfContentOneOf,
+    content: PlayableLibraryStepActivityContentFormulaModel,
     props: ActivityProps,
     axis: ModelVariable,
     charted: ModelOutput,

@@ -379,7 +379,9 @@ struct PracticeAPI: Sendable {
     try await perform(token) { client in
       switch try await client.getChapterTestOut(path: .init(goalId: goalId, chapterId: chapterId)) {
       case .ok(let response):
-        guard let test = try response.body.json.value1 else { return .nothingToSkip }
+        guard case .ChapterTestOut(let test) = try response.body.json else {
+          return .nothingToSkip
+        }
 
         return .test(
           TestOutTest(
@@ -417,7 +419,9 @@ struct PracticeAPI: Sendable {
         path: .init(goalId: goalId, chapterId: chapterId))
       {
       case .ok(let response):
-        guard let generation = try response.body.json.value1 else { return .nothingToSkip }
+        guard case .TestOutGeneration(let generation) = try response.body.json else {
+          return .nothingToSkip
+        }
         return generation.status == .ready
           ? .ready : .generating(generationId: generation.generationId)
       case .accepted(let response):
@@ -449,7 +453,9 @@ struct PracticeAPI: Sendable {
       switch try await client.submitChapterTestOut(
         path: .init(goalId: goalId, chapterId: chapterId), body: .json(body))
       {
-      case .ok(let response): return try response.body.json.value1
+      case .ok(let response):
+        guard case .ChapterTestOutResult(let result) = try response.body.json else { return nil }
+        return result
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }

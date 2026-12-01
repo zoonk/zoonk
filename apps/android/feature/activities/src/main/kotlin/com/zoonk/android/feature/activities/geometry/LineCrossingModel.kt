@@ -5,7 +5,7 @@ import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.clamp
 import com.zoonk.android.feature.activities.snapToStep
 import com.zoonk.android.ui.components.niceTicks
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf15FieldsShift.Direction
+import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max

@@ -297,7 +297,7 @@ struct CheckpointScreen: View {
 
     do {
       switch try await checkpointCall.read(blockId, token) {
-      case .LanguageCheckpointCallNotLanguage, .case7:
+      case .LanguageCheckpointCallNotLanguage, .LanguageCheckpointCallUnknown:
         return .none
       case .LanguageCheckpointCallPlusRequired:
         return .plusRequired

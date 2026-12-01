@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.zoonk.api.models.CreateChapterTestOutGeneration200Response.CreateChapterTestOutGenerationResponses200ContentApplicationJsonUnknownValue as UnknownTestOutGeneration
 
 /** A test-out's result; one opened again after it was sent celebrates nothing. */
 @Immutable
@@ -277,7 +278,7 @@ class TestOutViewModel(
         when (val result = store.writeQuestions(key)) {
             is MutationResult.Done -> {
                 when (val writing = result.value) {
-                    is CreateChapterTestOutGeneration200Response.CreateChapterTestOutGeneration200ResponseAnyOfValue -> {
+                    is UnknownTestOutGeneration -> {
                         Written.Failed
                     }
 

@@ -15,12 +15,10 @@ import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.OpenStudyDayRequest
-import com.zoonk.api.models.OpenStudyDayRequestTarget
-import com.zoonk.api.models.OpenStudyDayRequestTargetOneOf
-import com.zoonk.api.models.OpenStudyDayRequestTargetOneOf1
-import com.zoonk.api.models.OpenStudyDayRequestTargetOneOfShown
-import com.zoonk.api.models.OpenStudyDayRequestTargetOneOfShownCheckpoint
-import com.zoonk.api.models.OpenStudyDayRequestTargetOneOfShownFlags
+import com.zoonk.api.models.OpenStudyDayTarget
+import com.zoonk.api.models.OpenStudyDayTargetNext
+import com.zoonk.api.models.OpenStudyDayTargetNextShown
+import com.zoonk.api.models.OpenStudyDayTargetRef
 import com.zoonk.api.models.OpenedStudyDay
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockOpening
@@ -32,14 +30,16 @@ import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockOpeningUnwrittenLesson
 import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
+import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
 import com.zoonk.api.models.StudyCheckpoint
+import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import kotlinx.datetime.LocalDate
 import java.util.UUID
-import com.zoonk.api.models.LibraryLessonStartInputOpening.LibraryLessonStartInputOpeningAnyOfValue as DayOpening
+import com.zoonk.api.models.LibraryLessonStartInputOpening.LibraryLessonStartInputOpeningDayValue as DayOpening
 import com.zoonk.api.models.LibraryLessonStartInputOpening.StudyBlockOpeningInputValue as BlockOpening
-import com.zoonk.api.models.LibraryLessonStartInputOpeningAnyOf as DayOpeningInput
+import com.zoonk.api.models.LibraryLessonStartInputOpeningDay as DayOpeningInput
 
 /** The study reads, and the writes a tap makes; nothing here starts AI work. */
 interface StudyApi {
@@ -293,7 +293,7 @@ private fun blockTarget(blockId: UUID) =
 
 fun StudyBlockOpening.route(): AppRoute? =
     when (this) {
-        is StudyBlockOpening.StudyBlockOpeningOneOfValue -> {
+        is StudyBlockOpening.StudyBlockOpeningUnknownValue -> {
             null
         }
 
@@ -384,12 +384,12 @@ internal fun openDayBody(
     target =
         step?.shown()?.let { shown ->
             if (next) {
-                OpenStudyDayRequestTarget.OpenStudyDayRequestTargetOneOfValue(
-                    OpenStudyDayRequestTargetOneOf(OpenStudyDayRequestTargetOneOf.Kind.NEXT, shown),
+                OpenStudyDayTarget.OpenStudyDayTargetNextValue(
+                    OpenStudyDayTargetNext(OpenStudyDayTargetNext.Kind.NEXT, shown),
                 )
             } else {
-                OpenStudyDayRequestTarget.OpenStudyDayRequestTargetOneOf1Value(
-                    OpenStudyDayRequestTargetOneOf1(OpenStudyDayRequestTargetOneOf1.Kind.REF, shown.recode()),
+                OpenStudyDayTarget.OpenStudyDayTargetRefValue(
+                    OpenStudyDayTargetRef(OpenStudyDayTargetRef.Kind.REF, shown.recode()),
                 )
             }
         },
@@ -397,12 +397,12 @@ internal fun openDayBody(
 )
 
 internal fun DayStep.shown() =
-    OpenStudyDayRequestTargetOneOfShown(
+    OpenStudyDayTargetNextShown(
         areaId = areaId,
         chapterId = chapterId,
-        checkpoint = checkpoint?.recode<StudyCheckpoint, OpenStudyDayRequestTargetOneOfShownCheckpoint>(),
+        checkpoint = checkpoint?.recode<StudyCheckpoint, StudyCheckpointRef>(),
         flags =
-            OpenStudyDayRequestTargetOneOfShownFlags(
+            StudyBlockSkipTargetRefRefFlags(
                 extra,
                 fullReview,
                 mistakesOnly,
@@ -412,9 +412,9 @@ internal fun DayStep.shown() =
                 mistakesPractice = screen == StudyBlock.Screen.MISTAKES_PRACTICE,
                 mapReview = true.takeIf { maps != null },
                 mockPreparationReview = true.takeIf { mockPreparationReview },
-                returning = OpenStudyDayRequestTargetOneOfShownFlags.Returning.entries.firstOrNull { it.value == returning?.value },
+                returning = StudyBlockSkipTargetRefRefFlags.Returning.entries.firstOrNull { it.value == returning?.value },
             ),
-        kind = OpenStudyDayRequestTargetOneOfShown.Kind.valueOf(kind.name),
+        kind = OpenStudyDayTargetNextShown.Kind.valueOf(kind.name),
         lessonId = lessonId,
         planItemKey = planItemKey,
         position = position,

@@ -208,7 +208,7 @@ internal fun CheckpointCallContent(
 
         is LoadState.Loaded -> {
             when (val call = state.value) {
-                is LanguageCheckpointCall.LanguageCheckpointCallOneOfValue -> {
+                is LanguageCheckpointCall.LanguageCheckpointCallUnknownValue -> {
                     otherwise()
                 }
 

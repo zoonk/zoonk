@@ -32,7 +32,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputOneOf
+import com.zoonk.api.models.OnboardingAnswerInputContentCountry
 import com.zoonk.api.models.OnboardingContentCountry
 
 /**
@@ -63,8 +63,8 @@ internal fun ColumnScope.CountryStep(
     val title = stringResource(R.string.onboarding_variety_title)
     val answer = { code: String? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputOneOfValue(
-                OnboardingAnswerInputOneOf(OnboardingAnswerInputOneOf.Question.CONTENT_COUNTRY, code),
+            OnboardingAnswerInput.OnboardingAnswerInputContentCountryValue(
+                OnboardingAnswerInputContentCountry(OnboardingAnswerInputContentCountry.Question.CONTENT_COUNTRY, code),
             ),
         )
     }

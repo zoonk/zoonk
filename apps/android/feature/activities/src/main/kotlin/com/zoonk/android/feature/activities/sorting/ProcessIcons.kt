@@ -2,7 +2,7 @@ package com.zoonk.android.feature.activities.sorting
 
 import androidx.annotation.DrawableRes
 import com.zoonk.android.R
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf12FieldsStepsInner.Icon
+import com.zoonk.api.models.PlayableLibraryStepActivityContentProcessOrderFieldsStepsInner.Icon
 
 /**
  * The closest Material Symbol to each Lucide icon a process step can name (core's

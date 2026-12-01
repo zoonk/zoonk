@@ -5,7 +5,7 @@ import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlin.math.abs
 import kotlin.math.max
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance as Tolerance
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf19FieldsOneOf1ExamplesInner as FormulaExample
+import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInner as FormulaExample
 
 /** [value] is null when the formula can't be worked out for this example. */
 data class FormulaResult(

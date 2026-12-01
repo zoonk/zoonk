@@ -88,10 +88,10 @@ import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContentOneOf16Fields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import com.zoonk.api.models.PlayableLibraryStepAnyOfContent.PlayableLibraryStepAnyOfContentOneOf16Value as CodeRunnerContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeRunnerValue as CodeRunnerContent
 
 val codeRunnerRenderer =
     ActivityRenderer(
@@ -250,7 +250,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
 @Composable
 private fun CodePanel(
-    fields: PlayableLibraryStepAnyOfContentOneOf16Fields,
+    fields: PlayableLibraryStepActivityContentCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
     run: ProgramRun?,

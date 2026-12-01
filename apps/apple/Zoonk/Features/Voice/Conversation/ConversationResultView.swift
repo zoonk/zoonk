@@ -34,7 +34,7 @@ struct ConversationResultView: View {
           }
         case .LanguageSpeakingMockFeedback(let feedback):
           SpeakingMockSections(feedback: feedback)
-        case .case4:
+        case .LanguageConversationResultFeedbackUnknown:
           EmptyView()
         case nil:
           if conversation.kind == .speakingMock {
@@ -112,11 +112,12 @@ struct ConversationResultView: View {
     }
 
     if conversation.kind == .speakingMock {
-      return .case3(.init(goalId: goalId, kind: .speakingMock))
+      return .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock))
     }
 
     if let task = conversation.speakingTask, task.sectionId == nil {
-      return .case4(.init(goalId: goalId, kind: .examSpeaking, task: task.task.key))
+      return .LanguageConversationStartInputExamSpeaking(
+        .init(goalId: goalId, kind: .examSpeaking, task: task.task.key))
     }
 
     return nil

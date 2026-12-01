@@ -104,7 +104,7 @@ private fun TodayLine(
             Supporting(shortDayRange(short.days.toInt(), short.day.toInt()))
         }
 
-        today.progress?.status is PlanStatus.PlanStatusOneOf5Value && !model.welcomesBack -> {
+        today.progress?.status is PlanStatus.PlanStatusNeedsAdjustingValue && !model.welcomesBack -> {
             NotEnoughTime(onAdjustPlan)
         }
 
@@ -165,13 +165,13 @@ internal val TodayDayModel.welcomesBack: Boolean
 internal val TodayProgress.status: PlanStatus?
     get() =
         when (this) {
-            is TodayProgress.TodayProgressOneOfValue -> value.status
-            is TodayProgress.TodayProgressOneOf1Value -> value.status
-            is TodayProgress.TodayProgressOneOf2Value -> null
+            is TodayProgress.TodayProgressPreparationValue -> value.status
+            is TodayProgress.TodayProgressLessonsValue -> value.status
+            is TodayProgress.TodayProgressUnknownValue -> null
         }
 
 /** The lessons left once the goal's date passed; null before it. */
-internal fun Today.pastDateLessons(): Long? = (progress?.status as? PlanStatus.PlanStatusOneOf6Value)?.value?.lessons
+internal fun Today.pastDateLessons(): Long? = (progress?.status as? PlanStatus.PlanStatusPastDateValue)?.value?.lessons
 
 /** Minutes still ahead while the day is underway, the minutes actually studied once it's done. */
 @Composable

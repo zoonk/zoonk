@@ -65,16 +65,16 @@ import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.TutorToolOffer
-import com.zoonk.api.models.TutorToolOfferOneOf
-import com.zoonk.api.models.TutorToolOfferOneOf1
-import com.zoonk.api.models.TutorToolOfferOneOf3
-import com.zoonk.api.models.TutorToolOfferOneOf4
-import com.zoonk.api.models.TutorToolOfferOneOf5
-import com.zoonk.api.models.TutorToolOfferOneOf6
-import com.zoonk.api.models.TutorToolOfferOneOf7
-import com.zoonk.api.models.TutorToolOfferOneOf8
-import com.zoonk.api.models.TutorToolOfferOneOf9
-import com.zoonk.api.models.TutorToolOfferOneOfCourse
+import com.zoonk.api.models.TutorToolOfferChapterTest
+import com.zoonk.api.models.TutorToolOfferConversationCall
+import com.zoonk.api.models.TutorToolOfferCountry
+import com.zoonk.api.models.TutorToolOfferEssay
+import com.zoonk.api.models.TutorToolOfferMistakes
+import com.zoonk.api.models.TutorToolOfferMockExam
+import com.zoonk.api.models.TutorToolOfferPronunciation
+import com.zoonk.api.models.TutorToolOfferStartGoal
+import com.zoonk.api.models.TutorToolOfferStartGoalCourse
+import com.zoonk.api.models.TutorToolOfferVariety
 
 /** A place or practice the buddy offers under its answer; each opens only from the learner's tap. */
 @Composable
@@ -86,19 +86,19 @@ internal fun TutorOffer(
     modifier: Modifier = Modifier,
 ) {
     when (offer) {
-        is TutorToolOffer.TutorToolOfferOneOf14Value -> {
+        is TutorToolOffer.TutorToolOfferUnknownValue -> {
             return
         }
 
-        is TutorToolOffer.TutorToolOfferOneOfValue -> {
+        is TutorToolOffer.TutorToolOfferStartGoalValue -> {
             StartGoalOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf1Value -> {
+        is TutorToolOffer.TutorToolOfferChapterTestValue -> {
             ChapterTestOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf2Value -> {
+        is TutorToolOffer.TutorToolOfferChooseFocusValue -> {
             OfferCard(
                 title = stringResource(R.string.tutor_offer_choose_focus),
                 description = stringResource(R.string.tutor_offer_choose_focus_description),
@@ -107,35 +107,35 @@ internal fun TutorOffer(
             ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(AppRoute.FocusTest()) } }
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf3Value -> {
+        is TutorToolOffer.TutorToolOfferConversationCallValue -> {
             ConversationCallOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf4Value -> {
+        is TutorToolOffer.TutorToolOfferMockExamValue -> {
             MockExamOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf5Value -> {
+        is TutorToolOffer.TutorToolOfferEssayValue -> {
             EssayOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf6Value -> {
+        is TutorToolOffer.TutorToolOfferMistakesValue -> {
             MistakesOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf7Value -> {
+        is TutorToolOffer.TutorToolOfferPronunciationValue -> {
             PronunciationOffer(offer.value, routes, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf8Value -> {
+        is TutorToolOffer.TutorToolOfferVarietyValue -> {
             VarietyOffer(offer.value, save, onApply, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf9Value -> {
+        is TutorToolOffer.TutorToolOfferCountryValue -> {
             CountryOffer(offer.value, save, onApply, modifier)
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf10Value -> {
+        is TutorToolOffer.TutorToolOfferStatsValue -> {
             PlaceOffer(
                 R.string.tutor_offer_stats,
                 R.string.tutor_offer_stats_description,
@@ -146,7 +146,7 @@ internal fun TutorOffer(
             )
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf11Value -> {
+        is TutorToolOffer.TutorToolOfferLogbookValue -> {
             PlaceOffer(
                 R.string.tutor_offer_logbook,
                 R.string.tutor_offer_logbook_description,
@@ -157,7 +157,7 @@ internal fun TutorOffer(
             )
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf12Value -> {
+        is TutorToolOffer.TutorToolOfferMemoryValue -> {
             PlaceOffer(
                 R.string.tutor_offer_memory,
                 R.string.tutor_offer_memory_description,
@@ -168,7 +168,7 @@ internal fun TutorOffer(
             )
         }
 
-        is TutorToolOffer.TutorToolOfferOneOf13Value -> {
+        is TutorToolOffer.TutorToolOfferPlusValue -> {
             val subscribed = offer.value.subscribed
             OfferCard(
                 title = stringResource(R.string.tutor_offer_plus),
@@ -188,11 +188,11 @@ internal fun TutorOffer(
 
 @Composable
 private fun StartGoalOffer(
-    offer: TutorToolOfferOneOf,
+    offer: TutorToolOfferStartGoal,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
-    val locked = offer.access == TutorToolOfferOneOf.Access.PLUS_REQUIRED
+    val locked = offer.access == TutorToolOfferStartGoal.Access.PLUS_REQUIRED
 
     OfferCard(
         title = stringResource(R.string.tutor_offer_start_goal),
@@ -213,7 +213,7 @@ private fun StartGoalOffer(
 
 @Composable
 private fun CatalogCourseRow(
-    course: TutorToolOfferOneOfCourse,
+    course: TutorToolOfferStartGoalCourse,
     onOpen: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -264,7 +264,7 @@ private fun CourseImage(imageUrl: String?) {
 /** The test screen starts it from its own button, as it does from Today. */
 @Composable
 private fun ChapterTestOffer(
-    offer: TutorToolOfferOneOf1,
+    offer: TutorToolOfferChapterTest,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
@@ -280,7 +280,7 @@ private fun ChapterTestOffer(
 
 @Composable
 private fun ConversationCallOffer(
-    offer: TutorToolOfferOneOf3,
+    offer: TutorToolOfferConversationCall,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
@@ -308,11 +308,11 @@ private fun ConversationCallOffer(
 
 @Composable
 private fun MockExamOffer(
-    offer: TutorToolOfferOneOf4,
+    offer: TutorToolOfferMockExam,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
-    val locked = offer.access == TutorToolOfferOneOf4.Access.PLUS_REQUIRED
+    val locked = offer.access == TutorToolOfferMockExam.Access.PLUS_REQUIRED
 
     OfferCard(
         title = stringResource(R.string.tutor_offer_mock),
@@ -333,17 +333,17 @@ private fun MockExamOffer(
 
 @Composable
 private fun EssayOffer(
-    offer: TutorToolOfferOneOf5,
+    offer: TutorToolOfferEssay,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
-    val locked = offer.access == TutorToolOfferOneOf5.Access.PLUS_REQUIRED
+    val locked = offer.access == TutorToolOfferEssay.Access.PLUS_REQUIRED
     val cadence =
         when (offer.cadence) {
-            TutorToolOfferOneOf5.Cadence.UNKNOWN_DEFAULT_OPEN_API -> return
-            TutorToolOfferOneOf5.Cadence.WEEKLY -> R.string.tutor_offer_essay_weekly
-            TutorToolOfferOneOf5.Cadence.BIWEEKLY -> R.string.tutor_offer_essay_biweekly
-            TutorToolOfferOneOf5.Cadence.FINAL_WEEKS -> R.string.tutor_offer_essay_final_weeks
+            TutorToolOfferEssay.Cadence.UNKNOWN_DEFAULT_OPEN_API -> return
+            TutorToolOfferEssay.Cadence.WEEKLY -> R.string.tutor_offer_essay_weekly
+            TutorToolOfferEssay.Cadence.BIWEEKLY -> R.string.tutor_offer_essay_biweekly
+            TutorToolOfferEssay.Cadence.FINAL_WEEKS -> R.string.tutor_offer_essay_final_weeks
         }
 
     OfferCard(
@@ -364,7 +364,7 @@ private fun EssayOffer(
 
 @Composable
 private fun MistakesOffer(
-    offer: TutorToolOfferOneOf6,
+    offer: TutorToolOfferMistakes,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
@@ -380,7 +380,7 @@ private fun MistakesOffer(
 
 @Composable
 private fun PronunciationOffer(
-    offer: TutorToolOfferOneOf7,
+    offer: TutorToolOfferPronunciation,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
@@ -397,7 +397,7 @@ private fun PronunciationOffer(
 /** Saves the learner's country with one tap, as the plan's changes apply, then says it took. */
 @Composable
 private fun VarietyOffer(
-    offer: TutorToolOfferOneOf8,
+    offer: TutorToolOfferVariety,
     save: OfferSave?,
     onApply: () -> Unit,
     modifier: Modifier,
@@ -423,12 +423,12 @@ private fun VarietyOffer(
 /** The goal's content country, which rebuilds the plan for it, or where the learner lives, which changes no plan. */
 @Composable
 private fun CountryOffer(
-    offer: TutorToolOfferOneOf9,
+    offer: TutorToolOfferCountry,
     save: OfferSave?,
     onApply: () -> Unit,
     modifier: Modifier,
 ) {
-    if (offer.kind == TutorToolOfferOneOf9.Kind.HOME_COUNTRY) {
+    if (offer.kind == TutorToolOfferCountry.Kind.HOME_COUNTRY) {
         SettingOffer(
             title = stringResource(R.string.tutor_offer_home_country_title, offer.countryName),
             description = stringResource(R.string.settings_home_country_description),

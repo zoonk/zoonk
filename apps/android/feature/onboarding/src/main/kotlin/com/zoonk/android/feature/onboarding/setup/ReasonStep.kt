@@ -25,7 +25,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputOneOf3
+import com.zoonk.api.models.OnboardingAnswerInputReason
 import com.zoonk.api.models.OnboardingLanguageAim
 import java.util.Locale
 
@@ -50,10 +50,10 @@ internal fun ColumnScope.ReasonStep(
         onContinue = {
             reason.takeIf { it.isNotEmpty() }?.let { chosen ->
                 onAnswer(
-                    OnboardingAnswerInput.OnboardingAnswerInputOneOf3Value(
-                        OnboardingAnswerInputOneOf3(
-                            OnboardingAnswerInputOneOf3.Question.REASON,
-                            OnboardingAnswerInputOneOf3.Reason.entries.first { it.value == chosen },
+                    OnboardingAnswerInput.OnboardingAnswerInputReasonValue(
+                        OnboardingAnswerInputReason(
+                            OnboardingAnswerInputReason.Question.REASON,
+                            OnboardingAnswerInputReason.Reason.entries.first { it.value == chosen },
                             typed.trim().takeIf { chosen == "certificate" || chosen == "other" }?.ifBlank { null },
                         ),
                     ),
