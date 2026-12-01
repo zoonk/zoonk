@@ -56,7 +56,7 @@ A thread started for a find outside someone's task confirms the find before fili
 
 ## Type, priority, labels and links
 
-Give every new issue one type, a priority in GitHub's Priority field and at least one label ([type, priority and labels](references/metadata.md)), and set every relationship that holds: blocked by, parent, duplicate ([link related issues](references/linking.md)).
+Give every new issue one type, a priority in GitHub's Priority field and at least one label ([type, priority and labels](references/metadata.md)), and set every relationship that holds: blocked by (an upstream bug included), parent, duplicate ([link related issues](references/linking.md)). An issue you update gets any that's missing.
 
 ## Check again right before filing
 

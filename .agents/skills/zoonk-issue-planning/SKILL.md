@@ -14,4 +14,4 @@ Break the requested work into outcomes that can each be built and reviewed on th
 - Drafts use local ids or spec filenames (`api-search`, `02-course-search.md`), never `#123`, and keep the mapping to GitHub numbers once published.
 - Issue bodies follow [zoonk-github-issues](../zoonk-github-issues/SKILL.md): the problem and the outcome, not estimates, temporary paths or a generic checklist.
 
-A request to plan ends with a reviewable plan: each issue's outcome and its real dependencies, as a list or table. A request to also create the issues goes straight on to publishing them. Don't assign owners, add time estimates or change product scope unless asked.
+A request to plan ends with a reviewable plan: each issue's outcome and its real dependencies, as a list or table. A request to also create the issues goes straight on to publishing them, with each dependency set as blocked by and each issue under its epic ([link related issues](../zoonk-github-issues/references/linking.md)). Don't assign owners, add time estimates or change product scope unless asked.
