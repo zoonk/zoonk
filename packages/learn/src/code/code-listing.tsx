@@ -117,7 +117,8 @@ export function CodeLine({
         aria-hidden={spoken === undefined ? undefined : true}
         className={cn(
           "min-w-0 rounded-lg px-1.5 wrap-anywhere whitespace-pre-wrap",
-          field && "[&:not(:has(textarea))]:py-2.5",
+          field &&
+            "focus-within:ring-ring focus-within:ring-2 focus-within:ring-inset [&:not(:has(textarea))]:py-2.5",
           KEEPS_SHAPE,
           tone === "current" &&
             "bg-viz-highlight-soft rounded-l-none shadow-[inset_3px_0_0_var(--color-viz-highlight)]",

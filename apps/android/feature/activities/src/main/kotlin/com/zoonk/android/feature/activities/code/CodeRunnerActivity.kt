@@ -244,7 +244,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         } else {
             Box {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // A refusal's own way on takes Run's place; checked, Run stays, disabled, so nothing moves at the verdict.
                     if (limit?.hasWayOn != true) {
                         SandboxRunBar(
                             hasRun = run != null,
