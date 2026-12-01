@@ -119,6 +119,27 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     assert.deepEqual(read, { ...READ, carriedFrom: sha256(await png()) });
   });
 
+  it("measures each retake against the picture read, so redraw noise never adds up", async () => {
+    const first = await recapture({ picture: await png({ bar: "#020202" }) });
+    const second = join(mkdtempSync(join(tmpdir(), "pr-media-carry-")), "after");
+    mkdirSync(join(second, "phone/light"), { recursive: true });
+    writeFileSync(join(second, "phone/light/today.png"), await png({ bar: "#040404" }));
+
+    const [carried] = await carryReads({
+      folder: second,
+      items: [item({ sha256: sha256(await png({ bar: "#040404" })) })],
+      previous: first.carried ? [first.carried] : [],
+      previousFolder: first.folder,
+    });
+
+    const read = { ...READ, carriedFrom: sha256(await png()) };
+
+    assert.deepEqual(first.read, read);
+    assert.equal(carried?.read, undefined);
+    assert.deepEqual(carried?.retakes, { file: RETAKEN, read, sha256: sha256(await png()) });
+    assert.deepEqual(readFileSync(join(second, RETAKEN)), await png());
+  });
+
   it("asks for a read of the fixes when the picture moved by one pixel, keeping the one it retakes", async () => {
     const { carried, folder } = await recapture({ picture: await png({ left: 11 }) });
 
