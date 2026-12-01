@@ -61,7 +61,7 @@ function matchInlineMathAt(text: string, start: number): MathSpan | null {
     : { content: text.slice(start + 1, close), display: false, end: close + 1, start };
 }
 
-function findDollarMath(text: string, from = 0): MathSpan | null {
+function findDollarMath(text: string, singleDollars: boolean, from = 0): MathSpan | null {
   const start = text.indexOf("$", from);
 
   if (start === -1) {
@@ -69,7 +69,7 @@ function findDollarMath(text: string, from = 0): MathSpan | null {
   }
 
   if (!isDelimiter(text, start)) {
-    return findDollarMath(text, start + 1);
+    return findDollarMath(text, singleDollars, start + 1);
   }
 
   if (text.startsWith("$$", start)) {
@@ -80,14 +80,17 @@ function findDollarMath(text: string, from = 0): MathSpan | null {
       return { content, display: true, end: close + 2, start };
     }
 
-    return findDollarMath(text, close === -1 ? start + 1 : close + 2);
+    return findDollarMath(text, singleDollars, close === -1 ? start + 1 : close + 2);
   }
 
-  return matchInlineMathAt(text, start) ?? findDollarMath(text, start + 1);
+  return (
+    (singleDollars ? matchInlineMathAt(text, start) : null) ??
+    findDollarMath(text, singleDollars, start + 1)
+  );
 }
 
-function findMathOutsideCode(text: string): MathSpan | null {
-  const dollar = findDollarMath(text);
+export function findMathOutsideCode(text: string, singleDollars: boolean): MathSpan | null {
+  const dollar = findDollarMath(text, singleDollars);
 
   const delimiters = [
     { close: String.raw`\\)`, display: false, open: String.raw`\\(` },
@@ -127,13 +130,13 @@ export function findMath(text: string): MathSpan | null {
   const code = findCode(text);
 
   if (!code) {
-    return findMathOutsideCode(text);
+    return findMathOutsideCode(text, true);
   }
 
   const after = findMath(text.slice(code.end));
 
   return (
-    findMathOutsideCode(text.slice(0, code.start)) ??
+    findMathOutsideCode(text.slice(0, code.start), true) ??
     (after && { ...after, end: after.end + code.end, start: after.start + code.end })
   );
 }

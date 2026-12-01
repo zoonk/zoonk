@@ -1,7 +1,7 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
 import { hubMap, temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
-import { repairWrittenLesson } from "./lesson-repairs";
+import { repairScreenText, repairWrittenLesson } from "./lesson-repairs";
 
 function check(options: { isCorrect: boolean; text: string }[]): WrittenScreen {
   return {
@@ -55,6 +55,29 @@ function quoteAfterRepair({ quote, text, title }: { quote: string; text: string;
 }
 
 describe(repairWrittenLesson, () => {
+  it("repairs feedback without changing what the code runner compares", () => {
+    const fields = { expectedOutput: "Thank you!.", starterCode: 'print("Thank you!.")' };
+
+    const content = {
+      check: { explanation: "The program prints `Thank you!`." },
+      fields,
+      prompt: "Finish the receipt.",
+    };
+
+    const repaired = repairScreenText({
+      content: JSON.stringify(content),
+      kind: "activity",
+      template: "codeRunner",
+    });
+
+    expect(repaired).toMatchObject({
+      content: JSON.stringify({
+        ...content,
+        check: { explanation: "The program prints `Thank you!`" },
+      }),
+    });
+  });
+
   it("puts LaTeX a writer left outside math into math, in screens, options and the quote that cites it", () => {
     const result = "So 0.000406 m = 4.06 × 10^{-4} m.";
 

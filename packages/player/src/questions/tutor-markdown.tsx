@@ -15,6 +15,7 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { normalizeTutorMath } from "@zoonk/utils/markdown-text";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type MouseEvent, createContext, use, useState } from "react";
 import {
@@ -259,7 +260,8 @@ export function TutorMarkdown({
   isAnimating: boolean;
   isStreaming: boolean;
 }) {
-  const plugins = useMarkdownPlugins({ isStreaming, text: answer });
+  const markdown = normalizeTutorMath(answer);
+  const plugins = useMarkdownPlugins({ isStreaming, text: markdown });
   const [openingBlockId, setOpeningBlockId] = useState<string | null>(null);
   const [opened, setOpened] = useState<boolean | "changed" | null>(null);
 
@@ -307,7 +309,7 @@ export function TutorMarkdown({
             rehypePlugins={appLinks ? BUDDY_REHYPE_PLUGINS : undefined}
             urlTransform={getSafeLessonQuestionUrl}
           >
-            {answer}
+            {markdown}
           </Streamdown>
         </DiagramsReadyContext>
       </CodeLabelsContext>

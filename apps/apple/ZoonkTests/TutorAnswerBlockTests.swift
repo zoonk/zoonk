@@ -47,6 +47,14 @@ final class TutorAnswerBlockTests: XCTestCase {
     XCTAssertTrue(streaming.runs.allSatisfy { $0.link == nil })
   }
 
+  func testMathDelimitersLeaveLinkDestinationsIntact() throws {
+    let markdown = #"Read [the example](https://example.test/value\(x\)), then use \(x^2\)."#
+    let original = try AttributedString(markdown: markdown)
+    let rendered = try XCTUnwrap(TutorFormula.parse(markdown)?.text)
+
+    XCTAssertEqual(rendered.runs.compactMap(\.link), original.runs.compactMap(\.link))
+  }
+
   /// Written by `tutor-math-native-fixtures.test.ts` from the web's remark-math setup.
   private struct Fixtures: Decodable {
     struct Case: Decodable {
@@ -108,6 +116,17 @@ final class TutorAnswerBlockTests: XCTestCase {
     XCTAssertEqual(blocks.map(\.kind), [.paragraph, .code(language: nil)])
     XCTAssertEqual(String(blocks[1].text.text.characters), "$$x^2$$")
     XCTAssertEqual(TutorAnswerText.said(blocks, buddyName: nil), "Some code:\n$$x^2$$")
+  }
+
+  @MainActor
+  func testBracketMathStaysWithItsNumberedItem() {
+    let markdown = "1. Compute:\n   \\[\n   x^2\n   \\]\n2. Next"
+    let blocks = TutorAnswerBlock.blocks(of: markdown, linksEnabled: false)
+
+    XCTAssertEqual(
+      blocks.map(\.kind), [.listItem(marker: "1."), .formula, .listItem(marker: "2.")])
+    XCTAssertNotNil(blocks.first?.listID)
+    XCTAssertEqual(Set(blocks.map(\.listID)).count, 1)
   }
 
   @MainActor

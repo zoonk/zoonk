@@ -165,6 +165,102 @@
     {
       "formulas": [],
       "text": "Before $$x\n\nAfter y$$ end"
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "S_0"
+        },
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "The value \\(S_0\\) starts at $5 and \\(t\\) counts hours."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "The value \\\\(t\\\\) counts hours."
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "The speed is:\n\n\\[\nv = \\sqrt{2gh}\n\\]\n\nIt grows with height."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "t"
+        }
+      ],
+      "text": "Use `\\(x\\)` as code.\n\n```text\n\\[x\\]\n```\n\nThen use \\(t\\) as math."
+    },
+    {
+      "formulas": [],
+      "text": "An incomplete formula \\(x + 1"
+    },
+    {
+      "formulas": [],
+      "text": "Replace \\[Your Name\\] with your name. Read arr\\[0\\]."
+    },
+    {
+      "formulas": [],
+      "text": "- \\[x\\] Done"
+    },
+    {
+      "formulas": [],
+      "text": "Read `arr` \\[0\\]"
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next"
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "> Speed:\n> \\[\n> v = \\sqrt{2gh}\n> \\]\n> The result grows with height."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "x + y"
+        }
+      ],
+      "text": "> The sum is \\(x\n> + y\\)."
+    },
+    {
+      "formulas": [],
+      "text": "> Before \\(x\n>\n> + y\\)."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
+          "latex": "x^2"
+        }
+      ],
+      "text": "Read [the example](https://example.test/value\\(x\\)), then use \\(x^2\\)."
     }
   ]
 }
