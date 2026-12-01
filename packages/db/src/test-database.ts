@@ -92,6 +92,13 @@ async function dropAbandonedCopies({
   await Promise.all(abandoned.map((name) => client.query(dropStatement({ client, name }))));
 }
 
+function missingTemplateError(template: string, cause: unknown): Error {
+  return new Error(
+    `The test database ${template} doesn't exist yet. Run pnpm worktree:setup in a worktree, or pnpm db:setup in the primary checkout, then run the tests again.`,
+    { cause },
+  );
+}
+
 async function copyTemplate({
   client,
   name,
@@ -107,10 +114,7 @@ async function copyTemplate({
     );
   } catch (error) {
     if (getErrorCode(error) === MISSING_DATABASE) {
-      throw new Error(
-        `The test database ${template} doesn't exist yet. Run pnpm worktree:setup in a worktree, or pnpm db:setup in the primary checkout, then run the tests again.`,
-        { cause: error },
-      );
+      throw missingTemplateError(template, error);
     }
 
     if (getErrorCode(error) !== OBJECT_IN_USE) {
@@ -202,6 +206,34 @@ function dropOnExit({ name, serverUrl }: { name: string; serverUrl: string }): v
 
 type SeededTemplate = { key: string; prepare: (url: string) => void };
 
+/** A database replacement changes the OID. A schema reset recreates Prisma's migration records. */
+async function readTemplateGeneration(url: string): Promise<string | null> {
+  try {
+    return await withClient({
+      run: async (client) => {
+        const { rows } = await client.query<{ generation: string | null }>(`
+          SELECT oid || ':' || (SELECT id FROM _prisma_migrations
+            WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name DESC LIMIT 1)
+          AS generation FROM pg_database WHERE datname = current_database()
+        `);
+
+        return rows[0]?.generation ?? null;
+      },
+      url,
+    });
+  } catch (error) {
+    if (getErrorCode(error) === MISSING_DATABASE) {
+      throw missingTemplateError(getDatabaseName(url), error);
+    }
+
+    if (getErrorCode(error) === UNDEFINED_TABLE) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
 async function copySeededTemplate({
   client,
   name,
@@ -230,12 +262,15 @@ async function copySeededTemplate({
 
   await client.query("SELECT pg_advisory_lock(hashtext($1))", [lock]);
 
+  const generation = await readTemplateGeneration(templateUrl);
+  const key = generation && `${seed.key}:${generation}`;
+
   const cached = await client.query<{ key: string | null }>(
     "SELECT CASE WHEN shobj_description(oid, 'pg_database') IS JSON OBJECT THEN shobj_description(oid, 'pg_database')::jsonb->>'libraryKey' ELSE NULL END AS key FROM pg_database WHERE datname = $1",
     [seeded],
   );
 
-  if (cached.rows[0]?.key !== seed.key) {
+  if (!key || cached.rows[0]?.key !== key) {
     const url = withDatabase({ name: seeded, url: templateUrl });
     await client.query(dropStatement({ client, name: seeded }));
     await copyTemplate({ client, name: seeded, template });
@@ -243,7 +278,7 @@ async function copySeededTemplate({
     try {
       await assertMigrationMatch({ template, url });
       seed.prepare(url);
-      const comment = JSON.stringify({ ...metadata, libraryKey: seed.key, observedAt: Date.now() });
+      const comment = JSON.stringify({ ...metadata, libraryKey: key, observedAt: Date.now() });
 
       await client.query(
         `COMMENT ON DATABASE ${client.escapeIdentifier(seeded)} IS ${client.escapeLiteral(comment)}`,

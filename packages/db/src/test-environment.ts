@@ -59,9 +59,13 @@ export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
 
 export const TEST_RUN_DATABASE_MARKER = "_run_";
 
-/** Keep parallel test pools within PostgreSQL's default connection limit. */
-const MAX_DATABASE_WORKERS = 6;
-export const DATABASE_TEST_WORKERS = Math.min(MAX_DATABASE_WORKERS, availableParallelism());
+/** Core, API and Auth can share local PostgreSQL. CI runs two suites per database. */
+const LOCAL_DATABASE_WORKERS = 3;
+const CI_DATABASE_WORKERS = 4;
+export const DATABASE_TEST_WORKERS = Math.min(
+  process.env.CI ? CI_DATABASE_WORKERS : LOCAL_DATABASE_WORKERS,
+  availableParallelism(),
+);
 export const DATABASE_TEST_TIMEOUT_MS = 15_000;
 
 /** Postgres cuts longer names short. */
