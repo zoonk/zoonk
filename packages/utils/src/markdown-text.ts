@@ -44,13 +44,18 @@ function normalizeMathInProse({
   const end = from + span.end;
   const before = markdown.slice(from, start);
   const source = markdown.slice(start, end);
-  const content = span.content.trim();
   const linePrefix = markdown.slice(markdown.lastIndexOf("\n", start - 1) + 1, start);
   const lineSuffix = markdown.slice(end).split("\n", 1)[0];
   const quote = QUOTE_PREFIX.exec(linePrefix)?.[0] ?? "";
   const indent = linePrefix.slice(quote.length);
   const block = !indent.trim() && !lineSuffix?.trim();
   const remaining = normalizeMathInProse({ from: end, markdown, to });
+
+  const lines = span.content
+    .split("\n")
+    .map((line, index) => (index > 0 && quote ? line.replace(QUOTE_PREFIX, "") : line));
+
+  const content = lines.join("\n").trim();
 
   if (
     source.startsWith("$$") ||
@@ -63,12 +68,11 @@ function normalizeMathInProse({
   }
 
   if (!span.display) {
-    return `${before}$$${content}$$${remaining}`;
+    const latex = quote ? content.replaceAll("\n", " ") : content;
+    return `${before}$$${latex}$$${remaining}`;
   }
 
-  const latex = span.content
-    .split("\n")
-    .map((line, index) => (index > 0 && quote ? line.replace(QUOTE_PREFIX, "") : line))
+  const latex = lines
     .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
     .join("\n")
     .trim();

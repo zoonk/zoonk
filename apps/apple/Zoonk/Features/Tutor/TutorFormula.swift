@@ -196,15 +196,16 @@ struct TutorFormula: Equatable {
     let indent = display ? before.body : ""
     let latex = tail[..<match.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
       .enumerated().map { index, line in
-        let body =
-          index > 0 && display && before.depth > 0 ? Quote(String(line)).body : String(line)
+        let body = index > 0 && before.depth > 0 ? Quote(String(line)).body : String(line)
         return body.hasPrefix(indent) ? String(body.dropFirst(indent.count)) : body
       }
       .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     guard !latex.isEmpty, !latex.contains(/\n[ \t]*\n/) else { return nil }
 
+    let value =
+      !display && before.depth > 0 ? latex.replacingOccurrences(of: "\n", with: " ") : latex
     let formula = TutorFormula(
-      display: display, latex: latex, source: String(characters[start..<end]))
+      display: display, latex: value, source: String(characters[start..<end]))
     return (end, formula)
   }
 

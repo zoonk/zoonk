@@ -244,6 +244,19 @@
       "formulas": [
         {
           "display": false,
+          "latex": "x + y"
+        }
+      ],
+      "text": "> The sum is \\(x\n> + y\\)."
+    },
+    {
+      "formulas": [],
+      "text": "> Before \\(x\n>\n> + y\\)."
+    },
+    {
+      "formulas": [
+        {
+          "display": false,
           "latex": "x^2"
         }
       ],

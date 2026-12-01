@@ -5,6 +5,9 @@ import { defaultRemarkPlugins } from "streamdown";
 import { unified } from "unified";
 import { describe, expect, it } from "vitest";
 
+const QUOTED_SUM = "> The sum is \\(x\n> + y\\).";
+const SEPARATE_QUOTE_PARAGRAPHS = "> Before \\(x\n>\n> + y\\).";
+
 const CASES = [
   String.raw`$$\frac{1}{2} x^2$$`,
   "$$x^2 + 1$$",
@@ -39,6 +42,8 @@ const CASES = [
   "Read `arr` \\[0\\]",
   "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next",
   "> Speed:\n> \\[\n> v = \\sqrt{2gh}\n> \\]\n> The result grows with height.",
+  QUOTED_SUM,
+  SEPARATE_QUOTE_PARAGRAPHS,
   String.raw`Read [the example](https://example.test/value\(x\)), then use \(x^2\).`,
 ] as const;
 
@@ -59,6 +64,17 @@ const parser = unified()
   .use([math.remarkPlugin]);
 
 describe("buddy math as native apps must find it", () => {
+  it("keeps a multiline inline sum together inside a blockquote", () => {
+    const tree: MarkdownNode = parser.runSync(parser.parse(normalizeTutorMath(QUOTED_SUM)));
+
+    expect(tree.children?.map(({ type }) => type)).toStrictEqual(["blockquote"]);
+    expect(collectFormulas(tree)).toStrictEqual([{ display: false, latex: "x + y" }]);
+  });
+
+  it("does not join an inline formula across separate paragraphs of a blockquote", () => {
+    expect(normalizeTutorMath(SEPARATE_QUOTE_PARAGRAPHS)).toBe(SEPARATE_QUOTE_PARAGRAPHS);
+  });
+
   it("keeps display math inside its blockquote", () => {
     const markdown = normalizeTutorMath("> Compute:\n> \\[\n> x^2\n> \\]\n> Continue.");
     const tree: MarkdownNode = parser.runSync(parser.parse(markdown));

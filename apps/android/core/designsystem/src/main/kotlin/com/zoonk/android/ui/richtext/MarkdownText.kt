@@ -346,15 +346,17 @@ private fun bracketFormula(
     if (display && (bodyOf(before).isNotBlank() || after.isNotBlank())) return null
 
     val indent = if (display) bodyOf(before) else ""
+    val quoted = depthOf(before) > 0
     val latex =
         text
             .substring(opener + 1, closing)
             .split('\n')
-            .mapIndexed { index, line -> if (index > 0 && display && depthOf(before) > 0) bodyOf(line) else line }
+            .mapIndexed { index, line -> if (index > 0 && quoted) bodyOf(line) else line }
             .joinToString("\n") { it.removePrefix(indent) }
             .trim()
     if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null
-    return MarkdownFormula(display = display, latex = latex, source = text.substring(start, end))
+    val value = if (!display && quoted) latex.replace('\n', ' ') else latex
+    return MarkdownFormula(display = display, latex = value, source = text.substring(start, end))
 }
 
 private fun runLength(
