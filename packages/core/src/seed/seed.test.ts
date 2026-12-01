@@ -80,7 +80,7 @@ describe("seeded guest", () => {
     const learner = { ...guest, email: `seed-guest-${key}@zoonk.test`, key };
 
     const [anonymous, account] = await Promise.all([
-      userFixture({ email: learner.email, isAnonymous: true }),
+      prisma.user.create({ data: { email: learner.email, isAnonymous: true, name: learner.name } }),
       userFixture(),
     ]);
 
