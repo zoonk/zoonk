@@ -9,6 +9,10 @@ function describeValue(value: TracedValue): string {
   return value.kind === "text" ? value.text : String(value.value);
 }
 
+function describeMismatchValue(value: TracedValue): string {
+  return value.kind === "string" ? JSON.stringify(value.value) : describeValue(value);
+}
+
 function shownValues(trace: readonly WrittenStep[], watch: readonly string[]): ShownValue[][] {
   const initial: { known: ReadonlyMap<string, TraceValue>; shown: ShownValue[][] } = {
     known: new Map(),
@@ -68,7 +72,7 @@ function stepMismatch({
   const actual = actualValue(event, watch, wrong.name);
   const kept = wrong.listed ? "" : " (kept from an earlier step, so list its new value here)";
 
-  const real = actual ? `it's ${describeValue(actual)}` : `${wrong.name} doesn't exist yet`;
+  const real = actual ? `it's ${describeMismatchValue(actual)}` : `${wrong.name} doesn't exist yet`;
 
   return `${where} and shows ${wrong.name} = ${String(wrong.value)}${kept}, but running the code, ${real} there`;
 }

@@ -19,7 +19,9 @@ class TooManySteps(Exception):
 _state = {"events": [], "pending": {}, "watch": [], "limit": 0}
 
 def _describe(value):
-    return ["text", str(value)]
+    if isinstance(value, str):
+        return ["string", value]
+    return ["text", repr(value)[:200]]
 
 def _read(frame, name):
     if name in frame.f_locals:
