@@ -7,7 +7,13 @@ import { type StudyDay } from "@zoonk/learn/session/session-types";
 type ShownDay = {
   day: Pick<
     StudyDay,
-    "blocks" | "lessonsComing" | "localDate" | "minutes" | "nextPosition" | "sessionBar"
+    | "blocks"
+    | "dayEndsAt"
+    | "lessonsComing"
+    | "localDate"
+    | "minutes"
+    | "nextPosition"
+    | "sessionBar"
   >;
   goalId: string;
   userId: string;

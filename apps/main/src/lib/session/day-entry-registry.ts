@@ -30,6 +30,18 @@ export function endDayEntry(id?: number): void {
   notify();
 }
 
+/** An intro waiting for Start waits on no reply, so it never outlives the day it showed. */
+function expireAtDayEnd(id: number, dayEndsAt: number) {
+  const wait = dayEndsAt - Date.now();
+
+  if (wait <= 0) {
+    patch(id, { expired: true });
+    return;
+  }
+
+  setTimeout(() => patch(id, { expired: true }), wait);
+}
+
 export function beginDayEntry(
   input: Omit<DayEntry, "applied" | "expired" | "id" | "result" | "shown">,
 ): DayEntry {
@@ -45,6 +57,10 @@ export function beginDayEntry(
   registry.nextId += 1;
   registry.entry = entry;
   notify();
+
+  if (entry.waiting) {
+    expireAtDayEnd(entry.id, input.day.shown.day.dayEndsAt);
+  }
 
   return entry;
 }

@@ -16,6 +16,7 @@ function entry(overrides: Partial<DayEntry> = {}): DayEntry {
             { position: 0, status: "pending" },
             { position: 1, status: "pending" },
           ] as unknown as DayEntry["day"]["shown"]["day"]["blocks"],
+          dayEndsAt: Date.parse("2026-10-16T00:00:00.000Z"),
           lessonsComing: false,
           localDate: LOCAL_DATE,
           minutes: { dailyGoal: 20, done: 0, left: 20, planned: 20 },
