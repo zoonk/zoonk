@@ -32,14 +32,14 @@ const DEFAULT_TEXT_PX = 16;
 
 const run = promisify(execFile);
 
-/** Run before any steps, since they can change a learner's state for a recording that can't be saved. */
-export async function assertFfmpeg(): Promise<void> {
-  await run("ffmpeg", ["-version"]).catch((error: unknown) => {
-    throw new Error(
-      "--video needs FFmpeg to save each recording as an MP4 (on macOS: brew install ffmpeg).",
-      { cause: error },
-    );
-  });
+/** What `--video` saves: MP4 when FFmpeg is installed, else Playwright's WebM as recorded. */
+export type VideoFormat = "mp4" | "webm";
+
+export async function hasFfmpeg(): Promise<boolean> {
+  return run("ffmpeg", ["-version"]).then(
+    () => true,
+    () => false,
+  );
 }
 
 /**
@@ -97,7 +97,7 @@ type Scene = {
   steps: Steps;
   stepsDigest: string;
   storageState?: BrowserContextOptions["storageState"];
-  video: boolean;
+  video?: VideoFormat;
 };
 
 type WithoutHash<T> = T extends unknown ? Omit<T, "sha256"> : never;
@@ -233,7 +233,7 @@ async function captureScreen({
     await steps({ page, scheme, shot, viewport });
 
     if (video) {
-      items.push({ ...(await describe()), file: `${screen}.mp4`, kind: "video" });
+      items.push({ ...(await describe()), file: `${screen}.${video}`, kind: "video" });
     }
   } finally {
     if (video) {
@@ -243,7 +243,7 @@ async function captureScreen({
     await context.close();
   }
 
-  if (video) {
+  if (video === "mp4") {
     await saveAsMp4(join(folder, screen));
   }
 

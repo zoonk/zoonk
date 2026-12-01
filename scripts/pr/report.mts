@@ -22,12 +22,6 @@ const KINDS = [
     summary: "not local",
   },
   {
-    kind: "webm",
-    label:
-      "A WebM video, which iPhone and iPad apps can't play: retake it with pnpm pr:capture --video, which saves an MP4",
-    summary: "WebM",
-  },
-  {
     kind: "changed",
     label: "Changed since its capture: its bytes don't match its manifest",
     summary: "changed since capture",

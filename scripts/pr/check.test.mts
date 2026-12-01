@@ -46,12 +46,6 @@ describe("pr:media check", () => {
     assert.deepEqual(kinds(await check(["today.png", "copied.png"])), ["unrecorded"]);
   });
 
-  it("fails a WebM video, even a recorded before: iPhone and iPad apps can't play it", async () => {
-    const before = shot({ file: "light.webm", read: undefined, side: "before" });
-
-    assert.deepEqual(kinds(await capture([before]).check()), ["webm"]);
-  });
-
   it("fails an after picture from an unknown build", async () => {
     const item = shot({
       build: { app: "main", commit: fixture.current, id: "unknown" },
