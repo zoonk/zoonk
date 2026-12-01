@@ -286,7 +286,7 @@ describe(createStepImage, () => {
         createdAt: new Date("2020-01-01T00:00:00Z"),
         prompt: describeImageScene(scene),
         reuseKey: stepKey(scene),
-        styleVersion: IMAGE_STYLE_VERSION,
+        styleVersion: 1,
       }),
     ]);
 

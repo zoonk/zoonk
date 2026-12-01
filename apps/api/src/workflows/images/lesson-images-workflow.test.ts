@@ -3,8 +3,6 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
-// oxlint-disable-next-line zoonk/no-current-prompt-version -- Asserts the label a new picture gets.
-import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
@@ -274,7 +272,7 @@ describe(lessonImagesWorkflow, () => {
           language: null,
           prompt: describeImageScene(reusedScene),
         }),
-        styleVersion: IMAGE_STYLE_VERSION,
+        styleVersion: 1,
       }),
     ]);
 
