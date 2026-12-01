@@ -180,9 +180,9 @@ function Dock({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <LessonQuestionNavigationContext value={buddy.navigation}>
-      {/* Only while nothing comes before it in the side panel, such as a lesson's recap; behind a recap, the suggestions sit above the composer instead. */}
+      {/* Question material occupies the aside from the task body; a lesson recap sits in the aside itself. */}
       <TutorWelcome
-        className="not-first:hidden"
+        className="not-first:hidden group-has-data-[slot=task-aside-content]/task:hidden"
         data-slot="tutor-intro"
         identity={buddy.identity}
         onSelect={buddy.ask}
@@ -198,7 +198,7 @@ function Dock({ buddy }: { buddy: TutorBuddy }) {
       >
         {suggests && (
           <TutorSuggestions
-            className="bg-background px-frame pb-3 [[data-slot=tutor-intro]:first-child~*_&]:hidden"
+            className="bg-background px-frame pb-3 group-not-has-data-[slot=task-aside-content]/task:[[data-slot=tutor-intro]:first-child~*_&]:hidden"
             onSelect={buddy.ask}
             suggestions={suggestions.slice(0, SUGGESTED)}
           />
