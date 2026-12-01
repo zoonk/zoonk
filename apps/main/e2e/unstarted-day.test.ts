@@ -104,4 +104,28 @@ test.describe("An unstarted day", () => {
     await expect(page.getByRole("button", { name: /^Continue\b/u })).toBeVisible();
     await page.context().close();
   });
+
+  test("Today left open reads again when its day ends", async ({ browser }) => {
+    const day = await createUnstartedDay();
+    const page = await openAs(browser, day.user);
+
+    await page.clock.install();
+    await openToday(page);
+
+    const phone = await openAs(browser, day.user);
+    await phone.goto("/today");
+    await phone.getByRole("button", { name: /^Start\b/u }).click();
+    await startStep(phone);
+    await expect(phone.getByRole("heading", { name: day.reviewQuestion })).toBeVisible();
+    await phone.context().close();
+
+    await expect(page.getByRole("button", { name: /^Start\b/u })).toBeVisible();
+
+    const now = await page.evaluate(() => Date.now());
+    const midnight = new Date(now).setUTCHours(24, 0, 0, 0);
+    await page.clock.fastForward(midnight - now + 1000);
+
+    await expect(page.getByRole("button", { name: /^Continue\b/u })).toBeVisible();
+    await page.context().close();
+  });
 });
