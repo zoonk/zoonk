@@ -7,7 +7,7 @@ import { staffRequest } from "../_test-utils/requests";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
 import { POST as audit } from "./route";
 
-const input = { kind: "words", voicedBefore: "2000-01-01" };
+const input = { cutoff: "2000-01-01", kind: "words" };
 
 async function signIn(scopes: string[]) {
   const user = await userFixture({ role: "admin" });
@@ -35,10 +35,18 @@ describe("staff clip audit authority", () => {
     await expect(call()).resolves.toMatchObject({ status: 403 });
   });
 
+  it("refuses the old first-page request even with a proposing login", async () => {
+    await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
+
+    await expect(call({ kind: input.kind, voicedBefore: input.cutoff })).resolves.toMatchObject({
+      status: 400,
+    });
+  });
+
   it.each([
     { after: "ffffffff-ffff-4fff-8fff-ffffffffffff" },
     { kind: "speech" },
-    { voicedBefore: "yesterday" },
+    { cutoff: "yesterday" },
     { url: "https://example.test/clip.mp3" },
   ])("refuses old paging arguments or caller-supplied URLs (%j)", async (overrides) => {
     await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);

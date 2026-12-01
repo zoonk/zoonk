@@ -52,7 +52,7 @@ export async function runClipAudit({
   send: StaffJobRequest;
 }) {
   const { kind, out, voicedBefore } = command;
-  const body = await send({ body: { kind, voicedBefore }, method: "POST", path: PATH });
+  const body = await send({ body: { cutoff: voicedBefore, kind }, method: "POST", path: PATH });
 
   const { job, jobPath, status } = await followStaffJob({
     body,

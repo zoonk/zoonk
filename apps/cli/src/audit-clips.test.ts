@@ -56,11 +56,7 @@ describe(runClipAudit, () => {
     });
 
     expect(send.mock.calls[0]).toStrictEqual([
-      {
-        body: { kind: "words", voicedBefore: "2026-11-28" },
-        method: "POST",
-        path: "/staff/audit-clips",
-      },
+      { body: { cutoff: "2026-11-28", kind: "words" }, method: "POST", path: "/staff/audit-clips" },
     ]);
 
     expect(send.mock.calls[12]).toStrictEqual([

@@ -50,8 +50,8 @@ Language bands repair
 
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
-                                           Listen for added speech or sounds in one page of clips.
-                                           Default 100, at most 250. Use the same cutoff on each page.
+                                           Start or rejoin an audit of shared recordings voiced before the cutoff.
+                                           Write revoice proposals and an audit report to <dir>.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

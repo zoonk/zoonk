@@ -20,7 +20,7 @@ vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", () => ({ checkClipEnding: vi.
 const listen = vi.mocked(checkClipEnding, { partial: true });
 const cutoff = "2000-01-02";
 const old = new Date("2000-01-01");
-const input = { kind: "words", voicedBefore: cutoff };
+const input = { cutoff, kind: "words" };
 const ownedJobs: string[] = [];
 const ownedWords: string[] = [];
 
@@ -159,7 +159,7 @@ describe("clip audit jobs", () => {
 
     const results = await Promise.all([
       startClipAudit(input),
-      startClipAudit({ ...input, voicedBefore: "2000-01-01T19:00:00-05:00" }),
+      startClipAudit({ ...input, cutoff: "2000-01-01T19:00:00-05:00" }),
     ]);
 
     const started = results.find((result) => result.status === "started");
@@ -175,7 +175,7 @@ describe("clip audit jobs", () => {
       expect.objectContaining({ job: expect.objectContaining({ id: jobId }), status: "joined" }),
     );
 
-    await expect(startClipAudit({ ...input, voicedBefore: "2000-01-03" })).resolves.toMatchObject({
+    await expect(startClipAudit({ ...input, cutoff: "2000-01-03" })).resolves.toMatchObject({
       job: { id: jobId },
       status: "busy",
     });

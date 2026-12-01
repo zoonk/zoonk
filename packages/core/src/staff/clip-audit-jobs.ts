@@ -17,8 +17,8 @@ const CLIP_AUDIT_LANES = 24;
 const CLIPS_PER_DAY = 40_000;
 
 const startSchema = z.strictObject({
+  cutoff: z.union([z.iso.datetime({ offset: true }), z.iso.date()]),
   kind: z.enum(["words", "sentences"]),
-  voicedBefore: z.union([z.iso.datetime({ offset: true }), z.iso.date()]),
 });
 
 export const clipAuditJobSchema = z.strictObject({ jobId: uuidSchema() });
@@ -118,8 +118,8 @@ export async function startClipAudit(input: unknown) {
   }
 
   try {
-    const { kind, voicedBefore } = await parseStaffInput(startSchema, input);
-    const before = new Date(voicedBefore);
+    const { kind, cutoff } = await parseStaffInput(startSchema, input);
+    const before = new Date(cutoff);
     const model = auditModel(kind);
 
     const admission = await admitStaffJob({
