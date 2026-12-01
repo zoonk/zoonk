@@ -2,18 +2,16 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { useEffect } from "react";
+import { getDayEndWait } from "./day-end-wait";
 
-/**
- * Reads the page again once its day ends, as the iOS and Android apps do. The wait is measured on the
- * server's clock (`readAt`), so a browser clock that runs fast never reads again before the day changes.
- */
+/** Reads the page again once its day ends, as the iOS and Android apps do. */
 export function ReadAgainAtDayEnd({ dayEndsAt, readAt }: { dayEndsAt: number; readAt: number }) {
   const router = useRouter();
 
   useEffect(() => {
-    const wait = dayEndsAt - readAt;
+    const wait = getDayEndWait({ dayEndsAt, now: Date.now(), readAt });
 
-    if (wait <= 0) {
+    if (wait === null) {
       return;
     }
 
