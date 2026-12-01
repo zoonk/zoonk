@@ -139,7 +139,8 @@ async function readPath(lessonId: string): Promise<Path> {
 
 /**
  * The planner a lesson's draft came from, kept with the draft so a lesson it skipped is planned again
- * once its rules or templates change. A language lesson has no planner.
+ * once its prompt or templates change. A drafted lesson keeps replaying the fix its job may still
+ * export. A language lesson has no planner.
  */
 function readPlannerVersion(path: Extract<Path, { key: string }>): string | null {
   return path.path === "lesson" ? getLessonActivityPlanVersion(listPlannerTemplates()) : null;
@@ -187,8 +188,13 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
     where: { source: { base: path.key, lessonId } },
   });
 
-  if (isSavedDraft(saved?.draft) && (saved.draft.planner ?? null) === readPlannerVersion(path)) {
-    const { planner: _planner, ...outcome } = saved.draft;
+  const draft: unknown = saved?.draft;
+
+  if (
+    isSavedDraft(draft) &&
+    (draft.status === "drafted" || (draft.planner ?? null) === readPlannerVersion(path))
+  ) {
+    const { planner: _planner, ...outcome } = draft;
     return done({ costUsd: 0, key: path.key, lessonId, outcome });
   }
 
@@ -201,9 +207,9 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
  * of its practice screens become the activity built for the skill, the writer writes only those (once
  * more those whose content or programs fail), and the lesson check reviews the result. A language
  * lesson gets the dialogue and pattern table it lacks instead. Each call takes one stage and makes at
- * most one model call, so a workflow step runs each. A lesson drafted before replays its draft while
- * neither it nor the planner changed. Nothing changes in the lesson: a staff person proposes the fix
- * and another approves it.
+ * most one model call, so a workflow step runs each. A lesson drafted before, unchanged since,
+ * replays its draft; one the planner skipped is planned again once the planner changes. Nothing
+ * changes in the lesson: a staff person proposes the fix and another approves it.
  */
 export function advanceLessonActivitiesDraft({
   analytics,

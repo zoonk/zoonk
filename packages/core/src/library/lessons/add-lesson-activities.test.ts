@@ -351,6 +351,22 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(planLessonActivities).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps replaying a drafted lesson after the planner changes", async () => {
+    const { lesson } = await publishLesson();
+    mockPlan();
+    mockWrite(runner());
+    mockReview();
+
+    const drafted = await draftLessonActivities({ lessonId: lesson.id });
+    vi.mocked(getLessonActivityPlanVersion).mockReturnValue("next-plan");
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(
+      await Response.json(drafted).json(),
+    );
+
+    expect(planLessonActivities).toHaveBeenCalledOnce();
+  });
+
   it("drops a draft whose lesson changed while it was drafted", async () => {
     const { lesson, steps } = await publishLesson();
     mockPlan();

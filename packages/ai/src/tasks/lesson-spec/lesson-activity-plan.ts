@@ -78,7 +78,7 @@ function formatTemplates(templates: readonly ActivityTemplateOption[]): string {
     .join("\n");
 }
 
-/** Changes with the planner's rules, model or template choices, never with the lesson it plans. */
+/** Changes with the planner's prompt, model or template choices, never with the lesson it plans. */
 export function getLessonActivityPlanVersion(
   activityTemplates: readonly ActivityTemplateOption[],
 ): string {
