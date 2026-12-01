@@ -22,10 +22,10 @@ function userColumns({ search, sort }: { search?: string; sort?: UserSort }): Ad
 
   return [
     { label: "User", twoLines: true },
-    { label: "Plan" },
-    { align: "right", label: "Brain Power", sort: sortBy("brain-power") },
-    { align: "right", label: "Last active" },
-    { align: "right", label: "Joined", sort: sortBy("newest-signups") },
+    { label: "Plan", phone: "fact" },
+    { align: "right", label: "Brain Power", phone: "fact", sort: sortBy("brain-power") },
+    { align: "right", label: "Last active", phone: "hide" },
+    { align: "right", label: "Joined", phone: "hide", sort: sortBy("newest-signups") },
   ];
 }
 

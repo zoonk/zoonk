@@ -28,7 +28,7 @@ const COLUMNS: AdminTableColumn[] = [
   { label: "Learner" },
   { align: "right", label: "Brain Power" },
   { align: "right", label: "Lessons" },
-  { align: "right", label: "Time learning" },
+  { align: "right", label: "Time learning", size: "wide" },
   { align: "right", label: "Last lesson" },
 ];
 
@@ -111,7 +111,9 @@ function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
 
       <TableCell numeric>{leader.brainPower.toLocaleString("en")}</TableCell>
       <TableCell numeric>{leader.lessonsCompleted.toLocaleString("en")}</TableCell>
-      <TableCell numeric>{formatDuration(leader.timeSpentSeconds)}</TableCell>
+      <TableCell className="whitespace-normal" numeric>
+        {formatDuration(leader.timeSpentSeconds)}
+      </TableCell>
       <TableCell className="text-muted-foreground">
         {leader.lastLessonDate ? formatDay(leader.lastLessonDate) : "—"}
       </TableCell>

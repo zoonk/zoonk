@@ -7,62 +7,47 @@ import {
   ChartTooltipValue,
 } from "@zoonk/ui/components/chart-tooltip";
 import { isValidChartPayload } from "@zoonk/utils/chart";
+import { formatTicks, getChartValueAxis, niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export type ChartPoint = { label: string; value: number | null };
 
 const TARGET_STEPS = 4;
-// oxlint-disable-next-line eslint/no-magic-numbers -- The 1, 2, 5 series of round axis steps.
-const NICE_STEPS = [1, 2, 5, 10];
 // oxlint-disable-next-line eslint/no-magic-numbers -- Quarters of a percent axis.
 const PERCENT_TICKS = [0, 25, 50, 75, 100];
-
-/**
- * Evenly spaced ticks from 0 that reach the largest value: steps of 1, 2 or 5 times a power of ten.
- * Recharts' own ticks end on the largest value itself, which leaves one short step at the top.
- */
-function getEvenTicks(maximumValue: number): number[] {
-  const rough = Math.max(maximumValue, 1) / TARGET_STEPS;
-  const magnitude = 10 ** Math.floor(Math.log10(rough));
-
-  const step = Math.max(
-    1,
-    (NICE_STEPS.find((nice) => nice * magnitude >= rough) ?? 10) * magnitude,
-  );
-
-  const count = Math.max(1, Math.ceil(maximumValue / step));
-
-  return Array.from({ length: count + 1 }, (_, index) => index * step);
-}
 
 const MINUTE = 60;
 const HOUR = 3600;
 // oxlint-disable-next-line eslint/no-magic-numbers -- Round steps of a clock: 1, 5, 10, 15 and 30 minutes, then hours.
 const TIME_STEPS = [1, 5, 10, 15, 30].map((minutes) => minutes * MINUTE);
+// oxlint-disable-next-line eslint/no-magic-numbers -- Round hours at each order of magnitude.
+const HOUR_STEPS = [1, 2, 5, 10];
 
 /** A duration axis steps in round times (15 minutes, an hour), never in tenths of an hour. */
 function getTimeTicks(maximumValue: number): number[] {
   const rough = Math.max(maximumValue, MINUTE) / TARGET_STEPS;
   const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(rough / HOUR)));
-  const hours = NICE_STEPS.map((nice) => nice * HOUR * magnitude);
+  const hours = HOUR_STEPS.map((factor) => factor * HOUR * magnitude);
   const step = [...TIME_STEPS, ...hours].find((time) => time >= rough) ?? HOUR;
   const count = Math.max(1, Math.ceil(maximumValue / step));
 
   return Array.from({ length: count + 1 }, (_, index) => index * step);
 }
 
-function getTicks({
-  format,
-  maximumValue,
-}: {
-  format: ChartValueFormat;
-  maximumValue: number;
-}): number[] {
-  if (format === "percent") {
-    return PERCENT_TICKS;
+function getValueAxis({ format, points }: { format: ChartValueFormat; points: ChartPoint[] }) {
+  const values = points.map((point) => point.value ?? 0);
+
+  if (format === "number") {
+    return getChartValueAxis({ axisStart: null, chart: "bar", series: [{ values }] });
   }
 
-  return format === "duration" ? getTimeTicks(maximumValue) : getEvenTicks(maximumValue);
+  if (format === "usd") {
+    const domain = niceDomain(values);
+    return { domain, ticks: niceTicks(domain) };
+  }
+
+  const ticks = format === "duration" ? getTimeTicks(Math.max(0, ...values)) : PERCENT_TICKS;
+  return { domain: [0, ticks.at(-1) ?? 1] as const, ticks };
 }
 
 /** The smallest text size (`text-2xs`), which an SVG label can't take from a class. */
@@ -118,8 +103,18 @@ export function AdminBarChart({
   label: string;
   points: ChartPoint[];
 }) {
-  const maximumValue = Math.max(0, ...points.map((point) => point.value ?? 0));
-  const ticks = getTicks({ format, maximumValue });
+  const { domain, ticks } = getValueAxis({ format, points });
+
+  const labels =
+    format === "duration" || format === "percent"
+      ? ticks.map((value) => formatChartTick({ format, value }))
+      : formatTicks({
+          axis: "y",
+          format: (value, options) => formatChartTick({ format, value, ...options }),
+          ticks,
+        });
+
+  const tickLabels = new Map(ticks.map((tick, index) => [tick, labels[index]]));
 
   return (
     <figure aria-label={label} className={className} data-slot="admin-bar-chart">
@@ -137,11 +132,10 @@ export function AdminBarChart({
             tickMargin={8}
           />
           <YAxis
-            allowDecimals={format === "duration" || format === "percent"}
             axisLine={false}
-            domain={[0, ticks.at(-1) ?? 1]}
+            domain={[...domain]}
             tick={TICK}
-            tickFormatter={(value: number) => formatChartTick({ format, value })}
+            tickFormatter={(value: number) => tickLabels.get(value) ?? ""}
             tickLine={false}
             ticks={ticks}
             width="auto"

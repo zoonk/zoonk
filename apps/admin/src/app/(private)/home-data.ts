@@ -8,7 +8,7 @@ import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getLearningTimeTrend } from "@/data/stats/get-learning-time-trend";
 import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { type Route } from "next";
 
@@ -25,7 +25,7 @@ export type AttentionItem = {
 const MINUTES_PER_HOUR = 60;
 
 /** Only what has something waiting: an empty queue isn't shown. */
-export async function loadAttention(): Promise<AttentionItem[]> {
+export async function loadAttention() {
   const [inbox, failures, missingAudio] = await Promise.all([
     getInbox(),
     countGenerationFailures(),
@@ -35,14 +35,7 @@ export async function loadAttention(): Promise<AttentionItem[]> {
   const failed = sumOf(failures.map((row) => row.failed));
   const stuck = sumOf(failures.map((row) => row.stuck));
 
-  const rows: AttentionItem[] = [
-    {
-      count: failed + stuck,
-      detail: `${failed} failed · ${stuck} started over ${STUCK_RUNNING_MINUTES / MINUTES_PER_HOUR} hour ago and never finished`,
-      failed: true,
-      href: "/ai?tab=failed",
-      title: "Failed AI runs",
-    },
+  const queues: AttentionItem[] = [
     {
       count: inbox.feedback.count,
       detail: "New messages",
@@ -71,6 +64,16 @@ export async function loadAttention(): Promise<AttentionItem[]> {
       oldest: inbox.accountDeletions.oldest,
       title: "Account deletions",
     },
+  ];
+
+  const alerts: AttentionItem[] = [
+    {
+      count: failed + stuck,
+      detail: `${failed} failed · ${stuck} running for over ${STUCK_RUNNING_MINUTES / MINUTES_PER_HOUR} hour`,
+      failed: failed > 0,
+      href: "/ai?tab=failed",
+      title: "Failed or stuck AI runs",
+    },
     {
       count: missingAudio,
       detail: "Words and sentences without audio",
@@ -79,7 +82,10 @@ export async function loadAttention(): Promise<AttentionItem[]> {
     },
   ];
 
-  return rows.filter((row) => row.count > 0);
+  return {
+    alerts: alerts.filter((row) => row.count > 0),
+    queues: queues.filter((row) => row.count > 0),
+  };
 }
 
 export const WEEK_DAYS = 7;
@@ -121,17 +127,19 @@ function halves(daily: number[]): WeekNumber {
  * since someone who studied on three days is one learner.
  */
 export async function loadWeek(now: Date) {
+  const end = new Date(toUTCMidnight(now).getTime() - 1);
+
   const { currentPeriodStart, previousPeriodStart } = getRollingUtcDateWindowStarts({
     days: WEEK_DAYS,
-    now,
+    now: end,
   });
 
   const [activeLearners, activeDaily, signups, time, spend] = await Promise.all([
-    countActiveLearners({ currentPeriodStart, previousPeriodStart }),
-    getActiveLearnerTrend(previousPeriodStart, now, "month"),
-    getDailySignups(previousPeriodStart, now),
-    getLearningTimeTrend(previousPeriodStart, now, "month"),
-    listDailyAiSpendBetween(previousPeriodStart, now),
+    countActiveLearners({ currentPeriodEnd: end, currentPeriodStart, previousPeriodStart }),
+    getActiveLearnerTrend(previousPeriodStart, end, "month"),
+    getDailySignups(previousPeriodStart, end),
+    getLearningTimeTrend(previousPeriodStart, end, "month"),
+    listDailyAiSpendBetween(previousPeriodStart, end),
   ]);
 
   return {

@@ -8,7 +8,22 @@ import { AttentionTiles, AttentionTilesSkeleton, WeekTiles, WeekTilesSkeleton } 
 export const metadata: Metadata = { title: "Zoonk Admin" };
 
 async function HomeAttention() {
-  return <AttentionTiles items={await loadAttention()} />;
+  const { alerts, queues } = await loadAttention();
+
+  return (
+    <>
+      {queues.length > 0 || alerts.length === 0 ? (
+        <AdminSection title="Inbox">
+          <AttentionTiles items={queues} />
+        </AdminSection>
+      ) : null}
+      {alerts.length > 0 ? (
+        <AdminSection title="Library and AI alerts">
+          <AttentionTiles items={alerts} />
+        </AdminSection>
+      ) : null}
+    </>
+  );
 }
 
 async function HomeWeek() {
@@ -20,8 +35,8 @@ async function HomeWeek() {
 function Week() {
   return (
     <AdminSection
-      description="The gray part of each line is the 7 days before."
-      title="Last 7 days"
+      description="The lighter line shows the previous 7 days."
+      title="Last 7 complete days"
     >
       <Suspense fallback={<WeekTilesSkeleton />}>
         <HomeWeek />
@@ -40,14 +55,12 @@ export default function Home() {
             anything drawn under their skeleton would jump when they load. */}
         <Suspense
           fallback={
-            <AdminSection title="Needs attention">
+            <AdminSection title="Inbox and alerts">
               <AttentionTilesSkeleton />
             </AdminSection>
           }
         >
-          <AdminSection title="Needs attention">
-            <HomeAttention />
-          </AdminSection>
+          <HomeAttention />
           <Week />
         </Suspense>
       </AdminPageBody>

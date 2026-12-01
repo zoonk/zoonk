@@ -1,5 +1,6 @@
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
+import { StateMark } from "@/components/state-mark";
 import { type listUsers } from "@/data/users/list-users";
 import { capitalize, formatDate } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -14,10 +15,15 @@ export function UserRow({
       <AdminUserCell note={user.banned && "Banned"} user={user} userId={user.id} />
 
       <TableCell className={user.plan === "free" ? undefined : "text-foreground"}>
-        {capitalize(user.plan)}
+        {user.plan === "free" ? (
+          capitalize(user.plan)
+        ) : (
+          <StateMark state="active">{capitalize(user.plan)}</StateMark>
+        )}
       </TableCell>
 
       <TableCell numeric>
+        <span className="sr-only">Brain Power: </span>
         {Number(user.progress?.totalBrainPower ?? 0).toLocaleString("en")}
       </TableCell>
 

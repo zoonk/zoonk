@@ -69,7 +69,7 @@ export function Sparkline({
         preserveAspectRatio="none"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       >
-        <path className="fill-foreground/6" d={area(current)} />
+        <path className="fill-foreground/6" d={area(earlier.length > 1 ? earlier : current)} />
         {earlier.length > 1 ? (
           <path
             className="stroke-foreground/25 fill-none"

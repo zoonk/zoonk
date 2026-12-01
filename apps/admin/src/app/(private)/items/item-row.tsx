@@ -22,7 +22,10 @@ export function ItemRow({ answerStats, item }: { answerStats: ItemAnswerStats; i
         <span className="line-clamp-2">{item.skill.name}</span>
       </TableCell>
       <TableCell>{ITEM_FORMAT_LABELS[item.format]}</TableCell>
-      <TableCell numeric>{answerStats.attempts.toLocaleString("en")}</TableCell>
+      <TableCell numeric>
+        <span className="sr-only">Answers: </span>
+        {answerStats.attempts.toLocaleString("en")}
+      </TableCell>
       {answerStats.attempts > 0 ? (
         <TableCell numeric>{formatPercent(getItemAccuracy(answerStats))}</TableCell>
       ) : (
