@@ -19,6 +19,16 @@ function nameOf(node) {
   return node.type === "Identifier" ? node.name : node.value;
 }
 
+function propertyName(node) {
+  if (!node.computed) {
+    return nameOf(node.property);
+  }
+
+  return node.property.type === "Literal" && typeof node.property.value === "string"
+    ? node.property.value
+    : null;
+}
+
 function isTypeOnly(node) {
   return node.importKind === "type" || node.exportKind === "type";
 }
@@ -77,11 +87,7 @@ export default defineRule({
       },
 
       MemberExpression(node) {
-        if (
-          !node.computed &&
-          VERSION_NAME.test(nameOf(node.property) ?? "") &&
-          aiBindings.has(readRoot(node.object))
-        ) {
+        if (VERSION_NAME.test(propertyName(node) ?? "") && aiBindings.has(readRoot(node.object))) {
           context.report({ messageId: "version", node });
         }
       },
@@ -95,6 +101,11 @@ export default defineRule({
 
         if (source === PROMPT_VERSION_MODULE) {
           context.report({ messageId: "version", node });
+          return;
+        }
+
+        if (node.id.type === "Identifier") {
+          aiBindings.add(node.id.name);
           return;
         }
 

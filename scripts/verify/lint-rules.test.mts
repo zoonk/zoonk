@@ -84,6 +84,8 @@ const FIXTURES: Fixture[] = [
       'import { getWritingKeyWriter } from "@zoonk/ai/tasks/items/write-writing-prompt"; export const A = saved === getWritingKeyWriter().promptVersion;',
       'export async function B() { const { getVoiceVersion } = await import("@zoonk/ai/tasks/audio/voice"); return getVoiceVersion(); }',
       'export { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'export async function E() { const ai = await import("@zoonk/ai/tasks/audio/voice"); return ai.getVoiceVersion(); }',
+      'import { getGrader } from "@zoonk/ai/tasks/grading/grade-essay"; export const F = getGrader()["promptVersion"];',
     ],
     good: [
       'import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
