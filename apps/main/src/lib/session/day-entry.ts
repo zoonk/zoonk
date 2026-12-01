@@ -4,8 +4,6 @@ import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract
 import { type NextStopTap } from "@zoonk/learn/session/next-stop";
 import { type StudyDay } from "@zoonk/learn/session/session-types";
 
-const ENTRY_TTL_MS = 60_000;
-
 type ShownDay = {
   day: Pick<
     StudyDay,
@@ -67,17 +65,6 @@ export function hasLeftEntry({
   origin: string;
 }): boolean {
   return at !== entry.href && (entry.shown || at !== origin);
-}
-
-/** While its POST is out it never lets go, so a slow reply still moves the screen on. */
-export function getEntryExpiry({
-  dayEndsAt,
-  settledAt,
-}: {
-  dayEndsAt: number;
-  settledAt: number | null;
-}): number {
-  return settledAt === null ? dayEndsAt : Math.min(settledAt + ENTRY_TTL_MS, dayEndsAt);
 }
 
 function toDayDate(localDate: Date): string {

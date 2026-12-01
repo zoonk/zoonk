@@ -3,6 +3,7 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
+import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
@@ -223,14 +224,17 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   return (
-    <TodayClient
-      data={result.data}
-      key={result.day}
-      banner={reminder}
-      readAt={result.readAt}
-      unfinishedGoal={unfinished}
-      userId={result.userId}
-    />
+    <>
+      <ReadAgainAtDayEnd dayEndsAt={result.data.today.session.dayEndsAt} readAt={result.readAt} />
+      <TodayClient
+        data={result.data}
+        key={result.day}
+        banner={reminder}
+        readAt={result.readAt}
+        unfinishedGoal={unfinished}
+        userId={result.userId}
+      />
+    </>
   );
 }
 

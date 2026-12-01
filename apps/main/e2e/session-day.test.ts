@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
@@ -40,6 +41,66 @@ async function acceptLessonWriting(page: Page) {
   });
 
   return { asked, runId };
+}
+
+function dayBefore(date: Date | null): Date | null {
+  return date && new Date(date.getTime() - MS_PER_DAY);
+}
+
+/**
+ * Records each time the text appears or goes, however briefly, from now on: `[true, false]` is one
+ * screen that showed it and then went on. Soft navigations keep the page, so it records across them.
+ */
+async function recordText(page: Page, text: string) {
+  await page.evaluate((watched) => {
+    const seen: boolean[] = [];
+
+    const note = () => {
+      const shown = document.body.innerText.includes(watched);
+
+      if (seen.at(-1) !== shown) {
+        seen.push(shown);
+      }
+    };
+
+    note();
+
+    new MutationObserver(note).observe(document.body, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+
+    Object.assign(globalThis, { [`seen:${watched}`]: seen });
+  }, text);
+
+  return () =>
+    page.evaluate((watched) => Reflect.get(globalThis, `seen:${watched}`) as boolean[], text);
+}
+
+/** The day ends for the server: its date and every moment in it move back a day, past the hour a day carries over. */
+async function moveDayBack(sessionId: string) {
+  const session = await prisma.studySession.findUniqueOrThrow({
+    include: { blocks: true },
+    where: { id: sessionId },
+  });
+
+  await prisma.$transaction([
+    prisma.studySession.update({
+      data: {
+        endedAt: dayBefore(session.endedAt),
+        localDate: new Date(session.localDate.getTime() - MS_PER_DAY),
+        startedAt: dayBefore(session.startedAt),
+      },
+      where: { id: sessionId },
+    }),
+    ...session.blocks.map((block) =>
+      prisma.studySessionBlock.update({
+        data: { completedAt: dayBefore(block.completedAt), startedAt: dayBefore(block.startedAt) },
+        where: { id: block.id },
+      }),
+    ),
+  ]);
 }
 
 async function createFirstWeekDay() {
@@ -471,12 +532,50 @@ test.describe("Today's session", () => {
       expect(reads.readiness).toBeGreaterThanOrEqual(before + 2);
     }).toPass({ timeout: 10_000 });
 
+    const [ready, failure] = await Promise.all([
+      recordText(page, "Your lesson is ready."),
+      recordText(page, "Something went wrong on our side"),
+    ]);
+
     await retry.click();
     await expect(page).toHaveURL((url) => url.searchParams.get("generation") === runId);
     expect(asked).toStrictEqual(["POST"]);
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
+    expect(await ready()).toStrictEqual([false]);
+    expect(await failure()).toStrictEqual([true, false]);
+
+    await page.context().close();
+  });
+
+  test("a session left open after its day ended sends Try again to Today", async ({ browser }) => {
+    const { lesson, session, user } = await createStudyDay({
+      reviewDone: true,
+      writtenLesson: false,
+    });
+
+    const [block] = await Promise.all([
+      prisma.studySessionBlock.findFirstOrThrow({
+        where: { lessonId: lesson.id, sessionId: session.id },
+      }),
+      prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } }),
+      moveDayBack(session.id),
+    ]);
+
+    const page = await openAs(browser, user);
+    const { asked } = await acceptLessonWriting(page);
+
+    await page.goto(`/session?block=${block.id}`);
+    const retry = page.getByRole("button", { name: "Try again" });
+    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expectHydrated(retry);
+    const ready = await recordText(page, "Your lesson is ready.");
+
+    await retry.click();
+    await expect(page).toHaveURL(/\/today$/u);
+    expect(asked).toStrictEqual([]);
+    expect(await ready()).toStrictEqual([false]);
 
     await page.context().close();
   });
@@ -502,6 +601,8 @@ test.describe("Today's session", () => {
       })
       .toBe("failed");
 
+    // The session's own readiness checks would settle the claim again before Today reads it.
+    await page.goto("about:blank");
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
     const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();

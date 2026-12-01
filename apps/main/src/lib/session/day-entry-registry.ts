@@ -1,4 +1,6 @@
-import { type DayEntry, getEntryExpiry } from "./day-entry";
+import { type DayEntry } from "./day-entry";
+
+const ENTRY_TTL_MS = 60_000;
 
 const registry: { entry: DayEntry | null; listeners: Set<() => void>; nextId: number } = {
   entry: null,
@@ -28,21 +30,16 @@ export function endDayEntry(id?: number): void {
   notify();
 }
 
-function expireAt(id: number, expiry: number, { unlessApplied }: { unlessApplied: boolean }) {
-  const expire = () => {
-    if (!unlessApplied || registry.entry?.applied === false) {
-      patch(id, { expired: true });
-    }
-  };
+/** An intro waiting for Start waits on no reply, so it never outlives the day it showed. */
+function expireAtDayEnd(id: number, dayEndsAt: number) {
+  const wait = dayEndsAt - Date.now();
 
-  const expiresIn = expiry - Date.now();
-
-  if (expiresIn <= 0) {
-    expire();
+  if (wait <= 0) {
+    patch(id, { expired: true });
     return;
   }
 
-  setTimeout(expire, expiresIn);
+  setTimeout(() => patch(id, { expired: true }), wait);
 }
 
 export function beginDayEntry(
@@ -61,21 +58,26 @@ export function beginDayEntry(
   registry.entry = entry;
   notify();
 
-  expireAt(
-    entry.id,
-    getEntryExpiry({ dayEndsAt: input.day.shown.day.dayEndsAt, settledAt: null }),
-    { unlessApplied: false },
-  );
+  if (entry.waiting) {
+    expireAtDayEnd(entry.id, input.day.shown.day.dayEndsAt);
+  }
 
   return entry;
 }
 
+/**
+ * A tap holds until its reply comes, however slow, and after its day has ended too: the server decides
+ * what a tap on a day that's over opens. A reply nothing applied lets go a minute after it came.
+ */
 export function updateDayEntry(id: number, fields: Partial<Pick<DayEntry, "href" | "result">>) {
-  const dayEndsAt = registry.entry?.id === id ? registry.entry.day.shown.day.dayEndsAt : null;
   patch(id, fields);
 
-  if (fields.result && dayEndsAt !== null) {
-    expireAt(id, getEntryExpiry({ dayEndsAt, settledAt: Date.now() }), { unlessApplied: true });
+  if (fields.result) {
+    setTimeout(() => {
+      if (registry.entry?.applied === false) {
+        patch(id, { expired: true });
+      }
+    }, ENTRY_TTL_MS);
   }
 }
 

@@ -26,6 +26,7 @@ import {
   AlternativeButton,
   NotWritten,
   Waiting,
+  getDrawnLesson,
   useKeptDeck,
   useWrittenWhileWaiting,
 } from "./next-stop-wait";
@@ -248,14 +249,14 @@ export function NextStop({
     lessonId: block.kind === "learn" ? block.lessonId : null,
   });
 
-  const shown = readiness.lesson;
+  const shown = getDrawnLesson({ lesson: readiness.lesson, tap });
   const refused: LessonNotWritten | null = readiness.setAside ? { status: "setAside" } : notWritten;
   const isReady = shown === "ready";
   const line = useReviewLine({ block, detail: detail(block), goalId });
   const rows = getSessionQueue({ blocks, nextPosition: block.position });
   const aside = useSessionQueueAside({ left: minutesLeft, rows });
 
-  const written = useWrittenWhileWaiting({ block, lesson: shown });
+  const written = useWrittenWhileWaiting({ block, lesson: readiness.lesson });
   const failed = shown === "failed";
   const deck = useKeptDeck(warmUp);
   const hold = useReadyHold(isReady);

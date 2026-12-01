@@ -253,7 +253,7 @@ export function SessionNextStopClient({
       blocks={day.blocks}
       exitHref={SESSION_EXIT_HREF}
       generationId={tapped ? null : generationId}
-      lesson={tapped ? "ready" : lesson}
+      lesson={lesson}
       lessonKind={lessonKind}
       lessonsComing={day.lessonsComing}
       minutesLeft={day.minutes.left}
