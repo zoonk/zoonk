@@ -238,7 +238,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
                         .background(colors.surface)
                         .border(1.dp, colors.outlineVariant, shape)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
-                    style = MaterialTheme.zoonkType.codeField,
+                    style = MaterialTheme.zoonkType.code,
                 )
             }
         }
@@ -254,7 +254,7 @@ private fun PatternField(
     placeholder: String?,
 ) {
     val colors = MaterialTheme.colorScheme
-    val style = MaterialTheme.zoonkType.codeField.copy(color = colors.onSurface)
+    val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)
     var focused by remember { mutableStateOf(false) }
     val label = stringResource(if (isRegex) R.string.activities_code_your_pattern else R.string.activities_code_your_formula)
     val delimiter = @Composable { Text("/", Modifier.clearAndSetSemantics {}, color = colors.onSurfaceVariant, style = style) }
@@ -551,7 +551,7 @@ private fun SampleRow(
             marked,
             Modifier.weight(1f).fadingHorizontalScroll(rememberScrollState()),
             softWrap = false,
-            style = MaterialTheme.zoonkType.codeField,
+            style = MaterialTheme.zoonkType.code,
         )
         if (failing && status != null) {
             Text(

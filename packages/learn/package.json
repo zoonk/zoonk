@@ -102,6 +102,7 @@
     "./checkpoints/trickster-art": "./src/checkpoints/trickster-art.tsx",
     "./code/code-listing": "./src/code/code-listing.tsx",
     "./code/highlight-code": "./src/code/highlight-code.ts",
+    "./code/program-output": "./src/code/program-output.tsx",
     "./code/spoken-code": "./src/code/spoken-code.ts",
     "./completed-lessons/completed-lessons-screen": "./src/completed-lessons/completed-lessons-screen.tsx",
     "./conversation/tutor-cards": "./src/conversation/tutor-cards.tsx",

@@ -15,6 +15,7 @@ import { TaskAside, TaskAsideContent } from "@zoonk/learn/_components/task-layou
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { parseRichBlocks } from "@zoonk/learn/rich-text/rich-text-parser";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -45,6 +46,7 @@ function WorkedExampleRecap({
 }) {
   const t = useExtracted();
   const { content } = step;
+  const hasCodeResult = parseRichBlocks(content.result).some((block) => block.kind === "code");
 
   return (
     <>
@@ -73,10 +75,17 @@ function WorkedExampleRecap({
         })}
       </ol>
 
-      <p className={RECAP_TEXT_CLASS}>
-        <span className="text-muted-foreground font-medium">{t("Result")}</span>{" "}
-        <LessonRichText mark={mark} text={content.result} />
-      </p>
+      {hasCodeResult ? (
+        <div className={cn(RECAP_TEXT_CLASS, "flex flex-col gap-1")}>
+          <p className="text-muted-foreground font-medium">{t("Result")}</p>
+          <RichTextBlocks mark={mark} text={content.result} />
+        </div>
+      ) : (
+        <p className={RECAP_TEXT_CLASS}>
+          <span className="text-muted-foreground font-medium">{t("Result")}</span>{" "}
+          <LessonRichText mark={mark} text={content.result} />
+        </p>
+      )}
     </>
   );
 }

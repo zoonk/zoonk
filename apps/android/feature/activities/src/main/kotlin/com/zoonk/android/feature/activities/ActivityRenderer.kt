@@ -50,6 +50,7 @@ data class ActivityProps(
     val stepId: String = "",
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
+    val onCheck: (() -> Unit)? = null,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore

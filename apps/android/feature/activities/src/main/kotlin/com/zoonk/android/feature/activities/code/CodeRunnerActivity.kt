@@ -12,15 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -38,19 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
@@ -58,7 +52,6 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.navigation.AppRoute
@@ -67,6 +60,7 @@ import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
 import com.zoonk.android.ui.code.currentCodeLanguages
@@ -77,6 +71,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.liveLimit
@@ -84,7 +79,6 @@ import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.richtext.RichTextLine
-import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -126,6 +120,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             rememberTextFieldState(lines[number - 1])
         }
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf(props.answer.output?.let(ProgramRun::printed)) }
+    var showsSolution by rememberSaveable { mutableStateOf(false) }
 
     fun currentProgram() = programWithEdits(original, editors.mapValues { it.value.text.toString() })
 
@@ -133,7 +128,18 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     // Run and Enter can retain a callback from an older composition.
     val readProgram by rememberUpdatedState(newValue = { currentProgram() })
     val matches = run?.let { sameOutput(it.output, fields.expectedOutput) } == true
-    val mistake = run?.takeUnless { matches || props.isExploring }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
+    val needsHint = !props.isChecked && !props.isExploring && !matches && !editorRun.isStale && run?.stop == ProgramStop.Done
+    val mistake = run?.takeIf { needsHint }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
+    val displayedOutput = run?.output?.withoutLastLineEnding()
+    val expectedOutput = fields.expectedOutput.withoutLastLineEnding().takeUnless { props.isExploring }
+    val difference =
+        remember(needsHint, mistake, displayedOutput, expectedOutput) {
+            if (needsHint && mistake == null && displayedOutput != null && expectedOutput != null) {
+                firstOutputDifference(displayedOutput, expectedOutput)
+            } else {
+                null
+            }
+        }
     val refusal = (server?.issue?.value as? ServerRunIssue.Limited)?.limit
     val limit = liveLimit(refusal)
     // Enter in a line runs too, so a refusal that holds stops it as it stops Run.
@@ -167,9 +173,26 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     }
 
+    fun reset() {
+        if (isLocked || editorRun.isRunning || server?.isRunning == true) return
+        server?.clearResult()
+        editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) }
+        run = null
+        editorRun.clearResult()
+        onAnswerChange(null)
+    }
+
+    fun check() {
+        if (isLocked || props.isExploring || run == null || run?.stop == ProgramStop.Unavailable) return
+        val onCheck = props.onCheck ?: return
+        val current = editorRun.edit(readProgram())
+        settle(current)
+        if (current) onCheck()
+    }
+
     if (server != null) {
         ActOn(server.result) { ran ->
-            if (isLocked) return@ActOn
+            if (isLocked || server.result.value !== ran) return@ActOn
             show(ran.run, ran.code)
         }
     }
@@ -180,7 +203,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     }
 
-    val expectedOutput = fields.expectedOutput.takeUnless { props.isExploring }
     val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expectedOutput)
     val issue = server?.issue?.value
     val runtimeFailed = runtime?.status == SandboxRuntimeStatus.Failed
@@ -194,57 +216,83 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     val isRunning = server?.isRunning ?: editorRun.isRunning
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
+    val canRevealSolution = props.isChecked && props.isCorrect == false
+    val showsWorkingCode = canRevealSolution && showsSolution
+
     ActivityCanvas(description = summary) {
         CodePanel(
             fields,
             language,
-            program,
-            run,
+            if (showsWorkingCode) fields.solution else program,
+            if (showsWorkingCode) null else run,
             editorRun.isStale,
             props.isLocked,
             marksYourLines = !props.isExploring,
-            editors = editors,
+            editors = if (showsWorkingCode) emptyMap() else editors,
+            reservedEditorRows = if (showsWorkingCode) editors.keys else emptySet(),
             onRun = ::runProgram,
+            onCheck = ::check,
         )
-        Box {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // A refusal's own way on takes Run's place; checked, Run stays, disabled, so nothing moves at the verdict.
-                if (limit?.hasWayOn != true) {
-                    SandboxRunBar(
-                        hasRun = run != null,
-                        isExploring = props.isExploring,
-                        isRunning = isRunning,
-                        onRun = ::runProgram,
-                        onReset =
-                            if (program == original || props.isLocked) {
-                                null
-                            } else {
-                                { editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) } }
-                            },
-                        canRun = !props.isLocked && limit == null,
-                        onRetry =
-                            when {
-                                issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
-                                runtimeFailed -> runtime::retry
-                                else -> null
-                            },
-                    )
-                }
-                if (limit != null && !props.isChecked) {
-                    LimitNotice(
-                        limit,
-                        LimitSubject.Runs,
-                        onCreateAccount = { props.navigator?.open(AppRoute.Login) },
-                        onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        actionSize = ButtonSize.Large,
-                    )
-                }
+        if (canRevealSolution) {
+            OutlinedButton(onClick = { showsSolution = !showsSolution }, size = ButtonSize.Large) {
+                Text(
+                    stringResource(
+                        if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working,
+                    ),
+                )
             }
-            // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
-            if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
+        } else {
+            Box {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (limit?.hasWayOn != true) {
+                        SandboxRunBar(
+                            hasRun = run != null,
+                            isExploring = props.isExploring,
+                            isRunning = isRunning,
+                            onRun = ::runProgram,
+                            onReset =
+                                if ((program == original && run == null) || props.isLocked) {
+                                    null
+                                } else {
+                                    ::reset
+                                },
+                            canRun = !props.isLocked && limit == null,
+                            onRetry =
+                                when {
+                                    issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                                    runtimeFailed -> runtime::retry
+                                    else -> null
+                                },
+                        )
+                    }
+                    if (limit != null && !props.isChecked) {
+                        LimitNotice(
+                            limit,
+                            LimitSubject.Runs,
+                            onCreateAccount = { props.navigator?.open(AppRoute.Login) },
+                            onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            actionSize = ButtonSize.Large,
+                        )
+                    }
+                }
+                // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
+                if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
+            }
         }
-        CodeRunnerOutput(expectedOutput, language, run, matches, mistake, editorRun.isStale, isRunning, status, problem)
+        CodeRunnerOutput(
+            expectedOutput,
+            displayedOutput,
+            language,
+            run,
+            matches,
+            mistake,
+            difference,
+            editorRun.isStale,
+            isRunning,
+            status,
+            problem,
+        )
     }
 }
 
@@ -258,15 +306,16 @@ private fun CodePanel(
     isLocked: Boolean,
     marksYourLines: Boolean,
     editors: Map<Int, TextFieldState>,
+    reservedEditorRows: Set<Int>,
     onRun: () -> Unit,
+    onCheck: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    val editable = fields.editableLines.map(Long::toInt).toSet()
     val lines = program.split("\n")
     val scanner = rememberCodeScanner(language.id)
     val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
-    val style = MaterialTheme.zoonkType.codeField
+    val style = MaterialTheme.zoonkType.code
     val digits = lines.size.toString().length
     val errorLine = run?.error?.line?.takeUnless { isStale }
 
@@ -303,11 +352,12 @@ private fun CodePanel(
         val spoken = rememberSpokenCode()
         val column = codeColumnWidth(style)
         val deepest = lines.maxOfOrNull(::codeIndent) ?: 0
-        CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = true) { wraps ->
+        CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = !isLocked) { wraps ->
             lines.forEachIndexed { index, line ->
                 val number = index + 1
                 val isError = errorLine == number
-                if (number in editable) {
+                val editor = editors[number]
+                if (editor != null) {
                     // A checked line is plain code again, so its edit outline goes with the field.
                     val tone =
                         when {
@@ -317,7 +367,7 @@ private fun CodePanel(
                         }
                     CodeLine(number, digits, tone = tone, spoken = if (isLocked) spoken.line(line, number) else null, style = style) {
                         CodeLineField(
-                            state = editors.getValue(number),
+                            state = editor,
                             tokens = highlightedLines.getOrElse(index) { emptyList() },
                             label = stringResource(R.string.activities_code_line_yours, number),
                             readOnly = isLocked,
@@ -325,6 +375,7 @@ private fun CodePanel(
                             onSubmit = onRun,
                             modifier = Modifier.weight(1f),
                             deepest = deepest,
+                            onCheck = onCheck,
                         )
                     }
                 } else {
@@ -335,14 +386,16 @@ private fun CodePanel(
                         spoken = spoken.line(line, number),
                         style = style,
                     ) {
-                        CodeLineText(
-                            highlightedLines.getOrElse(index) { emptyList() },
-                            wraps,
-                            Modifier.weight(1f, fill = wraps),
-                            style = style,
-                            column = column,
-                            deepest = deepest,
-                        )
+                        val rowHeight = if (number in reservedEditorRows) CODE_FIELD_TOUCH_HEIGHT else 0.dp
+                        Box(Modifier.weight(1f, fill = wraps).heightIn(min = rowHeight), contentAlignment = Alignment.CenterStart) {
+                            CodeLineText(
+                                highlightedLines.getOrElse(index) { emptyList() },
+                                wraps,
+                                style = style,
+                                column = column,
+                                deepest = deepest,
+                            )
+                        }
                     }
                 }
             }
@@ -357,10 +410,12 @@ private fun CodePanel(
 @Composable
 private fun CodeRunnerOutput(
     expectedOutput: String?,
+    displayedOutput: String?,
     language: ProgramLanguage,
     run: ProgramRun?,
     matches: Boolean,
     mistake: String?,
+    difference: OutputDifference?,
     isStale: Boolean,
     isRunning: Boolean,
     status: String?,
@@ -369,7 +424,7 @@ private fun CodeRunnerOutput(
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Main's `@3xs`: side by side while each half has room for its words, at any text size; stacked when not.
+        val useColumns = with(LocalDensity.current) { REM.toDp() } * SIDE_BY_SIDE_REMS
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
@@ -377,7 +432,7 @@ private fun CodeRunnerOutput(
                 .background(colors.surface)
                 .border(1.dp, colors.outlineVariant, shape),
         ) {
-            val sideBySide = expectedOutput != null && maxWidth >= with(LocalDensity.current) { REM.toDp() } * SIDE_BY_SIDE_REMS
+            val sideBySide = expectedOutput != null && maxWidth >= useColumns
             val output: @Composable (Modifier) -> Unit = { modifier ->
                 OutputCell(
                     stringResource(R.string.activities_code_output),
@@ -393,14 +448,14 @@ private fun CodeRunnerOutput(
                 ) {
                     Box {
                         Box(if (status == null) Modifier else Modifier.reservesRoom()) {
-                            PrintedOutput(run, matches, hasTarget = expectedOutput != null && !isStale)
+                            PrintedOutput(displayedOutput, matches, expectedOutput != null && !isStale, difference?.actual)
                         }
                         if (status != null) {
                             Text(
                                 status,
                                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 color = colors.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = outputNoteStyle(),
                             )
                         }
                     }
@@ -408,7 +463,9 @@ private fun CodeRunnerOutput(
             }
             val expected: @Composable (Modifier) -> Unit = { modifier ->
                 if (expectedOutput != null) {
-                    OutputCell(stringResource(R.string.activities_code_expected), modifier) { OutputText(expectedOutput.trimEnd()) }
+                    OutputCell(stringResource(R.string.activities_code_expected), modifier) {
+                        ProgramOutput(expectedOutput, underlined = difference?.expected)
+                    }
                 }
             }
             if (sideBySide) {
@@ -447,7 +504,10 @@ private fun CodeRunnerOutput(
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = GeistMono),
             )
         }
-        if (mistake != null && !isStale) NotQuite(mistake)
+        if (mistake != null) {
+            val style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant)
+            RichTextLine(itemLine(mistake), Modifier, style)
+        }
     }
 }
 
@@ -465,44 +525,30 @@ private fun OutputCell(
 }
 
 @Composable
-private fun OutputText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-) {
-    Text(
-        text,
-        modifier.fadingHorizontalScroll(rememberScrollState()),
-        color = color,
-        softWrap = false,
-        style = MaterialTheme.typography.titleMedium.copy(fontFamily = GeistMono, fontWeight = FontWeight.SemiBold),
-    )
-}
-
-@Composable
 private fun PrintedOutput(
-    run: ProgramRun?,
+    output: String?,
     matches: Boolean,
     hasTarget: Boolean,
+    underlined: IntRange?,
 ) {
     val colors = MaterialTheme.colorScheme
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     when {
-        run == null -> {
+        output == null -> {
             Text(
                 stringResource(R.string.activities_code_run_to_see),
                 live,
                 color = colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
+                style = outputNoteStyle(),
             )
         }
 
-        run.output.isEmpty() -> {
+        output.jsTrim().isEmpty() -> {
             Text(
                 stringResource(R.string.activities_code_nothing_printed),
                 live,
                 color = colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
+                style = outputNoteStyle(),
             )
         }
 
@@ -513,10 +559,13 @@ private fun PrintedOutput(
                     matches -> colors.onTertiaryContainer
                     else -> colors.error
                 }
-            OutputText(run.output.trimEnd(), live, tone)
+            ProgramOutput(output, live, tone, underlined)
         }
     }
 }
+
+@Composable
+private fun outputNoteStyle() = MaterialTheme.typography.bodyMedium.copy(lineHeight = MaterialTheme.zoonkType.code.lineHeight)
 
 /** Main's `StopNotice`: the error and its line, or why the run was stopped. */
 @Composable
@@ -528,7 +577,8 @@ private fun StopNotice(
     val message =
         when {
             run.stop == ProgramStop.Error && error != null -> {
-                error.line?.let { lineError(it, error.message) } ?: runText(error.message)
+                val syntaxHint = language.id == SandboxLanguage.Python.id && hasPythonPunctuationHint(error.message)
+                error.line?.let { lineError(it, error.message, syntaxHint) } ?: runText(error.message)
             }
 
             run.stop == ProgramStop.Timeout -> {
@@ -553,8 +603,10 @@ private fun StopNotice(
 private fun lineError(
     line: Int,
     message: String,
+    syntaxHint: Boolean,
 ): AnnotatedString {
-    val (before, after) = stringResource(R.string.activities_code_error_line, line, ERROR_SLOT).split(ERROR_SLOT, limit = 2)
+    val format = if (syntaxHint) R.string.activities_code_syntax_hint else R.string.activities_code_error_line
+    val (before, after) = stringResource(format, line, ERROR_SLOT).split(ERROR_SLOT, limit = 2)
     return buildAnnotatedString {
         append(before)
         append(runText(message))
@@ -564,29 +616,9 @@ private fun lineError(
 
 private const val ERROR_SLOT = "\u0000"
 
-@Composable
-private fun NotQuite(mistake: String) {
-    val style = MaterialTheme.typography.bodyMedium
-    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LineMarker(
-            style,
-        ) { Icon(painterResource(R.drawable.ic_cancel), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error) }
-        // Main's `NotQuiteLead`: the lead starts the feedback's own line.
-        val lead = stringResource(R.string.activities_code_not_quite)
-        val why = itemLine(mistake)
-        val line =
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) { append(lead) }
-                append(" ")
-                append(why.text)
-            }
-        RichTextLine(SpokenText(line, why.spoken?.let { "$lead $it" }), Modifier, style)
-    }
-}
-
 /**
- * Main's `@3xs` (16rem): the width at which Output and Expected fit side by side, in units of the root text size, converted
+ * Main's 28rem: the width at which Output and Expected fit side by side, in units of the root text size, converted
  * small since Android scales large sizes in sp less than the text.
  */
 private val REM = 16.sp
-private const val SIDE_BY_SIDE_REMS = 16
+private const val SIDE_BY_SIDE_REMS = 28

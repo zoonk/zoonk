@@ -23,6 +23,15 @@ struct CodeRunnerLanguage: Equatable, Sendable {
 enum DeviceInterpreter: String, Sendable {
   case javascript, python
 
+  static func hasPythonSyntaxHint(_ diagnostic: String) -> Bool {
+    [
+      "SyntaxError: invalid syntax. Perhaps you forgot a comma?",
+      "SyntaxError: unterminated string literal",
+      "SyntaxError: '(' was never closed",
+      "SyntaxError: expected ':'",
+    ].contains(where: diagnostic.hasPrefix)
+  }
+
   var timeLimitSeconds: Int {
     self == .python ? 5 : 3
   }

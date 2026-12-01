@@ -716,20 +716,14 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "KheRTj"
-msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
-msgstr "{count, plural, one {Bearbeite die Zeile {lines}} other {Bearbeite die Zeilen {lines}}}"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Eigenen Code anzeigen"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-#: src/activities/code-tracer/tracer-parts.tsx
-msgctxt "h2vipu"
-msgid "Code"
-msgstr "Code"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "X268UI"
-msgid "Line {number}, yours to edit"
-msgstr "Zeile {number}, die du bearbeiten kannst"
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Lauffähigen Code anzeigen"
 
 #: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
@@ -741,6 +735,22 @@ msgctxt "t2s1c-"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}"
 msgstr "Ein {language}-Programm mit {count, plural, one {# Zeile} other {# Zeilen}}. Bearbeite deine Zeilen, führe das Programm aus und vergleiche seine Ausgabe mit der erwarteten Ausgabe: {expected}"
 
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "KheRTj"
+msgid "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
+msgstr "{count, plural, one {Bearbeite die Zeile {lines}} other {Bearbeite die Zeilen {lines}}}"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "Code"
+
+#: src/activities/code-runner/code-runner-editor.tsx
+msgctxt "X268UI"
+msgid "Line {number}, yours to edit"
+msgstr "Zeile {number}, die du bearbeiten kannst"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -750,6 +760,11 @@ msgstr "Gestoppt, weil es zu lange gedauert hat. Gibt es eine Schleife, die nie 
 msgctxt "IY8DPN"
 msgid "Stopped after {seconds} seconds. Is there a loop that never ends?"
 msgstr "Nach {seconds} Sekunden gestoppt. Gibt es eine Schleife, die nicht endet?"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Uv5Aq1"
+msgid "Line {line}. Check the punctuation and matching quotes on this line. <error></error>"
+msgstr "Zeile {line}. Prüf die Satzzeichen und ob die Anführungszeichen in dieser Zeile zusammenpassen. <error></error>"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "BToKcU"

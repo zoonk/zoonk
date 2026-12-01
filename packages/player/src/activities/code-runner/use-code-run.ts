@@ -127,6 +127,12 @@ export function useCodeRun({
     );
   }
 
+  function reset() {
+    editorRun.reset();
+    setRun(null);
+    setProblem(null);
+  }
+
   return {
     edit: editorRun.edit,
     isRunning: editorRun.isRunning,
@@ -134,6 +140,7 @@ export function useCodeRun({
     limit,
     phase: runsOnServer ? phase : undefined,
     problem,
+    reset,
     retryRuntime: runtime.retry,
     run,
     runsOnServer,

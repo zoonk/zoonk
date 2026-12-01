@@ -317,7 +317,7 @@ private struct CodeTracerCanvas: View {
               pairs.allSatisfy { predictions[$0] != nil } ? .assignment(predictions) : nil)
           } label: {
             Text(verbatim: option.text)
-              .typeStyle(.body.monospaced())
+              .typeStyle(.code)
           }
           .buttonStyle(
             ActivityTileStyle(mark: isSelected ? .selected : .plain, isCompact: columns > 1)

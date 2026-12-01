@@ -1,8 +1,10 @@
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/programs/program-languages";
 import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { checkActivity, expectVerdict } from "../_test-utils/activity-player";
@@ -10,11 +12,11 @@ import { render } from "../_test-utils/render";
 import { buildAdapters, lessonPlayerElement } from "../_test-utils/render-lesson-player";
 import { type CodeRunOutcome, type RunCode } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { activityStep } from "../preview/preview-steps";
+import { activityStep, contentStep } from "../preview/preview-steps";
 
 const RUN_ID = "ec8eedd5-7adf-48aa-b686-ed38e40340b5";
 
-const javaRunner = {
+const javaRunner: ActivityContentFor<"codeRunner"> = {
   ...activityContentFixtures.codeRunner,
   fields: {
     editableLines: [3],
@@ -27,6 +29,7 @@ const javaRunner = {
       'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello");\n    }\n}',
   },
   prompt: "Make it greet Java.",
+  template: "codeRunner",
 };
 
 function printed(output: string, stopped: Partial<CodeRunResult> = {}): CodeRunOutcome {
@@ -47,8 +50,12 @@ const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
 };
 
-function openJava(runCode: RunCode, content = javaRunner) {
-  const lesson = buildLesson([activityStep({ content })]);
+function openJava(
+  runCode: RunCode,
+  content: ActivityContentFor<"codeRunner"> = javaRunner,
+  before: Parameters<typeof buildLesson>[0] = [],
+) {
+  const lesson = buildLesson([...before, activityStep({ content })]);
   const adapters = buildAdapters(lesson, { runCode: vi.fn(runCode) });
 
   render(
@@ -119,6 +126,12 @@ function rowsOf(element: Element): { start: number; text: string }[] {
   return [...rows.values()];
 }
 
+function rangeWidth(element: Element) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect().width;
+}
+
 function lineRows(number: number) {
   const line = document.querySelectorAll('[data-slot="code-line"]')[number - 1];
   const mirror = line?.querySelector('[data-slot="activity-code-line-input"] > span');
@@ -135,9 +148,12 @@ async function expectWrappedLoop() {
   await expect.poll(() => lineRows(4).length).toBeGreaterThan(1);
 
   for (const number of [2, 3, 4, 5]) {
-    const rows = lineRows(number);
-    const starts = rows.map((row) => Math.round(row.start));
-    expect(new Set(starts), `line ${number}'s rows start where its code does`).toHaveLength(1);
+    const starts = lineRows(number).map((row) => row.start);
+
+    expect(
+      Math.max(...starts) - Math.min(...starts),
+      `line ${number}'s row start spread`,
+    ).toBeLessThan(1);
   }
 
   const words = lineRows(4).flatMap((row) => row.text.trim().split(/\s+/u));
@@ -166,6 +182,31 @@ function column(): number {
 }
 
 describe("a code runner in a language our servers run", () => {
+  it("uses Enter to run and modified Enter to check from the editor, then shows either program", async () => {
+    const adapters = openJava(async () => printed("Hello?\n"), {
+      ...javaRunner,
+      fields: {
+        ...javaRunner.fields,
+        mistakes: [{ feedback: "Add Java to the greeting.", output: "Hello?" }],
+      },
+    });
+
+    await lineThree().fill('        System.out.println("Hello?");');
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Add Java to the greeting.")).toBeVisible();
+    expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
+
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expectVerdict("Not quite");
+    expect(adapters.runCode).toHaveBeenCalledOnce();
+    expect(adapters.checkStep).toHaveBeenCalledOnce();
+
+    await page.getByRole("button", { name: "Show working code" }).click();
+    await expect.element(page.getByText('"Hello, Java"', { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Show your code" }).click();
+    await expect.element(page.getByText('"Hello?"', { exact: true })).toBeVisible();
+  });
+
   it("names the language's file, shows each phase once a run takes a moment, and checks the run it graded", async () => {
     const compiled = Promise.withResolvers<null>();
     const ran = Promise.withResolvers<null>();
@@ -517,6 +558,111 @@ describe("a code runner in a language our servers run", () => {
   });
 
   describe("on a phone, where lines wrap", () => {
+    it("shows the complete printed and expected output without sideways scrolling", async () => {
+      await page.viewport(393, 852);
+      const output = "Check complete\n  Keep  the spaces";
+
+      openJava(async () => printed(output), {
+        ...javaRunner,
+        fields: { ...javaRunner.fields, expectedOutput: output },
+      });
+
+      await runButton().click();
+
+      const values = page.getByText("Check complete Keep the spaces", { exact: true });
+      await expect.element(values.first()).toBeVisible();
+      const printedValue = values.first().element();
+      const expectedValue = values.last().element();
+      const printedBox = printedValue.getBoundingClientRect();
+      const expectedBox = expectedValue.getBoundingClientRect();
+      expect(printedValue.textContent).toBe(output);
+      expect(expectedValue.textContent).toBe(output);
+      expect(expectedBox.top).toBeGreaterThan(printedBox.bottom);
+      expect(rangeWidth(printedValue)).toBeLessThanOrEqual(printedBox.width);
+      expect(rangeWidth(expectedValue)).toBeLessThanOrEqual(expectedBox.width);
+      expect(printedValue.scrollWidth).toBeLessThanOrEqual(printedValue.clientWidth);
+      expect(expectedValue.scrollWidth).toBeLessThanOrEqual(expectedValue.clientWidth);
+      expect(printedBox.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+      expect(expectedBox.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    });
+
+    it("keeps the recap below the runner and preserves the example's printed lines", async () => {
+      await page.viewport(393, 852);
+      const result = "Check complete\n  Keep  the spaces";
+
+      const worked = contentStep("workedExample", {
+        content: {
+          ...playableStepContent.workedExample,
+          result: `\`\`\`text\n${result}\n\`\`\``,
+          steps: [
+            { text: '```java\nSystem.out.println("Check complete");\n```' },
+            { text: "Read what the program printed." },
+          ],
+        },
+      });
+
+      openJava(async () => printed("Hello?\n"), javaRunner, [worked]);
+      await page.getByRole("button", { name: "Next step" }).click();
+      await page.getByRole("button", { name: "Continue" }).click();
+
+      const recap = page.getByRole("button", { name: /^From the lesson/u });
+      await expect.element(recap).toBeVisible();
+      await runButton().click();
+
+      const printedValue = page.getByText("Hello?", { exact: true });
+      await expect.element(printedValue).toBeVisible();
+
+      expect(recap.element().getBoundingClientRect().top).toBeGreaterThan(
+        printedValue.element().getBoundingClientRect().bottom,
+      );
+
+      await recap.click();
+      await expect.element(recap).toHaveAttribute("aria-expanded", "true");
+      const recapPanel = document.querySelector('[data-slot="lesson-recap-row"]');
+      const output = recapPanel?.querySelector("pre");
+      expect(output?.checkVisibility()).toBe(true);
+      expect(output?.textContent).toBe(result);
+
+      expect(recapPanel?.querySelector('[data-slot="code-line"]')?.textContent).toContain(
+        'System.out.println("Check complete");',
+      );
+    });
+
+    it("holds Run in place and clears the result when starting over", async () => {
+      await page.viewport(393, 852);
+      openJava(async () => printed("Hellp, Java\n"));
+
+      const code = '        System.out.println("Hellp, Java");';
+      await lineThree().fill(code);
+
+      const runPosition = () => {
+        const { x, y } = runButton().element().getBoundingClientRect();
+        return { x, y };
+      };
+
+      const position = runPosition();
+      await runButton().click();
+
+      await expect.poll(() => document.querySelector("pre mark")?.textContent).toBe("p");
+
+      expect(runPosition()).toStrictEqual(position);
+
+      await lineThree().fill('        System.out.println("Hello, Java");');
+      await expect.element(page.getByText(STALE)).toBeVisible();
+      expect(runPosition()).toStrictEqual(position);
+
+      await page.getByRole("button", { name: "Start over" }).click();
+
+      await expect
+        .element(lineThree())
+        .toHaveValue(gluedIndent('        System.out.println("Hello");'));
+
+      await expect.element(page.getByText("Run the code to see it")).toBeVisible();
+      expect(page.getByText("Hellp, Java", { exact: true }).query()).toBeNull();
+      expect(page.getByText(STALE).query()).toBeNull();
+      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+    });
+
     it("breaks the line to edit between words and starts its rows under its code", async () => {
       await page.viewport(390, 844);
       openJava(async () => printed("5050\n"), loopRunner);

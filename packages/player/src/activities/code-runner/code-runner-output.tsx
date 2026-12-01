@@ -5,17 +5,17 @@ import {
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
+import { type OutputRange, ProgramOutput } from "@zoonk/learn/code/program-output";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { NotQuiteLead } from "../../components/not-quite-lead";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { type RunProblem } from "../_sandbox/sandbox-run-bar";
+import { displayedOutput, hasPythonSyntaxHint, outputDifference } from "./code-runner-program";
 
 /**
  * What a run is doing (`status`) covers the last output, in its room, until the new one comes, and
@@ -37,21 +37,13 @@ function OutputCell({
       <p className="text-muted-foreground text-xs font-medium">{label}</p>
 
       <div aria-live={status === undefined ? undefined : "polite"} className="grid grid-cols-1">
-        <div className={cn("min-w-0 [grid-area:1/1]", status && "invisible")}>
-          <SidewaysScroll label={label}>{children}</SidewaysScroll>
-        </div>
+        <div className={cn("min-w-0 [grid-area:1/1]", status && "invisible")}>{children}</div>
 
-        {status && <p className="text-muted-foreground py-1 text-sm [grid-area:1/1]">{status}</p>}
+        {status && (
+          <p className="text-muted-foreground text-sm leading-6 [grid-area:1/1]">{status}</p>
+        )}
       </div>
     </div>
-  );
-}
-
-function OutputText({ className, text }: { className?: string; text: string }) {
-  return (
-    <pre className={cn("min-w-max font-mono text-lg font-semibold whitespace-pre", className)}>
-      {text}
-    </pre>
   );
 }
 
@@ -76,6 +68,13 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
     if (run.stop === "error" && run.error) {
       const { line, message: error } = run.error;
       const code = () => <RunText>{error}</RunText>;
+
+      if (language === "python" && line !== null && hasPythonSyntaxHint(error)) {
+        return t.rich(
+          "Line {line}. Check the punctuation and matching quotes on this line. <error></error>",
+          { error: code, line: String(line) },
+        );
+      }
 
       return line === null
         ? code()
@@ -105,10 +104,12 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
 }
 
 function PrintedOutput({
+  difference,
   hasTarget,
   matches,
   run,
 }: {
+  difference?: OutputRange | null;
   hasTarget: boolean;
   matches: boolean;
   run: ProgramRun | null;
@@ -116,98 +117,128 @@ function PrintedOutput({
   const t = useExtracted();
 
   if (run === null) {
-    return <p className="text-muted-foreground py-1 text-sm">{t("Run the code to see it")}</p>;
+    return <p className="text-muted-foreground text-sm leading-6">{t("Run the code to see it")}</p>;
   }
 
-  if (run.output === "") {
-    return <p className="text-muted-foreground py-1 text-sm">{t("Nothing printed")}</p>;
+  if (run.output.trim() === "") {
+    return <p className="text-muted-foreground text-sm leading-6">{t("Nothing printed")}</p>;
   }
 
   return (
-    <OutputText
+    <ProgramOutput
       className={cn(hasTarget && (matches ? "text-success-text" : "text-destructive-text"))}
-      text={run.output.trimEnd()}
+      difference={difference}
+      text={displayedOutput(run.output)}
     />
   );
 }
 
-/** What the program printed to its errors when no line says it, and the likely mistake behind it. */
-function ProgramNotes({ mistake, run }: { mistake: string | null; run: ProgramRun }) {
+function ErrorOutput({ run }: { run: ProgramRun }) {
   const t = useExtracted();
 
-  return (
-    <>
-      {run.errorOutput && (run.error?.line ?? null) === null && (
-        <SidewaysScroll label={t("Error")}>
-          <pre className="text-muted-foreground min-w-max font-mono text-xs whitespace-pre">
-            {run.errorOutput}
-          </pre>
-        </SidewaysScroll>
-      )}
+  if (!run.errorOutput || (run.error?.line ?? null) !== null) {
+    return null;
+  }
 
-      {mistake && (
-        <p className="flex gap-2.5 text-sm leading-relaxed">
-          <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
-          <span>
-            <NotQuiteLead /> <LessonRichText text={mistake} />
-          </span>
-        </p>
+  return (
+    <SidewaysScroll label={t("Error")}>
+      <pre className="text-muted-foreground min-w-max font-mono text-xs whitespace-pre">
+        {run.errorOutput}
+      </pre>
+    </SidewaysScroll>
+  );
+}
+
+function OutputComparison({
+  expected,
+  isStale,
+  matches,
+  run,
+  showsDifference,
+  status,
+}: {
+  expected: string | null;
+  isStale: boolean;
+  matches: boolean;
+  run: ProgramRun | null;
+  showsDifference: boolean;
+  status: string | null;
+}) {
+  const t = useExtracted();
+
+  const difference =
+    showsDifference && run?.stop === "done" && expected !== null
+      ? outputDifference({ expected, output: displayedOutput(run.output) })
+      : null;
+
+  return (
+    <div
+      className={cn(
+        ACTIVITY_BOX_CLASS,
+        "grid grid-cols-1 overflow-hidden",
+        expected !== null && "@md:grid-cols-2",
       )}
-    </>
+    >
+      <OutputCell
+        className={cn(isStale && run && "opacity-60")}
+        label={t("Output")}
+        status={status}
+      >
+        <PrintedOutput
+          difference={difference?.output}
+          hasTarget={expected !== null && !isStale}
+          matches={matches}
+          run={run}
+        />
+      </OutputCell>
+
+      {expected !== null && (
+        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
+          <ProgramOutput difference={difference?.expected} text={expected} />
+        </OutputCell>
+      )}
+    </div>
   );
 }
 
 export function CodeRunnerOutput({
+  comparesOutput,
   expectedOutput,
   isRunning,
   isStale,
   language,
   matches,
-  mistake,
+  hint,
   problem,
   run,
   status,
 }: {
+  comparesOutput: boolean;
   expectedOutput: string | null;
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
   matches: boolean;
-  mistake: string | null;
+  hint: string | null;
   problem: RunProblem | null;
   run: ProgramRun | null;
   status: string | null;
 }) {
   const t = useExtracted();
+  const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
+
+  const settled = !isStale && !isRunning;
 
   return (
     <div className="@container flex flex-col gap-3">
-      {/* Side by side while each half has room for its words, at any text size; stacked when not. */}
-      <div
-        className={cn(
-          ACTIVITY_BOX_CLASS,
-          "grid grid-cols-1 overflow-hidden",
-          expectedOutput !== null && "@3xs:grid-cols-2",
-        )}
-      >
-        <OutputCell
-          className={cn(isStale && run && "opacity-60")}
-          label={t("Output")}
-          status={status}
-        >
-          <PrintedOutput
-            hasTarget={expectedOutput !== null && !isStale}
-            matches={matches}
-            run={run}
-          />
-        </OutputCell>
-
-        {expectedOutput !== null && (
-          <OutputCell className="border-t @3xs:border-t-0 @3xs:border-l" label={t("Expected")}>
-            <OutputText text={expectedOutput.trimEnd()} />
-          </OutputCell>
-        )}
-      </div>
+      <OutputComparison
+        expected={expected}
+        isStale={isStale}
+        matches={matches}
+        run={run}
+        showsDifference={comparesOutput && !hint && settled}
+        status={status}
+      />
 
       {/* A run answers the note, which comes back only if the code changes again after it. */}
       {isStale && run && !isRunning && (
@@ -224,7 +255,13 @@ export function CodeRunnerOutput({
 
       {run && !isStale && !problem && <StopNotice language={language} run={run} />}
 
-      {run && !isStale && <ProgramNotes mistake={mistake} run={run} />}
+      {run && !isStale && <ErrorOutput run={run} />}
+
+      {hint && settled && (
+        <p className="text-muted-foreground text-sm" role="status">
+          <LessonRichText text={hint} />
+        </p>
+      )}
     </div>
   );
 }

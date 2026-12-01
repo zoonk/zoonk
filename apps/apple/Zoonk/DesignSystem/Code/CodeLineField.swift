@@ -15,6 +15,12 @@ struct CodeLineField: UIViewRepresentable {
   let label: String
   var deepest = 0
   let onSubmit: () -> Void
+  let onCheck: () -> Void
+
+  static func verticalInset(_ size: DynamicTypeSize, legibility: LegibilityWeight?) -> CGFloat {
+    let font = TypeStyle.code.uiFont(dynamicTypeSize: size, legibility: legibility)
+    return max(0, (44 - font.lineHeight) / 2)
+  }
 
   func makeCoordinator() -> Coordinator {
     Coordinator(self)
@@ -32,6 +38,7 @@ struct CodeLineField: UIViewRepresentable {
     field.inlinePredictionType = .no
     field.keyboardType = .asciiCapable
     field.returnKeyType = .go
+    field.onCheck = { [weak coordinator = context.coordinator] in coordinator?.parent.onCheck() }
     field.setContentHuggingPriority(.defaultLow, for: .horizontal)
     field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     field.widthChanged = { [weak coordinator = context.coordinator, weak field] in
@@ -45,11 +52,17 @@ struct CodeLineField: UIViewRepresentable {
   func updateUIView(_ field: CodeLineTextView, context: Context) {
     let coordinator = context.coordinator
     coordinator.parent = self
-    coordinator.style = Style(
+    let style = Style(
       font: TypeStyle.code.uiFont(
         dynamicTypeSize: context.environment.dynamicTypeSize,
         legibility: context.environment.legibilityWeight),
-      rowGap: TypeStyle.code.rowGap(context.environment.dynamicTypeSize))
+      rowGap: TypeStyle.code.rowGap(context.environment.dynamicTypeSize),
+      verticalInset: Self.verticalInset(
+        context.environment.dynamicTypeSize, legibility: context.environment.legibilityWeight))
+    coordinator.style = style
+    if field.textContainerInset != style.textInset {
+      field.textContainerInset = style.textInset
+    }
     field.isEditable = context.environment.isEnabled
     field.tintColor = UIColor(resource: .foreground)
     field.accessibilityLabel = label
@@ -79,6 +92,11 @@ struct CodeLineField: UIViewRepresentable {
   struct Style: Equatable {
     let font: UIFont
     let rowGap: CGFloat
+    let verticalInset: CGFloat
+
+    var textInset: UIEdgeInsets {
+      UIEdgeInsets(top: verticalInset, left: 0, bottom: verticalInset, right: 0)
+    }
   }
 
   @MainActor
@@ -98,6 +116,7 @@ struct CodeLineField: UIViewRepresentable {
         return .zero
       }
 
+      measure.textContainerInset = style.textInset
       measure.attributedText = attributed(text, style: style, width: width)
       return measure.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
     }
@@ -236,6 +255,7 @@ struct CodeLineField: UIViewRepresentable {
 /// keeps the start of its first word, which breaks inside itself when it can't fit.
 final class CodeLineTextView: UITextView, NSLayoutManagerDelegate {
   var widthChanged: (() -> Void)?
+  var onCheck: (() -> Void)?
   private var laidOutWidth: CGFloat = 0
 
   init() {
@@ -274,6 +294,17 @@ final class CodeLineTextView: UITextView, NSLayoutManagerDelegate {
     }
 
     super.layoutSubviews()
+  }
+
+  override var keyCommands: [UIKeyCommand]? {
+    let check = UIKeyCommand(
+      input: "\r", modifierFlags: .command, action: #selector(checkProgram))
+    check.wantsPriorityOverSystemBehavior = true
+    return (super.keyCommands ?? []) + [check]
+  }
+
+  @objc private func checkProgram() {
+    onCheck?()
   }
 }
 
