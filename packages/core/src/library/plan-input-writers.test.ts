@@ -4,11 +4,10 @@ import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { moveGoalTimeZoneInTransaction } from "../learner/follow-goal-time-zone";
-import { getSession } from "../users/get-session";
 import { buildExamIdentityKey } from "./exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "./exams/save-exam-blueprint";
 import { setSkillsPrerequisites } from "./skills/create-skill";
@@ -144,9 +143,7 @@ async function fixture(writer: Writer) {
   await learnerSkillFixture({ skillId: duplicate.id, userId: masteryPlan.user.id });
   const admin = await userFixture({ role: "admin" });
 
-  vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
+  mockAdminSession(admin.id);
 
   return {
     lock: (tx: TransactionClient) =>

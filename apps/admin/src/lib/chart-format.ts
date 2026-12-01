@@ -31,13 +31,17 @@ export function formatChartValue({
 }
 
 export function formatChartTick({
+  compact = false,
   format,
+  maximumFractionDigits = 0,
   value,
 }: {
+  compact?: boolean;
   format: ChartValueFormat;
+  maximumFractionDigits?: number;
   value: number;
 }): string {
-  if (value === 0) {
+  if (value === 0 && (format === "duration" || format === "percent")) {
     return "0";
   }
 
@@ -50,8 +54,19 @@ export function formatChartTick({
   }
 
   if (format === "usd") {
-    return formatUsd(value, "whole");
+    const minimumFractionDigits = !compact && maximumFractionDigits > 0 ? 2 : 0;
+
+    return value.toLocaleString("en", {
+      currency: "USD",
+      maximumFractionDigits: Math.max(minimumFractionDigits, maximumFractionDigits),
+      minimumFractionDigits,
+      notation: compact ? "compact" : "standard",
+      style: "currency",
+    });
   }
 
-  return Math.round(value).toLocaleString("en");
+  return value.toLocaleString("en", {
+    maximumFractionDigits,
+    notation: compact ? "compact" : "standard",
+  });
 }

@@ -30,7 +30,7 @@ export default defineConfig({
     // more starved steps past their inline lease, so they ran twice and tests failed.
     maxWorkers: 3,
     server: { deps: { inline: [/@workflow\/vitest/u] } },
-    setupFiles: ["./setup-workflow-tests.ts"],
+    setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-workflow-tests.ts"],
     silent: "passed-only",
     // The Workflow runtime waits at least 1 s before each step retry, so a step that uses all 3 of
     // its retries holds its test for 3 s. A file's first run also loads the workflow bundle, which

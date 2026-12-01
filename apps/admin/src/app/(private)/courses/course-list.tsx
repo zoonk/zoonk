@@ -3,6 +3,7 @@ import {
   type AdminTableColumn,
   AdminTableColumns,
   AdminTableColumnsSkeleton,
+  AdminTableCount,
   emptyListLabel,
 } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
@@ -15,10 +16,10 @@ import { TableCell } from "@zoonk/ui/components/table";
 
 const columns: AdminTableColumn[] = [
   { label: "Course", twoLines: true },
-  { label: "Language" },
-  { align: "right", label: "Chapters" },
-  { align: "right", label: "Lessons written", size: "wide" },
-  { label: "Learners see it", size: "wide" },
+  { label: "Language", phone: "hide" },
+  { align: "right", label: "Chapters", phone: "fact" },
+  { align: "right", label: "Lessons written", phone: "hide", size: "wide" },
+  { label: "Learners see it", phone: "fact", size: "wide" },
 ];
 
 function CourseRow({ course }: { course: ListedCourse }) {
@@ -30,7 +31,7 @@ function CourseRow({ course }: { course: ListedCourse }) {
         title={course.title}
       />
       <TableCell>{languageName(course.language)}</TableCell>
-      <TableCell numeric>{course.chapterCount.toLocaleString("en")}</TableCell>
+      <AdminTableCount count={course.chapterCount} one="chapter" />
       <TableCell numeric>{course.writtenLessonCount.toLocaleString("en")}</TableCell>
       <TableCell>
         {course.isPublished ? (

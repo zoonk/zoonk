@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
+import androidx.core.view.DisplayCutoutCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -147,7 +149,13 @@ class PageScaffoldTest {
         rule.setContent {
             ZoonkTheme {
                 Row(Modifier.fillMaxSize()) {
-                    Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)).width(80.dp).fillMaxHeight())
+                    Box(
+                        Modifier
+                            .testTag("rail")
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
+                            .width(80.dp)
+                            .fillMaxHeight(),
+                    )
                     Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))) {
                         PageScaffold(onBack = {}, columnWidth = 448.dp) { padding ->
                             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -160,12 +168,21 @@ class PageScaffoldTest {
                 }
             }
         }
-        val cutout = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(45, 0, 0, 0)).build()
-        rule.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, cutout) }
+        val cutout =
+            WindowInsetsCompat
+                .Builder()
+                .setDisplayCutout(DisplayCutoutCompat(Insets.of(45, 0, 30, 0), null, null, null, null, Insets.NONE))
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(45, 0, 30, 0))
+                .setVisible(WindowInsetsCompat.Type.displayCutout(), true)
+                .build()
+        val root = (rule.onNodeWithTag("rail").fetchSemanticsNode().root as ViewRootForTest).view
+        rule.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(root, cutout) }
         rule.waitForIdle()
 
         val back = rule.onNodeWithContentDescription(rule.activity.getString(R.string.navigation_back)).getUnclippedBoundsInRoot()
         val words = rule.onNodeWithTag(WORDS, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val rail = rule.onNodeWithTag("rail").getUnclippedBoundsInRoot()
+        assertEquals("the rail includes the 45dp cutout", 125f, (rail.right - rail.left).value, 1f)
         assertEquals("the arrow's ink on the words' edge", words.left.value, (back.left + 12.dp).value, 1f)
     }
 

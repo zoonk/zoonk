@@ -13,10 +13,10 @@ import { SourceRow } from "./source-row";
 
 const SOURCE_COLUMNS: AdminTableColumn[] = [
   { label: "Source", twoLines: true },
-  { label: "Kind" },
-  { align: "right", label: "Last checked" },
-  { align: "right", label: "Good until", size: "text" },
-  { align: "right", label: "Used by", size: "wide" },
+  { label: "Kind", phone: "hide" },
+  { align: "right", label: "Last checked", phone: "hide" },
+  { align: "right", label: "Good until", phone: "fact", size: "text" },
+  { align: "right", label: "Used by", phone: "hide", size: "wide" },
 ];
 
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */

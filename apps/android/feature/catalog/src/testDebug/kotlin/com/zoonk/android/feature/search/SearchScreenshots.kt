@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -25,7 +24,7 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
-import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -141,13 +140,7 @@ class SearchScreenshots {
 
     private fun write(name: String) {
         compose.waitForIdle()
-        // The open search draws in its own window over the page's.
-        val bitmap =
-            compose
-                .onAllNodes(isRoot())
-                .onLast()
-                .captureRender()
-                .asAndroidBitmap()
+        val bitmap = compose.captureScreenRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
     }

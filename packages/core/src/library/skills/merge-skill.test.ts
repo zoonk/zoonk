@@ -11,17 +11,14 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
-import { getSession } from "../../users/get-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { mergeSkillForAdmin } from "./merge-skill";
 
 async function signInAdmin() {
   const admin = await userFixture({ role: "admin" });
 
-  vi.mocked(getSession).mockResolvedValue({ user: { id: admin.id, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
+  mockAdminSession(admin.id);
 }
 
 describe(mergeSkillForAdmin, () => {

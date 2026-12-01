@@ -1,4 +1,5 @@
 import { logError, logInfo } from "@zoonk/utils/logger";
+import "dotenv/config";
 import { Client } from "pg";
 import { getContentDatabaseUrls } from "./_sync-content/config";
 import { copyCatalog } from "./_sync-content/copy";

@@ -485,7 +485,7 @@ final class LiveCallTests: XCTestCase {
       conversation: .fixture(), client: server.client(FakeTransport()), soFar: first.soFar)
 
     await reconnect.start()
-    reconnect.hangUp()
+    XCTAssertFalse(reconnect.endFromControl())
 
     XCTAssertEqual(reconnect.phase, .ended)
     XCTAssertNil(reconnect.dropped)
@@ -499,7 +499,7 @@ final class LiveCallTests: XCTestCase {
 
     await new.start()
     new.sendText("Hello?")
-    new.cancel()
+    XCTAssertTrue(new.endFromControl())
 
     XCTAssertNil(new.dropped)
     XCTAssertNil(new.soFar)

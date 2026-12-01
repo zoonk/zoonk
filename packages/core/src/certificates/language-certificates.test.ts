@@ -15,6 +15,10 @@ import {
 } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
+  fixtureLanguageCode,
+  storeLevelTestBankFixture,
+} from "@zoonk/testing/fixtures/level-tests";
+import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
@@ -1235,28 +1239,21 @@ async function takeTest({
   levelAnswers: StoredAnswer[];
   targetLanguage: string;
 }) {
-  await prisma.languageLevelTest.upsert({
-    create: {
-      content: BANK,
-      language: "pt",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-      targetLanguage,
-    },
-    update: { content: BANK },
-    where: { languagePair: { language: "pt", targetLanguage } },
-  });
+  const pair = { language: fixtureLanguageCode(), targetLanguage };
 
-  await prisma.goal.update({
-    data: {
-      details: {
-        ...(goal.details as object),
-        levelTest: { answers: levelAnswers, speaking: null },
+  await Promise.all([
+    storeLevelTestBankFixture({ content: BANK, pair }),
+    prisma.goal.update({
+      data: {
+        ...pair,
+        details: {
+          ...(goal.details as object),
+          levelTest: { answers: levelAnswers, speaking: null },
+        },
       },
-    },
-    where: { id: goal.id },
-  });
+      where: { id: goal.id },
+    }),
+  ]);
 
   mockSession(goal.userId);
 }

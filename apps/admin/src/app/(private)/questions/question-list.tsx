@@ -15,9 +15,9 @@ import { QuestionRow } from "./question-row";
 
 const QUESTION_COLUMNS: AdminTableColumn[] = [
   { label: "Question", twoLines: true },
-  { label: "Who", size: "text", twoLines: true },
-  { label: "Where", size: "long", twoLines: true },
-  { align: "right", label: "Asked" },
+  { label: "Who", phone: "hide", size: "text", twoLines: true },
+  { label: "Where", phone: "hide", size: "long", twoLines: true },
+  { align: "right", label: "Asked", phone: "fact" },
 ];
 
 export async function QuestionList({

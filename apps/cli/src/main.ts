@@ -1,7 +1,7 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
 import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
-import { AUDIT_CLIPS_PATH, checkAuditPage } from "./audit-clips.ts";
+import { runClipAudit } from "./audit-clips.ts";
 import { credentialsPath } from "./credentials.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 import { HELP } from "./help.ts";
@@ -28,7 +28,7 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
 
   if (result.status === FORBIDDEN && error?.code === "SCOPE_REQUIRED") {
     return new CliError(
-      `This login to ${origin} can only read. Log in again to propose fixes or draft lessons: ` +
+      `This login to ${origin} can only read. Log in again to propose fixes or start staff jobs: ` +
         `\`${loginCommand(origin)}\`.`,
     );
   }
@@ -100,10 +100,6 @@ async function runRequest({
   const body = await sendJson({ file, origin, request });
   printJson(shapeOutput({ body, shape }));
 
-  if (request.path === AUDIT_CLIPS_PATH) {
-    checkAuditPage(body);
-  }
-
   if (note) {
     process.stderr.write(`${note(body)}\n`);
   }
@@ -128,6 +124,14 @@ async function run(argv: string[]) {
   if (command.name === "login") {
     await logIn({ file, origin, repair: command.repair });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
+    return;
+  }
+
+  if (command.name === "auditClips") {
+    printJson(
+      await runClipAudit({ command, send: (request) => sendJson({ file, origin, request }) }),
+    );
+
     return;
   }
 

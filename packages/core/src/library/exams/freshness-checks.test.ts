@@ -6,8 +6,8 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
-import { getSession } from "../../users/get-session";
+import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import {
   listDueFreshnessTargets,
   scheduleFreshnessChecks,
@@ -15,12 +15,6 @@ import {
 } from "./freshness-checks";
 
 const SWEEP_AT = new Date("1990-06-01T06:00:00.000Z");
-
-function mockSessionWithRole({ role, userId }: { role: "admin" | "user"; userId: string }) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
-}
 
 function hoursFromSweep(hours: number): Date {
   return new Date(SWEEP_AT.getTime() + hours * MS_PER_HOUR);
@@ -135,7 +129,7 @@ describe(stopFreshnessChecks, () => {
     ]);
 
     const examTarget = { examBlueprintId: exam.id, kind: "exam" as const };
-    mockSessionWithRole({ role: "user", userId: learner.id });
+    mockSession(learner.id);
 
     await expect(stopFreshnessChecks(examTarget)).resolves.toBe("forbidden");
 
@@ -143,7 +137,7 @@ describe(stopFreshnessChecks, () => {
       prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
     ).resolves.toMatchObject({ nextCheckAt });
 
-    mockSessionWithRole({ role: "admin", userId: admin.id });
+    mockAdminSession(admin.id);
 
     await expect(
       Promise.all([

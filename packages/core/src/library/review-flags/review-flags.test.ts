@@ -9,9 +9,8 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
-import { getSession } from "../../users/get-session";
+import { assert, beforeEach, describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { keyChecked } from "../items/_test-utils/generated-items";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
@@ -19,12 +18,6 @@ import { recordSourceChangeNotice } from "../sources/source-change-notices";
 import { prepareFlaggedContent } from "./flagged-content";
 import { dismissReviewFlagForAdmin, getOpenReviewFlagForAdmin } from "./review-flags-admin";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
-
-function mockAdminSession(userId: string) {
-  vi.mocked(getSession).mockResolvedValue({ user: { id: userId, role: "admin" } } as Awaited<
-    ReturnType<typeof getSession>
-  >);
-}
 
 const LAW_TEXT = [
   "Art. 13. A posse ocorrerá no prazo de trinta dias contados da publicação do ato de provimento.",

@@ -7,7 +7,7 @@ import {
 import { prisma } from "@zoonk/db";
 
 const cachedCountActiveLearners = cacheAdminData(
-  async (currentPeriodStart: Date, previousPeriodStart: Date) => {
+  async (currentPeriodStart: Date, currentPeriodEnd: Date, previousPeriodStart: Date) => {
     const [currentPeriodResult, previousPeriodResult] = await Promise.all([
       prisma.$queryRaw<[{ count: bigint }]>`
       SELECT COUNT(DISTINCT user_id) as count
@@ -17,6 +17,7 @@ const cachedCountActiveLearners = cacheAdminData(
         ${trackedAnalyticsUserSql}
         AND ${completedLessonActivitySql}
         AND date >= ${currentPeriodStart}
+        AND date <= ${currentPeriodEnd}
     `,
       prisma.$queryRaw<[{ count: bigint }]>`
       SELECT COUNT(DISTINCT user_id) as count
@@ -38,11 +39,13 @@ const cachedCountActiveLearners = cacheAdminData(
 );
 
 export function countActiveLearners({
+  currentPeriodEnd,
   currentPeriodStart,
   previousPeriodStart,
 }: {
+  currentPeriodEnd: Date;
   currentPeriodStart: Date;
   previousPeriodStart: Date;
 }) {
-  return cachedCountActiveLearners(currentPeriodStart, previousPeriodStart);
+  return cachedCountActiveLearners(currentPeriodStart, currentPeriodEnd, previousPeriodStart);
 }

@@ -1,8 +1,11 @@
 import { globSync, readFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
-import { getTestRunEnvironment } from "../db/src/test-environment.ts";
+import {
+  DATABASE_TEST_TIMEOUT_MS,
+  DATABASE_TEST_WORKERS,
+  getTestRunEnvironment,
+} from "../db/src/test-environment.ts";
 
 /** Match the apps' raw-loader so prompt versions agree with production. */
 const markdownAsText = {
@@ -12,9 +15,6 @@ const markdownAsText = {
     return id.endsWith(".md") ? `export default ${JSON.stringify(code)};` : null;
   },
 };
-
-/** Each node-postgres worker pool may open 10 connections; one worker per core exceeds PostgreSQL's default 100. */
-const MAX_DATABASE_WORKERS = 6;
 
 /** Tests of code that never reaches the database run without one, so they start in a second. */
 const UNIT_TESTS = "src/**/*.unit.test.ts";
@@ -43,8 +43,14 @@ const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(f
 const MISSION_TEST_GROUP = 1;
 
 /** Vitest runs a project's global setup only when the run selects one of its files. */
-const DATABASE = { globalSetup: ["./global-setup.mts"], setupFiles: ["./setup-tests.ts"] };
-const UNIT_SETUP = "./setup-unit-tests.ts";
+const AI_PROVIDER = "../ai/setup-test-provider.ts";
+
+const DATABASE = {
+  globalSetup: ["./global-setup.mts"],
+  setupFiles: [AI_PROVIDER, "./setup-tests.ts"],
+};
+
+const UNIT_SETUP = [AI_PROVIDER, "./setup-unit-tests.ts"];
 const LIVE_CALL_POLICY_TEST_GROUP = 2;
 
 export default defineConfig({
@@ -56,9 +62,9 @@ export default defineConfig({
   test: {
     env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
-    maxWorkers: Math.min(MAX_DATABASE_WORKERS, availableParallelism()),
+    maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
-      { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: [UNIT_SETUP] } },
+      { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },
       {
         extends: true,
         test: {
@@ -89,6 +95,6 @@ export default defineConfig({
         },
       },
     ],
-    testTimeout: 15_000,
+    testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },
 });

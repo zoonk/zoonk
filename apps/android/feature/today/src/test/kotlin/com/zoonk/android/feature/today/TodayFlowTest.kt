@@ -374,13 +374,14 @@ class TodayFlowTest {
         shown: () -> Unit,
     ) {
         val folder = System.getProperty("zoonk.shots").orEmpty()
-        assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
         shown()
         rule.waitForIdle()
-        save(rule.onRoot(), File(folder, "$name-closed.png"))
+        if (folder.isNotEmpty()) save(rule.onRoot(), File(folder, "$name-closed.png"))
         rule.onNode(anchor and hasClickAction()).tapForRender()
         rule.waitForIdle()
         val roots = rule.onAllNodes(isRoot())
+        assertTrue("The segment opens a popover window", roots.fetchSemanticsNodes().size > 1)
+        if (folder.isEmpty()) return
         val bitmap = roots[0].captureRender().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)
         // Robolectric's PixelCopy reads only the activity's window, so the popover's window is drawn over it.
         val popup = (roots.onLast().fetchSemanticsNode().root as ViewRootForTest).view.rootView

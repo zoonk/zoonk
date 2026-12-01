@@ -2,9 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,7 +16,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.scaffold.unfoldBook
-import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import org.junit.Assume.assumeTrue
@@ -232,14 +230,6 @@ class ConversationScreenshots {
 
     private fun shot(name: String) {
         if (folded) compose.unfoldBook(folds) else compose.waitForIdle()
-        // The top window: a sheet (the call's help) opens in its own.
-        writeRender(
-            File(folder, "$name.png"),
-            compose
-                .onAllNodes(isRoot())
-                .onLast()
-                .captureRender()
-                .asAndroidBitmap(),
-        )
+        writeRender(File(folder, "$name.png"), compose.captureScreenRender().asAndroidBitmap())
     }
 }

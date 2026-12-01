@@ -3,7 +3,7 @@ import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { formatDate, formatDay, toWords } from "@/lib/format";
-import { languagePairName } from "@/lib/language-filter";
+import { languageName } from "@/lib/language-filter";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import {
@@ -23,6 +23,11 @@ import Link from "next/link";
 function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: UserGoal }) {
   const title = <span className="text-sm font-medium">{goal.title}</span>;
 
+  const goalKind =
+    goal.kind === "language" && goal.targetLanguage
+      ? `Learn ${languageName(goal.targetLanguage)}`
+      : `${toWords(goal.kind)} goal`;
+
   return (
     <li className="flex flex-col gap-2.5 py-3.5">
       <div className="flex items-start justify-between gap-4 text-sm">
@@ -41,7 +46,11 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
           )}
           <span className="text-muted-foreground col-start-2 text-xs">
             <FactSegments
-              facts={[toWords(goal.kind), languagePairName(goal), goal.examBlueprint?.name]}
+              facts={[
+                goalKind,
+                `Studying in ${languageName(goal.language)}`,
+                goal.examBlueprint?.name,
+              ]}
             />
           </span>
         </span>

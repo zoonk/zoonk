@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { t } from "../../../db/src/prisma/seed/_utils/localize";
@@ -74,7 +75,7 @@ function languageCourse(): SeedCourse {
     levelTest: englishLevelTest,
     skills: [],
     slug: t(`${key}-en`, `${key}-pt`),
-    targetLanguage: `en-x-${randomUUID().slice(0, 5)}`,
+    targetLanguage: fixtureLanguageCode(),
     title: t("A language", "Um idioma"),
   };
 }

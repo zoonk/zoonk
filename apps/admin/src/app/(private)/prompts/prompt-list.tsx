@@ -12,10 +12,10 @@ import { PromptRow } from "./prompt-row";
 
 const columns: AdminTableColumn[] = [
   { label: "They typed", twoLines: true },
-  { label: "Zoonk read it as", size: "long", twoLines: true },
-  { label: "Outcome", size: "wide" },
-  { label: "Who", size: "text", twoLines: true },
-  { align: "right", label: "Date" },
+  { label: "Zoonk read it as", phone: "hide", size: "long", twoLines: true },
+  { label: "Outcome", phone: "fact", size: "wide" },
+  { label: "Who", phone: "hide", size: "text", twoLines: true },
+  { align: "right", label: "Date", phone: "hide" },
 ];
 
 export async function PromptList({ searchParams }: Pick<PageProps<"/prompts">, "searchParams">) {

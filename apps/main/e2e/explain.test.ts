@@ -127,8 +127,13 @@ test.describe("Quick explanations", () => {
       { times: 1 },
     );
 
-    await page.goto(`/explain/${goal.id}`);
-    await expectHydrated(page.getByRole("heading", { name: "Why the sky is blue" }));
+    // Following the run starts in an effect after the visible-wait listener is installed.
+    await Promise.all([
+      page.waitForRequest(`**/v1/generations/${runId}/events**`),
+      page.goto(`/explain/${goal.id}`),
+    ]);
+
+    await expect(page.getByRole("heading", { name: "Why the sky is blue" })).toBeVisible();
 
     await page.evaluate(() => {
       Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });

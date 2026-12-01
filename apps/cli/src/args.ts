@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { auditClipsCommand } from "./audit-clips.ts";
+import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
@@ -25,6 +25,7 @@ export type Command =
   | { name: "help" }
   | { name: "login"; repair?: true }
   | { name: "logout" }
+  | AuditClipsCommand
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -111,7 +112,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff audit-clips",
-    { arguments: 1, build: auditClipsCommand, options: ["after", "limit", "voiced-before"] },
+    { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },
   ],
   [
     "staff lesson-activities",

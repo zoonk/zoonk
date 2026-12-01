@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { oncePerRun } from "@zoonk/testing/once-per-run";
-import setupTestDatabase from "../db/src/test-database";
-import { getTestRunEnvironment } from "../db/src/test-environment";
+import { readLibrarySource } from "../../scripts/worktree/library-source.mts";
+import { setupSeededTestDatabase } from "../db/src/test-database";
 
-function seedRunLibrary(): void {
-  const environment = getTestRunEnvironment();
-  const expected = decodeURIComponent(new URL(environment.DATABASE_URL ?? "").pathname.slice(1));
+function seedTestLibrary(url: string): void {
+  const expected = decodeURIComponent(new URL(url).pathname.slice(1));
 
   const script = `
     import { prisma } from "@zoonk/db";
@@ -14,7 +14,7 @@ function seedRunLibrary(): void {
     async function seed() {
       const [database] = await prisma.$queryRaw\`SELECT current_database() AS name\`;
       if (database?.name !== process.env.CORE_TEST_DATABASE_NAME) {
-        throw new Error("Core library setup must use this run's cloned test database.");
+        throw new Error("Core library setup must use the disposable Library template.");
       }
       await writeSeedLibrary(prisma);
       await prisma.$disconnect();
@@ -28,7 +28,12 @@ function seedRunLibrary(): void {
     [createRequire(import.meta.url).resolve("tsx/cli"), "--eval", script],
     {
       cwd: import.meta.dirname,
-      env: { ...process.env, ...environment, CORE_TEST_DATABASE_NAME: expected },
+      env: {
+        ...process.env,
+        CORE_TEST_DATABASE_NAME: expected,
+        DATABASE_URL: url,
+        DATABASE_URL_UNPOOLED: url,
+      },
       stdio: "inherit",
     },
   );
@@ -41,15 +46,13 @@ function seedRunLibrary(): void {
 }
 
 async function setupCoreDatabase(): Promise<() => Promise<void>> {
-  const teardown = await setupTestDatabase();
+  const source = await readLibrarySource(resolve(import.meta.dirname, "../.."));
+  // The blueprint changes dates in Brasília and the seed stamps the last check on it.
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(
+    new Date(),
+  );
 
-  try {
-    seedRunLibrary();
-    return teardown;
-  } catch (error) {
-    await teardown();
-    throw error;
-  }
+  return setupSeededTestDatabase({ key: `${source}:${day}`, prepare: seedTestLibrary });
 }
 
 export default oncePerRun("core-database", setupCoreDatabase);
