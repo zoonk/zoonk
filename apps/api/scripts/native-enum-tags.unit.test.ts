@@ -76,4 +76,29 @@ describe("native OpenAPI projection", () => {
       ]);
     },
   );
+
+  it.each(["anyOf", "oneOf"] as const)(
+    "guards overlapping untagged %s response shapes",
+    (keyword) => {
+      const broad = {
+        additionalProperties: false,
+        properties: { id: { type: "string" } },
+        required: ["id"],
+        type: "object",
+      };
+
+      const narrow = {
+        ...broad,
+        properties: { ...broad.properties, title: { type: "string" } },
+        required: ["id", "title"],
+      };
+
+      const document = {
+        ...documentWithVariants([]),
+        components: { schemas: { Mission: { [keyword]: [broad, narrow] } } },
+      };
+
+      expect(() => prepareNativeEnums(document, "apple")).toThrow(/overlapping response union/iu);
+    },
+  );
 });

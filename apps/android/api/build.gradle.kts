@@ -14,6 +14,7 @@ kotlin {
 val inlineVisuals =
     mapOf(
         "ItemSet_visual" to "ItemSetVisual",
+        "MistakeSnapshot_visual" to "MistakeSnapshotVisual",
         "PlayableLibraryStepChallenge_content_nodes_inner_visual" to "ChallengeNodeVisual",
         "PlayableLibraryStepCheck_content_visual" to "CheckStepVisual",
         "PlayableLibraryStepExplanation_content_visual" to "ExplanationStepVisual",

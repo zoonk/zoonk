@@ -70659,7 +70659,8 @@
             "type": "boolean",
             "enum": [
               true
-            ]
+            ],
+            "x-field-extra-annotation": "@Serializable(with = com.zoonk.api.TrueLiteralSerializer::class)"
           },
           "mockIdentity": {
             "type": "object",
@@ -70721,7 +70722,8 @@
             "type": "boolean",
             "enum": [
               false
-            ]
+            ],
+            "x-field-extra-annotation": "@Serializable(with = com.zoonk.api.FalseLiteralSerializer::class)"
           }
         },
         "required": [
@@ -95587,7 +95589,8 @@
             "type": "boolean",
             "enum": [
               true
-            ]
+            ],
+            "x-field-extra-annotation": "@Serializable(with = com.zoonk.api.TrueLiteralSerializer::class)"
           },
           "mockIdentity": {
             "type": "object",
@@ -95667,7 +95670,8 @@
             "type": "boolean",
             "enum": [
               false
-            ]
+            ],
+            "x-field-extra-annotation": "@Serializable(with = com.zoonk.api.FalseLiteralSerializer::class)"
           },
           "call": {
             "type": "boolean",

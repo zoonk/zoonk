@@ -1,10 +1,11 @@
-import { type NativeDocument, nameNativeUnionBranches } from "./native-union-names";
-
-type Node = Record<string, unknown>;
-
-function object(value: unknown): value is Node {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+import { markAndroidBooleanTags, openAppleResponses } from "./native-response-objects";
+import {
+  type NativeDocument,
+  type Node,
+  type Resolve,
+  nameNativeUnionBranches,
+  isObject as object,
+} from "./native-union-names";
 
 function* nodes(value: unknown): Generator<Node> {
   if (object(value)) {
@@ -118,8 +119,6 @@ function tagFor(node: Node, branches: Branch[][]) {
     );
   });
 }
-
-type Resolve = (value: unknown) => Node | undefined;
 
 function leaves(variant: unknown, resolve: Resolve): Branch[] {
   const branch = resolve(variant);
@@ -247,43 +246,6 @@ function projectEnums(
   }
 }
 
-function requiredOutside({ left, right }: { left: Node; right: Node }) {
-  const fields = right.properties;
-
-  return (
-    Array.isArray(left.required) &&
-    object(fields) &&
-    left.required.some((key) => typeof key === "string" && !Object.hasOwn(fields, key))
-  );
-}
-
-function exclusiveObjects(variants: unknown[], resolve: Resolve) {
-  const objects = variants.map((variant) => resolve(variant));
-
-  return objects.every(
-    (left) =>
-      left?.additionalProperties === false &&
-      objects.every(
-        (right) => left === right || (right !== undefined && requiredOutside({ left, right })),
-      ),
-  );
-}
-
-function openAppleResponses(responseNodes: Set<Node>, resolve: Resolve, groups: Map<Node, Group>) {
-  for (const node of responseNodes) {
-    if (Array.isArray(node.anyOf) && (groups.has(node) || exclusiveObjects(node.anyOf, resolve))) {
-      node.oneOf = node.anyOf;
-      delete node.anyOf;
-    }
-  }
-
-  for (const node of responseNodes) {
-    if (node.additionalProperties === false) {
-      delete node.additionalProperties;
-    }
-  }
-}
-
 function referenceResolver(schemas: Node) {
   function resolve(value: unknown): Node | undefined {
     if (!object(value)) {
@@ -345,7 +307,8 @@ export function prepareNativeEnums(document: NativeDocument, platform: "apple" |
   const tags = new Set<Node>();
   const fallbacks = new Set<Node>();
   const fallbackBranches = new Set<Node>();
-  const resolve = referenceResolver(document.components?.schemas ?? {});
+  const schemas = document.components?.schemas ?? {};
+  const resolve = referenceResolver(schemas);
   const responseNodes = responseSchemas(document, resolve);
   const { enums, groups } = collectEnumsAndGroups({ document, resolve, responseNodes });
 
@@ -360,7 +323,9 @@ export function prepareNativeEnums(document: NativeDocument, platform: "apple" |
   projectEnums(enums, fallbacks, tags, responseNodes, platform);
 
   if (platform === "apple") {
-    openAppleResponses(responseNodes, resolve, groups);
+    openAppleResponses({ isTagged: (node) => groups.has(node), resolve, responseNodes, schemas });
+  } else {
+    markAndroidBooleanTags(responseNodes, resolve);
   }
 
   nameNativeUnionBranches(document, fallbackBranches);

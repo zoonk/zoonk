@@ -6,12 +6,17 @@ import com.zoonk.api.models.AnytimeMockInputShapePractice
 import com.zoonk.api.models.ItemSetListening
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
+import com.zoonk.api.models.MistakeSnapshot
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyCheckpoint
+import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudyMissionOpens
 import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +30,47 @@ class ApiJsonTest {
     fun aMissionStillOpensPronunciationWhenOtherKindsHaveTheSameShape() {
         val opens = ApiJson.decodeFromString<StudyMissionOpens>("""{"kind":"pronunciation","estimatedMinutes":5}""")
         assertTrue(opens is StudyMissionOpens.StudyMissionOpensPronunciationValue)
+    }
+
+    @Test
+    fun aMockCannotDecodeAsALessonCheckpoint() {
+        val ref = """"kind":"boss","phase":null,"rematch":false"""
+        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
+        val identity = """"mockIdentity":{"day":1,"fullLength":true}"""
+
+        assertThrows(SerializationException::class.java) {
+            ApiJson.decodeFromString<StudyCheckpointRef>("{$ref,\"mock\":true}")
+        }
+        assertThrows(SerializationException::class.java) {
+            ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details,\"mock\":true}")
+        }
+        assertTrue(
+            ApiJson.decodeFromString<StudyCheckpointRef>(
+                "{$ref,$identity,\"mock\":true}",
+            ) is StudyCheckpointRef.StudyCheckpointRefMockValue,
+        )
+        assertTrue(
+            ApiJson.decodeFromString<StudyCheckpoint>(
+                "{$ref,$details,$identity,\"mock\":true}",
+            ) is StudyCheckpoint.StudyCheckpointMockValue,
+        )
+    }
+
+    @Test
+    fun aLessonCheckpointIgnoresAnAddedMockIdentity() {
+        val ref = """"kind":"boss","mock":false,"phase":null,"rematch":false,"mockIdentity":{"day":1,"fullLength":true}"""
+        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
+
+        assertTrue(ApiJson.decodeFromString<StudyCheckpointRef>("{$ref}") is StudyCheckpointRef.StudyCheckpointRefLessonValue)
+        assertTrue(ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details}") is StudyCheckpoint.StudyCheckpointLessonValue)
+    }
+
+    @Test
+    fun aMistakeSnapshotPreservesRawVisualFields() {
+        val visual = """{"kind":"newVisual","size":3}"""
+        val snapshot = ApiJson.decodeFromString<MistakeSnapshot>("""{"answer":"answer","question":"question","visual":$visual}""")
+
+        assertEquals(ApiJson.parseToJsonElement(visual), snapshot.visual)
     }
 
     @Test

@@ -1,11 +1,12 @@
-type Node = Record<string, unknown>;
+export type Node = Record<string, unknown>;
+export type Resolve = (value: unknown) => Node | undefined;
 
 export type NativeDocument = {
   components?: { schemas?: Node; responses?: object };
   paths?: object;
 };
 
-function isObject(value: unknown): value is Node {
+export function isObject(value: unknown): value is Node {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
