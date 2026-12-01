@@ -209,8 +209,6 @@ export function LessonStage({
 
   // A word bank places what a check adds itself, so it holds still; everywhere else it follows the screen.
   const inBank = canSelfCorrect(answered);
-  const recapBeforeCanvas = step.kind === "activity" && step.content.template === "codeRunner";
-  const recap = isShown && <LessonRecapRow withinStep={recapBeforeCanvas} />;
 
   return (
     <div className={cn("flex w-full flex-col", FILL_SCREEN_CLASS)} data-slot="lesson-stage">
@@ -225,7 +223,6 @@ export function LessonStage({
                 answer={state.answers[step.id]}
                 isLocked={isShown && state.phase !== "playing"}
                 onAnswer={(answer) => actions.selectAnswer(step.id, answer)}
-                recap={recapBeforeCanvas && recap}
                 result={result}
                 step={step}
               />
@@ -238,7 +235,7 @@ export function LessonStage({
 
       {added && !inBank && <PlayerContentFrame className="pb-6">{added}</PlayerContentFrame>}
 
-      {!recapBeforeCanvas && recap}
+      {isShown && <LessonRecapRow />}
       {isShown && <UpcomingPictures steps={getUpcomingSteps(state)} />}
     </div>
   );

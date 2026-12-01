@@ -168,7 +168,6 @@ internal fun ActivityView(
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
-    beforeCanvas: (@Composable () -> Unit)?,
 ) {
     val frame = content.frame
     val renderer = frame.renderer
@@ -243,7 +242,6 @@ internal fun ActivityView(
                 QuestionText(numericQuestion ?: frame.prompt)
             }
             StepPicture(step, PictureFrame.Question)
-            beforeCanvas?.invoke()
             if (canvasOnScreen) canvas()
         }
 

@@ -586,7 +586,7 @@ describe("a code runner in a language our servers run", () => {
       expect(expectedBox.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     });
 
-    it("holds the recap above feedback and preserves the example’s printed lines", async () => {
+    it("keeps the recap below the runner and preserves the example's printed lines", async () => {
       await page.viewport(393, 852);
       const result = "Check complete\n  Keep  the spaces";
 
@@ -607,12 +607,14 @@ describe("a code runner in a language our servers run", () => {
 
       const recap = page.getByRole("button", { name: /^From the lesson/u });
       await expect.element(recap).toBeVisible();
-      const top = recap.element().getBoundingClientRect().top;
       await runButton().click();
 
-      await expect.element(page.getByText("Hello?", { exact: true })).toBeVisible();
+      const printedValue = page.getByText("Hello?", { exact: true });
+      await expect.element(printedValue).toBeVisible();
 
-      expect(recap.element().getBoundingClientRect().top).toBe(top);
+      expect(recap.element().getBoundingClientRect().top).toBeGreaterThan(
+        printedValue.element().getBoundingClientRect().bottom,
+      );
 
       await recap.click();
       await expect.element(recap).toHaveAttribute("aria-expanded", "true");

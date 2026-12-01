@@ -122,12 +122,6 @@ struct LessonStageView: View {
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
         let recap = state.recap
-        let recapBeforeTurn =
-          if case .activity(let content) = step.content {
-            content.template == "codeRunner"
-          } else {
-            false
-          }
         let map = store.lesson?.taggedSummary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
@@ -189,10 +183,6 @@ struct LessonStageView: View {
                 if spread == nil {
                   LessonIdeaHeader(step: step, map: map)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
-
-                  if recapBeforeTurn, let recap {
-                    recapView(recap, on: step)
-                  }
                 }
 
                 // One container, so the id names the whole turn rather than each of its views.
@@ -226,7 +216,7 @@ struct LessonStageView: View {
                 LessonPauseOffer(step: step, store: store)
               }
 
-              if spread == nil, !recapBeforeTurn, let recap {
+              if spread == nil, let recap {
                 recapView(recap, on: step)
               }
             }

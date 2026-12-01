@@ -131,7 +131,7 @@ function useScreenRecap() {
   return { mark, recap };
 }
 
-export function LessonRecapRow({ withinStep = false }: { withinStep?: boolean }) {
+export function LessonRecapRow() {
   const t = useExtracted();
   const { state } = useLessonPlayer();
   const { mark, recap } = useScreenRecap();
@@ -141,10 +141,9 @@ export function LessonRecapRow({ withinStep = false }: { withinStep?: boolean })
   }
 
   const { title } = recap.step.content;
-  const Frame = withinStep ? "div" : PlayerContentFrame;
 
   return (
-    <Frame className={cn("with-aside:hidden", !withinStep && "pb-6")} data-slot="lesson-recap-row">
+    <PlayerContentFrame className="with-aside:hidden pb-6" data-slot="lesson-recap-row">
       <Disclosure
         description={title ? <LessonRichText text={title} /> : undefined}
         icon={
@@ -161,7 +160,7 @@ export function LessonRecapRow({ withinStep = false }: { withinStep?: boolean })
           <RecapBody mark={mark} step={recap.step} />
         </div>
       </Disclosure>
-    </Frame>
+    </PlayerContentFrame>
   );
 }
 

@@ -113,7 +113,6 @@ fun StepView(
     language: LessonLanguage,
     part: StepPart,
     writingOptions: Boolean = true,
-    beforeCanvas: (@Composable () -> Unit)? = null,
 ) {
     val answer = state.answers[step.id]
     val result = state.results[step.id]
@@ -131,7 +130,7 @@ fun StepView(
         is StepContent.Map -> if (part.showsScreen) LessonMapStepView(content)
         is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, screen, actions, part, marking, writingOptions)
         is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
-        is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part, beforeCanvas)
+        is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part)
         is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
         is StepContent.Language -> LanguageStepView(content, answer, result, locked, language, actions, part)
         is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()

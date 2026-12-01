@@ -732,7 +732,6 @@ private fun Content(
                         },
                 ) {
                     val fold = spreadFold(maxWidth, span)
-                    val recapBeforeCanvas = fold == null && (step.content as? StepContent.Activity)?.frame?.template == "codeRunner"
                     // The turn's page is the whole column without a fold, so the work in it keeps when the book opens or closes.
                     val part = if (fold == null) StepPart.Whole else StepPart.Turn
                     val turnPageScroll = if (fold == null) scroll else turnScroll
@@ -763,18 +762,7 @@ private fun Content(
                             LocalResultNotes provides
                                 checked?.let { { LessonResultNotes(resultNext(state, step.id, it), screen.hyperdriveStreak) } },
                         ) {
-                            work.Page(turn = true) {
-                                StepView(
-                                    step,
-                                    state,
-                                    screen,
-                                    actions,
-                                    navigator,
-                                    language,
-                                    part,
-                                    beforeCanvas = recap.takeIf { recapBeforeCanvas },
-                                )
-                            }
+                            work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
                         // Beside a teaching screen's text, the buddy's help stays in view, so it never also pops up after a pause;
                         // a knowledge lesson's explanations have "I didn't get this" instead.
@@ -784,7 +772,7 @@ private fun Content(
                             StrugglePause(step, state.position, touches) { offer(BuddyOfferReason.Pause) }
                         }
                         if (!inBank) result()
-                        if (fold == null && !recapBeforeCanvas) recap()
+                        if (fold == null) recap()
                         Spacer(Modifier.height(with(LocalDensity.current) { revealPage.extraRoom.toDp() }))
                     }
 
