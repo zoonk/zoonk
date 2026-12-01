@@ -86,6 +86,7 @@ const FIXTURES: Fixture[] = [
       'export { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
       'export async function E() { const ai = await import("@zoonk/ai/tasks/audio/voice"); return ai.getVoiceVersion(); }',
       'import { getGrader } from "@zoonk/ai/tasks/grading/grade-essay"; export const F = getGrader()["promptVersion"];',
+      'export async function G() { return (await import("@zoonk/ai/tasks/audio/voice")).getVoiceVersion(); }',
     ],
     good: [
       'import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',

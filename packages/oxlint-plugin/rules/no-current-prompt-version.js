@@ -87,7 +87,10 @@ export default defineRule({
       },
 
       MemberExpression(node) {
-        if (VERSION_NAME.test(propertyName(node) ?? "") && aiBindings.has(readRoot(node.object))) {
+        if (
+          VERSION_NAME.test(propertyName(node) ?? "") &&
+          (aiBindings.has(readRoot(node.object)) || isAiModule(importedSource(node.object) ?? ""))
+        ) {
           context.report({ messageId: "version", node });
         }
       },
