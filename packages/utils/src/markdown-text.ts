@@ -14,34 +14,56 @@ function codeRanges(node: Nodes): { end: number; start: number }[] {
   return "children" in node ? node.children.flatMap((child) => codeRanges(child)) : [];
 }
 
-function normalizeMathInProse(prose: string, from = 0): string {
-  const span = findMathOutsideCode(prose.slice(from), false);
+function normalizeMathInProse({
+  from,
+  markdown,
+  to,
+}: {
+  from: number;
+  markdown: string;
+  to: number;
+}): string {
+  const span = findMathOutsideCode(markdown.slice(from, to), false);
 
   if (!span) {
-    return prose.slice(from);
+    return markdown.slice(from, to);
   }
 
   const start = from + span.start;
   const end = from + span.end;
-  const before = prose.slice(from, start);
-  const source = prose.slice(start, end);
+  const before = markdown.slice(from, start);
+  const source = markdown.slice(start, end);
   const content = span.content.trim();
-  const linePrefix = prose.slice(prose.lastIndexOf("\n", start - 1) + 1, start);
-  const lineSuffix = prose.slice(end).split("\n", 1)[0];
-  const block = span.display && !linePrefix.trim() && !lineSuffix?.trim();
-  const remaining = normalizeMathInProse(prose, end);
+  const linePrefix = markdown.slice(markdown.lastIndexOf("\n", start - 1) + 1, start);
+  const lineSuffix = markdown.slice(end).split("\n", 1)[0];
+  const block = !linePrefix.trim() && !lineSuffix?.trim();
+  const remaining = normalizeMathInProse({ from: end, markdown, to });
 
   if (
     source.startsWith("$$") ||
-    prose[start - 1] === "\\" ||
+    markdown[start - 1] === "\\" ||
     !content ||
-    /\n[ \t]*\n/u.test(content)
+    /\n[ \t]*\n/u.test(content) ||
+    (span.display && !block)
   ) {
     return before + source + remaining;
   }
 
-  const formula = block ? `\n\n$$\n${content}\n$$\n\n` : `$$${content}$$`;
-  return before + formula + remaining;
+  if (!span.display) {
+    return `${before}$$${content}$$${remaining}`;
+  }
+
+  const latex = span.content
+    .split("\n")
+    .map((line) => (line.startsWith(linePrefix) ? line.slice(linePrefix.length) : line))
+    .join("\n")
+    .trim();
+
+  const formula = ["$$", ...latex.split("\n"), "$$"]
+    .map((line) => `${linePrefix}${line}`)
+    .join("\n");
+
+  return `${before}\n\n${formula}\n\n${remaining}`;
 }
 
 export function normalizeTutorMath(markdown: string): string {
@@ -54,11 +76,13 @@ export function normalizeTutorMath(markdown: string): string {
   let normalized = "";
 
   for (const { end, start } of code) {
-    normalized += normalizeMathInProse(markdown.slice(cursor, start)) + markdown.slice(start, end);
+    normalized +=
+      normalizeMathInProse({ from: cursor, markdown, to: start }) + markdown.slice(start, end);
+
     cursor = end;
   }
 
-  return normalized + normalizeMathInProse(markdown.slice(cursor));
+  return normalized + normalizeMathInProse({ from: cursor, markdown, to: markdown.length });
 }
 
 function readText(node: Nodes): string {

@@ -253,7 +253,7 @@ private fun takeOutInline(
         if (character == '\\' && index + 1 < text.length) {
             val bracket = bracketFormula(text, index)
             if (bracket != null) {
-                if (bracket.display) output.append("\n\n")
+                if (bracket.display) output.append("\n\n").append(linePrefix(text, index))
                 output.append(placeholder(formulas.size))
                 if (bracket.display) output.append("\n\n")
                 formulas += bracket
@@ -297,6 +297,11 @@ private fun takeOutInline(
 
 private val BLANK_LINE = Regex("\n[ \t]*\n")
 
+private fun linePrefix(
+    text: String,
+    index: Int,
+): String = text.substring(text.lastIndexOf('\n', index - 1) + 1, index)
+
 private fun bracketFormula(
     text: String,
     start: Int,
@@ -311,13 +316,20 @@ private fun bracketFormula(
     val closing = text.indexOf(close, opener + 1)
     if (closing < 0) return null
 
-    val latex = text.substring(opener + 1, closing).trim()
-    if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null
-
     val end = closing + close.length
-    val before = text.substring(text.lastIndexOf('\n', start - 1) + 1, start)
+    val before = linePrefix(text, start)
     val after = text.substring(end).substringBefore('\n')
-    val display = delimiter == '[' && before.isBlank() && after.isBlank()
+    val display = delimiter == '['
+    if (display && (before.isNotBlank() || after.isNotBlank())) return null
+
+    val indent = if (display) before else ""
+    val latex =
+        text
+            .substring(opener + 1, closing)
+            .split('\n')
+            .joinToString("\n") { it.removePrefix(indent) }
+            .trim()
+    if (latex.isEmpty() || BLANK_LINE.containsMatchIn(latex)) return null
     return MarkdownFormula(display = display, latex = latex, source = text.substring(start, end))
 }
 

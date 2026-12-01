@@ -34,6 +34,10 @@ const CASES = [
   "The speed is:\n\n\\[\nv = \\sqrt{2gh}\n\\]\n\nIt grows with height.",
   "Use `\\(x\\)` as code.\n\n```text\n\\[x\\]\n```\n\nThen use \\(t\\) as math.",
   String.raw`An incomplete formula \(x + 1`,
+  String.raw`Replace \[Your Name\] with your name. Read arr\[0\].`,
+  String.raw`- \[x\] Done`,
+  "Read `arr` \\[0\\]",
+  "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next",
 ] as const;
 
 type MarkdownNode = { children?: MarkdownNode[]; type: string; value?: string };
@@ -53,6 +57,19 @@ const parser = unified()
   .use([math.remarkPlugin]);
 
 describe("buddy math as native apps must find it", () => {
+  it("keeps a bracketed display formula under its list item", () => {
+    const markdown = normalizeTutorMath("1. Compute:\n   \\[\n   x^2\n   \\]\n2. Next");
+    const tree: MarkdownNode = parser.runSync(parser.parse(markdown));
+    const [list] = tree.children ?? [];
+
+    expect(list?.type).toBe("list");
+
+    expect(list?.children?.map(collectFormulas)).toStrictEqual([
+      [{ display: true, latex: "x^2" }],
+      [],
+    ]);
+  });
+
   it("lists the formulas the web typesets in each answer", async () => {
     const cases = CASES.map((text) => ({
       formulas: collectFormulas(parser.runSync(parser.parse(normalizeTutorMath(text)))),

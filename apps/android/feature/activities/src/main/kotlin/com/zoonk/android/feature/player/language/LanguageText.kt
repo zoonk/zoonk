@@ -62,7 +62,7 @@ private val JAPANESE_SCRIPTS =
     setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA)
 
 private val JAPANESE_TIME_PREFIX =
-    Regex("""^(?!毎日新聞|明日香|明日葉)(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{IsHan}))(?=\p{IsHan})""")
+    Regex("""^(?!毎日新聞|毎日曜|明日香|明日葉|今日子(?!供|ども))(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{IsHan}))(?=\p{IsHan})""")
 
 private enum class PhraseScript { Hiragana, Katakana, Other }
 

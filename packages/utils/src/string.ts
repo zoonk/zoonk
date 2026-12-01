@@ -222,7 +222,7 @@ const OPENING_PUNCTUATION = /[\p{Ps}\p{Pi}]/u;
 const MODIFIER_LETTER = /\p{Lm}/u;
 // A time word can start a phrase without a particle. Leave attached suffixes and names whole.
 const JAPANESE_TIME_PREFIX =
-  /^(?!毎日新聞|明日香|明日葉)(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{Script=Han}))(?=\p{Script=Han})/u;
+  /^(?!毎日新聞|毎日曜|明日香|明日葉|今日子(?!供|ども))(?:毎日|毎朝|今日|昨日|明日|先週|今週|来週)(?!(?:中|的|分|版|号|末)(?!\p{Script=Han}))(?=\p{Script=Han})/u;
 
 type PhraseScript = "hiragana" | "katakana" | "other";
 

@@ -111,6 +111,17 @@ final class TutorAnswerBlockTests: XCTestCase {
   }
 
   @MainActor
+  func testBracketMathStaysWithItsNumberedItem() {
+    let markdown = "1. Compute:\n   \\[\n   x^2\n   \\]\n2. Next"
+    let blocks = TutorAnswerBlock.blocks(of: markdown, linksEnabled: false)
+
+    XCTAssertEqual(
+      blocks.map(\.kind), [.listItem(marker: "1."), .formula, .listItem(marker: "2.")])
+    XCTAssertNotNil(blocks.first?.listID)
+    XCTAssertEqual(Set(blocks.map(\.listID)).count, 1)
+  }
+
+  @MainActor
   func testFormulasKeepTheirStarsAndBackslashesAndReadAsMath() {
     let answer = "Count $$2*3*4 = 24$$ and $$\\{a\\}$$, then:\n$$\n\\frac{1}{2} x^2\n$$\nDone."
     let blocks = TutorAnswerBlock.blocks(of: answer, linksEnabled: false)

@@ -209,6 +209,27 @@
     {
       "formulas": [],
       "text": "An incomplete formula \\(x + 1"
+    },
+    {
+      "formulas": [],
+      "text": "Replace \\[Your Name\\] with your name. Read arr\\[0\\]."
+    },
+    {
+      "formulas": [],
+      "text": "- \\[x\\] Done"
+    },
+    {
+      "formulas": [],
+      "text": "Read `arr` \\[0\\]"
+    },
+    {
+      "formulas": [
+        {
+          "display": true,
+          "latex": "v = \\sqrt{2gh}"
+        }
+      ],
+      "text": "1. Compute:\n   \\[\n   v = \\sqrt{2gh}\n   \\]\n2. Next"
     }
   ]
 }

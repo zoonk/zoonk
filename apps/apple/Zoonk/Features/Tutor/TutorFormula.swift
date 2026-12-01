@@ -116,9 +116,7 @@ struct TutorFormula: Equatable {
 
       if character == "\\" && index + 1 < characters.count {
         if let bracket = bracketFormula(characters, from: index) {
-          output +=
-            bracket.formula.display
-            ? "\n\n" + placeholder(formulas.count) + "\n\n" : placeholder(formulas.count)
+          output += placeholder(formulas.count)
           formulas.append(bracket.formula)
           index = bracket.end
           continue
@@ -175,18 +173,22 @@ struct TutorFormula: Equatable {
     let close = String(repeating: "\\", count: slashes) + (delimiter == "(" ? ")" : "]")
     guard let match = tail.range(of: close) else { return nil }
 
-    let latex = tail[..<match.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+    let end = opener + 1 + tail.distance(from: tail.startIndex, to: match.upperBound)
+    let before = String(characters[..<start].reversed().prefix { $0 != "\n" }.reversed())
+    let after = String(characters[end...].prefix { $0 != "\n" })
+    let display = delimiter == "["
+    guard !display || (before.allSatisfy(\.isWhitespace) && after.allSatisfy(\.isWhitespace))
+    else { return nil }
+
+    let indent = display ? before : ""
+    let latex = tail[..<match.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
+      .map { $0.hasPrefix(indent) ? $0.dropFirst(indent.count) : $0 }
+      .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     guard !latex.isEmpty, !latex.contains(/\n[ \t]*\n/) else { return nil }
 
-    let end = opener + 1 + tail.distance(from: tail.startIndex, to: match.upperBound)
-    let before = String(characters[..<start].reversed().prefix { $0 != "\n" })
-    let after = String(characters[end...].prefix { $0 != "\n" })
-    let display =
-      delimiter == "[" && before.allSatisfy(\.isWhitespace)
-      && after.allSatisfy(\.isWhitespace)
-    return (
-      end, TutorFormula(display: display, latex: latex, source: String(characters[start..<end]))
-    )
+    let formula = TutorFormula(
+      display: display, latex: latex, source: String(characters[start..<end]))
+    return (end, formula)
   }
 
   private static func closingRun(_ characters: [Character], from open: Int, length: Int) -> Int? {

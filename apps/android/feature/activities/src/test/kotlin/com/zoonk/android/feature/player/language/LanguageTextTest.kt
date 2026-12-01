@@ -51,6 +51,9 @@ class LanguageTextTest {
         assertEquals(listOf("今日中に", "来週末の", "予定を", "決めます。"), segmentLearnerWords("今日中に来週末の予定を決めます。"))
         assertEquals(listOf("毎日新聞を", "読みます。"), segmentLearnerWords("毎日新聞を読みます。"))
         assertEquals(listOf("明日香村に", "行きます。"), segmentLearnerWords("明日香村に行きます。"))
+        assertEquals(listOf("毎日曜日に", "泳ぎます。"), segmentLearnerWords("毎日曜日に泳ぎます。"))
+        assertEquals(listOf("今日子さんに", "会います。"), segmentLearnerWords("今日子さんに会います。"))
+        assertEquals(listOf("今日", "子供と", "出かけます。"), segmentLearnerWords("今日子供と出かけます。"))
         assertEquals(listOf("Oui,", "je", "suis", "là!"), segmentLearnerWords("Oui , je suis là !"))
         assertEquals(listOf("저는", "학생이에요."), segmentLearnerWords("저는 학생이에요."))
     }
