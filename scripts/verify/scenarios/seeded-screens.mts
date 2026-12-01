@@ -70,6 +70,11 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
       screen: "/mock/[mock]",
     }),
     failure: "mock-save",
+    prerequisites: {
+      fixture: "mock",
+      persona: { flags: ["--locale", "en"], name: "ana" },
+      state: "mock-in-progress",
+    },
   },
   seeded({
     fixture: "unit",

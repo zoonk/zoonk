@@ -62,7 +62,8 @@ export async function writeSeed(prisma: PrismaClient) {
 /**
  * Run `writeSeed` first: the copy points at its Library content. Copy through `seedPersonaCopy`
  * in `@zoonk/core/seed/seed`, which lays out the rest of its plan. Without a `username`, signing in
- * through the web asks for one first.
+ * through the web asks for one first. `studiedToday` replaces how far the persona got today: all of
+ * it, or none of it yet.
  */
 export async function writeSeedPersonaCopy(
   prisma: PrismaClient,
@@ -71,10 +72,10 @@ export async function writeSeedPersonaCopy(
     copyKey,
     day,
     email,
-    finishToday = false,
     language,
     persona,
     plus,
+    studiedToday,
     timeZone,
     username = null,
     wordsLanguage,
@@ -83,10 +84,10 @@ export async function writeSeedPersonaCopy(
     copyKey: string;
     day?: number;
     email: string;
-    finishToday?: boolean;
     language?: SeedLanguage;
     persona: SeedPersonaName;
     plus?: boolean;
+    studiedToday?: "all" | "none";
     timeZone?: string;
     username?: string | null;
     wordsLanguage?: SeedLanguage;
@@ -110,7 +111,7 @@ export async function writeSeedPersonaCopy(
       key: `${learner.key}:copy:${copyKey}`,
       language: copyLanguage,
       plus: plus ?? learner.plus,
-      session: finishToday ? { finished: Infinity } : learner.session,
+      session: studiedToday ? { finished: studiedToday === "all" ? Infinity : 0 } : learner.session,
       timeZone: timeZone ?? learner.timeZone,
       username,
       wordsLanguage,

@@ -14,6 +14,7 @@ import { createSeededLessonWait } from "./create-seeded-lesson-wait";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, writeScenarioState } from "./scenario-states";
+import { scheduleSeededMock, startSeededMock } from "./start-seeded-mock";
 
 /** Seed tooling only: the persona scripts read them. @internal */
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
@@ -21,6 +22,7 @@ export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
 async function planSeededLearner({
   finishToday = false,
   goalId,
+  mockToday = false,
   now,
   past,
   today,
@@ -28,6 +30,7 @@ async function planSeededLearner({
 }: {
   finishToday?: boolean;
   goalId: string;
+  mockToday?: boolean;
   now: Date;
   past: SeededPast;
   today: SeededToday | null;
@@ -36,6 +39,10 @@ async function planSeededLearner({
   await planSeededGoal({ goalId, now, todayMinutes });
   await buildSeededPast({ goalId, past });
   await buildSeededPastMissions(goalId);
+
+  if (today && mockToday) {
+    await scheduleSeededMock({ goalId, localDate: today.localDate });
+  }
 
   if (today) {
     await buildSeededDay({ finishToday, goalId, today });
@@ -64,20 +71,29 @@ function scenarioMinutes(state: ScenarioState | undefined): number | undefined {
   return state === "day-done" ? MIN_DAILY_MINUTES : undefined;
 }
 
+function scenarioStudiedToday(state: ScenarioState | undefined): "all" | "none" | undefined {
+  if (state === "day-done") {
+    return "all";
+  }
+
+  return state === "mock-in-progress" ? "none" : undefined;
+}
+
 /** Run seed first: copies reference its shared Library content. @internal */
 export async function seedPersonaCopy({
   state,
   ...options
-}: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "finishToday"> & {
+}: Omit<Parameters<typeof writeSeedPersonaCopy>[1], "studiedToday"> & {
   state?: ScenarioState;
 }): Promise<{
   email: string;
   goalId: string;
-  opening?: { id: string; kind: "lesson-writing" | "plan-building" };
+  opening?: { id: string; kind: "lesson-writing" | "mock-in-progress" | "plan-building" };
   userId: string;
 }> {
   const finishToday = state === "day-done";
   const restToday = state === "rest-day";
+  const mockToday = state === "mock-in-progress";
 
   if ((finishToday || restToday) && options.persona === "explain") {
     throw new Error(`--state ${state} needs a persona with a study plan. Try Pedro or Lucas.`);
@@ -89,17 +105,23 @@ export async function seedPersonaCopy({
 
   const { now, past, today, ...copy } = await writeSeedPersonaCopy(prisma, {
     ...options,
-    finishToday,
+    studiedToday: scenarioStudiedToday(state),
   });
 
   await planSeededLearner({
     finishToday,
     goalId: copy.goalId,
+    mockToday,
     now,
     past,
     today: restToday ? null : today,
     todayMinutes: scenarioMinutes(state),
   });
+
+  if (mockToday) {
+    const id = await startSeededMock(copy);
+    return { ...copy, opening: { id, kind: state } };
+  }
 
   if (state === "onboarding-level" || state === "plan-building") {
     const goalId = await createSeededOnboardingGoal({ sourceId: copy.goalId, state });

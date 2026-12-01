@@ -17,6 +17,7 @@ export const SCENARIO_STATES = [
   "lesson-writing",
   "day-done",
   "rest-day",
+  "mock-in-progress",
   "lessons-used-up",
   "maps-used-up",
 ] as const;

@@ -18,11 +18,7 @@ import {
 import { mistakeFixture } from "../../../packages/testing/src/fixtures/learner.ts";
 import { learningEventFixture } from "../../../packages/testing/src/fixtures/learning-events.ts";
 import { onboardingDraftFixture } from "../../../packages/testing/src/fixtures/onboarding-drafts.ts";
-import {
-  choiceItemContent,
-  itemFixture,
-  skillFixture,
-} from "../../../packages/testing/src/fixtures/skills.ts";
+import { itemFixture } from "../../../packages/testing/src/fixtures/skills.ts";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -254,47 +250,13 @@ async function seedMistakes({ goal, userId }: SeedContext) {
   return "/mistakes";
 }
 
-async function seedMock({ goal, userId }: SeedContext) {
-  const skill = await skillFixture();
-
-  const item = await itemFixture({
-    content: choiceItemContent("What is two plus two?"),
-    skillId: skill.id,
+/** `--state mock-in-progress` started the copy's mock through core; this only finds it. */
+async function findRunningMock({ userId }: SeedContext) {
+  const { blockId } = await prisma.mockExam.findFirstOrThrow({
+    where: { blockId: { not: null }, status: "active", userId },
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
-        sections: [
-          {
-            essays: [],
-            itemIds: [item.id],
-            minutes: 60,
-            name: "Mathematics",
-            questions: 1,
-            routing: null,
-          },
-        ],
-        shape: { area: null, day: null, kind: "full" },
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 1,
-      },
-      goalId: goal.id,
-      sectionStartedAt: new Date(),
-      userId,
-    },
-  });
-
-  return `/mock/${mock.id}`;
+  return `/mock/${blockId}`;
 }
 
 const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
@@ -307,7 +269,7 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   "lesson-limit": seedLessonLimit,
   lost: seedChallenge,
   mistakes: seedMistakes,
-  mock: seedMock,
+  mock: findRunningMock,
   "numbered-practice": seedNumberedPractice,
   paused: seedPaused,
   suggested: seedSuggested,

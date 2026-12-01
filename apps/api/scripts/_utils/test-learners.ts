@@ -1,4 +1,5 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
+import { SEEDED_MOCK_RUN_ID } from "@zoonk/core/seed/persona-run-id";
 import { prisma } from "@zoonk/db";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "@zoonk/db/local-database";
 import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
@@ -62,20 +63,29 @@ export async function countSharedLibrary() {
 }
 
 /** On the local database, every one of these rows is a test's. */
+/** The questions `--state mock-in-progress` wrote for its copies' own sittings. */
+const COPY_MOCK_QUESTIONS = { runId: SEEDED_MOCK_RUN_ID };
+
 export async function countTestLeftovers() {
-  const [guestSpendDays, accountDeletions] = await Promise.all([
+  const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.count(),
     prisma.accountDeletion.count(),
+    prisma.item.count({ where: COPY_MOCK_QUESTIONS }),
   ]);
 
-  return { accountDeletions, guestSpendDays };
+  return { accountDeletions, guestSpendDays, mockQuestions };
 }
 
 export async function clearTestLeftovers() {
-  const [guestSpendDays, accountDeletions] = await Promise.all([
+  const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.deleteMany(),
     prisma.accountDeletion.deleteMany(),
+    prisma.item.deleteMany({ where: COPY_MOCK_QUESTIONS }),
   ]);
 
-  return { accountDeletions: accountDeletions.count, guestSpendDays: guestSpendDays.count };
+  return {
+    accountDeletions: accountDeletions.count,
+    guestSpendDays: guestSpendDays.count,
+    mockQuestions: mockQuestions.count,
+  };
 }

@@ -47,6 +47,7 @@ export async function startBlockClock({
   block,
   lockedIds,
   now,
+  owe = oweFollowUps,
   session,
   showsMapReview,
   snapshot,
@@ -56,6 +57,7 @@ export async function startBlockClock({
   block: StudySessionBlock;
   lockedIds: readonly string[];
   now: Date;
+  owe?: typeof oweFollowUps;
   session: StudySessionRow;
   showsMapReview?: boolean;
   snapshot: SessionSnapshot | null;
@@ -101,7 +103,7 @@ export async function startBlockClock({
   });
 
   if (!isMapReview(payload)) {
-    await oweFollowUps({
+    await owe({
       db: tx,
       followUps: [{ input: { sessionId: session.id }, kind: "prepareSession" }],
       userId,

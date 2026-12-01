@@ -167,13 +167,18 @@ async function describePersona({
   const timeZone = goal.timezone ?? "UTC";
   const mailbox = process.env.MAILBOX_URL ? new URL(process.env.MAILBOX_URL).origin : null;
 
-  const route = opening && { "lesson-writing": "learn", "plan-building": "start" }[opening.kind];
+  const route =
+    opening &&
+    { "lesson-writing": "learn", "mock-in-progress": "mock", "plan-building": "start" }[
+      opening.kind
+    ];
 
   const path = route && opening ? `/${route}/${opening.id}` : "";
   const url = getMainPageUrl({ locale: goal.language, path });
+  const waiting = opening && opening.kind !== "mock-in-progress";
 
   const capture =
-    opening && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+    waiting && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
 
   return [
     `${goal.user.name}: ${goal.title} (${goal.kind}), ${plus ? "Plus" : "Free"}, ${timeZone}, ${goal.language}`,
@@ -183,7 +188,7 @@ async function describePersona({
     `  Open   ${getMainPageUrl({ locale: goal.language, path: "/login" })}`,
     `  Email  ${email}`,
     `  Code   the newest message in the dev mailbox${mailbox ? `, ${mailbox}` : ""}`,
-    opening
+    waiting
       ? "To see the simulated wait on the real page, use this capture command."
       : `Then open ${url}`,
     ...(capture ? [`  ${capture}`] : []),
