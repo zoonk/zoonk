@@ -83,7 +83,12 @@ export function getLessonActivityPlanVersion(
   activityTemplates: readonly ActivityTemplateOption[],
 ): string {
   return getPromptVersion({
-    systemPrompt: [systemPrompt, defaultModel, formatTemplates(activityTemplates)].join("\n"),
+    systemPrompt: [
+      systemPrompt,
+      defaultModel,
+      ...fallbackModels,
+      formatTemplates(activityTemplates),
+    ].join("\n"),
   });
 }
 
