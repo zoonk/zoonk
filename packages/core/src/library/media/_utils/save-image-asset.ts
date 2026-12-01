@@ -1,5 +1,6 @@
 import "server-only";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+// oxlint-disable-next-line zoonk/no-current-prompt-version -- Labels a new picture with the style that drew it; no lookup reads it.
 import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
 import { type MediaAsset, prisma } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";

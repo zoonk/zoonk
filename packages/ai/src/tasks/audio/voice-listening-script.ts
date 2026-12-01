@@ -33,8 +33,6 @@ type ListeningLine = { accent: string; text: string; voice: TTSVoice };
 
 export type ListeningPart = ListeningLine & { turn: number };
 
-export { getListeningVoicePromptVersion } from "./listening-voice-prompt";
-
 type ListeningScript = { language: string; lines: readonly ListeningLine[] };
 
 export function splitListeningParts({ language, lines }: ListeningScript): ListeningPart[] {

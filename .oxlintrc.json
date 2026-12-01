@@ -370,6 +370,17 @@
     },
     {
       "files": [
+        "apps/admin/src/**",
+        "apps/api/src/**",
+        "apps/cli/src/**",
+        "apps/main/src/**",
+        "packages/core/src/**",
+        "packages/learn/src/**"
+      ],
+      "rules": { "zoonk/no-current-prompt-version": "error" }
+    },
+    {
+      "files": [
         "apps/main/**",
         "apps/api/**",
         "packages/learn/**",

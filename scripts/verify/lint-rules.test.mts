@@ -78,6 +78,30 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
+      'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',
+      'import { getWritingKeyWriter } from "@zoonk/ai/tasks/items/write-writing-prompt"; export const A = saved === getWritingKeyWriter().promptVersion;',
+      'export async function B() { const { getVoiceVersion } = await import("@zoonk/ai/tasks/audio/voice"); return getVoiceVersion(); }',
+      'export { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'export async function E() { const ai = await import("@zoonk/ai/tasks/audio/voice"); return ai.getVoiceVersion(); }',
+      'import { getGrader } from "@zoonk/ai/tasks/grading/grade-essay"; export const F = getGrader()["promptVersion"];',
+      'export async function G() { return (await import("@zoonk/ai/tasks/audio/voice")).getVoiceVersion(); }',
+    ],
+    good: [
+      'import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
+      'import { type TaskProvenance } from "@zoonk/ai/provenance/task-provenance";',
+      'import type { PromptVersion } from "@zoonk/ai/versions";',
+      'import { findLearnerVersion } from "./learner-lesson-versions";',
+      "export const C = row.promptVersion === provenance.promptVersion;",
+      "export async function D() { const { provenance } = await planLessonActivities(input); return provenance.promptVersion; }",
+      "export async function H() { return (await import(path)).promptVersion; }",
+      "export async function I() { return (await import(1)).promptVersion; }",
+    ],
+    rule: "no-current-prompt-version",
+  },
+  {
+    bad: [
       'export const A = <div role="dialog" />;',
       'export const B = <section role={"alertdialog"} />;',
     ],

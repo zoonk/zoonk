@@ -5,7 +5,6 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type ListeningPart,
-  getListeningVoicePromptVersion,
   voiceListeningPart,
 } from "@zoonk/ai/tasks/audio/voice-listening-script";
 import { z } from "zod";
@@ -23,15 +22,7 @@ const storedPart = z.object({
 });
 
 function getPartPath({ index, part, reuseKey }: PartAddress) {
-  const key = [
-    reuseKey,
-    index,
-    part.turn,
-    part.voice,
-    part.accent,
-    part.text,
-    getListeningVoicePromptVersion(),
-  ];
+  const key = [reuseKey, index, part.turn, part.voice, part.accent, part.text];
 
   const hash = createHash("sha256").update(JSON.stringify(key)).digest("hex");
   return `library/listening/parts/${hash}.json`;
