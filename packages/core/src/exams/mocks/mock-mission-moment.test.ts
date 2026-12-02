@@ -5,6 +5,7 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -180,8 +181,17 @@ describe("a mock's mission moment", () => {
     const { color, level } = calculateBeltLevel(Number(progress.totalBrainPower));
 
     expect(level).toBeGreaterThan(1);
-    await expect(read()).resolves.toMatchObject({ level: { color, level } });
-    await expect(read()).resolves.toMatchObject({ level: { color, level } });
+
+    const crossing = { brainPower: Number(progress.totalBrainPower), color, level };
+
+    await expect(read()).resolves.toMatchObject({ level: crossing });
+
+    await prisma.userProgress.update({
+      data: { totalBrainPower: { increment: 1000 } },
+      where: { userId: user.id },
+    });
+
+    await expect(read()).resolves.toMatchObject({ level: crossing });
   });
 
   it("has no moment before it's over", async () => {
@@ -192,6 +202,28 @@ describe("a mock's mission moment", () => {
     await startMock({ blockId, input: {} });
 
     await expect(readMoment(blockId)).resolves.toBeNull();
+  });
+
+  it("keeps the Energy milestone on an old mock result without a saved level total", async () => {
+    const { blockId } = await scheduledMockSetup();
+    await sitMock(blockId);
+
+    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+
+    await prisma.mockExam.update({
+      data: {
+        result: {
+          ...(isJsonObject(mock.result) ? mock.result : {}),
+          reached: { energy: 80, level: { color: "white", level: 2 } },
+        },
+      },
+      where: { id: mock.id },
+    });
+
+    await expect(getMock(blockId)).resolves.toMatchObject({
+      mock: { reached: { energy: 80, level: null } },
+      status: "ready",
+    });
   });
 
   it("says what its speaking paper's calls did to the day's missions", async () => {

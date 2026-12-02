@@ -27,7 +27,7 @@ describe(celebrateProgress, () => {
 
     expect(celebration).toMatchObject({
       ceremony: { key: "yellow", kind: "belt", shownAt: null },
-      reached: { energy: 80, level: { color: "yellow", level: 1 } },
+      reached: { energy: 80, level: { brainPower: 2510, color: "yellow", level: 1 } },
     });
 
     await expect(
@@ -47,7 +47,7 @@ describe(celebrateProgress, () => {
 
     expect(celebration.reached).toStrictEqual({
       energy: null,
-      level: { color: "white", level: 2 },
+      level: { brainPower: 295, color: "white", level: 2 },
     });
   });
 

@@ -83,9 +83,7 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
   const { finishedChapter, id, reached } = result;
 
   return [
-    ...(reached.level
-      ? [{ ...reached.level, brainPower: 0, id: `level:${id}`, kind: "level" as const }]
-      : []),
+    ...(reached.level ? [{ ...reached.level, id: `level:${id}`, kind: "level" as const }] : []),
     ...(reached.energy === null
       ? []
       : [{ id: `energy:${id}`, kind: "energy" as const, reached: reached.energy }]),
