@@ -69,7 +69,13 @@ private fun StepSolverActivity(props: ActivityProps) {
     val content = (props.content as StepSolverContent).value
     val steps = content.fields.steps
     val solver = steps.map { step -> SolverStep(step.id, step.choices.firstOrNull { it.isCorrect }?.id) }
-    var picks by rememberSaveable { mutableStateOf<SolverPicks>(emptyMap()) }
+    var picks by rememberSaveable {
+        mutableStateOf(
+            props.answer.assignmentPairs
+                ?.let { picksFromFirst(solver, it) }
+                .orEmpty(),
+        )
+    }
     val current = if (props.isChecked) steps.size else currentStepIndex(solver, picks)
     val maxValue = steps.maxOf { abs(it.value) }
     val numeric = content.check as? NumericCheckValue
@@ -111,10 +117,6 @@ private fun StepSolverActivity(props: ActivityProps) {
                             else -> StepStatus.Later
                         },
                     picks = picks[step.id].orEmpty(),
-                    firstPick =
-                        props.answer.assignmentPairs
-                            ?.get(step.id)
-                            .takeIf { props.isChecked } ?: picks[step.id]?.firstOrNull(),
                     isChecked = props.isChecked,
                     isLocked = props.isLocked,
                     maxValue = maxValue,
@@ -131,7 +133,6 @@ private fun SolverStepRow(
     step: Step,
     status: StepStatus,
     picks: List<String>,
-    firstPick: String?,
     isChecked: Boolean,
     isLocked: Boolean,
     maxValue: Double,
@@ -139,33 +140,24 @@ private fun SolverStepRow(
 ) {
     val correct = step.choices.firstOrNull { it.isCorrect }
     val wrongPicks = step.choices.filter { it.id in picks && !it.isCorrect }
+    val firstPick = picks.firstOrNull()
     val firstPickWrong = firstPick != null && firstPick != correct?.id
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StepMarker(index, status, wrong = isChecked && firstPickWrong)
         Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val heading = MaterialTheme.typography.bodyLarge
-            when {
-                status == StepStatus.Done && correct != null -> {
-                    RichText(
-                        correct.text,
-                        style = heading.copy(fontWeight = FontWeight.SemiBold),
-                    )
-                }
-
-                status == StepStatus.Later -> {
-                    RichText(
-                        step.prompt,
-                        style = heading.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                    )
-                }
-
-                else -> {
-                    RichText(step.prompt, style = heading.copy(fontWeight = FontWeight.SemiBold))
-                }
-            }
-            if (status == StepStatus.Done) {
-                RichText(step.prompt, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+            RichText(
+                step.prompt,
+                style =
+                    if (status == StepStatus.Later) {
+                        heading.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        heading.copy(fontWeight = FontWeight.SemiBold)
+                    },
+            )
+            if (status == StepStatus.Done && correct != null) {
+                RichText(correct.text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
             }
             if (status == StepStatus.Current && !isChecked) {
                 ActivitySelectGrid(step.choices, label = step.prompt) { choice ->
@@ -185,7 +177,7 @@ private fun SolverStepRow(
                 StepWork(step, maxValue)
                 Verdict(stringResource(R.string.activities_solver_right), correct.reason, right = true)
             }
-            if (isChecked && firstPickWrong) {
+            if (status == StepStatus.Done && firstPickWrong) {
                 step.choices.firstOrNull { it.id == firstPick }?.let {
                     Text(
                         stringResource(R.string.activities_solver_first_pick, it.text),

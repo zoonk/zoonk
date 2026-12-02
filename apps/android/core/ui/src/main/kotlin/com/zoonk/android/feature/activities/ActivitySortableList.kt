@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +29,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
@@ -39,6 +47,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +65,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.theme.ZoonkRadius
 import kotlin.math.abs
 
@@ -65,9 +76,21 @@ data class SortableItem(
 )
 
 /**
+ * A checked list (main's `SortedRow`s): the rows slide to where they belong ([ids]), each the size it was. A row there all along
+ * is drawn right; one that had to move ([moved]) gets a dashed line, so the miss stays in sight after the slide. [lead] takes the
+ * handle's place, for the mark the check gives the row.
+ */
+class SortedRows(
+    val ids: List<String>,
+    val moved: (String) -> Boolean,
+    val lead: @Composable (String) -> Unit,
+)
+
+/**
  * Main's `ActivitySortableList`: rows the learner puts in order. A finger holds a row to lift it
  * and a mouse drags it. With a keyboard, Space or Enter lifts the focused row, the arrows move it,
- * Space or Enter drops it and Escape puts it back. TalkBack moves a row with its actions.
+ * Space or Enter drops it and Escape puts it back. TalkBack moves a row with its actions. Once checked ([sorted]) nothing moves
+ * them, and they slide where they belong.
  */
 @Composable
 fun ActivitySortableList(
@@ -76,8 +99,10 @@ fun ActivitySortableList(
     onReorder: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    sorted: SortedRows? = null,
     row: @Composable RowScope.(SortableItem, Int) -> Unit,
 ) {
+    val movable = enabled && sorted == null
     val resources = LocalResources.current
     val haptics = LocalHapticFeedback.current
     val gap = with(LocalDensity.current) { GAP.toPx() }
@@ -148,81 +173,98 @@ fun ActivitySortableList(
     val room = (dragged?.let(heights::get) ?: 0f) + gap
 
     Box(modifier) {
-        Column(
-            Modifier.semantics {
-                contentDescription = label
-                collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
-            },
-            verticalArrangement = Arrangement.spacedBy(GAP),
-        ) {
-            (keyed?.order ?: ids).forEachIndexed { index, id ->
-                val item = items.firstOrNull { it.id == id } ?: return@forEachIndexed
-                key(id) {
-                    val from = ids.indexOf(id)
-                    val shift =
-                        when {
-                            dragTarget == null || id == dragged -> 0f
-                            from in (draggedFrom + 1)..dragTarget -> -room
-                            from in dragTarget until draggedFrom -> room
-                            else -> 0f
-                        }
-                    val shown by animateFloatAsState(shift, if (dragged == null) snap() else tween(SHIFT_MILLIS), label = "shift")
-                    val lifted = id == dragged || keyed?.id == id
-                    var focused by remember { mutableStateOf(false) }
-                    val moves =
-                        listOfNotNull(
-                            CustomAccessibilityAction(resources.getString(R.string.activities_sortable_move_up)) {
-                                true.also { drop(id, index - 1) }
-                            }.takeIf { index > 0 },
-                            CustomAccessibilityAction(resources.getString(R.string.activities_sortable_move_down)) {
-                                true.also { drop(id, index + 1) }
-                            }.takeIf { index < ids.lastIndex },
-                        )
-                    val handling =
-                        if (enabled) {
-                            Modifier
-                                .pointerInput(id, ids) {
-                                    detectLift(
-                                        onLift = {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            grab = it.y
-                                            dragOffset = 0f
-                                            dragged = id
-                                        },
-                                        onMove = { dragOffset = it.y - grab },
-                                        onEnd = { drops ->
-                                            val to = target()
-                                            dragged = null
-                                            dragOffset = 0f
-                                            if (drops && to != null) drop(id, to)
-                                        },
-                                    )
-                                }.onFocusChanged {
-                                    focused = it.isFocused
-                                    if (!it.isFocused && keyed?.id == id) keyed = null
-                                }.onKeyEvent { onKey(id, it) }
-                                .focusable()
-                        } else {
-                            Modifier
-                        }
+        LookaheadScope {
+            Column(
+                Modifier.semantics {
+                    contentDescription = label
+                    collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
+                },
+                verticalArrangement = Arrangement.spacedBy(GAP),
+            ) {
+                (sorted?.ids ?: keyed?.order ?: ids).forEachIndexed { index, id ->
+                    val item = items.firstOrNull { it.id == id } ?: return@forEachIndexed
+                    key(id) {
+                        val from = ids.indexOf(id)
+                        val shift =
+                            when {
+                                dragTarget == null || id == dragged -> 0f
+                                from in (draggedFrom + 1)..dragTarget -> -room
+                                from in dragTarget until draggedFrom -> room
+                                else -> 0f
+                            }
+                        val shown by animateFloatAsState(shift, if (dragged == null) snap() else tween(SHIFT_MILLIS), label = "shift")
+                        val lifted = id == dragged || keyed?.id == id
+                        var focused by remember { mutableStateOf(false) }
+                        val moves =
+                            listOfNotNull(
+                                CustomAccessibilityAction(resources.getString(R.string.activities_sortable_move_up)) {
+                                    true.also { drop(id, index - 1) }
+                                }.takeIf { index > 0 },
+                                CustomAccessibilityAction(resources.getString(R.string.activities_sortable_move_down)) {
+                                    true.also { drop(id, index + 1) }
+                                }.takeIf { index < ids.lastIndex },
+                            )
+                        val handling =
+                            if (movable) {
+                                Modifier
+                                    .pointerInput(id, ids) {
+                                        detectLift(
+                                            onLift = {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                grab = it.y
+                                                dragOffset = 0f
+                                                dragged = id
+                                            },
+                                            onMove = { dragOffset = it.y - grab },
+                                            onEnd = { drops ->
+                                                val to = target()
+                                                dragged = null
+                                                dragOffset = 0f
+                                                if (drops && to != null) drop(id, to)
+                                            },
+                                        )
+                                    }.onFocusChanged {
+                                        focused = it.isFocused
+                                        if (!it.isFocused && keyed?.id == id) keyed = null
+                                    }.onKeyEvent { onKey(id, it) }
+                                    .focusable()
+                            } else {
+                                Modifier
+                            }
 
-                    SortableRow(
-                        lifted = lifted,
-                        focused = focused,
-                        enabled = enabled,
-                        modifier =
-                            Modifier
-                                .onGloballyPositioned {
-                                    tops[id] = it.positionInParent().y
-                                    heights[id] = it.size.height.toFloat()
-                                }.then(handling)
-                                .zIndex(if (lifted) 1f else 0f)
-                                .graphicsLayer { translationY = if (id == dragged) dragOffset else shown }
-                                .semantics(mergeDescendants = true) {
-                                    collectionItemInfo = CollectionItemInfo(index, 1, 0, 1)
-                                    if (enabled) customActions = moves
+                        SortableRow(
+                            lifted = lifted,
+                            focused = focused,
+                            look = sorted?.let { if (it.moved(id)) RowLook.Moved else RowLook.Right } ?: RowLook.Plain,
+                            lead =
+                                when {
+                                    sorted != null -> {
+                                        { sorted.lead(id) }
+                                    }
+
+                                    enabled -> {
+                                        { DragHandle() }
+                                    }
+
+                                    else -> {
+                                        null
+                                    }
                                 },
-                    ) { row(item, index) }
+                            modifier =
+                                Modifier
+                                    .slideToPlace(this@LookaheadScope, slide = sorted != null)
+                                    .onGloballyPositioned {
+                                        tops[id] = it.positionInParent().y
+                                        heights[id] = it.size.height.toFloat()
+                                    }.then(handling)
+                                    .zIndex(if (lifted) 1f else 0f)
+                                    .graphicsLayer { translationY = if (id == dragged) dragOffset else shown }
+                                    .semantics(mergeDescendants = true) {
+                                        collectionItemInfo = CollectionItemInfo(index, 1, 0, 1)
+                                        if (movable) customActions = moves
+                                    },
+                        ) { row(item, index) }
+                    }
                 }
             }
         }
@@ -235,16 +277,33 @@ private data class KeyboardMove(
     val order: List<String>,
 )
 
+private enum class RowLook { Plain, Right, Moved }
+
 @Composable
 private fun SortableRow(
     lifted: Boolean,
     focused: Boolean,
-    enabled: Boolean,
+    look: RowLook,
+    lead: (@Composable () -> Unit)?,
     modifier: Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.option)
     val colors = MaterialTheme.colorScheme
+    val right = answerTone(picked = false, result = AnswerResult.Right)
+    val line =
+        when {
+            look == RowLook.Right -> Modifier.border(right.border, shape)
+            look == RowLook.Moved -> Modifier.dashedOutline(colors.tertiary, shape)
+            lifted || focused -> Modifier.border(2.dp, colors.primary, shape)
+            else -> Modifier.border(1.dp, colors.outline, shape)
+        }
+    val fill =
+        when {
+            look == RowLook.Right -> right.container
+            lifted -> colors.surface
+            else -> Color.Transparent
+        }
 
     Row(
         modifier
@@ -253,26 +312,45 @@ private fun SortableRow(
                 shadowElevation = if (lifted) LIFTED_ELEVATION.toPx() else 0f
                 this.shape = shape
             }.clip(shape)
-            .background(if (lifted) colors.surface else Color.Transparent)
-            .border(if (lifted || focused) 2.dp else 1.dp, if (lifted || focused) colors.primary else colors.outline, shape)
+            .background(fill)
+            .then(line)
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        if (enabled) {
-            Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(R.drawable.ic_drag_indicator),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = colors.onSurfaceVariant,
-                )
-            }
-        }
+        lead?.let { Box(Modifier.width(LEAD).heightIn(min = 32.dp), contentAlignment = Alignment.Center) { it() } }
         content()
     }
 }
+
+@Composable
+private fun DragHandle() {
+    Icon(
+        painterResource(R.drawable.ic_drag_indicator),
+        contentDescription = null,
+        modifier = Modifier.size(LEAD),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Main's `ACTIVITY_LINE_CLASS.missed`: a dashed line inside the row's edge, for a piece that's right only after it moved. */
+private fun Modifier.dashedOutline(
+    color: Color,
+    shape: Shape,
+): Modifier =
+    drawWithContent {
+        drawContent()
+        val width = MISSED_LINE.toPx()
+        val inset = width / 2
+        val outline = shape.createOutline(Size(size.width - width, size.height - width), layoutDirection, this)
+        val dashes = PathEffect.dashPathEffect(floatArrayOf(MISSED_DASH.toPx(), MISSED_DASH.toPx()))
+        translate(inset, inset) { drawOutline(outline, color, style = Stroke(width, pathEffect = dashes)) }
+    }
+
+private val LEAD = 16.dp
+private val MISSED_LINE = 2.dp
+private val MISSED_DASH = 6.dp
 
 private val GAP = 8.dp
 private val LIFT_KEYS = setOf(Key.Spacebar, Key.Enter, Key.NumPadEnter, Key.DirectionCenter)

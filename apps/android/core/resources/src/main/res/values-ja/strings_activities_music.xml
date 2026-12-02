@@ -10,7 +10,6 @@
   "activities_music_bar_of": "9ca926cea57d5270bdcc31a74e6a770f64131b5be7400db8b9ddc5626a857516",
   "activities_music_bars": "39c607a2f4cef679af560971f05fd6b8538f9e9b8b31ad6d161a1fc9b6f893f1",
   "activities_music_bpm": "197f3cab04a04d115498b0e497e49cafe21a93976ec2817c6694ba51bee71cde",
-  "activities_music_by_ear": "9b15f6f3303ea5f8fdcad0c9ac6f635910364cab1f8a277e48efd5ab7eeab0c7",
   "activities_music_can_listen_now": "8fb69227d867414465d7bd68f38b3c9d2bc4573f5588ac182a2ea24d8f7ca2e0",
   "activities_music_cant_listen_now": "e813e3e9b615c91c6978e0c2b59fd73e9ad7aec659fb1d383e66d4664549482b",
   "activities_music_check_sound_again": "369377405e68fd62f7fe6a77efbb3342ecf4db3210856274c3877b3f1fa1e5c9",
@@ -28,7 +27,6 @@
   "activities_music_frets": "ed0775607a3bd03a6536d5fc4192059e5d59365317de86788ee59393c9d9a465",
   "activities_music_get_ready": "adc6a01c4c47d5ab1e13507ce73905b165a81848e55d28e1d78c17b8fe99575e",
   "activities_music_guitar_strings": "9adde9ff0ea67d46bdfa716f7b3f72bae2469b60f2b5a7b6419d04901abed33c",
-  "activities_music_hear_it": "4f840f0bc3018dc09b75d84dd24aab29ac5e1ad8b204a723390824f4a288d72e",
   "activities_music_hear_your_notes": "e156c2f152f2f82e12b36e362a749b7210cf913fa4ffc80a30492cb0d3c22cc4",
   "activities_music_higher_frets": "926a40a4693fa6b10e99a537f8bb5a391d606c6cff79f5e9fb59677c87e352c3",
   "activities_music_listen_first": "c9c41204914225e5ce4940c087f9b1a9eaac7d3478eb16638b6f72ba6bd00010",
@@ -104,7 +102,6 @@
     <string name="activities_music_chord_major7">%1$sメジャーセブンス</string>
     <string name="activities_music_chord_minor7">%1$sマイナーセブンス</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">音の聴き取り</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="other">%d音</item>
@@ -116,7 +113,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">音を再生する</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">聴く</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">今は音を聴けない</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->

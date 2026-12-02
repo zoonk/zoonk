@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -102,14 +103,20 @@ fun ActivityCanvasHeader(
     }
 }
 
-/** Main's `LineMarker`: a small icon centered on the first line of [style]'s text beside it, at any font size. */
+/**
+ * Main's `LineMarker`: a small icon centered on the first line of [style]'s text beside it. Main sizes it with the text,
+ * so here the learner's font size grows its sizes too, and a mark stays as large as the words it leads.
+ */
 @Composable
 fun LineMarker(
     style: TextStyle,
     content: @Composable () -> Unit,
 ) {
-    val height = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(Modifier.height(height), contentAlignment = Alignment.Center) { content() }
+    val density = LocalDensity.current
+    val height = with(density) { style.lineHeight.toDp() }
+    Box(Modifier.height(height), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalDensity provides Density(density.density * density.fontScale, 1f), content = content)
+    }
 }
 
 /** Main's `ActivityReadout`: the big live number. */
@@ -195,7 +202,7 @@ fun RowScope.ActivityTile(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (result == AnswerResult.Right || result == AnswerResult.Wrong) ResultMark(result)
+        if (result == AnswerResult.Right || result == AnswerResult.Wrong) ActivityResultMark(result)
         CompositionLocalProvider(LocalContentColor provides tone.contentColor) {
             val style = MaterialTheme.typography.bodyMedium
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -207,8 +214,9 @@ fun RowScope.ActivityTile(
     }
 }
 
+/** A checked piece's ✓ or ✕, in its verdict's color. */
 @Composable
-private fun ResultMark(result: AnswerResult) {
+fun ActivityResultMark(result: AnswerResult) {
     val right = result == AnswerResult.Right
     Icon(
         painter = painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close),

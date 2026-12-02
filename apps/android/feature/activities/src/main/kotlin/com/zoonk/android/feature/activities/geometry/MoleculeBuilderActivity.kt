@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -70,10 +70,13 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -91,6 +94,10 @@ val moleculeBuilderRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_geometry_badge_build_it, R.drawable.ic_science) },
         canvas = { if (it.isExploring) ExploredMolecule(it) else MoleculeBuilderActivity(it) },
+        explain =
+            ActivityExplain({ (it.content as MoleculeBuilderContent).value.check !is InteractionCheckValue || !it.isCorrect }) {
+                MoleculeBuilderExplain(it)
+            },
     )
 
 private data class Builder(
@@ -267,30 +274,39 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MoleculeStatus(build, props.isChecked, selected?.let(atomName), announcement, atomName, Modifier.weight(1f))
-            if (!props.isChecked) {
-                val tools = Modifier.size(48.dp)
-                OutlinedIconButton(onClick = ::undo, enabled = enabled && history.isNotEmpty(), modifier = tools) {
-                    Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.activities_geometry_molecule_undo))
-                }
-                OutlinedIconButton(onClick = ::remove, enabled = enabled && selected != null, modifier = tools) {
-                    Icon(
-                        painterResource(R.drawable.ic_delete),
-                        selected?.let { stringResource(R.string.activities_geometry_molecule_remove, atomName(it)) }
-                            ?: stringResource(R.string.activities_geometry_molecule_remove_selected),
-                    )
-                }
+            // A checked build keeps its tools and elements where they were, out of reach.
+            val tools = Modifier.size(48.dp)
+            val live = enabled && !props.isChecked
+            OutlinedIconButton(onClick = ::undo, enabled = live && history.isNotEmpty(), modifier = tools) {
+                Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.activities_geometry_molecule_undo))
+            }
+            OutlinedIconButton(onClick = ::remove, enabled = live && selected != null, modifier = tools) {
+                Icon(
+                    painterResource(R.drawable.ic_delete),
+                    selected?.let { stringResource(R.string.activities_geometry_molecule_remove, atomName(it)) }
+                        ?: stringResource(R.string.activities_geometry_molecule_remove_selected),
+                )
             }
         }
 
-        if (!props.isChecked) {
-            MoleculeElements(fields.elements, names, selected?.let(atomName), enabled && build.atoms.size < MAX_ATOMS, ::add)
-        }
-
-        if (props.isChecked && (content.check !is InteractionCheckValue || props.isCorrect != true)) {
-            val elements = props.expected.moleculeElements ?: target
-            Molecule.findStructure(elements)?.let { MoleculeExample(it, atomName) }
-        }
+        MoleculeElements(
+            fields.elements,
+            names,
+            selected?.let(atomName),
+            enabled && !props.isChecked && build.atoms.size < MAX_ATOMS,
+            ::add,
+            Modifier.alpha(if (props.isChecked) LOCKED_ALPHA else 1f),
+        )
     }
+}
+
+/** Main's `MoleculeBuilderExplain`: one way to build the molecule, for a canvas that keeps the learner's own build on it. */
+@Composable
+private fun MoleculeBuilderExplain(checked: ActivityChecked) {
+    val formula = (checked.content as MoleculeBuilderContent).value.fields.formula
+    val elements = checked.expected.moleculeElements ?: Molecule.parseFormula(formula).orEmpty()
+    val structure = remember(elements) { Molecule.findStructure(elements) } ?: return
+    MoleculeExample(structure, atomNamer(LocalResources.current, elementNames()))
 }
 
 @Composable
@@ -509,9 +525,10 @@ private fun MoleculeStatus(
                 Triple(stringResource(R.string.activities_geometry_molecule_full), MaterialTheme.colorScheme.onTertiaryContainer, strong)
             }
         }
+    // The hint leaves at a check and keeps its room.
     val hint =
         when {
-            isChecked || build.atoms.isEmpty() -> null
+            build.atoms.isEmpty() -> null
             selectedName != null -> stringResource(R.string.activities_geometry_molecule_selected_hint, selectedName)
             else -> stringResource(R.string.activities_geometry_molecule_select_hint)
         }
@@ -520,12 +537,19 @@ private fun MoleculeStatus(
     Column(
         modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
-            contentDescription = listOfNotNull(announcement.ifEmpty { null }, status, hint).joinSentences()
+            contentDescription = listOfNotNull(announcement.ifEmpty { null }, status, hint.takeUnless { isChecked }).joinSentences()
         },
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(status, color = color, style = statusStyle)
-        hint?.let { Text(it, color = muted, style = MaterialTheme.typography.bodySmall) }
+        hint?.let {
+            Text(
+                it,
+                if (isChecked) Modifier.reservesRoom() else Modifier,
+                color = muted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
@@ -536,11 +560,12 @@ private fun MoleculeElements(
     selectedName: String?,
     enabled: Boolean,
     onAdd: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val border = MaterialTheme.colorScheme.outlineVariant
     val shape = RoundedCornerShape(ZoonkRadius.option)
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
         val minWidth = ELEMENT_MIN_WIDTH * LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = ((maxWidth + GAP) / (minWidth + GAP)).toInt().coerceAtLeast(1)
         Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -607,9 +632,9 @@ private fun MoleculeExample(
     atomName: (BuildAtom) -> String,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             stringResource(R.string.activities_geometry_molecule_example),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
         MoleculeStructure(structure, atomName, showsBondStatus = true)
@@ -761,6 +786,7 @@ private const val OPEN_DOT_START = -90
 private const val HALF_TURN = 180.0
 private const val FIT_MARGIN = 14.0
 private const val BOARD_ALPHA = 0.6f
+private const val LOCKED_ALPHA = 0.6f
 private const val BOND_ALPHA = 0.75f
 private const val SELECTED_ALPHA = 0.2f
 private const val OPEN_RING_ALPHA = 0.25f

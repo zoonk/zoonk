@@ -126,8 +126,8 @@
     <string name="activities_math_chance_your_guess">Your guess: %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Pick your guess, then check it to run the simulation.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$s in %2$s of the runs. The exact chance is %3$s.</string>
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">The exact chance is %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s came up in %3$s of them.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

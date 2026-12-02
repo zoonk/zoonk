@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
@@ -96,6 +98,7 @@ val patternTesterRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { PatternTesterActivity(it) },
+        explain = ActivityExplain({ !it.isCorrect }) { PatternTesterExplain(it) },
     )
 
 @Composable
@@ -158,10 +161,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
             if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
         }
     val regexResults = if (regex == null) null else regexResults(regex, pattern)
-    val tested = regexResults as? RegexTest.Tested
-    val regexSamples = tested?.let { it.shouldMatch + it.shouldNotMatch }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
-    val passesAll = formulaResults?.all(FormulaResult::passes) ?: (regexSamples?.all(SampleResult::passes) == true)
     val description =
         stringResource(
             when {
@@ -217,30 +217,50 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 regex?.hints ?: formula?.hints.orEmpty(),
                 props.isChecked,
                 props.isLocked,
-                passesAll,
-                literalNumbers =
-                    regex != null,
+                literalNumbers = regex != null,
             )
         }
-        if (props.isChecked && !passesAll) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ActivityCanvasLabel(
-                    stringResource(
-                        if (regex != null) R.string.activities_code_pattern_that_works else R.string.activities_code_formula_that_works,
-                    ),
-                )
-                val colors = MaterialTheme.colorScheme
-                val shape = RoundedCornerShape(ZoonkRadius.xl)
-                Text(
-                    if (regex != null) "/${regex.solution}/" else shownFormula(formula?.solution.orEmpty(), spreadsheet),
-                    Modifier
-                        .clip(shape)
-                        .background(colors.surface)
-                        .border(1.dp, colors.outlineVariant, shape)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    style = MaterialTheme.zoonkType.code,
-                )
+    }
+}
+
+/** Every hint and a pattern or formula that passes, for an answer that still fails an example. */
+@Composable
+private fun PatternTesterExplain(checked: ActivityChecked) {
+    val fields = (checked.content as PatternTesterContent).value.fields
+    val regex = (fields as? RegexFieldsValue)?.value
+    val formula = (fields as? FormulaFieldsValue)?.value
+    val hints = regex?.hints ?: formula?.hints.orEmpty()
+    val spreadsheet = ActivityExpression.isSpreadsheetFormula(formulaInputNames(formula?.examples.orEmpty()))
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (hints.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                hints.forEach { HintLine(it, literalNumbers = regex != null) }
             }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ActivityCanvasLabel(
+                stringResource(
+                    if (regex !=
+                        null
+                    ) {
+                        R.string.activities_code_pattern_that_works
+                    } else {
+                        R.string.activities_code_formula_that_works
+                    },
+                ),
+            )
+            Text(
+                if (regex != null) "/${regex.solution}/" else shownFormula(formula?.solution.orEmpty(), spreadsheet),
+                Modifier
+                    .clip(shape)
+                    .background(colors.surface)
+                    .border(1.dp, colors.outlineVariant, shape)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                style = MaterialTheme.zoonkType.code,
+            )
         }
     }
 }
@@ -697,35 +717,17 @@ private fun PatternHints(
     hints: List<PatternHint>,
     isChecked: Boolean,
     isLocked: Boolean,
-    correct: Boolean?,
     literalNumbers: Boolean,
 ) {
     var shown by rememberSaveable { mutableIntStateOf(0) }
     if (hints.isEmpty()) return
-    val visible = hints.take(patternHintCount(hints.size, shown, isChecked, correct))
-    val style = MaterialTheme.typography.bodyMedium
+    // The hints a learner asked for stay through a check; the rest are in Explain.
+    val visible = hints.take(shown.coerceIn(0, hints.size))
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (visible.isNotEmpty()) {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                visible.forEach { hint ->
-                    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        LineMarker(style) {
-                            Icon(
-                                painterResource(R.drawable.ic_lightbulb),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.zoonk.vizHighlight,
-                            )
-                        }
-                        // Main's one line: the mistake in bold, then what to try.
-                        RichText(
-                            "**${stringResource(R.string.activities_code_hint_mistake, hint.mistake)}** ${hint.hint}",
-                            style = style,
-                            literalNumbers = literalNumbers,
-                        )
-                    }
-                }
+                visible.forEach { HintLine(it, literalNumbers) }
             }
         }
         // Main keeps the button, disabled, once a passing answer is checked.
@@ -741,9 +743,26 @@ private fun PatternHints(
     }
 }
 
-internal fun patternHintCount(
-    total: Int,
-    shown: Int,
-    checked: Boolean,
-    correct: Boolean?,
-): Int = if (checked && correct != true) total else shown.coerceIn(0, total)
+@Composable
+private fun HintLine(
+    hint: PatternHint,
+    literalNumbers: Boolean,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LineMarker(style) {
+            Icon(
+                painterResource(R.drawable.ic_lightbulb),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.zoonk.vizHighlight,
+            )
+        }
+        // Main's one line: the mistake in bold, then what to try.
+        RichText(
+            "**${stringResource(R.string.activities_code_hint_mistake, hint.mistake)}** ${hint.hint}",
+            style = style,
+            literalNumbers = literalNumbers,
+        )
+    }
+}

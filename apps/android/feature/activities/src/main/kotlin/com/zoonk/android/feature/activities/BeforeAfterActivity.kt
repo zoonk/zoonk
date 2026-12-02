@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.richtext.RichText
@@ -84,15 +85,12 @@ private fun BeforeAfterActivity(props: ActivityProps) {
                 .firstOrNull()
                 ?.id
         }
-    val ratios =
-        fields.before.facts
-            .associate { it.id to changeRatio(fields, it.id) }
-            .takeIf { props.isChecked }
+    val ratios = fields.before.facts.associate { it.id to changeRatio(fields, it.id) }
     val afterFocus = remember { FocusRequester() }
     LaunchedEffect(revealed) { if (revealed) afterFocus.requestFocus() }
 
     ActivityCanvas {
-        StateCard(fields.before, other = fields.after, isAfter = false, highlightId = highlightId, ratios = null)
+        StateCard(fields.before, other = fields.after, isAfter = false, highlightId = highlightId, ratios = null, showsChange = false)
         val changeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
         Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LineMarker(changeStyle) {
@@ -105,47 +103,65 @@ private fun BeforeAfterActivity(props: ActivityProps) {
             }
             RichText(fields.change, style = changeStyle)
         }
-        if (showsAfter) {
+        // The after state holds its room from the start, so showing it or checking moves nothing.
+        Box {
             StateCard(
                 fields.after,
                 other = fields.before,
                 isAfter = true,
                 highlightId = highlightId,
                 ratios = ratios,
-                modifier = Modifier.focusRequester(afterFocus).focusable(),
-            )
-        } else {
-            val dashed = MaterialTheme.zoonk.vizAccent.copy(alpha = DASHED)
-            OutlinedButton(
-                onClick = { revealed = true },
+                showsChange = props.isChecked,
+                hidden = !showsAfter,
                 modifier =
-                    Modifier.fillMaxWidth().heightIn(min = 96.dp).drawBehind {
-                        val width = 2.dp.toPx()
-                        drawRoundRect(
-                            dashed,
-                            topLeft = Offset(width / 2, width / 2),
-                            size = Size(size.width - width, size.height - width),
-                            cornerRadius = CornerRadius(12.dp.toPx()),
-                            style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                        )
+                    if (showsAfter) {
+                        Modifier.focusRequester(afterFocus).focusable()
+                    } else {
+                        Modifier.reservesRoom()
                     },
-                shape = RoundedCornerShape(ZoonkRadius.option),
-                border = null,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_visibility),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.zoonk.vizAccent,
-                )
-                Text(
-                    stringResource(R.string.activities_before_after_show, fields.after.label),
-                    modifier = Modifier.padding(start = 8.dp),
-                    color = MaterialTheme.zoonk.vizAccent,
-                    style = MaterialTheme.typography.labelLarge,
-                )
+            )
+            if (!showsAfter) {
+                ShowAfterButton(fields.after.label, Modifier.matchParentSize()) { revealed = true }
             }
         }
+    }
+}
+
+@Composable
+private fun ShowAfterButton(
+    label: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val dashed = MaterialTheme.zoonk.vizAccent.copy(alpha = DASHED)
+    OutlinedButton(
+        onClick = onClick,
+        modifier =
+            modifier.drawBehind {
+                val width = 2.dp.toPx()
+                drawRoundRect(
+                    dashed,
+                    topLeft = Offset(width / 2, width / 2),
+                    size = Size(size.width - width, size.height - width),
+                    cornerRadius = CornerRadius(12.dp.toPx()),
+                    style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                )
+            },
+        shape = RoundedCornerShape(ZoonkRadius.option),
+        border = null,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_visibility),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.zoonk.vizAccent,
+        )
+        Text(
+            stringResource(R.string.activities_before_after_show, label),
+            modifier = Modifier.padding(start = 8.dp),
+            color = MaterialTheme.zoonk.vizAccent,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -156,7 +172,9 @@ private fun StateCard(
     isAfter: Boolean,
     highlightId: String?,
     ratios: Map<String, Double?>?,
+    showsChange: Boolean,
     modifier: Modifier = Modifier,
+    hidden: Boolean = false,
 ) {
     val accent = MaterialTheme.zoonk.vizAccent
 
@@ -178,6 +196,8 @@ private fun StateCard(
                     other = other.facts.find { it.id == fact.id },
                     isAfter = isAfter,
                     change = ratios?.get(fact.id)?.let(::describeChange),
+                    showsChange = showsChange,
+                    hidden = hidden,
                     highlighted = fact.id == highlightId,
                 )
             }
@@ -192,6 +212,8 @@ private fun FactRow(
     other: Fact?,
     isAfter: Boolean,
     change: FactChange?,
+    showsChange: Boolean,
+    hidden: Boolean,
     highlighted: Boolean,
 ) {
     val locale = currentLocale()
@@ -199,8 +221,8 @@ private fun FactRow(
     val shares = if (isAfter) barShares(other?.value ?: 0.0, fact.value) else barShares(fact.value, other?.value ?: 0.0)
     val share = remember { Animatable(shares.first) }
 
-    LaunchedEffect(isAfter) {
-        if (isAfter) share.animateTo(shares.second, tween(GROW_MILLIS, easing = ZoonkMotion.EaseOut))
+    LaunchedEffect(isAfter, hidden) {
+        if (isAfter && !hidden) share.animateTo(shares.second, tween(GROW_MILLIS, easing = ZoonkMotion.EaseOut))
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -232,8 +254,10 @@ private fun FactRow(
                     .background(if (isAfter) accent else MaterialTheme.colorScheme.onSurfaceVariant),
             )
         }
+        // Each fact's change keeps its place until a check says it.
         if (change != null) {
             Surface(
+                modifier = if (showsChange) Modifier else Modifier.reservesRoom(),
                 shape = CircleShape,
                 color = if (highlighted) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface,
                 contentColor = if (highlighted) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,

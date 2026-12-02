@@ -32,7 +32,6 @@
   "activities_math_chance_description": "500f741c08ad342a211c4a4a27d028661a2e901ce780a65c7d2933bb8f3fe232",
   "activities_math_chance_no": "78dafd352cb0e383dad5d90af9602810c94cb6b57b143c92482d176c4a282e9d",
   "activities_math_chance_pick_first": "e2f41e521ccb4ddf18152ca98c633e769a6a4234905fc53dc56f2a9b7a2bf961",
-  "activities_math_chance_result": "52a2262980a58052269251a9b517b4a3fe8f7555bacc68edf1e08f0db60a47d1",
   "activities_math_chance_runs": "c303ade58d1e46fab8084869cc3a8151edaaa7a3195a39f7ed6f86c67c1f54a7",
   "activities_math_chance_yes": "4ed9151e143680ae50d5d09c84dca74d7e02360ab1822fb95cdd56e2bc3cbb40",
   "activities_math_chance_your_guess": "bcdc9a791e4ef5f0ac4097ed99e0d0c35400f13e6fa93ed481a982889df6dc01",
@@ -202,7 +201,6 @@
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">予想を選んで答え合わせをすると、シミュレーションが始まります。</string>
     <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$sとなったのは、実験の%2$sでした。正確な確率は%3$sです。</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s：%2$sとなったのは全体の%3$sでした。</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.steps
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -37,7 +39,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -126,6 +130,7 @@ import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -532,16 +537,10 @@ internal fun CheckView(
             // On a spread the question heads the learner's page, right over the answers it asks for.
             QuestionText(check.question)
             val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
-            val optionCaption: (@Composable (ChoiceOption) -> Unit)? =
-                if (pictured != null && result != null) {
-                    {
-                        Text(
-                            it.text,
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
+            // A picture's name lands on it at the check; its width sets the columns from the start, so the check keeps them.
+            val optionName: (@Composable (ChoiceOption) -> Unit)? =
+                if (pictured != null) {
+                    { PictureOptionName(it.text) }
                 } else {
                     null
                 }
@@ -555,7 +554,7 @@ internal fun CheckView(
                 onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
                 columns = if (pictured != null && !crowded) 2 else 1,
                 stacked = pictured != null,
-                optionReadingContent = optionCaption,
+                optionReadingContent = optionName,
                 onReadingOverflow = { crowded = true },
                 optionContent =
                     if (pictured != null) {
@@ -563,7 +562,7 @@ internal fun CheckView(
                             PictureOption(
                                 pictured,
                                 check.options.first { it.id == option.id },
-                                caption = { optionCaption?.invoke(option) },
+                                name = optionName?.takeIf { result != null }?.let { name -> { name(option) } },
                             ) { crowded = true }
                         }
                     } else {
@@ -888,6 +887,7 @@ internal fun StepWayOut(
     icon: Int,
     label: String,
     leadsTo: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val click = onClick
@@ -901,7 +901,9 @@ internal fun StepWayOut(
                 }
             }
         } ?: Modifier
-    OutlinedButton(onClick = onClick, modifier = says, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) { Text(label) }
+    OutlinedButton(onClick = onClick, modifier = says, enabled = enabled, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) {
+        Text(label)
+    }
 }
 
 data class ChoiceOption(
@@ -976,19 +978,19 @@ private data class ShownOption(
 
 /**
  * Main's `PictureOptionContent`: the option's picture, drawn, still drawing or described where it never came, and its
- * name only once checked.
+ * [name] only once checked, on the picture it names, so a check changes no option's size.
  */
 @Composable
 private fun PictureOption(
     step: LessonStep,
     option: CheckOption,
-    caption: @Composable () -> Unit,
+    name: (@Composable () -> Unit)?,
     onDescriptionOverflow: () -> Unit,
 ) {
     val image = step.optionPictures[option.id]
     val alt = option.picture?.alt ?: option.text
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Box(Modifier.fillMaxWidth()) {
         when {
             image != null -> {
                 PrivatePicture(
@@ -1032,9 +1034,32 @@ private fun PictureOption(
                 }
             }
         }
-        caption()
+        name?.let {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(NAME_INSET)
+                    .clip(RoundedCornerShape(ZoonkRadius.sm))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = NAME_BACKDROP))
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+            ) { it() }
+        }
     }
 }
+
+@Composable
+private fun PictureOptionName(text: String) {
+    Text(
+        text,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.labelLarge,
+    )
+}
+
+private val NAME_INSET = 4.dp
+private const val NAME_BACKDROP = 0.9f
 
 /** Main's number answer, `h-12 w-48`; a written answer's three lines are taller anyway. */
 private val NUMBER_ANSWER_HEIGHT = 48.dp
