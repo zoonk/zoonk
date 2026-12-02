@@ -56,7 +56,7 @@ async function MarketingWordLinks() {
 
   return (
     <>
-      <span className="hidden items-center min-[22.5rem]:flex">
+      <span className="hidden items-center sm:flex">
         <Link className={NAV_LINK_CLASS} href="/solutions">
           {t("Solutions")}
         </Link>
@@ -64,7 +64,7 @@ async function MarketingWordLinks() {
           {t("Features")}
         </Link>
       </span>
-      <Link className={cn(NAV_LINK_CLASS, "min-[22.5rem]:hidden")} href="/solutions">
+      <Link className={cn(NAV_LINK_CLASS, "sm:hidden")} href="/solutions">
         {t("Menu")}
       </Link>
     </>
