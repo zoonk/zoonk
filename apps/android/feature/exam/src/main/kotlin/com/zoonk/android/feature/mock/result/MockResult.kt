@@ -35,6 +35,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
+import com.zoonk.android.feature.exam.TitledSheet
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
@@ -351,7 +352,10 @@ internal fun MockResult(
             }
 
             if (detailsOpen && result != null) {
-                DetailsSheet(onDismiss = { detailsOpen = false }) { ScoreDetails(view, result, about) }
+                TitledSheet(
+                    stringResource(R.string.mock_result_details),
+                    onDismiss = { detailsOpen = false },
+                ) { ScoreDetails(view, result, about) }
             }
         }
     }
@@ -439,25 +443,6 @@ private fun AsideSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title)
         content()
-    }
-}
-
-/** Main's `DetailsDrawer`: the result's numbers and caveats, in a sheet over the step. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DetailsSheet(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(
-                stringResource(R.string.mock_result_details),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { content() }
-        }
     }
 }
 

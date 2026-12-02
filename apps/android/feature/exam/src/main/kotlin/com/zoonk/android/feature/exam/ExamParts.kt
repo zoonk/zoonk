@@ -74,44 +74,6 @@ import java.time.LocalTime
 import java.util.Locale
 import kotlin.math.floor
 
-/** How many days are left, beside the exam's dates. The day before, the card under the title says "tomorrow", so it's left out. */
-@Composable
-internal fun daysLeft(exam: ExamView): String? {
-    val days = exam.daysLeft?.takeIf { it > 0 && exam.stage != ExamView.Stage.DAY_BEFORE }?.toInt() ?: return null
-    return pluralStringResource(R.plurals.exam_days_left, days, days)
-}
-
-/** Main's `useExamDays`: the exam's days with their start time. */
-@Composable
-internal fun examFacts(exam: ExamView): List<String> {
-    val locale = currentLocale()
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    val today = LocalDate.now()
-    val startTimes = exam.days.map { it.startTime }.toSet()
-    val sharedTime =
-        exam.days
-            .firstOrNull()
-            ?.startTime
-            ?.takeIf { startTimes.size == 1 }
-    val time = { start: String -> formatTimeOfDay(LocalTime.parse(start), locale, is24Hour) }
-
-    if (exam.namedMonth) {
-        return exam.days.map { day ->
-            formatDate(day.date.toJavaLocalDate(), locale, DateStyle.Month).replaceFirstChar { it.titlecase(locale) }
-        }
-    }
-
-    val days =
-        exam.days.map { day ->
-            val date = day.date.toJavaLocalDate()
-            val text = if (exam.days.size == 1) examDayDate(date, today, locale) else formatPlanDate(date, today, locale)
-            val start = day.startTime?.takeIf { sharedTime == null }
-            if (start != null) stringResource(R.string.exam_day_time, text, time(start)) else text
-        }
-    val dates = if (startTimes.size <= 1 && days.size > 1) listOf(ListFormatter.getInstance(locale).format(days)) else days
-    return if (sharedTime != null) dates + time(sharedTime) else dates
-}
-
 /** Why the dates may change, behind a tap: the page says once that they're estimated. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,9 +113,6 @@ internal fun examDayDate(
     today: LocalDate,
     locale: Locale,
 ): String = formatPlanDate(date, today, locale, weekday = true)
-
-internal val ExamView.showsMoment: Boolean
-    get() = stage == ExamView.Stage.FINAL_STRETCH || stage == ExamView.Stage.DAY_BEFORE || stage == ExamView.Stage.EXAM_DAY
 
 /** The exam page's moment: after the exam the result form below asks "How did it go?" itself. */
 internal val ExamView.moment: ExamMoment

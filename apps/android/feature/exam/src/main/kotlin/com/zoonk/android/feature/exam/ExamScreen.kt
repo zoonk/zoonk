@@ -23,6 +23,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -178,8 +179,8 @@ private fun ExamFrame(
 }
 
 /**
- * The exam, its mocks and how they went, with what to know about the exam (its format and how it's
- * scored) beside them where there's room, else after them, as main's aside.
+ * The exam, its mocks and how they went, with each subject and what to know about the exam (its
+ * days and how it's scored) beside them where there's room, else after them, as main's aside.
  */
 @Composable
 private fun ExamPage(
@@ -190,28 +191,38 @@ private fun ExamPage(
     navigator: AppNavigator,
     listState: LazyListState,
 ) {
-    val about = aboutSections(exam)
+    // The day before, on the day and after it, the exam leads the page and the mock exams are one row.
+    val entry = exam.isLastDays && options?.options?.isNotEmpty() == true
+    val mocks: (@Composable () -> Unit)? =
+        if (exam.isLastDays && (exam.hasMockColumns || entry)) {
+            { MocksRow(exam, entry, navigator) }
+        } else {
+            null
+        }
+    val aside: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            if (!exam.isLastDays) ExamSubjects(exam)
+            ExamAboutRows(exam, mocks)
+        }
+    }
 
     DetailPage(
-        aside = { about.forEach { AboutSection(it, exam) } },
+        aside = { aside() },
         asideLabel = stringResource(R.string.exam_about),
         listState = listState,
-    ) { aboutBeside ->
+    ) { asideBeside ->
         item(key = "hero", contentType = "hero") {
             ExamHero(exam)
         }
-        examSections(exam, options, viewModel, app, navigator)
-        if (!aboutBeside) {
-            about.forEach { section ->
-                item(key = "about-$section", contentType = section) { AboutSection(section, exam) }
-            }
+        examSections(exam, viewModel, app, navigator)
+        if (!asideBeside) {
+            item(key = "about", contentType = "about") { aside() }
         }
     }
 }
 
 private fun LazyListScope.examSections(
     exam: ExamView,
-    options: MockOptions?,
     viewModel: ExamViewModel,
     app: AppContainer,
     navigator: AppNavigator,
@@ -219,7 +230,10 @@ private fun LazyListScope.examSections(
     if (exam.noticeDay != null || exam.noSitting != null) {
         item(key = "notice-day", contentType = "notice-day") { NoticeDatesCard(exam, viewModel) }
     }
-    if (exam.showsMoment) {
+    // The day before and on the day, the page is what to bring; the final stretch says what's left.
+    if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) {
+        item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
+    } else if (exam.stage == ExamView.Stage.FINAL_STRETCH) {
         item(key = "moment", contentType = "moment") {
             ExamMomentCard(exam.moment, onOpen = null, titleStyle = MaterialTheme.typography.titleMedium)
         }
@@ -227,20 +241,8 @@ private fun LazyListScope.examSections(
     if (exam.takesResult) {
         item(key = "result", contentType = "result") { ExamResultSection(exam, viewModel) }
     }
-    // The day before, on the day and after it, the exam leads the page and a mock exam is one small button.
-    val entry: (@Composable () -> Unit)? =
-        options?.takeIf { exam.isLastDays && it.options.isNotEmpty() }?.let {
-            {
-                OutlinedButton(onClick = { navigator.open(AppRoute.MockChooser) }, size = ButtonSize.Small) {
-                    Text(stringResource(R.string.mock_take))
-                }
-            }
-        }
-    if (exam.showsMocks(entry != null)) {
-        item(key = "mocks", contentType = "mocks") { ExamMocksSection(exam, entry, navigator) }
-    }
-    exam.progress?.let { progress ->
-        item(key = "progress", contentType = "progress") { ExamMockProgressSection(progress, exam.scoring.method) }
+    if (!exam.isLastDays && exam.hasMockColumns) {
+        item(key = "mocks", contentType = "mocks") { MockColumnsSection(exam, navigator) }
     }
     val paper = exam.speaking
     val speakingMock = exam.speakingMock
@@ -272,15 +274,25 @@ private fun LazyListScope.examSections(
     }
 }
 
-/** Main's hero: the exam, then its days and how many are left. Its main action is in the bottom bar. */
+/** The last days' one row for the mock exams: their columns and a new one, in a sheet. */
 @Composable
-private fun ExamHero(exam: ExamView) {
-    val facts = examFacts(exam) + listOfNotNull(daysLeft(exam))
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(exam.examName, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
-        if (facts.isNotEmpty()) Facts(facts)
-        ExamDateTag(exam)
+private fun MocksRow(
+    exam: ExamView,
+    entry: Boolean,
+    navigator: AppNavigator,
+) {
+    val taken = exam.mocks.size
+    ExamSheetRow(
+        R.drawable.ic_timer,
+        stringResource(R.string.exam_mocks_title),
+        trailing = if (taken > 0) pluralStringResource(R.plurals.exam_mocks_taken, taken, taken) else null,
+    ) {
+        if (exam.hasMockColumns) MockColumnsChart(exam, navigator)
+        if (entry) {
+            OutlinedButton(onClick = { navigator.open(AppRoute.MockChooser) }, size = ButtonSize.Small) {
+                Text(stringResource(R.string.mock_take))
+            }
+        }
     }
 }
 

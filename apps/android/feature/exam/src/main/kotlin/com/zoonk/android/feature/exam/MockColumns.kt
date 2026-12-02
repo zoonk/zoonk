@@ -1,0 +1,355 @@
+package com.zoonk.android.feature.exam
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zoonk.android.R
+import com.zoonk.android.feature.mock.mockDate
+import com.zoonk.android.feature.mock.mockSubject
+import com.zoonk.android.feature.mock.mockTitle
+import com.zoonk.android.feature.plan.formatPlanDate
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamMockSummary
+import com.zoonk.api.models.ExamView
+import com.zoonk.api.models.ExamViewRunningMocksInner
+import com.zoonk.api.models.ExamViewScoring
+import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
+
+internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty() || nextMock != null
+
+/** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken, running or planned. */
+@Composable
+internal fun MockColumnsSection(
+    exam: ExamView,
+    navigator: AppNavigator,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            stringResource(R.string.exam_mocks_title),
+            detail =
+                if (exam.mocks.isEmpty()) {
+                    null
+                } else {
+                    stringResource(
+                        if (exam.scoring.method ==
+                            ExamViewScoring.Method.NET
+                        ) {
+                            R.string.exam_mocks_score
+                        } else {
+                            R.string.exam_mocks_right_answers
+                        },
+                    )
+                },
+        )
+        MockColumnsChart(exam, navigator)
+    }
+}
+
+/**
+ * Each taken mock a column filled to its share, the one running outlined, the next one dashed, the
+ * plan's later mocks as stubs up to the exam's flag. Each column opens its mock.
+ */
+@Composable
+internal fun MockColumnsChart(
+    exam: ExamView,
+    navigator: AppNavigator,
+) {
+    val taken = exam.mocks.sortedBy { it.finishedAt }
+    val stubs = (exam.remainingPlannedMocks ?: 0).toInt()
+    val labeled = taken.size + exam.runningMocks.size + (if (exam.nextMock != null) 1 else 0) <= LABELED_COLUMNS
+    val stubsLabel = if (stubs > 0) pluralStringResource(R.plurals.exam_mocks_planned, stubs, stubs) else null
+
+    Row(
+        Modifier.fillMaxWidth().semantics { stubsLabel?.let { stateDescription = it } },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        taken.forEachIndexed { index, mock ->
+            TakenColumn(mock, labeled = labeled || index == taken.lastIndex) {
+                mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
+            }
+        }
+        exam.runningMocks.forEach { mock ->
+            RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
+        }
+        exam.nextMock?.let { next ->
+            NextColumn(next.date?.toJavaLocalDate(), next.questions.toInt()) {
+                navigator.open(AppRoute.Challenge(next.planItemId.toString()))
+            }
+        }
+        if (stubs > 0) PlannedStubs(stubs)
+        exam.days.firstOrNull()?.let { first -> ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }) }
+    }
+}
+
+/** The share a column fills: right answers, or the net score where wrong answers cost. */
+private val ExamMockSummary.share: Float
+    get() {
+        if (total <= 0) return 0f
+        val value = if (scoring == ExamMockSummary.Scoring.NET) measure else correct
+        return (value / total).toFloat().coerceIn(0f, 1f)
+    }
+
+@Composable
+private fun RowScope.TakenColumn(
+    mock: ExamMockSummary,
+    labeled: Boolean,
+    onOpen: () -> Unit,
+) {
+    val locale = currentLocale()
+    val percent = formatPercent(mock.share.toDouble(), locale)
+    val date = mockDate(mock.finishedAt)
+    val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), date, percent).filter { it.isNotEmpty() }.joinToString()
+    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val fill = MaterialTheme.colorScheme.tertiary
+
+    Column(
+        columnModifier(label, if (mock.blockId != null) onOpen else null),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ColumnLabel(if (labeled) percent else "", strong = true)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT)
+                .clip(BAR_SHAPE)
+                .background(track),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(maxOf(mock.share, LEAST_FILL))
+                    .clip(BAR_SHAPE)
+                    .background(fill),
+            )
+        }
+        ColumnLabel(if (labeled) date else "")
+    }
+}
+
+@Composable
+private fun RowScope.RunningColumn(
+    mock: ExamViewRunningMocksInner,
+    onOpen: () -> Unit,
+) {
+    val share = if (mock.questions > 0) mock.answered.toFloat() / mock.questions else 0f
+    val ink = MaterialTheme.colorScheme.onSurface
+    val label = stringResource(R.string.exam_mock_continue_label, mockTitle(mock.number), mock.answered.toInt(), mock.questions.toInt())
+
+    Column(
+        columnModifier(label, onOpen),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ColumnLabel("")
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT)
+                .clip(BAR_SHAPE)
+                .border(2.dp, ink, BAR_SHAPE),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(share).background(ink.copy(alpha = RUNNING_FILL)))
+            Icon(
+                painterResource(R.drawable.ic_play_arrow_filled),
+                contentDescription = null,
+                modifier = Modifier.padding(bottom = 10.dp).size(16.dp),
+                tint = ink,
+            )
+        }
+        ColumnLabel(stringResource(R.string.exam_continue), strong = true, sans = true)
+    }
+}
+
+@Composable
+private fun RowScope.NextColumn(
+    date: LocalDate?,
+    questions: Int,
+    onOpen: () -> Unit,
+) {
+    val locale = currentLocale()
+    val day = date?.let { formatPlanDate(it, LocalDate.now(), locale) }
+    val count = pluralStringResource(R.plurals.exam_questions, questions, questions)
+    val label = listOfNotNull(stringResource(R.string.exam_next_mock), day, count).joinToString()
+    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = DASH_ALPHA)
+
+    Column(
+        columnModifier(label, onOpen),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ColumnLabel("")
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT)
+                .drawBehind {
+                    val width = 2.dp.toPx()
+                    drawRoundRect(
+                        edge,
+                        topLeft = Offset(width / 2, width / 2),
+                        size = Size(size.width - width, size.height - width),
+                        cornerRadius = CornerRadius(BAR_CORNER.toPx()),
+                        style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                    )
+                },
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_calendar_month),
+                contentDescription = null,
+                modifier = Modifier.padding(bottom = 10.dp).size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ColumnLabel(day.orEmpty())
+    }
+}
+
+@Composable
+private fun RowScope.PlannedStubs(count: Int) {
+    val stub = MaterialTheme.colorScheme.surfaceContainerHigh
+
+    Row(
+        Modifier
+            .weight(1f)
+            .height(BAR_HEIGHT + LABEL_HEIGHT + 6.dp)
+            .padding(bottom = LABEL_HEIGHT + 6.dp)
+            .clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(if (count > ROOMY_STUBS) 2.dp else 6.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        repeat(count) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .widthIn(max = 12.dp)
+                    .height(STUB_HEIGHT)
+                    .clip(CircleShape)
+                    .background(stub),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExamFlag(date: LocalDate?) {
+    val locale = currentLocale()
+
+    Column(
+        Modifier.clearAndSetSemantics {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ColumnLabel("")
+        Box(Modifier.height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
+            Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+        ColumnLabel(date?.let { formatDate(it, locale, DateStyle.DayNoYear) }.orEmpty())
+    }
+}
+
+private fun RowScope.columnModifier(
+    label: String,
+    onOpen: (() -> Unit)?,
+): Modifier =
+    Modifier
+        .weight(1f, fill = false)
+        .widthIn(min = 12.dp, max = COLUMN_WIDTH)
+        .clip(RoundedCornerShape(BAR_CORNER))
+        .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+        .clearAndSetSemantics {
+            contentDescription = label
+            if (onOpen != null) role = Role.Button
+        }
+
+@Composable
+private fun ColumnLabel(
+    text: String,
+    strong: Boolean = false,
+    sans: Boolean = false,
+) {
+    val style: TextStyle = if (sans) MaterialTheme.typography.labelMedium else MaterialTheme.zoonkType.data
+    val size = MaterialTheme.typography.labelSmall.fontSize
+    // A column is as narrow as a few letters: at a large font its words shrink to fit it, never cut.
+    Text(
+        text,
+        Modifier.heightIn(min = LABEL_HEIGHT),
+        color = if (strong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = style.copy(fontSize = size),
+        fontWeight = if (strong) FontWeight.Medium else null,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = LABEL_MIN_SIZE, maxFontSize = size),
+    )
+}
+
+/** Past this many columns their labels would touch, so only the newest keeps its words. */
+private const val LABELED_COLUMNS = 4
+
+/** Past this many stubs their gaps would take the row, so they close up. */
+private const val ROOMY_STUBS = 14
+
+/** An empty column still shows a sliver of fill, so a zero reads as taken. */
+private const val LEAST_FILL = 0.04f
+private const val RUNNING_FILL = 0.15f
+private const val DASH_ALPHA = 0.3f
+private val BAR_HEIGHT = 96.dp
+private val STUB_HEIGHT = 28.dp
+private val LABEL_HEIGHT = 20.dp
+private val LABEL_MIN_SIZE = 5.sp
+private val COLUMN_WIDTH = 48.dp
+private val BAR_CORNER = 8.dp
+private val BAR_SHAPE = RoundedCornerShape(BAR_CORNER)

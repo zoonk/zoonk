@@ -83,21 +83,6 @@ fun MockListRow(
     )
 }
 
-/**
- * Whether a list of mock rows [width] wide puts its facts under their lines: all of them once one
- * would squeeze its title (large fonts, narrow windows), so the rows keep one shape.
- */
-@Composable
-fun factsUnderLines(
-    facts: List<String>,
-    width: Dp,
-): Boolean {
-    val measurer = rememberTextMeasurer()
-    val style = factStyle()
-    val limit = with(LocalDensity.current) { width.toPx() } * TRAILING_SHARE
-    return facts.any { measurer.measure(it, style).size.width > limit }
-}
-
 @Composable
 private fun factStyle() = MaterialTheme.zoonkType.data
 
@@ -119,5 +104,3 @@ fun MockEntryButton(
         Text(stringResource(if (running) R.string.mock_continue else R.string.mock_take))
     }
 }
-
-private const val TRAILING_SHARE = 0.3f
