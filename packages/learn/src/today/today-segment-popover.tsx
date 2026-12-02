@@ -136,17 +136,29 @@ function SegmentContent({
   );
 }
 
-export function BlockSegment({ focusable, part }: { focusable: boolean; part: DayStepPart }) {
+export function BlockSegment({
+  capped,
+  focusable,
+  part,
+}: {
+  capped: boolean;
+  focusable: boolean;
+  part: DayStepPart;
+}) {
+  const t = useExtracted();
   const blockTitle = useBlockTitle();
   const kindNote = useKindNote();
   const segmentFacts = useSegmentFacts();
   const title = blockTitle(part.block);
-  const facts = segmentFacts({ block: part.block, state: part.state });
+
+  const facts = capped
+    ? { status: t("Locked until more free lessons come back") }
+    : segmentFacts({ block: part.block, state: part.state });
 
   return (
     <Popover>
       <SegmentPopover focusable={focusable} label={`${title}: ${factsLabel(facts)}`}>
-        <DaySegment share={part.share} state={part.state} />
+        <DaySegment capped={capped} share={part.share} state={part.state} />
       </SegmentPopover>
       <SegmentContent facts={facts} kind={part.kind} note={kindNote(part.kind)} title={title} />
     </Popover>

@@ -15,8 +15,8 @@ import {
   SuggestionActions,
   SuggestionDescription,
   SuggestionHeader,
-  SuggestionOpen,
   SuggestionResult,
+  SuggestionRow,
   SuggestionSaveError,
   SuggestionSheet,
   useMainActionVariant,
@@ -225,36 +225,21 @@ function PlanChangeNotice({
       label={t("Plan suggestion")}
       mark={getChangeMark(change)}
     >
-      <TodaySuggestionCard>
-        {result ? (
-          <>
-            <SuggestionResult>{result}</SuggestionResult>
-            {after && <SuggestionActions>{after}</SuggestionActions>}
-          </>
-        ) : (
-          <>
-            <SuggestionHeader>{words.title}</SuggestionHeader>
-            {words.why && (
-              <SuggestionDescription>{keepHyphenatedWords(words.why)}</SuggestionDescription>
-            )}
-            <SuggestionActions main={<SuggestionOpen>{t("See what changes")}</SuggestionOpen>}>
-              {change.source !== NOTICE_SOURCE && change.source !== PHASE_DATES_SOURCE && (
-                <SuggestionAction
-                  onClick={() => answer("declined")}
-                  disabled={isPending}
-                  variant="outline"
-                >
-                  {t("Not now")}
-                </SuggestionAction>
-              )}
-            </SuggestionActions>
-          </>
-        )}
-        {failed && <SuggestionSaveError />}
-      </TodaySuggestionCard>
+      {result ? (
+        <TodaySuggestionCard>
+          <SuggestionResult>{result}</SuggestionResult>
+          {after && <SuggestionActions>{after}</SuggestionActions>}
+          {failed && <SuggestionSaveError />}
+        </TodaySuggestionCard>
+      ) : (
+        <SuggestionRow>{words.title}</SuggestionRow>
+      )}
 
       <SuggestionSheet>
         <SuggestionHeader>{words.title}</SuggestionHeader>
+        {words.why && (
+          <SuggestionDescription>{keepHyphenatedWords(words.why)}</SuggestionDescription>
+        )}
         <PlanEffectDiff
           byDate={byDate}
           dateKind={dateKind}

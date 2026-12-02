@@ -1,4 +1,5 @@
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { MARKETING_PATHS } from "@/lib/public/marketing-pages";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
@@ -9,6 +10,7 @@ const STATIC_PATHS = ["/start", "/privacy", "/terms", "/commercial-disclosure"];
 const LOCALIZED_PATHS = [
   "/",
   "/pricing",
+  ...MARKETING_PATHS,
   "/courses",
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
 ];

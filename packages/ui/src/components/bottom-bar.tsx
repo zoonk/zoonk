@@ -2,7 +2,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BottomBarBandHost, BottomBarFrame, type BottomBarTone } from "./bottom-bar-band";
 
-/** Under `lg` the buttons fill the content's measure; from `lg` the main action ends at the bar's end. */
+/** Under `lg` the buttons fill the content's measure; from `lg` the main action ends at the bar's end, with only the buddy after it. */
 const ROW_CLASS =
   "w-full max-w-[calc(var(--page-measure,100%)+2*var(--page-gutter))] px-(--page-gutter) lg:max-w-none";
 
@@ -38,8 +38,8 @@ export type { BottomBarTone } from "./bottom-bar-band";
  * rests on what the frame docks under it (`--page-dock`), so it's the same piece in the app's
  * shell and in a full-screen task. The frame's gutter is the room at its sides and over and under
  * its buttons alike (`BOTTOM_BAR_ROOM_CLASS`), so the main action's corner is even. On a phone and a tablet its
- * buttons fill the content's measure; on a computer the main action sits at the bar's end, one
- * gutter in from its edge, wherever the content's column ends, and the note ends on that edge too.
+ * buttons fill the content's measure; on a computer the main action sits at the bar's end (only the
+ * buddy's button follows it), one gutter in from its edge, wherever the content's column ends, and the note ends on that edge too.
  * `className` is for the frame's wrapper, to give the row the frame's gutter; a screen passes none.
  *
  * After a check the bar is the verdict: `band` grows it upward, in the layout, in `tone`'s tint, so
@@ -115,17 +115,33 @@ function BottomBar({
  * A row of the bar's buttons, 8px apart, the main action last: on a phone each fills the line it has
  * alone and the main action (the one Enter presses) takes what a line it shares has left
  * (`bar-actions`); on a computer they keep their own width at the row's end.
+ *
+ * `ask` is the buddy's button, which every bar seats after the main action, at the row's end, even
+ * when it's the only thing in the bar.
  */
-function BottomBarActions({ className, ...props }: React.ComponentProps<"div">) {
+function BottomBarActions({
+  ask,
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { ask?: React.ReactNode }) {
   return (
     <div
       className={cn(
         "bar-actions flex w-full flex-wrap items-center gap-2 lg:justify-end",
+        "has-[>[data-slot=bottom-bar-ask]:only-child]:justify-end [&>[data-slot=bottom-bar-ask]:only-child>*]:grow-0",
         className,
       )}
       data-slot="bottom-bar-actions"
       {...props}
-    />
+    >
+      {children}
+      {ask && (
+        <div className="contents" data-slot="bottom-bar-ask">
+          {ask}
+        </div>
+      )}
+    </div>
   );
 }
 

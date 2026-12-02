@@ -13,6 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { SparkleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef, useState } from "react";
+import { ListRowButton, ListRowContent, ListRowLeading, ListRowTitle } from "./list-group";
 import { ChangeSaveError } from "./save-error";
 import { type Answered, useFocusOnAnswer, useFocusOnRemovedControl } from "./suggestion-focus";
 import { type Presentation, PresentationContext } from "./suggestion-presentation";
@@ -166,6 +167,23 @@ export function useMainActionVariant(): "default" | "outline" {
 export function useCloseSuggestionSheet(): () => void {
   const { setOpen } = useSuggestion();
   return () => setOpen(false);
+}
+
+/**
+ * The suggestion as one row in a list of rows (Today's status rows): its mark, its question and a
+ * chevron, the whole row opening its sheet.
+ */
+export function SuggestionRow({ children }: { children: React.ReactNode }) {
+  return (
+    <DrawerTrigger render={<ListRowButton data-slot="suggestion-row" />}>
+      <ListRowLeading>
+        <SuggestionMark />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{children}</ListRowTitle>
+      </ListRowContent>
+    </DrawerTrigger>
+  );
 }
 
 export function SuggestionOpen({ children }: { children?: React.ReactNode }) {

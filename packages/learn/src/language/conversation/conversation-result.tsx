@@ -11,7 +11,7 @@ import { Steps, type StepsItem } from "../../_components/steps";
 import { ItemLine } from "../../questions/item-text";
 import { TaskMainLink } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
-import { StarsStep } from "./call-stars-step";
+import { EarnedStep, StarsStep } from "./call-stars-step";
 import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
 
@@ -194,11 +194,13 @@ export function ConversationResult({
   const wentWellTitle = t("What went well");
   const improveTitle = t("To improve");
 
+  const earned = result.brainPower > 0;
+
   const steps = [
     {
       content: <StarsStep conversation={conversation} dayMoment={dayMoment} result={result} />,
       id: "stars",
-      moment: ceremony,
+      moment: earned ? undefined : ceremony,
       title: null,
     },
     wentWell && {
@@ -214,6 +216,12 @@ export function ConversationResult({
       ),
       id: "improve",
       title: improveTitle,
+    },
+    earned && {
+      content: <EarnedStep brainPower={result.brainPower} />,
+      id: "earned",
+      moment: ceremony,
+      title: null,
     },
   ].filter((item) => item !== false);
 

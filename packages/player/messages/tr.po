@@ -67,12 +67,6 @@ msgctxt "WFoGUE"
 msgid "Source:"
 msgstr "Kaynak:"
 
-#: src/activities/_components/activity-feedback.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Cevap değerlendirmesi"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -2817,7 +2811,7 @@ msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}. sıra: {item}. Kaldırmak için dokun."
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-explain.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -2931,6 +2925,16 @@ msgstr "Duraklat"
 msgctxt "J3ca41"
 msgid "Play"
 msgstr "Oynat"
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr ""
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "RvCWZf"
+msgid "Play slowly"
+msgstr ""
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3132,11 +3136,6 @@ msgid "Finish"
 msgstr "Bitir"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "j5DG16"
-msgid "This one is tricky. {name} can explain it another way."
-msgstr "Bu soru biraz zor. {name} farklı bir şekilde anlatabilir."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "zd4MuO"
 msgid "Taking your time? {name} can explain it another way."
 msgstr "Biraz daha zamana mı ihtiyacın var? {name} farklı bir şekilde anlatabilir."
@@ -3196,6 +3195,27 @@ msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "Şu anda açıklayamadık. Biraz sonra tekrar dene."
 
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "VM0Q1f"
+msgid "Right answer:"
+msgstr ""
+
+#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "yDk4bj"
+msgid "Also correct:"
+msgstr "Bu da doğru:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "bqVpRG"
+msgid "Spelled:"
+msgstr "Yazılışı:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Doğru cevap"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3210,28 +3230,6 @@ msgstr "Belirtildi:"
 msgctxt "MhHpHs"
 msgid "Missing:"
 msgstr "Eksik:"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "lSkYzL"
-msgid "Saved to your mistakes · back at the end of this lesson"
-msgstr "Yanlış defterine kaydedildi · bu dersin sonunda yeniden karşına çıkacak"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "Yanlış defterine kaydedildi"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "Tdwaid"
-msgid "This question comes back at the end of the lesson"
-msgstr "Bu soru dersin sonunda yeniden karşına çıkacak"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GVY4V5"
-msgid "{count} right in a row"
-msgstr "Üst üste {count} doğru"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "xdf2SR"
@@ -3269,32 +3267,27 @@ msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "Duyduklarımız"
 
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Bu da doğru:"
-
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "FtNhyg"
 msgid "This question was updated after you started, so this answer doesn't count."
 msgstr "Bu soru sen başladıktan sonra güncellendi, bu yüzden bu cevap sayılmıyor."
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "WGhDaL"
-msgid "This question was already checked a few times today, so this answer doesn't count. Compare it with this one:"
-msgstr "Bu soru bugün birkaç kez kontrol edildiği için bu cevabın sayılmıyor. Cevabını şu örnekle karşılaştır:"
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "anAJb5"
+msgid "This question was already checked a few times today, so this answer doesn't count."
+msgstr ""
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Yazılışı:"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "Tdwaid"
+msgid "This question comes back at the end of the lesson"
+msgstr "Bu soru dersin sonunda yeniden karşına çıkacak"
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Doğru cevap"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Cevap değerlendirmesi"
 
 #: src/lesson/lesson-aside.tsx
 #: src/lesson/steps/worked-example-content.tsx
@@ -3338,6 +3331,12 @@ msgstr "Yeniden aç"
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Hızlı kontrol · {current} / {total}"
+
+#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/lesson/lesson-notice.tsx
+msgctxt "AnlU8L"
+msgid "Second try"
+msgstr ""
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
@@ -3406,6 +3405,11 @@ msgid "Made with AI. It may contain mistakes."
 msgstr "Yapay zekâyla hazırlandı. Hatalar içerebilir."
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "DPBZhR"
+msgid "Sounds"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "Bugün yazma sorularını atla"
@@ -3414,16 +3418,6 @@ msgstr "Bugün yazma sorularını atla"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Bunu zaten biliyorum"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "s0oKCO"
-msgid "Listen again"
-msgstr "Tekrar dinle"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "wIdPyY"
-msgid "Not quite. Look again and fix it yourself, then check."
-msgstr "Tam olmadı. Bir daha bakıp kendin düzelt, sonra kontrol et."
 
 #. Opens the figures shown at the start of a challenge.
 #: src/lesson/steps/challenge/challenge-conversation.tsx
