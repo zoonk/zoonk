@@ -1512,7 +1512,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
     defaults: UserDefaults = .standard, opening: LessonOpening? = nil, activated: Bool = true,
-    choices: LessonTodayChoices = .standard, canRecord: Bool = true,
+    choices: LessonTodayChoices = LessonTodayChoices(
+      today: { "today" }, read: { _ in nil }, write: { _, _ in }),
+    canRecord: Bool = true,
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
     sessionStarted: @escaping @MainActor (String) -> Void = { _ in }
   ) -> LessonPlayerStore {
