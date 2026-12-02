@@ -51,7 +51,7 @@ import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonTitle
-import com.zoonk.android.feature.player.SessionEndActions
+import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunFinished
 import com.zoonk.android.feature.practice.RunFrame
@@ -77,6 +77,10 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.missionMomentFacts
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -142,7 +146,7 @@ fun PatternScreen(
     CompositionLocalProvider(LocalStudyBlockSkip provides (skip ?: StudyBlockSkipAction())) {
         when (val drill = state) {
             null -> PatternRead(viewModel, navigator, onClose = viewModel::leave)
-            else -> PatternContent(drill, viewModel, app) { navigator.open(AppRoute.Subscription) }
+            else -> PatternContent(drill, viewModel, app, navigator::open)
         }
     }
 }
@@ -182,15 +186,33 @@ internal fun PatternContent(
     drill: PatternDrill,
     viewModel: PatternViewModel,
     app: AppContainer,
-    onSeePlus: () -> Unit = {},
+    navigate: (AppRoute) -> Unit = {},
 ) {
     val step = drill.step
     val onClose = viewModel::leave
     when {
-        drill.isTypos -> TyposPattern(drill.pattern, onClose)
-        step is DrillStep.Result -> PatternResult(drill.pattern.title, step.result, viewModel, app, onClose, onSeePlus)
-        step is DrillStep.Question -> PatternQuestion(drill, step.index, viewModel, app, onClose)
-        else -> PatternIntroPage(drill.pattern, onStart = viewModel::start, onClose = onClose)
+        drill.isTypos -> {
+            TyposPattern(drill.pattern, onClose)
+        }
+
+        step is DrillStep.Result -> {
+            PatternResult(
+                drill.pattern.title,
+                drill.pattern.id.toString(),
+                step.result,
+                viewModel,
+                onClose,
+                navigate,
+            )
+        }
+
+        step is DrillStep.Question -> {
+            PatternQuestion(drill, step.index, viewModel, app, onClose)
+        }
+
+        else -> {
+            PatternIntroPage(drill.pattern, onStart = viewModel::start, onClose = onClose)
+        }
     }
 }
 
@@ -472,41 +494,55 @@ private fun AlsoCameUp(examples: List<MistakePatternExamplesInner>) {
     }
 }
 
+/** Main's `ResultStory`: the drill's own result page, then what it earned one screen each, the way on on the last. */
 @Composable
 private fun PatternResult(
     title: String,
+    patternId: String,
     result: MistakePatternPracticeResult,
     viewModel: PatternViewModel,
-    app: AppContainer,
     onClose: () -> Unit,
-    onSeePlus: () -> Unit,
+    navigate: (AppRoute) -> Unit,
 ) {
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
-
-    MomentAfterCeremony(app, result.ceremony, result.certificates.map { it.naming }, onSeePlus) { buddy ->
-        RunFinished(
-            title = stringResource(R.string.practice_done_title),
-            action = stringResource(R.string.pattern_done),
-            saving = false,
-            onClose = onClose,
-            headerTitle = title,
-            // From its row on Today, the drill ends as the day's other blocks do, on the next stop.
-            actions =
-                if (viewModel.leadsOn) {
-                    { SessionEndActions(move, completed = false, canStop = true, viewModel::stopSession, viewModel::continueSession) }
-                } else {
-                    null
-                },
-            detail = stringResource(if (result.correct == result.total) R.string.pattern_got_it else R.string.pattern_keep_going),
-        ) {
-            MomentReadouts(brainPower = result.brainPower, score = MomentScore(result.total.toInt(), result.correct.toInt()))
-            DayMoment(
-                missions = result.missionMoment?.missionMomentFacts(),
-                reached = ReachedFacts(result.reached.level, result.reached.energy),
-                ceremony = result.ceremony?.kind,
-                buddy = buddy.look,
-                buddyName = buddy.name,
+    val beats =
+        remember(result) {
+            earnedBeats(
+                Earned(
+                    id = patternId,
+                    ceremony = result.ceremony,
+                    certificates = result.certificates,
+                    level = result.reached.level,
+                    energy = result.reached.energy,
+                    missions = result.missionMoment?.storyMissions(patternId),
+                ),
             )
         }
-    }
+    // From its row on Today, the drill ends as the day's other blocks do, on the next stop.
+    val wayOn = if (viewModel.leadsOn) viewModel::continueSession else onClose
+    val wayOnLabel = if (viewModel.leadsOn) R.string.player_action_continue else R.string.pattern_done
+
+    Story(
+        beats = beats,
+        live = true,
+        onClose = onClose,
+        navigate = navigate,
+        opening = { page ->
+            RunFinished(
+                title = stringResource(R.string.practice_done_title),
+                action = stringResource(if (page.next != null) R.string.player_action_continue else wayOnLabel),
+                saving = page.next == null && move.busy,
+                onClose = onClose,
+                headerTitle = title,
+                onAction = { page.next?.invoke(1) ?: wayOn() },
+                detail = stringResource(R.string.pattern_got_it).takeIf { result.correct == result.total },
+            ) {
+                MomentReadouts(brainPower = result.brainPower, score = MomentScore(result.total.toInt(), result.correct.toInt()))
+            }
+        },
+        onDone = wayOn,
+        doneBusy = move.busy,
+        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        lastActions = { main -> Button(onClick = wayOn, modifier = main, busy = move.busy) { Text(stringResource(wayOnLabel)) } },
+    )
 }

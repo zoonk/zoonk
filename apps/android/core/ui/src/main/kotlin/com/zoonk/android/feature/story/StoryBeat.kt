@@ -12,6 +12,7 @@ import com.zoonk.api.models.OwnedCertificateFacts
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudyMission
+import com.zoonk.api.models.StudyMissionMoment
 import com.zoonk.api.models.StudyStoryBeat
 import com.zoonk.api.models.StudyStoryBeatDone
 import com.zoonk.api.models.StudyStoryBeatDuelOutcome
@@ -341,3 +342,14 @@ fun LibraryLessonCompletion.storyBeats(
         ),
     )
 }
+
+fun StudyMissionMoment.storyMissions(id: String): StoryBeat.Missions? =
+    earnedMissions(
+        id,
+        missions,
+        completed.map {
+            it.value
+        },
+        fullMeal.bonus,
+        fullMeal.paid,
+    )
