@@ -3,9 +3,8 @@
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
-import { StepDetail, StepHeader } from "../_components/step-card";
+import { STEP_TITLE_SLOT, StepDetail, StepHeader } from "../_components/step-card";
 import { isFocusLost } from "../_utils/is-focus-lost";
-import { MOMENT_TITLE_PROPS } from "./moment-ceremony";
 
 export function MomentHeader({
   children,
@@ -27,7 +26,12 @@ export function MomentHeader({
   return (
     <div className="flex flex-col items-start gap-6" data-slot="moment-header" role="status">
       <StepHeader>
-        <h2 className="text-title outline-none" ref={heading} {...MOMENT_TITLE_PROPS}>
+        <h2
+          className="text-title outline-none"
+          data-slot={STEP_TITLE_SLOT}
+          ref={heading}
+          tabIndex={-1}
+        >
           {title}
         </h2>
         {detail && <StepDetail>{detail}</StepDetail>}

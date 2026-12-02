@@ -9,8 +9,10 @@ import { getAllowance } from "../../entitlements/get-allowance";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { readBlockPayload } from "../block-payload";
+import { type StudyCompletionQueue } from "../completion-queue-contract";
 import { getSessionMinutes, getVisibleSessionTotal } from "../session-minutes";
 import { loadCarriedItemIds } from "./catch-up";
 import { getGoalDayMinutes } from "./day-minutes";
@@ -120,7 +122,7 @@ export async function loadCompletionQueue({
   sessionId: string;
   timeZone: string;
   userId: string;
-}) {
+}): Promise<StudyCompletionQueue> {
   const beforeReview = await prisma.studySession.findFirstOrThrow({
     include: STUDY_SESSION_INCLUDE,
     where: { id: sessionId, userId },
@@ -167,6 +169,7 @@ export async function loadCompletionQueue({
     ).deferredLessonsCount,
     finishedChapterId: projection.blocks.find((block) => block.id === blockId)?.chapterId ?? null,
     goalId: session.goalId,
+    localDate: toIsoDate(session.localDate),
     minutes,
     next: nextBlock
       ? {

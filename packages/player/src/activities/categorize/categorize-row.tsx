@@ -131,23 +131,31 @@ export function CategorizeResultRow({ isRight, text }: { isRight: boolean; text:
       });
 
   return (
-    <li
-      className={cn(
-        ROW_CLASS,
-        "first:rounded-t-lg last:rounded-b-lg",
-        isRight ? "bg-success/9" : "bg-destructive/9",
-      )}
-    >
-      <span className="min-w-0 flex-1">
-        <LessonRichText text={text} />
-        <span className="sr-only">{verdict}</span>
-      </span>
+    // The tinted row sits inside its item, as a card's button does, so a check changes no row's height.
+    <li className="first:*:rounded-t-lg last:*:rounded-b-lg">
+      <p
+        className={cn(
+          ROW_CLASS,
+          isRight ? "bg-success/9" : "bg-destructive/9 in-data-arrives:animate-dip",
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <LessonRichText text={text} />
+          <span className="sr-only">{verdict}</span>
+        </span>
 
-      {isRight ? (
-        <Check aria-hidden="true" className="text-success-text size-4 shrink-0" />
-      ) : (
-        <X aria-hidden="true" className="text-destructive-text size-4 shrink-0" />
-      )}
+        {isRight ? (
+          <Check
+            aria-hidden="true"
+            className="text-success-text in-data-arrives:animate-draw size-4 shrink-0 [--draw-from:-24]"
+          />
+        ) : (
+          <X
+            aria-hidden="true"
+            className="text-destructive-text in-data-arrives:animate-draw size-4 shrink-0"
+          />
+        )}
+      </p>
     </li>
   );
 }

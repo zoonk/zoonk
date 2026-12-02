@@ -5,6 +5,12 @@ const BOX = { height: 52, width: 100 };
 const CAP = { height: 18, width: 7 };
 const STAGGER_MS = 90;
 
+/**
+ * How far a cell's track and charge run past its outline. The outline alone draws the cell's edge,
+ * so no rim of the track shows around the charge, and a gain overlaps the charge it adds to.
+ */
+const BLEED = 1;
+
 const DETAIL = {
   mark: { cells: 1, gap: 0, pad: 13, radius: 3, shell: 12, stroke: 7 },
   object: { cells: 5, gap: 3.5, pad: 9, radius: 3.5, shell: 11, stroke: 4 },
@@ -44,7 +50,7 @@ export function EnergyBattery({
     <svg
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      className={cn("h-auto shrink-0", className)}
+      className={cn("h-auto shrink-0 overflow-visible", className)}
       data-slot="energy-battery"
       role={label ? "img" : undefined}
       viewBox={`0 0 ${BOX.width} ${BOX.height}`}
@@ -74,7 +80,13 @@ export function EnergyBattery({
         const x = pad + index * (cell + gap);
         const held = clamp(before * cells - index);
         const full = clamp(share * cells - index);
-        const gains = full > held;
+
+        const span = (start: number, end: number) => ({
+          height: height + BLEED * 2,
+          width: cell * (end - start) + BLEED + (end === 1 ? BLEED : 0),
+          x: x + cell * start - BLEED,
+          y: pad - BLEED,
+        });
 
         return (
           <g key={index}>
@@ -82,28 +94,20 @@ export function EnergyBattery({
               <rect height={height} rx={radius} width={cell} x={x} y={pad} />
             </clipPath>
 
-            <rect
-              className="fill-surface-3"
-              height={height}
-              rx={radius}
-              width={cell}
-              x={x}
-              y={pad}
-            />
+            <g clipPath={`url(#${id}-${index})`}>
+              <rect className="fill-surface-3" {...span(0, 1)} />
 
-            <g className="fill-energy" clipPath={`url(#${id}-${index})`}>
-              <rect height={height} width={cell * held} x={x} y={pad} />
-              {gains && (
-                <rect
-                  className="animate-fill origin-left transform-fill"
-                  data-slot="energy-battery-gain"
-                  height={height}
-                  style={{ animationDelay: `${index * STAGGER_MS}ms` }}
-                  width={cell * (full - held)}
-                  x={x + cell * held}
-                  y={pad}
-                />
-              )}
+              <g className="fill-energy">
+                {held > 0 && <rect {...span(0, held)} />}
+                {full > held && (
+                  <rect
+                    className="animate-fill origin-left transform-fill"
+                    data-slot="energy-battery-gain"
+                    style={{ animationDelay: `${index * STAGGER_MS}ms` }}
+                    {...span(held, full)}
+                  />
+                )}
+              </g>
             </g>
           </g>
         );

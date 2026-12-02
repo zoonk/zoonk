@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { postToApp } from "@/lib/http/post-to-app";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -63,9 +62,6 @@ export function PronunciationClient({
       buddy={buddy}
       exitHref="/today"
       key={`${bfcacheId}:${reviews.goalId}`}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
       reviews={reviews}
     />
   );

@@ -5,7 +5,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
-import { createStudyDay, openAs } from "./study-day";
+import { createStudyDay, openAs, waitForLessonStart } from "./study-day";
 
 const MISSED_QUESTION = "Which price is 20% off 50?";
 
@@ -127,7 +127,7 @@ test.describe("Today's mistakes", () => {
   test("a day's mistakes row opens their practice and goes on to the day's next stop with the row done", async ({
     browser,
   }) => {
-    const { user } = await createMistakesDay();
+    const { lesson, user } = await createMistakesDay();
     const page = await openAs(browser, user);
     await page.goto("/today");
 
@@ -153,10 +153,15 @@ test.describe("Today's mistakes", () => {
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Practice again/u })).toHaveCount(0);
 
-    // The day goes on to its next stop, as its other blocks do.
-    await page.getByRole("link", { name: /^Continue/u }).click();
-    await expect(page).toHaveURL(/\/session$/u);
+    // The day's next stop follows in the story itself, as after its other blocks.
+    await page.getByRole("button", { name: /^Continue/u }).click();
     await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
+    await expect(page).toHaveURL(/\/mistakes\/practice\?/u);
+
+    const started = waitForLessonStart(page, lesson.id);
+    await page.getByRole("button", { name: /^Start/u }).click();
+    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+    await started;
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();

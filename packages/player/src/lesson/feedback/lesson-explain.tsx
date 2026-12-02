@@ -5,7 +5,7 @@ import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
-import { MatchPairsMisses } from "../../activities/match-pairs/match-pairs-misses";
+import { ActivityExplain, activityExplains } from "../../activities/activity-explain";
 import { LessonCitationLine } from "../_components/lesson-citation";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
@@ -51,6 +51,18 @@ function getRightReason({ answer, result, step }: ShownVerdict): string | null {
   const right = step.content.check.options.find((option) => option.isCorrect);
 
   return picked && right && right.reason !== result.feedback ? right.reason : null;
+}
+
+function checkedBoard({ answer, result, step }: ShownVerdict) {
+  if (step.kind !== "activity" || !result.checked) {
+    return null;
+  }
+
+  return {
+    answer: answer?.kind === "activity" ? answer.answer : null,
+    content: step.content,
+    isCorrect: result.isCorrect,
+  };
 }
 
 function getWordHints(step: PlayableLibraryStep) {
@@ -115,6 +127,7 @@ export function useExplains({
 
   const { result, step } = shown;
   const answer = getBarAnswer(shown);
+  const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
   const longAnswer = Boolean(result.correctAnswer) && result.checked && answer?.kind !== "text";
 
@@ -128,7 +141,7 @@ export function useExplains({
     Boolean(getWordHints(step)),
     canAskWhy(shown) && Boolean(adapters.explainAnswer),
     Boolean(boardMisses),
-    step.kind === "activity" && step.content.template === "matchPairs" && !result.isCorrect,
+    Boolean(board && activityExplains(board)),
     hasRecap,
     !isLanguageStep(step) && Boolean(step.citation),
   ].some(Boolean);
@@ -213,6 +226,7 @@ export function LessonExplain({
   const keyPoints = getKeyPoints(result);
   const rightReason = getRightReason(shown);
   const hints = getWordHints(step);
+  const board = checkedBoard(shown);
 
   return (
     <>
@@ -250,12 +264,7 @@ export function LessonExplain({
 
       {boardMisses}
 
-      {step.kind === "activity" && step.content.template === "matchPairs" && (
-        <MatchPairsMisses
-          answer={shown.answer?.kind === "activity" ? shown.answer.answer : null}
-          fields={step.content.fields}
-        />
-      )}
+      {board && <ActivityExplain {...board} />}
 
       {hints && <WordHints hints={hints} />}
 

@@ -1,10 +1,9 @@
 "use client";
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { ACTIVITY_CARD_CLASS } from "../_components/activity-canvas";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { type ActivityCheckedProps } from "../activity-renderer";
 import { type RandomSimulationMode } from "./random-simulation-mode";
 import { useSamplingFormat } from "./use-sampling-format";
 
@@ -13,7 +12,7 @@ type Content = RandomSimulationMode<"sampling">["content"];
 const PERCENT = 100;
 const MIDDLE_95 = 1.96;
 
-export function SamplingExpectedSpread({ content }: { content: Content }) {
+function SamplingExpectedSpread({ content }: { content: Content }) {
   const t = useExtracted();
   const format = useFormatNumber();
   const { fields } = content;
@@ -29,8 +28,8 @@ export function SamplingExpectedSpread({ content }: { content: Content }) {
   }));
 
   return (
-    <div className={cn(ACTIVITY_CARD_CLASS, "flex flex-col gap-2 text-sm")}>
-      <p className="font-medium">{t("What the math says")}</p>
+    <div className="flex flex-col gap-2 text-sm" data-slot="activity-explain">
+      <p className="text-muted-foreground font-medium">{t("What the math says")}</p>
 
       <ul className="flex flex-col gap-1 tabular-nums">
         {margins.map((item) => (
@@ -52,4 +51,13 @@ export function SamplingExpectedSpread({ content }: { content: Content }) {
       )}
     </div>
   );
+}
+
+/** The margin the math expects at each sample size, beside the ones the runs gave. */
+export function RandomSimulationExplain({ content }: ActivityCheckedProps<"randomSimulation">) {
+  const { fields } = content;
+
+  return fields.mode === "sampling" ? (
+    <SamplingExpectedSpread content={{ ...content, fields }} />
+  ) : null;
 }

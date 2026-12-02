@@ -8,7 +8,10 @@ import { useExtracted } from "next-intl";
 import { DiffLines } from "../../_components/diff-lines";
 import { StepCard, StepTitle } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ItemLine } from "../../questions/item-text";
+import { ResultStory } from "../../session/story/result-story";
+import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { EarnedStep, StarsStep } from "./call-stars-step";
@@ -167,16 +170,17 @@ function ImproveStep({
 }
 
 export function ConversationResult({
-  ceremony,
+  buddy,
   conversation,
-  dayMoment,
+  earned,
   exitHref,
   nextHref,
   result,
 }: {
-  ceremony?: StepsItem["moment"];
+  buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
+  /** What the call earned, one screen each after its result. */
+  earned: readonly StoryBeat[];
   exitHref: string;
   nextHref: string;
   result: Result;
@@ -194,13 +198,10 @@ export function ConversationResult({
   const wentWellTitle = t("What went well");
   const improveTitle = t("To improve");
 
-  const earned = result.brainPower > 0;
-
   const steps = [
     {
-      content: <StarsStep conversation={conversation} dayMoment={dayMoment} result={result} />,
+      content: <StarsStep conversation={conversation} result={result} />,
       id: "stars",
-      moment: earned ? undefined : ceremony,
       title: null,
     },
     wentWell && {
@@ -217,10 +218,9 @@ export function ConversationResult({
       id: "improve",
       title: improveTitle,
     },
-    earned && {
+    result.brainPower > 0 && {
       content: <EarnedStep brainPower={result.brainPower} />,
       id: "earned",
-      moment: ceremony,
       title: null,
     },
   ].filter((item) => item !== false);
@@ -228,15 +228,22 @@ export function ConversationResult({
   const items: StepsItem[] = steps.map((step, index) => ({
     content: step.content,
     id: step.id,
-    moment: "moment" in step ? step.moment : undefined,
     nextLabel: steps[index + 1]?.title ?? undefined,
   }));
 
+  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
+
   return (
-    <Steps
-      exitHref={exitHref}
-      finalAction={<TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>}
-      items={items}
-    />
+    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={exitHref}
+          finalAction={page.next ?? wayOn}
+          items={items}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }

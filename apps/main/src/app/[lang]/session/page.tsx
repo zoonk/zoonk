@@ -90,7 +90,9 @@ async function NextStepView({
   const notWritten = getNotWritten({ lesson, step, ...screen });
 
   const waitedId =
-    lesson !== "ready" && !notWritten && step.kind === "learn" ? step.lessonId : null;
+    lesson !== "ready" && !notWritten && !facts.held && step.kind === "learn"
+      ? step.lessonId
+      : null;
 
   // The card is optional: a deck that can't be read leaves the wait without it.
   const [{ data: warmUp }, waited, readAt, told, buddy] = await Promise.all([
@@ -105,7 +107,8 @@ async function NextStepView({
     <SessionMain>
       <ReadAgainAtDayEnd dayEndsAt={day.dayEndsAt} readAt={readAt} />
       <SessionNextStopClient
-        alternative={lesson === "ready" ? null : alternative}
+        alternative={lesson === "ready" && !facts.held ? null : alternative}
+        availability={facts.held}
         buddy={buddy}
         day={day}
         generationId={getAskedRunId({ request: screen.request, step })}

@@ -3,7 +3,6 @@
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useMemo, useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type MomentCeremony } from "../session/moment-ceremony";
 import { type CheckpointHrefs, CheckpointProvider } from "./checkpoint-context";
 import { type CheckpointAnswer } from "./checkpoint-duel-state";
 import { CheckpointDuelView } from "./checkpoint-duel-view";
@@ -39,14 +38,12 @@ export function CheckpointScreen({
   buddy,
   checkpoint,
   hrefs,
-  renderCeremony,
   soundsEnabled,
 }: {
   actions: CheckpointActions;
   buddy?: LearnBuddy | null;
   checkpoint: CheckpointView;
   hrefs: CheckpointHrefs;
-  renderCeremony?: MomentCeremony;
   soundsEnabled: boolean;
 }) {
   const given = useAnswersGiven(actions);
@@ -54,15 +51,7 @@ export function CheckpointScreen({
 
   return (
     <CheckpointProvider
-      value={{
-        answersGiven: given.answersGiven,
-        buddy,
-        checkpoint,
-        duel,
-        hrefs,
-        renderCeremony,
-        soundsEnabled,
-      }}
+      value={{ answersGiven: given.answersGiven, buddy, checkpoint, duel, hrefs, soundsEnabled }}
     >
       {duel.state.phase === "duel" ? <CheckpointDuelView /> : <CheckpointResultView />}
     </CheckpointProvider>

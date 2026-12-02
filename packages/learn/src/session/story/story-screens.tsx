@@ -15,7 +15,7 @@ import { type DuelRematch, DuelShowdown } from "../../checkpoints/duel-showdown"
 import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { type StoryBeat } from "./story-beats";
 import { StageBurst } from "./story-burst";
-import { StageCertificate, useCertificateWords } from "./story-certificate";
+import { StageCertificate, useCertificateTitle } from "./story-certificate";
 import { StageChapter } from "./story-chapter";
 import { DoneScreen, STORY_BUDDY_CLASS } from "./story-done";
 import { MissionsBeat } from "./story-missions";
@@ -112,15 +112,14 @@ function MilestoneScreen({
 }
 
 function CertificateScreen({ arrives, facts }: { arrives: boolean; facts: OwnedCertificateFacts }) {
-  const words = useCertificateWords(facts);
+  const title = useCertificateTitle(facts);
 
   return (
     <>
       <StageObject>
         <StageCertificate arrives={arrives} facts={facts} />
       </StageObject>
-      <StageTitle>{words.title}</StageTitle>
-      <StageLabel>{words.label}</StageLabel>
+      <StageTitle>{title}</StageTitle>
     </>
   );
 }
@@ -147,7 +146,6 @@ function ChapterScreen({
         {goalId && (
           <div className="w-full text-left">
             <FinishedChapterMoment
-              bare
               chapter={{ chapterId: beat.chapterId, goalId, title: beat.title }}
             />
           </div>

@@ -15,11 +15,15 @@ import {
 } from "@zoonk/utils/localized-number";
 import { getUnitPosition } from "@zoonk/utils/math-answer";
 import { countDecimalPlaces } from "@zoonk/utils/rounded-answer";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
 import { LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
-import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
+import {
+  PlayerInteractionContext,
+  usePlayerAnswerFeel,
+  usePlayerInteractionState,
+} from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
@@ -149,11 +153,19 @@ export function ActivityStep({
 }: ActivityStepProps) {
   const labelId = useId();
   const interactionState = usePlayerInteractionState();
-  const { answersOnCanvas, badge } = activityRenderers[content.template];
+  const { arrives } = usePlayerAnswerFeel();
+  const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const display = getActivityRoundedAnswer(content);
   const places = display?.places ?? null;
   const expected = phase === "checked" ? getActivityExpected(content) : null;
   const badgeKind = badge(content);
+
+  useEffect(() => {
+    if (phase === "checked") {
+      loadExplain();
+    }
+  }, [loadExplain, phase]);
+
   const [canvasAsks, setCanvasAsks] = useState(false);
   const [canvasHasKeys, setCanvasHasKeys] = useState(false);
   const [typedValue, setTypedValue] = useState<number>();
@@ -203,7 +215,12 @@ export function ActivityStep({
 
       {picture}
 
-      <fieldset className="flex min-w-0 flex-col gap-2" disabled={isLocked} inert={isLocked}>
+      <fieldset
+        className="flex min-w-0 flex-col gap-2"
+        data-arrives={arrives && phase === "checked" ? "" : undefined}
+        disabled={isLocked}
+        inert={isLocked}
+      >
         {/* `inert` stops clicks but not the window-level keys a canvas listens to. */}
         <PlayerInteractionContext value={isLocked ? "paused" : interactionState}>
           <CanvasQuestionContext value={setCanvasAsks}>

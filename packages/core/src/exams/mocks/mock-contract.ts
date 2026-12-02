@@ -14,6 +14,7 @@ import { type MilestoneView, type MissionMomentView } from "../../sessions/compl
 import { type Reached } from "../../sessions/reached";
 import { type WritingNeedsChoice, writingNeedsChoiceSchema } from "../essays/writing-contract";
 import { type ExamDocument } from "../exam-document";
+import { IRT_SCORE_BOUNDS } from "../scoring/irt";
 import { type ExamMockSummary } from "../view/exam-view-contract";
 import {
   areaPointsShape,
@@ -114,11 +115,24 @@ export const mockTimeZoneInputSchema = z
 
 export type MockTimeZoneInput = z.infer<typeof mockTimeZoneInputSchema>;
 
+const irtScaleSchema = z
+  .object({ max: z.number(), min: z.number() })
+  .meta({ description: "Bounds of the scale for the estimated score" });
+
+const irtRangeSchema = z.object({
+  high: z.number(),
+  low: z.number(),
+  scale: irtScaleSchema,
+  score: z.number(),
+});
+
+const overallIrtSchema = irtRangeSchema.extend({ se: z.number(), theta: z.number() });
+
 const areaResultSchema = z.object({
   correct: z.number(),
   name: z.string(),
   ...areaPointsShape,
-  score: z.object({ high: z.number(), low: z.number(), score: z.number() }).nullable(),
+  score: irtRangeSchema.nullable(),
   secondsPerQuestion: z.number(),
   targetSecondsPerQuestion: z.number().nullable(),
   total: z.int(),
@@ -154,15 +168,7 @@ export const mockResultSchema = z
       .object({ easyWrong: z.int(), hardRight: z.int(), isCoherent: z.boolean() })
       .nullable(),
     correct: z.number(),
-    irt: z
-      .object({
-        high: z.number(),
-        low: z.number(),
-        score: z.number(),
-        se: z.number(),
-        theta: z.number(),
-      })
-      .nullable(),
+    irt: overallIrtSchema.nullable(),
     minutesUsed: z.number(),
     movedTopics: z
       .array(z.string())
@@ -201,6 +207,17 @@ export const mockResultSchema = z
   .meta({ id: "MockResult" });
 
 export type MockResult = z.infer<typeof mockResultSchema>;
+
+const storedScale = { scale: irtScaleSchema.default(IRT_SCORE_BOUNDS) };
+
+const storedMockResultSchema = mockResultSchema.extend({
+  areas: z.array(areaResultSchema.extend({ score: irtRangeSchema.extend(storedScale).nullable() })),
+  irt: overallIrtSchema.extend(storedScale).nullable(),
+});
+
+export function readStoredMockResult(value: unknown): MockResult | null {
+  return storedMockResultSchema.safeParse(value).data ?? null;
+}
 
 /** The subjects the result names, each only where its numbers stand clear of every other subject's. */
 export type MockVerdict = { strongest: string | null; weakest: string | null };

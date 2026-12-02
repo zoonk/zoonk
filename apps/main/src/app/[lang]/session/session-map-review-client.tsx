@@ -48,7 +48,11 @@ export function SessionMapReviewClient({
   return (
     <TaskStudyBlockSkip
       block={block}
-      offer={toStudyBlockSkip(block, { goalId, localDate: session.localDate })}
+      offer={toStudyBlockSkip(block, {
+        goalId,
+        localDate: session.localDate,
+        sessionId: session.id,
+      })}
     >
       <MapReview
         actions={{

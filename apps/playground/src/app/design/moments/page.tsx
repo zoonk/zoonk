@@ -5,13 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import Link from "next/link";
 import { DocHeader, DocRules, DocSection, Specimen, renderCode } from "../_components/doc";
 import { MotionSpecimen } from "../_components/motion-specimen";
-import {
-  MissionDoneSpecimen,
-  MockEndSpecimen,
-  ReachedSpecimen,
-  TaskEndSpecimen,
-} from "./celebration-specimens";
-import { CeremonySpecimen } from "./ceremony-specimen";
+import { MissionDoneSpecimen, MockEndSpecimen, TaskEndSpecimen } from "./celebration-specimens";
 import { MissionsSpecimen } from "./missions-specimen";
 
 export const metadata: Metadata = { title: "Special moments" };
@@ -39,12 +33,10 @@ function ShowdownSpecimen() {
 }
 
 const SPECIMENS: Record<string, { Example: () => React.ReactNode; replays: boolean }> = {
-  ceremony: { Example: CeremonySpecimen, replays: false },
   challenge: { Example: ShowdownSpecimen, replays: false },
   mission: { Example: MissionDoneSpecimen, replays: true },
   missions: { Example: MissionsSpecimen, replays: true },
   mock: { Example: MockEndSpecimen, replays: true },
-  reached: { Example: ReachedSpecimen, replays: true },
   "task-end": { Example: TaskEndSpecimen, replays: true },
 };
 

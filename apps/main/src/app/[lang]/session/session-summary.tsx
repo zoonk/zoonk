@@ -6,7 +6,7 @@ import { type StudySession } from "@zoonk/learn/session/session-types";
 import { SessionNotFound } from "./session-not-found";
 import { SessionSummaryClient } from "./session-summary-client";
 
-export type SessionFacts = Pick<SessionPageView, "goal" | "localDate" | "userId">;
+export type SessionFacts = Pick<SessionPageView, "goal" | "held" | "localDate" | "userId">;
 
 export async function SessionSummaryView({
   facts,

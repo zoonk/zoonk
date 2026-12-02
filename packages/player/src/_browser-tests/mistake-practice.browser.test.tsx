@@ -405,6 +405,7 @@ const SUMMARY = {
   correct: 0,
   hasMorePractice: false,
   missionMoment: null,
+  queue: null,
   reached: { energy: null, level: null },
   seconds: 30,
   story: {

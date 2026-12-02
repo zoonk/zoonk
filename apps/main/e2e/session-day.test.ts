@@ -471,7 +471,6 @@ test.describe("Today's session", () => {
 
     await page.getByRole("link", { name: "Finish" }).click();
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("listitem").filter({ hasText: "Review, done" })).toBeVisible();
 
     await page
       .getByRole("button", { name: /^Continue/u })

@@ -1,7 +1,6 @@
 "use client";
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
-import { IRT_SCALE } from "@zoonk/core/exams/scoring/irt";
 import {
   Collapsible,
   CollapsibleContent,
@@ -108,8 +107,8 @@ function AreaFacts({ area, subject }: { area: Area; subject: Subject }) {
           className="w-20 shrink-0 sm:w-36"
           high={area.score.high}
           low={area.score.low}
-          max={IRT_SCALE.max}
-          min={IRT_SCALE.min}
+          max={area.score.scale.max}
+          min={area.score.scale.min}
         />
       )}
       <span className="w-[8ch] shrink-0 text-right font-mono text-xs tabular-nums">

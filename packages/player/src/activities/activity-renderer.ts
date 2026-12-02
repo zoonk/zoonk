@@ -31,6 +31,19 @@ export type AnyActivityRendererProps = ActivityRendererSharedProps & {
   content: ActivityStepContent;
 };
 
+/** A checked activity as Explain's panel reads it. */
+export type ActivityCheckedProps<TId extends ActivityTemplateId> = {
+  answer: ActivityAnswer | null;
+  content: ActivityContentFor<TId>;
+  isCorrect: boolean;
+};
+
+export type AnyActivityCheckedProps = {
+  answer: ActivityAnswer | null;
+  content: ActivityStepContent;
+  isCorrect: boolean;
+};
+
 export type ActivityStepProps = {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;

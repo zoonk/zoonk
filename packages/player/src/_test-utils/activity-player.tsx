@@ -101,6 +101,16 @@ export async function expectVerdict(verdict: "Correct!" | "Not quite") {
     .toBeVisible();
 }
 
+/** Explain is where a checked board keeps its words: each reason, a worked answer, a note. */
+export async function openExplain() {
+  await page
+    .getByRole("region", { name: "Answer feedback" })
+    .getByRole("button", { name: "Explain" })
+    .click();
+
+  return page.getByRole("region", { name: "Explain" });
+}
+
 export async function press(key: string, times = 1) {
   for (const _ of Array.from({ length: times })) {
     // oxlint-disable-next-line no-await-in-loop -- Each key press lands in turn.

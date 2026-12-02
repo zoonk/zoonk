@@ -7,8 +7,7 @@ import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
 import { useTaskAsideShown } from "../_components/task-header";
 import { useLearnAnalytics } from "../learn-context";
-import { DayMoment } from "../session/day-moment";
-import { getCeremonyMoment } from "../session/moment-ceremony";
+import { ResultStory } from "../session/story/result-story";
 import { SessionStory } from "../session/story/session-story";
 import { Story } from "../session/story/story";
 import { type StoryBeat, getBlockStoryBeats } from "../session/story/story-beats";
@@ -29,28 +28,11 @@ import {
 } from "./use-checkpoint-outcome";
 import { useIsDuel } from "./use-duel-count";
 
-function getDayMomentFacts(completion: StudyBlockCompletionView) {
-  return {
-    ceremony: completion.ceremony,
-    missionMoment: {
-      completed: completion.completedMissions,
-      fullMeal: completion.fullMeal,
-      missions: completion.missions,
-    },
-    reached: completion.reached,
-  };
-}
-
-function EarnedMoment() {
-  const { buddy, duel } = useCheckpointScreen();
-  const { completion } = duel.state;
-
-  return completion ? <DayMoment buddy={buddy} {...getDayMomentFacts(completion)} /> : null;
-}
-
-function useEarnedCeremony() {
-  const { duel, renderCeremony } = useCheckpointScreen();
-  return getCeremonyMoment({ moments: duel.state.completion ?? null, render: renderCeremony });
+/** The page says what Done would, so what the questions earned starts after it. */
+function getEarned(completion: StudyBlockCompletionView): StoryBeat[] {
+  return getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }).filter(
+    (beat) => beat.kind !== "done",
+  );
 }
 
 function ContinueLink() {
@@ -75,10 +57,14 @@ function PlainScore() {
   );
 }
 
-/** A set of questions with no duel ends as any task does; one whose questions were removed has no verdict. */
+/**
+ * A set of questions with no duel ends on its score, then what it earned and the day's next stop;
+ * one whose questions were removed has no verdict.
+ */
 function PlainResult() {
   const t = useExtracted();
-  const { hrefs } = useCheckpointScreen();
+  const { buddy, duel, hrefs } = useCheckpointScreen();
+  const { completion } = duel.state;
   const outcome = useCheckpointOutcome();
   const reviewed = useReviewedAnswers();
   // The answers sit under the outcome where the aside shows, and in a sheet on a phone. Only a
@@ -86,30 +72,42 @@ function PlainResult() {
   const docked = useTaskAsideShown();
   const hasReview = reviewed.length > 0;
 
+  const wayOn = <ContinueLink />;
+
   return (
-    <Steps
+    <ResultStory
+      buddy={buddy}
+      earned={completion ? getEarned(completion) : []}
       exitHref={hrefs.exit}
-      finalAction={<ContinueLink />}
-      items={[
-        {
-          action: hasReview && !docked ? <CheckpointReviewDrawer /> : null,
-          content: outcome ? (
-            <StepCard className="gap-6">
-              <StepHeader>
-                <StepTitle>{t("Challenge done")}</StepTitle>
-                <PlainScore />
-              </StepHeader>
-              <EarnedMoment />
-              {hasReview && docked && <CheckpointReviewSection />}
-            </StepCard>
-          ) : (
-            <NoVerdictStep />
-          ),
-          id: "outcome",
-          moment: useEarnedCeremony(),
-        },
-      ]}
-    />
+      moment={completion ?? undefined}
+      wayOn={wayOn}
+    >
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={hrefs.exit}
+          finalAction={page.next ?? wayOn}
+          items={[
+            {
+              action: hasReview && !docked ? <CheckpointReviewDrawer /> : null,
+              content: outcome ? (
+                <StepCard className="gap-6">
+                  <StepHeader>
+                    <StepTitle>{t("Challenge done")}</StepTitle>
+                    <PlainScore />
+                  </StepHeader>
+                  {hasReview && docked && <CheckpointReviewSection />}
+                </StepCard>
+              ) : (
+                <NoVerdictStep />
+              ),
+              id: "outcome",
+            },
+          ]}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }
 

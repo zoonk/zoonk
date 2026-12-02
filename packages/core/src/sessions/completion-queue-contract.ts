@@ -78,6 +78,7 @@ export type StudyCompletionQueue = {
   deferredLessonsCount: number;
   sessionId: string;
   goalId: string | null;
+  localDate: string;
   finishedChapterId: string | null;
   next: {
     availability?: NextStartAvailability;
@@ -85,30 +86,48 @@ export type StudyCompletionQueue = {
     target: { blockId: string; kind: "block" };
     opensInPlayer: boolean;
   } | null;
+  nextBlockId: string | null;
+  sessionBar: { completed: number; total: number };
+  sessionCompleted: boolean;
 };
 
-export const studyCompletionQueueShape = {
-  blocks: z
-    .array(studyBlockSchema)
-    .meta({
+export const studyCompletionQueueSchema = z
+  .object({
+    blocks: z
+      .array(studyBlockSchema)
+      .meta({
+        description:
+          "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time.",
+      }),
+    dayProgress: studyDayProgressSchema,
+    deferredLessonsCount: countSchema.meta({
       description:
-        "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time.",
+        "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved.",
     }),
-  dayProgress: studyDayProgressSchema,
-  deferredLessonsCount: countSchema.meta({
-    description:
-      "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved.",
-  }),
-  finishedChapterId: uuidSchema().nullable(),
-  goalId: uuidSchema().nullable(),
-  minutes: sessionMinutesSchema,
-  next: z
-    .object({
-      availability: nextStartAvailabilitySchema.optional(),
-      block: studyBlockSchema,
-      opensInPlayer: z.boolean(),
-      target: openStudyBlockInputSchema.shape.target.options[1],
-    })
-    .nullable(),
-  sessionId: uuidSchema(),
-};
+    finishedChapterId: uuidSchema().nullable(),
+    goalId: uuidSchema().nullable(),
+    localDate: z.iso.date().meta({ description: "The saved session's learner-local calendar day" }),
+    minutes: sessionMinutesSchema,
+    next: z
+      .object({
+        availability: nextStartAvailabilitySchema.optional(),
+        block: studyBlockSchema,
+        opensInPlayer: z.boolean(),
+        target: openStudyBlockInputSchema.shape.target.options[1],
+      })
+      .nullable(),
+    nextBlockId: uuidSchema().nullable(),
+    sessionBar: z
+      .object({ completed: countSchema, total: countSchema })
+      .meta({
+        description: "Completed day blocks and total day blocks not skipped, excluding extra work.",
+      }),
+    sessionCompleted: z
+      .boolean()
+      .meta({
+        description:
+          "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete.",
+      }),
+    sessionId: uuidSchema(),
+  })
+  .meta({ id: "StudyCompletionQueue" });

@@ -1,9 +1,9 @@
 "use client";
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
-import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,9 +14,10 @@ import {
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type TrackEvent, hasShownGuess } from "./timeline-event-card";
 import { TimelineGaps } from "./timeline-gaps";
-import { placedOrder, snapYear, yearLabel, yearStep } from "./timeline-scale";
+import { placedOrder, snapYear, yearStep } from "./timeline-scale";
 import { TimelineTrack } from "./timeline-track";
 import { TimelineTray } from "./timeline-tray";
+import { useFormatYear } from "./use-format-year";
 import { useTimelineAxis } from "./use-timeline-axis";
 
 type TimelineProps = ActivityRendererProps<"timeline">;
@@ -27,26 +28,6 @@ const CHARACTER_WIDTH = 7.2;
 const CARD_CHROME = 150;
 const LINE_HEIGHT = 20;
 const CARD_BASE = 34;
-const NO_BREAK_SPACE = "\u00A0";
-
-function useFormatYear(start: number) {
-  const t = useExtracted();
-  const format = useFormatNumber();
-
-  function written(year: number): string {
-    const label = yearLabel(year, { start });
-    const value = format(label.year, { grouping: false });
-
-    if (label.era === "bce") {
-      return t("{year} BCE", { year: value });
-    }
-
-    return label.era === "ce" ? t("{year} CE", { year: value }) : value;
-  }
-
-  // A year and its era wrap as one word.
-  return (year: number) => written(year).replaceAll(" ", NO_BREAK_SPACE);
-}
 
 function cardGap(labels: readonly string[], width: number): number {
   const longest = Math.max(...labels.map((label) => label.length), 1);
@@ -279,30 +260,38 @@ function TimelineQuestion({
         />
       </div>
 
-      {!isChecked && trayEvent && (
-        <TimelineTray
-          label={trayEvent.label}
-          onDragEnd={() => setDragId(null)}
-          onDragMove={(point) => {
-            const target = yearAt(point);
-            place(trayEvent.id, target?.inside ? target.year : null);
-          }}
-          onDragStart={() => setDragId(trayEvent.id)}
-          onPlace={() => {
-            place(trayEvent.id, snapYear((fields.start + fields.end) / 2, fields));
-            setFocusId(trayEvent.id);
-          }}
-        />
+      {/* Checked, what was under the line keeps its room, so the line and the page hold still. */}
+      {trayEvent && (
+        <div className={cn(isChecked && "invisible")} inert={isChecked}>
+          <TimelineTray
+            label={trayEvent.label}
+            onDragEnd={() => setDragId(null)}
+            onDragMove={(point) => {
+              const target = yearAt(point);
+              place(trayEvent.id, target?.inside ? target.year : null);
+            }}
+            onDragStart={() => setDragId(trayEvent.id)}
+            onPlace={() => {
+              place(trayEvent.id, snapYear((fields.start + fields.end) / 2, fields));
+              setFocusId(trayEvent.id);
+            }}
+          />
+        </div>
       )}
 
-      {check.kind === "choice" && !showTruth && unplaced.length === 0 && (
-        <Button className="self-start" onClick={() => setIsRevealed(true)} variant="outline">
+      {check.kind === "choice" && !isRevealed && unplaced.length === 0 && (
+        <Button
+          className={cn("self-start", isChecked && "invisible")}
+          disabled={isChecked}
+          onClick={() => setIsRevealed(true)}
+          variant="outline"
+        >
           {t("Show the real dates")}
         </Button>
       )}
 
       <div aria-live="polite">
-        {showTruth && (
+        {isRevealed && (
           <TimelineGaps anchors={fields.anchors} events={fields.events} formatYear={formatYear} />
         )}
       </div>

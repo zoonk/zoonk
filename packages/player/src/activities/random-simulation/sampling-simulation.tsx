@@ -26,7 +26,6 @@ import {
   valueDigits,
 } from "./sampling";
 import { SamplingChart } from "./sampling-chart";
-import { SamplingExpectedSpread } from "./sampling-expected-spread";
 import { useSamplingFormat } from "./use-sampling-format";
 
 type SamplingProps = RandomSimulationMode<"sampling">;
@@ -207,8 +206,6 @@ export function SamplingSimulation({ content, labelId, phase }: SamplingProps) {
           {t("Run again")}
         </Button>
       </div>
-
-      {isChecked && <SamplingExpectedSpread content={content} />}
 
       <ActivityTextAlternative>{summary}</ActivityTextAlternative>
     </ActivityCanvas>

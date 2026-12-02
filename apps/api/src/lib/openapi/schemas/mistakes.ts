@@ -5,6 +5,7 @@ import {
   activityBrainPowerSchema,
   missionMomentSchema,
 } from "@zoonk/core/sessions/completion-contract";
+import { studyCompletionQueueSchema } from "@zoonk/core/sessions/completion-queue-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
@@ -155,6 +156,12 @@ export const mistakePracticeCompletionSchema = z
           "After the run ends, a playable mistake from an earlier local day remains open in its scope. Always false for day blocks.",
       }),
     missionMoment: missionMomentSchema.nullable(),
+    queue: studyCompletionQueueSchema
+      .nullable()
+      .meta({
+        description:
+          "The saved day's queue after the practice block completes. Null for practice outside the day or while the block is unfinished.",
+      }),
     seconds: z.number().int().min(0).meta({ description: "Learning time the run added to today" }),
     story: completionStorySchema,
     total: z.number().int().min(0).meta({ description: "Answers the run counted" }),
