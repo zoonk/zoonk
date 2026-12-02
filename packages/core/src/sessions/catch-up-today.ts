@@ -1,5 +1,6 @@
 import "server-only";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { withCappedNext } from "./_utils/capped-next";
 import { loadLaterCatchUp } from "./_utils/catch-up";
 import { withSessionAppendLock } from "./_utils/extra-blocks";
 import { loadStudySessionView } from "./_utils/load-session-view";
@@ -83,8 +84,7 @@ export async function catchUpToday({
     return fresh;
   }
 
-  return {
-    session: await loadStudySessionView({ session: fresh.session, timeZone, userId }),
-    status: "ready",
-  };
+  const view = await loadStudySessionView({ session: fresh.session, timeZone, userId });
+  const { view: session } = await withCappedNext({ userId, view });
+  return { session, status: "ready" };
 }

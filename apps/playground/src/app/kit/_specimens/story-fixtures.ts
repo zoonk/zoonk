@@ -147,6 +147,7 @@ export function moment({
     finishedChapterId: null,
     fullMeal: { bonus: 20, paid: false },
     goalId: GOAL_ID,
+    held: null,
     localDate: "2026-09-30",
     milestones: [],
     minutes: { dailyGoal: 25, done: 9, left: 16, planned: 25 },
