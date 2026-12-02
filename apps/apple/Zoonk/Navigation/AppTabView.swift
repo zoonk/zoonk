@@ -226,7 +226,7 @@ struct AppSheetView: View {
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .makeRoom(let waitingGoal):
-        MakeRoomSheet(waitingGoal: waitingGoal)
+        WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .mockSchedule(let itemId, let today):
         MockScheduleSheet(planItemId: itemId, today: today)
       case .signIn:
