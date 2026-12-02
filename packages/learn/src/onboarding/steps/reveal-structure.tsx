@@ -137,7 +137,7 @@ function RevealPath() {
 
   return (
     <PageSection aria-labelledby={titleId} data-slot="reveal-structure">
-      <PageSectionHeader>
+      <PageSectionHeader className="sr-only">
         <PageSectionTitle id={titleId}>{t("Your path")}</PageSectionTitle>
       </PageSectionHeader>
 
