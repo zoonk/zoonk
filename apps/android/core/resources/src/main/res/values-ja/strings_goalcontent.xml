@@ -12,7 +12,6 @@
   "goalcontent_chapters_done": "18c5d6a8070f19aa666556227d2c1966ae84168627ebe6f477f243959ac96180",
   "goalcontent_chapters_known_after_done": "27a9b860bb9ba6fe1031b8a0f0cb3daebb31ef0382743b4ca000a4854a49a703",
   "goalcontent_continue": "47a053d13a3f8b8198e416ba888f0fae45ea8c47bae47fee8668bc42f0fe2607",
-  "goalcontent_count_of": "089e55c9fd09563a6543ab97ae89e19fdee15f73a25ab6e86ba73125269c2198",
   "goalcontent_course_weights_even": "524570ab35ce25f8eb4b80afb88dfd43fef37b47018b869ff02d198c0fad49ee",
   "goalcontent_course_weights_heavier": "90989014b3307a182505b6144ad9032de6ac3ae83c7aab6d6d01466039739f38",
   "goalcontent_covers": "aa08bd763893dd7034f83de82845c0c957e12045c291be18da9c9302b8e68e7d",
@@ -43,7 +42,6 @@
   "goalcontent_practice_chapter": "5216b7c2acf39bb89e6d4427d3ed9052de213825df9afafc23647cce0783c694",
   "goalcontent_practice_failed": "40dbe1b12f4656211d12dde576755ad0da328622bb520a123ffea6d3750eff85",
   "goalcontent_practice_nothing": "0f12a32e2a68ed66cb6dcec748d8c3c36968ca27cad8bf6c4f872ef9cf77159b",
-  "goalcontent_progress": "0094243557a14063d901db0e725b22b338a35592a50d2e25481a46e01ec90c19",
   "goalcontent_question_count": "5cf58bfd01a5ec38507ea4f9b32348a1e4a3ecae9bb4d2e207a4e3bbffecf5b9",
   "goalcontent_questions": "35738415ade61cacc6c1c5ca3769ee757dd04739b974d08a84722278b951ea18",
   "goalcontent_questions_source_edition": "29bd875c420d81d42e50bb9f5770525adcda8c0737d013fc179eec636bc0dbfd",
@@ -107,8 +105,6 @@
     <plurals name="goalcontent_skill_count">
         <item quantity="other">%dスキル</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s / %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="other">%1$s／%2$dトピック</item>
@@ -214,7 +210,6 @@
     <string name="goalcontent_matrix_title">問題で問われる力</string>
     <string name="goalcontent_see_all">すべて見る（%1$s）</string>
     <string name="goalcontent_chapter_number">第%1$s章</string>
-    <string name="goalcontent_progress">進み具合</string>
     <string name="goalcontent_practice">演習</string>
     <string name="goalcontent_practice_chapter">この章を練習する</string>
     <string name="goalcontent_practice_nothing">この章にはまだ練習する内容がありません。</string>

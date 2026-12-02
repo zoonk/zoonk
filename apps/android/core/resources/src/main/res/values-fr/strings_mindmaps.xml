@@ -50,7 +50,6 @@
   "mindmaps_review_empty": "d63faf8b2c05f23284fbdf7db22cc279bf7d507d097276ee3cd832a4b20c08b7",
   "mindmaps_review_offer": "3ff67bd0e00e5d4c90cababefe0a07c52da13975c916a4c189324b71bc697964",
   "mindmaps_review_progress": "659cdfc6e17aaa330ad75e8725ef134f391c093397d4a4a2f88dfba42dc6e236",
-  "mindmaps_row_description": "443d623d0605411026499d81dce5bdd697ba69bf13f1550d27e2e641c54d54f3",
   "mindmaps_row_description_finish": "729a2ad945578edcaa26ddea344723e9c14993fdac0f75082c984b8ab8ff5eab",
   "mindmaps_row_title": "9646c5603d66f99b8c793ae7c246bd115d30af4ffdb4af7259231cf12d14ac88",
   "mindmaps_save": "4abdff6818189cf654674ff11057a0d6d4a0f68cf5afe20a1ffed5fe2a30bc27",
@@ -118,8 +117,6 @@
     <string name="mindmaps_as_text">En texte</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Carte mentale</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">Ses idées principales en une image</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">Une carte mentale de ses idées principales</string>
     <!-- A mind map whose picture failed, so it opens as text. -->

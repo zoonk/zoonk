@@ -77,6 +77,8 @@
     <string name="conversation_taken_over">It ended when you started another call.</string>
     <string name="conversation_ended">Start a new call to keep practicing.</string>
     <string name="conversation_paused_title">Calls are paused</string>
+    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <string name="conversation_row_paused">Paused</string>
     <string name="conversation_paused">It\'s the same for everyone right now. Try again later.</string>
     <string name="conversation_in_progress_title">You\'re in another call</string>
     <string name="conversation_in_progress">That call is open on another device or in your browser. Starting this one ends it without feedback.</string>

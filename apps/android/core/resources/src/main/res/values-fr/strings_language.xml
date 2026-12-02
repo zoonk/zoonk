@@ -41,13 +41,10 @@
   "language_skill_writing": "361f95af933795021be5826548fcc023ece8495c818d766a973d0270119af14c",
   "language_unit_about": "3e925ccc1a4be8c42352272b42d4f5e1a810f29b68f81164ec4d3aba4d17bb33",
   "language_unit_continue": "74bde2162165d2a04bf413521d16c1221e5842388313f8e0900df657386f2fc3",
-  "language_unit_eyebrow": "ee6639202bab93e15db095d83e25d772af073f1408b36664bbee8562ef1ee11e",
   "language_unit_grammar_tips": "c3477d28abaf235c8e2e58e76f084a470db995d28f9dffe8f4a8a3c4255d3456",
-  "language_unit_lessons": "ca6b00794f0cc7657787344c163eba3b8f4f7f28cbfeba7d15e3620ed46b4d6f",
   "language_unit_mistakes": "5cc0f8f0d2318872674f72ef7a5ab449b7726b783fae9f9e6342f04a8dbbd443",
   "language_unit_objectives": "88cfbc0f2e7bcb37152dd425fee666509ddb9a036d8aafc425574691a8a7d45a",
   "language_unit_practice": "9f2ed822359c7494bf5e208420b9d12ee8106122f2c62f6eb207dc9b7ed08b54",
-  "language_unit_progress": "62c3348faaddfeae019b94daf83bbd76a0f557882cecb75c03044e101f39fc58",
   "language_unit_reference": "2e4f76af2695538b1745616f6beb7eb7ba1ea0c54e682e83337b0a7d22f28ca2",
   "language_unit_start": "7a7a5f63e3398ab5823f4e33a705a67ec81dd448c289e519a717f80653dc2761",
   "language_unit_summary": "e5b585fbb1cbc188aee67cf6c335f33c4987676ef71e5aeefc7b673e830d4a66",
@@ -56,18 +53,10 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Unité %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d leçon</item>
-        <item quantity="many">%d leçons</item>
-        <item quantity="other">%d leçons</item>
-    </plurals>
     <!-- How much of the unit is done, the unit being the subject: "33% done". -->
     <string name="language_unit_start">Commencer</string>
     <string name="language_unit_continue">Continuer</string>
     <string name="language_unit_objectives">À la fin de cette unité</string>
-    <string name="language_unit_progress">Progression</string>
     <string name="language_unit_practice">S’entraîner</string>
     <string name="language_unit_mistakes">Tes erreurs</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->

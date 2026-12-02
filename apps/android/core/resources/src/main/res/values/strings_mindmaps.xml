@@ -29,8 +29,6 @@
     <string name="mindmaps_as_text">As text</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Mind map</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">Its main ideas in one picture</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">A mind map of its main ideas</string>
     <!-- A mind map whose picture failed, so it opens as text. -->

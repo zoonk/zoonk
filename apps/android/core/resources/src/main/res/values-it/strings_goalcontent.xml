@@ -12,7 +12,6 @@
   "goalcontent_chapters_done": "041e1d881ce7ead501a575c690c15b3699734ccfe6ec539582baf18a6dd5d24d",
   "goalcontent_chapters_known_after_done": "c4eeef880a95d5596b7c083f6e178afa4d785b732ac9a90bb98c55f859f69457",
   "goalcontent_continue": "8bc34b2821680e952c832c4a22760b0f5100d96124ce76b533542ec60966e20b",
-  "goalcontent_count_of": "861e08969f8a6c2ed8ed0bf6949a98e09adde2ede3e36277bb47a10c2c18cb21",
   "goalcontent_course_weights_even": "4f2cd502ad39a93b721a6da28b0e67996f4b31bcde838c433838aea12fc14fef",
   "goalcontent_course_weights_heavier": "67ddc46130d1a5056cba120dd3c0147c967e4fd186ab4de0c7421468271a56a8",
   "goalcontent_covers": "5d1ab752263e07ae5bec65f39dd58a527a128d68f5f91778b8da952f0a4192a6",
@@ -43,7 +42,6 @@
   "goalcontent_practice_chapter": "9f989b4abdf7d005caeb5777db69798af289c554ec60d9372dc94f7fb5d0b572",
   "goalcontent_practice_failed": "002f86f2f074ae9c28821295d239c5e7e672733dbabb282cf65085f197939c15",
   "goalcontent_practice_nothing": "9c7a1ed37e21fd9dd122371f3a203838fc96fc804ee54e3aedf22adb9cfbca4a",
-  "goalcontent_progress": "c295556b181b4fb01a31a41adc0a239c6e021962d96bb80396ea30902a2fe5e1",
   "goalcontent_question_count": "f24a767d570e88f06adadae62edd0da4ecd48cee74639fb5594f3ef8215a4417",
   "goalcontent_questions": "0f3c03fa1399d583b4bf9ea3eca1492d6169a26c858f10affba3bbc4503f7873",
   "goalcontent_questions_source_edition": "2ab06282e7adf76088e85d1e315533a1bef16a933b87bfaa806fce573719b955",
@@ -115,8 +113,6 @@
         <item quantity="many">%d abilità</item>
         <item quantity="other">%d abilità</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s su %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="one">%1$s su %2$d argomento</item>
@@ -244,7 +240,6 @@
     <string name="goalcontent_matrix_title">Cosa richiedono le domande</string>
     <string name="goalcontent_see_all">Vedi tutti e %1$s</string>
     <string name="goalcontent_chapter_number">Capitolo %1$s</string>
-    <string name="goalcontent_progress">Progressi</string>
     <string name="goalcontent_practice">Esercitazione</string>
     <string name="goalcontent_practice_chapter">Esercitati su questo capitolo</string>
     <string name="goalcontent_practice_nothing">Non c’è ancora nulla su cui esercitarti in questo capitolo.</string>

@@ -45,10 +45,8 @@
   "lessons_anytime": "a3f05e6bd5dafb54a1857352f5fe3cd4ee625793d8feaa3992032caffe7d5bbc",
   "lessons_coming_up": "0dcf3928f1a962aac225e0c8977f917155119d09c88e11467b1d802562991d6a",
   "lessons_done": "c204e1138515aa81bf4b2e2f8ae448e04463ed9bbb5e167599c75f52276ab1eb",
-  "lessons_done_count": "a11a427930fb006080c8f691c235fd2a10fe9eb024c3ab2230a04964a8aba309",
   "lessons_in_your_plan": "d200949aaa76c23ded00bcf5150cc9f8e2471abb78e0cd4273058847b28bbe8e",
   "lessons_position": "7198dce563898a33097498e5eb6786e616bc3059eeb060b85556926f50c3cc7b",
-  "lessons_title": "d8a0b278abfea0934d7d994bed446a05daa688e24eac9b72e41e00bc17a48d1c",
   "lessons_up_next": "72e056ead6c233422447859dbdd8a75b06be1ad5b6d0f05ea550dcbfc681bf29",
   "list_row_states": "f35da9366135509be78b27bf2e73a8f834eb698f160ede3613e53757269eb646",
   "load_failed_description": "6bc84e598275583de274ed231df9e4490f2b76a741971930e26ab76967feae47",
@@ -76,8 +74,6 @@
   "suggestion_save_failed": "8dd207612bb75af9bfd2bb062a4f24e8dd6206bb806ea1b7fb1bac9e5ac42e67",
   "suggestion_view": "3f7028098dd17111109fd0e1edbf9177e13d02d8d65ebd9138f484d9726af686",
   "task_leave": "86d332b8b850e31ef494d50c10cb5342fb3d3d85c1bc141f9d43476de9e86e23",
-  "test_out_skip_chapter": "74c70c9cd318e1d801f48bb64b93400a6802e855ce1814a89383021b68952a86",
-  "test_out_skip_unit": "f946968cb640270fc24b0f2f701a28ef78f1b9fa1d6f0c2912e45d9db38a8b0f",
   "test_out_title": "8ada979f344dfbea5b536dcd5abffe62c028d0ac3348e9dc656d7f1ff59c6758",
   "web_page_unavailable": "8cec6e0bbdd4d2ecda7e5b4cf76c1fb1d6de484f451d5432042b124187594052",
   "weekend_time_differs": "127d17a6f60c5de51337b5a7f5e9c90f95dabd135320457fb38ea692879840e2",
@@ -150,12 +146,9 @@
     <string name="disclosure_collapsed">折りたたみ済み</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s：%2$s</string>
-    <string name="lessons_title">レッスン</string>
     <string name="lessons_in_your_plan">学習計画に含まれる</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">いつでも</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s / %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -165,8 +158,6 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">まとめ</string>
     <string name="test_out_title">すでに知っている内容ですか？</string>
-    <string name="test_out_skip_chapter">テストを受けて章をスキップする</string>
-    <string name="test_out_skip_unit">テストを受けてユニットをスキップする</string>
     <string name="not_found_title">ページが見つかりませんでした</string>
     <string name="not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
     <string name="not_found_go_home">今日</string>

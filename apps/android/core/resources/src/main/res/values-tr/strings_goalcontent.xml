@@ -12,7 +12,6 @@
   "goalcontent_chapters_done": "a482cca3e3628790437faf127ffd4abb81ff0eee6b0f4f3d11e7288ae03b0b31",
   "goalcontent_chapters_known_after_done": "d6a90b078ee558983c7cf278449029cb0e58f211c09422ebae5ba2c8ce4818f2",
   "goalcontent_continue": "5250aa8355addb0a0a6549feac1c6df40d3fa6a34b6e392699a52d8612ce9e70",
-  "goalcontent_count_of": "c7f9d6f1c2d1f93ec5fe2418eb7f983189281cabd0c899a48fac29d656c45200",
   "goalcontent_course_weights_even": "05fd6db7f742e1f4d191bb24656b59e3650ffca32840685592e3199e68d627f0",
   "goalcontent_course_weights_heavier": "aeb96f78ed3f5046b3e55cbba221a073497a3b51ef92e6f4c03dac76ebe7b777",
   "goalcontent_covers": "7e8c3365eb584146a5c65bf19290cd4a0b6b9333f480a51f263dad4cd542c8cd",
@@ -43,7 +42,6 @@
   "goalcontent_practice_chapter": "f89519e0918ebf4f2bb5abfb217a7d177bd083ba7012eb8d93278e7b51e1d030",
   "goalcontent_practice_failed": "c2b7dd93ba37a471553d231d4dc1909c550189f9d4f0d2542e694de3b08cb794",
   "goalcontent_practice_nothing": "d5cd6110edaa91eeab72c37ba4716055855823b82f6165de4bcad88ff178737c",
-  "goalcontent_progress": "370eee6fa346833cf94b212d9fc3ab2be242737d8ab8169612b78bf3c5f1afed",
   "goalcontent_question_count": "f672f348f2c59ad696ee3f4e96602b4a400286364d3657e6a0ab6296b964fdf9",
   "goalcontent_questions": "61a48d375e996ca9bb616d4670e99daa83f0cff07b0b1ff0a1ddc15f3c77699d",
   "goalcontent_questions_source_edition": "8ec5af33908d934a389e998b29eed3bed81b75ffc5b96b778435d2d31a7ac69a",
@@ -111,8 +109,6 @@
         <item quantity="one">%d beceri</item>
         <item quantity="other">%d beceri</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s / %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="one">%1$s / %2$d konu</item>
@@ -229,7 +225,6 @@
     <string name="goalcontent_matrix_title">Sorularda istenenler</string>
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>
     <string name="goalcontent_chapter_number">Ünite %1$s</string>
-    <string name="goalcontent_progress">İlerleme</string>
     <string name="goalcontent_practice">Alıştırma</string>
     <string name="goalcontent_practice_chapter">Bu ünitede alıştırma yap</string>
     <string name="goalcontent_practice_nothing">Bu ünitede henüz alıştırma yapabileceğin bir şey yok.</string>

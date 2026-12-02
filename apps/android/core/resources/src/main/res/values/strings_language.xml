@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Unit %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d lesson</item>
-        <item quantity="other">%d lessons</item>
-    </plurals>
-    <!-- How much of the unit is done, the unit being the subject: "33% done". -->
+    <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
+    <string name="language_unit_number">Unit %1$s</string>
     <string name="language_unit_start">Start</string>
     <string name="language_unit_continue">Continue</string>
     <string name="language_unit_objectives">By the end of this unit</string>
-    <string name="language_unit_progress">Progress</string>
     <string name="language_unit_practice">Practice</string>
     <string name="language_unit_practice_nothing">Nothing to practice in this unit yet.</string>
     <string name="language_unit_mistakes">Your mistakes</string>

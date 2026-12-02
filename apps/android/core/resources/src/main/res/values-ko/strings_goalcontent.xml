@@ -12,7 +12,6 @@
   "goalcontent_chapters_done": "ed652a313f150e55b2a24d49d6ba899daa0ce735c9121b51bb48fe5b35eefd4a",
   "goalcontent_chapters_known_after_done": "820ed1a5b299f019fa3411b3199c1868de12c85059cffc02fb384bea12bdb086",
   "goalcontent_continue": "60315fdd8feeeec5771cdc59881b02860a4797571625240cf363192cf7d39efa",
-  "goalcontent_count_of": "e65b1c7c19d47cbd8b709d8f6be11058805815cba2df46a612e851d25e22231a",
   "goalcontent_course_weights_even": "4ae031184f294c55a669aff4b2927c3b4c14334a0f685a1ca5c7828acbf8280b",
   "goalcontent_course_weights_heavier": "c2f62d923cf2fa5bb33d82365388cdeb77ea82e174306525a93ff5ee5ea03295",
   "goalcontent_covers": "81167a8b576af8e9eb87e31288411f3885f3ea07ab6d2485879f37caf4b7ad6c",
@@ -43,7 +42,6 @@
   "goalcontent_practice_chapter": "c6d8e264bb265a90217040f615a86113b8ac8ff7f2d9efdbd97fda71b9caf791",
   "goalcontent_practice_failed": "934e900513c34349efed492b739b98ea1e2bcdc2c75258bec3578661bb459260",
   "goalcontent_practice_nothing": "525c72f7e3263eefda8ff31c0770790c8b8b03d459cbc964c47b7f78fe4312e0",
-  "goalcontent_progress": "70c4ff37e037a19143796690dbd4a40d50b14539f8dab9195f7a98b484ccfe6a",
   "goalcontent_question_count": "a814932e3b8e9c087cb6d3867bd93e1e51d7f965aa4100242252c6a5659c5a89",
   "goalcontent_questions": "893cc946b28975739257552f1de4b9c66df7f5321d8ed790662fdd420aa2307c",
   "goalcontent_questions_source_edition": "2a9b51c6ad1a4bd5da315e0b4ed48ebd9110a04c7a9b854f948d30fa2da1dc97",
@@ -107,8 +105,6 @@
     <plurals name="goalcontent_skill_count">
         <item quantity="other">스킬 %d개</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s / %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="other">학습한 주제 %1$s개, 전체 %2$d개</item>
@@ -214,7 +210,6 @@
     <string name="goalcontent_matrix_title">문제에서 묻는 내용</string>
     <string name="goalcontent_see_all">%1$s개 모두 보기</string>
     <string name="goalcontent_chapter_number">챕터 %1$s</string>
-    <string name="goalcontent_progress">진도</string>
     <string name="goalcontent_practice">연습하기</string>
     <string name="goalcontent_practice_chapter">이 챕터 연습하기</string>
     <string name="goalcontent_practice_nothing">이 챕터에는 아직 연습할 내용이 없어요.</string>

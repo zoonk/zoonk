@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.language
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,6 +88,7 @@ import com.zoonk.android.ui.components.LessonPlan
 import com.zoonk.android.ui.components.LessonProgress
 import com.zoonk.android.ui.components.LessonSummaries
 import com.zoonk.android.ui.components.LessonSummary
+import com.zoonk.android.ui.components.LessonsMeter
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListedLesson
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -96,7 +99,6 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
-import com.zoonk.android.ui.components.TestOutScope
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -269,7 +271,6 @@ internal fun UnitPage(
                         .semantics { paneTitle = aboutLabel },
                     verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
                 ) {
-                    if (lessons.isNotEmpty()) UnitProgress(lessons.planLessons())
                     UnitPractice(unit, actions, practiceCall, expanded)
                     UnitReference(unit, expanded)
                 }
@@ -358,22 +359,30 @@ private fun UnitHero(
     unit: LanguageUnit,
     lessons: List<ListedLesson>,
 ) {
-    val locale = currentLocale()
     val info = unit.unit
-    val place =
-        info.position?.let { stringResource(R.string.language_unit_eyebrow, formatNumber(it.toDouble(), locale), info.levelRange) }
-            ?: info.levelRange
-    val facts =
-        listOfNotNull(
-            place,
-            lessons.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.language_unit_lessons, it, it) },
-            lessons.sumOf { it.minutes }.takeIf { it > 0 }?.let { formatMinutes(it, locale) },
-        )
 
     DetailHero {
         Text(info.title, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
-        Facts(facts)
+        LessonsMeter(
+            lessons,
+            place = info.position?.let { stringResource(R.string.language_unit_number, formatNumber(it.toDouble(), currentLocale())) },
+            modifier = Modifier.padding(top = 12.dp),
+            chip = { LevelChip(info.levelRange) },
+        )
     }
+}
+
+/** Main's outline badge: the unit's levels, as the course names them. */
+@Composable
+private fun LevelChip(levels: String) {
+    Text(
+        levels,
+        Modifier
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        style = MaterialTheme.zoonkType.data,
+    )
 }
 
 @Composable
@@ -394,23 +403,6 @@ private fun UnitObjectives(
 }
 
 @Composable
-private fun UnitProgress(lessons: List<ListedLesson>) {
-    val locale = currentLocale()
-    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.language_unit_progress),
-            detail =
-                stringResource(
-                    R.string.lessons_done_count,
-                    formatNumber(lessons.count { it.done }.toDouble(), locale),
-                    formatNumber(lessons.size.toDouble(), locale),
-                ),
-        )
-        LessonProgress(lessons)
-    }
-}
-
-@Composable
 private fun UnitPractice(
     unit: LanguageUnit,
     actions: UnitActions,
@@ -421,7 +413,7 @@ private fun UnitPractice(
     val rows =
         buildList<@Composable () -> Unit> {
             add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.start, actions.open, state = practiceCall) }
-            if (unit.canTestOut) add { TestOutRow(TestOutScope.Unit, onOpen = { actions.open(AppRoute.TestOut(chapterId.toString())) }) }
+            if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId.toString())) }) }
             if (unit.mistakes.isNotEmpty()) {
                 add {
                     DisclosureRow(

@@ -41,13 +41,10 @@
   "language_skill_writing": "7c1f95f710f6d518090c7fafcecd9853af7f0e4cd12d1e53192565990f5930bf",
   "language_unit_about": "5926b7c928531d98b554d848eb0d61808590700b03c45bee11914a24b119d8c2",
   "language_unit_continue": "33b414d25098a64e666c0dece8d74819e557b8b1a0678b3f6e46f5ac7220ccfb",
-  "language_unit_eyebrow": "6d1a349d08d601e53c90e61f7a0a85d9cb51a1cfb75762119f84985ce436c58a",
   "language_unit_grammar_tips": "3dc1cc6b52ee8475b3028281d67556267c9e80052918607bf7c68428ab591b0c",
-  "language_unit_lessons": "1ff853a1daa5a427aa2f26f0a9e5771550c9c8e2fefa7b5117d8cd082292331e",
   "language_unit_mistakes": "c42900bc43f02d6ea6750f1197bd625e2e87a24c3494d079648e5bb36c61f045",
   "language_unit_objectives": "0f789a0d348f002a13e36bd6fb056309b69a3827329236db28d1cf9a6516a93f",
   "language_unit_practice": "87d6b414e2e2a1b424b632f5b33983226cf6aacfce6b5cd981f25df818310a27",
-  "language_unit_progress": "67ec5d7862ed71af359b835382951cd4fcead010bacb83c63a0f6bec74e5b1f1",
   "language_unit_reference": "16781c069827b3f4664810f08b8d8722ee3d59637f5b95077e0ea4a46590db1b",
   "language_unit_start": "9d4a092c1044c61d2d6bf4fcee09e4bc1ee3ad3cada44d3647b9fe417087e35c",
   "language_unit_summary": "e6e83ab1829699db5ea2500cadd154abfc050bedbcbdcc8d8085c2226db675dd",
@@ -56,18 +53,10 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Unidad %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d lección</item>
-        <item quantity="many">%d lecciones</item>
-        <item quantity="other">%d lecciones</item>
-    </plurals>
     <!-- How much of the unit is done, the unit being the subject: "33% done". -->
     <string name="language_unit_start">Empezar</string>
     <string name="language_unit_continue">Continuar</string>
     <string name="language_unit_objectives">Al terminar esta unidad</string>
-    <string name="language_unit_progress">Progreso</string>
     <string name="language_unit_practice">Práctica</string>
     <string name="language_unit_mistakes">Tus errores</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->

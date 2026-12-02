@@ -41,13 +41,10 @@
   "language_skill_writing": "a69ec6108866703316e7eb2b197a5a1b0da25ee1dee7c47fb382ef4bd67a7a21",
   "language_unit_about": "206d860f7266ac8b89527bea711f2f9a972072f4f8b7c9e27c6ca830f6e418bd",
   "language_unit_continue": "52e48c19941addb535cb06c888d4069e41fa2cedb1c795eb98c39d8ff8344496",
-  "language_unit_eyebrow": "6d29a70f1f688dcd42808eaa05d1d7cc5181813b88c61a626cab614500fec34d",
   "language_unit_grammar_tips": "9a3999302c86b05ebe5017195d2b00eb593c9a07c391281d5ae993e4514a8009",
-  "language_unit_lessons": "616749498bc60c5f6b01cce121ce6d35ba62d2c6d8a7e3ae49f9128d9a44432b",
   "language_unit_mistakes": "8b451d252dcb0b370bb91dabf7ba6bbf04153784ca6686315b53e69ff4859d97",
   "language_unit_objectives": "4ec74803db15223ff606819e38682c16a62dc4bc98fd09563dfd388ac2743834",
   "language_unit_practice": "9ae98396d8412d23368887d843fcf7d54838e967a2bd8bb8d1201e4978aa9dc2",
-  "language_unit_progress": "b74d8770f7367691edba0059084014a0568a63f64f32cdbbf1552d7ced51861c",
   "language_unit_reference": "7f05fe741289a10e60c09cdd74153fc560a028ad0657a42c55817bb642a3d9da",
   "language_unit_start": "0f5ee7e3d45a2cf3513e13f2ed2fd7ad32c60e02f74e1ad743bb39bd6bcbe8c5",
   "language_unit_summary": "c3b4b4c40654e6ecce2d45131c6dbf6b7ccb151df0bd94faeb67c3133f3d5a3f",
@@ -56,16 +53,10 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">%1$s단원 · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="other">레슨 %d개</item>
-    </plurals>
     <!-- How much of the unit is done, the unit being the subject: "33% done". -->
     <string name="language_unit_start">시작하기</string>
     <string name="language_unit_continue">계속하기</string>
     <string name="language_unit_objectives">이 단원을 마치면</string>
-    <string name="language_unit_progress">진도</string>
     <string name="language_unit_practice">연습하기</string>
     <string name="language_unit_mistakes">내 실수</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->

@@ -41,13 +41,10 @@
   "language_skill_writing": "999f638a1720dcd0e23f6f50bae0cc5ca15f4ba4159039918f572fd60fde48e3",
   "language_unit_about": "1dfe91c8a0962b02a5ad45661a1bff444d97db699d360160fdf1999221571768",
   "language_unit_continue": "8b6515a1860b17c0d4a0c9adcc9f0a3becf82ceb068f4aa01afa36a44844877a",
-  "language_unit_eyebrow": "6a80647f81a7869e8ff5df72dc0fb8cab6665139636e4dba458cc5f65af0aeec",
   "language_unit_grammar_tips": "b522db455556f1b3e1859841e49a4937e1f7894f94afffad7c6bb6249d96fb2c",
-  "language_unit_lessons": "9234bbbb27ce186be4570843d4407669f45db508beef42b0aa1441aa1a07c456",
   "language_unit_mistakes": "67dd9125c671c4e3588213b9c1504141b108cbeb0e0c923b15d915362859b308",
   "language_unit_objectives": "07f8aa35b3fa52357115f828ee8a8d1c630feaef4a7f21abd6e0d02f498f112b",
   "language_unit_practice": "5d4506905028064a212840c114c4931b70e08059f9b290ea2b176d718342e496",
-  "language_unit_progress": "cd8dfb2aa263e0bcbfd6f948aab582ba031d0fff718f4b0cc01fd00d67ddac27",
   "language_unit_reference": "a22837305da2baa40cccba3f0713b8a41f1de57bb017cac853e09d8fa3153099",
   "language_unit_start": "6cd4b28e380b65e4522fd18abe8e583d9c1f65bee4012e630f99ecba95ea7a18",
   "language_unit_summary": "68008dc9b18cbb53612cffd5a1980bdf6bda585c761ab76016bdbee1d0205977",
@@ -56,17 +53,10 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Einheit %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d Lektion</item>
-        <item quantity="other">%d Lektionen</item>
-    </plurals>
     <!-- How much of the unit is done, the unit being the subject: "33% done". -->
     <string name="language_unit_start">Starten</string>
     <string name="language_unit_continue">Weiter</string>
     <string name="language_unit_objectives">Am Ende dieser Einheit</string>
-    <string name="language_unit_progress">Fortschritt</string>
     <string name="language_unit_practice">Üben</string>
     <string name="language_unit_mistakes">Deine Fehler</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->

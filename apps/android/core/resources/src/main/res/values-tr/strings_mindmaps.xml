@@ -50,7 +50,6 @@
   "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
   "mindmaps_review_offer": "a9863aaebaccf672f9e7d47ca6afbc826bffd9f75323f1de07da1560afc7a250",
   "mindmaps_review_progress": "34c39f4e40db7365b857eb7724cb47cd64eefa7c9038d408d0559a6d07909a39",
-  "mindmaps_row_description": "1a17dd7ecf16e28c7b84a140b687fd8fa171bb72b9753a8e3c85f4667422002f",
   "mindmaps_row_description_finish": "33bba190b67b3bec6061869bb3e51752874de4fddbb1ce4d618a2d10e8d6c87e",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
   "mindmaps_save": "10a84a5b5d7c489b2475721d25fa111249b0463e674e8c0cbe2420405ef409cc",
@@ -115,8 +114,6 @@
     <string name="mindmaps_as_text">Metin olarak</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Zihin haritası</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">Ana kavramları tek bir görselde</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">Ana kavramlarını gösteren bir zihin haritası</string>
     <!-- A mind map whose picture failed, so it opens as text. -->

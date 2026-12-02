@@ -45,10 +45,8 @@
   "lessons_anytime": "1b4aa0eae3e6a80f3b5e0a8862c8631f5ed283c6ac6f468b09ec460dd82cb382",
   "lessons_coming_up": "1dc393297fe6fb4563a0b20b901d843a8de2e72eaf025ac8b74b623a857d3768",
   "lessons_done": "c4aa3bb9cb704e61ab19956c20620ce36661cfb9e176620da92ff6518ee12f6c",
-  "lessons_done_count": "e51557388da18380715c2ca5b4ede818877c85eb6eec2f53284df7dafb72950e",
   "lessons_in_your_plan": "0e6884e82544c756cb73ab7b6df4a32d95034852760e920333e00c07ff273ae5",
   "lessons_position": "544c9bf2ae35579b4b58fd73d82242ae3ee266cb020aea424b1083af7e6d6d45",
-  "lessons_title": "0f2a283125c77bf67522eedf5032044d1468ab0b5eda8c6637625c61e93692c2",
   "lessons_up_next": "b57f9b5d70d0fd3b6513dbf5612f11aa6383d0a9239c226842a2503dd542e4cb",
   "list_row_states": "fc9f319c90153a44d507f801420669bee7b7d60b7c2bdc9268536b732f9c3276",
   "load_failed_description": "5b92845b42d153a4d30ebce2b905b33e62c0e023f7bab7269e62d214c0af6e75",
@@ -76,8 +74,6 @@
   "suggestion_save_failed": "480f9201290520e75e0153ad10c21d55772b1d3ee204c42276469109145f20ab",
   "suggestion_view": "87e0754a658b539b073255533eaad7665d04cf81e81cefabfde2ef18471f35a7",
   "task_leave": "35cab1a652e1aed3abba5390d6e524cfee544775b6c5e81e98651f5c04fac094",
-  "test_out_skip_chapter": "9f0fcc87eab9ac5122963c3d62a6cdad48509d129d0594f7e5fee220ffea1097",
-  "test_out_skip_unit": "d17b518f9774188bf3407681484e8d4ad105c0d53eefc266aa1da5cbaf5dc307",
   "test_out_title": "00d4a6c3257a27b4bc6dda336babd71ab48dce563575e757de6dd67bfc083ccb",
   "web_page_unavailable": "bc5aec9f00829f3232d9ced3e688494e832c12f45ede614008713b3d2d87f264",
   "weekend_time_differs": "66161d1b42bd4b95e63e7b7aeb5ed4e082d2c6747e62fe01883f8989f2a5fc5d",
@@ -150,12 +146,9 @@
     <string name="disclosure_collapsed">Contraído</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">Lecciones</string>
     <string name="lessons_in_your_plan">En tu plan</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">Cuando quieras</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s de %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -165,8 +158,6 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Resúmenes</string>
     <string name="test_out_title">¿Ya lo sabes?</string>
-    <string name="test_out_skip_chapter">Hacer la prueba y saltarse el capítulo</string>
-    <string name="test_out_skip_unit">Hacer la prueba y saltarse la unidad</string>
     <string name="not_found_title">No pudimos encontrar esta página</string>
     <string name="not_found_description">El enlace puede estar desactualizado o mal escrito.</string>
     <string name="not_found_go_home">Hoy</string>

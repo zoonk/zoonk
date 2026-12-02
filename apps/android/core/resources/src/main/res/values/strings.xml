@@ -66,12 +66,9 @@
     <string name="disclosure_collapsed">Collapsed</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">Lessons</string>
     <string name="lessons_in_your_plan">In your plan</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">Anytime</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s of %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -81,8 +78,8 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Summaries</string>
     <string name="test_out_title">Already know this?</string>
-    <string name="test_out_skip_chapter">Take the test and skip the chapter</string>
-    <string name="test_out_skip_unit">Take the test and skip the unit</string>
+    <!-- At the end of the "Already know this?" row: what pressing it does. -->
+    <string name="test_out_take">Take the test</string>
     <string name="not_found_title">We couldn\'t find this page</string>
     <string name="not_found_description">The link may be old or mistyped.</string>
     <string name="not_found_go_home">Today</string>

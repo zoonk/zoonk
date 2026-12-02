@@ -21,8 +21,6 @@
         <item quantity="one">%d skill</item>
         <item quantity="other">%d skills</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s of %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="one">%1$s of %2$d topic</item>
@@ -147,7 +145,6 @@
     <string name="goalcontent_see_all">See all %1$s</string>
 
     <string name="goalcontent_chapter_number">Chapter %1$s</string>
-    <string name="goalcontent_progress">Progress</string>
     <string name="goalcontent_practice">Practice</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Next chapter</string>

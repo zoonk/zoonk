@@ -32,6 +32,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.LanguageUnit
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -104,14 +105,23 @@ class LanguageUnitScreenshots {
     @Config(qualifiers = "w700dp-h1000dp-xhdpi")
     fun medium() = walk("medium")
 
-    /** The plan's lessons, then the ones it leaves out folded under them; open once one of those is done. */
+    /**
+     * The plan's lessons, then the ones it leaves out folded under them; open once one of those is done. Calls are
+     * paused here, so the conversation row says so on one line.
+     */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun partlyPlanned() {
         var leftOutDone by mutableStateOf(false)
         val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
         compose.setContent {
-            ZoonkTheme { Surface { key(leftOutDone) { UnitPage(partlyPlannedUnit(leftOutDone), upNext = true, actions = actions) } } }
+            ZoonkTheme {
+                Surface {
+                    key(
+                        leftOutDone,
+                    ) { UnitPage(partlyPlannedUnit(leftOutDone).withCallsPaused(), upNext = true, actions = actions) }
+                }
+            }
         }
         shot("unit-partly-planned")
         leftOutDone = true
@@ -181,3 +191,5 @@ class LanguageUnitScreenshots {
         writeRender(file, bitmap)
     }
 }
+
+private fun LanguageUnit.withCallsPaused() = copy(conversation = conversation.copy(paused = true))

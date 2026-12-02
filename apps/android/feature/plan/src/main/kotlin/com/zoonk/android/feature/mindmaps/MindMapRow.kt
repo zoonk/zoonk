@@ -350,16 +350,8 @@ private fun MapFacts.statusLine(
 ): String? {
     val library = place == MindMapPlace.Library
     val chapter = place == MindMapPlace.Chapter
-    val offer =
-        stringResource(
-            if (place ==
-                MindMapPlace.Finish
-            ) {
-                R.string.mindmaps_row_description_finish
-            } else {
-                R.string.mindmaps_row_description
-            },
-        )
+    // The chapter's row says no more than its name until there's a cost or a wait to tell.
+    val offer = if (place == MindMapPlace.Finish) stringResource(R.string.mindmaps_row_description_finish) else null
 
     return when (shown) {
         MindMapShown.Available, MindMapShown.Refused -> {

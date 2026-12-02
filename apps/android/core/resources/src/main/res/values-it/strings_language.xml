@@ -41,13 +41,10 @@
   "language_skill_writing": "24e9096a44e57bb07166d4be69ae50c99628c985d964d8875af55520aca30319",
   "language_unit_about": "6d26f5301ce2c86ffb86820315fae713a29c084110b66ab7d9ed95265ac997e2",
   "language_unit_continue": "3eb55a530d73733bf7eba1a36e36490dc1fedb6d32254553f5f30de4166046b8",
-  "language_unit_eyebrow": "6e29a323892ee5773d593a84ee45cbadd023a6b0b76490854a99df6eeabfd525",
   "language_unit_grammar_tips": "717a1af8ba1961a01eb098d46adc2483dbaec62b64a342731c29928a532ea8b6",
-  "language_unit_lessons": "eea8aff3a7c974320d22a722d219d5aff938cf93ffc568e317652631e298980f",
   "language_unit_mistakes": "cbff1f6bd6f0b7341e34339eebff0a4a7baa21466d9332e27886d6c1304ded8d",
   "language_unit_objectives": "36cb30b5bb4759b6fdc2114915ceca6e17d60ed66c6fbe2169df209785aecdf5",
   "language_unit_practice": "612cd15b62b3afec1114a024ac2b080aa2b3024ea74162fe70ff399986ca35e5",
-  "language_unit_progress": "221c14f54beffa9d68e338e6db3002315c086a3fe86bde6ef007c48039140867",
   "language_unit_reference": "544b480127c0c4d58dad2a8141bffebdb948524ac37ffc8470e224274990659c",
   "language_unit_start": "490d6c6ad8f021fc5b915069e471d8f4a72452958613475ac4ea8f3489f40208",
   "language_unit_summary": "06d12c745889468da1e7437485f0c4941726f0897346ee98812fb3c243e45822",
@@ -56,18 +53,10 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Unità %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d lezione</item>
-        <item quantity="many">%d lezioni</item>
-        <item quantity="other">%d lezioni</item>
-    </plurals>
     <!-- How much of the unit is done, the unit being the subject: "33% done". -->
     <string name="language_unit_start">Inizia</string>
     <string name="language_unit_continue">Continua</string>
     <string name="language_unit_objectives">Alla fine di questa unità</string>
-    <string name="language_unit_progress">Progressi</string>
     <string name="language_unit_practice">Esercitazione</string>
     <string name="language_unit_mistakes">I tuoi errori</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
