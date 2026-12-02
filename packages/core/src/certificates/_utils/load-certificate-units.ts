@@ -227,7 +227,7 @@ export async function loadCertificateUnits(
     loadPrimaryCourse(db, goal),
     loadHomeChapters(db, plan),
     loadHeldCertificates(db, goal),
-    loadPlanScope({ goal, plan }),
+    loadPlanScope(db, { goal, plan }),
     goal.kind === "learn" && plan.items.some((item) => item.status === "testedOut")
       ? loadCourseStartFacts(goal.id, db)
       : null,

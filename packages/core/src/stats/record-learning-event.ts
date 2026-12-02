@@ -60,3 +60,16 @@ export async function finishLearningEvent(
 
   return count > 0;
 }
+
+export async function mergeLearningEventContentIds(
+  tx: TransactionClient,
+  eventId: string,
+  contentIds: JsonObject,
+): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE learning_events
+    SET content_ids = (CASE WHEN jsonb_typeof(content_ids) = 'object'
+      THEN content_ids ELSE '{}'::jsonb END) || ${JSON.stringify(contentIds)}::jsonb
+    WHERE id = ${eventId}::uuid
+  `;
+}
