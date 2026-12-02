@@ -30,12 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +58,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
@@ -261,8 +267,12 @@ private fun Excerpt(
         text,
         modifier =
             Modifier
-                .drawBehind { layout?.let { drawPassages(it, ranges, colors, style.fontSize.toPx()) } }
-                .clearAndSetSemantics {
+                .drawWithContent {
+                    val shown = layout
+                    shown?.let { drawPassages(it, ranges, colors, style.fontSize.toPx()) }
+                    drawContent()
+                    shown?.let { drawPassageMarks(it, ranges, colors, style.fontSize.toPx()) }
+                }.clearAndSetSemantics {
                     contentDescription = source.excerpt
                     stateDescription = summary
                     if (!isChecked) {
@@ -297,6 +307,9 @@ private class PassageColors(
     val correct: Color,
     val incorrect: Color,
     val missed: Color,
+    val right: Color,
+    val wrong: Color,
+    val glyph: Color,
 )
 
 @Composable
@@ -307,7 +320,55 @@ private fun passageColors() =
         correct = MaterialTheme.colorScheme.tertiary.copy(alpha = PASSAGE_TINT),
         incorrect = MaterialTheme.zoonk.destructive.copy(alpha = PASSAGE_TINT),
         missed = MaterialTheme.colorScheme.onTertiaryContainer,
+        right = MaterialTheme.colorScheme.tertiary,
+        wrong = MaterialTheme.zoonk.destructive,
+        glyph = MaterialTheme.colorScheme.surface,
     )
+
+/**
+ * Main's `PassageMark`: a checked pick's ✓ or ✕ in a small disc on its tint's end corner, over the text, so a check
+ * never rewraps a source.
+ */
+private fun DrawScope.drawPassageMarks(
+    layout: TextLayoutResult,
+    ranges: List<Pair<TextRange, PassageState>>,
+    colors: PassageColors,
+    fontSize: Float,
+) {
+    val pad = 2.dp.toPx()
+    val radius = MARK_DISC.toPx() / 2
+    val glyph = MARK_GLYPH.toPx() / 2
+    val stroke = Stroke(MARK_STROKE.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    ranges.forEach { (range, state) ->
+        val isRight =
+            when (state) {
+                PassageState.Correct -> true
+                PassageState.Incorrect -> false
+                else -> return@forEach
+            }
+        val spans = lineSpans(layout, range)
+        val last = spans.lastOrNull() ?: return@forEach
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val end = if (rtl) spans.filter { it.baseline == last.baseline }.minOf { it.left } - pad else last.right + pad
+        val bottom = last.baseline + fontSize * DESCENT + pad
+        val center = Offset(end, bottom + MARK_DROP.toPx())
+        drawCircle(if (isRight) colors.right else colors.wrong, radius, center)
+        val path =
+            Path().apply {
+                if (isRight) {
+                    moveTo(center.x + glyph, center.y - glyph * CHECK_HIGH)
+                    lineTo(center.x - glyph * CHECK_LOW, center.y + glyph * CHECK_HIGH)
+                    lineTo(center.x - glyph, center.y)
+                } else {
+                    moveTo(center.x - glyph, center.y - glyph)
+                    lineTo(center.x + glyph, center.y + glyph)
+                    moveTo(center.x + glyph, center.y - glyph)
+                    lineTo(center.x - glyph, center.y + glyph)
+                }
+            }
+        drawPath(path, colors.glyph, style = stroke)
+    }
+}
 
 /**
  * Main's passage marks: a dotted line under a passage to mark, a tint once marked or checked, a
@@ -441,6 +502,12 @@ private fun Modifier.tint(color: Color) =
     size(width = 16.dp, height = 12.dp).clip(RoundedCornerShape(2.dp)).background(color.copy(alpha = SWATCH_TINT))
 
 private const val SOFT = 0.16f
+private val MARK_DISC = 12.dp
+private val MARK_GLYPH = 6.dp
+private val MARK_STROKE = 1.5.dp
+private val MARK_DROP = 2.dp
+private const val CHECK_HIGH = 0.75f
+private const val CHECK_LOW = 0.25f
 private const val PASSAGE_TINT = 0.15f
 private const val SWATCH_TINT = 0.25f
 private const val TOUCHING = 1f
