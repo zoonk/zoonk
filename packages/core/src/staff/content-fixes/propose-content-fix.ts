@@ -17,7 +17,7 @@ import {
   type ChangeResolver,
   type PreparedFix,
   inverseChanges,
-  prepareContentFix,
+  prepareContentFixes,
   proposedChange,
   targetsOf,
 } from "./_utils/prepare-content-fix";
@@ -104,9 +104,7 @@ async function feedbackProblems(proposals: readonly ProposedFix[]): Promise<stri
 async function prepareBatch(
   proposals: readonly ProposedFix[],
 ): Promise<{ prepared: Prepared[] } | { problems: string[] }> {
-  const results = await Promise.all(
-    proposals.map((proposal) => prepareContentFix(prisma, proposal.changes)),
-  );
+  const results = await prepareContentFixes(proposals.map((proposal) => proposal.changes));
 
   const prepared = results.flatMap((result, index) => {
     const proposal = proposals[index];

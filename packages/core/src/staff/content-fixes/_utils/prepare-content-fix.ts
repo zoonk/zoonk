@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../../library/steps/question-bases";
@@ -334,21 +334,13 @@ export async function resolveContentFix(
 }
 
 /**
- * A resolved fix with what applying it also does, which the approver reads. Approving only
- * resolves it: a word's effects read every lesson of its language, too slow for that transaction.
+ * What applying a resolved fix also does, which the approver reads. Approving only resolves it: a
+ * word's effects read every lesson of its language, too slow for that transaction.
  */
-export async function prepareContentFix(
+async function withEffects(
   db: TransactionClient,
-  resolvers: readonly ChangeResolver[],
-): Promise<Refusal | { fix: PreparedFix; ok: true }> {
-  const resolved = await resolveContentFix(db, resolvers);
-
-  if (!resolved.ok) {
-    return resolved;
-  }
-
-  const { changeEffects, changes, media, unit } = resolved.fix;
-
+  { changeEffects, changes, media, unit }: ResolvedFix,
+): Promise<PreparedFix> {
   const lessonVersion: ContentFixEffect[] =
     unit.kind === "lesson" && changes.some((change) => changesLearnerLesson(change))
       ? [{ kind: "lessonVersion", lessonId: unit.id }]
@@ -361,5 +353,24 @@ export async function prepareContentFix(
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
   ];
 
-  return { fix: { changes, effects: uniqueEffects(effects), media, unit }, ok: true };
+  return { changes, effects: uniqueEffects(effects), media, unit };
+}
+
+/**
+ * Resolves a batch's fixes from one snapshot, so a shared row another writer changes between two
+ * reads of a fix, such as a word getting its recording, can't refuse it. Effects are read after.
+ */
+export async function prepareContentFixes(
+  batch: readonly (readonly ChangeResolver[])[],
+): Promise<(Refusal | { fix: PreparedFix; ok: true })[]> {
+  const resolved = await prisma.$transaction(
+    (tx) => Promise.all(batch.map((resolvers) => resolveContentFix(tx, resolvers))),
+    { isolationLevel: "RepeatableRead" },
+  );
+
+  return Promise.all(
+    resolved.map(async (result) =>
+      result.ok ? { fix: await withEffects(prisma, result.fix), ok: true as const } : result,
+    ),
+  );
 }
