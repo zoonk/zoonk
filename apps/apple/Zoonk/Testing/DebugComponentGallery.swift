@@ -881,7 +881,8 @@
     let opensIn: TimeInterval
 
     static func refusal(opensIn: TimeInterval = 20) -> LessonRunRefusal {
-      .limitReached(tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn)))
+      .limitReached(
+        tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn), total: 20))
     }
 
     var body: some View {

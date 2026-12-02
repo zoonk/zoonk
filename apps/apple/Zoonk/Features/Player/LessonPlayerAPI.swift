@@ -570,7 +570,8 @@ struct LessonPlayerAPI: Sendable {
           .last30Days(
             availableAt: Date(
               opening: (limit?["availableAt"] ?? details?["availableAt"] ?? nil) as? String,
-              receivedAt: .now))
+              receivedAt: .now),
+            total: (limit?["limit"] ?? nil) as? Int)
         default: .day
         }
       return .limitReached(tier: tier, period: period)
