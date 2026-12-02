@@ -114,7 +114,7 @@ export function SharedPlanAtLimit({
   return (
     <PageSection
       aria-labelledby={titleId}
-      className="mt-8 max-w-[600px] gap-4"
+      className="mt-8 max-w-xl gap-4"
       data-slot="shared-plan-slots"
     >
       <PageSectionHeader>

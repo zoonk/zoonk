@@ -55,7 +55,7 @@ async function PlanReadout({ outline }: { outline: PlanLinkOutline }) {
   const minutes = Math.max(1, approximateMinutes(outline.hours));
 
   return (
-    <div className="mt-6 flex max-w-[600px] flex-col gap-3" data-slot="plan-link-readout">
+    <div className="mt-6 flex max-w-xl flex-col gap-3" data-slot="plan-link-readout">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p className={READOUT_CLASS}>
           {minutes < MINUTES_PER_HOUR
