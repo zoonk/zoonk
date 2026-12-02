@@ -138,7 +138,7 @@ private struct ChapterContent: View {
     ) {
       if lessons.everyLessonDone {
         FinishedBarActions(
-          next: chapter.chapter.nextChapterId.map { chapterId in
+          next: chapter.nextChapterId.map { chapterId in
             (
               Text("Next chapter", tableName: "Plan", comment: "Opens the plan's next chapter"),
               { router.open(.chapter(chapterId: chapterId)) }

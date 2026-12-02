@@ -22,27 +22,17 @@ struct LessonsMeter: View {
           }
         })
 
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        if place != nil || finished {
-          HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if finished {
-              Image(systemName: "checkmark")
-                .fontWeight(.semibold)
-                .accessibilityHidden(true)
-            }
-
-            if let place {
-              Text(verbatim: place)
-            }
-          }
-          .foregroundStyle(finished ? Color.success : .mutedForeground)
+      // Side by side while both fit whole, else one over the other, so neither breaks mid-phrase.
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          placeLine(finished: finished)
+          Spacer(minLength: 0)
+          minutesLine(minutes)
         }
 
-        Spacer(minLength: 0)
-
-        if minutes > 0 {
-          Text(verbatim: planDurationText(minutes: Double(minutes)))
-            .foregroundStyle(.mutedForeground)
+        VStack(alignment: .leading, spacing: 4) {
+          placeLine(finished: finished)
+          minutesLine(minutes)
         }
       }
       .typeStyle(.data)
@@ -58,6 +48,32 @@ struct LessonsMeter: View {
         verbatim: [
           place, minutes > 0 ? planDurationText(minutes: Double(minutes)) : nil,
         ].compactMap(\.self).joinedFacts()))
+  }
+
+  @ViewBuilder
+  private func placeLine(finished: Bool) -> some View {
+    if place != nil || finished {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        if finished {
+          Image(systemName: "checkmark")
+            .fontWeight(.semibold)
+            .accessibilityHidden(true)
+        }
+
+        if let place {
+          Text(verbatim: place)
+        }
+      }
+      .foregroundStyle(finished ? Color.success : .mutedForeground)
+    }
+  }
+
+  @ViewBuilder
+  private func minutesLine(_ minutes: Int) -> some View {
+    if minutes > 0 {
+      Text(verbatim: planDurationText(minutes: Double(minutes)))
+        .foregroundStyle(.mutedForeground)
+    }
   }
 }
 
