@@ -34,12 +34,14 @@ function StepFace({ step }: { step: ProcessStep }) {
 }
 
 /**
- * A step where the lesson puts it. One the learner had there is right; one that had to move is the
- * answer they didn't give, with the place they gave it struck through.
+ * A step where the lesson puts it. One the learner had there is right; one that had to move shows
+ * its place as a correction: the place the learner gave it, crossed out and quiet, then its own.
  */
 function CheckedStep({ result, step }: { result: StepResult | undefined; step: ProcessStep }) {
   const t = useExtracted();
-  const isRight = result?.learnerPosition === result?.position;
+  const position = result?.position ?? 0;
+  const had = result?.learnerPosition ?? null;
+  const isRight = had === position;
 
   return (
     <SortedRow
@@ -56,20 +58,23 @@ function CheckedStep({ result, step }: { result: StepResult | undefined; step: P
         ) : (
           <span
             aria-hidden="true"
-            className="text-destructive-text text-sm font-semibold tabular-nums line-through"
+            className="relative translate-y-1 text-sm leading-none tabular-nums"
           >
-            {result?.learnerPosition}
+            <span className="text-muted-foreground decoration-destructive-text absolute bottom-full left-1/2 -translate-x-1/2 text-xs leading-none line-through decoration-[1.5px]">
+              {had}
+            </span>
+            <span className="text-success-text font-semibold">{position}</span>
           </span>
         )
       }
     >
       <span className="sr-only">
         {isRight
-          ? t("Step {position}, where you had it:", { position: String(result?.position ?? "") })
-          : t("Step {position}, you had it at {had}:", {
-              had: String(result?.learnerPosition ?? ""),
-              position: String(result?.position ?? ""),
-            })}
+          ? t("Step {position}, where you had it:", { position: String(position) })
+          : t(
+              "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:",
+              { had: had ?? 0, position: String(position) },
+            )}
       </span>
       <StepFace step={step} />
     </SortedRow>

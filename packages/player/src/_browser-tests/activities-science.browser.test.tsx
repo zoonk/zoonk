@@ -271,6 +271,11 @@ describe("science activities", () => {
 
     await checkActivity();
     await expectVerdict("Not quite");
+
+    await expect
+      .element(page.getByText(/^Step \d, you had it \d(?:st|nd|rd|th):$/u).first())
+      .toBeInTheDocument();
+
     const explain = await openExplain();
     await expect.element(explain.getByText("The right order")).toBeVisible();
     await expect.element(explain.getByText(/You had it at/u).first()).toBeVisible();
