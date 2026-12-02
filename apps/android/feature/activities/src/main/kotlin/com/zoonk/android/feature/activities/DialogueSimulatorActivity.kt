@@ -96,7 +96,6 @@ private fun DialogueSimulatorActivity(props: ActivityProps) {
             isChecked = props.isChecked,
             isGuess = false,
             locked = props.isLocked,
-            keepsEveryOption = true,
             onSelect = { id -> props.onAnswerChange(id?.let { selectionAnswer(listOf(it)) }) },
             label = stringResource(R.string.activities_dialogue_your_reply),
         ) { option ->

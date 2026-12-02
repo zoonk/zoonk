@@ -84,6 +84,7 @@ function useStepMoment(item: StepsItem | undefined) {
 
 export function Steps({
   aside,
+  ask,
   exitHref,
   finalAction,
   finalOptions,
@@ -93,6 +94,7 @@ export function Steps({
   title,
 }: {
   aside?: TaskFrameAside | null;
+  ask?: React.ReactNode;
   exitHref: string;
   finalAction: React.ReactNode;
   finalOptions?: React.ReactNode;
@@ -176,7 +178,7 @@ export function Steps({
       footer={
         showsStep ? (
           <>
-            <TaskActions>
+            <TaskActions ask={ask}>
               <BackWithSecondAction
                 back={
                   <QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />

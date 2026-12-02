@@ -166,13 +166,13 @@ class LanguageStepsFlowTest {
             ),
             sent("pairs"),
         )
-        // The answer only counts the miss; the board itself names it under the verdict.
+        tap("Explain")
         rule.onNodeWithText("You first matched:").assertExists()
         rule.onNodeWithText("hola → cat").assertExists()
     }
 
     @Test
-    fun theMissStaysNamedUnderTheVerdictAfterTheScreenIsRecreated() {
+    fun theMissStaysNamedInExplainAfterTheScreenIsRecreated() {
         val restoration = StateRestorationTester(rule)
         play(listOf(matchColumns("pairs"), summaryStep("end")), restoration)
         tapCard("hola")
@@ -180,6 +180,7 @@ class LanguageStepsFlowTest {
         tapCard("hello")
         tapCard("gato")
         tapCard("cat")
+        tap("Explain")
         rule.onNodeWithText("hola → cat").assertExists()
 
         // A rotation: the board's saved work comes back, already checked, with no tap left to make.

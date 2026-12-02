@@ -47,6 +47,13 @@ export function useMockOptionName() {
         : testName.name;
     }
 
+    if (option.kind === "written") {
+      return t({
+        description: "A mock exam option that is only the exam's written part, an essay.",
+        message: "Essay",
+      });
+    }
+
     if (option.kind === "area") {
       return option.areas[0] ?? option.area ?? t("One subject");
     }
@@ -75,13 +82,28 @@ export function useMockOptionName() {
  * A test of an exam of several says when it happens, if the notice says; its name says the rest.
  * The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
  */
-export function getMockOptionSessions(option: MockOptionView): string | null {
+function getMockOptionSessions(option: MockOptionView): string | null {
   if ((option.sections?.length ?? 0) === 0 || option.kind === "half") {
     return null;
   }
 
   const sessions = (option.sections ?? []).flatMap(({ session }) => (session ? [session] : []));
   return sessions.join(" · ") || null;
+}
+
+/** A written test on an exam of several days is named for itself, so its day goes under the name. */
+export function useMockOptionDetail() {
+  const t = useExtracted();
+
+  return (option: MockOptionView, severalDays: boolean): string | null => {
+    const sessions = getMockOptionSessions(option);
+
+    if (sessions || !severalDays || option.kind !== "written") {
+      return sessions;
+    }
+
+    return t("Day {day}", { day: String(option.day ?? 1) });
+  };
 }
 
 /** A written test's questions are its tasks, which the objective count leaves out. */

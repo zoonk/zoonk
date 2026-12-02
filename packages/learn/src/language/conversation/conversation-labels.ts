@@ -33,7 +33,11 @@ export function useConversationTitle(
   }
 
   if (conversation.challenge === "weekly") {
-    return t("Weekly challenge");
+    return t({
+      description:
+        "A week's live voice call in the language being learned, a lesson with no pass mark.",
+      message: "Conversation",
+    });
   }
 
   if (conversation.kind === "checkpoint") {

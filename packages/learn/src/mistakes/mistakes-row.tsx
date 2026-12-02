@@ -6,7 +6,6 @@ import { useExtracted } from "next-intl";
 import {
   ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -38,7 +37,6 @@ export function MistakesRow({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{t("Mistakes notebook")}</ListRowTitle>
-          <ListRowDescription>{t("Redo what you got wrong")}</ListRowDescription>
         </ListRowContent>
         <ListRowTrailing>
           <span aria-hidden="true">{ready}</span>

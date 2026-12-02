@@ -41,7 +41,9 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { challenge } = useChallengeScreen();
-  const eyebrow = useRematchEyebrow();
+  const rematch = useRematchEyebrow();
+  const weekly = challenge.kind === "weekly";
+  const eyebrow = weekly ? t("Conversation") : rematch;
 
   return (
     <StepCard>
@@ -60,7 +62,9 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
           t("{time} · Level {level}", { level: call.level, time: formatDuration(call.minutes) }),
           call.goals &&
             t("{count, plural, one {# goal} other {# goals}}", { count: call.goals.length }),
-          challenge.passMark !== null && t("{count} to win", { count: String(challenge.passMark) }),
+          !weekly &&
+            challenge.passMark !== null &&
+            t("{count} to win", { count: String(challenge.passMark) }),
         ]}
         reward={challenge.reward.brainPower}
       />
@@ -77,19 +81,19 @@ export function WonCallIntro() {
 
   return (
     <StepCard>
-      <IntroHeading
-        title={
-          challenge.kind === "weekly"
-            ? t({
-                description: "A finished practice call in the language the learner studies.",
-                message: "Conversation done",
-              })
-            : t({
-                description: "The learner passed this challenge, not just finished it.",
-                message: "Challenge passed",
-              })
-        }
-      />
+      {challenge.kind === "weekly" ? (
+        <IntroHeading
+          eyebrow={t("Conversation")}
+          title={challenge.call?.title ?? challenge.title}
+        />
+      ) : (
+        <IntroHeading
+          title={t({
+            description: "The learner passed this challenge, not just finished it.",
+            message: "Challenge passed",
+          })}
+        />
+      )}
 
       {result && (
         <TaskMeta

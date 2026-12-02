@@ -52,6 +52,7 @@ export function LimitNoticeBody({
   className,
   limit,
   linkComponent,
+  mark,
   routes,
   words,
 }: LimitNoticeProps & { action?: ReactNode; limit: HelpLimit; words: LimitWords }) {
@@ -71,7 +72,7 @@ export function LimitNoticeBody({
       }
       allowance={drawn ? allowance : null}
       className={className}
-      mark={getMark({ limit, opened: words.opened })}
+      mark={getMark({ limit, opened: words.opened }) ?? mark}
       said={<Words muted={!drawn} words={words} />}
       when={drawn && !words.provisional ? comesBack : undefined}
     >

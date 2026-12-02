@@ -87,63 +87,58 @@ function Stars({
   );
 }
 
-function useHeadline({
-  conversation,
-  result,
-}: {
-  conversation: LanguageConversationView;
-  result: Result;
-}): string {
-  const t = useExtracted();
-
-  if (conversation.kind !== "checkpoint") {
-    return conversation.title;
-  }
-
-  if (conversation.challenge === "weekly") {
-    return t("Weekly challenge done");
-  }
-
-  return result.passed
-    ? t({
-        description: "The learner passed this challenge, not just finished it.",
-        message: "Challenge passed",
-      })
-    : t("Not this time");
+/** Only a phase's boss call has a pass mark; every other call is a lesson, with no verdict. */
+function isBossCall(conversation: LanguageConversationView) {
+  return conversation.challenge === "boss" || conversation.challenge === "finalBoss";
 }
 
-function CallOutcome({
+function BossVerdict({
   conversation,
-  lost,
   result,
 }: {
   conversation: LanguageConversationView;
-  lost: boolean;
   result: Result;
 }) {
   const t = useExtracted();
 
-  if (lost) {
-    return conversation.locked ? (
-      <div className="row-start-5 mt-6 w-full">
-        <ChallengeCallGate className="items-center text-center" form="inPlace" />
+  return (
+    <>
+      <div className="row-start-4 flex flex-col items-center gap-2">
+        <StageTitle>
+          {result.passed
+            ? t({
+                description: "The learner passed this challenge, not just finished it.",
+                message: "Challenge passed",
+              })
+            : t("Not this time")}
+        </StageTitle>
+        <p className="text-muted-foreground">{conversation.title}</p>
       </div>
-    ) : (
-      <StageLabel className="text-foreground">
-        <RotateCcwIcon aria-hidden="true" className="text-muted-foreground" />
-        {t("Rematch next time you study")}
-      </StageLabel>
-    );
-  }
 
-  return result.brainPower > 0 ? (
-    <StageLabel className="items-baseline">
-      <span className="text-readout text-5xl">
-        <BrainPowerCount points={result.brainPower} />
-      </span>
-      <span className="text-muted-foreground">{t("Brain Power")}</span>
-    </StageLabel>
-  ) : null;
+      {!result.passed &&
+        (conversation.locked ? (
+          <div className="row-start-5 mt-6 w-full">
+            <ChallengeCallGate className="items-center text-center" form="inPlace" />
+          </div>
+        ) : (
+          <StageLabel className="text-foreground">
+            <RotateCcwIcon aria-hidden="true" className="text-muted-foreground" />
+            {t("Rematch next time you study")}
+          </StageLabel>
+        ))}
+    </>
+  );
+}
+
+function CallTitle({ conversation }: { conversation: LanguageConversationView }) {
+  const kind = useConversationTitle(conversation);
+
+  return (
+    <div className="row-start-4 flex flex-col items-center gap-2">
+      <StageTitle>{conversation.title}</StageTitle>
+      <p className="text-muted-foreground">{kind}</p>
+    </div>
+  );
 }
 
 export function StarsStep({
@@ -155,24 +150,33 @@ export function StarsStep({
   dayMoment: React.ReactNode;
   result: Result;
 }) {
-  const title = useConversationTitle(conversation);
-  const headline = useHeadline({ conversation, result });
-  const lost = conversation.kind === "checkpoint" && !result.passed;
-
   return (
     <StepWithDayMoment dayMoment={dayMoment}>
       <Stage className="pb-6">
         <StageObject className="h-auto lg:h-auto">
           <Stars conversation={conversation} result={result} />
         </StageObject>
-        <div className="row-start-4 flex flex-col items-center gap-2">
-          <StageTitle>{headline}</StageTitle>
-          <p className="text-muted-foreground">
-            {conversation.kind === "checkpoint" ? conversation.title : title}
-          </p>
-        </div>
-        <CallOutcome conversation={conversation} lost={lost} result={result} />
+        {isBossCall(conversation) ? (
+          <BossVerdict conversation={conversation} result={result} />
+        ) : (
+          <CallTitle conversation={conversation} />
+        )}
       </Stage>
     </StepWithDayMoment>
+  );
+}
+
+export function EarnedStep({ brainPower }: { brainPower: number }) {
+  const t = useExtracted();
+
+  return (
+    <Stage>
+      <StageObject>
+        <span className="text-readout text-7xl lg:text-8xl">
+          <BrainPowerCount points={brainPower} />
+        </span>
+      </StageObject>
+      <StageTitle>{t("Brain Power")}</StageTitle>
+    </Stage>
   );
 }

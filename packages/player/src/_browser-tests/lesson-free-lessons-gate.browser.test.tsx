@@ -45,9 +45,7 @@ describe("the free lessons gate", () => {
 
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);
 
-    await expect
-      .element(page.getByText(/More tomorrow, or subscribe to keep going\.$/u))
-      .toBeVisible();
+    await expect.element(page.getByText("more tomorrow", { exact: true })).toBeVisible();
   });
 
   it("closes a missing lesson without showing its progress or options", async () => {
