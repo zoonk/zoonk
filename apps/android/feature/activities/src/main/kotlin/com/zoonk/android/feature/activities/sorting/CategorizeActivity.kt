@@ -191,8 +191,13 @@ private fun CategorizeActivity(props: ActivityProps) {
 
     ActivityDragDrop(dragDrop) {
         ActivityCanvas {
+            val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
             Text(
-                pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size),
+                if (right != null) {
+                    pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
+                } else {
+                    pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
+                },
                 Modifier.focusRequester(focus.statusLine).focusable(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
