@@ -42,7 +42,13 @@ export function useMissionName(
       case "challenge":
         return challenge(detail);
       case "weeklyChallenge":
-        return weeklyCall ? t("Have the conversation") : t("Beat the Trickster");
+        return weeklyCall
+          ? t({
+              description:
+                "A mission: have this week's speaking practice call, not a written chat with the buddy.",
+              message: "Have the conversation",
+            })
+          : t("Beat the Trickster");
       case "mock":
         return t("Take the mock exam");
       case "essay":
