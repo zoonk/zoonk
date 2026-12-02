@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
@@ -208,6 +209,16 @@ private fun TimelineQuestion(props: ActivityProps) {
 
     ActivityCanvas {
         var track by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        // Main's count over the line: at a check every event is on it, the learner's or the real date.
+        val total = fields.events.size
+        ActivityCanvasLabel(
+            pluralStringResource(
+                R.plurals.activities_sorting_events_placed,
+                total,
+                if (props.isChecked) total else total - unplaced.size,
+                total,
+            ),
+        )
         TimelineTrack(
             fields = fields,
             anchors = fields.anchors.map { Dated(it.label, it.year) },
@@ -224,8 +235,6 @@ private fun TimelineQuestion(props: ActivityProps) {
             TimelineTray(
                 modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier,
                 label = trayEvent.label,
-                placed = fields.events.size - unplaced.size,
-                total = fields.events.size,
                 enabled = !props.isLocked && !props.isChecked,
                 onPlace = {
                     place(trayEvent.id, snapYear((fields.start + fields.end) / 2.0, fields.start, fields.end))
@@ -665,8 +674,6 @@ private fun TrackIcon(
 private fun TimelineTray(
     modifier: Modifier,
     label: String,
-    placed: Int,
-    total: Int,
     enabled: Boolean,
     onPlace: () -> Unit,
     onDrag: (LayoutCoordinates, Offset, Float) -> Unit,
@@ -683,11 +690,6 @@ private fun TimelineTray(
     val placeLabel = stringResource(R.string.activities_sorting_place_on_timeline, label)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            pluralStringResource(R.plurals.activities_sorting_events_placed, total, placed, total),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
         Row(
             Modifier
                 .fillMaxWidth()
