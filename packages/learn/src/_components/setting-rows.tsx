@@ -3,7 +3,13 @@
 import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
-import { ListRow, ListRowContent, ListRowDescription, ListRowTitle } from "./list-group";
+import {
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLeading,
+  ListRowTitle,
+} from "./list-group";
 
 export function SettingRow({
   children,
@@ -11,6 +17,7 @@ export function SettingRow({
   description,
   descriptionId,
   label,
+  leading,
   stacked = false,
   wide = false,
 }: {
@@ -19,6 +26,8 @@ export function SettingRow({
   description?: React.ReactNode;
   descriptionId?: string;
   label: React.ReactNode;
+  /** The row's mark, such as an icon, before its label. */
+  leading?: React.ReactNode;
   /** On a phone the control goes under the label; `wide` also gives it a fixed width beside it. */
   stacked?: boolean;
   wide?: boolean;
@@ -34,6 +43,7 @@ export function SettingRow({
         className,
       )}
     >
+      {leading && <ListRowLeading>{leading}</ListRowLeading>}
       <ListRowContent className={cn(stacks && "sm:py-3")}>
         <ListRowTitle>{label}</ListRowTitle>
         {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
@@ -55,11 +65,13 @@ export function SwitchSettingRow({
   checked,
   description,
   label,
+  leading,
   onCheckedChange,
 }: {
   checked: boolean;
-  description: React.ReactNode;
+  description?: React.ReactNode;
   label: string;
+  leading?: React.ReactNode;
   onCheckedChange: (checked: boolean) => void;
 }) {
   const labelId = useId();
@@ -70,9 +82,10 @@ export function SwitchSettingRow({
       description={description}
       descriptionId={descriptionId}
       label={<span id={labelId}>{label}</span>}
+      leading={leading}
     >
       <Switch
-        aria-describedby={descriptionId}
+        aria-describedby={description ? descriptionId : undefined}
         aria-labelledby={labelId}
         checked={checked}
         onCheckedChange={onCheckedChange}
