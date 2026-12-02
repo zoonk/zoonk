@@ -33,4 +33,11 @@
     <string name="mock_chooser_last_mock">Your last mock exam</string>
     <!-- A mock exam option that is only the exam's written part, an essay. -->
     <string name="mock_chooser_essay">Essay</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d essay</item>
+        <item quantity="other">%1$d essays</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">an essay</string>
 </resources>

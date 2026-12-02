@@ -42,6 +42,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -394,10 +395,12 @@ private fun OptionMarks(
     val areas = if (option.kind == MockOption.Kind.AREA) listOfNotNull(option.areas.firstOrNull() ?: option.area) else option.areas
     val written = option.kind != MockOption.Kind.AREA && (option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN)
     if (areas.isEmpty() && !written) return
-    val spoken = formatList(areas + option.written, currentLocale())
+    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
+    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
+    val spoken = formatList(areas + listOfNotNull(essay), currentLocale())
 
     Row(
-        Modifier.semantics { contentDescription = spoken },
+        if (spoken.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = spoken },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

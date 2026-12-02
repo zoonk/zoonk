@@ -89,10 +89,14 @@ internal fun mockOptionDetail(
     return stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt())
 }
 
-/** How many questions a mock asks: a written test's questions are its tasks, which the objective count leaves out. */
+/** How many questions a mock asks: a written test's questions are its tasks, which the objective count leaves out, so the written part alone counts its essays. */
 @Composable
 internal fun mockOptionQuestions(option: MockOption): String {
     val questions = (option.sections?.takeIf { it.isNotEmpty() }?.sumOf { it.questions ?: 0 } ?: option.questions).toInt()
+    if (option.kind == MockOption.Kind.WRITTEN) {
+        val essays = questions.takeIf { it > 0 } ?: maxOf(1, option.written.size)
+        return pluralStringResource(R.plurals.mock_chooser_essays, essays, essays)
+    }
     return pluralStringResource(R.plurals.exam_questions, questions, questions)
 }
 
