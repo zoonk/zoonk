@@ -182,3 +182,8 @@ export function TextLines({ className, count }: { className?: string; count: num
 }
 
 export const UNKNOWN = "?";
+
+export const WORKDAYS = 5;
+
+/** Monday to Friday, counted from Sunday as 0. */
+export const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);

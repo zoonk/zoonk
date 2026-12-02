@@ -3,11 +3,9 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
-import { Drawing, Heap } from "./drawing-kit";
+import { Drawing, Heap, WORKDAYS, WORKWEEK } from "./drawing-kit";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 
-const WORKDAYS = 5;
-const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);
 const LAST_DAY = WORKDAYS - 1;
 const FADE_PER_DAY = 0.22;
 

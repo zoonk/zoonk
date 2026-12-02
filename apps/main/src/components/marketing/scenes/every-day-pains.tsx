@@ -2,11 +2,9 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { formatClock } from "@zoonk/learn/_utils/clock";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Drawing, TextLines } from "./drawing-kit";
+import { Drawing, TextLines, WORKWEEK } from "./drawing-kit";
 import { Mono, SceneBar, WrongMark, getSceneCalendar } from "./scene-kit";
 
-const WORKDAYS = 5;
-const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);
 const DEAD_FROM = 3;
 const VIDEO_WATCHED = 192_000;
 const VIDEO_LENGTH = 4_360_000;
