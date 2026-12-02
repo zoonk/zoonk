@@ -100,6 +100,7 @@ export type ExamView = {
   nextMock: ExamNextMock | null;
   progress: ExamMockProgress | null;
   passMarks: PassMarks | null;
+  remainingPlannedMocks?: number | null;
   result: ExamResultView | null;
   runningMocks: ExamRunningMock[];
   scoring: {

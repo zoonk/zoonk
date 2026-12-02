@@ -12,7 +12,6 @@ import { finishExplanations } from "../../goals/_utils/finish-explanations";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
-import { finishLessonChapters } from "../../mind-maps/finished-chapters";
 import { clampEnergy } from "../../progress/energy";
 import {
   type CompletedLessonItems,
@@ -30,6 +29,7 @@ import { scoreLibraryLesson } from "../lesson-score";
 import { recordSkippedWritingSteps } from "./completion-steps";
 import { trackLessonCompleted } from "./lesson-events";
 import { hasFinishedLessonBefore } from "./lesson-runs";
+import { recordLessonStoryFacts } from "./lesson-story-facts";
 import {
   completeRunBlock,
   isAskedRedoRun,
@@ -170,17 +170,19 @@ export async function finishLessonRun({
       tx,
     });
 
+    const outcome = {
+      brainPower: score.brainPower,
+      correctAnswers: tally.correctCount,
+      energyDelta: score.energyDelta,
+      incorrectAnswers: tally.incorrectCount,
+      seconds,
+    };
+
     const closed = await finishLearningEvent(tx, {
       endedAt: completedAt,
       eventId: run.id,
       kind: isReview ? "review" : "lesson",
-      outcome: {
-        brainPower: score.brainPower,
-        correctAnswers: tally.correctCount,
-        energyDelta: score.energyDelta,
-        incorrectAnswers: tally.incorrectCount,
-        seconds,
-      },
+      outcome,
       timeZone,
     });
 
@@ -249,21 +251,22 @@ export async function finishLessonRun({
         userId,
       }));
 
-    const { languageGoals, planItemIds }: CompletedLessonItems =
+    const { certificateCodes, languageGoals, planItemIds }: CompletedLessonItems =
       secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
-        ? { languageGoals: [], planItemIds: [] }
+        ? { certificateCodes: [], languageGoals: [], planItemIds: [] }
         : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
 
-    await finishLessonChapters(tx, {
-      eventId: run.id,
+    await recordLessonStoryFacts(tx, {
+      blockId: blockDone ? block?.id : undefined,
+      earned: { brainPower, certificateCodes, outcome },
+      energy: { after: clampedEnergy, before: currentEnergy },
       goalId: block?.session.goalId ?? null,
       planItemIds,
+      runId: run.id,
       userId,
     });
 
-    if (blockDone && block) {
-      await refitAfterMainBlock(tx, { block });
-    }
+    await (blockDone && block ? refitAfterMainBlock(tx, { block }) : null);
 
     const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
 

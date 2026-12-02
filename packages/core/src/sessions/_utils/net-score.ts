@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../block-payload";
 import { readRecordedAnswer } from "./session-items";
 
@@ -28,15 +28,17 @@ export function isLeftBlank({
 
 /** Blank statements count for neither side; null means no statements answered, rather than a measured zero. */
 export async function getNetScore({
+  db = prisma,
   itemIds,
   sessionId,
   userId,
 }: {
+  db?: Pick<TransactionClient, "attempt">;
   itemIds: string[];
   sessionId: string;
   userId: string;
 }): Promise<number | null> {
-  const attempts = await prisma.attempt.findMany({
+  const attempts = await db.attempt.findMany({
     select: { answer: true, isCorrect: true },
     where: { fromLesson: false, itemId: { in: itemIds }, studySessionId: sessionId, userId },
   });

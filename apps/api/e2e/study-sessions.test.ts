@@ -3,6 +3,7 @@ import { type APIRequestContext, request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { studyBlockOpeningSchema } from "@zoonk/core/sessions/open-block-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -390,6 +391,10 @@ test.describe("Study sessions API", () => {
 
     expect(lessonDone.sessionCompleted).toBe(false);
 
+    expect(lessonDone.story).toMatchObject({
+      beats: [{ brainPower: 20, kind: "done", seconds: expect.any(Number) }],
+    });
+
     const thread = await prisma.lessonQuestionThread.create({
       data: { goalId: goal.id, kind: "plan", userId },
     });
@@ -408,6 +413,15 @@ test.describe("Study sessions API", () => {
 
     const practiceDone = await playBlock({ api, blockId: practice?.id ?? "", sessionId: today.id });
     expect(practiceDone).toMatchObject({ fullMeal: { paid: true }, sessionCompleted: true });
+
+    const replayed = await readBody({
+      response: await api.get(
+        `/v1/study-sessions/${today.id}/blocks/${practiceDone.blockId}/completions`,
+      ),
+      schema: completionStorySchema,
+    });
+
+    expect(replayed).toStrictEqual(practiceDone.story);
     expect([reviewDone, lessonDone].some(({ fullMeal }) => fullMeal.paid)).toBe(false);
 
     const summary = await readBody({
@@ -417,6 +431,12 @@ test.describe("Study sessions API", () => {
 
     expect(summary).toMatchObject({ fullMeal: true, status: "completed", tomorrow: null });
     expect(summary.questions).toBeGreaterThan(0);
+    expect(summary.week?.days).toHaveLength(7);
+
+    expect(summary.week?.days.find(({ isToday }) => isToday)).toMatchObject({
+      date: today.localDate,
+      hitGoal: true,
+    });
 
     await learnerSkillFixture({ reps: 1, skillId: skills[1]?.id ?? "", state: "learning", userId });
 

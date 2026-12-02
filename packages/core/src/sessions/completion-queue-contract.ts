@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { USAGE_PERIODS } from "../entitlements/contract";
 import { type StudyBlockView } from "./_utils/session-view";
 import { studyBlockSchema } from "./block-view-contract";
 import { openStudyBlockInputSchema } from "./open-block-contract";
@@ -52,6 +53,24 @@ const studyDayProgressSchema = z
 
 export type StudyDayProgress = z.infer<typeof studyDayProgressSchema>;
 
+const nextStartAvailabilitySchema = z
+  .discriminatedUnion("status", [
+    z.object({ status: z.literal("allowed") }),
+    z.object({
+      limit: z.object({
+        availableAt: z.iso.datetime().nullable(),
+        limit: countSchema,
+        period: z.enum(USAGE_PERIODS),
+        resource: z.literal("lessonStart"),
+        tier: z.enum(["free", "guest", "plus"]),
+      }),
+      status: z.literal("limitReached"),
+    }),
+  ])
+  .meta({ id: "StudyNextStartAvailability" });
+
+export type NextStartAvailability = z.infer<typeof nextStartAvailabilitySchema>;
+
 export type StudyCompletionQueue = {
   blocks: StudyBlockView[];
   dayProgress: StudyDayProgress;
@@ -61,6 +80,7 @@ export type StudyCompletionQueue = {
   goalId: string | null;
   finishedChapterId: string | null;
   next: {
+    availability?: NextStartAvailability;
     block: StudyBlockView;
     target: { blockId: string; kind: "block" };
     opensInPlayer: boolean;
@@ -84,6 +104,7 @@ export const studyCompletionQueueShape = {
   minutes: sessionMinutesSchema,
   next: z
     .object({
+      availability: nextStartAvailabilitySchema.optional(),
       block: studyBlockSchema,
       opensInPlayer: z.boolean(),
       target: openStudyBlockInputSchema.shape.target.options[1],

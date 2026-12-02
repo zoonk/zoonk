@@ -281,7 +281,7 @@ describe("session day settlement during guest linking", () => {
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toStrictEqual({
+    ).resolves.toMatchObject({
       ...paidBlock,
       payload: {
         ...(paidBlock.payload as object),
@@ -376,9 +376,13 @@ describe("session day settlement during guest linking", () => {
         prisma.userProgress.findUniqueOrThrow({ where: { userId: guest.guestId } }),
       ).resolves.toStrictEqual(later);
 
-      await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      ).resolves.toStrictEqual(paidBlock);
+      const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      expect(saved).toMatchObject(paidBlock);
+      expect(saved.payload).toMatchObject({ story: { completionId: block.id, version: 1 } });
+
+      expect(again.status === "ready" && again.completion.story).toStrictEqual(
+        retried.status === "ready" && retried.completion.story,
+      );
     },
   );
 });

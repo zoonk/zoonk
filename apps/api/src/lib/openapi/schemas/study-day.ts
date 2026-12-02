@@ -1,6 +1,6 @@
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { missionSchema } from "@zoonk/core/sessions/completion-contract";
 import { dayBlockRefSchema } from "@zoonk/core/sessions/day-block";
+import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { z } from "zod";
 import { catchUpSchema } from "./catch-up";
 import { studySessionResponseSchema } from "./study-sessions";

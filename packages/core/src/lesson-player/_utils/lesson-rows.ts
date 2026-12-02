@@ -11,7 +11,7 @@ export const playableStepInclude = {
   source: { select: { ...citedSourceSelect, kind: true, mimeType: true, visibility: true } },
 };
 
-function ownExplanationItems(userId: string) {
+export function ownExplanationItems(userId: string) {
   return {
     select: { id: true },
     take: 1,

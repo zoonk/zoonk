@@ -6,6 +6,7 @@ import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { awardMilestones } from "../milestones/award-milestones";
 import { getBlockMilestoneAwards } from "./_utils/block-completion";
+import { keepBlockStory } from "./_utils/completion-story";
 import { isCurrentSession } from "./_utils/current-session";
 import { refitSessionLessons } from "./_utils/refit-session-lessons";
 import { readFullMealReward } from "./_utils/session-snapshot";
@@ -124,14 +125,20 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
   const payload = block ? readBlockPayload(block) : null;
   const reward = payload?.milestoneReward;
 
-  if (!reward && !fullMealReward) {
+  if (!reward && !fullMealReward && !payload?.storyFacts) {
     return;
   }
 
   // The request awards these only after the day settles; recovery uses the evidence the block kept.
-  await awardMilestones({
-    ...(payload && reward ? getBlockMilestoneAwards({ payload, reward }) : { brainPower: null }),
-    brainPowerRewards: fullMealReward ? [fullMealReward] : [],
-    userId: owed.userId,
-  });
+  if (reward || fullMealReward) {
+    await awardMilestones({
+      ...(payload && reward ? getBlockMilestoneAwards({ payload, reward }) : { brainPower: null }),
+      brainPowerRewards: fullMealReward ? [fullMealReward] : [],
+      userId: owed.userId,
+    });
+  }
+
+  if (block) {
+    await keepBlockStory({ blockId: block.id, userId: owed.userId });
+  }
 }
