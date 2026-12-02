@@ -13,6 +13,7 @@ import { type StudyBlockResult, loadStudyBlock } from "../sessions/get-study-blo
 import { getSession } from "../users/get-session";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "./_utils/checkpoint-reinforcement";
+import { isWeeklyRematchOffered } from "./_utils/weekly-rematch";
 import { type CheckpointPhase, type CheckpointView } from "./checkpoint-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark, hasPassedCheckpoint } from "./checkpoint-rules";
@@ -158,6 +159,8 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
 
   const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
   const result = getResult({ detail, payload, savedScore });
+  const weekly = checkpoint.weeklyActivity === "trickster";
+  const canRetry = weekly ? isWeeklyRematchOffered(block) : isTricksterDuel(checkpoint);
 
   return {
     checkpoint: {
@@ -178,13 +181,13 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       reinforcementLessons: reinforcement.length,
       rematch: checkpoint.rematch,
       result,
-      retry: isTricksterDuel(checkpoint)
+      retry: canRetry
         ? getRetry({
             goal: studySession.goal,
             item,
             playedOn: studySession.localDate,
             result,
-            weekly: checkpoint.weeklyActivity === "trickster",
+            weekly,
           })
         : null,
       reward: getCheckpointReward({ counts, ...checkpoint }),

@@ -27,9 +27,14 @@ export function isWeeklyRematchOffered(
 ) {
   const payload = readBlockPayload(block);
 
+  if (block.status === "completed") {
+    return Boolean(lostTrickster(block, payload));
+  }
+
   return (
-    Boolean(lostTrickster(block, payload)) ||
-    (payload.checkpoint?.weeklyActivity === "trickster" && payload.checkpoint.rematch)
+    (block.status === "pending" || block.status === "active") &&
+    payload.checkpoint?.weeklyActivity === "trickster" &&
+    payload.checkpoint.rematch
   );
 }
 

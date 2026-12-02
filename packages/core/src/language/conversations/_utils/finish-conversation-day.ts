@@ -73,7 +73,11 @@ export async function finishConversationDay({
       userId,
     });
 
-    const conversation = await withConversationAccess(toConversationView(finished));
+    const conversation = await withConversationAccess(
+      toConversationView(finished),
+      finished.row.studyBlockId,
+    );
+
     revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
     return conversation
@@ -86,7 +90,10 @@ export async function finishConversationDay({
       : { status: "notFound" as const };
   }
 
-  const conversation = await withConversationAccess(toConversationView(finished));
+  const conversation = await withConversationAccess(
+    toConversationView(finished),
+    finished.row.studyBlockId,
+  );
 
   return conversation
     ? {

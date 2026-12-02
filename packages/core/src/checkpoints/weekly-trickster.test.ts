@@ -176,6 +176,10 @@ describe("the weekly Trickster", () => {
 
     expect(duplicate.completion.story).toStrictEqual(won.completion.story);
 
+    await expect(
+      getChallenge({ input: { timeZone: "UTC" }, planItemId: item.id }),
+    ).resolves.toMatchObject({ challenge: { rematch: false, status: "done" }, status: "ready" });
+
     const events = await prisma.learningEvent.findMany({
       orderBy: { endedAt: "asc" },
       where: { kind: "checkpoint", lessonKind: "weeklyTrickster", userId: user.id },
