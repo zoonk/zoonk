@@ -334,10 +334,11 @@ private const val TABLET = "w1280dp-h800dp-land-xhdpi"
 private const val NEXT_LESSON = "00000000-0000-4000-8000-000000000099"
 
 private val SIGNED_IN =
-    COMPLETION.replace(
-        """"reached":{"energy":null,"level":null}""",
-        """"reached":{"energy":80,"level":{"brainPower":3015,"color":"yellow","level":3}}""",
-    )
+    COMPLETION
+        .replace(
+            """"reached":{"energy":null,"level":null}""",
+            """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
+        ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501""")
 
 private val LEVEL_CHECK =
     SIGNED_IN.replace(
@@ -360,7 +361,7 @@ private val IN_SESSION =
          "minutes":{"dailyGoal":240,"left":220,"done":5,"planned":240},"deferredLessonsCount":2,"alternativePosition":null,"held":null,"localDate":"2026-09-30",
          "checkpoint":null,"completedMissions":["somethingNew"],"correct":2,"fullMeal":{"bonus":20,"paid":true},
          "milestones":[],"missions":[{"done":1,"kind":"somethingNew","status":"done","total":1},{"done":0,"kind":"review","status":"todo","total":1}],
-         "netScore":null,"nextBlockId":null,"reached":{"energy":80,"level":{"brainPower":3015,"color":"yellow","level":3}},
+         "netScore":null,"nextBlockId":null,"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}},
          "reminderOffer":null,"sessionBar":{"completed":1,"total":3},"sessionCompleted":false,"testOutOffer":null,"topHyperdrive":0,"total":3}
         """.trimIndent(),
     )
