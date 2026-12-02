@@ -26,6 +26,13 @@ struct LessonOptionList: View {
 
   /// Past this text size a corner mark would cover too much of its picture.
   private static let cornerMarkSize = DynamicTypeSize.xxLarge
+  private static let pictureSpacing: CGFloat = 12
+  /// What a name on its picture gives up of its column: the option's padding, the name's inset on
+  /// the picture and its own padding, on both sides.
+  private static let nameInsets: CGFloat = 2 * (8 + 4 + 6)
+
+  @State private var gridWidth: CGFloat = 0
+  @State private var widestWord: CGFloat = 0
 
   private var isPictureGrid: Bool {
     options.contains { $0.pictureAlt != nil }
@@ -37,9 +44,15 @@ struct LessonOptionList: View {
 
   var body: some View {
     if isPictureGrid {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
+      LazyVGrid(
+        columns: Array(
+          repeating: GridItem(.flexible(), spacing: Self.pictureSpacing), count: pictureColumns),
+        spacing: Self.pictureSpacing
+      ) {
         pictureButtons
       }
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { gridWidth = $0 }
+      .background { nameWords }
     } else {
       VStack(spacing: 10) {
         ForEach(shown, id: \.option.id) { marker, option in
@@ -53,6 +66,39 @@ struct LessonOptionList: View {
         }
       }
     }
+  }
+
+  /// Two columns, as on main, so the pictures stay side by side to compare; one when the text size
+  /// leaves a name's longest word no room in a column. Decided from the names before the check
+  /// shows them, so the check never moves an option.
+  private var pictureColumns: Int {
+    let column = (gridWidth - Self.pictureSpacing) / 2
+    return gridWidth > 0 && widestWord > column - Self.nameInsets ? 1 : 2
+  }
+
+  /// Every word of the names as the check sets them, each with its verdict mark, measured unseen.
+  private var nameWords: some View {
+    let words = Set(
+      options.flatMap {
+        String(LessonRichText.typeset($0.text).text.characters).split(
+          whereSeparator: \.isWhitespace
+        )
+        .map(String.init)
+      })
+
+    return VStack(spacing: 0) {
+      ForEach(words.sorted(), id: \.self) { word in
+        HStack(spacing: 4) {
+          Text(verbatim: word)
+          Image(systemName: "xmark")
+        }
+        .fixedSize()
+      }
+    }
+    .typeStyle(.note.weight(.medium))
+    .hidden()
+    .onGeometryChange(for: CGFloat.self, of: \.size.width) { widestWord = $0 }
+    .accessibilityHidden(true)
   }
 
   private var pictureButtons: some View {
