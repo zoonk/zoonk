@@ -1,5 +1,11 @@
 import Foundation
 
+/// Which day's end a visit is for: Done for now after a stop, or the finished day's.
+enum SummaryVisitKind: String, Sendable {
+  case stopped
+  case finished
+}
+
 enum SummaryVisitDecision: Equatable, Sendable {
   case first
   case seen
@@ -48,6 +54,9 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   let goalId: String?
   let finishedChapterId: String?
   let next: Next?
+  /// The block core offers in place of `next` while it's held or its lesson can't open.
+  let alternativePosition: Int?
+  let held: StudyNextHold?
 
   struct FullMeal: Decodable, Hashable, Sendable {
     let bonus: Int
