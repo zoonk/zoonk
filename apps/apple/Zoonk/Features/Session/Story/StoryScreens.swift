@@ -248,6 +248,9 @@ private struct FixedMarks: View {
 // MARK: - Level and Energy
 
 private struct StoryLevelScreen: View {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
   let level: StoryBeat.Level
 
   var body: some View {
@@ -260,7 +263,7 @@ private struct StoryLevelScreen: View {
         LevelBelt(
           belt: ProgressBelt(rawValue: level.color) ?? .white, level: level.level, marked: true
         )
-        .frame(maxWidth: 300)
+        .frame(maxWidth: height == .compact ? 192 : width == .regular ? 416 : 300)
         StoryBurst()
       }
     } readouts: {
@@ -282,6 +285,9 @@ private struct StoryLevelScreen: View {
 }
 
 private struct StoryEnergyScreen: View {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
   let energy: StoryBeat.Energy
   let arrives: Bool
 
@@ -300,7 +306,7 @@ private struct StoryEnergyScreen: View {
           share: Double(energy.reached) / 100,
           from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
         )
-        .frame(width: 176)
+        .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
         Text(energy.reached, format: .number)
           .typeStyle(Self.number)
           .foregroundStyle(Color(.foreground))
