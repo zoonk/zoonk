@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.planOutsideReason
 import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -50,6 +53,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
@@ -86,7 +90,6 @@ internal fun PathSection(
     links: PlanLinks,
     modifier: Modifier = Modifier,
     alphabet: (@Composable () -> Unit)? = null,
-    inSheet: Boolean = false,
     course: PlanCourse? = null,
     test: (@Composable () -> Unit)? = null,
 ) {
@@ -111,7 +114,6 @@ internal fun PathSection(
             FinishItem(
                 page,
                 links,
-                inSheet,
                 alignChevron,
                 rail =
                     if (phases.all {
@@ -260,6 +262,7 @@ internal fun PhaseRow(
     rail: RailState? = null,
     edge: RailEdge? = null,
     monthly: Boolean = false,
+    mocks: Int = 0,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
     val date = if (paused) null else phaseEnd(plan, phase, plan.today, monthly)
@@ -302,7 +305,15 @@ internal fun PhaseRow(
                     if (expanded != true) LeftOutTopicsLine(leftOutTopics)
                 }
             },
-        meta = date?.let { { TrailingText(it) } },
+        meta =
+            if (date == null && mocks == 0) {
+                null
+            } else {
+                {
+                    if (mocks > 0) MockCount(mocks)
+                    date?.let { TrailingText(it) }
+                }
+            },
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
         headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
     )
@@ -866,29 +877,72 @@ internal fun MockRow(
     val locale = currentLocale()
     val minutes = funded?.minutes?.takeIf { it > 0 }
 
+    val name = stringResource(R.string.plan_mock_exam)
+    val reschedule =
+        scheduled?.takeIf {
+            links.scheduleMock != null && (funded == null || funded.status == PlanFundedMocksInner.Status.TODO)
+        }
+
     ListRow(
         modifier = Modifier.rail(rail),
         chevronSpace = true,
-        headline = { Text(stringResource(R.string.plan_mock_exam)) },
+        headline = { Text(name) },
         onClick = onClick,
         leading = { KindMark(LearnKind.Mock) },
         supporting = minutes?.let { { Text(formatMinutes(it.roundToInt(), locale)) } },
         meta = { TrailingText(planDate(date, page.today)) },
+        // Its schedule is one of its options, as main's row keeps "Change schedule" in its menu.
+        trailing =
+            reschedule?.let { id ->
+                {
+                    var open by remember { mutableStateOf(false) }
+                    Box {
+                        MoreButton(
+                            onClick = { open = true },
+                            contentDescription = stringResource(R.string.today_step_more_options, name),
+                            quiet = true,
+                        )
+                        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.mock_schedule_change)) },
+                                onClick = {
+                                    open = false
+                                    links.scheduleMock?.invoke(id.toString())
+                                },
+                            )
+                        }
+                    }
+                }
+            },
     )
-    if (scheduled != null && links.scheduleMock != null && (funded == null || funded.status == PlanFundedMocksInner.Status.TODO)) {
-        TextButton(onClick = { links.scheduleMock.invoke(scheduled.toString()) }) {
-            Text(stringResource(R.string.mock_schedule_change))
-        }
+}
+
+/** Main's `MockCount`: how many mocks a phase ahead holds, as the mock's mark and a number. */
+@Composable
+internal fun MockCount(count: Int) {
+    val spoken = pluralStringResource(R.plurals.plan_mock_exams_count, count, count)
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = spoken },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_timer),
+            contentDescription = null,
+            modifier = Modifier.size(14.dp * glyphScale()),
+            tint = MaterialTheme.zoonk.kindMock,
+        )
+        Text(count.toString(), style = MaterialTheme.zoonkType.data, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun FinishItem(
+internal fun FinishItem(
     page: PlanPageState,
     links: PlanLinks,
-    inSheet: Boolean,
     alignChevron: Boolean,
     rail: RailState? = null,
+    edge: RailEdge? = RailEdge.End,
 ) {
     val finish =
         page.finish?.let { planDate(it.date, page.today, it.estimate, it.month, it.year) }
@@ -899,13 +953,11 @@ private fun FinishItem(
             }
 
     ListRow(
-        modifier = Modifier.rail(rail, RailEdge.End),
+        modifier = Modifier.rail(rail, edge),
         chevronSpace = alignChevron,
         headline = { Text(page.goal.displayName) },
         onClick = if (links.hasExam) links::exam else null,
         leading = { FlagMark() },
-        // On the page, More's row or the menu says "About the exam"; the phases sheet has neither, so its row says it.
-        supporting = if (links.hasExam && inSheet) ({ Text(stringResource(R.string.plan_about_exam)) }) else null,
         meta = finish?.let { { TrailingText(it) } },
     )
 }
@@ -1011,7 +1063,7 @@ internal fun ColumnScope.PhaseDetails(
         Text(
             text = phaseRowName(phase, page.mocksRequirePlus, byPlace),
             modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.zoonkType.sheetTitle,
         )
         Text(
             text = listOfNotNull(range, lessons).factsLine(),

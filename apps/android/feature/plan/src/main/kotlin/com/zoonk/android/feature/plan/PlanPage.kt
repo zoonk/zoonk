@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
@@ -589,23 +590,14 @@ internal fun PlanContent(
     if (pathOpen) PathSheet(page, links.closing { pathOpen = false }, onDismiss = { pathOpen = false })
 }
 
-/** Main's phases sheet: with subjects on the page, the compact roadmap opens the path here. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Main's `PhasesSheet`: with subjects on the page, the phases meter opens the whole path here. */
 @Composable
 private fun PathSheet(
     page: PlanPageState,
     links: PlanLinks,
     onDismiss: () -> Unit,
 ) {
-    val title = stringResource(R.string.plan_your_path)
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.semantics { paneTitle = title }) {
-        PathSection(
-            page,
-            links,
-            Modifier.verticalScroll(rememberScrollState()).padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 32.dp),
-            inSheet = true,
-        )
-    }
+    TitledSheet(stringResource(R.string.plan_your_path), onDismiss = onDismiss) { ExamPath(page, links) }
 }
 
 @Composable
