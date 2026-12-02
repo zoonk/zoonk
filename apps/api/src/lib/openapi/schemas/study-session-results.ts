@@ -1,10 +1,11 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
 import { reminderOfferSchema } from "@zoonk/core/reminders/study-reminder-contract";
-import { milestoneSchema, missionSchema } from "@zoonk/core/sessions/completion-contract";
+import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
+import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { MasteryState, StudySessionStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { extraTimeSchema, logicalDateSchema } from "./study-sessions";
+import { extraTimeSchema, logicalDateSchema, studyWeekDaySchema } from "./study-sessions";
 
 const idSchema = uuidSchema();
 const masteryStateSchema = z.enum(MasteryState);
@@ -93,5 +94,6 @@ export const studySessionSummaryResponseSchema = z
     status: z.enum(StudySessionStatus),
     tomorrow: z.object({ title: z.string() }).nullable(),
     topHyperdrive: z.number().int().min(0),
+    week: z.object({ days: z.array(studyWeekDaySchema) }).optional(),
   })
   .meta({ id: "StudySessionSummary" });

@@ -105,17 +105,18 @@ export async function finishLessonChapters(
     planItemIds,
     userId,
   }: { eventId: string; goalId: string | null; planItemIds: readonly string[]; userId: string },
-): Promise<void> {
+): Promise<FinishedChapter | null> {
   const finished = await settleFinishedChapters(tx, { planItemIds, userId });
 
   if (finished.length === 0) {
-    return;
+    return null;
   }
 
   const studied = goalId ?? (await findActiveGoalId(userId));
   const chapter = finished.find((candidate) => candidate.goalId === studied) ?? null;
 
   await recordFinishedChapter(tx, { chapter, eventId });
+  return chapter;
 }
 
 /** Reads the finish a learning event recorded, with the chapter's title as it is now. */

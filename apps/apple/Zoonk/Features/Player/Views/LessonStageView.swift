@@ -313,13 +313,9 @@ struct LessonStageView: View {
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
-      .sensoryFeedback(trigger: state.countedVerdict(step.id)) {
-        [reviewing = state.reviewing] _, isCorrect in
-        reviewing ? nil : isCorrect.map { $0 ? .success : .error }
-      }
-      .onChange(of: state.currentResult?.isCorrect) { _, isCorrect in
-        if isCorrect == true, store.soundsEnabled, !state.reviewing {
-          LessonSounds.shared.play(.correct)
+      .onChange(of: state.countedVerdict(step.id)) { _, isCorrect in
+        if let isCorrect, !state.reviewing {
+          Sounds.shared.play(isCorrect ? .right : .miss, silent: !store.soundsEnabled)
         }
       }
     }

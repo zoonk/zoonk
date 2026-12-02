@@ -209,7 +209,7 @@ private fun Modifier.characterFrame(label: String?): Modifier =
     )
 
 /** Parts without a track keep the pose they're drawn in. */
-private fun <Expression> DrawScope.drawAct(
+internal fun <Expression> DrawScope.drawAct(
     drawing: CharacterDrawing<Expression>,
     playing: Playing<Expression>,
     frame: Float,

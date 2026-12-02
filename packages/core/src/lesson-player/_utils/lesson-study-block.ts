@@ -2,25 +2,35 @@ import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { awardMilestones } from "../../milestones/award-milestones";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { MAX_PACE_FACTOR, MIN_PACE_FACTOR } from "../../plans/planner/plan-pace";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
 import { findDayLessonBlock } from "../../sessions/_utils/day-lesson-block";
 import { refitSessionLessons } from "../../sessions/_utils/refit-session-lessons";
 import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
+import { completionStorySchema } from "../../sessions/completion-story-contract";
 import { isOutsidePlanLesson } from "../../sessions/day-block";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { settleFinishedLesson } from "../../sessions/settle-finished-lesson";
 import { oweDaySettlement } from "../../sessions/settle-owed-session-day";
+import { basicStory, doneBeat, storyFactsSchema } from "../../sessions/story-facts";
 import { type LibraryLessonCompletion } from "../contract";
 
 export type RunCompletion = Omit<
   LibraryLessonCompletion,
-  "ceremony" | "certificates" | "finishedChapter" | "planReveal" | "reached" | "studyBlock"
+  | "ceremony"
+  | "certificates"
+  | "finishedChapter"
+  | "planReveal"
+  | "reached"
+  | "story"
+  | "studyBlock"
 >;
 
 export type LessonProgress = { brainPower: ProgressChange; energy: ProgressChange };
@@ -182,6 +192,40 @@ export async function completeRunBlock(
   return true;
 }
 
+async function keepStandaloneStory({
+  contentIds,
+  id,
+  userId,
+}: Pick<LearningEvent, "contentIds" | "id" | "userId">) {
+  const content = isJsonObject(contentIds) ? contentIds : {};
+  const cached = completionStorySchema.safeParse(content.story).data;
+  const facts = storyFactsSchema.safeParse(content.storyFacts).data;
+
+  if (cached || !facts) {
+    return cached;
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM learning_events WHERE id = ${id}::uuid FOR UPDATE`;
+
+    const row = await tx.learningEvent.findUniqueOrThrow({
+      select: { contentIds: true },
+      where: { id },
+    });
+
+    const latest = isJsonObject(row.contentIds) ? row.contentIds : {};
+    const stored = completionStorySchema.safeParse(latest.story).data;
+
+    if (stored) {
+      return stored;
+    }
+
+    const story = await assembleStory(tx, { completionId: id, facts, userId });
+    await tx.learningEvent.update({ data: { contentIds: { ...latest, story } }, where: { id } });
+    return story;
+  });
+}
+
 /** Repeated completions return the same moment; a run that finished no block celebrates on its own. */
 export async function withStudyBlock({
   completion,
@@ -216,6 +260,34 @@ export async function withStudyBlock({
     };
   }
 
+  const content = isJsonObject(run.contentIds) ? run.contentIds : {};
+  const facts = storyFactsSchema.safeParse(content.storyFacts).data;
+
+  if (!progress && facts && !content.story) {
+    await awardMilestones({ brainPower: facts.brainPower, userId });
+  }
+
   const celebration = await celebrateProgress({ progress: progress ?? null, userId });
-  return { ...completion, ...celebration, finishedChapter, studyBlock: null };
+  const stored = await keepStandaloneStory(run);
+
+  const story = await withLiveAwards({
+    completedAt: run.endedAt,
+    story:
+      stored ??
+      basicStory({
+        chapter: finishedChapter,
+        completionId: runId,
+        opening: doneBeat({
+          brainPower: completion.brainPower,
+          completionId: runId,
+          correct: completion.correctCount,
+          seconds: completion.seconds,
+          taskKind: "learn",
+          total: completion.correctCount + completion.incorrectCount,
+        }),
+      }),
+    userId,
+  });
+
+  return { ...completion, ...celebration, finishedChapter, story, studyBlock: null };
 }

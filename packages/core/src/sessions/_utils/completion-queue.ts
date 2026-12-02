@@ -5,12 +5,12 @@ import {
   shouldRefillAfterEntitlementLapse,
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
+import { getAllowance } from "../../entitlements/get-allowance";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { readBlockPayload } from "../block-payload";
-import { getNextBlock } from "../day-blocks";
 import { getSessionMinutes, getVisibleSessionTotal } from "../session-minutes";
 import { loadCarriedItemIds } from "./catch-up";
 import { getGoalDayMinutes } from "./day-minutes";
@@ -19,6 +19,7 @@ import { loadExamPrepAccess } from "./load-exam-access";
 import { loadSessionBlockViews } from "./load-session-block-views";
 import { getDayOutlines } from "./outlining-stand-ins";
 import { persistSavedMockReview } from "./saved-mock-review";
+import { selectNextStudyBlock } from "./select-next-study-block";
 import { hasSessionLessonReservation } from "./session-lesson-reservation";
 import { getSessionBar } from "./session-view";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "./study-session-access";
@@ -132,12 +133,14 @@ export async function loadCompletionQueue({
     loadCarriedItemIds(stored.goalId),
   ]);
 
-  const [projection, lessonsComing] = await Promise.all([
+  const [projection, lessonsComing, allowance] = await Promise.all([
     loadSessionBlockViews({ plan, session, timeZone, userId }),
     areLessonsComing({ plan, reserved, session }),
+    getAllowance(),
   ]);
 
-  const nextBlock = getNextBlock(projection.blocks);
+  const selection = await selectNextStudyBlock({ allowance, blocks: projection.blocks, userId });
+  const nextBlock = selection?.block;
   const nextBlockId = nextBlock?.id ?? null;
   const sessionBar = getSessionBar(session.blocks);
   const sessionCompleted = session.status === "completed" && nextBlockId === null;
@@ -167,6 +170,7 @@ export async function loadCompletionQueue({
     minutes,
     next: nextBlock
       ? {
+          availability: selection.availability,
           block: nextBlock,
           opensInPlayer: nextBlock.opensInPlayer,
           target: { blockId: nextBlock.id, kind: "block" as const },

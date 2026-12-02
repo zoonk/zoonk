@@ -6,9 +6,12 @@ import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { CAPSULE_FORMATS } from "./capsules";
+import { completionStorySchema } from "./completion-story-contract";
 import { mockIdentitySchema, returningLessonSchema } from "./day-block";
 import { studyMapRefSchema } from "./map-review-contract";
+import { missionSchema } from "./mission-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
+import { storyFactsSchema } from "./story-facts";
 
 const capsuleSchema = z.object({
   format: z.enum(CAPSULE_FORMATS),
@@ -84,7 +87,18 @@ const blockPayloadSchema = z.object({
     .default(null),
   /** Retain the earned mission moment so retries and redraws return the same result. */
   missionResult: z
-    .object({ completed: savedMissionKindsSchema, fullMealPaid: z.boolean() })
+    .object({
+      completed: savedMissionKindsSchema,
+      fullMealPaid: z.boolean(),
+      glasses: z.array(z.string()).optional(),
+      story: z
+        .object({
+          bonus: z.object({ amount: z.int().nonnegative(), paid: z.boolean() }),
+          completed: savedMissionKindsSchema,
+          offered: z.array(missionSchema),
+        })
+        .optional(),
+    })
     .nullable()
     .default(null),
   mistakeIds: z.array(z.string()).default([]),
@@ -111,6 +125,8 @@ const blockPayloadSchema = z.object({
   skillIds: z.array(z.string()).default([]),
   skipRevision: uuidSchema().optional(),
   skippedAt: z.iso.datetime().optional(),
+  story: completionStorySchema.optional(),
+  storyFacts: storyFactsSchema.optional(),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
   timing: z
     .object({

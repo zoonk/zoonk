@@ -10,7 +10,7 @@ enum CharacterPart: Hashable, Sendable {
   case eyeLeft, eyeRight, pupilLeft, pupilRight, lidLeft, lidRight
   case mouth, mask, snore, sweat
   case crown, tail
-  case shield, shieldLeft, shieldRight, shieldFracture, shieldGlint
+  case shield, shieldLeft, shieldRight, shieldFracture, shieldGlint, shieldSparks
 }
 
 struct ArtPair: Equatable, Sendable, ExpressibleByArrayLiteral {

@@ -12,10 +12,13 @@ import androidx.compose.ui.layout.ScaleFactor
 
 enum class TricksterExpression { Sly, Smug, Defeated }
 
-/** Main's `@zoonk/ui` Trickster, path for path; artwork colors, the same in light and dark. */
+/**
+ * Main's `@zoonk/ui` Trickster, path for path; artwork colors, the same in light and dark. He holds
+ * a shield the learner's right answers crack ([cracks]: none, one or two) and a win breaks in two.
+ */
 class TricksterDrawing(
-    private val holdsSign: Boolean,
-    /** Main's `view="face"`: cropped to his face for icon sizes, with no shadow. */
+    private val cracks: Int = 0,
+    /** Main's `view="face"`: cropped to his face for icon sizes, with no shadow or shield. */
     private val faceOnly: Boolean = false,
 ) : CharacterDrawing<TricksterExpression> {
     override val viewBox = if (faceOnly) Rect(Offset(25.5f, 51.5f), Size(93f, 93f)) else Rect(0f, 0f, 160f, 160f)
@@ -28,14 +31,14 @@ class TricksterDrawing(
     ): PartPose? =
         when (expression) {
             TricksterExpression.Sly -> {
-                null
+                hiddenShieldMarks(part)
             }
 
             TricksterExpression.Smug -> {
                 when (part) {
                     CharacterPart.Crown -> PartPose(rotate = -7f)
                     CharacterPart.Tail -> PartPose(rotate = -5f)
-                    else -> null
+                    else -> hiddenShieldMarks(part)
                 }
             }
 
@@ -46,9 +49,18 @@ class TricksterDrawing(
                     CharacterPart.Body -> PartPose(rotate = 5f, scale = ScaleFactor(1.03f, 0.95f))
                     CharacterPart.Crown -> PartPose(rotate = -18f, translate = Offset(-3f, 8f))
                     CharacterPart.Tail -> PartPose(rotate = 16f)
+                    CharacterPart.ShieldLeft -> PartPose(rotate = -70f, translate = Offset(5f, 21f))
+                    CharacterPart.ShieldRight -> PartPose(rotate = 82f, translate = Offset(16f, 24f))
+                    CharacterPart.ShieldGlint, CharacterPart.ShieldSparks -> PartPose.Hidden
                     else -> null
                 }
             }
+        }
+
+    private fun hiddenShieldMarks(part: CharacterPart): PartPose? =
+        when (part) {
+            CharacterPart.ShieldFracture, CharacterPart.ShieldGlint, CharacterPart.ShieldSparks -> PartPose.Hidden
+            else -> null
         }
 
     override fun ArtPainter.draw(face: TricksterExpression) {
@@ -66,7 +78,6 @@ class TricksterDrawing(
                 fill(TricksterShapes.head, TricksterShapes.skin)
                 fill(TricksterShapes.shine, Color.White, alpha = 0.45f)
                 fill(TricksterShapes.glint, Color.White, alpha = 0.35f)
-                if (holdsSign) questionSign()
                 part(CharacterPart.Face, Offset(70f, 104f)) { tricksterFace(face) }
                 part(CharacterPart.Crown, Offset(51f, 66f)) {
                     group(transform = {
@@ -84,18 +95,51 @@ class TricksterDrawing(
                 }
             }
         }
+        if (!faceOnly) shield()
     }
 
-    private fun ArtPainter.questionSign() {
-        part(CharacterPart.Sign, Offset(46f, 116f)) {
-            group(transform = { rotate(-14f, Offset(30f, 120f)) }) {
-                stroke(SignShapes.post, SignShapes.lilac, 3f, cap = StrokeCap.Round)
-                fill(SignShapes.board, Color(0xFFFBFAFF))
-                stroke(SignShapes.board, SignShapes.lilac, 1.8f)
-                stroke(SignShapes.question, Violet, 2.6f, cap = StrokeCap.Round)
-                fill(SignShapes.dot, Violet)
+    /**
+     * On top of the figure. Each half draws the whole shield under its own clip, so a half keeps its
+     * marks as it falls; the clips overlap by a hair along the fracture, so the whole shows no seam.
+     */
+    private fun ArtPainter.shield() {
+        part(CharacterPart.Shield, ShieldShapes.pivot) {
+            part(CharacterPart.ShieldLeft, Offset(18.6f, 116.4f)) { clip(ShieldShapes.left) { wholeShield() } }
+            part(CharacterPart.ShieldRight, Offset(39.4f, 116.4f)) { clip(ShieldShapes.right) { wholeShield() } }
+            clip(ShieldShapes.rim) {
+                part(CharacterPart.ShieldGlint, ShieldShapes.pivot) { fill(ShieldShapes.glint, Color.White) }
             }
-            fill(SignShapes.hand, Violet)
+            sparks()
+        }
+    }
+
+    private fun ArtPainter.wholeShield() {
+        fill(ShieldShapes.rim, ShieldShapes.gold)
+        stroke(ShieldShapes.rim, ShieldShapes.edge, 2.1f, join = StrokeJoin.Round)
+        fill(ShieldShapes.face, Color(0xFFF3EDFF))
+        stroke(ShieldShapes.face, ShieldShapes.edge, 1.4f, join = StrokeJoin.Round)
+        stroke(ShieldShapes.question, Violet, 3f, cap = StrokeCap.Round)
+        fill(ShieldShapes.dot, Violet)
+        stroke(ShieldShapes.highlight, Color.White, 1.7f, alpha = 0.75f, cap = StrokeCap.Round)
+        ShieldShapes.cracks.take(cracks).forEach { stroke(it, Ink, 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round) }
+        part(CharacterPart.ShieldFracture, ShieldShapes.pivot) {
+            stroke(ShieldShapes.fracture, Ink, 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        }
+    }
+
+    private fun ArtPainter.sparks() {
+        val center = ShieldShapes.sparkCenters[cracks.coerceIn(0, ShieldShapes.sparkCenters.lastIndex)]
+
+        part(CharacterPart.ShieldSparks, center) {
+            ShieldShapes.sparks.forEach { (x, y, size) ->
+                group(transform = {
+                    translate(center.x + x, center.y + y)
+                    scale(size, size, Offset.Zero)
+                }) {
+                    fill(ShieldShapes.spark, Color(0xFFFFD34D))
+                    stroke(ShieldShapes.spark, ShieldShapes.edge, 0.3f)
+                }
+            }
         }
     }
 
@@ -322,13 +366,23 @@ private object CrownShapes {
     val rubies = listOf(circle(20f, 3.5f, 3f), circle(20f, 24.5f, 2f))
 }
 
-private object SignShapes {
-    val lilac = Color(0xFFC4B5FD)
-    val post: Path = svg("M30 124 V104")
-    val board = circle(30f, 96f, 13f)
-    val question = svg("M25.5 92.5 C25.5 86.5 34.5 86.5 34.5 92 C34.5 95.5 30 96 30 99.5")
-    val dot = circle(30f, 103.5f, 1.6f)
-    val hand = ellipse(34f, 121f, 6.5f, 7f)
+private object ShieldShapes {
+    val pivot = Offset(29f, 117.5f)
+    val edge = Color(0xFFC7861C)
+    val rim = svg("M9.3 98.4 Q29 92 48.7 98.4 L48.7 115.2 Q48.7 132.6 29 143 Q9.3 132.6 9.3 115.2 Z")
+    val face = svg("M13.9 102 Q29 97.3 44.1 102 L44.1 115.2 Q44.1 129.1 29 137.7 Q13.9 129.1 13.9 115.2 Z")
+    val gold: Brush = linearIn(rim, Offset(0f, 0f), Offset(0f, 1f), 0f to Color(0xFFFFF0B8), 1f to Color(0xFFF5B52E))
+    val question = svg("M23.9 110.6 C23.9 103.8 34.1 103.8 34.1 110.1 C34.1 114 29 114.5 29 118.4")
+    val dot = circle(29f, 123.6f, 1.9f)
+    val highlight = svg("M12.3 100.6 Q19.7 98 26.7 97.1")
+    val cracks = listOf(svg("M42.5 96.9 L38.3 103.1 L41.3 108.2"), svg("M9.7 121.5 L16 119.4 L15.3 114 L19.3 112"))
+    val fracture = svg("M30.9 93.6 L26.1 103.6 L32.5 112.9 L24.9 123.3 L28.8 141.8")
+    val left = svg("M0 86 L31.6 86 L31.6 90.8 L26.4 103.6 L32.8 112.9 L25.2 123.3 L29.3 145.4 L29.3 150 L0 150 Z")
+    val right = svg("M60 86 L31 86 L31 90.8 L25.8 103.6 L32.2 112.9 L24.6 123.3 L28.7 145.4 L28.7 150 L60 150 Z")
+    val glint = svg("M22 88 L31 88 L21 148 L12 148 Z")
+    val sparkCenters = listOf(Offset(29f, 110f), Offset(40.7f, 102.5f), Offset(15f, 116.8f))
+    val spark = svg("M0 -3.2 Q0.6 -0.6 3.2 0 Q0.6 0.6 0 3.2 Q-0.6 0.6 -3.2 0 Q-0.6 -0.6 0 -3.2 Z")
+    val sparks = listOf(Triple(-8f, -7f, 2f), Triple(8.5f, -4f, 1.5f), Triple(1f, 8.5f, 1.2f))
 }
 
 private val Ink = Color(0xFF2A1260)

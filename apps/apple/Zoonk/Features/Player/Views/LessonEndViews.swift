@@ -41,10 +41,9 @@ struct LessonCompletionView: View {
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
-      .sensoryFeedback(.success, trigger: completion.status == .saved)
       .onChange(of: completion.status) { _, status in
-        if status == .saved, soundsEnabled {
-          LessonSounds.shared.play(.finish)
+        if status == .saved {
+          Sounds.shared.play(.done, silent: !soundsEnabled)
         }
       }
       .onDisappear {

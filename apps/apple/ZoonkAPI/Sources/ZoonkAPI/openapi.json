@@ -10205,6 +10205,97 @@
       }
     },
     "/library/lessons/{lessonId}/completions": {
+      "get": {
+        "operationId": "getLibraryLessonStory",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read a settled Library lesson story",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          },
+          {
+            "in": "query",
+            "name": "runId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settled lesson run's story",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCompletionStory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
         "operationId": "createLibraryLessonCompletion",
@@ -26218,6 +26309,99 @@
       }
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
+      "get": {
+        "operationId": "getStudyBlockStory",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read a settled study block story",
+        "tags": [
+          "Study sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session ID"
+            },
+            "required": true,
+            "description": "Study session ID"
+          },
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session block ID"
+            },
+            "required": true,
+            "description": "Study session block ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settled block's story",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCompletionStory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
         "operationId": "createStudyBlockCompletion",
@@ -38836,6 +39020,13 @@
               }
             ]
           },
+          "remainingPlannedMocks": {
+            "description": "Future mocks held in the saved plan before the exam, beyond mocks already open or next. Null without a saved plan or mock access.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "result": {
             "nullable": true,
             "allOf": [
@@ -46520,6 +46711,66 @@
           "status"
         ]
       },
+      "StudyCompletionStory": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyStoryBeat"
+            }
+          },
+          "completionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          }
+        },
+        "required": [
+          "beats",
+          "completionId",
+          "version"
+        ],
+        "description": "Completion beats in presentation order."
+      },
+      "StudyStoryBeat": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatDone"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatDuelOutcome"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatLevel"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatEnergy"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatMissions"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatMilestone"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatCertificate"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatChapter"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatUnknown"
+          }
+        ],
+        "type": "object"
+      },
       "LibraryLessonCompletion": {
         "type": "object",
         "properties": {
@@ -46663,6 +46914,13 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "story": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionStory"
+              }
+            ]
+          },
           "studyBlock": {
             "nullable": true,
             "description": "The session block's moment, when the lesson was one of today's blocks",
@@ -46758,6 +47016,13 @@
             "nullable": true,
             "type": "object",
             "properties": {
+              "availability": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyNextStartAvailability"
+                  }
+                ]
+              },
               "block": {
                 "$ref": "#/components/schemas/StudyBlock"
               },
@@ -47039,6 +47304,13 @@
           "sessionCompleted": {
             "type": "boolean",
             "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
+          },
+          "story": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionStory"
+              }
+            ]
           },
           "testOutOffer": {
             "nullable": true,
@@ -47674,6 +47946,20 @@
           "left",
           "planned"
         ]
+      },
+      "StudyNextStartAvailability": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityAllowed"
+          },
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityLimitReached"
+          },
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityUnknown"
+          }
+        ],
+        "type": "object"
       },
       "StudyQuestionAnswer": {
         "oneOf": [
@@ -67509,6 +67795,20 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "week": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StudyWeekDay"
+                }
+              }
+            },
+            "required": [
+              "days"
+            ]
           }
         },
         "required": [
@@ -67605,6 +67905,14 @@
       "Today": {
         "type": "object",
         "properties": {
+          "allowance": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AllowanceResponse"
+              }
+            ]
+          },
           "earlierWork": {
             "type": "array",
             "items": {
@@ -93871,6 +94179,430 @@
         ],
         "type": "object"
       },
+      "StudyStoryBeatDone": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "done"
+            ]
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "right",
+                "wrong",
+                "partial",
+                "__unknown_api_value__"
+              ]
+            }
+          },
+          "mistakesFixed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "netScore": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "seconds": {
+            "nullable": true,
+            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "taskKind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "learn",
+              "practice",
+              "produce",
+              "checkpoint",
+              "__unknown_api_value__"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "brainPower",
+          "correct",
+          "kind",
+          "netScore",
+          "seconds",
+          "taskKind",
+          "total"
+        ]
+      },
+      "StudyStoryBeatDuelOutcome": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "badgeId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "duelOutcome"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost",
+              "__unknown_api_value__"
+            ]
+          },
+          "passMark": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "seconds": {
+            "nullable": true,
+            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "answered",
+          "badgeId",
+          "brainPower",
+          "correct",
+          "kind",
+          "outcome",
+          "passMark",
+          "seconds"
+        ]
+      },
+      "StudyStoryBeatLevel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "white",
+              "yellow",
+              "orange",
+              "green",
+              "blue",
+              "purple",
+              "brown",
+              "red",
+              "gray",
+              "black",
+              "__unknown_api_value__"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "level"
+            ]
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "brainPower",
+          "color",
+          "kind",
+          "level"
+        ]
+      },
+      "StudyStoryBeatEnergy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "energy"
+            ]
+          },
+          "reached": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reached"
+        ]
+      },
+      "StudyStoryBeatMissions": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "amount",
+              "paid"
+            ]
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "review",
+                "somethingNew",
+                "finishChapter",
+                "challenge",
+                "weeklyChallenge",
+                "mock",
+                "essay",
+                "practice",
+                "pronunciation",
+                "call",
+                "askBuddy",
+                "weakSpot",
+                "__unknown_api_value__"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "missions"
+            ]
+          },
+          "offered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyMission"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "bonus",
+          "completed",
+          "kind",
+          "offered"
+        ]
+      },
+      "StudyStoryBeatMilestone": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "carried": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "shownAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "milestone"
+            ]
+          },
+          "milestoneId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "milestoneKind": {
+            "type": "string",
+            "enum": [
+              "belt",
+              "buddyStage",
+              "glasses",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "kind",
+          "milestoneId",
+          "milestoneKind"
+        ]
+      },
+      "StudyStoryBeatCertificate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "carried": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "shownAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "certificate"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "kind"
+        ]
+      },
+      "StudyStoryBeatChapter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chapter"
+            ]
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chapterId",
+          "kind",
+          "title"
+        ]
+      },
+      "StudyStoryBeatUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "done",
+              "duelOutcome",
+              "level",
+              "energy",
+              "missions",
+              "milestone",
+              "certificate",
+              "chapter",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LibraryLessonCompletionPlacementOfferQuick": {
         "type": "object",
         "properties": {
@@ -94101,6 +94833,99 @@
               "available",
               "continue",
               "tomorrow",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "StudyNextStartAvailabilityAllowed": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "allowed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "StudyNextStartAvailabilityLimitReached": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total",
+                  "__unknown_api_value__"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart",
+                  "__unknown_api_value__"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus",
+                  "__unknown_api_value__"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          }
+        },
+        "required": [
+          "limit",
+          "status"
+        ]
+      },
+      "StudyNextStartAvailabilityUnknown": {
+        "properties": {
+          "status": {
+            "enum": [
+              "allowed",
+              "limitReached",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

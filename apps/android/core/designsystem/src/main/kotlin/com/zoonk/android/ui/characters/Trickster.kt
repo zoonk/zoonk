@@ -7,6 +7,14 @@ import com.zoonk.android.ui.theme.ZoonkMotion
 
 typealias TricksterActorState = ActorState<TricksterExpression, TricksterAct>
 
+internal val TricksterActing =
+    CharacterActs(
+        act = TricksterActs::act,
+        blink = TricksterAct.Blink,
+        openEyes = TricksterExpression.entries.toSet(),
+        expressions = TricksterExpression.entries,
+    )
+
 @Composable
 fun rememberTricksterActorState(): TricksterActorState = rememberActorState(TricksterActing)
 
@@ -18,26 +26,52 @@ fun Trickster(
     label: String? = null,
     face: Boolean = false,
 ) {
-    val drawing = remember(face) { TricksterDrawing(holdsSign = false, faceOnly = face) }
+    val drawing = remember(face) { TricksterDrawing(faceOnly = face) }
     CharacterStill(drawing, expression, label, modifier)
 }
 
 /**
- * A challenge's Trickster: he holds his sign until he's beaten. `reacts` on its intro and result:
- * smug, or defeated when beaten, a beat in, and drawn still where the moment doesn't play
- * (`CelebrationScope`). In a duel, `state.play(act, event)` reacts to each verdict.
+ * A challenge's Trickster behind his shield. [cracks] are the marks the learner's right answers left
+ * on it ([shieldCracks]). A decided duel draws how it ended: [beaten], the shield in two halves at
+ * his feet; [won], whole in front of him. `reacts` on its intro and result plays that ending (smug
+ * when undecided) a beat in, drawn still where the moment doesn't play (`CelebrationScope`). In a
+ * duel, `state.play(act, event)` reacts to each verdict.
  */
 @Composable
 fun TricksterArt(
     modifier: Modifier = Modifier,
     beaten: Boolean = false,
+    won: Boolean = false,
     reacts: Boolean = false,
+    cracks: Int = 0,
     state: TricksterActorState = rememberTricksterActorState(),
     label: String? = null,
 ) {
-    val drawing = remember(beaten) { TricksterDrawing(holdsSign = !beaten) }
-    val reaction = if (reacts) ActReaction(if (beaten) TricksterAct.Defeat else TricksterAct.Smug, ZoonkMotion.BEAT_MILLIS) else null
-    val expression = if (beaten && !reacts) TricksterExpression.Defeated else TricksterExpression.Sly
+    val drawing = remember(cracks) { TricksterDrawing(cracks) }
+    val act =
+        when {
+            beaten -> TricksterAct.Defeat
+            won -> TricksterAct.Triumph
+            else -> TricksterAct.Smug
+        }
+    val expression =
+        when {
+            reacts -> TricksterExpression.Sly
+            beaten -> TricksterExpression.Defeated
+            won -> TricksterExpression.Smug
+            else -> TricksterExpression.Sly
+        }
 
-    CharacterActor(drawing, expression, reaction, state, label, modifier)
+    CharacterActor(drawing, expression, if (reacts) ActReaction(act, ZoonkMotion.BEAT_MILLIS) else null, state, label, modifier)
 }
+
+/** One mark once a right answer lands, the second from half the pass mark on; the last one breaks it. */
+fun shieldCracks(
+    right: Int,
+    passMark: Int,
+): Int =
+    when {
+        right <= 0 || passMark <= 0 -> 0
+        right * 2 >= passMark -> 2
+        else -> 1
+    }

@@ -1,12 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import { type Act } from "./_character/acting";
 import { type ActorHandle, type AfterBlink, type Reaction, useActor } from "./_character/use-actor";
-import {
-  TRICKSTER_ACTS,
-  TRICKSTER_OPEN_EYES,
-  type TricksterActName,
-} from "./_trickster/trickster-acts";
+import { TRICKSTER_ACTS, type TricksterActName } from "./_trickster/trickster-acts";
 import {
   TRICKSTER_POSES,
   type TricksterExpression,
@@ -17,9 +14,11 @@ import {
 export { TRICKSTER_ACTS, type TricksterActName } from "./_trickster/trickster-acts";
 export type { ActorHandle, Reaction } from "./_character/use-actor";
 
+const ACTS: Record<TricksterActName, Act<TricksterExpression>> = TRICKSTER_ACTS;
+
 const AFTER_BLINK: AfterBlink<TricksterExpression, TricksterActName> = {
   act: "blink",
-  faces: TRICKSTER_OPEN_EYES,
+  faces: new Set<TricksterExpression>(["defeated", "sly", "smug"]),
 };
 
 /**
@@ -38,7 +37,7 @@ export function TricksterActor({
   const svg = useRef<SVGSVGElement>(null);
 
   const actor = useActor({
-    acts: TRICKSTER_ACTS,
+    acts: ACTS,
     afterBlink: AFTER_BLINK,
     expression,
     handle: ref,

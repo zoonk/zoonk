@@ -3,7 +3,6 @@ import { type TransactionClient } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
 import { readBlockPayload } from "../block-payload";
 import {
   type BlockOutcome,
@@ -14,14 +13,16 @@ import {
 import { getBlockMinutes } from "../daily-goal";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweDaySettlement } from "../settle-owed-session-day";
-import { getBlockEvents } from "./block-events";
 import { getBlockElapsedMs, pausedBlockTiming } from "./block-timing";
+import { getNetScore, getNetScoredItemIds } from "./net-score";
 import { completePlanItem, isPlanItemFinished, moveLostCheckpoint } from "./plan-items";
 import {
   type PreparedBlock,
   type SettleInput,
   prepareQuestionBlock,
 } from "./prepare-question-block";
+import { getQuestionStoryOpening } from "./question-story-opening";
+import { recordQuestionBlockEvents } from "./record-question-block-events";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
@@ -183,6 +184,56 @@ export async function settleLockedQuestionBlock(
     userId,
   });
 
+  const glasses = await recordQuestionBlockEvents(tx, {
+    block,
+    brainPower: reward.brainPower,
+    completedAt: lock.completedAt,
+    own,
+    payload,
+    points: scored.points,
+    seconds,
+    session,
+    timeZone,
+    userId,
+  });
+
+  // A lost phase checkpoint retries tomorrow; a finished weekly challenge does not.
+  const done = checkpoint ? checkpoint.passed || checkpoint.kind === "weekly" : true;
+
+  let certificateCodes: string[] = [];
+
+  if (payload.planItemId) {
+    const item = { planItemId: payload.planItemId, userId };
+
+    if (!done) {
+      await moveLostCheckpoint(tx, { ...item, localDate: session.localDate });
+    } else if (await isPlanItemFinished(tx, { block, ...item })) {
+      certificateCodes = await completePlanItem(tx, { ...item, now: lock.completedAt });
+    }
+  }
+
+  const netItemIds = new Set(getNetScoredItemIds([block]));
+
+  const netScore =
+    netItemIds.size > 0
+      ? await getNetScore({
+          db: tx,
+          itemIds: own.flatMap(({ itemId }) => (itemId && netItemIds.has(itemId) ? [itemId] : [])),
+          sessionId: session.id,
+          userId,
+        })
+      : null;
+
+  const opening = getQuestionStoryOpening({
+    block,
+    brainPower: reward.brainPower,
+    checkpoint,
+    correct,
+    netScore,
+    seconds,
+    total: own.length,
+  });
+
   await tx.studySessionBlock.update({
     data: {
       brainPower: reward.brainPower,
@@ -193,46 +244,18 @@ export async function settleLockedQuestionBlock(
           brainPower: progress.brainPower,
         },
         settledBySkip,
+        storyFacts: {
+          brainPower: progress.brainPower,
+          certificateCodes,
+          energy: progress.energy,
+          glasses,
+          opening,
+        },
         timing: pausedBlockTiming({ block, now: lock.completedAt }),
       },
     },
     where: { id: block.id },
   });
-
-  const events = getBlockEvents({
-    answers: own,
-    block,
-    brainPower: reward.brainPower,
-    payload,
-    points: scored.points,
-    seconds,
-  });
-
-  await Promise.all(
-    events.map((event) =>
-      recordLearningEvent(tx, {
-        ...event,
-        endedAt: lock.completedAt,
-        goalId: session.goalId,
-        startedAt: block.startedAt ?? lock.completedAt,
-        timeZone,
-        userId,
-      }),
-    ),
-  );
-
-  // A lost phase checkpoint retries tomorrow; a finished weekly challenge does not.
-  const done = checkpoint ? checkpoint.passed || checkpoint.kind === "weekly" : true;
-
-  if (payload.planItemId) {
-    const item = { planItemId: payload.planItemId, userId };
-
-    if (!done) {
-      await moveLostCheckpoint(tx, { ...item, localDate: session.localDate });
-    } else if (await isPlanItemFinished(tx, { block, ...item })) {
-      await completePlanItem(tx, { ...item, now: lock.completedAt });
-    }
-  }
 
   return {
     settlement: {

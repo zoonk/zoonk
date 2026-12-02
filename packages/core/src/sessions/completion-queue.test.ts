@@ -22,6 +22,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { getFreePlanLimits } from "../entitlements/plan-limits";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { loadCompletionQueue } from "./_utils/completion-queue";
 import { readBlockPayload } from "./block-payload";
@@ -96,6 +97,78 @@ describe("the settled completion queue", () => {
     expect(completion.sessionCompleted).toBe(false);
     const view = await getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
     expect(view.status === "ready" && view.session.blocks).toStrictEqual(completion.blocks);
+  });
+
+  it("shows a cap on the next new lesson, then prefers work that can still start", async () => {
+    freezeClock();
+    const [user, lesson] = await Promise.all([userFixture(), libraryLessonFixture()]);
+    mockSession(user.id);
+    const session = await studySessionFixture({ status: "active", userId: user.id });
+
+    const [block, next] = await Promise.all([
+      studySessionBlockFixture({ position: 0, sessionId: session.id, status: "completed" }),
+      studySessionBlockFixture({
+        kind: "learn",
+        lessonId: lesson.id,
+        position: 1,
+        sessionId: session.id,
+      }),
+    ]);
+
+    const limit = getFreePlanLimits().lessonsPer30Days ?? 0;
+    const now = new Date();
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: limit }, () => ({
+        countedAt: now,
+        kind: "lessonStart",
+        targetId: crypto.randomUUID(),
+        userId: user.id,
+      })),
+    });
+
+    const read = () =>
+      loadCompletionQueue({
+        blockId: block.id,
+        sessionId: session.id,
+        timeZone: "UTC",
+        userId: user.id,
+      });
+
+    await expect(read()).resolves.toMatchObject({
+      next: {
+        availability: {
+          limit: {
+            availableAt: expect.any(String),
+            limit,
+            period: "rolling30Days",
+            resource: "lessonStart",
+            tier: "free",
+          },
+          status: "limitReached",
+        },
+        block: { id: next.id },
+      },
+      sessionCompleted: false,
+    });
+
+    const practice = await studySessionBlockFixture({
+      kind: "practice",
+      position: 2,
+      sessionId: session.id,
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      next: { availability: { status: "allowed" }, block: { id: practice.id } },
+    });
+
+    await prisma.usageRecord.create({
+      data: { countedAt: now, kind: "lessonStart", targetId: lesson.id, userId: user.id },
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      next: { availability: { status: "allowed" }, block: { id: next.id } },
+    });
   });
 
   it("owes one session refresh when several block completions commit, and owes none after rollback", async () => {

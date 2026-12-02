@@ -7,6 +7,7 @@ import { activityExpectedSchema } from "../library/activities/activity-expected-
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
 import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/completion-contract";
+import { completionStorySchema } from "../sessions/completion-story-contract";
 import {
   openStudyBlockInputSchema,
   studyBlockOpeningSchema,
@@ -283,6 +284,7 @@ export const libraryLessonCompletionSchema = z
           "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then daily time when it's unanswered, then the reveal. Null otherwise",
       }),
     seconds: z.int().min(0),
+    story: completionStorySchema.optional(),
     studyBlock: studyBlockCompletionSchema
       .nullable()
       .meta({

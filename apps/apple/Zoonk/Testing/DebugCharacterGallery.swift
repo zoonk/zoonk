@@ -122,7 +122,7 @@
             }
             .frame(height: 120)
 
-            TricksterCharacter(cue: tricksterCue)
+            TricksterCharacter(cracks: 1, cue: tricksterCue)
               .frame(height: 200)
               .frame(maxWidth: .infinity)
 

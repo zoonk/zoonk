@@ -44,7 +44,7 @@ You can't listen. An audio-capable model judges, transcription checks the words,
 
 ## UI sounds
 
-- Use the app's own sounds, rebuilt from `packages/player/src/lesson/_utils/lesson-sounds.ts`: right answer E5→A5, lesson finished C–E–G, sine notes of 0.12 s.
+- Use the app's own sounds, the files in `apps/main/public/sounds` (`check` is `right`, `chime` is `done`, `wrong` is `miss`); `/design/sounds` in the playground lists them all.
 - Keep keys, taps and swipes about 20 dB under the voice.
 - Sample words in a language beat (for example "quedarse", "stay") come from Gemini TTS with a native accent, leveled with the narration minus 5 dB.
 
