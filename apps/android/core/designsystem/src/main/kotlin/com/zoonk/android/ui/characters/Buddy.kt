@@ -9,6 +9,21 @@ import com.zoonk.android.ui.components.color
 
 typealias BuddyActorState = ActorState<BuddyExpression, BuddyAct>
 
+internal val BuddyActing =
+    CharacterActs(
+        act = BuddyActs::act,
+        blink = BuddyAct.Blink,
+        openEyes =
+            setOf(
+                BuddyExpression.Happy,
+                BuddyExpression.Kind,
+                BuddyExpression.Neutral,
+                BuddyExpression.Think,
+                BuddyExpression.Wow,
+            ),
+        expressions = BuddyExpression.entries,
+    )
+
 @Composable
 fun rememberBuddyActorState(): BuddyActorState = rememberActorState(BuddyActing)
 

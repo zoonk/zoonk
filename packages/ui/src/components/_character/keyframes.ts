@@ -3,7 +3,7 @@ import { type PartPose } from "./part";
 /** `hold` stays put until the key, then changes at once. */
 type ActEase = "accelerate" | "follow" | "hold" | "out" | "spring" | "swing";
 
-export type ActKey = PartPose & { at: number; ease?: ActEase };
+type ActKey = PartPose & { at: number; ease?: ActEase };
 
 /**
  * Starts from the part's drawn pose and ends at the landing expression's on `settle`'s curve; a key
