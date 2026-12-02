@@ -85,7 +85,7 @@ function option(text: string, isCorrect: boolean) {
 
 const OPUS = "anthropic/claude-opus-5.5";
 const TERRA = "openai/gpt-6.1-terra";
-const ARGON = "google/gemini-4-argon";
+const NEON = "google/gemini-4-neon";
 const REUSES: CallReuse[] = ["bounded", "library", "personal"];
 
 describe(getLessonWriterModel, () => {
@@ -99,7 +99,7 @@ describe(getLessonWriterModel, () => {
 
   it("gives every writer the chain may serve a reviewer from another family", () => {
     for (const reuse of REUSES) {
-      for (const writerModel of [getLessonWriterModel({ reuse }), OPUS, TERRA, ARGON]) {
+      for (const writerModel of [getLessonWriterModel({ reuse }), OPUS, TERRA, NEON]) {
         const { model } = getLessonCheckModels({ writerModel });
         expect(getModelFamily(model)).not.toBe(getModelFamily(writerModel));
       }
@@ -298,9 +298,9 @@ describe(writeLessonDraft, () => {
     await writeLessonDraft(params);
     const terra = vi.mocked(generateText).mock.lastCall?.[0].providerOptions?.gateway;
 
-    expect(opus).toMatchObject({ models: ["openai/gpt-6.1-terra", "google/gemini-4-argon"] });
+    expect(opus).toMatchObject({ models: ["openai/gpt-6.1-terra", "google/gemini-4-neon"] });
 
-    expect(terra).toMatchObject({ models: ["anthropic/claude-opus-5.5", "google/gemini-4-argon"] });
+    expect(terra).toMatchObject({ models: ["anthropic/claude-opus-5.5", "google/gemini-4-neon"] });
   });
 
   it("reads a key the model left out as null when null is all it could hold", async () => {

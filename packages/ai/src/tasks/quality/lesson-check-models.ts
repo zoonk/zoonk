@@ -2,14 +2,14 @@ import { pickReviewers } from "../../_utils/model-family";
 
 /**
  * On the 26 shared lessons Opus wrote on 8 Nov 2026, two blind judges confirmed 6 errors. Astra
- * found all 6 with no false flag at $0.037 a review on flex, Sol 4 and Opus 2. Gemini 4 Argon found
- * none and flagged a correct legal citation as wrong because the lesson plan had it wrong, and
- * Gemini 3.8 Flash, the reviewer before, passed 24 of those lessons. On those 6 errors among 18
- * cases (11 Nov 2026), Fable caught 2 and Gemini 4 Carbon 5, but Carbon also flagged a clean
- * lesson. So an Opus-written lesson has no fallback outside OpenAI: no other evaluated reviewer
- * helped. On 18 PT errors (18 Nov 2026), GPT-6.2 Astra caught all to GPT-6 Astra's 12 but held
- * all 6 clean controls over hedges a correct lesson can make, as GPT-6.2 Sol did; Gemini 4 Hydrogen
- * caught 5.
+ * found all 6 with no false flag at $0.037 a review on flex, Sol 4 and Opus 2, and Gemini 3.8
+ * Flash, the reviewer before, passed 24 of those lessons. On those 6 errors among 18 cases (11 Nov
+ * 2026), Fable caught 2 and Gemini 4 Carbon 5, but Carbon also flagged a clean lesson. On 18 PT
+ * errors (18 Nov 2026), GPT-6.2 Astra caught all to GPT-6 Astra's 12 but held all 6 clean controls
+ * over hedges a correct lesson can make, as GPT-6.2 Sol did; Gemini 4 Hydrogen caught 5. On those
+ * runs (2 Dec 2026), Gemini 4 Neon caught 9 and held the clean production lesson in all 3 runs
+ * ($114/1k, 116 s p95), and Ergo 1.0 caught 5. So an Opus-written lesson has no reviewer outside
+ * OpenAI: no other evaluated model helped.
  */
 const WRITTEN_REVIEWERS = [
   "openai/gpt-6-astra",

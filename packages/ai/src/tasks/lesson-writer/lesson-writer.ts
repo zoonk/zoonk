@@ -38,14 +38,20 @@ const lessonOutput = schemaInPrompt(writtenLessonSchema, { repair: fitWrittenBou
 
 /**
  * `getLessonWriterModel` picks the first writer; each model falls back to the others, all from other
- * families, so an outage at one provider doesn't stop lessons. On 4 lessons (11 Nov 2026), Fable
- * scored 8.53 to Opus's 8.63 at $704/1k against $155/1k, and a blind read preferred Opus 2 to 1.
- * Gemini 4 Carbon scored 7.67 (PT 7.39) to Argon's 7.97 at $156/1k against $38/1k.
+ * families, so an outage at one provider doesn't stop lessons. These models also fix drafts and
+ * write activities. On 10 lessons, 2 runs each (2 Dec 2026, `screen-*` comparisons), Gemini 4
+ * Neon wrote all 20 at $394/1k (200 s p50, 253 s p95) with 10 first drafts passing the code
+ * checks, to Opus's 12 at $229/1k and Terra's 15 at $24/1k, and fixed all 12 lesson-fix runs.
+ * Gemini 4 Carbon failed 5 of 20 calls at $426/1k (658 s p95). Ergo 1.0 passed 14 at $56/1k but
+ * changed correct content or kept a false claim on both real fixes. At low reasoning, Neon passed
+ * 14 at $117/1k (75 s p95), but the gateway can't run it apart from the chain's level without
+ * fixing Terra's and Opus's. On 4 lessons (11 Nov 2026), Fable scored 8.53 to Opus's 8.63 at
+ * $704/1k against $155/1k, and a blind read preferred Opus 2 to 1.
  */
 export const WRITER_MODELS = [
   "openai/gpt-6.1-terra",
   "anthropic/claude-opus-5.5",
-  "google/gemini-4-argon",
+  "google/gemini-4-neon",
 ] as const;
 
 const [defaultModel, sharedLessonModel] = WRITER_MODELS;
@@ -53,9 +59,12 @@ const [defaultModel, sharedLessonModel] = WRITER_MODELS;
 /**
  * Shared: on 15 lessons (8 Nov 2026), blind cross-family judges scored Opus 8.36 (EN 8.32, PT 8.41)
  * and Sonnet 8.06 (EN 7.93) at $179/1k against $125/1k, which a shared lesson spreads across its
- * readers. Personal: Terra scored 8.25 (EN 8.29, PT 8.20) at $21/1k; a blind Argon judge rated
- * Haiku 5.5 at high reasoning ($14/1k) about the same, but Terra led accuracy 9.20 to 8.27.
- * On 18 shared lessons (18 Nov 2026), a blind Argon judge tied GPT-6.2 Sol with Opus (+0.05 for
+ * readers. Personal: Terra scored 8.25 (EN 8.29, PT 8.20) at $21/1k; a blind Gemini judge rated
+ * Haiku 5.5 at high reasoning ($14/1k) about the same, but Terra led accuracy 9.20 to 8.27. On 10
+ * lessons, 2 runs each (2 Dec 2026), Ergo 1.0 cost $56/1k to Terra's $24/1k and 4 of its runs had
+ * a wrong fact in a check (one with no correct option) to Terra's 1, so it can't win a personal
+ * lesson.
+ * On 18 shared lessons (18 Nov 2026), a blind Gemini judge tied GPT-6.2 Sol with Opus (+0.05 for
  * Opus, ±0.33; Opus more engaging, Sol better checks) at $41/1k against $201/1k and half the wait,
  * but a Sol-written lesson is reviewed by Opus, which caught 2 of the 6 errors Astra caught, so
  * Opus keeps writing. Gemini 4 Hydrogen scored 8.08 to Terra's 8.29 at $150/1k against $25/1k.
