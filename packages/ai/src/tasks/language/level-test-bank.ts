@@ -37,7 +37,8 @@ import {
  * 3:15 and Opus left two keys ambiguous. Judges scored them 8.96 to 8.67, at $2,126 against $652
  * per 1k banks. On 11 banks (8 Nov 2026), blind Argon judging preferred Opus to Sonnet 5.5 by 0.58
  * and to Terra at high reasoning by 1.06 (PT 1.36). Terra runs at its default reasoning here, below
- * the PT floor (7.36), so it's only an outage route. A second review call didn't help.
+ * the PT floor (7.36), so it's only an outage route. A second review call didn't help. Gemini 4 Neon
+ * cost $2,769 per 1k banks on 2 regression cases x 2 runs (2 Dec 2026), more than Fable.
  */
 const defaultModel = "anthropic/claude-fable-5.2";
 
