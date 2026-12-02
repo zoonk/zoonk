@@ -126,7 +126,7 @@ function CallOutcome({
   if (lost) {
     return conversation.locked ? (
       <div className="row-start-5 mt-6 w-full">
-        <ChallengeCallGate form="inPlace" />
+        <ChallengeCallGate className="items-center text-center" form="inPlace" />
       </div>
     ) : (
       <StageLabel className="text-foreground">
