@@ -107,6 +107,7 @@ private struct SubjectContent: View {
   @State private var showsDoneChapters = false
   @State private var showsLeftOut = false
   @State private var openTopics: Set<SyllabusSubject.Topic.ID> = []
+  @State private var showsTopics = false
   @State private var restoring = VisitRequest<Bool>()
   @State private var writeFailed = false
 
@@ -120,22 +121,25 @@ private struct SubjectContent: View {
         header
         coversSection
         chaptersSection
+        moreSection
       }
     } secondary: {
       // As on the web, only the side pane names the questions and the next date.
       ZoonkList {
-        numbers(titled: true)
+        writtenSections
         SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
-        topics
       }
     } single: {
       ZoonkList {
         header
-        numbers(titled: false)
+        writtenSections
         coversSection
         chaptersSection
-        topics
+        moreSection
       }
+    }
+    .sheet(isPresented: $showsTopics) {
+      SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
     }
     .bottomBar(
       note: writeNote,
@@ -223,16 +227,14 @@ private struct SubjectContent: View {
 
   private var sharedExams: [GoalSyllabus.SharedExam] { syllabus.sharedExams(of: subject) }
 
-  /// Main's `SubjectFacts`: where the subject comes from when its name doesn't say, its weight when
-  /// the exam gives no question count, and how much is done while lessons teach it. Topics and
-  /// chapters count themselves over their lists.
+  /// Main's `SubjectFacts`: where the subject comes from when its name doesn't say, and its weight
+  /// when the exam gives no question count. How far in it is, the readouts under it say.
   private var facts: [String] {
     if let written {
       return writtenFacts(written)
     }
 
-    let inLessons = subject.notPlannedReason == nil && subject.preparation == nil
-    return [origin, examShare, inLessons ? doneShare : nil].compactMap(\.self)
+    return [origin, examShare].compactMap(\.self)
   }
 
   /// A written part says how many questions, its official time and its share of the score.
@@ -274,13 +276,6 @@ private struct SubjectContent: View {
       table: "Exam", comment: "A subject's weight")
   }
 
-  /// Nothing until some is done, since "0% done" says nothing.
-  private var doneShare: String? {
-    let percent = Int((min(max(subject.lessonShare, 0), 1) * 100).rounded())
-    return percent > 0
-      ? String(localized: "\(percent)% done", table: "Plan", locale: .appLanguage) : nil
-  }
-
   private var knownLine: Text? {
     if let topicsKnown = subject.topicsKnown, !subject.topics.isEmpty {
       return topicsKnown > 0
@@ -312,6 +307,12 @@ private struct SubjectContent: View {
           .listRowSeparator(.hidden)
       }
 
+      // A written part's headline is its estimated points instead: lessons are a small part of
+      // its time.
+      if written == nil {
+        SubjectReadouts(subject: subject)
+      }
+
       if let reason = subject.notPlannedReason.flatMap(SubjectNotPlannedNotice.Reason.init) {
         SubjectNotPlannedNotice(
           goalId: goal.id, reason: reason, areas: subject.areas, module: goal.kind != .exam,
@@ -322,28 +323,58 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectCoverage`: the preparation an exam measures, or else its progress, titled
-  /// beside the page as main's aside titles it.
   @ViewBuilder
-  private func numbers(titled: Bool) -> some View {
+  private var writtenSections: some View {
     if let written {
       SubjectWrittenSections(written: written)
-    } else if let preparation = subject.preparation {
+    }
+  }
+
+  /// Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the
+  /// exam asks of it, whose topics open in a sheet.
+  @ViewBuilder
+  private var moreSection: some View {
+    let mindMaps = learner.summary.value?.places.mindMaps == true
+
+    if mindMaps || !subject.topics.isEmpty {
       Section {
-        SubjectPreparation(share: preparation, mastery: subject.mastery)
-      }
-    } else if subject.notPlannedReason == nil {
-      Section {
-        SubjectProgress(coverage: subject.coverage, titled: titled)
+        if mindMaps {
+          Button {
+            router.open(.mindMaps(subjectKey: subject.key))
+          } label: {
+            ListRow(Text("Mind maps", tableName: "Plan", comment: "Opens the subject's mind maps"))
+            {
+              RowSymbol(LearnKind.mindMap.systemImage)
+            }
+            .disclosureChevron()
+          }
+        }
+
+        if !subject.topics.isEmpty {
+          Button {
+            showsTopics = true
+          } label: {
+            ListRow(SubjectTopicsSheet.title(fromMaterial: syllabus.fromMaterial)) {
+              RowSymbol("checklist")
+            } trailing: {
+              topicsCount
+            }
+            .disclosureChevron()
+          }
+        }
       }
     }
   }
 
-  @ViewBuilder
-  private var topics: some View {
-    if !subject.topics.isEmpty {
-      SubjectTopicsSection(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
+  private var topicsCount: Text {
+    if let studied = subject.topicsStudied {
+      return Text(
+        "\(studied) of \(subject.topics.count) topics", tableName: "Plan",
+        comment: "Topics studied of the subject's topics")
     }
+
+    return Text(
+      "\(subject.topics.count) topics", tableName: "Plan", comment: "How many topics a subject has")
   }
 
   /// What a subject out of the plan would teach, when it has no chapters or topics to say it.
@@ -393,31 +424,7 @@ private struct SubjectContent: View {
         }
       } header: {
         SectionTitle(
-          Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"),
-          alignment: .center
-        ) {
-          Text(
-            "\(done.count) of \(chapters.count) chapters", tableName: "Plan",
-            comment: "Chapters done of the subject's chapters"
-          )
-          .monospacedDigit()
-
-          if learner.summary.value?.places.mindMaps == true {
-            Button {
-              router.open(.mindMaps(subjectKey: subject.key))
-            } label: {
-              Label {
-                Text("Mind maps", tableName: "Plan", comment: "Opens the subject's mind maps")
-              } icon: {
-                // Main's quiet lucide Network, as on Android: the header's action, not a kind's mark.
-                Image(systemName: LearnKind.mindMap.systemImage)
-              }
-            }
-            .buttonStyle(.ghost.endsRow)
-            .controlSize(.small)
-            .fixedSize(horizontal: true, vertical: false)
-          }
-        }
+          Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
       .listSectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
 
@@ -461,15 +468,14 @@ private struct SubjectChapterRow: View {
     .currentRow(chapter.state == .current)
   }
 
-  /// Main's syllabus chapter row: numbered, what's left of the one in progress, and when the plan
-  /// studies it next.
+  /// Main's `SyllabusChapterRow`: one line, its state drawn by the mark, and when the plan studies
+  /// it next.
   private var content: some View {
     ListRow(
       Text(chapter.title)
         .foregroundStyle(
           chapter.state == .done || chapter.chapterId == nil
-            ? .mutedForeground : Color(.foreground)),
-      number: chapter.position, description: line
+            ? .mutedForeground : Color(.foreground))
     ) {
       StatusMark(status: status)
     } trailing: {
@@ -477,26 +483,6 @@ private struct SubjectChapterRow: View {
         Text(PlanDate.text(nextDate, today: PlanDate.today()))
       }
     }
-  }
-
-  private var line: Text? {
-    if chapter.known {
-      return Text(
-        "Skipped\u{00A0}· you already know it", tableName: "Plan",
-        comment: "A chapter the learner tested out of")
-    }
-
-    if chapter.writing && chapter.chapterId == nil {
-      return Text("Not ready yet", tableName: "Plan", comment: "A topic whose lessons aren't ready")
-    }
-
-    guard chapter.state == .current else {
-      return nil
-    }
-
-    return Text(
-      "\(chapter.lessonsTotal) lessons\u{00A0}· \(chapter.lessonsDone) done", tableName: "Plan",
-      comment: "The chapter in progress: its lessons and how many are done")
   }
 
   private var status: StatusMark.Status {
@@ -512,56 +498,66 @@ private struct SubjectChapterRow: View {
   }
 }
 
-/// Main's `SubjectPreparation`: the share in big type over its bar, and the mastery under them.
-/// The lessons studied, the ones the learner already knew and the new ones, on one bar.
-private struct SubjectProgress: View {
-  let coverage: CoverageLegend.Shares
-  let titled: Bool
+/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40%
+/// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
+/// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
+/// tests it; any other subject out of it has nothing to show.
+private struct SubjectReadouts: View {
+  let subject: SyllabusSubject
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if titled {
-        Text("Progress", tableName: "Plan", comment: "Label of the goal's progress number")
-          .typeStyle(.sectionTitle)
-      }
+    if subject.preparation != nil || subject.notPlannedReason == nil {
+      VStack(alignment: .leading, spacing: 12) {
+        AccessibilityStack(alignment: .lastTextBaseline, spacing: 12, stackedSpacing: 4) {
+          FigureLine(headline)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-      CoverageBar(studied: coverage.studied, known: coverage.known)
-
-      CoverageLegend(shares: coverage)
-    }
-    .padding(.vertical, 4)
-  }
-}
-
-private struct SubjectPreparation: View {
-  let share: Double
-  let mastery: SyllabusSubject.Mastery?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text("Preparation", tableName: "Plan", comment: "Label of a subject's preparation")
-        .typeStyle(.sectionTitle)
-
-      BigQuantity(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))
-
-      Meter(value: share, fill: .success)
-
-      if let mastery {
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Right answers", tableName: "Plan", comment: "Label of a subject's right answers")
-            .typeWeight(.medium)
-
-          Text(
-            "\(mastery.correct) of \(mastery.answered)", tableName: "Plan",
-            comment: "A subject's first answers to unseen questions that were right, of all of them"
-          )
-          .foregroundStyle(.mutedForeground)
+          if let mastery = subject.mastery, mastery.answered > 0 {
+            FigureLine(
+              AttributedString(
+                localized: "**\(mastery.correct)** of **\(mastery.answered)** right",
+                table: "Plan",
+                comment:
+                  "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\"."
+              ),
+              figure: .readout
+            )
+            .fixedSize(horizontal: false, vertical: true)
+          }
         }
-        .typeStyle(.meta)
+
+        CoverageBar(studied: coverage.studied, known: coverage.known)
       }
+      .padding(.bottom, 8)
+      .accessibilityElement(children: .combine)
+      .listRowSeparator(.hidden)
     }
-    .padding(.vertical, 4)
-    .accessibilityElement(children: .combine)
+  }
+
+  private var coverage: (studied: Double, known: Double) {
+    if let preparation = subject.preparation {
+      return (preparation, 0)
+    }
+
+    return (subject.coverage.studied, subject.coverage.known)
+  }
+
+  private var headline: AttributedString {
+    guard let preparation = subject.preparation else {
+      return AttributedString(
+        localized: "**\(goalProgressPercent(coverage.studied))** done", table: "Plan",
+        comment: "How much of the plan is done, its share drawn large, like \"3% done\"")
+    }
+
+    let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+
+    return AttributedString(
+      localized: "**\(percent)** prepared", table: "Plan",
+      comment:
+        "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"")
   }
 }
 
@@ -678,7 +674,12 @@ private struct SubjectDoneChapters: View {
   }
 }
 
-private struct SubjectTopicsSection: View {
+/// Main's topics sheet behind "What the exam asks": the subject's topics, grouped under the
+/// exam's headings, each folding open its chapters.
+private struct SubjectTopicsSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @Environment(AppRouter.self) private var router
+
   let goal: LearnerGoal
   let syllabus: GoalSyllabus
   let subject: SyllabusSubject
@@ -691,51 +692,45 @@ private struct SubjectTopicsSection: View {
       }
     }
 
-    ForEach(Array(headings.enumerated()), id: \.offset) { index, heading in
-      Section {
-        ForEach(subject.topics.filter { $0.heading == heading }) { topic in
-          SubjectTopicRow(
-            goal: goal, topic: topic,
-            isExpanded: Binding {
-              open.contains(topic.id)
-            } set: { isOpen in
-              if isOpen { open.insert(topic.id) } else { open.remove(topic.id) }
-            })
-        }
-      } header: {
-        if index == 0 {
-          SectionTitle(title) {
-            if let studied = subject.topicsStudied {
-              Text(
-                "\(studied) of \(subject.topics.count) topics", tableName: "Plan",
-                comment: "Topics studied of the subject's topics"
-              )
-              .monospacedDigit()
-            } else {
-              Text(
-                "\(subject.topics.count) topics", tableName: "Plan",
-                comment: "How many topics a subject has"
-              )
-              .monospacedDigit()
+    NavigationStack {
+      ZoonkList {
+        ForEach(Array(headings.enumerated()), id: \.offset) { _, heading in
+          Section {
+            ForEach(subject.topics.filter { $0.heading == heading }) { topic in
+              SubjectTopicRow(
+                goal: goal, topic: topic,
+                isExpanded: Binding {
+                  open.contains(topic.id)
+                } set: { isOpen in
+                  if isOpen { open.insert(topic.id) } else { open.remove(topic.id) }
+                }
+              ) { route in
+                dismiss()
+                router.open(route)
+              }
+            }
+          } header: {
+            if let heading {
+              SectionLabel(Text(heading))
             }
           }
-        } else if let heading {
-          SectionLabel(Text(heading))
         }
       }
+      .navigationTitle(Self.title(fromMaterial: syllabus.fromMaterial))
+      .toolbarTitleDisplayMode(.inline)
+      .sheetClose { dismiss() }
     }
+    .presentationDetents([.medium, .large])
   }
 
-  private var title: Text {
-    if syllabus.fromMaterial {
-      return Text(
-        "Topics in your material", tableName: "Plan",
-        comment: "Section of a subject's topics, from the learner's own material")
-    }
-
-    return Text(
-      "Topics on the exam", tableName: "Plan",
-      comment: "Section of a subject's topics, from the exam's official notice or guide")
+  static func title(fromMaterial: Bool) -> Text {
+    fromMaterial
+      ? Text(
+        "What your material covers", tableName: "Plan",
+        comment: "Opens a subject's topics, from the learner's own material")
+      : Text(
+        "What the exam asks", tableName: "Plan",
+        comment: "Opens a subject's topics, from the exam's official notice or guide")
   }
 }
 
@@ -745,6 +740,8 @@ struct SubjectTopicRow: View {
   @Binding var isExpanded: Bool
   /// A new plan's subjects only say what's there: none of a topic's chapters opens.
   var opens = true
+  /// Opens a chapter from a sheet, which closes on the way; on a page, a chapter is pushed.
+  var onOpen: ((AppRoute) -> Void)?
 
   var body: some View {
     if topic.chapters.isEmpty {
@@ -753,12 +750,23 @@ struct SubjectTopicRow: View {
       DisclosureGroup(isExpanded: $isExpanded) {
         ForEach(topic.chapters) { chapter in
           if opens, let chapterId = chapter.chapterId {
-            NavigationLink(
-              value: goal.kind == .language
-                ? AppRoute.languageUnit(chapterId: chapterId)
-                : AppRoute.chapter(chapterId: chapterId)
-            ) {
-              Text(chapter.title)
+            let route =
+              goal.kind == .language
+              ? AppRoute.languageUnit(chapterId: chapterId)
+              : AppRoute.chapter(chapterId: chapterId)
+
+            if let onOpen {
+              Button {
+                onOpen(route)
+              } label: {
+                Text(chapter.title)
+                  .foregroundStyle(Color(.foreground))
+                  .disclosureChevron()
+              }
+            } else {
+              NavigationLink(value: route) {
+                Text(chapter.title)
+              }
             }
           } else {
             Text(chapter.title)
