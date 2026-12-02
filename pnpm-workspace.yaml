@@ -51,7 +51,7 @@ catalog:
   # 3.11.3's attachDatabasePool reads Date.now() on every pg checkout, which fails every Cache Components prerender that reads the database (https://github.com/vercel/vercel/issues/17830).
   "@vercel/functions": 3.11.2
   "@vitejs/plugin-react": 6.3.0
-  ai: 7.0.184
+  ai: 7.0.187
   fast-check: 4.11.0
   icu-minify: 4.15.3
   jose: 6.2.18

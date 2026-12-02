@@ -42,6 +42,7 @@ const GENERATION_MODELS: { id: string; name: string }[] = [
   { id: "deepseek/deepseek-v4-pro", name: "deepseek-v4-pro" },
   { id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
   { id: "google/gemini-4-carbon", name: "gemini-4-carbon" },
+  { id: "google/gemini-4-neon", name: "gemini-4-neon" },
   { id: "google/gemini-4-hydrogen", name: "gemini-4-hydrogen" },
   { id: "google/gemini-4-argon", name: "gemini-4-argon" },
   { id: "google/gemini-3.8-flash", name: "gemini-3.8-flash" },
@@ -65,6 +66,7 @@ const GENERATION_MODELS: { id: string; name: string }[] = [
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
   { id: "spacexai/grok-4.7", name: "grok-4.7" },
+  { id: "amazon/ergo-1.0", name: "ergo-1.0" },
 ];
 
 const EVALUATION_MODELS: { gatewayModelId: string; name: string }[] = [
