@@ -9,6 +9,6 @@ export const BELT_GROUP: ColorGroup = {
   tokens: BELT_COLORS_ORDER.map((belt) => ({
     meaning: `The ${belt} belt.`,
     name: `belt-${belt}`,
-    use: "`BeltIndicator`, the level page's belt and rack, the buddy's belt.",
+    use: "`BeltIndicator`, `Belt`, `LevelBelt`, the buddy's belt.",
   })),
 };

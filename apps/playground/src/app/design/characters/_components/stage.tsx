@@ -51,9 +51,42 @@ function LabeledSwitch({
   );
 }
 
+export function StageChoice<Value extends string>({
+  choices,
+  label,
+  onChange,
+  value,
+}: {
+  choices: readonly { label: string; value: Value }[];
+  label: string;
+  onChange: (value: Value) => void;
+  value: Value;
+}) {
+  return (
+    <div aria-label={label} className="flex items-start gap-2" role="group">
+      <span className="text-muted-foreground w-16 shrink-0 pt-2 text-xs font-medium">{label}</span>
+      <div className="flex flex-wrap gap-1">
+        {choices.map((choice) => (
+          <Button
+            aria-pressed={value === choice.value}
+            data-choice={choice.value}
+            key={choice.value}
+            onClick={() => onChange(choice.value)}
+            size="sm"
+            variant={value === choice.value ? "secondary" : "ghost"}
+          >
+            {choice.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Stage<ActName extends string>({
   acts,
   children,
+  controls,
   current,
   name,
   onPlay,
@@ -61,6 +94,7 @@ export function Stage<ActName extends string>({
 }: {
   acts: readonly { label: string; name: ActName }[];
   children: React.ReactNode;
+  controls?: React.ReactNode;
   current: ActName | null;
   name: string;
   onPlay: (act: ActName) => void;
@@ -88,6 +122,8 @@ export function Stage<ActName extends string>({
           Replay
         </Button>
       </div>
+
+      {controls}
 
       <div className="bg-muted/40 flex h-60 items-center justify-center rounded-xl">{children}</div>
 

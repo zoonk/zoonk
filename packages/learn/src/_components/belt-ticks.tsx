@@ -10,18 +10,24 @@ function tickClass(color: BeltColor): string {
   return color === "white" ? "bg-foreground/70" : beltColorClasses[color];
 }
 
+/**
+ * A belt's ten levels as ticks, filled up to `level`. `filling` is how many of the last ones fill in
+ * as they're earned, and `marked` rings those, where the screen is about them.
+ */
 export function BeltTicks({
   className,
   color,
   delayMs = 0,
   filling = 0,
   level,
+  marked = false,
 }: {
   className?: string;
   color: BeltColor;
   delayMs?: number;
   filling?: number;
   level: number;
+  marked?: boolean;
 }) {
   return (
     <MeterParts as="span" className={className} data-slot="belt-ticks">
@@ -33,13 +39,22 @@ export function BeltTicks({
             as="span"
             className={cn(
               index < level && !fills && tickClass(color),
-              fills && "relative overflow-hidden",
+              fills && "relative",
+              fills && !marked && "overflow-hidden",
             )}
             key={index}
           >
+            {fills && marked && (
+              <span
+                className={cn("absolute -inset-1 rounded-[inherit] opacity-35", tickClass(color))}
+              />
+            )}
             {fills && (
               <span
-                className={cn("animate-fill absolute inset-0 origin-left", tickClass(color))}
+                className={cn(
+                  "animate-fill absolute inset-0 origin-left rounded-[inherit]",
+                  tickClass(color),
+                )}
                 style={{ animationDelay: `${delayMs}ms` }}
               />
             )}

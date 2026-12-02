@@ -113,10 +113,13 @@ export function useWeekDayStatus({ examGoal, localDate }: { examGoal: boolean; l
 
 export function WeekDayRing({
   children,
+  className,
   day,
   localDate,
 }: {
   children?: React.ReactNode;
+  /** A size, where the week is a screen's object rather than a row. */
+  className?: string;
   day: WeekDay;
   localDate: Date;
 }) {
@@ -124,7 +127,7 @@ export function WeekDayRing({
     return (
       <span
         aria-hidden="true"
-        className={cn("flex items-center justify-center", GOAL_RING_SIZE_CLASS)}
+        className={cn("flex items-center justify-center", GOAL_RING_SIZE_CLASS, className)}
       >
         <span className="bg-foreground/15 h-0.5 w-3 rounded-full" />
       </span>
@@ -134,7 +137,7 @@ export function WeekDayRing({
   const isTarget = !day.studied && (day.kind === "exam" || day.kind === "deadline");
 
   return (
-    <GoalRing share={getDayShare(day)} track={getTrack(day, localDate)}>
+    <GoalRing className={className} share={getDayShare(day)} track={getTrack(day, localDate)}>
       {day.hitGoal && <DoneMark />}
       {isTarget && <GraduationCapIcon className="text-foreground" />}
       {!day.hitGoal && !isTarget && children}
