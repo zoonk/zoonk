@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.activities.hashSeed
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.colors
+import com.zoonk.android.ui.components.glyphScale
 
 /** Hues far apart on the wheel, so an exam's areas read as different colors. */
 private val AREA_SUBJECTS =
@@ -37,12 +38,12 @@ fun areaSubjects(names: List<String>): Map<String, Subject> {
     }
 }
 
-/** An exam area's dot, beside its name. */
+/** An exam area's dot, beside its name, growing with the text as every mark does. */
 @Composable
 fun AreaDot(
     subject: Subject,
     modifier: Modifier = Modifier,
 ) {
     val color = subject.colors.color
-    Canvas(modifier.size(10.dp)) { drawCircle(color) }
+    Canvas(modifier.size(10.dp * glyphScale())) { drawCircle(color) }
 }
