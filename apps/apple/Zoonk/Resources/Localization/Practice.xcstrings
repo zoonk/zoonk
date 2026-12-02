@@ -572,7 +572,7 @@
       }
     },
     "%lld more to win" : {
-      "comment" : "Right answers still needed to break the Trickster's shield",
+      "comment" : "In a quiz duel against the Trickster: right answers still needed to win.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1935,65 +1935,6 @@
         }
       }
     },
-    "A few misses in a row. A short break often helps, and everything you did today counts." : {
-      "comment" : "Suggests a break after accuracy dropped.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein paar Antworten hintereinander waren nicht richtig. Eine kurze Pause hilft oft, und alles, was du heute gemacht hast, zählt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algunos errores seguidos. Un descanso breve suele ayudar, y todo lo que hiciste hoy cuenta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quelques erreurs de suite. Une courte pause aide souvent, et tout ce que tu as fait aujourd’hui compte."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualche errore di fila. Una breve pausa spesso aiuta e tutto quello che hai fatto oggi conta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違いが少し続いています。少し休むと調子が戻ることもあります。今日取り組んだことは、すべて積み重なっています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "몇 문제를 연달아 틀렸어요. 잠깐 쉬면 도움이 될 때가 많아요. 오늘 한 공부는 모두 쌓이고 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilka błędów z rzędu. Krótka przerwa często pomaga, a cała dzisiejsza nauka się liczy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alguns erros seguidos. Uma pausa curta costuma ajudar, e tudo o que você fez hoje conta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Üst üste birkaç yanlış oldu. Kısa bir mola çoğu zaman iyi gelir ve bugün yaptığın her şey ilerlemene katkı sağlıyor."
-          }
-        }
-      }
-    },
     "A few questions on this chapter. Do well, and your plan skips what you already know." : {
       "comment" : "What a chapter test-out does.",
       "localizations" : {
@@ -2285,173 +2226,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
-          }
-        }
-      }
-    },
-    "After %lld short lessons on what tripped you up." : {
-      "comment" : "Short lessons a learner takes before a Trickster rematch.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nach %lld kurzer Lektion zu dem, was dir schwergefallen ist."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nach %lld kurzen Lektionen zu dem, was dir schwergefallen ist."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "After %lld short lesson on what tripped you up."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "After %lld short lessons on what tripped you up."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Después de %lld lección corta sobre lo que te resultó difícil."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Después de %lld lecciones cortas sobre lo que te resultó difícil."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Après %lld courte leçon sur ce qui t’a posé problème."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Après %lld courtes leçons sur ce qui t’a posé problème."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Dopo %lld breve lezione su quello che ti ha messo in difficoltà."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Dopo %lld brevi lezioni su quello che ti ha messo in difficoltà."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "つまずいたところを短時間で復習する%lldレッスンの後です。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "어려웠던 내용을 짧은 레슨 %lld개로 복습한 후예요."
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Po %lld krótkiej lekcji o tym, co sprawiło ci trudność."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Po %lld krótkich lekcjach o tym, co sprawiło ci trudność."
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Depois de %lld aula curta sobre o que você errou."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Depois de %lld aulas curtas sobre o que você errou."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Zorlandığın konularda %lld kısa dersten sonra."
-                }
-              }
-            }
           }
         }
       }
@@ -3279,65 +3053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapat. Cevapların kaydedildi."
-          }
-        }
-      }
-    },
-    "Confirm" : {
-      "comment" : "Sends a checkpoint answer.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestätigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conferma"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "확인"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Potwierdź"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onayla"
           }
         }
       }
@@ -4636,124 +4351,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahmin"
-          }
-        }
-      }
-    },
-    "He won" : {
-      "comment" : "The Trickster won the duel",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er hat gewonnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Él ganó"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il a gagné"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ha vinto lui"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トリックスターの勝ち"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "트릭스터가 이겼어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spryciarz wygrał"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ele venceu"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilebaz kazandı"
-          }
-        }
-      }
-    },
-    "His shield is broken. You won!" : {
-      "comment" : "Under the verdict that wins a Trickster duel.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sein Schild ist zerbrochen. Du hast gewonnen!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su escudo está roto. ¡Ganaste!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son bouclier est brisé. Tu as gagné !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il suo scudo è rotto. Hai vinto!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "盾が壊れました。勝利です！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "방패가 깨졌어요. 이겼어요!"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jego tarcza jest rozbita. Wygrywasz!"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O escudo dele foi quebrado. Você venceu!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalkanı kırıldı. Kazandın!"
           }
         }
       }
@@ -6112,7 +5709,7 @@
       }
     },
     "Move to Monday" : {
-      "comment" : "Moves the weekly challenge to next Monday.",
+      "comment" : "Moves a weekly item to next Monday.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6171,7 +5768,7 @@
       }
     },
     "Moved to %@" : {
-      "comment" : "A weekly challenge moved later, to the next Monday; the argument is that day, like 'Monday, May 5'.",
+      "comment" : "A weekly item moved later, to the next Monday; the argument is that day, like 'Monday, May 5'.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6230,7 +5827,7 @@
       }
     },
     "Next" : {
-      "comment" : "Moves to a checkpoint's next question.\nMoves to a test's next question.",
+      "comment" : "Moves to a test's next question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6407,7 +6004,7 @@
       }
     },
     "Not this time" : {
-      "comment" : "A lost phase challenge.",
+      "comment" : "A lost Trickster duel.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8664,7 +8261,7 @@
       }
     },
     "Questions on what you studied this week." : {
-      "comment" : "What the weekly challenge asks.",
+      "comment" : "What a weekly set of questions asks.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9302,124 +8899,6 @@
         }
       }
     },
-    "Review the answers" : {
-      "comment" : "Opens a finished checkpoint's answers with why.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antworten ansehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisar las respuestas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revoir les réponses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rivedi le risposte"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解答を見直す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답과 해설 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przejrzyj odpowiedzi"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisar as respostas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevapları incele"
-          }
-        }
-      }
-    },
-    "Rewards" : {
-      "comment" : "Heading over what a won challenge earned.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belohnungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recompensas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récompenses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "報酬"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보상"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nagrody"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recompensas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ödüller"
-          }
-        }
-      }
-    },
     "Right" : {
       "comment" : "Judging an exam statement as right (Cebraspe style).",
       "localizations" : {
@@ -9822,7 +9301,7 @@
       }
     },
     "See result" : {
-      "comment" : "Ends a pattern drill to see its result.\nFinishes a checkpoint to see its result.\nOpens a finished checkpoint's result.",
+      "comment" : "Ends a pattern drill to see its result.\nOpens a finished checkpoint's result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10469,65 +9948,6 @@
         }
       }
     },
-    "Stop for today" : {
-      "comment" : "Stops today's session from the pause suggestion.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für heute aufhören"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminar por hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrêter pour aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermati per oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日はここまでにする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘 학습 마치기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ na dziś"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parar por hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünlük bırak"
-          }
-        }
-      }
-    },
     "Subscribe" : {
       "comment" : "Opens the subscription page.",
       "localizations" : {
@@ -10641,65 +10061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Test: %@"
-          }
-        }
-      }
-    },
-    "That day already has a weekly challenge or mock exam, so this one stays where it is." : {
-      "comment" : "Moving a weekly challenge was refused: the day already has one.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An diesem Tag gibt es bereits eine wöchentliche Herausforderung oder Probeprüfung. Deshalb bleibt diese, wo sie ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ese día ya tiene un desafío semanal o un simulacro, así que este se queda donde está."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce jour-là comporte déjà un défi hebdomadaire ou un examen blanc. Celui-ci reste donc à sa place."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel giorno c’è già una sfida settimanale o una simulazione, quindi questa resta dov’è."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "その日にはすでに週間チャレンジか模試があるため、このチャレンジは元の日程のままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그날에는 이미 주간 챌린지나 모의고사가 있어서 이 챌린지는 원래 날짜에 그대로 남아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tego dnia jest już wyzwanie tygodnia lub egzamin próbny, więc to wyzwanie zostaje na swoim miejscu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esse dia já tem um desafio semanal ou simulado, então este fica onde está."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O gün zaten bir haftalık meydan okuma veya deneme sınavı var, bu yüzden bu meydan okumanın günü değişmiyor."
           }
         }
       }
@@ -11294,67 +10655,8 @@
         }
       }
     },
-    "The Trickster won this time." : {
-      "comment" : "Under the verdict that loses a Trickster duel.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesmal hat der Trickser gewonnen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Tramposo ganó esta vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette fois, le Farceur a gagné."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa volta ha vinto il Briccone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今回はトリックスターの勝ちです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번에는 트릭스터가 이겼어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tym razem wygrał Spryciarz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Pegadinha venceu dessa vez."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sefer Hilebaz kazandı."
-          }
-        }
-      }
-    },
     "The Trickster's shield" : {
-      "comment" : "Label of the phase challenge's shield gauge.",
+      "comment" : "Name of the meter of plates in a quiz duel: one breaks for each right answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11885,7 +11187,7 @@
       }
     },
     "This week's topics" : {
-      "comment" : "Opens a weekly challenge's topics.",
+      "comment" : "Opens a weekly question set's topics.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12304,7 +11606,7 @@
       }
     },
     "Trap hunter badge" : {
-      "comment" : "Reward of a won Trickster duel.",
+      "comment" : "A badge for catching the Trickster's traps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12658,7 +11960,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Puts a passed test-out's skipped lessons back in the plan.\nUndoes moving a weekly challenge.",
+      "comment" : "Puts a passed test-out's skipped lessons back in the plan.\nUndoes moving a weekly item to another day.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13247,124 +12549,6 @@
         }
       }
     },
-    "Weekly challenge" : {
-      "comment" : "Title of the weekly challenge block.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentliche Herausforderung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafío semanal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défi hebdomadaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfida settimanale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafio semanal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuma"
-          }
-        }
-      }
-    },
-    "Weekly challenge done" : {
-      "comment" : "End of the weekly challenge.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentliche Herausforderung abgeschlossen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafío semanal completado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défi hebdomadaire terminé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfida settimanale completata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジ完了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지 완료"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie tygodnia ukończone"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafio semanal concluído"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuma tamamlandı"
-          }
-        }
-      }
-    },
     "What he asked" : {
       "comment" : "Opens a finished Trickster duel's topics.",
       "localizations" : {
@@ -13479,65 +12663,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soracağı konular"
-          }
-        }
-      }
-    },
-    "What's next" : {
-      "comment" : "Heading over when a lost Trickster duel comes back.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie es weitergeht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que sigue"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La suite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prossimi passi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次にすること"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 할 일"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que vem a seguir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki adımlar"
           }
         }
       }
@@ -13661,7 +12786,7 @@
       }
     },
     "You beat the Trickster!" : {
-      "comment" : "A won phase challenge.",
+      "comment" : "A won Trickster duel.\nA won phase challenge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14014,65 +13139,6 @@
         }
       }
     },
-    "You needed %lld right to win." : {
-      "comment" : "Under a lost Trickster duel's score: the right answers it needed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für den Sieg brauchtest du %lld richtige Antworten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Necesitabas acertar %lld para ganar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il te fallait %lld bonnes réponses pour gagner."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti servivano %lld risposte corrette per vincere."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "勝つには%lld問の正解が必要でした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이기려면 %lld개를 맞혀야 했어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do wygranej potrzeba było %lld odpowiedzi bez błędu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você precisava acertar %lld para vencer."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazanmak için %lld doğru cevap vermen gerekiyordu."
-          }
-        }
-      }
-    },
     "You passed the test" : {
       "comment" : "A passed chapter test's result.",
       "localizations" : {
@@ -14191,65 +13257,6 @@
         }
       }
     },
-    "You won" : {
-      "comment" : "The learner won the duel",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast gewonnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as gagné"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai vinto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "勝ちました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이겼어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwycięstwo"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você venceu"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazandın"
-          }
-        }
-      }
-    },
     "You won the rematch" : {
       "comment" : "A lost Trickster duel was won on a later try.",
       "localizations" : {
@@ -14305,65 +13312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rövanşı kazandın"
-          }
-        }
-      }
-    },
-    "You'll see why at the end." : {
-      "comment" : "A checkpoint keeps its answers until it ends.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Am Ende erfährst du, warum."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verás la explicación al final."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu verras les explications à la fin."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vedrai le spiegazioni alla fine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後に解説を確認できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끝나면 해설을 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyjaśnienia zobaczysz na końcu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você vai entender por quê no final."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nedenini en sonda göreceksin."
           }
         }
       }
@@ -14900,7 +13848,7 @@
       }
     },
     "Your plan can't make room for this challenge on Monday. It stays where it is." : {
-      "comment" : "Moving a weekly challenge was refused: no room on Monday.",
+      "comment" : "Moving a weekly item was refused: no room on Monday.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15018,7 +13966,7 @@
       }
     },
     "Your plan moved later lessons to make room for it." : {
-      "comment" : "After moving a weekly challenge to another day",
+      "comment" : "After moving a weekly item to another day",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15483,7 +14431,168 @@
         }
       }
     },
-    "Right answer:" : {}
+    "Right answer:" : {},
+    "%lld more and he wins" : {
+      "comment" : "In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first."
+    },
+    "%lld of %lld broken" : {
+      "comment" : "Spoken value of the Trickster's shield: plates broken of all plates",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld broken"
+          }
+        }
+      }
+    },
+    "%lld of %lld to win" : {
+      "comment" : "Under the shield of a lost quiz duel: the right answers the learner gave, of the number needed to win.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld to win"
+          }
+        }
+      }
+    },
+    "%lld questions on recordings" : {
+      "comment" : "How many questions a listening Trickster duel asks, each on a recording.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question on a recording"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions on recordings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld right to win" : {
+      "comment" : "Under the Trickster's shield before a duel: the right answers that win it"
+    },
+    "Blocked" : {
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game."
+    },
+    "Challenge done" : {
+      "comment" : "End of a set of questions with no Trickster fight."
+    },
+    "Conversation" : {
+      "comment" : "Over a weekly practice call's title"
+    },
+    "His shield held" : {
+      "comment" : "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won."
+    },
+    "Hit!" : {
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game."
+    },
+    "Misses" : {
+      "comment" : "Name of a small meter in a quiz duel against the Trickster: the wrong answers given, out of the number that loses the duel."
+    },
+    "Rematch next time you study, after %lld short lessons" : {
+      "comment" : "A lost Trickster duel is back for the next session, after short lessons.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch next time you study, after %lld short lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch next time you study, after %lld short lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Rematch this week" : {
+      "comment" : "A lost weekly Trickster fight can be fought again this week."
+    },
+    "Rematch this week, after %lld short lessons" : {
+      "comment" : "A lost weekly Trickster fight comes back this week, after short lessons.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch this week, after %lld short lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch this week, after %lld short lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Rematch tomorrow, after %lld short lessons" : {
+      "comment" : "A lost Trickster duel comes back tomorrow, after short lessons.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch tomorrow, after %lld short lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rematch tomorrow, after %lld short lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Review" : {
+      "comment" : "Opens a finished challenge's answers with why.\nTitle of the sheet with a finished challenge's answers and why."
+    },
+    "Shield broken" : {
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won."
+    },
+    "That day already has The Trickster, a conversation or a mock exam, so this one stays where it is." : {
+      "comment" : "Moving a weekly item was refused: the day already has one. “The Trickster” is the name of the quiz duel's character."
+    },
+    "%lld of %lld misses" : {
+      "comment" : "Spoken value of the misses meter in a quiz duel: misses given of the misses that lose",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld misses"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
