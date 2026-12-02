@@ -636,7 +636,10 @@ test.describe("Today's session", () => {
     const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();
 
+    let asked = false;
+
     await page.route(readiness, async (route) => {
+      asked = true;
       await firstRead.promise;
       await route.fallback();
     });
@@ -647,9 +650,11 @@ test.describe("Today's session", () => {
     const gettingReady = row.getByRole("status", { name: "Loading" });
     await expect(gettingReady).toBeVisible();
 
-    // Today asks as it loads, well before its next check is due.
+    // Today asks as it loads, well before its next check is due. The answer's own way back (the
+    // API, then Today read again) isn't timed: under load it can pass that check's interval.
+    await expect.poll(() => asked, { timeout: 3000 }).toBe(true);
     firstRead.resolve(null);
-    await expect(gettingReady).toBeHidden({ timeout: 3000 });
+    await expect(gettingReady).toBeHidden();
 
     await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
