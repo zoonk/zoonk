@@ -116,12 +116,13 @@ struct ExamList: View {
       isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
   }
 
-  /// The page's list keeps its sections as the mocks' pane comes and goes beside it, so the date
-  /// note's sheet stays open through a rotation, a resize or a fold.
+  /// Main's wide page: the countdown over the mocks, with the subjects and the exam's rows beside.
+  /// The page's list keeps its sections as that pane comes and goes, so the date note's sheet stays
+  /// open through a rotation, a resize or a fold.
   private var panes: some View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        ExamMocksSection(exam: exam)
+        ExamSubjectsSection(exam: exam)
         about
       }
     } content: { isBeside in
@@ -1162,9 +1163,7 @@ private struct ExamScoringRow: View {
       )
     case .irt:
       return (
-        String(
-          localized: "Getting the easy ones right counts more", table: "Exam",
-          comment: "IRT scoring"),
+        String(localized: "Easy questions count more", table: "Exam"),
         String(
           localized:
             "Missing an easy question costs more than missing a hard one, so solve the easy ones first.",
@@ -1226,6 +1225,6 @@ private enum ExamPart: Hashable {
   case about
 
   static func order(isBeside: Bool) -> [ExamPart] {
-    isBeside ? [.moment, .subjects] : [.moment, .mocks, .subjects, .about]
+    isBeside ? [.moment, .mocks] : [.moment, .mocks, .subjects, .about]
   }
 }
