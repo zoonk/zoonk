@@ -242,7 +242,6 @@
   "plan_estimate_waits": "c63f829e2767dd057670c6ff6718fa658235b8f26302f531bccee5aa1cf85056",
   "plan_estimated_score": "00ea4b92cc768f8cf84ef9c5e6a016641daf37dcb8db005fc4c3a6c772f6a2bf",
   "plan_every_day": "7b0616256cd2d2a7a3ba3ac2fc38f80686583f7a2b0235be2bfe8ad01d36b471",
-  "plan_everything": "d53477af5909b41801dc4f8b988b5d3996d05b4df7c56e0837ffdd52b8c9b524",
   "plan_exam_choice_not_set": "087a07a0e4c108c06af1189a80c96bb38bfc4d672f790f74f0079f441235696a",
   "plan_exam_choice_question": "b51c17807e98c19eba6148d13138988c3e3ea375abce943e607c3878ed377f25",
   "plan_exam_choice_question_several": "f07119237429b78751effd08f18b2fa0e38a6bcea9acc2c408afcb6735fb55cb",
@@ -272,7 +271,6 @@
   "plan_focus_cant_move": "e0816ec249b51972276386281320f24326811e448b5643ec918a1fcff7816bc6",
   "plan_focus_includes": "0f6abf754838dc8a7a41be5ca8e79c7353af4c8532339640ec4d9d9dfd217b57",
   "plan_focus_only": "80abbba76eb392d599f81283cca6d15a36c739e87e7b9e8be5ca5c91a98bb8a8",
-  "plan_fridays": "e3bc455ed02d257b3456cb9258d30e5198c827495069c11bd916e7521702f21f",
   "plan_full_course": "07d9f9670334a535868a19cd1170f8c7a86232758359f827b792c939a0055274",
   "plan_full_course_switch": "8b66f991102d00d0a31ff2a9cfcb4f63182f4c52b7d298e4edc2c3c66449410e",
   "plan_go_to_today": "2612f5e30907a9678bb34138b59c2158388e6e81696e24072fc38d106f968219",
@@ -285,13 +283,10 @@
   "plan_legend_phase_questions": "a4071ec348b9cd094daae737e3a1b5900ffd94717315afec62596eb41eb7eb1d",
   "plan_lessons": "b3c5878d231409800298e7e37dfcb5f2c3a3b8df01b0308493b8666f4192ef08",
   "plan_lessons_done_of": "38b1e5994bd4b0dca6e1deda3c6018affe74764aa6eb94edadf1f2dadf2a4494",
-  "plan_lessons_left": "8297c0e693bce56e47c3cea017e571b04bc739a054e308f34334f49291918d12",
   "plan_lessons_not_studied": "05139882527e159bef2951d805ca08f105ea7d7fc1b91706d928f8eed75de140",
   "plan_lessons_of": "d6a9eb3b1615a9459a32b081b8d34656eb2db543f4fdafa95aafdf46ac7e0d81",
   "plan_lessons_on_the_way": "a7eef1be32d2f1818a4a63c911ba1f3b4aa065f6ee503174538638db8ce458c9",
-  "plan_lessons_studied": "dc55775a1dc01503e6f79db18e9f1bb4e5502f998d1cffef77b86dd0bb9a9b84",
   "plan_lessons_to_redo": "f0daa22921fe4656bc3465e38a124aa449796baeececfb55ff66dd102cb54eb4",
-  "plan_level": "95a95fe443a4248955c78a9835066202f43fb465242e3e67a9dc1c09a0ce3e09",
   "plan_level_complete": "30d1782ed9aa2010b41687a355f0579da1a2fae1e7303331f7e5213008a798a9",
   "plan_measure_mock_exam": "3a1b44d246ae6693ba3ace1b577f4c9aeca7f69ed2f3678bc688362791c88a4a",
   "plan_measure_progress": "14f2947867a37a632ed8fc5abda941e2a633e518edefabeb9a6c585982d4d70e",
@@ -300,9 +295,6 @@
   "plan_mock_exam": "f124b7e3210a50105fd8d0558b6fd3bb14f1535f7f40d0c1eee88029e5e019d9",
   "plan_mock_exams": "8c2c0a483ecf3ac90558744531c223b1f5bb3b497e1f8223abc0c6eb51029276",
   "plan_mock_exams_count": "f7f3a076d871589b3266f403bc742b19592bafe4e16cdc005eade0771ea586b0",
-  "plan_mocks_every_weeks": "4e145a4c42f71fbebf1059f8e8ea79e9f2db6fb56a9685144ae231a921c0a31d",
-  "plan_mocks_next": "cfc98b72b92c4458d7e701c814cc306e16c6a988fe9636dd8e84374e627221cc",
-  "plan_mondays": "e87fed964bf4a3aa98d34a5ba1844de381d13b22098fb96037f5f5390c9410ed",
   "plan_more": "3f5e15d16cd4f43f8b43b63163549ed0d6d5ea1a40d754fe7f967d4ae1b03f66",
   "plan_more_chapters": "4ce2dc1adeb7f1b39d5db476ae4a885e6e4f73e46cebdcd3b72921cef8095268",
   "plan_more_lessons": "a0d587c04c59f1815e79059b3edb6ce7be912de2fcb24afddb654ee898850615",
@@ -322,7 +314,6 @@
   "plan_next_topics_in_reviews": "115ff8b458bc2ccc448d23d5f83c740c558f56ac75c5caeee33252d8f57a80ea",
   "plan_no_deadline_note": "a0b9359c6594862ba4f628e306e719517acdf1ea5f1c760fd3090692236253b1",
   "plan_no_goal_description": "a03213fffbcb57ba977c3c255d2e8343616e70ef7a0b90cdca7d43173a1f5a36",
-  "plan_no_lessons_studied_yet": "c52eefcb33545749dbc7f50d4cfaef75abf7dfc17e49ea40139593c9dba02dc0",
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
   "plan_not_yet": "ba449d2bef832d36c1ddaf0ec35ea15d178031a458d39945b004d03a1407d208",
@@ -333,7 +324,6 @@
   "plan_outside_skipped": "1403af12560bb269e5c1cc3da5c540fbc2676d4386aa6817d9bde0d85363d64e",
   "plan_outside_skipped_base": "9b926754648143f2743bd0b2b4dc3b519503fe70612613ca7f4ec6a33bfb2da8",
   "plan_outside_skipped_module": "a3e886bca05fdc5af40ee947b13146809fab099c570ed683f7553fa33edb3a30",
-  "plan_pace": "962ea535e71a997de7721eee0885f72401199574a5a39f73e6fc14c0439acdb6",
   "plan_pace_challenges_to_go": "2de569275d344e101cc2dcccfcef3b2edacc3be5e078fa1de64ea8f66d37d728",
   "plan_pace_date_passed": "dc7f4a17bc1513372f477e3765be2d27362a8151b6607bfed60aa57dcd2324fe",
   "plan_pace_days": "95abca9fb77e9d0d370d79f3c4932521158b7871b2f4080e2ccf3a98749f85de",
@@ -361,12 +351,8 @@
   "plan_phase_gaps": "58639654ecc70bb40c282ec149584de09a1bc9020aa3be9a3df53829b7f556f5",
   "plan_phase_number": "4e5b1091a61ae3203f4c9427f20f7435bd16b7cad35b66633ada3e6779c83d44",
   "plan_phase_practice": "ae5564bb341248607b5e93dd1c9b99894ac686f044ce4e114df20725f5118246",
-  "plan_phases_done": "3eeb4017963767e31b89e97a7fb5f48dea3a4b4502c9836e21899eb96efef4c6",
-  "plan_practice": "3f75d573fe8afe21882475861d4b0c91d96b699e7ada872af69e0d8aeace8f77",
-  "plan_preparation": "4a363660c6614cbff8f4b637c273ed8a3cf84725b9abaa4aa5c8c4b9508fcf0f",
   "plan_prerequisites": "d4a13e8d505d469845d07a310ace8d825e01d0836079b354cdc11b5e9345ae4f",
   "plan_prerequisites_description": "c6ab42d2b76448ebcd81d0cce4a48d167094ca0377b7500469a88dd025c9a842",
-  "plan_progress": "66c2bcdca035ecabd65c05e68460daf6b8ce840c0ad98154d4525a962da71ad5",
   "plan_recommended": "2b16065cca2a5a8fdca9cd7dbe0fed02a3ae6bf9d36573f6d501a07f778e6499",
   "plan_remembered": "0cdf3ff8f9b20b850968510f97a80b7b4a608d9954d39bbf9e749b88c6c51059",
   "plan_remove_focus": "e149e9d6074426d14dd2b1715c9165e504ce4e51af3fac5fa5f9de93d506c3b4",
@@ -380,9 +366,7 @@
   "plan_reviews_done": "c5f783b59ad14199146e19b94c17e541b4dd6d1d68b722e8dcd14d7e0d7f2cd6",
   "plan_reviews_of_every_topic": "87be429796eea7f9b9712cf5ccbde49e2cd640d7ff8a88274d35d369cc2d81e4",
   "plan_right_answers": "85602fc3f72225a49f78ef3de7f4b4c8b40eac33a6b367c5a9ae021707b25456",
-  "plan_roadmap_phase_number": "aaf281bb9a1726b60582d14e85307eed82607d1f461baf26354dd9712c52083f",
   "plan_roadmap_you_finish": "f71ae81fc3a0514f87669d73921265cf18c8f424bd14429fa28f0d490ae16b1b",
-  "plan_saturdays": "de8b08cd92a24039187dbf7b339c71283f3418b3c7d398c7ba298c14a326a0db",
   "plan_save": "7909f950b5d1fbf8b94cb3f8743393a2d71edfdeadf2f53847828fe6068ef6bc",
   "plan_save_failed": "5b262125c979a7c35ff379768bf0991e6bf64dea213d20b42fe975feeaa91f08",
   "plan_score_band": "891c2e4b650e74bb0cb0d734b78a5bc239d97ddd03b821216d633b9751637411",
@@ -414,7 +398,6 @@
   "plan_stays_as_it_is": "53503b25cc1394f04e130fd175f12ff255a7c32be4db61d98b58e0faba91b619",
   "plan_still_first_challenge": "56191bf91178d52a9005e21ad9f39826c9e6b4eff09a5beb69d84ba33af31910",
   "plan_still_first_mock": "191be5b6a198ffd87b80b30e6b2315625f567948cdcd1e8c72cd53130e885c28",
-  "plan_studied_and_known": "a0a425bee04e1ef68ac889b959c1847b8797616cc72f86f831905000b635016a",
   "plan_study_days": "84db2e1b428de029e9b9efe7ff917c11812a924ea419cb00c9777e56cdbb6f98",
   "plan_study_everything": "2f44f9477106eb47b22cc5ab8e8a6f1cd757c1517ccd093770ce99fc6e4921cf",
   "plan_study_everything_after_exam": "1b407da82a3b5c8fc5514915a6588009eede9707e633706702272db5e753a587",
@@ -427,12 +410,10 @@
   "plan_suggestion_next": "5b60d254b8adef5f63f045aa526a9d7c0338a3bb90cefcfb629ccecf78190751",
   "plan_suggestion_position": "902020b5c19764df58285125a13475cdd21a3ea8c416898452ff019195ade978",
   "plan_suggestion_previous": "84b0df4b06f2169a156e76af3de03514816ab8b791a7e8b67ebe40da2052cce9",
-  "plan_sundays": "4d49abcb48f4c00e72a5bf7aff6cd31f563b792a7935e6e809b5bee867d99c80",
   "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
   "plan_this_goal_paused": "841758654d3ab7704f4b0cb4358fd19ea91de97226ad15c1a9dcea0efe2c0907",
   "plan_this_week": "6b3248b5aaf88f25cda7f1e29cd13c4c7e5c895ec133f81d0d92e69378a4ce84",
-  "plan_thursdays": "ca20816cd4241142996da02cc24d568a5b509726b8be74ffc5131d542673e8ed",
   "plan_time_covers_everything_by": "649e09cb57c26efc4e09a2e4cced62489987a6eecabc3fc5605726149f39171f",
   "plan_time_covers_everything_in_plan_by": "5f71245610ce0f3d1942af32baa911ab5fe24dcbaf87dd1ebe9c5c3a0bdb6084",
   "plan_time_enough_exam": "55f335032ee8b0501265e379ee379d45ce25233405c674b0257b7e1e9d9046ef",
@@ -461,7 +442,6 @@
   "plan_time_weekends": "dab15e41dbdeefb79fcecaa5c13ecbc7e45246d7e4b8d65073e3de626b8007b4",
   "plan_time_working": "9eb8205571b70e78e55148437f87b2ba4c9e26d61b5058687586c55031e7e8c3",
   "plan_title": "b2d6a42a253d56aa842f92f1f96c3b482993936207146e933037c85e662aad1b",
-  "plan_to_be_confirmed": "9434fb83ab605d9d7e143a655f9b3dccdab0f695a7e59a065075bdd4eecf849e",
   "plan_today": "b4d29b58b64bd293d20b1f08b7d8069f6907281115283305e8f3312735cdbc7d",
   "plan_tool_change": "380344c23ba02e142f5632f48458a794a717c531414bfd82e0edacda092653d3",
   "plan_tool_change_how": "e75459f4ec742f84f386deb98f59e2279daa417bf0a2206f50ba0edeb52d6009",
@@ -492,7 +472,6 @@
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
   "plan_trickster_not_in_plan": "bd9c75b016e311255642cfd5d03467f2fa0606ce169e26f01a5c0296987cdec9",
   "plan_try_again": "dc98417b560732ae3b4bff210d071467cc7bc79f59550bc65c69a59fd1b80bae",
-  "plan_tuesdays": "e70a0cd29941957cfda9f6133c3cc63d7fce2be1271c47e3c09d503abf320589",
   "plan_undo": "c1b16070b19f787bde9d22305d8be221b30523ac460e4a0906012d38c14ff6f9",
   "plan_undo_failed": "dc25d689ccb86caf17135ed3bd37615d813ef600c9d36c541e05fff1bcfbad17",
   "plan_up_next": "b46f0f341dd32e592248bb5d4bc439dae6540bce024e1e0e6c2bb25841efa4f4",
@@ -501,7 +480,6 @@
   "plan_updated_sentence": "587bef5258902ac79657cf27a7130acc1216f0eb6d2e8461134726befc77ada3",
   "plan_use_suggested_time": "9c2b8a6a3ce1f3f1704156fcfec0cc40207cc3ba1e25f793177067b15c881a26",
   "plan_use_this_date": "4f384a07480f8bb7a9abb5016b994deee8eee25776d3b6584ac1b1eed8671038",
-  "plan_wednesdays": "3375e98ee4bc319a614c612910babb4a6f6ea70062927df760083821c96ef70f",
   "plan_week_time": "e0f5010fc55c1d5dd49b0e3a01fe63b1ea0a9083a096ebc5cbc41d6c8ab0b7f1",
   "plan_weekly_challenges": "67f098c00dc59d821aa45767b1e8ca2ab4b0a19eacbce4b59b5a122b18d8b626",
   "plan_what_you_practice": "5046589509720517cc427b6da26d5adf77cf6c65620549e72c3252eb6ce1a9f1",
@@ -590,9 +568,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목표를 이어서 공부하려면 다른 목표를 일시 중지하세요.</string>
     <string name="plan_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
-    <plurals name="plan_phases_done">
-        <item quantity="other">단계 %1$d개 완료(총 %2$d개)</item>
-    </plurals>
     <string name="plan_today">오늘</string>
     <string name="plan_mock_exam">모의고사</string>
     <!-- Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings. -->
@@ -629,8 +604,6 @@
     <plurals name="plan_lessons_not_studied">
         <item quantity="other">공부하지 않은 레슨 %d개</item>
     </plurals>
-    <!-- The phase the learner is in, out of the plan's phases. -->
-    <string name="plan_roadmap_phase_number">%1$d단계 (전체 %2$d단계)</string>
     <string name="plan_continues_today">오늘 이어서 진행해요</string>
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">%1$s에 이어서 진행해요</string>
@@ -692,40 +665,22 @@
     <string name="plan_choice_picked">%1$s: %2$s</string>
     <!-- Opens the plan's settings to change the option of an exam's choice it follows. -->
     <string name="plan_choice_change">바꾸기</string>
-    <string name="plan_practice">연습하기</string>
-    <string name="plan_everything">모든 활동</string>
-    <string name="plan_to_be_confirmed">추후 확정</string>
     <string name="plan_time_weekends">%1$s · 주말 %2$s</string>
     <!-- A plan's time a day when every day has the same, like "15 min a day". -->
     <string name="plan_time_per_day">하루 %1$s</string>
     <!-- Label of the row with the day a plan with no end date should finish. -->
     <string name="plan_every_day">매일</string>
     <string name="plan_day_range">%1$s ~ %2$s</string>
-    <string name="plan_mocks_next">다음 일정: %1$s</string>
-    <plurals name="plan_mocks_every_weeks">
-        <item quantity="other">%1$s, %2$d주마다</item>
-    </plurals>
-    <string name="plan_sundays">일요일</string>
-    <string name="plan_mondays">월요일</string>
-    <string name="plan_tuesdays">화요일</string>
-    <string name="plan_wednesdays">수요일</string>
-    <string name="plan_thursdays">목요일</string>
-    <string name="plan_fridays">금요일</string>
-    <string name="plan_saturdays">토요일</string>
     <string name="plan_activity_vocabulary">새 어휘</string>
     <string name="plan_activity_listening">듣기</string>
     <string name="plan_activity_writing">쓰기</string>
     <string name="plan_activity_speaking">말하기</string>
-    <string name="plan_pace">일정</string>
     <string name="plan_your_pace">내 일정</string>
     <string name="plan_pace_value_paused">일시 중지됨</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">이 목표는 일시 중지됐어요</string>
     <!-- "It" is the learner's paused goal. -->
     <string name="plan_nothing_planned_until_resume">다시 시작할 때까지는 학습 일정이 잡히지 않아요.</string>
-    <plurals name="plan_lessons_left">
-        <item quantity="other">레슨 %d개 남음</item>
-    </plurals>
     <plurals name="plan_pace_days_ahead">
         <item quantity="other">%d일 앞섬</item>
     </plurals>
@@ -763,19 +718,9 @@
     </plurals>
     <string name="plan_this_week">이번 주</string>
     <string name="plan_week_time">%1$s / %2$s</string>
-    <string name="plan_preparation">준비도</string>
-    <string name="plan_progress">진도</string>
     <string name="plan_your_preparation">내 준비도</string>
     <string name="plan_your_progress">내 진도</string>
-    <string name="plan_level">%1$s 레벨</string>
     <string name="plan_your_level">내 %1$s 레벨</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <string name="plan_no_lessons_studied_yet">아직 학습을 마친 레슨 없음</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <plurals name="plan_lessons_studied">
-        <item quantity="other">레슨 %1$s개 학습 완료</item>
-    </plurals>
-    <string name="plan_studied_and_known">학습 완료 %1$s개 · 이미 알던 것 %2$s개</string>
     <string name="plan_estimate_waits">예상 점수를 보려면 모의고사를 전체 또는 절반 분량으로 풀어 보세요.</string>
     <string name="plan_estimated_score">예상 점수</string>
     <string name="plan_estimate_based_on_last">최근 모의고사 기준</string>

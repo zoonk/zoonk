@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Today</string>
-    <string name="today_welcome_back_line">Welcome back. Today is short, so it\'s easy to start again.</string>
     <!-- Under Today's heading when the plan has more lessons than days left; "Adjust your plan" follows it as a link. -->
     <string name="today_fit_time_left">Let\'s fit your plan to the time left.</string>
     <string name="today_adjust_your_plan">Adjust your plan</string>
@@ -54,17 +53,10 @@
     <string name="today_step_locked">Locked until more free lessons come back</string>
     <!-- On the next block of Today, where a test can replace its chapter. -->
     <string name="today_take_the_test">Take the test</string>
-    <string name="today_step_counts_toward_mission">Counts toward a mission</string>
     <string name="today_step_often_tested">Often tested</string>
     <string name="today_step_being_written">Getting ready…</string>
-    <string name="today_step_after_lessons">After today\'s lessons</string>
 
-    <string name="today_done">You\'re done for today.</string>
-    <string name="today_done_day_off">You studied on your day off.</string>
     <string name="today_see_summary">See summary</string>
-    <string name="today_rest">No study planned today.</string>
-    <string name="today_rest_next_lessons">Your next lessons are below if you want to study.</string>
-    <string name="today_rest_enjoy">Enjoy your day off!</string>
     <string name="today_waiting">Getting today\'s lessons ready…</string>
     <string name="today_nothing_new">You\'re all caught up.</string>
 
@@ -93,12 +85,6 @@
 
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">You finished your %1$s goal.</string>
-    <string name="today_paused_goal">Your %1$s goal is paused.</string>
-    <string name="today_paused_this_goal">This goal is paused.</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="today_paused_detail">Nothing is planned until you resume it.</string>
-    <string name="today_resume_effect">Your plan picks up from today, starting with the lessons planned for the days you paused.</string>
-    <string name="today_setting_up_goal">Your %1$s plan needs a few more answers.</string>
     <string name="today_building_plan_goal">Building your %1$s plan</string>
     <string name="today_building_plan_detail">It takes a minute or two. Your first day opens here as soon as it\'s ready.</string>
     <string name="today_quick_explanation">Quick explanation</string>
@@ -126,29 +112,16 @@
     <string name="today_week_conversation_name">conversation</string>
     <string name="today_week_full_review_detail">every topic</string>
     <string name="today_study_more_minutes">Practice %1$s more min</string>
-    <!-- %1$s is a weekday, such as "Saturday". -->
-    <string name="today_see_day_challenge">See %1$s\'s challenge</string>
-    <string name="today_see_day_mock">See %1$s\'s mock exam</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="today_practice_with_buddy">Practice with %1$s</string>
-    <string name="today_already_know_chapter">Already know this chapter?</string>
     <string name="today_practice_anytime">Practice anytime</string>
     <string name="today_mistakes_notebook">Mistakes notebook</string>
-    <string name="today_mistakes_redo">Redo what you got wrong</string>
-    <!-- The line under Saved lessons in Practice anytime. -->
-    <string name="today_saved_lessons_line">Lessons you want to do again</string>
-    <!-- The line under Completed lessons in Practice anytime. -->
-    <string name="today_completed_lessons_line">Do a lesson again</string>
     <plurals name="today_mistakes_ready">
         <item quantity="one">%d ready to practice</item>
         <item quantity="other">%d ready to practice</item>
     </plurals>
     <string name="today_take_mock">Take a mock exam</string>
-    <string name="today_take_mock_detail">Whenever you want: a full exam day or half a day</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="today_take_mock_detail_by_subject">Whenever you want: a full exam day, half a day or one subject</string>
     <string name="today_continue_mock">Continue your mock exam</string>
-    <string name="today_continue_mock_detail">It\'s where you left it</string>
     <string name="today_notice_exam">Your exam</string>
     <string name="today_notice_suggested_goal">Suggested goal</string>
     <string name="today_insight_label">From your recent answers</string>
@@ -182,23 +155,12 @@
     <!-- Keeps the learner's time a day as it is. -->
     <string name="today_keep_my_time">Keep my time</string>
     <string name="today_behind_kept">Okay. Your time stays the same.</string>
-    <!-- The title of a card beside Today's page: how much of the goal is done, as a percent. -->
-    <string name="today_progress">Progress</string>
-    <!-- What the goal's progress number is made of -->
-    <string name="today_progress_meaning">The share of your plan\'s lessons you\'ve studied or already knew.</string>
-    <!-- The title of a card beside Today's page: how ready the learner is for their exam, as a percent. -->
-    <string name="today_preparation">Preparation</string>
     <!-- A link at the end of the progress card that opens the learner's plan. -->
     <string name="today_see_your_plan">See plan</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
     <string name="today_week_gain">+%1$s this week</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s this week</string>
-    <!-- Read by screen readers for the progress card's lesson cells: %s is how many lessons are planned today. -->
-    <plurals name="today_progress_lessons_today">
-        <item quantity="one">Today: %s lesson</item>
-        <item quantity="other">Today: %s lessons</item>
-    </plurals>
     <!-- A row at the end of today's list, holding the place of the day's next lessons. -->
     <string name="today_coming_title">Your next lessons</string>
     <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
@@ -231,7 +193,6 @@
     </plurals>
     <string name="today_add_to_today">Add to today</string>
     <string name="today_unfinished_setup">You didn\'t finish setting this up.</string>
-    <string name="today_step_every_topic">Every topic</string>
     <string name="mock_schedule_title">Change mock exam date</string>
     <string name="mock_schedule_change">Change schedule</string>
     <string name="mock_schedule_skip">Skip this mock exam</string>

@@ -23,7 +23,6 @@
   "goalcontent_known": "21e13a5feabeea546aaabd22e80be6d39463153fe704b337a91c9b3ec2aba526",
   "goalcontent_known_before": "0605cbae18f3867fccb88bdf2fe72a26f871ddcfcacb90f239d3768badbc91d8",
   "goalcontent_left_out_why": "f6cc8afdfffddd25435efedc6e8519e85231543ddb1fb061c3ef344abfff594a",
-  "goalcontent_lesson_count": "e968d1fd07bd68d8e0392e6d2f54295c9e26b2f585669ca8ac5830ec785c578f",
   "goalcontent_lessons_known_skipped": "a5c47259cf2333dee121313cefb820ecccbca13ceee15a9c48f97d6d48b1d09b",
   "goalcontent_lessons_skipped": "f40679bd367b38f7602f877f40ea9c34b6739d59628d8a6ef18a1a98a8c24828",
   "goalcontent_matrix_title": "a9d714259f006e806456c71d0f6369bb7864385024ffddf64d2dcaffb43bcdc4",
@@ -96,11 +95,6 @@
         <item quantity="one">%d tema</item>
         <item quantity="many">%d temas</item>
         <item quantity="other">%d temas</item>
-    </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d lección</item>
-        <item quantity="many">%d lecciones</item>
-        <item quantity="other">%d lecciones</item>
     </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">

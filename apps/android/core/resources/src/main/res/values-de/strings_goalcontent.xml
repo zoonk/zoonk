@@ -23,7 +23,6 @@
   "goalcontent_known": "921636b98c7fc20bae5fde1f376c06af9d986a1c95614991b295f74a104f3a09",
   "goalcontent_known_before": "cc3f08ce946895ade9ed071517ebfb0456bf7d1fdf9e4e5bb2ddf01c5bb9b41d",
   "goalcontent_left_out_why": "01a8ac1d806df035f4f398c49099e36bdf394a294c16dd5cadf49f8f65e9e076",
-  "goalcontent_lesson_count": "062f0846140364b77afe30a5be591772486f8ba3123c42a29b80eb80eb8f6602",
   "goalcontent_lessons_known_skipped": "c3fe5dde998f93fe34e5e3eef98ed86726836fdbeff39d6f3d889f5ef8d47fd5",
   "goalcontent_lessons_skipped": "9ad9217400289bd436d688ee08835410e8af3e328f995ca817fea64f736b838d",
   "goalcontent_matrix_title": "9e9b5bfaf9c23cfece87ecbc8f29f37df07eb22799dda0caeeb2315362169223",
@@ -95,10 +94,6 @@
     <plurals name="goalcontent_topic_count">
         <item quantity="one">%d Thema</item>
         <item quantity="other">%d Themen</item>
-    </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d Lektion</item>
-        <item quantity="other">%d Lektionen</item>
     </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">

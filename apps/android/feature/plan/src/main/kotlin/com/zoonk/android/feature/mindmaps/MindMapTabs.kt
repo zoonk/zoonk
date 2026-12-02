@@ -312,7 +312,7 @@ internal fun LazyListScope.notMadeBlock(
         }
     }
     item(key = "not-made", contentType = "not-made") {
-        NotMadeSummary(mindMaps, notMade, actions)
+        NotMadeSummary(mindMaps, notMade, actions, Modifier.padding(top = 16.dp))
     }
 }
 
@@ -383,7 +383,7 @@ private fun NotMadeSummary(
     mindMaps: GoalMindMaps,
     notMade: List<GoalMindMap>,
     actions: TabActions,
-    modifier: Modifier = Modifier.padding(top = 16.dp),
+    modifier: Modifier = Modifier,
 ) {
     val offer = mindMaps.createOffer
     // What stops a new map also takes the rows' Create away, so it shows whether or not a chapter is ready to make.

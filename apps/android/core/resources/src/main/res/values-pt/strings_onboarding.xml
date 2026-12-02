@@ -166,7 +166,6 @@
   "onboarding_placement_waiting_time": "974fdebe3b4d8693011d4c37ef110b4ce76c3266c984f25d1ec8c63c87b91168",
   "onboarding_plan_answers_saved": "f2ab23f1dbc700f0ec16476c270e53111ef80807740b233a55d132c63642b044",
   "onboarding_plan_not_started": "694edbfdec83227aca6fc05dbeaabefb22b0fb225e4906e590b5e9ec3d056287",
-  "onboarding_plan_ready_goal": "4d1b6cf7d1b4825bd29c84c7e47f8ae6a0f9836a42b2e7c394f142ebc1173b10",
   "onboarding_plan_so_far": "242521df30ba65966efc29f1b5fda6a9a17a2a4ee54a8f2b3a34dc905d9a85f5",
   "onboarding_plan_stopped": "70f1bb3e3077ab4db36ca834ae53c34502627d71b24fdff2939de43f7e2b2264",
   "onboarding_position_label": "92342a01caaa650b75221f578d63feb0addabd265afcec523b3bfeb735077a0e",
@@ -730,7 +729,6 @@
     <string name="onboarding_reveal_reading_line_dates">Conferindo as datas e o formato da prova…</string>
     <string name="onboarding_reveal_reading_line_fit">Incluindo essas informações no seu plano…</string>
     <string name="onboarding_see_plan">Ver plano</string>
-    <string name="onboarding_plan_ready_goal">Seu plano de %1$s está pronto.</string>
     <string name="onboarding_reveal_weekends">%1$s nos fins de semana</string>
     <string name="onboarding_reveal_estimated_finish">previsão de conclusão</string>
     <string name="onboarding_whats_next">O que vem a seguir</string>

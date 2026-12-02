@@ -23,7 +23,6 @@
   "goalcontent_known": "47fd4be583d447c18bd6710df060a072fa9ea7a3d03e90ec9c374a5f3ff45bb6",
   "goalcontent_known_before": "b36c5ea3d2284bd2f4211f7a94c3d00b8da071318b8c572cadc4e5ca1c965f30",
   "goalcontent_left_out_why": "7fa4f5ab99745146e480d4b57d794207902833d0f2d82ab7b521f07543fc025f",
-  "goalcontent_lesson_count": "bad8eee69773b7ebd2083c1513a17512c30259ed8e85693d27f4d7cd23e2f815",
   "goalcontent_lessons_known_skipped": "8623be7d001854c0e2aa92d3dde122260b31c2587f00a00203f9eccfd1883ff1",
   "goalcontent_lessons_skipped": "d501f188c0710e2e5173db78c5ab5c7370dc25298568e1367f84978ca60d8d31",
   "goalcontent_matrix_title": "6e183eea440439d0fd3a2d3fd44381c7cd3af88e0dc26e2c3fb1f881d8b6f436",
@@ -94,9 +93,6 @@
     <string name="goalcontent_modules">모듈</string>
     <plurals name="goalcontent_topic_count">
         <item quantity="other">주제 %d개</item>
-    </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="other">레슨 %d개</item>
     </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">

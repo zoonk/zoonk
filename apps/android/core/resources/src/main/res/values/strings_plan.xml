@@ -64,10 +64,6 @@
     <string name="plan_goal_limit_reached">That\'s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn\'t save. Try again.</string>
 
-    <plurals name="plan_phases_done">
-        <item quantity="one">%1$d of %2$d phase done</item>
-        <item quantity="other">%1$d of %2$d phases done</item>
-    </plurals>
     <string name="plan_today">Today</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">%1$s prepared</string>
@@ -113,8 +109,6 @@
         <item quantity="one">%d lesson not studied</item>
         <item quantity="other">%d lessons not studied</item>
     </plurals>
-    <!-- The phase the learner is in, out of the plan's phases. -->
-    <string name="plan_roadmap_phase_number">Phase %1$d of %2$d</string>
     <string name="plan_continues_today">Continues today</string>
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">Continues %1$s</string>
@@ -188,43 +182,23 @@
     <string name="plan_choice_picked">%1$s: %2$s</string>
     <!-- Opens the plan's settings to change the option of an exam's choice it follows. -->
     <string name="plan_choice_change">Change</string>
-    <string name="plan_practice">Practice</string>
-    <string name="plan_everything">All activities</string>
-    <string name="plan_to_be_confirmed">To be confirmed</string>
     <string name="plan_time_weekends">%1$s · %2$s weekends</string>
     <!-- A plan's time a day when every day has the same, like "15 min a day". -->
     <string name="plan_time_per_day">%1$s a day</string>
     <!-- Label of the row with the day a plan with no end date should finish. -->
     <string name="plan_every_day">Every day</string>
     <string name="plan_day_range">%1$s – %2$s</string>
-    <string name="plan_mocks_next">Next %1$s</string>
-    <plurals name="plan_mocks_every_weeks">
-        <item quantity="one">%1$s, every %2$d week</item>
-        <item quantity="other">%1$s, every %2$d weeks</item>
-    </plurals>
-    <string name="plan_sundays">Sundays</string>
-    <string name="plan_mondays">Mondays</string>
-    <string name="plan_tuesdays">Tuesdays</string>
-    <string name="plan_wednesdays">Wednesdays</string>
-    <string name="plan_thursdays">Thursdays</string>
-    <string name="plan_fridays">Fridays</string>
-    <string name="plan_saturdays">Saturdays</string>
     <string name="plan_activity_vocabulary">New words</string>
     <string name="plan_activity_listening">Listening</string>
     <string name="plan_activity_writing">Writing</string>
     <string name="plan_activity_speaking">Speaking</string>
 
-    <string name="plan_pace">Schedule</string>
     <string name="plan_your_pace">Your schedule</string>
     <string name="plan_pace_value_paused">Paused</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">This goal is paused</string>
     <!-- "It" is the learner's paused goal. -->
     <string name="plan_nothing_planned_until_resume">Nothing is planned until you resume it.</string>
-    <plurals name="plan_lessons_left">
-        <item quantity="one">%d lesson left</item>
-        <item quantity="other">%d lessons left</item>
-    </plurals>
     <plurals name="plan_pace_days_ahead">
         <item quantity="one">%d day ahead</item>
         <item quantity="other">%d days ahead</item>
@@ -270,20 +244,9 @@
     <string name="plan_this_week">This week</string>
     <string name="plan_week_time">%1$s of %2$s</string>
 
-    <string name="plan_preparation">Preparation</string>
-    <string name="plan_progress">Progress</string>
     <string name="plan_your_preparation">Your preparation</string>
     <string name="plan_your_progress">Your progress</string>
-    <string name="plan_level">%1$s level</string>
     <string name="plan_your_level">Your %1$s level</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <string name="plan_no_lessons_studied_yet">No lessons studied yet</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <plurals name="plan_lessons_studied">
-        <item quantity="one">%1$s lesson studied</item>
-        <item quantity="other">%1$s lessons studied</item>
-    </plurals>
-    <string name="plan_studied_and_known">%1$s studied · %2$s already known</string>
     <string name="plan_estimate_waits">Take a full or half mock exam to see your estimated score.</string>
     <string name="plan_estimated_score">Estimated score</string>
     <string name="plan_estimate_based_on_last">Based on your last mock exam</string>

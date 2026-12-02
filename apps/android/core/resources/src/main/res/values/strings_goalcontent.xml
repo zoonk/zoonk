@@ -8,10 +8,6 @@
         <item quantity="one">%d topic</item>
         <item quantity="other">%d topics</item>
     </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d lesson</item>
-        <item quantity="other">%d lessons</item>
-    </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d question</item>

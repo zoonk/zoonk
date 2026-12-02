@@ -166,7 +166,6 @@
   "onboarding_placement_waiting_time": "4c490a151acee280003c6f895c02c3816c44404e251660bff6e4413bf2ee57ff",
   "onboarding_plan_answers_saved": "3210c04386487e2000da60301bd4208a7fcb6b053d932c361f0d298dce5cb9c3",
   "onboarding_plan_not_started": "9ac627d875a4e20482c254836da88cd43e1b81fb59e9153a1dd883d23d5b2f16",
-  "onboarding_plan_ready_goal": "6821745a65ad46c0cae519eb35edeffb471f7b65ecfef31b2bc751b284d806b3",
   "onboarding_plan_so_far": "309afd33d283710a3e18240863a54c5e95f8bf0f78fa99f3e5c8302ea78bee8e",
   "onboarding_plan_stopped": "eafe04f1b282a09ef78976698a6e9a6efa383742e21b1e83ee05e3792d5a8aab",
   "onboarding_position_label": "4c0d05fe494c58f7dd0e61c218568be876e06df088746c12d26b57cfc94e84a6",
@@ -730,7 +729,6 @@
     <string name="onboarding_reveal_reading_line_dates">Revisando las fechas y el formato del examen…</string>
     <string name="onboarding_reveal_reading_line_fit">Integrándolos en tu plan…</string>
     <string name="onboarding_see_plan">Ver plan</string>
-    <string name="onboarding_plan_ready_goal">Tu plan de %1$s está listo.</string>
     <string name="onboarding_reveal_weekends">%1$s los fines de semana</string>
     <string name="onboarding_reveal_estimated_finish">fin estimado</string>
     <string name="onboarding_whats_next">Lo que sigue</string>

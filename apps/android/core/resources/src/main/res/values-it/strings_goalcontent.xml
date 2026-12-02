@@ -23,7 +23,6 @@
   "goalcontent_known": "2a95e72a569a33d6b722d18d4e8233a00b5c4de7225aa58c8b9b3c7a52f2caec",
   "goalcontent_known_before": "3374a22556ef3ac3e408d44c3fd9bf6f317a03c52f0a2c6b9fd495fe4161a318",
   "goalcontent_left_out_why": "ab295a29b36ca7c2e82a778242bb4eb412099c237ecc9e0fc81a131803740924",
-  "goalcontent_lesson_count": "599b898fe9b547bc03a8cb64922413f2591d73bb5c0e602fe10d022d319db2c5",
   "goalcontent_lessons_known_skipped": "883a2850ac3d0c219b8ba4463930045ca6756d17307efaf95534d3b9c6a78fd2",
   "goalcontent_lessons_skipped": "7103e027f3c6652dfe4b4b7719eb70060483e0e8973e493626802906ea08358c",
   "goalcontent_matrix_title": "7dcd9b0053932f308e65dbdfd43884e51f6d744fefdd3ad88bed7001d7a10430",
@@ -96,11 +95,6 @@
         <item quantity="one">%d argomento</item>
         <item quantity="many">%d argomenti</item>
         <item quantity="other">%d argomenti</item>
-    </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d lezione</item>
-        <item quantity="many">%d lezioni</item>
-        <item quantity="other">%d lezioni</item>
     </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">

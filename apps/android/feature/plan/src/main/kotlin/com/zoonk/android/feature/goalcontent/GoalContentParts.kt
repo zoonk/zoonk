@@ -276,15 +276,15 @@ internal fun FinishedActions(
     practicing: Boolean,
     onPractice: () -> Unit,
     onNext: (() -> Unit)?,
-    main: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val practice = stringResource(R.string.goalcontent_practice)
     if (onNext == null) {
-        Button(onClick = onPractice, modifier = main, busy = practicing) { Text(practice) }
+        Button(onClick = onPractice, modifier = modifier, busy = practicing) { Text(practice) }
         return
     }
     OutlinedButton(onClick = onPractice, busy = practicing) { Text(practice) }
-    Button(onClick = onNext, modifier = main) { Text(nextLabel) }
+    Button(onClick = onNext, modifier = modifier) { Text(nextLabel) }
 }
 
 /**

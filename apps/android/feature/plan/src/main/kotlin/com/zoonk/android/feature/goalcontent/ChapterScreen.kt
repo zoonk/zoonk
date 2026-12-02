@@ -273,7 +273,7 @@ internal fun ChapterPage(
                         practicing = practice.running,
                         onPractice = actions.practice,
                         onNext = nextChapter?.let { { actions.openChapter(it) } },
-                        main = modifier,
+                        modifier = modifier,
                     )
                 }
 

@@ -15,7 +15,6 @@
   "study_block_skip_writing": "a24921994732f6931bb4453119d921c4dc6b99ae35b8103c77a44310fc08cf30",
   "today_add_to_today": "bc43729ec7171d05327409458093747d2c30e9e16a4d900eca1ba8a219c8ec55",
   "today_adjust_your_plan": "efe71285b1c033c4a2606d44c4fb284cccefd2904c2d1a38353a70b4fdc4cba1",
-  "today_already_know_chapter": "82ec9bcd044d8a833c6428c35922d45e3d2fa61c80329464e5229fc1e348514e",
   "today_behind_fit_days_left": "bb1ddaa60adc9728ba69bab8765fccf242ea0269480ed5e1ad525cd8a255d230",
   "today_behind_kept": "3cb6fb9cdd063cd88882ebef61e8adcc097bf0f16f8a98b4d9ba2bbb6d9c71f6",
   "today_building_plan_detail": "58529fc7ae0190a46ac3d62c3b8dbb5c09f85cd2833c0ddb83a8aa6d40c58201",
@@ -24,14 +23,10 @@
   "today_coming_not_written": "6a4486ff77c0fc616a7a6e4dad9d09c86ded9daad2100841ea2d6f53735b4948",
   "today_coming_title": "512f82b773b2897c6ac20ca6bae3b75dbd535e98b2adc166b9de7f70a138bdee",
   "today_coming_writing": "7e50a68e9b29c62273c31698fee151600e8c1e9100ffefb95f4b1702afdeb7dd",
-  "today_completed_lessons_line": "cd218eff1372cb05c79c48d08cbffd83b547eeacba6ef5a61a0978297f876ddc",
   "today_continue_draft": "16e66880adb5f8fc63f78c51c9db0770e4e1fdbe7961a87d37c0dac29af07ee8",
   "today_continue_mock": "385003ea3c010bdeca1a7759195508d63875de7b1002f60490a98ddb12c2c4ee",
-  "today_continue_mock_detail": "4f8066d15a3107c77db0930146c18777f6089d87a712c29b1a4d8a22a769ad79",
   "today_continue_session": "9a78638fbe271828e987228016e838d0988e19f912ff188b8470ab596709c7c2",
-  "today_done": "13a2cfee415404e6a44110228f9c75780e02121aa4c3f618d612de1c01db4742",
   "today_done_count": "1bf1849463815f9451c66bb366f8bc479a1b6ad4d4bdb015c1e04c0e1ba5a600",
-  "today_done_day_off": "90ae2f9851f94b96fe8cab6ccdc8553a7453941691b1e20b31b82897e8494114",
   "today_earlier_lessons": "92a54b4e53616c093ce459e7d7215dbc8bca2d4169a7f9e8c70d49ec2a9d32be",
   "today_exam_choice_choose": "0c536fce19fccccc749614c7e93b0127896988b241b0365e1dfce8eb2ca13b11",
   "today_exam_in_days": "fa1ebccc5b4eb1d0e4102985c85c42ec1ffeb077b34daa02f3f71722ae59fb71",
@@ -51,7 +46,6 @@
   "today_missed_days_title": "cd7c52d1e27813f37a69881444f3138bcafeae1fdefec8e5b1182e1a66c9969c",
   "today_mistakes_notebook": "4a3231ab7d8714bc7364e13703c0b36d45da08733bd50bbc2292ad9a5f199fa0",
   "today_mistakes_ready": "a356d8bb06a03f074c22197fafa30b694be7dfd9c300184219d861e6dd59f4a3",
-  "today_mistakes_redo": "eb1b3d27cb0d86b8862379c7c085394c3feacc9156caaa5437f867c9427cdbfe",
   "today_more_count": "0a398a7aaf1b6ff65f10bd1e9d92a8cfef65f4c07f0d38a5bf6ad02ec31735a0",
   "today_more_lessons": "4946043ab171bf580faab7e6cff085babb241227414716c9a197f54dde7f31d7",
   "today_more_time_a_day": "a9ece1eed991ffa75d1a8db1a534fa41c6f1982c17cd39d5e4f2e175e2f2f374",
@@ -68,9 +62,6 @@
   "today_open_failed": "d62587a029af94f42315a84778edce6aff39a826f55a138131c94d6c25f5c334",
   "today_pace_lessons_to_catch_up": "3073972f11bb78d21da8ca58d0ada368d9b2805e91bfbf2fa09a97c506325e22",
   "today_past_date_exam_left": "6d6682bb7794a41b309527d0e17c6f44e91d907f1383569fe2351454c29d69bc",
-  "today_paused_detail": "e76b85e2eb3db5ff5cf884ad8f316b6cb4f14ece3c38dbb004a477646bdd2b1b",
-  "today_paused_goal": "ebd28f5cba08a11f184664e091430b0b34671054c30059633f630148db2e4d64",
-  "today_paused_this_goal": "b119b6c4b6601f230ee667f41b6b56b114e67606c416a9325233a613be1efae7",
   "today_plan_finished": "d5733014c683c1e85897a93bedacc15b89576758483412c1cbbdbc64fe2c7135",
   "today_plan_keep_mine": "1def4a2779dac247118cfd6393ca8fa75f3d799a9587a1ba8d3cbd65c3eab4e3",
   "today_plan_stays": "703f9762ab66bd37f3c4e82dd41d160eb91af065bf46b445f4831aed1873f0b6",
@@ -78,21 +69,10 @@
   "today_practice_anytime": "a11ddcf2e9a56e53b991b1e97a909f10d329b8616d01caa95aa3873d2a62519c",
   "today_practice_minutes": "38a4799da03fe3240c7048824990f45ac88073ed0dd2218e1518bf135250c0f6",
   "today_practice_with_buddy": "8581b61840545f79c4033f9af9e1a0491728d321fc7f5cf97912cf7fd4fc32d0",
-  "today_preparation": "2d3e3984108018b2dd7624131909bd7d71c15de04db4c1da938d361cbbf27a8c",
-  "today_progress": "78db5c371af9afba30c8da8424d788773af8f031a72240b97c77e4f989fed746",
-  "today_progress_lessons_today": "55083f1b93771cd99f539b6429b7182e9d5f28fcc5d92ee0a50ec3815abdcd5d",
-  "today_progress_meaning": "bc64e4b41273c04f11fff5638cfcf891bad1801b788d0c975fc83f1f76dd0b20",
   "today_quick_explanation": "9bf6229f9c9addb513a056991abf4db24c72a9ea256976638d135423002552d4",
-  "today_rest": "5cc1ca257776e7e7973174e4450c9dd803abca3f556bbe146564792ac00ea347",
-  "today_rest_enjoy": "263a83014d226b182e3518003b8312078846aec3521cf195ea73ff3ac37e97e9",
-  "today_rest_next_lessons": "ba9ec760b33c19fbf3267e908fd060b7acbc50ea9772c15d5b9fbe84aadf36f8",
   "today_resume": "df7f5f0f92ed913b449eb85c6880f3d62421b6ec39392b250e9ab750e81ac252",
-  "today_resume_effect": "92b65f1aeeee8a7e0851e2da1eee18123eea10ef6e9ed139cd0857de835bd545",
   "today_save_failed": "37e499941cee082212c7a0a7fd24899fe044f01af142ced59ddb037506928c86",
-  "today_saved_lessons_line": "6508c4c8a4ddc04340fbdff3486f8581a1780acee812971299bc2c896a7767e3",
   "today_see_changes": "efdaa7d06d4b8bf7ce0f7b6367a89a14e32739d311b66dd7d991909c1f32fafd",
-  "today_see_day_challenge": "8f41dbc027aef2eaf209bf24564467cdfb61a8fe176c0d796d24a842befac6ed",
-  "today_see_day_mock": "f5b5692724379a747d92e3db1ad0cc7da0c1cb4c529f42df8596c1587ed1d5c1",
   "today_see_summary": "de399e8635f27c40eca201ba0e87b7def458954f8039f21f6bc6ee0e4c5a0046",
   "today_see_your_plan": "587eddfd36c5ee2872128d4b1e5be61b4b652a477c1d2c859bea0de74aa8ec74",
   "today_segment_challenge_note": "6b64353e941c3e62fa0c0b801b393f105f1f8728e0685c7346fc7df6a1a4b30d",
@@ -104,17 +84,13 @@
   "today_segment_questions": "ff8c6bf1e94531e60603b7d832d97589091f7818e89b26661010ddb780cbe6ea",
   "today_segment_review_note": "89360adf46732486347ec3ad71dac13005c6fadda6eda3851ff33d0a68e31a64",
   "today_segment_up_next": "f9adbb01d8585c70cbc4216aeca2f17bdc0527d8b9a36d6b836ec35ea17a7de8",
-  "today_setting_up_goal": "39edda515fa10da33c1caf51805eedad6deb5c204687351c2640dbe0d7422995",
   "today_shorter_day": "2af9b2f1981772eb9e04fd4c211a7cc633e228b433c87b3eb179746348e7f971",
   "today_shorter_day_note": "3cd4393474fba624303cdf040e358d61399aec7473cb5c5a51f87947ebfcef5e",
   "today_show_less": "eb97100655f17fb39abe2dc931af67d3c7fd8454bd157a8721134e7d379e8e60",
   "today_skipped_count": "c3f7ffbe76e300619b7c12216ffa30b6fa89864a36c0e6b1bd63e6e9522d8b1b",
   "today_start_session": "33ee510ea8568a17c3ad6d7d0c5db95813966705a6b4e3f636aa4770f56c55dd",
-  "today_step_after_lessons": "37a7b2548b3f0be6ee378381396cc884d2c214519af01aa9d4d0d640d4997c0a",
   "today_step_being_written": "e9c2f2c06a3fc095271c07d11d6af4b45d9c0206497bed47961c548fae1f703c",
-  "today_step_counts_toward_mission": "6add57b664aaacb2aa1c86561fbdb866447fb914af66354d2d5f8e54be0918b9",
   "today_step_done": "b628edf558a56c50fcfad35ea000dbf7a77974a9a7c175d935a237fc6fa94b5b",
-  "today_step_every_topic": "4b59e8c6d52ec9c0ac8051dfd5b352d49be38f8adfb58b76b410b585f2a3e025",
   "today_step_extra": "d88dd56d52c9b0be141299d0f8209f4cb0e6df5c8f846aab477e45a3822dad12",
   "today_step_more_options": "6db3f2eac68bfe5c506fac4944b820a4b92ab80803f5eaf6e5e1e69978354ecb",
   "today_step_next": "d458a0ee541e7c27fe8805daba778aa518e1c52603e5773e91abedf0034e8745",
@@ -128,8 +104,6 @@
   "today_suggested_goal_detail": "22200cba36ac6993e2b13625fc09fb52ad868cec63b62caeb1aada6fdd268e37",
   "today_suggested_goal_question": "1e7de7e4733455e5dc0b6eb6ac9203edbe7bfdb373de047d0082841082c34c64",
   "today_take_mock": "8ca4299b3544b8007be361a236a37003e818513d867b373c39215050bccec88f",
-  "today_take_mock_detail": "e9455983c461534837088a700327c5f369597036645b3b2447cb476bfedc8f38",
-  "today_take_mock_detail_by_subject": "233bbd9669480f53995d8263e4444174e428cf9ebd61bcea98f2b046249984f7",
   "today_time_left": "7be52d856beec3e393c186000356669b8f21536e848754e5c910dac338cc1eae",
   "today_time_studied": "e84276a0a9b620a8261d543bba3e0305259f265e33a4ee0240885f81c9a5f934",
   "today_title": "39b5b1b41a4cacb5e7922dc0f3b4ff653cab7e67130bf2cfa739b913506a5de4",
@@ -159,12 +133,10 @@
   "today_week_title": "ab3f253af7be6a571448e020fa9274d9fc290ad7454b9c88d0a5d8088663f3ad",
   "today_week_today": "77d910238a5ea6ed9a0e5c01f0f2d3353595ccd28c5d2d37eed79bef7ea63125",
   "today_welcome_back": "d4e40d2a8af6e3d91f0d3207a1362e247338153393ce786219d10f2b581cfc76",
-  "today_welcome_back_line": "5a7ac5346369e212a0afe799409137188f4c60929a37c1f3f767e4757fff19bd"
 }
 -->
 <resources>
     <string name="today_title">Oggi</string>
-    <string name="today_welcome_back_line">Che bello rivederti. Oggi c’è poco da studiare, così è facile ricominciare.</string>
     <!-- Under Today's heading when the plan has more lessons than days left; "Adjust your plan" follows it as a link. -->
     <string name="today_fit_time_left">Adattiamo il tuo piano al tempo che resta.</string>
     <string name="today_adjust_your_plan">Adatta il tuo piano</string>
@@ -214,16 +186,9 @@
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">Extra</string>
     <string name="today_step_skipped">Saltato</string>
-    <string name="today_step_counts_toward_mission">Contribuisce a una missione</string>
     <string name="today_step_often_tested">Frequente agli esami</string>
     <string name="today_step_being_written">Stiamo preparando…</string>
-    <string name="today_step_after_lessons">Dopo le lezioni di oggi</string>
-    <string name="today_done">Per oggi hai finito.</string>
-    <string name="today_done_day_off">Hai studiato nel tuo giorno di riposo.</string>
     <string name="today_see_summary">Vedi il riepilogo</string>
-    <string name="today_rest">Oggi non hai lezioni in programma.</string>
-    <string name="today_rest_next_lessons">Se vuoi studiare, trovi le prossime lezioni qui sotto.</string>
-    <string name="today_rest_enjoy">Goditi il tuo giorno di riposo!</string>
     <string name="today_waiting">Stiamo preparando le lezioni di oggi…</string>
     <string name="today_nothing_new">Sei al passo con il piano.</string>
     <string name="today_up_next">Le prossime tappe del tuo piano</string>
@@ -245,12 +210,6 @@
     <string name="today_save_failed">Il salvataggio non è riuscito. Riprova.</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">Hai completato il tuo obiettivo %1$s.</string>
-    <string name="today_paused_goal">Il tuo obiettivo %1$s è in pausa.</string>
-    <string name="today_paused_this_goal">Questo obiettivo è in pausa.</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="today_paused_detail">Non ci sono attività in programma finché non riprendi l’obiettivo.</string>
-    <string name="today_resume_effect">Il tuo piano riparte da oggi, iniziando dalle lezioni previste per i giorni di pausa.</string>
-    <string name="today_setting_up_goal">Il tuo piano per %1$s richiede ancora qualche risposta.</string>
     <string name="today_building_plan_goal">Stiamo creando il tuo piano per %1$s</string>
     <string name="today_building_plan_detail">Ci mettiamo un minuto o due. La tua prima giornata si aprirà qui appena sarà pronta.</string>
     <string name="today_quick_explanation">Spiegazione rapida</string>
@@ -274,30 +233,17 @@
     <string name="today_week_mock_name">simulazione</string>
     <string name="today_week_full_review_detail">tutti gli argomenti</string>
     <string name="today_study_more_minutes">Esercitati per altri %1$s min</string>
-    <!-- %1$s is a weekday, such as "Saturday". -->
-    <string name="today_see_day_challenge">Vedi la sfida di %1$s</string>
-    <string name="today_see_day_mock">Vedi la simulazione di %1$s</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="today_practice_with_buddy">Esercitati con %1$s</string>
-    <string name="today_already_know_chapter">Conosci già questo capitolo?</string>
     <string name="today_practice_anytime">Esercitati quando vuoi</string>
     <string name="today_mistakes_notebook">Quaderno degli errori</string>
-    <string name="today_mistakes_redo">Rifai le domande che hai sbagliato</string>
-    <!-- The line under Saved lessons in Practice anytime. -->
-    <string name="today_saved_lessons_line">Lezioni da rifare</string>
-    <!-- The line under Completed lessons in Practice anytime. -->
-    <string name="today_completed_lessons_line">Rifai una lezione</string>
     <plurals name="today_mistakes_ready">
         <item quantity="one">Puoi esercitarti su %d errore</item>
         <item quantity="many">Puoi esercitarti su %d errori</item>
         <item quantity="other">Puoi esercitarti su %d errori</item>
     </plurals>
     <string name="today_take_mock">Fai una simulazione</string>
-    <string name="today_take_mock_detail">Quando vuoi: un’intera giornata d’esame o mezza giornata</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="today_take_mock_detail_by_subject">Quando vuoi: un’intera giornata d’esame, mezza giornata o una materia</string>
     <string name="today_continue_mock">Riprendi la simulazione</string>
-    <string name="today_continue_mock_detail">È al punto in cui l’hai lasciata</string>
     <string name="today_notice_exam">Il tuo esame</string>
     <string name="today_notice_suggested_goal">Obiettivo suggerito</string>
     <string name="today_insight_label">Dalle tue ultime risposte</string>
@@ -332,24 +278,12 @@
     <!-- Keeps the learner's time a day as it is. -->
     <string name="today_keep_my_time">Mantieni il tempo giornaliero</string>
     <string name="today_behind_kept">Va bene. Il tuo tempo di studio resta lo stesso.</string>
-    <!-- The title of a card beside Today's page: how much of the goal is done, as a percent. -->
-    <string name="today_progress">Progressi</string>
-    <!-- What the goal's progress number is made of -->
-    <string name="today_progress_meaning">La quota delle lezioni del tuo piano che hai studiato o che già conoscevi.</string>
-    <!-- The title of a card beside Today's page: how ready the learner is for their exam, as a percent. -->
-    <string name="today_preparation">Preparazione</string>
     <!-- A link at the end of the progress card that opens the learner's plan. -->
     <string name="today_see_your_plan">Vedi il piano</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
     <string name="today_week_gain">+%1$s questa settimana</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
     <string name="today_week_loss">%1$s questa settimana</string>
-    <!-- Read by screen readers for the progress card's lesson cells: %s is how many lessons are planned today. -->
-    <plurals name="today_progress_lessons_today">
-        <item quantity="one">Oggi: %s lezione</item>
-        <item quantity="many">Oggi: %s lezioni</item>
-        <item quantity="other">Oggi: %s lezioni</item>
-    </plurals>
     <!-- A row at the end of today's list, holding the place of the day's next lessons. -->
     <string name="today_coming_title">Le tue prossime lezioni</string>
     <!-- Under "Your next lessons" (plural) while those lessons are being written; it must agree with "lessons", or say it without a subject. -->
@@ -384,7 +318,6 @@
     </plurals>
     <string name="today_add_to_today">Aggiungi alle lezioni di oggi</string>
     <string name="today_unfinished_setup">Non hai completato la configurazione.</string>
-    <string name="today_step_every_topic">Tutti gli argomenti</string>
     <string name="mock_schedule_title">Cambia la data della simulazione d’esame</string>
     <string name="mock_schedule_change">Cambia data</string>
     <string name="mock_schedule_skip">Salta questa simulazione</string>

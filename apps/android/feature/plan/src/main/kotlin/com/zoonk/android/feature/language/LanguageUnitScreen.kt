@@ -315,7 +315,7 @@ internal fun UnitPage(
                                     practicing = practice?.running == true,
                                     onPractice = onPractice,
                                     onNext = unit.unit.nextChapterId?.let { { actions.open(AppRoute.Chapter(it.toString())) } },
-                                    main = main,
+                                    modifier = main,
                                 )
                             }
 

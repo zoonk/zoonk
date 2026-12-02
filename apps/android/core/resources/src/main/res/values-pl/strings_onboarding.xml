@@ -166,7 +166,6 @@
   "onboarding_placement_waiting_time": "dc04c08763dc0bdb1e86296251ee6c25fb4a14b190b41b6f5d0f1a92778b7ae3",
   "onboarding_plan_answers_saved": "80d2470c670ea42423e2b1c705631026008f07043041a610c65150463fb5dd6b",
   "onboarding_plan_not_started": "e58e677724da223ea0cb468f5e4ce158c05f548b97bde6aa8a72fbda199d6eac",
-  "onboarding_plan_ready_goal": "6a379d107e3783f90edcbc59546c3b4b0efe21958453969068bd9465a80b2fbe",
   "onboarding_plan_so_far": "ce2ef0eb9fffc06dd88c40adb1ad804f9eba1001694cb18fd0d212f63ec55f5b",
   "onboarding_plan_stopped": "6f11cc2fd7dca62cfbc7d68b33d0bc2fc6fdff69b67717d8d3247435f2a00bfe",
   "onboarding_position_label": "82bf55a79e88d23706bd91f9f6515dd92241b2424ffc2d21f6ddf5dd8f51e420",
@@ -737,7 +736,6 @@
     <string name="onboarding_reveal_reading_line_dates">Sprawdzamy terminy i formę egzaminu…</string>
     <string name="onboarding_reveal_reading_line_fit">Dopasowujemy je do twojego planu…</string>
     <string name="onboarding_see_plan">Zobacz plan</string>
-    <string name="onboarding_plan_ready_goal">Twój plan jest gotowy: %1$s.</string>
     <string name="onboarding_reveal_weekends">%1$s w weekendy</string>
     <string name="onboarding_reveal_estimated_finish">przewidywany koniec</string>
     <string name="onboarding_whats_next">Co dalej</string>

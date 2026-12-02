@@ -395,7 +395,6 @@
     <string name="onboarding_reveal_reading_line_dates">Checking the exam\'s dates and format…</string>
     <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
-    <string name="onboarding_plan_ready_goal">Your %1$s plan is ready.</string>
     <string name="onboarding_reveal_weekends">%1$s on weekends</string>
     <string name="onboarding_reveal_estimated_finish">estimated finish</string>
     <string name="onboarding_whats_next">What\'s next</string>
