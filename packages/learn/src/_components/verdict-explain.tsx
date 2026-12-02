@@ -226,13 +226,19 @@ export function VerdictExplainPanel({
 
 /**
  * The sheet's foot for a task whose bar has no way back: one that closes Explain, then the task's
- * main action and what follows it (`children`), where the bar draws them.
+ * main action (`children`) and the buddy (`ask`), where the bar draws them.
  */
-export function VerdictExplainActions({ children }: { children: React.ReactNode }) {
+export function VerdictExplainActions({
+  ask,
+  children,
+}: {
+  ask?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const { setOpen } = useVerdictExplain();
 
   return (
-    <QuestionActions>
+    <QuestionActions ask={ask}>
       <QuestionBack onClick={() => setOpen(false)} />
       {children}
     </QuestionActions>

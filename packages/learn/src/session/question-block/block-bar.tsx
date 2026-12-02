@@ -151,9 +151,8 @@ export function BlockBar({
         <FinishReadyActions onFinish={run.retryFinish} phase={phase} />
 
         {question && isQuestionPhase(phase) && (
-          <QuestionActions>
+          <QuestionActions ask={phase.kind !== "alreadyAnswered" && ask}>
             <BlockQuestionActions
-              ask={phase.kind !== "alreadyAnswered" && ask}
               blockDrill={blockDrill}
               draft={draft}
               question={question}
@@ -166,14 +165,13 @@ export function BlockBar({
       {checked && feedback && explains && (
         <VerdictExplainPanel
           bar={
-            <VerdictExplainActions>
+            <VerdictExplainActions ask={ask}>
               <QuestionMainAction
                 action="continue"
                 enter="off"
                 id={EXPLAIN_MAIN_ACTION_ID}
                 onPress={run.next}
               />
-              {ask}
             </VerdictExplainActions>
           }
         >

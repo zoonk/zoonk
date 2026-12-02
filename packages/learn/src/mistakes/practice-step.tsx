@@ -85,15 +85,7 @@ export type LessonPracticeRenderer = (props: {
   verdictEnd: React.ReactNode;
 }) => React.ReactNode;
 
-export function PracticeStepActions({
-  ask,
-  run,
-  step,
-}: {
-  ask?: React.ReactNode;
-  run: Run;
-  step: Step;
-}) {
+export function PracticeStepActions({ run, step }: { run: Run; step: Step }) {
   const t = useExtracted();
   const { phase } = run.state;
   const answering = phase.kind !== "feedback";
@@ -102,12 +94,7 @@ export function PracticeStepActions({
   const sound = usePlacedSound();
 
   if (phase.kind === "idea") {
-    return (
-      <>
-        <DrillStartButton onStart={run.start} />
-        {ask}
-      </>
-    );
+    return <DrillStartButton onStart={run.start} />;
   }
 
   return (
@@ -125,8 +112,6 @@ export function PracticeStepActions({
           <QuestionMainAction {...getMainAction(run, step)} />
         </MainActionSlot>
       )}
-
-      {ask}
     </>
   );
 }
@@ -195,14 +180,13 @@ function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.Re
 
 function ExplainBar({ ask, run }: { ask: React.ReactNode; run: Run }) {
   return (
-    <VerdictExplainActions>
+    <VerdictExplainActions ask={ask}>
       <QuestionMainAction
         action="continue"
         enter="off"
         id={EXPLAIN_MAIN_ACTION_ID}
         onPress={run.next}
       />
-      {ask}
     </VerdictExplainActions>
   );
 }

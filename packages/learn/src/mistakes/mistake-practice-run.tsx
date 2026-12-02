@@ -122,8 +122,8 @@ function PracticeBar({
       {phase.kind === "answerFailed" && (
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}
-      <QuestionActions>
-        <PracticeStepActions ask={askButton} run={run} step={step} />
+      <QuestionActions ask={askButton}>
+        <PracticeStepActions run={run} step={step} />
       </QuestionActions>
     </TaskActionBar>
   );

@@ -241,7 +241,6 @@ export function BlockQuestion({
 }
 
 type BlockActionsProps = {
-  ask?: React.ReactNode;
   blockDrill: BlockDrill;
   draft: DraftAnswer;
   question: StudyQuestion;
@@ -276,12 +275,7 @@ export function BlockQuestionActions(props: BlockActionsProps) {
   const t = useExtracted();
 
   if (props.blockDrill.stage === "idea") {
-    return (
-      <>
-        <DrillStartButton onStart={props.blockDrill.start} />
-        {props.ask}
-      </>
-    );
+    return <DrillStartButton onStart={props.blockDrill.start} />;
   }
 
   const { drill } = props.blockDrill;
@@ -309,8 +303,6 @@ export function BlockQuestionActions(props: BlockActionsProps) {
       )}
 
       <QuestionMainAction {...getMainAction(props)} />
-
-      {props.ask}
     </>
   );
 }

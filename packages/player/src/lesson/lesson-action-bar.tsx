@@ -152,7 +152,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   };
 
   return (
-    <QuestionActions>
+    <QuestionActions ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}>
       <BackWithSecondAction
         back={
           <QuestionBack
@@ -180,8 +180,6 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-
-      <TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />
     </QuestionActions>
   );
 }
