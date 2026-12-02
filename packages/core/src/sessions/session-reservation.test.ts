@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { listPlanOutlineNeeds } from "../lookahead/plan-outline-needs";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getTodayView } from "../view-models/today/get-today-view";
@@ -17,7 +16,6 @@ const NOW = new Date("2026-09-30T12:00:00Z");
 async function setup() {
   freezeClock();
   vi.setSystemTime(NOW);
-  await keepPaceOwn();
 
   const [user, course, library] = await Promise.all([
     userFixture(),

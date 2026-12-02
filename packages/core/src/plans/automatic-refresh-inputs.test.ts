@@ -5,7 +5,6 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
-import { keepPaceOwn } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { readSelectedItemFacts } from "./_utils/selected-item-contract";
 import { createGoalPlan } from "./create-goal-plan";
@@ -120,10 +119,9 @@ async function readTested(planId: string) {
 }
 
 describe("automatic refresh admits fresh inputs before running the producer", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(START);
-    await keepPaceOwn();
   });
 
   afterEach(async () => {

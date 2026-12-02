@@ -16,7 +16,6 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { replanGoalsWaitingOnSkills } from "../library/curriculum/replan-waiting-goals";
 import { followWrittenLessons } from "../lookahead/lessons-ask";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getPlanRevealToday } from "../view-models/today/get-plan-reveal-today";
@@ -30,7 +29,6 @@ describe("the learner's daily study time", () => {
     async (goalKind) => {
       freezeClock();
       vi.setSystemTime(new Date("2026-09-30T12:00:00Z"));
-      await keepPaceOwn();
 
       const [user, course, library] = await Promise.all([
         userFixture(),
