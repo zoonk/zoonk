@@ -60,14 +60,21 @@ private struct CategorizeCanvas: View {
         dealing(card)
       } else {
         // Checked, the cards stay in the groups the learner chose, marked, and the line above them
-        // keeps its room.
-        Text(
-          "All sorted. Choose a card to move it.", tableName: "Activities",
-          comment: "Every card of a sorting activity has a group; choosing a card moves it"
-        )
+        // says how many are right in the room both lines hold.
+        ZStack(alignment: .topLeading) {
+          Text(
+            "All sorted. Choose a card to move it.", tableName: "Activities",
+            comment: "Every card of a sorting activity has a group; choosing a card moves it"
+          )
+          .opacity(expectedPairs == nil ? 1 : 0)
+          .accessibilityHidden(expectedPairs != nil)
+
+          rightCount
+            .opacity(expectedPairs == nil ? 0 : 1)
+            .accessibilityHidden(expectedPairs == nil)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .typeStyle(.body.weight(.medium))
-        .opacity(expectedPairs == nil ? 1 : 0)
-        .accessibilityHidden(expectedPairs != nil)
         .focusable(expectedPairs == nil)
         .focused($focus, equals: .status)
         .accessibilityFocused($voiceOverFocus, equals: .status)
@@ -83,6 +90,18 @@ private struct CategorizeCanvas: View {
         }
       }
     }
+  }
+
+  private var rightCount: some View {
+    let misplaced = expectedPairs.map {
+      CategorizePlacements.misplaced(items, expected: $0, placements: sorting.placements).count
+    }
+
+    return Text(
+      "\(items.count - (misplaced ?? 0)) of \(items.count) in the right group",
+      tableName: "Activities"
+    )
+    .monospacedDigit()
   }
 
   private func dealing(_ card: CategorizeFields.Item) -> some View {
