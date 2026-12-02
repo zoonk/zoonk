@@ -42492,6 +42492,9 @@
           }
         }
       }
+    },
+    "See" : {
+      "comment" : "Opens what a suggested change to the plan would change."
     }
   },
   "version" : "1.0"

@@ -68,11 +68,13 @@ final class PlanSlotOpeningTests: XCTestCase {
     XCTAssertEqual(changes.count, 1, "The newly shown suggestion keeps its preview")
   }
 
-  /// The card stays shown while the window turns wide: the answer adds the lessons, once.
+  /// The suggestion stays shown while the window turns wide: the answer adds the lessons, once.
   func testAnAddStillShownThroughAResizeAddsOnce() async throws {
     let api = try await waitingAdd()
     let window = try await showPlan(api: api, width: .narrow)
 
+    // In the column a change to the plan is one line; "See" opens the whole card in its sheet.
+    try await activate(String(localized: "See", table: "Plan"), in: window)
     try await activate(Self.add, in: window)
     try await api.waitForHeldCall()
     window.frame = Width.wide.frame
