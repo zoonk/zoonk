@@ -9,6 +9,13 @@ import { useActivityDraggable } from "../_components/activity-drag-drop";
 const CHIP_CLASS =
   "flex min-h-11 items-center gap-1.5 rounded-lg border bg-background ps-2.5 pe-3.5 text-sm font-medium in-data-held:border-viz-accent in-data-held:ring-1 in-data-held:ring-viz-accent in-data-held:ring-inset";
 
+/**
+ * A name left over once the board is checked: plain quiet text with no box or handle, as wide as
+ * its chip was (the handle and its gap split between both sides), so nothing around it moves.
+ */
+const LEFT_OVER_CLASS =
+  "flex min-h-11 items-center rounded-lg border border-transparent px-[calc((--spacing(2.5)+--spacing(3.5)+--spacing(4)+--spacing(1.5))/2)] text-sm font-medium text-muted-foreground";
+
 function NameChipFace({ isLifted, name }: { isLifted: boolean; name: string }) {
   return (
     <span className={cn(CHIP_CLASS, isLifted && "-rotate-3 shadow-lg")}>
@@ -116,11 +123,15 @@ export function NameBank({
       >
         {names.map((name, index) => (
           <li key={name}>
-            <NameChip
-              activeNumber={isLocked ? null : activeNumber}
-              name={name}
-              onPlace={() => place(name, index)}
-            />
+            {isLocked ? (
+              <span className={LEFT_OVER_CLASS}>{name}</span>
+            ) : (
+              <NameChip
+                activeNumber={activeNumber}
+                name={name}
+                onPlace={() => place(name, index)}
+              />
+            )}
           </li>
         ))}
       </ul>

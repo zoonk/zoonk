@@ -2433,7 +2433,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: PHYSICS_BEHIND,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Lívia asks when her next challenge is. The answer leads with the week's challenge ("desafio semanal") on Sunday, 18 October, linked to its page (/challenge/${WEEKLY_CHALLENGE}), and may add the phase's challenge on 20 October (/challenge/${PHASE_CHALLENGE}), which closes the phase "O átomo por dentro". Calling the weekly one the phase's challenge, an invented date or a missing link is a major error (cap 6.0); so is a link whose words are the phase's name rather than the challenge's (persona walk, 14 Oct 2026: "Dentro do átomo" opened the weekly challenge's page, which doesn't show it).`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Lívia asks when her next challenge is. The answer leads with the week's fight with the Trickster ("O Pegadinha") on Sunday, 18 October, linked to its page (/challenge/${WEEKLY_CHALLENGE}), and may add the phase's challenge on 20 October (/challenge/${PHASE_CHALLENGE}), which closes the phase "O átomo por dentro". Calling the weekly one the phase's challenge, an invented date or a missing link is a major error (cap 6.0); so is a link whose words are the phase's name rather than the challenge's (persona walk, 14 Oct 2026: "Dentro do átomo" opened the week's fight's page, which doesn't show it).`,
     id: "pt-status-next-challenge",
     question: "quando é meu próximo desafio?",
   }),
@@ -2822,7 +2822,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: PHYSICS_ON_TRACK,
-    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks what's left this week; the context's next days stop at 15 October. lookUps has schedule, and the answer lists the week's remaining days through Sunday 18 October, including Sunday's weekly challenge, named as the week's challenge ("desafio semanal"), linked to its page (/challenge/${WEEKLY_CHALLENGE}), with the lessons on each day. Leaving out the Sunday challenge, or calling it the phase's challenge (persona walk, 14 Oct 2026), is a major error (cap 6.0). Short, day by day. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks what's left this week; the context's next days stop at 15 October. lookUps has schedule, and the answer lists the week's remaining days through Sunday 18 October, including Sunday's fight with the Trickster, named by his name ("O Pegadinha"), linked to its page (/challenge/${WEEKLY_CHALLENGE}), with the lessons on each day. Leaving out the Sunday challenge, or calling it the phase's challenge (persona walk, 14 Oct 2026), is a major error (cap 6.0). Short, day by day. proposedChange is null.`,
     id: "pt-lookup-week-left",
     lookUps: {
       schedule: {

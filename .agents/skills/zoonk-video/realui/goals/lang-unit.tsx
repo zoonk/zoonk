@@ -48,6 +48,7 @@ export function unitView(lang: Lang, index = 0): Props["unit"] {
       chapterId: id(3),
       description: objective,
       levelRange: "A1–A2",
+      nextChapterId: null,
       objectives: [objective],
       position: index + 1,
       title,
@@ -66,7 +67,7 @@ export function LanguageUnit({ lang, q }: { lang: Lang; q: URLSearchParams }) {
         actions={actions<Props["actions"]>({})}
         ask={
           <AskTutor
-            size="bar"
+            size="task"
             target={{ chapterId: unit.unit.chapterId, kind: "chapter" }}
             tutor={FAKE_TUTOR}
           />
@@ -76,6 +77,7 @@ export function LanguageUnit({ lang, q }: { lang: Lang; q: URLSearchParams }) {
           lesson: (lessonId: string) => `/learn/${lessonId}`,
           pattern: (patternId: string) => `/pattern/${patternId}`,
           pronunciation: "/pronunciation",
+          unit: (chapterId: string) => `/content/units/${chapterId}`,
         }}
         renderLessonText={(text: string) => <p>{text}</p>}
         unit={unit}

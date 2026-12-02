@@ -15,7 +15,8 @@ import { type LessonTutorConfig } from "@repo/packages/player/src/lesson/tutor/l
 import { TutorConversation } from "@repo/packages/player/src/questions/tutor-conversation.tsx";
 import { useEffect, useMemo } from "react";
 import { buddyGrowth } from "../goals/buddy-energy";
-import { CAREER_GOAL_ID, MISSION_LINKS, S, TabShell, actions, type ViewProps } from "./common";
+import { daysLeft } from "../story";
+import { CAREER_GOAL_ID, S, TabShell, actions, type ViewProps } from "./common";
 
 const TODAY_ISO = "2026-11-03";
 
@@ -198,7 +199,7 @@ function ZuTab({ lang, q, state }: ViewProps) {
         dailyMinutes: 60,
         id: CAREER_GOAL_ID,
         kind: "learn",
-        targetDate: career.date,
+        daysLeft: daysLeft(career.date),
         displayName: career.title,
       }}
       missions={{ done: 1, total: 3 }}
@@ -210,7 +211,6 @@ function ZuTab({ lang, q, state }: ViewProps) {
             const change = planChange(decided === "applied");
             return decided === "seen" ? { ...change, seen: true } : { ...change, status: decided };
           },
-          missionLinks: MISSION_LINKS,
           saveBuddy: async () => true,
           tools: actions<TutorToolActions>({
             hrefs: {

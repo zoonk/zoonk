@@ -59,23 +59,49 @@ function reveal(panel: HTMLElement) {
   }
 }
 
+/** The bar's rise to a verdict, which shortens the screen above it as it plays. */
+async function barRisen() {
+  const bar = document.querySelector('[data-slot="bottom-bar"]');
+  const rising = bar?.getAnimations({ subtree: true }) ?? [];
+
+  await Promise.allSettled(
+    rising.filter((animation) => animation instanceof CSSTransition).map((one) => one.finished),
+  );
+}
+
 /**
  * Scrolls the element it's placed in into sight once it appears, when it's below the fold or under
  * the pinned bar, by the lesson player's rule (`getReveal`): the whole element shows, and what
- * scrolls away under the header leaves whole. One frame later, so the bar holds its new action.
+ * scrolls away under the header leaves whole. It waits two frames, so the bar holds its new action
+ * and a verdict's rise has started, then for that rise to end, so it measures the screen the
+ * learner gets.
  */
 export function RevealWhenShown() {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const panel = marker.current?.parentElement;
+    let frame = 0;
+    let isGone = false;
 
     if (!panel) {
       return;
     }
 
-    const frame = requestAnimationFrame(() => reveal(panel));
-    return () => cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(async () => {
+        await barRisen();
+
+        if (!isGone) {
+          reveal(panel);
+        }
+      });
+    });
+
+    return () => {
+      isGone = true;
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return <span hidden ref={marker} />;
