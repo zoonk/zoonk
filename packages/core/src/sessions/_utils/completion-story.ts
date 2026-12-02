@@ -114,10 +114,7 @@ export async function assembleStory(
   });
 
   const level = rewards
-    .map((brainPower) => {
-      const { level: reached } = getReached({ brainPower, energy: { after: 0, before: 0 } });
-      return reached ? { ...reached, brainPower: brainPower.after } : null;
-    })
+    .map((brainPower) => getReached({ brainPower, energy: { after: 0, before: 0 } }).level)
     .findLast((reached) => reached !== null);
 
   const energy = Math.max(0, ...progress.map((crossing) => getReached(crossing).energy ?? 0));

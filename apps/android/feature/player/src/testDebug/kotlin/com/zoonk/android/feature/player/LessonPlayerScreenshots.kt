@@ -327,7 +327,7 @@ class LessonPlayerScreenshots {
                 completed(
                     COMPLETION.replace(
                         """"reached":{"energy":null,"level":null}""",
-                        """"reached":{"energy":80,"level":{"color":"yellow","level":3}}""",
+                        """"reached":{"energy":80,"level":{"brainPower":3015,"color":"yellow","level":3}}""",
                     ),
                 )
             },

@@ -94,7 +94,10 @@ describe(getBlockStoryBeats, () => {
     const beats: StoryBeat[] = [DONE, { id: "energy", kind: "energy", reached: 80 }];
 
     expect(
-      tell({ reached: { energy: 60, level: { color: "yellow", level: 3 } }, story: story(beats) }),
+      tell({
+        reached: { energy: 60, level: { brainPower: 3015, color: "yellow", level: 3 } },
+        story: story(beats),
+      }),
     ).toStrictEqual(beats);
   });
 
@@ -109,8 +112,10 @@ describe(getBlockStoryBeats, () => {
       completedMissions: ["somethingNew"],
       finishedChapter: { chapterId: CHAPTER_ID, title: "Atoms" },
       missions: [mission("somethingNew", "done"), mission("review", "todo")],
-      reached: { energy: 80, level: { color: "yellow", level: 3 } },
+      reached: { energy: 80, level: { brainPower: 3015, color: "yellow", level: 3 } },
     });
+
+    expect(beats.find(({ kind }) => kind === "level")).toMatchObject({ brainPower: 3015 });
 
     expect(kinds(beats)).toStrictEqual([
       "done",
