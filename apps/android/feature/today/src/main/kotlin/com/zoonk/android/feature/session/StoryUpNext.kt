@@ -2,7 +2,6 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,12 +26,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitSubject
-import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
@@ -43,13 +36,9 @@ import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
-import com.zoonk.android.ui.components.limitWords
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.components.reached
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyNextStartAvailability
-import kotlin.time.toJavaInstant
 
 /** The story draws it only for a stop that's ready to start or held by a cap, so it never waits here. */
 @Composable
@@ -66,14 +55,7 @@ fun StoryUpNext(
     val scope = rememberCoroutineScope()
     val mover = remember(queue.sessionId) { SessionMover(app.studyOpener, queue.sessionId, scope) }
     val move by mover.move.collectAsStateWithLifecycle()
-    val limit =
-        (next.availability as? StudyNextStartAvailability.StudyNextStartAvailabilityLimitReachedValue)?.value?.limit?.let {
-            Limit.Reached(
-                tier = LimitTier.entries.firstOrNull { tier -> tier.name.equals(it.tier.value, ignoreCase = true) } ?: LimitTier.Free,
-                period = if (it.period.value == "rolling30Days") LimitPeriod.Rolling30Days else LimitPeriod.Day,
-                availableAt = it.availableAt?.toJavaInstant(),
-            )
-        }
+    val limit = queue.held?.reached()
     val free = queue.alternative?.takeIf { limit != null }?.toDayStep()
     val testChapter = queue.testOutChapterId ?: next.block.takeIf { it.canTestOut && it.chapterId != queue.finishedChapterId }?.chapterId
     val reviewStarts = rememberReviewStarts()
@@ -110,9 +92,7 @@ fun StoryUpNext(
                         ) { Text(stringResource(R.string.session_next_stop)) }
                     }
                     if (limit != null) {
-                        Button(onClick = { navigator.open(AppRoute.Subscription) }, modifier = main) {
-                            Text(stringResource(R.string.subscription_subscribe))
-                        }
+                        HeldSubscribe(navigator, main)
                     } else {
                         Button(
                             busy = move.pending == SessionStep.Continue,
@@ -143,25 +123,12 @@ fun StoryUpNext(
         CelebrationScope(play = end.arrives) {
             Stage(Modifier.padding(padding), align = StageAlign.Start) {
                 UpNextLine(steps, step.position, if (limit != null) NextStopState.Locked else NextStopState.Ready)
-                UpNextKicker(step)
                 if (limit != null) {
-                    val words = limitWords(limit, LimitSubject.Lessons)
-                    StageTitle(words.title ?: blockTitle(step))
-                    words.line?.let { StageText(it) }
-                    free?.let { other ->
-                        ListRow(
-                            headline = { Text(blockTitle(other)) },
-                            modifier = Modifier.padding(top = 24.dp).fillMaxWidth(),
-                            leading = { KindMark(other.learnKind) },
-                            trailing = { Text(formatMinutes(other.estimatedMinutes.toInt(), currentLocale())) },
-                            onClick = {
-                                navigator.open(
-                                    AppRoute.Session(blockId = other.id?.toString(), sessionId = queue.sessionId.toString()),
-                                )
-                            },
-                        )
+                    HeldWords(step, limit, free) { other ->
+                        navigator.open(AppRoute.Session(blockId = other.id?.toString(), sessionId = queue.sessionId.toString()))
                     }
                 } else {
+                    UpNextKicker(step)
                     StageTitle(blockTitle(step))
                     reviewLine(step, earlyReview)?.let { StageText(it) }
                     if (input.extra != null || testChapter != null) {

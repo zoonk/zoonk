@@ -119,24 +119,7 @@ class StoryUpNextScreenshots {
                         put("kind", "block")
                     },
                 )
-                if (held) {
-                    put(
-                        "availability",
-                        buildJsonObject {
-                            put("status", "limitReached")
-                            put(
-                                "limit",
-                                buildJsonObject {
-                                    put("availableAt", "2026-12-03T00:00:00.000Z")
-                                    put("limit", 3)
-                                    put("period", "day")
-                                    put("resource", "lessonStart")
-                                    put("tier", "free")
-                                },
-                            )
-                        },
-                    )
-                }
+                if (held) put("availability", HOLD)
             }
         return decodeFixture(
             "study-block-completion",
@@ -145,6 +128,7 @@ class StoryUpNextScreenshots {
             "goalId" to GOAL,
             "finishedChapterId" to CHAPTER,
             "alternativePosition" to if (held) 2 else null,
+            "held" to if (held) HOLD else null,
             "testOutOffer" to
                 if (offer) {
                     buildJsonObject {
@@ -196,6 +180,20 @@ class StoryUpNextScreenshots {
         )
 
     private companion object {
+        val HOLD =
+            buildJsonObject {
+                put("status", "limitReached")
+                put(
+                    "limit",
+                    buildJsonObject {
+                        put("availableAt", "2026-12-03T00:00:00.000Z")
+                        put("limit", 3)
+                        put("period", "day")
+                        put("resource", "lessonStart")
+                        put("tier", "free")
+                    },
+                )
+            }
         const val GOAL = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01"
         const val CHAPTER = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a11"
         const val NEXT_CHAPTER = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a12"
