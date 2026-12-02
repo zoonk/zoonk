@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -191,23 +192,36 @@ private fun CheckedLead(result: StepResult) {
         return
     }
     val digits = MaterialTheme.typography.labelSmall.withTabularFigures()
-    Column(Modifier.clearAndSetSemantics {}.padding(top = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        had?.let {
+    // The place the learner gave it sits over the right one and takes no room, so the row keeps its height.
+    Layout(
+        content = {
             Text(
-                "$it",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = digits.copy(lineHeight = digits.fontSize),
-                modifier = Modifier.struckThrough(MaterialTheme.zoonk.destructive),
+                "${result.position}",
+                color = MaterialTheme.colorScheme.tertiary,
+                style =
+                    MaterialTheme.typography.labelLarge
+                        .withTabularFigures()
+                        .copy(fontWeight = FontWeight.SemiBold),
             )
+            had?.let {
+                Text(
+                    "$it",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = digits.copy(lineHeight = digits.fontSize),
+                    modifier = Modifier.struckThrough(MaterialTheme.zoonk.destructive),
+                )
+            }
+        },
+        modifier = Modifier.clearAndSetSemantics {},
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val position = measurables[0].measure(loose)
+        val gave = measurables.getOrNull(1)?.measure(loose)
+        val width = maxOf(position.width, gave?.width ?: 0)
+        layout(width, position.height) {
+            position.place((width - position.width) / 2, 0)
+            gave?.place((width - gave.width) / 2, -gave.height)
         }
-        Text(
-            "${result.position}",
-            color = MaterialTheme.colorScheme.tertiary,
-            style =
-                MaterialTheme.typography.labelLarge
-                    .withTabularFigures()
-                    .copy(fontWeight = FontWeight.SemiBold),
-        )
     }
 }
 
