@@ -15,19 +15,22 @@ import { CellValue, type GridTraits, Trait } from "./grid-parts";
 export function GridPalette({
   activeCell,
   isAllele,
+  isLocked,
   onPick,
   options,
   traits,
 }: {
   activeCell: number | null;
   isAllele: boolean;
+  /** Checked, the values stay where they were with nothing to press, so the page under them holds still. */
+  isLocked: boolean;
   onPick: (value: string) => void;
   options: readonly string[];
   traits: GridTraits;
 }) {
   const t = useExtracted();
   const questionId = useId();
-  const isDisabled = activeCell === null;
+  const isDisabled = isLocked || activeCell === null;
   const interaction = usePlayerInteractionState();
 
   useCanvasNumberKeys(!isDisabled);
@@ -48,15 +51,16 @@ export function GridPalette({
 
   return (
     <div className="flex flex-col gap-2">
-      <ActivityCheckQuestion id={questionId}>
+      <ActivityCheckQuestion className={cn(isLocked && "invisible")} id={questionId}>
         {isDisabled
           ? t("Every square is filled. Tap one to change it.")
           : t("What goes in the highlighted square?")}
       </ActivityCheckQuestion>
 
       <div
-        aria-labelledby={questionId}
+        aria-labelledby={isLocked ? undefined : questionId}
         className={cn("grid gap-2", isAllele ? "grid-cols-3" : "grid-cols-4")}
+        inert={isLocked}
         role="group"
       >
         {options.map((option, index) => (
