@@ -41,15 +41,16 @@ fun ExplainMark(
     result: AnswerResult?,
     modifier: Modifier = Modifier,
 ) {
-    val size = explainMarkSize()
     LineMarker(MaterialTheme.typography.bodyMedium) {
-        Box(modifier.width(size), contentAlignment = Alignment.Center) { result?.let { ActivityResultMark(it, size) } }
+        Box(modifier.width(MARK_SIZE), contentAlignment = Alignment.Center) { result?.let { ActivityResultMark(it) } }
     }
 }
 
 /** How wide an [ExplainMark] is, so a line without one can start where the marked lines' words do. */
 @Composable
-fun explainMarkSize(): Dp = 16.dp * LocalDensity.current.fontScale
+fun explainMarkSize(): Dp = MARK_SIZE * LocalDensity.current.fontScale
+
+private val MARK_SIZE = 16.dp
 
 /** Main's `ExplainLine`: a line's own words, a number or a mark before them ([lead]) and, under them, why ([note]). */
 @Composable
