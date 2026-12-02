@@ -1463,10 +1463,24 @@ export function readAlignment({
     };
   }
 
-  /** Character ranges preserve the browser's actual line breaks, including breaks inside a text node. */
-  function lineTexts(element: Element): string[] {
+  /**
+   * Character ranges preserve the browser's actual line breaks, including breaks inside a text node.
+   * `loneWordRoom` is false when a last line of one word is too wide to share a line with the word
+   * before it, so no wrap could avoid it (a long German or Turkish word on a phone).
+   */
+  function readLines(element: Element): { lineTexts: string[]; loneWordRoom?: boolean } {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const lines: { top: number; height: number; right: number; text: string }[] = [];
+
+    const lines: {
+      top: number;
+      height: number;
+      left: number;
+      right: number;
+      text: string;
+      wordLeft: number;
+    }[] = [];
+
+    let spaceWidth = 0;
 
     function readNode(node: Node) {
       if (
@@ -1486,6 +1500,12 @@ export function readAlignment({
         range.setEnd(node, index + 1);
         const rect = [...range.getClientRects()].find((box) => box.width > 0 && box.height > 0);
 
+        const char = node.data[index] ?? "";
+
+        if (rect && /\s/u.test(char)) {
+          spaceWidth = Math.max(spaceWidth, rect.width);
+        }
+
         if (rect) {
           const line = lines.find(
             (candidate) =>
@@ -1496,14 +1516,23 @@ export function readAlignment({
           );
 
           if (line) {
-            line.text += `${rect.left > line.right + 1 ? " " : ""}${node.data[index] ?? ""}`;
+            const gap = rect.left > line.right + 1;
+            const after = gap || /\s/u.test(line.text.at(-1) ?? "");
+
+            if (after && !/\s/u.test(char)) {
+              line.wordLeft = rect.left;
+            }
+
+            line.text += `${gap ? " " : ""}${char}`;
             line.right = rect.right;
           } else {
             lines.push({
               height: rect.height,
+              left: rect.left,
               right: rect.right,
-              text: node.data[index] ?? "",
+              text: char,
               top: rect.top,
+              wordLeft: rect.left,
             });
           }
         }
@@ -1514,10 +1543,25 @@ export function readAlignment({
       readNode(node);
     }
 
-    return lines
-      .toSorted((a, b) => a.top - b.top)
-      .map((line) => line.text.trim())
-      .filter(Boolean);
+    const sorted = lines.toSorted((a, b) => a.top - b.top).filter((line) => line.text.trim());
+    const last = sorted.at(-1);
+    const before = sorted.findLast((line) => line !== last);
+    const style = getComputedStyle(element);
+
+    const width =
+      element.getBoundingClientRect().width -
+      globalThis.zoonkPage.pixels(style.paddingLeft) -
+      globalThis.zoonkPage.pixels(style.paddingRight);
+
+    return {
+      lineTexts: sorted.map((line) => line.text.trim()),
+      ...(before && last
+        ? {
+            loneWordRoom:
+              before.right - before.wordLeft + spaceWidth + (last.right - last.left) <= width + 1,
+          }
+        : {}),
+    };
   }
 
   function textRole(flow: Element): CaptureElement["textRole"] {
@@ -1602,7 +1646,7 @@ export function readAlignment({
 
     return [...roots].map((element, index) => ({
       ...pagePart(element, "text", index),
-      lineTexts: lineTexts(element),
+      ...readLines(element),
       text: element.textContent?.trim() ?? "",
       ...(textRole(element) ? { textRole: textRole(element) } : {}),
     }));

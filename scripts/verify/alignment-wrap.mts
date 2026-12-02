@@ -43,7 +43,10 @@ export function lineEndLeads(context: Context): AlignmentFinding[] {
   });
 }
 
-/** A wrapped title, facts line or button label never leaves one word alone on its last line. */
+/**
+ * A wrapped title, facts line or button label never leaves one word alone on its last line, unless
+ * the word is too wide to share a line with the one before it, where no wrap could do better.
+ */
 export function loneWordLeads(context: Context): AlignmentFinding[] {
   return texts(context).flatMap((text) => {
     const lines = text.lineTexts ?? [];
@@ -54,6 +57,7 @@ export function loneWordLeads(context: Context): AlignmentFinding[] {
       !text.textRole ||
       lines.length < 2 ||
       last.length !== 1 ||
+      text.loneWordRoom === false ||
       wordsOf(lines.slice(0, -1).at(-1) ?? "").length < 2
     ) {
       return [];

@@ -120,6 +120,8 @@ export type CaptureElement = {
   reason?: string;
   /** A text's: each line's words as drawn, when it wraps or ends with a separator. */
   lineTexts?: string[];
+  /** A wrapped text's: whether its last line could take the word before it; false means no wrap avoids a lone word. */
+  loneWordRoom?: boolean;
   /** A text's: a title, facts line, label or button, which never leaves one word alone. */
   textRole?: "button" | "facts" | "label" | "title";
   /** A cut's (what a box clips): how far its content passes the box, across and down. */
