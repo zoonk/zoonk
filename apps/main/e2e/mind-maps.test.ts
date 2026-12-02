@@ -1034,7 +1034,7 @@ test.describe("Mind maps", () => {
       await expect(page).toHaveURL(/\/subscription$/u);
       await page.goBack();
       await expect(page).toHaveURL(/\/mind-maps$/u);
-      await expect(fold).toBeVisible();
+      await expect(notMade.getByText("No more new mind maps today")).toBeVisible();
     } finally {
       await page.context().close();
     }

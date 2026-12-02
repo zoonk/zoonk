@@ -72,6 +72,8 @@ test.describe("Today without a session to start", () => {
       deviceDay,
     );
 
+    // The saved zone brings another day, which starts Today over; the week sheet opens on that day.
+    await page.reload();
     await page.locator('[data-slot="today-standing-row"]').click();
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
