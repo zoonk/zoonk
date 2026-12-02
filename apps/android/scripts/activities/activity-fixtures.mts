@@ -12,7 +12,7 @@ import {
   isExploreTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
 import { getBaseMapView } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
-import { missedActivity } from "@zoonk/player/preview/preview-answers";
+import { missedActivity } from "@zoonk/player/preview/activity-answers";
 import {
   activityContentFixtures,
   engineModeFixtures,
