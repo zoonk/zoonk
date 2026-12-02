@@ -4,7 +4,15 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarCheckIcon, CalendarClockIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StudySession } from "../session/session-types";
-import { ListRowIcon } from "./list-group";
+import {
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "./list-group";
 import { WeekDayRing } from "./week-row";
 
 type WeekDay = StudySession["week"]["days"][number];
@@ -96,5 +104,39 @@ export function StandingRings({
         })}
       </span>
     </>
+  );
+}
+
+/**
+ * Where the learner stands, as one row that opens the week: its mark, the standing as the row's
+ * words (`children`: "Up to date", "Behind", "Day 1"), and the week's rings at its end.
+ */
+export function StandingRow({
+  children,
+  days,
+  localDate,
+  markedDate,
+  standing,
+  ...props
+}: Omit<React.ComponentProps<typeof ListRowButton>, "chevron"> & {
+  days: readonly WeekDay[];
+  localDate: Date;
+  markedDate?: Date | null;
+  standing?: Standing;
+}) {
+  return (
+    <ListRowButton data-standing={standing} {...props}>
+      <ListRowLeading>
+        <StandingMark standing={standing} />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{children}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          <StandingRings days={days} localDate={localDate} markedDate={markedDate} />
+        </ListRowTrailing>
+      </ListRowBody>
+    </ListRowButton>
   );
 }
