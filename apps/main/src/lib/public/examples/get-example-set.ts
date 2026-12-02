@@ -23,7 +23,7 @@ type ExampleDays = { examDay: string | null; today: string };
 const EXAMPLE_LEAD_DAYS = 21;
 
 /** The first day an example's sitting may fall on. */
-export function getEarliestExampleDay(today: string): string {
+function getEarliestExampleDay(today: string): string {
   return addIsoDays({ day: today, days: EXAMPLE_LEAD_DAYS });
 }
 
@@ -55,7 +55,7 @@ async function getExampleDays({ course, timeZone }: DatedExamExample): Promise<E
 }
 
 /** The exam example's next sitting, so the goal box never suggests a date that's gone. */
-export async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
+async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
   const { examDay, today } = await getExampleDays(exam);
 
   // `getNextSitting` takes the first sitting after the day it's given.

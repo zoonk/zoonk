@@ -2,7 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 
 /** A word or topic as a card laid at an angle, for a drawing of too much at once. */
-export function TiltedChip({
+function TiltedChip({
   children,
   className,
   left,

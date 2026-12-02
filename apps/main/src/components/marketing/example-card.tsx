@@ -6,21 +6,12 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 
-/** Rows a little larger than the app's, so a phone reads them at a glance. */
-export const EXAMPLE_ROW_HEIGHT_CLASS = "min-h-15";
-
-export const EXAMPLE_ROWS_CLASS =
+const EXAMPLE_ROWS_CLASS =
   "*:data-[slot=list-row]:min-h-15 **:data-[slot=list-row-description]:text-compact **:data-[slot=list-row-description]:leading-4.5 **:data-[slot=list-row-title]:text-reading **:data-[slot=list-row-title]:leading-5 **:data-[slot=list-row-trailing]:text-compact";
-
-const EXAMPLE_CARD_PADDING_CLASS = "p-5 sm:p-6";
 
 const EXAMPLE_TITLE_CLASS = "text-base leading-snug font-semibold tracking-[-0.015em]";
 
-export function ExampleCard({ className, ...props }: React.ComponentProps<"div">) {
-  return <ProductWindow className={cn(EXAMPLE_CARD_PADDING_CLASS, className)} {...props} />;
-}
-
-export async function ExampleCardHead({ detail, title }: { detail?: ReactNode; title: string }) {
+async function ExampleCardHead({ detail, title }: { detail?: ReactNode; title: string }) {
   const t = await getExtracted();
 
   return (
@@ -39,7 +30,7 @@ export async function ExampleCardHead({ detail, title }: { detail?: ReactNode; t
   );
 }
 
-export async function getExampleDailyTime(minutes: number): Promise<string> {
+async function getExampleDailyTime(minutes: number): Promise<string> {
   const t = await getExtracted();
   const minutesText = await getMinutesFormatter();
 

@@ -17,7 +17,7 @@ import {
   TelescopeIcon,
 } from "lucide-react";
 
-export const SOLUTION_ICONS: Readonly<Record<SolutionSlug, LucideIcon>> = {
+const SOLUTION_ICONS: Readonly<Record<SolutionSlug, LucideIcon>> = {
   "career-change": BriefcaseBusinessIcon,
   "exam-prep": GraduationCapIcon,
   "grow-your-business": StoreIcon,

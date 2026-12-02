@@ -22,7 +22,7 @@ import { type ReactNode } from "react";
 import { FeatureMark, SolutionMark } from "./marketing-marks";
 import { getFeatureNames, getSolutionNames } from "./marketing-names";
 
-export type MarketingBeat = {
+type MarketingBeat = {
   /** What the drawing shows, drawn with the product's own pieces. */
   art: ReactNode;
   body: string;
@@ -56,7 +56,7 @@ export type MarketingPageContent = {
 };
 
 /** A couplet: the visitor's sentence, then ours. */
-export const COUPLET_TITLE_CLASS =
+const COUPLET_TITLE_CLASS =
   "text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
 
 async function Couplet({ fix, pain }: { fix: string; pain: string }) {
@@ -175,7 +175,7 @@ async function getMarketingName(slug: MarketingSlug) {
 }
 
 /** Rows to the pages this one works with: every page links to its siblings, for visitors and search. */
-export async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
+async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
   const [solutions, features] = await Promise.all([getSolutionNames(), getFeatureNames()]);
 
   return (
