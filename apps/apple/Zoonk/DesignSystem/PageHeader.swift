@@ -114,12 +114,19 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
       titleWords, width: titleWidth, upTo: dynamicTypeSize, legibility: legibility)
   }
 
+  private var widestWordWidth: CGFloat {
+    guard let titleWords else { return 0 }
+
+    return TypeStyle.pageTitle.widestWordWidth(
+      titleWords, at: wholeWordsSize, legibility: legibility)
+  }
+
   private func titled(_ capHeight: Double) -> some View {
     AccessibilityStack(alignment: .firstTextBaseline, spacing: 10, stackedSpacing: 0) {
       title
         .typeStyle(.pageTitle)
         .layoutBlock(.heading, text: title)
-        .balancedLines()
+        .balancedLines(atLeast: widestWordWidth)
         .foregroundStyle(Color(.foreground))
         .accessibilityAddTraits(.isHeader)
         .dynamicTypeSize(wholeWordsSize)
@@ -187,21 +194,20 @@ extension TypeStyle {
   func wholeWordsSize(
     _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?
   ) -> DynamicTypeSize {
-    let longest = words.split(whereSeparator: \.isWhitespace)
+    DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
+      .first { widestWordWidth(words, at: $0, legibility: legibility) <= width }
+      ?? min(size, .large)
+  }
 
-    let fits = { (candidate: DynamicTypeSize) in
-      let font = uiFont(candidate, legibility: legibility)
-      let attributes: [NSAttributedString.Key: Any] = [
-        .font: font, .kern: tracking * font.pointSize,
-      ]
+  func widestWordWidth(
+    _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?
+  ) -> CGFloat {
+    let font = uiFont(size, legibility: legibility)
+    let attributes: [NSAttributedString.Key: Any] = [.font: font, .kern: tracking * font.pointSize]
 
-      return longest.allSatisfy { word in
-        ceil((String(word) as NSString).size(withAttributes: attributes).width) <= width
-      }
-    }
-
-    return DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
-      .first(where: fits) ?? min(size, .large)
+    return words.split(whereSeparator: \.isWhitespace)
+      .map { ceil((String($0) as NSString).size(withAttributes: attributes).width) }
+      .max() ?? 0
   }
 }
 
