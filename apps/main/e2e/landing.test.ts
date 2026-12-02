@@ -66,7 +66,8 @@ test.describe("Solutions and features", () => {
     await page.goto("/features");
 
     const solutions = page.getByRole("button", { exact: true, name: "Solutions" });
-    const examPrep = page.getByRole("link", { name: /^Exam prep/u }).first();
+    const menu = page.locator("#solutions-menu");
+    const examPrep = menu.getByRole("link", { name: /^Exam prep/u });
 
     await solutions.focus();
     await page.keyboard.press("Enter");
@@ -76,14 +77,17 @@ test.describe("Solutions and features", () => {
     await expect(examPrep).toBeFocused();
 
     await page.keyboard.press("Escape");
-    await expect(examPrep).toBeHidden();
+    await expect(menu).toBeHidden();
     await expect(solutions).toBeFocused();
 
     const features = page.getByRole("button", { exact: true, name: "Features" });
     await features.focus();
     await page.keyboard.press("Enter");
 
-    const mistakeReview = page.getByRole("link", { name: /^Mistake review/u }).first();
+    const mistakeReview = page
+      .locator("#features-menu")
+      .getByRole("link", { name: /^Mistake review/u });
+
     await mistakeReview.click();
 
     await expect(page).toHaveURL(/\/features\/mistake-review$/u);
