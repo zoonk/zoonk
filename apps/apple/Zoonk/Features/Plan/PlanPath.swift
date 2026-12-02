@@ -959,9 +959,12 @@ struct SyllabusSubjectRow: View {
         Text(shown, format: .percent.precision(.fractionLength(0)))
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
+          // Side by side, every share as wide as the widest, so the bars end on one edge; stacked
+          // under the words, on their edge.
           .frame(
-            minWidth: Self.shareWidth(
-              dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
+            minWidth: isStacked
+              ? nil
+              : Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
             alignment: .trailing)
       }
     }
