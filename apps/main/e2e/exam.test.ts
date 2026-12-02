@@ -142,7 +142,7 @@ test.describe("Exam goal", () => {
       await page.goto("/exam");
 
       const mocks = page.getByRole("region", { name: "Mock exams" });
-      const taken = mocks.getByRole("link", { name: /^Mock exam 1, .+, \d+%$/u });
+      const taken = mocks.getByRole("link", { name: /^Mock exam 1, (.+, )?\d+%, .+$/u });
 
       await expect(taken).toBeVisible();
       await expect(mocks.getByRole("link", { name: /^Next mock exam, /u })).toBeVisible();
