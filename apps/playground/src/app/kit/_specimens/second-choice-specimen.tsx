@@ -50,11 +50,10 @@ export function SecondChoiceSpecimen({ state }: { state: string }) {
       <TaskFrame
         bar={
           <TaskActionBar>
-            <QuestionActions>
+            <QuestionActions ask={shot.buddy && <AskBuddy />}>
               {shot.back && <QuestionBack />}
               <QuestionSecondAction>{shot.second}</QuestionSecondAction>
               <QuestionMainAction action="continue">{shot.main}</QuestionMainAction>
-              {shot.buddy && <AskBuddy />}
             </QuestionActions>
           </TaskActionBar>
         }
