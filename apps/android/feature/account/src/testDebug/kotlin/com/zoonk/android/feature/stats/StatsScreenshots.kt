@@ -95,8 +95,12 @@ class StatsScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
-    fun patternsOnAnEvenWeek() =
-        captureAll("stats-phone-even", pages = listOf(StatsPage.Patterns), dayVerdict = """{"kind":"even","points":4}""")
+    fun anEvenWeek() =
+        captureAll(
+            "stats-phone-even",
+            pages = listOf(StatsPage.Overview, StatsPage.Patterns),
+            dayVerdict = """{"kind":"even","points":4}""",
+        )
 
     @Test
     @Config(qualifiers = "w700dp-h1400dp-xhdpi")

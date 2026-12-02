@@ -317,7 +317,8 @@ private fun BestDayRow(
         value =
             when (val days = summary?.days) {
                 is Verdict.Best -> weekdayName(days.key, locale, short = true)
-                else -> summary?.let { bestDayName(it.days) }
+                is Verdict.Even -> stringResource(R.string.stats_best_day_same)
+                Verdict.NotEnough, null -> null
             },
         onClick = onClick,
         mark = {
@@ -1029,14 +1030,6 @@ private fun patternsSummary(patterns: CurrentUserScorePatternsResponsePatterns) 
             ),
         times = verdict(patterns.timeVerdict, patterns.strongestTime?.let { Verdict.Best(it.period.value) }),
     )
-
-@Composable
-private fun bestDayName(verdict: Verdict): String? =
-    when (verdict) {
-        is Verdict.Even -> stringResource(R.string.stats_any_day)
-        is Verdict.Best -> weekdayName(verdict.key, currentLocale())
-        Verdict.NotEnough -> null
-    }
 
 private fun dayOfWeek(key: String): DayOfWeek? = DayOfWeek.entries.firstOrNull { it.name.equals(key, ignoreCase = true) }
 
