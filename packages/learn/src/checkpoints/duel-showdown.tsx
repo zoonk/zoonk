@@ -48,14 +48,17 @@ function BrainPower({ arrives, points }: { arrives: boolean; points: number }) {
   );
 }
 
-/** His shield as the fight left it: a plate for each right answer it took to win, blue where one landed. */
+/**
+ * His shield as the fight left it: a plate for each right answer it took to win, blue where one
+ * landed. Beside two other readouts on a phone it's narrower, so the row holds.
+ */
 function Shield({ broken, label, segments }: { broken: number; label: string; segments: number }) {
   return (
     <Readout label={label} size="stage">
       <TricksterShieldPlates
         aria-hidden="true"
         broken={broken}
-        className="w-36"
+        className="w-36 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24"
         segments={segments}
         size="band"
       />

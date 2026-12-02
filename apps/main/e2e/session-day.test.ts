@@ -292,8 +292,9 @@ test.describe("Today's session", () => {
     await playLesson(page, started);
     await playPractice(page);
 
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
-    await page.keyboard.press("Enter");
+    // Finish waits out an Enter meant for the screen before it.
+    const finish = page.getByRole("link", { name: "Finish" });
+    await pressUntil(() => page.keyboard.press("Enter"), finish, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
     await replayFromToday(page, lesson);
     await page.context().close();
