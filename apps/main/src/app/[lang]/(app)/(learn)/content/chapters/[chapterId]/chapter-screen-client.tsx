@@ -17,7 +17,11 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { practiceAreaAction } from "./chapter-actions";
 
-const CHAPTER_HREFS: ChapterHrefs = { back: "/plan", lessonBasePath: "/learn" };
+const CHAPTER_HREFS: ChapterHrefs = {
+  back: "/plan",
+  chapterBasePath: "/content/chapters",
+  lessonBasePath: "/learn",
+};
 
 type ChapterBack = { href: string; label: string };
 

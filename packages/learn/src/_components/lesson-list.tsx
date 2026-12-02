@@ -21,12 +21,11 @@ import {
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
-  ListRowNumberedTitle,
   ListRowTitle,
   ListRowTrailing,
   ROW_FOLD_CLASS,
 } from "./list-group";
-import { PageSection, PageSectionDetail, PageSectionHeader, PageSectionTitle } from "./page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "./page";
 import { StatusMark } from "./status-mark";
 
 type ListedLesson = Pick<
@@ -78,17 +77,13 @@ function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
 }
 
 function LessonRow({
-  highest,
   href,
   isNext,
   lesson,
-  position,
 }: {
-  highest: number;
   href: string;
   isNext: boolean;
   lesson: ListedLesson;
-  position: number;
 }) {
   return (
     <ListRowLink
@@ -102,13 +97,9 @@ function LessonRow({
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowNumberedTitle
-            highest={highest}
-            number={position}
-            textClassName={cn(lesson.state === "done" && "text-muted-foreground")}
-          >
+          <ListRowTitle className={cn(lesson.state === "done" && "text-muted-foreground")}>
             {lesson.title}
-          </ListRowNumberedTitle>
+          </ListRowTitle>
         </ListRowContent>
         <LessonTrailing lesson={lesson} />
       </ListRowBody>
@@ -117,32 +108,26 @@ function LessonRow({
 }
 
 function LessonRows({
-  highest,
   lessonHref,
   lessons,
   upNext,
 }: {
-  /** The chapter's highest number, so both lists' titles start on one edge. */
-  highest: number;
   lessonHref: (lessonId: string) => string;
-  lessons: readonly { lesson: ListedLesson; position: number }[];
+  lessons: readonly ListedLesson[];
   upNext: boolean;
 }) {
   return (
     <ListGroup as="ol">
-      {lessons.map(({ lesson, position }) => (
+      {lessons.map((lesson) => (
         <li
           aria-current={upNext && lesson.state === "next" ? "step" : undefined}
           data-state={lesson.state}
           key={lesson.lessonId}
-          value={position}
         >
           <LessonRow
-            highest={highest}
             href={lessonHref(lesson.lessonId)}
             isNext={upNext && lesson.state === "next"}
             lesson={lesson}
-            position={position}
           />
         </li>
       ))}
@@ -152,19 +137,17 @@ function LessonRows({
 
 /** The lessons the plan leaves out, folded under the plan's, open once the learner finished one. */
 function LeftOutLessons({
-  highest,
   lessonHref,
   lessons,
 }: {
-  highest: number;
   lessonHref: (lessonId: string) => string;
-  lessons: readonly { lesson: ListedLesson; position: number }[];
+  lessons: readonly ListedLesson[];
 }) {
   const t = useExtracted();
 
   return (
     <ListGroup>
-      <Collapsible defaultOpen={lessons.some(({ lesson }) => lesson.state === "done")}>
+      <Collapsible defaultOpen={lessons.some((lesson) => lesson.state === "done")}>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
           <ListRowIcon>
             <BookOpenIcon />
@@ -180,12 +163,7 @@ function LeftOutLessons({
 
         <CollapsibleContent className={ROW_FOLD_CLASS}>
           <div className="nested-rows flex flex-col pb-2">
-            <LessonRows
-              highest={highest}
-              lessonHref={lessonHref}
-              lessons={lessons}
-              upNext={false}
-            />
+            <LessonRows lessonHref={lessonHref} lessons={lessons} upNext={false} />
           </div>
         </CollapsibleContent>
       </Collapsible>
@@ -193,19 +171,10 @@ function LeftOutLessons({
   );
 }
 
-function useLessonsTitle(lessons: readonly ListedLesson[]): string {
-  const t = useExtracted();
-
-  if (lessons.every((lesson) => lesson.plan !== "notPlanned")) {
-    return t("Lessons");
-  }
-
-  return lessons.some((lesson) => lesson.plan !== "notPlanned")
-    ? t("In your plan")
-    : t("Not in your plan");
-}
-
-/** The plan's lessons, then the ones it leaves out folded under them, each keeping its number in the chapter. */
+/**
+ * The plan's lessons, then the ones it leaves out folded under them. The rows' marks say how far
+ * the learner is, so the list names itself only when it isn't every lesson of the chapter.
+ */
 export function LessonList({
   lessonHref,
   lessons,
@@ -216,32 +185,23 @@ export function LessonList({
   upNext?: boolean;
 }) {
   const t = useExtracted();
-  const title = useLessonsTitle(lessons);
-  const numbered = lessons.map((lesson, index) => ({ lesson, position: index + 1 }));
   const shown = getPlanLessons(lessons);
-  const listed = numbered.filter(({ lesson }) => shown.includes(lesson));
-  const left = numbered.filter(({ lesson }) => !shown.includes(lesson));
-  const done = shown.filter((lesson) => lesson.state === "done").length;
+  const left = lessons.filter((lesson) => !shown.includes(lesson));
+  const allPlanned = lessons.every((lesson) => lesson.plan !== "notPlanned");
+  const somePlanned = lessons.some((lesson) => lesson.plan !== "notPlanned");
 
   return (
     <PageSection aria-labelledby={LESSONS_TITLE_ID}>
-      <PageSectionHeader>
-        <PageSectionTitle id={LESSONS_TITLE_ID}>{title}</PageSectionTitle>
-        <PageSectionDetail>
-          {t("{done, number} of {total, number}", { done, total: shown.length })}
-        </PageSectionDetail>
+      <PageSectionHeader className={cn(allPlanned && "sr-only")}>
+        <PageSectionTitle id={LESSONS_TITLE_ID}>
+          {allPlanned && t("Lessons")}
+          {!allPlanned && (somePlanned ? t("In your plan") : t("Not in your plan"))}
+        </PageSectionTitle>
       </PageSectionHeader>
 
-      <LessonRows
-        highest={lessons.length}
-        lessonHref={lessonHref}
-        lessons={listed}
-        upNext={upNext}
-      />
+      <LessonRows lessonHref={lessonHref} lessons={shown} upNext={upNext} />
 
-      {left.length > 0 && (
-        <LeftOutLessons highest={lessons.length} lessonHref={lessonHref} lessons={left} />
-      )}
+      {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
     </PageSection>
   );
 }

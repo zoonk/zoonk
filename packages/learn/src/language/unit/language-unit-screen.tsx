@@ -127,7 +127,7 @@ function UnitPractice({
           conversation={unit.conversation}
           onStart={actions.startConversation}
         />
-        {unit.canTestOut && <TestOutStartRow onStart={actions.startTestOut} scope="unit" />}
+        {unit.canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
         {unit.mistakes.length > 0 && (
           <Disclosure
             aside={unit.mistakes.length}

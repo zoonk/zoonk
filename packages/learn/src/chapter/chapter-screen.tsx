@@ -18,7 +18,7 @@ import {
   ChapterScreenProvider,
   useChapterScreen,
 } from "./chapter-context";
-import { ChapterBar, ChapterBottomBar, ChapterHeader } from "./chapter-header";
+import { ChapterBar, ChapterBottomBar, ChapterHeader, useChapterFinished } from "./chapter-header";
 import {
   ChapterMapAside,
   ChapterMapProvider,
@@ -88,8 +88,10 @@ function ChapterPractice() {
   const t = useExtracted();
   const { actions, chapter } = useChapterScreen();
   const canTestOut = chapter.testOut.available;
+  // A finished chapter's bar offers practice itself.
+  const showsMistakes = !useChapterFinished() && chapter.mistakes.open > 0;
 
-  if (!canTestOut && chapter.mistakes.open === 0) {
+  if (!canTestOut && !showsMistakes) {
     return null;
   }
 
@@ -100,8 +102,8 @@ function ChapterPractice() {
       </PageSectionHeader>
 
       <ListGroup>
-        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} scope="chapter" />}
-        <ChapterMistakes />
+        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {showsMistakes && <ChapterMistakes />}
       </ListGroup>
     </PageSection>
   );
