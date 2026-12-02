@@ -6,6 +6,7 @@
   "stats_answer_count": "0479ac3e60973c465209d0972fb6ed0e947d63dcab426fe92f596abe4934a457",
   "stats_answer_more": "20aa5b2b77e367c44cf284c660738083fe77dc8583ff8fde604b79ca0b8be99b",
   "stats_answers_to_count": "652a3a346609c3939a198e0a00fd5a3074622990498dddbfba5bb20d31d834ac",
+  "stats_belt_at": "a24ca206208c6e5dbb67e9505fddfdb3058287562be6058afa82095cda0a73f7",
   "stats_belt_black": "fd20d28ed220dd0005e7ce54258b263f2e30ff38de309859b54eca31080cb227",
   "stats_belt_blue": "cf0b0aa78981951b8e9df55c157a3882c291238880f4c6fbd0ee4162f6cf9195",
   "stats_belt_brown": "cd847aa7d007e055d6967f1bd731b8fb1e5d7dc8df21733c63f7604586529130",
@@ -19,36 +20,58 @@
   "stats_belt_red": "09df834180c23bf14d590b6106cedb090fa92805e03da83e80569a7d4ed2899d",
   "stats_belt_white": "edc5c94125cf402975e92a1432b3a819df4135f160425a20765a60ea49e131c8",
   "stats_belt_yellow": "b3645670fb5c7e52790aec70f11b7f7f9e93851039c1fb6477f66f3c44df6620",
+  "stats_belts": "174ae42f946f12d6e570759b33ea84ddf528d382983964ab4bad54787e6cd676",
   "stats_best_day": "0be8deb6de8033eb9278196bede0e121f70af99417a5a5d07a8d59880fe9110f",
+  "stats_best_day_readout": "2b9fb6b96f963237bbfe13b73b438a5583705f0d87a9496316acab2d2d22eb7e",
+  "stats_best_day_same": "3c6a4332f0d347bbf61baedf8c03ccff682212a5f2d9a2050442408e82a2a73a",
   "stats_best_time": "25fb60f7215158dc391d3c14870629cd437ec1fb18a46f4155b92d946037b68f",
+  "stats_bp": "f6c92ab01a4119e19e233ee043518fdb2d975885999656d43d5766353a957c38",
+  "stats_bp_to_go": "95bc16bf3f9aee1526f8d5b62539ba662d9853436500cb239b2980f563408e3e",
+  "stats_by_day": "6524821ad4f62288ab3e534dfda6d2c48960303011af719af1a95c4fe7de839f",
+  "stats_by_time_of_day": "1ff3ae6b71894a2bc89eca6adb6c37b59a35b82253c6455e4e01745fcbd3d6f4",
   "stats_calendar_activity_summary": "bcaccf618730daec2af3e5311e9e49d29c48b2b464d953680ea45f071b127d81",
+  "stats_days_studied_count": "5f3c4a039e1b4a321e85feaf0c4dae452756cc6b906222d19d6be74135fcae9f",
   "stats_empty_line": "3e9d2c5340011a3f308769deb6c75a5cc5c16bc5c3185df3b4ed66ad17c8b95a",
   "stats_empty_title": "391a386c92b76991b998a28880d07bea69f0ba7abaaa41aeaea933c8d6f71ac1",
   "stats_energy": "707d417bfe2eaa6097fe208434e8d86a12a658f2d8f5f42995768b17bf80ec82",
   "stats_energy_amount": "e21a7e21dc055775d57eaa1d9b0efb0d81a3c94494020838ee612610ed0a54bb",
+  "stats_energy_by_day": "58bb21f4c05664e3572ce0b9df3415ee8aa59bd7fc4880b94e0e0b7c8d0e53f1",
+  "stats_energy_today": "1a620c3831ec0d48c2787b92f6b48b7374452704b9f6b107732363563c19596b",
+  "stats_even_week_readout": "a2bf9965aa5170a6a2d259a235fd379b644768f7d93b53b45d7285c728de8211",
+  "stats_even_week_same": "dff9849f39c1bd407be9c370b1a93c54176e48c01b0dc6f37ebdebdadb2ec871",
   "stats_evening": "10502d9329660fecceb7237e262ba5c48549868bdff3af290330acbbed2ece14",
   "stats_every_belt": "2ba8ed280aeceb4f99fd91633bc4f94e77666016980f603a6c674a65d7f3e00f",
+  "stats_full_on_days": "b80bb1367858cbb54f20b966c40294c2f920cd03c73a5ef45fbe89baffe2f1e7",
   "stats_go_to_today": "aacf13378bf22d92f3bce5ea1e848e0e8c91c7e4e870918f9b7ff7af661e4f6b",
   "stats_less": "78af49161fbaf2868399627139e4f94e27b33f05e0069336d8180276ec1e3997",
   "stats_lesson_count": "e1d29f01f566fa48909845073f4b674602a64c9354d4f00eb9ffb82e35b45997",
   "stats_level": "d64d8f1578eda9768f8725709f7728712eb39da394ab5e62398b320ed79ae028",
+  "stats_level_readout": "c07020b2b5df2bd7cdb658977d49fa008294d310ea40d01778c4ba88a1b0d973",
   "stats_more": "925eb01d8c7168bc921775ecbbbfc668545b58db3cf279246c55ae9932536fdc",
   "stats_morning": "eb72003079e060ccee7082521cdbfbf722435b20a5fba2ae4cd9c479ca92d22d",
+  "stats_never_full": "f799f57e48cd11de256ba9c9971a0ba77df2ef6a8f4cd231a2675ac51640e5ee",
   "stats_night": "9efe02b03534846f712cfc904df6d8a9c55a30c4ef91b8564984f2e25b8c4119",
   "stats_no_answers": "48440deefa6f61f650e669cf28427b2031bb282c08518f8c25f5819b019154df",
   "stats_no_energy": "1e8e868934f3f519ac4db2b449c325ab88a8e11bef6a13ad2f265e7178c5fcbc",
   "stats_no_study": "08c4d25e2ef6f6f6d0fd2b3581d079d1746404725aca432afd28034a4b795837",
+  "stats_not_enough_answers": "a7e708dfcbff9ea2a4966188e2aabbe48a954f54df723a13c871633b6aaedf14",
   "stats_not_yet": "152675764b7139752af6f6e52a023897861964761cb3ba1993a096031c431a44",
   "stats_overview": "71ab8b754a34cb4144afb90b85dfa5eeb7e3c28e12a7847cd527f8cf92761020",
   "stats_part_failed": "6db80ca9756ce4fe60eeffde2f2fbc556be3ca6ee56c979f175a7e285552c709",
+  "stats_past_30_days": "f17952ba257f3aa2ef1be93df34c55f7f7a19b2d9a5f37d39bfa01110f2c7feb",
+  "stats_past_3_months": "9428374ce81fcedd882f9b6ec000313439563509df325976896e17894947898a",
   "stats_past_6_months": "28b8a51b8fd0331d0075f76b307f853d328feedd49ac8f858a0bce2b07777251",
+  "stats_past_month": "ec5752652136752b0bc945c81e66b1ecf1d6ff690ed2a742e758fd17b74e660a",
   "stats_past_year": "3e3894e786b6ac786c1f986300c97f48bb9935eef43d27ee86b188e64623fe57",
+  "stats_past_year_period": "52f361cd1f844d6e0821ba035d084559ba89332b362e88d5cfa1bc67e00939b6",
   "stats_patterns": "b6beff88ba6ec5ca568dc216b679c0920cd18a8cbb2386672b569701e1e03993",
+  "stats_percent_right_90_days": "bffa17d6282f3af48529f5a6dfaebb9c02aa541d6c60aa6249a5d6c3aa97383e",
   "stats_right_in_last_days": "3bac73542aa8976531114c7eccdb2ff85eeebba8916786fcc930ea6eac21737f",
-  "stats_score": "abc81df9ea7a4391ec98d137cfae83caf663b2a536147d002846611b51eb5d2c",
+  "stats_score": "cf37133afe1f1bb3118dd1f7b70223de8e604bef44abfaa7ead067b301cd065c",
   "stats_score_across": "e4e0031c8a4962aa99df7ce18d716ce41cf3474acf15494fd27e0d774e6fa620",
   "stats_score_trend": "644f7d76f44446b299d5f61bbaca233c94cf0161e50f12e16e9677e2a454e2ad",
   "stats_score_week": "4486b54bcb213fee8d428ccfbe839181c9ab06d5c0e17bbcfce60eaefe6a76ff",
+  "stats_start_lesson": "fa7be0b2f4c88d0b5ae2c07565c3a6604eff309a6af4115199404db813900586",
   "stats_today": "7a2450af7b93fe6d666ad802784690dfd96e4ddd1b4726e6e23ebe01980a28f3",
   "stats_trend_after_two_weeks": "6094fe392009242d991ce510b789e4f108df11ee1687a38d53ae286291bc404f"
 }
@@ -58,7 +81,7 @@
     <string name="stats_level">Livello</string>
     <string name="stats_energy">Energia</string>
     <string name="stats_activity">Attività</string>
-    <string name="stats_score">Punteggio</string>
+    <string name="stats_score">Risposte corrette</string>
     <string name="stats_patterns">Tendenze</string>
     <string name="stats_empty_title">Ancora nessuna statistica</string>
     <string name="stats_empty_line">Le vedrai dopo la tua prima lezione.</string>
@@ -66,6 +89,22 @@
     <string name="stats_not_yet">Non ancora</string>
     <string name="stats_part_failed">Non siamo riusciti a caricare questa parte.</string>
     <string name="stats_best_day">Giorno migliore</string>
+    <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
+    <string name="stats_best_day_same">Uguale</string>
+    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
+    <string name="stats_best_day_readout">Giorno migliore: %1$s</string>
+    <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
+    <string name="stats_even_week_readout">%1$s ogni giorno</string>
+    <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
+    <string name="stats_even_week_same">Uguale</string>
+    <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
+    <string name="stats_by_day">Per giorno</string>
+    <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
+    <string name="stats_by_time_of_day">Per fascia oraria</string>
+    <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
+    <string name="stats_percent_right_90_days">% di risposte corrette · 90 giorni</string>
+    <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
+    <string name="stats_not_enough_answers">Non ci sono ancora abbastanza risposte</string>
     <string name="stats_best_time">Orario migliore</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Tutte le cinture ottenute</string>
@@ -149,4 +188,42 @@
     <string name="stats_afternoon">Pomeriggio</string>
     <!-- Answers given from 6 PM to midnight. -->
     <string name="stats_evening">Sera</string>
+    <!-- Heads Statistics and Activity as a big number: how many days the learner studied, such as “15 days studied”. -->
+    <plurals name="stats_days_studied_count">
+        <item quantity="one">%1$s giorno di studio</item>
+        <item quantity="many">%1$s giorni di studio</item>
+        <item quantity="other">%1$s giorni di studio</item>
+    </plurals>
+    <!-- The bar's button on Statistics before the learner has studied. -->
+    <string name="stats_start_lesson">Inizia una lezione</string>
+    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <string name="stats_level_readout">%1$s %2$s</string>
+    <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
+    <string name="stats_bp">%1$s PM</string>
+    <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
+    <string name="stats_bp_to_go">Ancora %1$s PM</string>
+    <!-- Section title over every belt in order, on the Level page. -->
+    <string name="stats_belts">Cinture</string>
+    <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
+    <string name="stats_belt_at">%1$s a %2$s PM</string>
+    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <string name="stats_energy_today">%1$s oggi</string>
+    <!-- Title of the Energy page's chart of the last 30 days. -->
+    <string name="stats_past_30_days">Ultimi 30 giorni</string>
+    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
+    <string name="stats_never_full">Mai al massimo</string>
+    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
+    <plurals name="stats_full_on_days">
+        <item quantity="one">Al massimo per %1$s giorno</item>
+        <item quantity="many">Al massimo per %1$s giorni</item>
+        <item quantity="other">Al massimo per %1$s giorni</item>
+    </plurals>
+    <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
+    <string name="stats_energy_by_day">Energia giorno per giorno</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_month">Ultimo mese</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_3_months">Ultimi 3 mesi</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_year_period">Ultimo anno</string>
 </resources>

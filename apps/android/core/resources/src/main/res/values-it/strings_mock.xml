@@ -10,11 +10,14 @@
   "mock_break_time_left": "4f3cc9021ee629acb5e30d0f2abaaedbf3a808342fc020104ba9aee719d3db32",
   "mock_cell_answered": "c8ed966eca1cd9288568b83c9f9c855baa712384d1625ce046460c2a82b825d7",
   "mock_cell_unsure": "c8fe9eb46ad328e78c950bef1ad9e5cff000b05b6bfc956b2c9e3d92dacf053d",
+  "mock_change_date": "caf4ee1a151d579c86aece8c4d295cb254e743e62193181c661f80d2e5a6b29f",
   "mock_continue": "cb8e76efe8f9b23401880463ef9f50e993998a3160387527bb307fd8db64fad9",
   "mock_continue_section": "083f7983129b6f1e9a8b4b8ee0dd5f8ece3efbd544a363a83c872a4595f90a6e",
   "mock_every_answered": "5475446ac8498b987139bf1fcbece7737d00a97d09a26feee8b247458c7ef96c",
   "mock_expired_detail": "f43a3e596c2a0608ba58c8d975bdd6f7480e7e9594ceceb91538e5c995a772fa",
   "mock_expired_title": "69d7993225bed29175a7ee26bb3b37aac13f5442807f45d75868b919d0de653d",
+  "mock_full_length": "dd12785ec886efb972efa32070ade3f39c9ac8929ff51186a398273fe95893d9",
+  "mock_half_length": "7fb70296c9a5fd2e94e8d7c2660d8a252ac85160e30ed19830e33cf029c0a61a",
   "mock_hand_in": "6bd471ecb3d67783ee05949464a142699d1dba328c2fb45eccf184eec88dc61d",
   "mock_hand_in_final": "17237c49b6498e915341eb73db9f1e4347ba038a03d89e9f71b863122e99a9eb",
   "mock_hand_in_mock_title": "2242d680dcada9996d57547bf6d38b4ab406ac90d0191df268724c47503c853b",
@@ -44,6 +47,7 @@
   "mock_not_sure": "c9093129e77e70a679c9854d10285c1b9bd7335519aa3a517702617e977c6eaf",
   "mock_not_sure_tip": "d4f1ee359c5b11ab28db28b507fd9177e34a9e345519c12be1254918aec94c9f",
   "mock_not_sure_tip_forward_only": "ca97abacdd16e536f9a8dad78be691e58823fa0068712b27a1724bcf9d8e32a7",
+  "mock_opens_at": "a0e2249d79ebf5b913ed2d4af9d6e582c763753acb93938c4990200dbdde1f52",
   "mock_place": "1982a8fba9c61fe3b24030e3bfb432df40a7747d72c94fde219c2775ce23a73a",
   "mock_points_of": "f61ab2f0e606d6dcb55a4a4b055c97079707c99daf59a6c257dfd97882897c54",
   "mock_preparing_chooser_title": "d9be5f10e8d557067127066b3a133dddfc9d6605ea10267b6cf6285233b76d63",
@@ -109,6 +113,14 @@
 -->
 <resources>
     <string name="mock_title">Simulazione %1$d</string>
+    <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
+    <string name="mock_opens_at">Si apre %1$s</string>
+    <!-- A scheduled mock that is as long as the real exam. -->
+    <string name="mock_full_length">Durata completa</string>
+    <!-- A scheduled mock that is half as long as the real exam. -->
+    <string name="mock_half_length">Mezza durata</string>
+    <!-- A row on a scheduled mock's page that opens the sheet to move it to another day. -->
+    <string name="mock_change_date">Cambia data</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Punteggio netto: %1$s su %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->

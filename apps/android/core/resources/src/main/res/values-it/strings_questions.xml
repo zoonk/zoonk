@@ -7,6 +7,7 @@
   "questions_drill_not_sure": "228d011c46a39387cc1474ca0f03cd36bbd37ede3f51bce203ab2e8fde3b5996",
   "questions_drill_not_sure_praise": "43e9784bf535800729abf39c5d73ad69e9c7bbbabeea23f699a625604488b8f2",
   "questions_drill_open_lesson": "58f620fe5c0a19bd98782b31413999f4949913aeb7492b566428a10b7198ffad",
+  "questions_drill_redo": "7161440288ddca91504d313481e5d4472f0de5be0e0a207d9664940b387d1c91",
   "questions_drill_spot_the_trap": "a67cc1584cdb9b8cbaeaf71718f0218997323fb282b28b78acabc28643396efa",
   "questions_drill_start": "329cde0101dc687c83bce43add7caec2caa17635110f0b80eeafc8f6db0f8bcc",
   "questions_drill_trap": "b396a49b45b393fc0294354dc17bdb291f8a37d44a31893929e9471a92b22e45",
@@ -117,4 +118,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_trap">La trappola:</string>
     <string name="questions_drill_not_sure">Ho dei dubbi</string>
     <string name="questions_drill_open_lesson">Ripassa la lezione</string>
+    <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
+    <plurals name="questions_drill_redo">
+        <item quantity="one">%1$s domanda da rifare</item>
+        <item quantity="many">%1$s domande da rifare</item>
+        <item quantity="other">%1$s domande da rifare</item>
+    </plurals>
 </resources>
