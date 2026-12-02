@@ -908,11 +908,13 @@ internal fun PatternsPage(context: StatsContext) {
 @Composable
 private fun PatternsFinding(summary: PatternsSummary) {
     val locale = currentLocale()
-    val day = bestDayName(summary.days)?.replaceFirstChar { it.titlecase(locale) }
-    if (day == null) {
-        Text(stringResource(R.string.stats_answer_more), style = MaterialTheme.typography.titleMedium)
+    val days = summary.days
+    if (days !is Verdict.Best) {
+        val line = if (days is Verdict.Even) R.string.stats_even_week else R.string.stats_answer_more
+        Text(stringResource(line), style = MaterialTheme.typography.titleMedium)
         return
     }
+    val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(

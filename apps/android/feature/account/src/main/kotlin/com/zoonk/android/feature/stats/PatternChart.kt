@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,11 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,6 +44,7 @@ import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -92,6 +91,8 @@ internal fun PatternChart(
 
     val chart = remember { Any() }
     val active = inspector.indexIn(chart)?.takeIf { it in columns.indices }
+    val perRow = if (drawing == PatternDrawing.Rings && LocalDensity.current.fontScale >= LARGE_TEXT) RINGS_PER_ROW else columns.size
+    val rows = columns.chunked(perRow)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(title, detail = detail)
@@ -104,22 +105,31 @@ internal fun PatternChart(
                 },
             anchor = { area ->
                 active?.let {
-                    val width = area.width / columns.size
-                    IntRect(left = it * width, top = 0, right = (it + 1) * width, bottom = area.height)
+                    val width = area.width / perRow
+                    val height = area.height / rows.size
+                    val left = it % perRow * width
+                    val top = it / perRow * height
+                    IntRect(left = left, top = top, right = left + width, bottom = top + height)
                 }
             },
             inspector = inspector,
         ) {
-            Row(Modifier.fillMaxWidth()) {
-                columns.forEachIndexed { index, column ->
-                    PatternColumnView(
-                        column = column,
-                        bestLabel = bestLabel,
-                        drawing = drawing,
-                        active = index == active,
-                        onInspect = { inspector.inspect(chart, index) },
-                        modifier = Modifier.weight(1f),
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                rows.forEachIndexed { rowIndex, row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEachIndexed { place, column ->
+                            val index = rowIndex * perRow + place
+                            PatternColumnView(
+                                column = column,
+                                bestLabel = bestLabel,
+                                drawing = drawing,
+                                active = index == active,
+                                onInspect = { inspector.inspect(chart, index) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
@@ -158,7 +168,7 @@ private fun PatternColumnView(
             column.label,
             modifier = Modifier.padding(horizontal = 2.dp),
             color = if (best) scheme.onSurface else scheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto),
+            style = MaterialTheme.typography.bodySmall.copy(hyphens = if (drawing == PatternDrawing.Rings) Hyphens.None else Hyphens.Auto),
             fontWeight = if (best) FontWeight.Medium else null,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -238,16 +248,7 @@ private fun TimeRing(column: PatternColumn) {
 
     val outline = MaterialTheme.zoonk.faint
     Box(
-        Modifier.size(RING).drawBehind {
-            val line = RING_DASHED_LINE.toPx()
-            drawRoundRect(
-                outline,
-                topLeft = Offset(line / 2, line / 2),
-                size = size.copy(width = size.width - line, height = size.height - line),
-                cornerRadius = CornerRadius(size.minDimension / 2),
-                style = Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))),
-            )
-        },
+        Modifier.size(RING).dashedBorder(RING_DASHED_LINE, outline, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         column.icon?.let {
@@ -257,6 +258,8 @@ private fun TimeRing(column: PatternColumn) {
 }
 
 internal const val PATTERN_DASH = "–"
+private const val LARGE_TEXT = 1.5f
+private const val RINGS_PER_ROW = 2
 private const val COUNTED_ALPHA = 0.45f
 private val CROWN = 24.dp
 private val CROWN_ICON = 14.dp
