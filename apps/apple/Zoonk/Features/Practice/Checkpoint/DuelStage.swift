@@ -9,6 +9,28 @@ extension TypeStyle {
   /// Main's stage title at large widths (`lg:text-5xl`).
   static let wideStageTitle = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.03, lineHeight: 1.1)
+  /// Main's stage readout at large widths (`lg:[--readout-size:3.5rem]`).
+  static let wideStageReadout = TypeStyle(
+    size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+}
+
+/// Main's stage at `lg`: a regular width and height, where the stage's type and room grow.
+private struct StageIsWide: ViewModifier {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
+  let apply: (Bool) -> TypeStyle
+
+  func body(content: Content) -> some View {
+    content.typeStyle(apply(width == .regular && height == .regular))
+  }
+}
+
+extension View {
+  /// A stage readout's number: 40 on a phone, 56 on a wide stage.
+  func stageReadoutStyle() -> some View {
+    modifier(StageIsWide { $0 ? .wideStageReadout : .momentReadout })
+  }
 }
 
 /// Main's stage: one object, its title, then what it holds, centered on the page.
@@ -23,7 +45,7 @@ struct DuelStage<Object: View, Readouts: View>: View {
   @ViewBuilder let readouts: Readouts
 
   var body: some View {
-    VStack(spacing: 24) {
+    VStack(spacing: isWide ? 40 : 24) {
       object
         .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
@@ -68,10 +90,16 @@ struct StageReadout<Value: View>: View {
 
 /// A row of stage readouts; a line that must stand alone (a rematch) takes a row of its own.
 struct StageReadouts<Content: View>: View {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
   @ViewBuilder let content: Content
 
   var body: some View {
-    FlowLayout(spacing: 32, alignment: .top, rowAlignment: .center, rowSpacing: 16) {
+    FlowLayout(
+      spacing: width == .regular && height == .regular ? 56 : 32, alignment: .top,
+      rowAlignment: .center, rowSpacing: 16
+    ) {
       content
     }
     .frame(maxWidth: .infinity)
@@ -87,7 +115,7 @@ struct StageBrainPower: View {
         "Brain Power", tableName: "Session", comment: "Beside the Brain Power a task earned")
     ) {
       EarnedNumber(value: points)
-        .typeStyle(.momentReadout)
+        .stageReadoutStyle()
         .foregroundStyle(.brainText)
     }
     .accessibilityLabel(
@@ -105,23 +133,22 @@ struct StageTimeReadout: View {
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
-
-  /// Main's `max(0.45em, 0.8125rem)` beside a stage readout.
-  private static let unit = TypeStyle(size: 18, relativeTo: .title3, weight: .medium)
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
 
   var body: some View {
     StageReadout(label: label) {
       BigQuantity.text(studyDuration(minutes: max(1, minutes)), unitFont: unitFont)
-        .typeStyle(.momentReadout)
+        .stageReadoutStyle()
         .foregroundStyle(Color(.foreground))
     }
   }
 
+  /// Main's `max(0.45em, 0.8125rem)` beside the readout.
   private var unitFont: Font {
-    var environment = EnvironmentValues()
-    environment.dynamicTypeSize = dynamicTypeSize
-    environment.legibilityWeight = legibilityWeight
-    return Self.unit.font(in: environment)
+    BigQuantity.unitFont(
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight,
+      beside: width == .regular && height == .regular ? .wideStageReadout : .momentReadout)
   }
 }
 

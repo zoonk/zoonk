@@ -28,6 +28,11 @@ struct SessionSummaryView: View {
       && !router.isHidden(taskAt: router.tasks.count - 1) && router.sheet == nil
   }
 
+  /// A Stop that settled the day ends it as a finished day does.
+  private var showsStopped: Bool {
+    stopped && store.summary(id: sessionID).value?.finished != true
+  }
+
   private var decision: SummaryVisitDecision? {
     if case .done(let decision) = visit.outcome { decision } else { nil }
   }
@@ -96,7 +101,8 @@ struct SessionSummaryView: View {
 
   private func claimVisit() {
     visit.run {
-      let result = await store.claimSummaryVisit(sessionID: sessionID, visitID: visitID)
+      let result = await store.claimSummaryVisit(
+        sessionID: sessionID, visitID: visitID, kind: showsStopped ? .stopped : .finished)
 
       if case .obsolete = result { return nil }
 
@@ -111,7 +117,7 @@ struct SessionSummaryView: View {
 
   @ViewBuilder
   private func content(_ summary: SessionSummary) -> some View {
-    if stopped {
+    if showsStopped {
       let day = store.session(id: sessionID).value
 
       DayStopped(

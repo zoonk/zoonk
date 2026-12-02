@@ -57,9 +57,12 @@ final class SessionPlayback {
     lessonBeats = nil
   }
 
+  /// Stopping from Up next ends its story too, so going on shows the day, not the story again.
   func stop(sessionID: String) {
     playingBlockID = nil
     shownBlockID = nil
+    moment = nil
+    lessonBeats = nil
     stoppedSessionID = sessionID
   }
 

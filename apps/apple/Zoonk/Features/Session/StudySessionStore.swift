@@ -59,12 +59,12 @@ final class StudySessionStore {
     return resource
   }
 
-  func claimSummaryVisit(sessionID: String, visitID: UUID) async
+  func claimSummaryVisit(sessionID: String, visitID: UUID, kind: SummaryVisitKind) async
     -> MutationResult<SummaryVisitDecision>
   {
     await cache.mutate { [api] identity in
       try await api.claimSummaryVisit(
-        token: identity.bearerToken, sessionID: sessionID, visitID: visitID)
+        token: identity.bearerToken, sessionID: sessionID, visitID: visitID, kind: kind)
     }
   }
 
