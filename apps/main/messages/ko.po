@@ -61,7 +61,6 @@ msgstr "목표 시작하기"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/marketing/marketing-menus.tsx
 #: src/components/pricing/plus-pricing.tsx
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
@@ -111,7 +110,6 @@ msgstr "블로그"
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-#: src/components/marketing/scenes/language-scenes.tsx
 #: src/components/public/public-footer.tsx
 msgctxt "SENRqu"
 msgid "Help"
@@ -133,10 +131,7 @@ msgctxt "y7pLO8"
 msgid "Mock exam {number}"
 msgstr "모의고사 {number}"
 
-#. The page's name, as people search for it: full practice exams timed like the real one.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/components/marketing/marketing-names.ts
-#: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "모의고사"
@@ -168,7 +163,6 @@ msgstr "목표 시작하기: “{goal}”"
 
 #. Heading over the option to ask the buddy the typed question.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
@@ -229,14 +223,9 @@ msgstr "새 목표 시작하기"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 #: src/app/[lang]/session/page.tsx
-#: src/components/marketing/example-card.tsx
-#: src/components/marketing/scenes/day-scenes.tsx
-#: src/components/marketing/scenes/plan-scenes.tsx
-#: src/components/marketing/scenes/real-thing-pains.tsx
 #: src/components/public/not-found-message.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -260,7 +249,6 @@ msgstr "짝꿍"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-#: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "오답 노트"
@@ -268,7 +256,6 @@ msgstr "오답 노트"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-#: src/components/marketing/marketing-names.ts
 msgctxt "lX2csU"
 msgid "Certificates"
 msgstr "인증서"
@@ -291,7 +278,6 @@ msgstr "말하기"
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 #: src/app/[lang]/mind-maps/study/page.tsx
-#: src/components/marketing/marketing-names.ts
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "마인드맵"
@@ -321,6 +307,7 @@ msgid "Actions"
 msgstr "작업"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "OXDyuT"
 msgid "Your goals"
 msgstr "내 목표"
@@ -394,7 +381,6 @@ msgid "Reminders"
 msgstr "학습 알림"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/components/marketing/scenes/proof-scenes.tsx
 #: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
 msgid "Language"
@@ -471,21 +457,18 @@ msgstr "Plus"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/marketing/marketing-menus.tsx
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
 
-#. A number of lessons in a part of a study plan.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/chapter-lessons.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-chapter-aside.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog/course-plan-window.tsx
-#: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
@@ -781,13 +764,12 @@ msgid "Mock exam"
 msgstr "모의고사"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/marketing/scenes/every-day-pains.tsx
 msgctxt "UTFsoN"
 msgid "Study"
 msgstr "학습"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/marketing/marketing-menus.tsx
+#: src/components/public/public-nav-links.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
@@ -973,31 +955,33 @@ msgctxt "PcSnMu"
 msgid "You finished your {goal} goal."
 msgstr "{goal} 목표를 완료했어요."
 
+#. Today's title while the learner's goal is paused.
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "ND345k"
-msgid "This goal is paused."
-msgstr "이 목표는 일시 중지되었어요."
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr ""
 
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "MsEnHi"
-msgid "Nothing is planned until you resume it."
-msgstr "다시 시작할 때까지는 학습 일정이 잡히지 않아요."
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Tezxsy"
+msgid "Your plan is ready"
+msgstr ""
+
+#. Today's title while the learner still has questions to answer before their plan is made.
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Bk6B6r"
+msgid "Almost there"
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "8hg4ei"
+msgid "{count, plural, one {# question left} other {# questions left}}"
+msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "_V80Fi"
-msgid "Your {goal} plan is ready."
-msgstr "{goal} 계획이 준비됐어요."
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "CIgx3N"
-msgid "Your {goal} plan needs a few more answers."
-msgstr "{goal} 계획을 세우려면 몇 가지 답변이 더 필요해요."
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
@@ -1020,7 +1004,6 @@ msgid "Quick questions that find where your study time should go"
 msgstr "짧은 문제로 어떤 부분에 학습 시간을 써야 할지 알아봐요"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-#: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "Z05RU-"
 msgid "Level test"
 msgstr "레벨 테스트"
@@ -1094,7 +1077,6 @@ msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
 #: src/app/[lang]/(home)/page.tsx
-#: src/components/marketing/marketing-page.tsx
 #: src/components/pricing/plus-pricing.tsx
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
@@ -1692,7 +1674,6 @@ msgstr "활동"
 #: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-#: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr ""
@@ -1707,11 +1688,6 @@ msgstr "학습 패턴"
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "학습 없음"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "일별 활동"
 
 #. The dark end of a heatmap's legend: more activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
@@ -1736,6 +1712,11 @@ msgstr "적음"
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
 msgstr "학습 시간"
+
+#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "일별 활동"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-content.tsx
 msgctxt "Mnl25I"
@@ -1779,10 +1760,10 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr ""
 
-#. Label on the dashed line at the top of an Energy chart: full Energy, and on how many of the shown days it was reached, such as “100% · 3 days”.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "RBZB79"
-msgid "100% · {count, plural, one {# day} other {# days}}"
+msgctxt "ayzwJ0"
+msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
 msgstr ""
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
@@ -1791,7 +1772,7 @@ msgid "Energy by day"
 msgstr "일별 에너지"
 
 #. The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-content.tsx
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
 msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr ""
@@ -1921,12 +1902,18 @@ msgctxt "cwmQSC"
 msgid "Any day"
 msgstr "모든 요일"
 
+#. The patterns page's readout when the learner scores about the same on every weekday: “Every day” big, then a small label.
+#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
+msgctxt "bIn5qY"
+msgid "<big>Every day</big><small> about the same</small>"
+msgstr ""
+
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "언제 가장 잘 푸는지 확인하려면 문제를 더 풀어 보세요."
 
-#. The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, {day} is “Any day”.
+#. The weekday the learner answers best on, big, then a small label, such as “Friday best day”.
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "Ov02tS"
 msgid "<big>{day}</big><small> best day</small>"
@@ -2002,7 +1989,6 @@ msgstr ""
 
 #. The home page's one question. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
-#: src/components/marketing/marketing-page.tsx
 msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "어떤 목표를 이루고 싶나요?"
@@ -2027,9 +2013,7 @@ msgctxt "GENWbK"
 msgid "Continue, Check or Start"
 msgstr "계속하기, 정답 확인 또는 시작하기"
 
-#. The next practice exam, under its bar.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-#: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "다음"
@@ -2080,7 +2064,6 @@ msgid "While you study"
 msgstr "학습 중"
 
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
-#: src/components/marketing/marketing-menus.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
@@ -2108,7 +2091,6 @@ msgid "Challenge"
 msgstr "챌린지"
 
 #: src/app/[lang]/conversation/[conversationId]/page.tsx
-#: src/components/marketing/language-day.ts
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "대화"
@@ -2331,7 +2313,6 @@ msgid "Your challenge is ready"
 msgstr "챌린지가 준비됐어요"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "시작하기"
@@ -2377,7 +2358,6 @@ msgid "Prepare"
 msgstr "준비하기"
 
 #: src/app/[lang]/mistakes/practice/page.tsx
-#: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
@@ -2394,6 +2374,21 @@ msgid "Mistake pattern"
 msgstr "실수 패턴"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "M4TX1D"
+msgid "<strong>{minutes}</strong> min of study"
+msgstr ""
+
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "opPCSg"
+msgid "<strong>{hours}</strong> hr of study"
+msgstr ""
+
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "616uX5"
+msgid "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}"
+msgstr ""
+
+#: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "A-ZnsR"
 msgid "A plan for {subject}"
 msgstr "{subject} 학습 계획"
@@ -2408,10 +2403,11 @@ msgctxt "3F537J"
 msgid "You get your own plan for the same goal. It starts from what you already know."
 msgstr "같은 목표로 나만의 계획을 받을 수 있어요. 이미 아는 내용부터 시작해요."
 
+#. Over the title of a study plan someone else shared with the reader.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "wInDqV"
-msgid "Someone shared their study plan with you"
-msgstr "누군가 자신의 학습 계획을 보내 줬어요"
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr ""
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "EN9VDT"
@@ -2426,16 +2422,34 @@ msgctxt "_vV4SU"
 msgid "Start my own plan"
 msgstr "나만의 계획 시작하기"
 
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "S2_N87"
-msgid "~{time} of study"
-msgstr "학습 시간 약 {time}"
-
 #. Heading over the list of a shared study plan's parts. “it” is the plan.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "3g1S8B"
 msgid "What's in it"
 msgstr "계획에 담긴 내용"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "TRZ5tN"
+msgid "{held} of {total}"
+msgstr ""
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "woJ8V6"
+msgid "This plan"
+msgstr ""
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/pricing/plus-plan.tsx
+#: src/components/pricing/subscribe-button.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "구독하기"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "2JMqAA"
+msgid "Make room"
+msgstr ""
 
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "3aNmDX"
@@ -2740,460 +2754,517 @@ msgstr "업로드"
 
 #: src/components/marketing/example-card.tsx
 #: src/components/marketing/scenes/scene-kit.tsx
-msgctxt "xrCRnH"
+msgctxt "marketing.xrCRnH"
 msgid "Example"
-msgstr "예시"
+msgstr ""
 
 #. How long an example plan studies each day; {time} is a duration such as “30 min”.
 #: src/components/marketing/example-card.tsx
-msgctxt "aefUZL"
+msgctxt "marketing.aefUZL"
 msgid "{time} a day"
-msgstr "하루 {time}"
+msgstr ""
+
+#: src/components/marketing/example-card.tsx
+#: src/components/marketing/scenes/day-scenes.tsx
+#: src/components/marketing/scenes/plan-scenes.tsx
+#: src/components/marketing/scenes/real-thing-pains.tsx
+msgctxt "marketing.zWgbGg"
+msgid "Today"
+msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
-msgctxt "mcD2Nb"
+msgctxt "marketing.mcD2Nb"
 msgid "min today"
 msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
-msgctxt "TZr4xU"
+msgctxt "marketing.TZr4xU"
 msgid "min"
 msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
-msgctxt "-z_cSw"
+msgctxt "marketing.-z_cSw"
 msgid "Time to study"
 msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
-msgctxt "RsnCsB"
+msgctxt "marketing.RsnCsB"
 msgid "Why not 4% higher?"
 msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "lUv_f7"
+msgctxt "marketing.lUv_f7"
 msgid "affect"
 msgstr ""
 
 #: src/components/marketing/feature-minis.tsx
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "DV3YtL"
+msgctxt "marketing.DV3YtL"
 msgid "effect"
 msgstr ""
 
 #. Use your language's name for London.
 #: src/components/marketing/language-day.ts
-msgctxt "PnbhyK"
+msgctxt "marketing.PnbhyK"
 msgid "English for London"
-msgstr "런던 생활 영어"
+msgstr ""
+
+#: src/components/marketing/language-day.ts
+msgctxt "marketing.gegfoA"
+msgid "Conversation"
+msgstr ""
 
 #. A topic for learning English before moving to London.
 #: src/components/marketing/language-day.ts
-msgctxt "NMkS59"
+msgctxt "marketing.NMkS59"
 msgid "Renting a flat"
-msgstr "집 구하기"
+msgstr ""
 
 #: src/components/marketing/language-day.ts
-msgctxt "QzTY8x"
+msgctxt "marketing.QzTY8x"
 msgid "Grammar"
-msgstr "문법"
+msgstr ""
 
 #: src/components/marketing/language-day.ts
-msgctxt "hYEb-b"
+msgctxt "marketing.hYEb-b"
 msgid "Present perfect"
-msgstr "Present perfect"
+msgstr ""
 
 #: src/components/marketing/language-day.ts
-msgctxt "fqtVVy"
+msgctxt "marketing.fqtVVy"
 msgid "Quick review"
-msgstr "간단 복습"
+msgstr ""
 
 #: src/components/marketing/language-day.ts
-msgctxt "0Cj-0J"
+msgctxt "marketing.0Cj-0J"
 msgid "Phrasal verbs"
-msgstr "Phrasal verbs"
+msgstr ""
 
 #: src/components/marketing/language-day.ts
-msgctxt "vuwclE"
+msgctxt "marketing.vuwclE"
 msgid "Pronunciation"
-msgstr "발음"
+msgstr ""
 
 #. A pronunciation topic for learners of English.
 #: src/components/marketing/language-day.ts
-msgctxt "8piu9j"
+msgctxt "marketing.8piu9j"
 msgid "Pronouncing “th”"
-msgstr "“th” 발음하기"
+msgstr ""
 
 #. An example goal's name. Use your language's name for Mexico City.
 #: src/components/marketing/language-day.ts
-msgctxt "3parBE"
+msgctxt "marketing.3parBE"
 msgid "Spanish for Mexico City"
-msgstr "멕시코시티 생활을 위한 스페인어"
+msgstr ""
 
 #. A topic for learning Spanish before moving to Mexico City.
 #: src/components/marketing/language-day.ts
-msgctxt "Yj0irn"
+msgctxt "marketing.Yj0irn"
 msgid "Renting an apartment"
-msgstr "아파트 구하기"
+msgstr ""
 
 #. A Spanish grammar topic: keep “ser” and “estar” in Spanish.
 #: src/components/marketing/language-day.ts
-msgctxt "vcjevI"
+msgctxt "marketing.vcjevI"
 msgid "Ser and estar"
-msgstr "ser와 estar"
+msgstr ""
 
 #. A Spanish grammar topic.
 #: src/components/marketing/language-day.ts
-msgctxt "bSmvQe"
+msgctxt "marketing.bSmvQe"
 msgid "The preterite"
-msgstr "단순과거"
+msgstr ""
 
 #. A pronunciation topic for learners of Spanish.
 #: src/components/marketing/language-day.ts
-msgctxt "O9dZ0A"
+msgctxt "marketing.O9dZ0A"
 msgid "Rolling the “rr”"
-msgstr "혀를 굴려 “rr” 발음하기"
+msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "5Cg5Gi"
+msgctxt "marketing.5Cg5Gi"
 msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons for each day."
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "Jhe6aS"
+msgctxt "marketing.Jhe6aS"
 msgid "Solutions: one plan for whatever you're learning | Zoonk"
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "IOzXX6"
+msgctxt "marketing.IOzXX6"
 msgid "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan."
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "CYVYoI"
+msgctxt "marketing.CYVYoI"
 msgid "Features: everything your study plan does for you | Zoonk"
 msgstr ""
 
 #. Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».
 #: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-page.tsx
-msgctxt "TqQBjR"
+msgctxt "marketing.TqQBjR"
 msgid "“{quote}”"
 msgstr ""
 
 #. An example goal; {goal} follows “I want to”.
 #: src/components/marketing/marketing-index.tsx
-msgctxt "24vLGy"
+msgctxt "marketing.24vLGy"
 msgid "I want to {goal}"
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "vP4ZDp"
+msgctxt "marketing.vP4ZDp"
 msgid "One plan for whatever you're learning."
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-page.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "asqGnV"
+msgctxt "marketing.asqGnV"
 msgid "Solutions"
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-page.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "ZXp0z1"
+msgctxt "marketing.ZXp0z1"
 msgid "Features"
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "DCFJPI"
+msgctxt "marketing.DCFJPI"
 msgid "Everything your plan does for you."
 msgstr ""
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "BIDEsL"
+msgctxt "marketing.BIDEsL"
 msgid "It's all built in. You say your goal, and these show up when you need them."
 msgstr ""
 
 #: src/components/marketing/marketing-menus.tsx
-msgctxt "5kB7t9"
+msgctxt "marketing.rbrahO"
+msgid "Close"
+msgstr ""
+
+#: src/components/marketing/marketing-menus.tsx
+msgctxt "marketing.5kB7t9"
 msgid "All solutions"
 msgstr ""
 
 #: src/components/marketing/marketing-menus.tsx
-msgctxt "6i7R4y"
+msgctxt "marketing.5Wwopw"
+msgid "Pricing"
+msgstr ""
+
+#: src/components/marketing/marketing-menus.tsx
+msgctxt "marketing.6i7R4y"
 msgid "All features"
 msgstr ""
 
+#: src/components/marketing/marketing-menus.tsx
+msgctxt "marketing.tKMlOc"
+msgid "Menu"
+msgstr ""
+
+#: src/components/marketing/marketing-menus.tsx
+msgctxt "marketing.R85gsW"
+msgid "Courses"
+msgstr ""
+
 #: src/components/marketing/marketing-names.ts
-msgctxt "YP4JKT"
+msgctxt "marketing.YP4JKT"
 msgid "What to study, and in what order"
 msgstr ""
 
 #. A page for people changing careers.
 #: src/components/marketing/marketing-names.ts
-msgctxt "Mn0Pmv"
+msgctxt "marketing.Mn0Pmv"
 msgid "Career change"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "g_bHnL"
+msgctxt "marketing.g_bHnL"
 msgid "A plan for each day until exam day"
 msgstr ""
 
 #. A page for people studying for an exam.
 #: src/components/marketing/marketing-names.ts
-msgctxt "7ZmhIH"
+msgctxt "marketing.7ZmhIH"
 msgid "Exam prep"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "GYargx"
+msgctxt "marketing.GYargx"
 msgid "Learn to find customers and grow an audience"
 msgstr ""
 
 #. A page for people learning to grow their own business.
 #: src/components/marketing/marketing-names.ts
-msgctxt "OZfvFN"
+msgctxt "marketing.OZfvFN"
 msgid "Grow your business"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "IbxORE"
+msgctxt "marketing.IbxORE"
 msgid "The language for the situations you'll be in"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "STxsc-"
+msgctxt "marketing.STxsc-"
 msgid "Language learning"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "Nkwf-6"
+msgctxt "marketing.Nkwf-6"
 msgid "A course from scratch, or a short answer"
 msgstr ""
 
 #. A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
-msgctxt "Icxn6f"
+msgctxt "marketing.Icxn6f"
 msgid "Any subject"
-msgstr "어떤 주제든"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "itZyVY"
+msgctxt "marketing.itZyVY"
 msgid "A plan from your own class material"
 msgstr ""
 
 #. A page for students in school or at university.
 #: src/components/marketing/marketing-names.ts
-msgctxt "AEVnV_"
+msgctxt "marketing.AEVnV_"
 msgid "School and college"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "FULV3_"
+msgctxt "marketing.FULV3_"
 msgid "I want a new career. I don't know what to study first."
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "x7U9z8"
+msgctxt "marketing.x7U9z8"
 msgid "So much to study. Where do I start?"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "nbh_ud"
+msgctxt "marketing.nbh_ud"
 msgid "I need customers, and I'm guessing at how to get them."
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "SYZQJ7"
+msgctxt "marketing.SYZQJ7"
 msgid "I know the words. Then someone talks to me."
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "Yewtr7"
+msgctxt "marketing.Yewtr7"
 msgid "I've always wanted to learn this. I never get past week one."
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "ELAIoZ"
+msgctxt "marketing.ELAIoZ"
 msgid "I'm lost in class and the exam is in two weeks."
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "wxncZC"
+msgctxt "marketing.wxncZC"
 msgid "One for each course or level you finish"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "XqEJxx"
-msgid "Ten questions and a rival to beat"
+msgctxt "marketing.lX2csU"
+msgid "Certificates"
 msgstr ""
 
-#. A page about the challenge at the end of each part of a plan.
 #: src/components/marketing/marketing-names.ts
-msgctxt "___zLu"
+msgctxt "marketing.c8Ff0b"
+msgid "A rival to beat every week"
+msgstr ""
+
+#. A page about the Trickster, a rival the learner fights every week, and the bigger fight at the end of each part of a plan.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.___zLu"
 msgid "Challenges"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "DZ-bDs"
+msgctxt "marketing.DZ-bDs"
 msgid "Talk through real situations, out loud"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "4e70Tf"
+msgctxt "marketing.4e70Tf"
 msgid "Conversation practice"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "P2D674"
+msgctxt "marketing.P2D674"
 msgid "A lesson or a chapter on one page"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "k8P63a"
+msgctxt "marketing.Z9Sg5E"
+msgid "Mind maps"
+msgstr ""
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.k8P63a"
 msgid "Every miss comes back until you get it right"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "98f6fh"
+msgctxt "marketing.98f6fh"
 msgid "Mistake review"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "ha-HDX"
+msgctxt "marketing.ha-HDX"
 msgid "The real exam's sections and clock"
 msgstr ""
 
+#. The page's name, as people search for it: full practice exams timed like the real one.
 #: src/components/marketing/marketing-names.ts
-msgctxt "V0kk6W"
+#: src/components/marketing/scenes/mock-scenes.tsx
+msgctxt "marketing.zP4GPk"
+msgid "Mock exams"
+msgstr ""
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.V0kk6W"
 msgid "Ask about the question you're on"
 msgstr ""
 
 #. The page's name, as people search for it: help you can ask for while studying.
 #: src/components/marketing/marketing-names.ts
-msgctxt "dMsWDu"
+msgctxt "marketing.dMsWDu"
 msgid "Personal tutor"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "O5HcCp"
+msgctxt "marketing.O5HcCp"
 msgid "A few minutes, something to do on each screen"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "KML7BU"
+msgctxt "marketing.KML7BU"
 msgid "Short lessons"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "VfZo1_"
+msgctxt "marketing.VfZo1_"
 msgid "A short test finds what you already know"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "8XvM0A"
+msgctxt "marketing.8XvM0A"
 msgid "Skip what you know"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "Ly3TuP"
+msgctxt "marketing.Ly3TuP"
 msgid "What you learned returns before you forget it"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "BJMOQa"
+msgctxt "marketing.BJMOQa"
 msgid "Spaced review"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "qpqnN_"
+msgctxt "marketing.qpqnN_"
 msgid "Fits your time, moves when you miss a day"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "XrXXG_"
+msgctxt "marketing.XrXXG_"
 msgid "Study plan"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "Pfm0-1"
+msgctxt "marketing.Pfm0-1"
 msgid "An email at the time you pick"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "EFMOX7"
+msgctxt "marketing.EFMOX7"
 msgid "Study reminders"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "gWwFaH"
+msgctxt "marketing.gWwFaH"
 msgid "Your essay scored by the exam's own criteria"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "l0yVcH"
+msgctxt "marketing.l0yVcH"
 msgid "Writing feedback"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "L5Z0zk"
+msgctxt "marketing.L5Z0zk"
 msgid "A plan built from your PDF, notes or syllabus"
 msgstr ""
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "b9h2qd"
+msgctxt "marketing.b9h2qd"
 msgid "Your own material"
 msgstr ""
 
 #. A group of features used to get ready for an exam or a real conversation.
 #: src/components/marketing/marketing-names.ts
-msgctxt "-hEYay"
+msgctxt "marketing.-hEYay"
 msgid "Before the real thing"
 msgstr ""
 
 #. A group of features used each day.
 #: src/components/marketing/marketing-names.ts
-msgctxt "1ooK0d"
+msgctxt "marketing.1ooK0d"
 msgid "Every day"
 msgstr ""
 
 #. A group of features that help you remember what you learned.
 #: src/components/marketing/marketing-names.ts
-msgctxt "4CyG-X"
+msgctxt "marketing.4CyG-X"
 msgid "So it sticks"
 msgstr ""
 
 #: src/components/marketing/marketing-page.tsx
-msgctxt "g6SgtC"
+msgctxt "marketing.g6SgtC"
 msgid "Breadcrumb"
 msgstr ""
 
 #: src/components/marketing/marketing-page.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "iES0bT"
+msgctxt "marketing.npIkqE"
+msgid "Start free, no account needed."
+msgstr ""
+
+#: src/components/marketing/marketing-page.tsx
+msgctxt "marketing.AaFZIp"
+msgid "What's your goal?"
+msgstr ""
+
+#: src/components/marketing/marketing-page.tsx
+msgctxt "marketing.iES0bT"
 msgid "See prices"
-msgstr "요금 보기"
+msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "7458E0"
+msgctxt "marketing.7458E0"
 msgid "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "pZhSeQ"
+msgctxt "marketing.pZhSeQ"
 msgid "One list, in the order the job needs it."
 msgstr ""
 
@@ -3206,44 +3277,44 @@ msgstr ""
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/pages/spaced-review.tsx
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "YMmsbT"
+msgctxt "marketing.YMmsbT"
 msgid "How the study plan works"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "HkD-vD"
+msgctxt "marketing.HkD-vD"
 msgid "Every course says it's the one to start with."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "VGCf5R"
+msgctxt "marketing.VGCf5R"
 msgid "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "ucXduQ"
+msgctxt "marketing.ucXduQ"
 msgid "Skip what you already know."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "CEo09M"
+msgctxt "marketing.CEo09M"
 msgid "How the short test works"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "w1Lbn6"
+msgctxt "marketing.w1Lbn6"
 msgid "I already know some of this. I don't want to start over."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "ovPbhc"
+msgctxt "marketing.ovPbhc"
 msgid "Pick the minutes you have each day. Lessons take a few minutes each, and a missed day moves what's left forward instead of piling up."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "xhLMoU"
+msgctxt "marketing.xhLMoU"
 msgid "A few minutes a day, around the job you have."
 msgstr ""
 
@@ -3251,115 +3322,114 @@ msgstr ""
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/learn-anything.tsx
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "Z1_U50"
+msgctxt "marketing.Z1_U50"
 msgid "How short lessons work"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "qVem67"
+msgctxt "marketing.qVem67"
 msgid "I have a job. I can't study for hours."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "iLsnHh"
+msgctxt "marketing.iLsnHh"
 msgid "Finish a course and you earn a certificate to share with a link or add to LinkedIn. It shows what you studied, and it isn't a degree or an official exam result."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "4vMpIK"
+msgctxt "marketing.4vMpIK"
 msgid "A certificate for each course you finish."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "zXUP4T"
+msgctxt "marketing.zXUP4T"
 msgid "How certificates work"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "hMJieG"
+msgctxt "marketing.hMJieG"
 msgid "I need something to show for it."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "wmVPvh"
+msgctxt "marketing.wmVPvh"
 msgid "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and fits your study around the time you have. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "pOr9Pe"
+msgctxt "marketing.pOr9Pe"
 msgid "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "ljnXz0"
+msgctxt "marketing.ljnXz0"
 msgid "Career change: what the job asks for, in order."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "GZLc4o"
+msgctxt "marketing.GZLc4o"
 msgid "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "Ic_COk"
+msgctxt "marketing.Ic_COk"
 msgid "Which careers can I plan for?"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "aJ42tI"
+msgctxt "marketing.aJ42tI"
 msgid "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "f_byvp"
+msgctxt "marketing.f_byvp"
 msgid "Will this get me a job?"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "ZQlfw9"
+msgctxt "marketing.ZQlfw9"
 msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "VFDRxL"
+msgctxt "marketing.VFDRxL"
 msgid "Is it free?"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "dDIaIs"
+msgctxt "marketing.dDIaIs"
 msgid "Everything your career plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "BRfbGK"
+msgctxt "marketing.BRfbGK"
 msgid "Career change: a study plan for the job you want | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "QJuGe7"
+msgctxt "marketing.QJuGe7"
 msgid "Each certificate has its own page that anyone with the link can open."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Zy2K9h"
+msgctxt "marketing.Zy2K9h"
 msgid "A certificate with its own link."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "kykwpH"
+msgctxt "marketing.kykwpH"
 msgid "Nobody believes I studied."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "MfyFyT"
+msgctxt "marketing.MfyFyT"
 msgid "Language certificates follow the CEFR scale, from A1 to C2."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "f57vEX"
+msgctxt "marketing.f57vEX"
 msgid "Language levels employers know."
 msgstr ""
 
@@ -3367,160 +3437,189 @@ msgstr ""
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "P7EumW"
+msgctxt "marketing.P7EumW"
 msgid "How language learning works"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "lg-23G"
+msgctxt "marketing.lg-23G"
 msgid "I want my level in words people understand."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Qx0khK"
+msgctxt "marketing.Qx0khK"
 msgid "The certificate comes when you finish, so it says you did the whole thing."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Ab961U"
+msgctxt "marketing.Ab961U"
 msgid "Earned at the end of the course."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "hZFUS4"
+msgctxt "marketing.hZFUS4"
 msgid "How a career plan works"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "N1KBHo"
+msgctxt "marketing.N1KBHo"
 msgid "Starting a course proves nothing."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "dRo_Ae"
-msgid "Each part of a course ends with a challenge you have to win."
+msgctxt "marketing.qTC_t3"
+msgid "Each part of a course ends with a bigger challenge, and you have to win it."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "k9iVOL"
+msgctxt "marketing.k9iVOL"
 msgid "Each part ends with a challenge."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "WPCluM"
+msgctxt "marketing.WPCluM"
 msgid "How challenges work"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Awqmzk"
+msgctxt "marketing.Awqmzk"
 msgid "Anyone can click through a course."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "8onUrF"
+msgctxt "marketing.8onUrF"
 msgid "Finish a course or a language level on Zoonk and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "OylSjS"
+msgctxt "marketing.OylSjS"
 msgid "Finish a course or a language level and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "5fYqGL"
+msgctxt "marketing.5fYqGL"
 msgid "I learned it, and I have nothing to show for it."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "L3HTxE"
+msgctxt "marketing.L3HTxE"
 msgid "Certificates for each course and level you finish."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "ftCHLv"
+msgctxt "marketing.ftCHLv"
 msgid "You earn them on every plan. Opening them to share comes with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "TjL9EE"
+msgctxt "marketing.TjL9EE"
 msgid "Are certificates free?"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "zeNCJH"
+msgctxt "marketing.zeNCJH"
 msgid "No. It shows what you finished on Zoonk. It isn't an official exam result or a degree."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "a8JfNy"
+msgctxt "marketing.a8JfNy"
 msgid "Is it an official certificate?"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "FLmT4l"
+msgctxt "marketing.FLmT4l"
 msgid "Yes. Each certificate has a button to add it to your LinkedIn profile."
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Tr436Y"
+msgctxt "marketing.Tr436Y"
 msgid "Can I add it to LinkedIn?"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "MYBM9e"
+msgctxt "marketing.MYBM9e"
 msgid "What certificates work with"
 msgstr ""
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "Quq4lj"
+msgctxt "marketing.Quq4lj"
 msgid "Certificates for each course and level you finish | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "16uYtV"
-msgid "The questions cover the part you just finished. Get seven of ten right to win. Lose, and you can ask for a rematch."
+msgctxt "marketing.T7yTZJ"
+msgid "Each week brings five questions on what you studied, against a rival. Get four right to win."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "jZuThA"
-msgid "Ten questions, and a rival to beat."
+msgctxt "marketing.8t8mHI"
+msgid "A short challenge every week."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "WUMA-H"
+msgctxt "marketing.WUMA-H"
 msgid "Quizzes are too easy to count."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "wj66UG"
-msgid "In a language plan, each challenge is a call where you use what the part taught."
+msgctxt "marketing.JSxZl4"
+msgid "When you finish a part of your plan, the challenge that week is ten questions on all of it. Get seven right to win."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "tpcsqy"
-msgid "In a language, the challenge is a conversation."
+msgctxt "marketing.DH045a"
+msgid "A bigger one at the end of each part."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-#: src/components/marketing/pages/language-learning.tsx
-msgctxt "gSY8sY"
-msgid "How conversation practice works"
+msgctxt "marketing.AhrMIM"
+msgid "One quiz doesn't tell me I know the whole chapter."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "UJEjqH"
-msgid "Grammar quizzes don't prove I can speak."
+msgctxt "marketing.QDe9Gu"
+msgid "A win pays a prize. A loss keeps every point you earned, and you can try again the same week."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "RgveQE"
+msgctxt "marketing.Y0uGC2"
+msgid "Lose, and keep what you earned."
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.5MgNDo"
+msgid "If I lose, the week was for nothing."
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.7m6yfO"
+msgid "Light acts like both"
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Oni5FY"
+msgid "Wave or particle"
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.12kHHu"
+msgid "Position and speed, never both exactly"
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.i5Vwjc"
+msgid "Uncertainty"
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.RgveQE"
 msgid "What you learned comes back in your days, a little before you'd forget it."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "7Fcuy0"
+msgctxt "marketing.7Fcuy0"
 msgid "And it keeps coming back after you win."
 msgstr ""
 
@@ -3529,115 +3628,119 @@ msgstr ""
 #: src/components/marketing/pages/language-learning.tsx
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "heDNJ4"
+msgctxt "marketing.heDNJ4"
 msgid "How spaced review works"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "MaHEFr"
+msgctxt "marketing.MaHEFr"
 msgid "I win, then forget it a month later."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "Q36hkD"
-msgid "Finish every part of a course and you earn a certificate for it."
+msgctxt "marketing.R4sZth"
+msgid "Every Zoonk plan has a challenge each week: five questions against a rival, four to win, and ten at the end of each part of your plan. Lose, and try again the same week. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "qh7UsN"
-msgid "Finish the course, earn a certificate."
+msgctxt "marketing.1iO81l"
+msgid "Every week, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "0c2H1s"
-msgid "I want something to show at the end."
+msgctxt "marketing.xl7yfA"
+msgid "I study all week and can't tell if it stuck."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "7onfcJ"
-msgid "Each part of your Zoonk plan ends with a challenge: ten questions against a rival, seven to win, and a rematch if you lose. Part of every plan. Start free."
+msgctxt "marketing.Y3fHsk"
+msgid "A challenge every week, against a rival."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "y3dCSY"
-msgid "Each part of your plan ends with ten questions against a rival. Get seven right to win. Lose, and you can ask for a rematch."
+msgctxt "marketing.uCVFSl"
+msgid "One a week. In a week when a part of your plan ends, the bigger challenge takes its place."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-#: src/components/marketing/pages/learn-anything.tsx
-msgctxt "V5N500"
-msgid "I finish a chapter and can't tell if I learned it."
+msgctxt "marketing.6Pg-V1"
+msgid "How often is there a challenge?"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "AOR51R"
-msgid "Challenges at the end of each part of your plan."
-msgstr ""
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "5C6Jbo"
+msgctxt "marketing.5C6Jbo"
 msgid "Someone who'd like you to lose. You'll meet them in your first challenge."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "dZ-ksf"
+msgctxt "marketing.dZ-ksf"
 msgid "Who is the rival?"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "HJRd-h"
-msgid "Ask for a rematch whenever you're ready."
+msgctxt "marketing.deHnGG"
+msgid "You keep the points you earned, and you can try again the same week."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "Rvb4YK"
+msgctxt "marketing.Rvb4YK"
 msgid "What if I lose?"
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.rmwslL"
+msgid "Yes, the same challenge each week, on what you studied. Once your speaking reaches A2, a subscription adds a conversation each week, as a lesson of its own."
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.B38zB5"
+msgid "Do language plans have challenges?"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "cOipBA"
+msgctxt "marketing.cOipBA"
 msgid "Yes. They're part of every plan."
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "aC5yo4"
+msgctxt "marketing.aC5yo4"
 msgid "Are challenges free?"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "Ia08Co"
+msgctxt "marketing.Ia08Co"
 msgid "What challenges work with"
 msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "tlAnam"
+msgctxt "marketing.tlAnam"
 msgid "Challenges: find out if you learned it | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "XtgFjz"
+msgctxt "marketing.XtgFjz"
 msgid "You speak and they answer. Each call has goals to reach, like asking about the deposit, and you can ask for help mid-sentence."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "3R-tjj"
+msgctxt "marketing.3R-tjj"
 msgid "Talk out loud with a character."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "VTE2aR"
+msgctxt "marketing.VTE2aR"
 msgid "Apps never make me actually talk."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "AdxgW6"
+msgctxt "marketing.AdxgW6"
 msgid "After the call you see what you said well and the words to practice saying, with your slips marked."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "UGylmx"
+msgctxt "marketing.UGylmx"
 msgid "Hear what to work on."
 msgstr ""
 
@@ -3649,3128 +3752,3329 @@ msgstr ""
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/pages/spaced-review.tsx
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "Lg1SxX"
+msgctxt "marketing.Lg1SxX"
 msgid "How mistake review works"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "w-yjkt"
+msgctxt "marketing.w-yjkt"
 msgid "I don't know how I sound."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "EXPqjk"
+msgctxt "marketing.EXPqjk"
 msgid "The situations come from why you're learning, so you practice the conversations you'll have."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "oC8n7N"
+msgctxt "marketing.oC8n7N"
 msgid "Calls that follow your plan."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "FnlKUA"
+msgctxt "marketing.FnlKUA"
 msgid "I practice phrases I'll never need."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "Etu-JC"
+msgctxt "marketing.Etu-JC"
 msgid "Speaking tasks follow the Cambridge, DELE, DELF and Goethe formats, and IELTS and TOEFL practice gives you an estimated band. Speaking practice for exams comes with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "Wxcseo"
+msgctxt "marketing.Wxcseo"
 msgid "Practice your exam's speaking tasks."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "yJmokR"
+msgctxt "marketing.yJmokR"
 msgid "I have a speaking exam coming up."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "I9W5ti"
+msgctxt "marketing.I9W5ti"
 msgid "Talk out loud with a character in the situation you'll face, with goals for the call, phrases to use and help mid-sentence. Part of every Zoonk language plan. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "fVGagv"
+msgctxt "marketing.fVGagv"
 msgid "Talk out loud with a character in the situation you'll face. You see what the call is for and phrases to use, and you can ask for help mid-sentence."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "eMtbQ_"
+msgctxt "marketing.eMtbQ_"
 msgid "I freeze when I have to speak."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "ALkj8m"
+msgctxt "marketing.ALkj8m"
 msgid "Conversation practice, out loud, before the real one."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "Q8mlvN"
+msgctxt "marketing.Q8mlvN"
 msgid "Any language your plan teaches."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "E-fkP4"
+msgctxt "marketing.E-fkP4"
 msgid "Which languages can I practice?"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "b1avz8"
+msgctxt "marketing.b1avz8"
 msgid "A free account includes a couple of minutes of conversation a day. Longer conversations come with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "G3U7YU"
+msgctxt "marketing.G3U7YU"
 msgid "Is conversation practice free?"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "XgvP-C"
+msgctxt "marketing.XgvP-C"
 msgid "Yes. You can type in any conversation."
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "cNW_xu"
+msgctxt "marketing.cNW_xu"
 msgid "Can I type instead of speaking?"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "1t2yMb"
+msgctxt "marketing.1t2yMb"
 msgid "What conversation practice works with"
 msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "dDDp0-"
+msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "ZqeuzB"
+msgctxt "marketing.ZqeuzB"
 msgid "Each day is a short list: what's new, what to review and what to practice, with the minutes each one takes. Miss a day and what's left comes first tomorrow."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "N8Vog2"
+msgctxt "marketing.N8Vog2"
 msgid "Open it and today is already planned."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "4wSeku"
+msgctxt "marketing.4wSeku"
 msgid "I never know what to study today."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "cGx_ep"
+msgctxt "marketing.cGx_ep"
 msgid "We read the exam's official documents for its subjects, format, dates and scoring. A short test at the start finds what to study most, and it never removes a subject."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "4moZky"
+msgctxt "marketing.4moZky"
 msgid "Your plan follows the exam, subject by subject."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "uTJDmS"
+msgctxt "marketing.uTJDmS"
 msgid "I study what I like, not what's on the exam."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "qDh31u"
+msgctxt "marketing.qDh31u"
 msgid "A wrong answer is saved with the reason you missed it. It returns another day and leaves only when you answer it right."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "Aucs1F"
+msgctxt "marketing.Aucs1F"
 msgid "Every miss comes back until you get it right."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "bjkCLb"
+msgctxt "marketing.bjkCLb"
 msgid "I keep missing the same kind of question."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "KzBn9e"
+msgctxt "marketing.KzBn9e"
 msgid "The same sections and the same clock. You get an estimated score range, section by section, and your plan moves what you missed sooner."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "UwL_EU"
+msgctxt "marketing.UwL_EU"
 msgid "Sit a practice exam timed like the real one."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "zxXVM9"
+msgctxt "marketing.zxXVM9"
 msgid "How mock exams work"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "xr8An0"
+msgctxt "marketing.xr8An0"
 msgid "I have no idea if I'm ready."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "QEfYld"
+msgctxt "marketing.QEfYld"
 msgid "Tell Zoonk your exam and its date. It splits everything on the exam into a study plan for each day, brings your mistakes back and times practice exams like the real one. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "zpZ6q_"
+msgctxt "marketing.zpZ6q_"
 msgid "Tell us the exam and the date. We split everything on it into a plan for each day, sized to the time you have."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "K9LfnT"
+msgctxt "marketing.K9LfnT"
 msgid "Exam prep, one planned day at a time."
 msgstr ""
 
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "KGy1QY"
+msgctxt "marketing.KGy1QY"
 msgid "Any exam, such as {exams}. We read the exam's official documents to get its subjects, format and dates. If we can't find them, you can upload the syllabus or the guide you study from."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "m8yux8"
+msgctxt "marketing.m8yux8"
 msgid "Which exams can I study for?"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "LANgpN"
+msgctxt "marketing.LANgpN"
 msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Practice exams timed like the real one come with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "rhEUIL"
+msgctxt "marketing.rhEUIL"
 msgid "Is exam prep free?"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "izUP5r"
+msgctxt "marketing.izUP5r"
 msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "W6NeCO"
+msgctxt "marketing.W6NeCO"
 msgid "Is the estimated score my real score?"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "lzEgh_"
+msgctxt "marketing.lzEgh_"
 msgid "What's left comes first the next day. If you fall behind, we ask whether to add time or keep your time, and show what changes before you choose."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "Jd18jf"
+msgctxt "marketing.Jd18jf"
 msgid "What if I miss a day?"
-msgstr "하루 공부를 못 하면 어떻게 되나요?"
+msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "MfErSn"
+msgctxt "marketing.MfErSn"
 msgid "You write it and we score it by the exam's own criteria, with a comment on each and the language errors marked. You can rewrite it and see what changed."
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "dhVeYi"
+msgctxt "marketing.dhVeYi"
 msgid "What if my exam has an essay?"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "3ZIS9f"
+msgctxt "marketing.3ZIS9f"
 msgid "Everything your exam plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "8493zM"
+msgctxt "marketing.8493zM"
 msgid "Exam prep: a study plan for each day until your exam | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "x79zIN"
+msgctxt "marketing.x79zIN"
 msgid "Your goal becomes parts, each with its lessons: who your customers are, where they look, what to offer them and how to ask for the sale."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "JoTXm7"
+msgctxt "marketing.JoTXm7"
 msgid "What your next step takes, in order."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "cDXpA4"
+msgctxt "marketing.cDXpA4"
 msgid "I don't know what I don't know."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "1o0vlm"
+msgctxt "marketing.1o0vlm"
 msgid "Each lesson takes a few minutes and has something to do on every screen, so you can study between customers."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "H_fwe2"
+msgctxt "marketing.H_fwe2"
 msgid "Lessons that fit between everything else."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "HOS1lh"
+msgctxt "marketing.HOS1lh"
 msgid "Running the business takes my whole day."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "Vbgq2z"
+msgctxt "marketing.Vbgq2z"
 msgid "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "Qpv9E_"
+msgctxt "marketing.Qpv9E_"
 msgid "Ask about the question you're on."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "XCjfDO"
+msgctxt "marketing.XCjfDO"
 msgid "How asking works"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "8IDFsP"
+msgctxt "marketing.8IDFsP"
 msgid "Courses never talk about a business like mine."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "Xws8Wa"
+msgctxt "marketing.Xws8Wa"
 msgid "Who your first customers are"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "Y0m09j"
+msgctxt "marketing.Y0m09j"
 msgid "Where they already look"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "bGqTr9"
+msgctxt "marketing.bGqTr9"
 msgid "Your first offer"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "xX1l8l"
+msgctxt "marketing.xX1l8l"
 msgid "What you learned comes back in your day a little before you'd forget it, so it's there when you need it."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "34zSoU"
+msgctxt "marketing.34zSoU"
 msgid "It comes back before you forget it."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "yekpoN"
+msgctxt "marketing.yekpoN"
 msgid "I read a book about sales and forgot it in a week."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "h_my5A"
+msgctxt "marketing.h_my5A"
 msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes, a few minutes a day. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "OEWsWS"
+msgctxt "marketing.OEWsWS"
 msgid "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "coJ9cG"
+msgctxt "marketing.coJ9cG"
 msgid "Grow your business: learn what each step takes."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "dokj4j"
+msgctxt "marketing.dokj4j"
 msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "ibqGzZ"
+msgctxt "marketing.ibqGzZ"
 msgid "Will this get me customers?"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "2f1vQA"
+msgctxt "marketing.2f1vQA"
 msgid "Finding customers, building an audience, selling, pricing, writing for your website, running the numbers. Tell us your next step and the plan follows it."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "OGxMzC"
+msgctxt "marketing.OGxMzC"
 msgid "What can I learn?"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "oSzzAo"
+msgctxt "marketing.oSzzAo"
 msgid "You start free, no account needed, and a free account gives you {count} lessons a month."
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "mjIrHi"
+msgctxt "marketing.mjIrHi"
 msgid "Everything your business plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "-hU_Y4"
+msgctxt "marketing.-hU_Y4"
 msgid "Grow your business: learn what your next step takes | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "cbELEM"
+msgctxt "marketing.cbELEM"
 msgid "Moving for a new life? You learn to rent an apartment and the grammar it needs before the names of zoo animals. A short test finds your level, so you skip what you know."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "UOfYXg"
+msgctxt "marketing.UOfYXg"
 msgid "Your plan starts from why you're learning."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "sTO1kO"
+msgctxt "marketing.sTO1kO"
 msgid "I learn words I'll never use."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "5VGsNf"
+msgctxt "marketing.5VGsNf"
 msgid "Talk out loud with a character who plays the landlord, the interviewer or the waiter. You see what the call is for and phrases you can use, and you can ask for help mid-sentence."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "NQ7-v1"
+msgctxt "marketing.NQ7-v1"
 msgid "Practice the conversation before you have it."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "QR7oDe"
+msgctxt "marketing.gSY8sY"
+msgid "How conversation practice works"
+msgstr ""
+
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.QR7oDe"
 msgid "Type or say a sentence and we mark the exact word. When the same slip keeps coming back, we show you its rule and give you practice on it."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "Oa5tMe"
+msgctxt "marketing.Oa5tMe"
 msgid "See the slip, and the rule behind it."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "xoRXwJ"
+msgctxt "marketing.xoRXwJ"
 msgid "Nobody tells me what I'm getting wrong."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "qmagDN"
+msgctxt "marketing.qmagDN"
 msgid "Get one right and it returns in days, then weeks, then months. Miss it and it's back sooner."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "XPbZvM"
+msgctxt "marketing.XPbZvM"
 msgid "Words come back right before you'd forget them."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "aanQvL"
+msgctxt "marketing.aanQvL"
 msgid "I learn it on Monday. By Friday it's gone."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "wJkAon"
+msgctxt "marketing.wJkAon"
 msgid "Tell Zoonk why you're learning a language. It builds a plan around the situations you'll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "8LU3Ga"
+msgctxt "marketing.8LU3Ga"
 msgid "Tell us why you're learning: a move, a job, a trip, an exam. Your plan is built around the situations you'll be in, and you practice them out loud."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "fDPiHF"
+msgctxt "marketing.fDPiHF"
 msgid "Language learning for the conversations you'll have."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "qI1sAK"
+msgctxt "marketing.qI1sAK"
 msgid "No. You can type in any conversation, and you choose what your plan practices: listening, speaking, writing and new words."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "6wzaKM"
+msgctxt "marketing.6wzaKM"
 msgid "Do I have to speak out loud?"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "hNbxU1"
+msgctxt "marketing.hNbxU1"
 msgid "No. A short test at the start finds your level, and you can test out of any part of your plan you already know."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "LtFeZf"
+msgctxt "marketing.LtFeZf"
 msgid "I'm not a beginner. Do I start from zero?"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "abmgX1"
+msgctxt "marketing.abmgX1"
 msgid "Yes. Speaking tasks follow the formats of the Cambridge, DELE, DELF and Goethe exams, and IELTS and TOEFL speaking practice gives you an estimated band. Speaking practice for exams comes with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "w8hVIc"
+msgctxt "marketing.w8hVIc"
 msgid "Can it prepare me for a language exam?"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "hdlnfo"
+msgctxt "marketing.hdlnfo"
 msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "mxqHJ3"
+msgctxt "marketing.mxqHJ3"
 msgid "Do I get a certificate?"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "uNB1Et"
+msgctxt "marketing.uNB1Et"
 msgid "Everything your language plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "F6g4Rs"
+msgctxt "marketing.F6g4Rs"
 msgid "Language learning for real conversations | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "IjxZvw"
+msgctxt "marketing.IjxZvw"
 msgid "We lay the subject out from its first idea, in chapters of short lessons, at the minutes a day you pick."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "Ife8UE"
+msgctxt "marketing.Ife8UE"
 msgid "A course from scratch, chapter by chapter."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "D7eGer"
+msgctxt "marketing.D7eGer"
 msgid "I don't know where to begin."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "MjTibg"
+msgctxt "marketing.MjTibg"
 msgid "Each lesson takes a few minutes and asks something of you on every screen, so you're doing, not watching."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "c5qiy3"
+msgctxt "marketing.c5qiy3"
 msgid "Lessons of a few minutes, with something to do."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "NmCtqQ"
+msgctxt "marketing.NmCtqQ"
 msgid "Long videos put me to sleep."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "3BaCc8"
+msgctxt "marketing.3BaCc8"
 msgid "Not every question needs a course. Ask one and get a short explanation you can read in about five minutes."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "EXONgH"
+msgctxt "marketing.EXONgH"
 msgid "Or ask one question, and read the answer in five."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "v_JBL8"
+msgctxt "marketing.v_JBL8"
 msgid "Sometimes I only want to understand one thing."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "l29tCd"
-msgid "Each part of your plan ends with a challenge of ten questions against a rival. Win and you know it stuck; lose and you can ask for a rematch."
+msgctxt "marketing.PwTLqa"
+msgid "Each week brings a short challenge against a rival on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again the same week."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "UJndtV"
-msgid "End each part with a challenge."
+msgctxt "marketing.h6l4tR"
+msgid "A rival to beat every week."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "zuiPiy"
+msgctxt "marketing.V5N500"
+msgid "I finish a chapter and can't tell if I learned it."
+msgstr ""
+
+#: src/components/marketing/pages/learn-anything.tsx
+msgctxt "marketing.zuiPiy"
 msgid "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes a day, or a short answer you can read in five. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "F_PbcG"
+msgctxt "marketing.F_PbcG"
 msgid "Tell us what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "52x0gK"
+msgctxt "marketing.52x0gK"
 msgid "Learn any subject, a few minutes a day."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "13hsS4"
+msgctxt "marketing.13hsS4"
 msgid "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "bmRvt1"
+msgctxt "marketing.bmRvt1"
 msgid "You pick the minutes a day. Each lesson takes a few minutes."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "bv9ADF"
+msgctxt "marketing.bv9ADF"
 msgid "How much time does it take?"
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "VOtC_z"
+msgctxt "marketing.VOtC_z"
 msgid "Yes. A free account can have {goals} goals at once and {lessons} lessons a month."
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "86dSsf"
+msgctxt "marketing.86dSsf"
 msgid "Can I learn more than one thing for free?"
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "WfXgzR"
+msgctxt "marketing.WfXgzR"
 msgid "Everything your plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "saU1nt"
+msgctxt "marketing.saU1nt"
 msgid "Learn anything: a course from scratch, a few minutes a day | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "xHWwUi"
+msgctxt "marketing.xHWwUi"
 msgid "A mind map puts the main idea in the middle and branches out to its parts, so you see the shape before the details."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "6mW6Tr"
+msgctxt "marketing.6mW6Tr"
 msgid "The idea first, then its parts."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "Gj9Oca"
+msgctxt "marketing.Gj9Oca"
 msgid "My notes are a list, not a picture."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "JmlSKI"
+msgctxt "marketing.JmlSKI"
 msgid "A chapter's mind map joins its lessons, so you see how they connect."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "nuG70K"
+msgctxt "marketing.nuG70K"
 msgid "A map for each chapter too."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "zMcIg4"
+msgctxt "marketing.zMcIg4"
 msgid "I lose track of the whole course."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "8t2sDR"
+msgctxt "marketing.8t2sDR"
 msgid "Open a map to go over a lesson fast. Reviews in your day bring back what you're about to forget."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "R5AHr0"
+msgctxt "marketing.R5AHr0"
 msgid "A page to look over, and reviews to go with it."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "q1_3k1"
+msgctxt "marketing.q1_3k1"
 msgid "Before a test I don't know what to look over."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "01MXOU"
+msgctxt "marketing.01MXOU"
 msgid "Ask about any part you don't follow. The answer starts from the lesson you're on."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "arrFHN"
+msgctxt "marketing.arrFHN"
 msgid "Ask about the part that doesn't click."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "XjWoqR"
+msgctxt "marketing.XjWoqR"
 msgid "One branch makes no sense to me."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "NO4E4O"
+msgctxt "marketing.NO4E4O"
 msgid "Every Zoonk lesson and chapter has a mind map: the big idea in the middle and its parts around it, on one page. Part of every study plan. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "Kc2OLj"
+msgctxt "marketing.Kc2OLj"
 msgid "Each lesson and each chapter has a mind map: the big idea in the middle and its parts around it, on one page."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "fTAgYh"
+msgctxt "marketing.fTAgYh"
 msgid "I can't see how it all fits together."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "IwilAx"
+msgctxt "marketing.IwilAx"
 msgid "Mind maps of every lesson and chapter."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "nhE-sQ"
+msgctxt "marketing.nhE-sQ"
 msgid "Each lesson and each chapter has one. Open it from the lesson or the chapter."
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "C0Fat3"
+msgctxt "marketing.C0Fat3"
 msgid "Where do I find a mind map?"
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "SHYz4c"
+msgctxt "marketing.SHYz4c"
 msgid "Are mind maps free?"
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "IbT_IE"
+msgctxt "marketing.IbT_IE"
 msgid "What mind maps work with"
 msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "D9pkSZ"
+msgctxt "marketing.D9pkSZ"
 msgid "Mind maps of every lesson and chapter | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "ZhdK2N"
+msgctxt "marketing.ZhdK2N"
 msgid "The question, your answer and the right one go into your notebook with a one-line reason. There's nothing to copy down."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "pXHgHR"
+msgctxt "marketing.pXHgHR"
 msgid "A miss is saved the moment it happens."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "PvmcBt"
+msgctxt "marketing.PvmcBt"
 msgid "I get it wrong, read the answer and move on."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "3x1gDp"
+msgctxt "marketing.3x1gDp"
 msgid "Didn't know it, misread it, fell for a trap, ran out of time or guessed. Each kind of miss gets its own practice: a gap is taught again first, and a trap asks you to find it before you answer."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "a4U5UE"
+msgctxt "marketing.a4U5UE"
 msgid "We work out why you missed it."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "7EsoLU"
+msgctxt "marketing.7EsoLU"
 msgid "I don't know why I keep missing these."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "8uZF7w"
+msgctxt "marketing.8uZF7w"
 msgid "Your mistakes show up in your day as a short practice. A right answer on a later day fixes one, and it leaves your notebook."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "3vKWs5"
+msgctxt "marketing.3vKWs5"
 msgid "It comes back on its own, another day."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "irxIuI"
+msgctxt "marketing.irxIuI"
 msgid "I'll review it later. I never do."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "XUH3li"
+msgctxt "marketing.XUH3li"
 msgid "When your slips share a rule, we name the rule, show it and build practice around it. A typo is set aside as a typo."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "gGZACV"
+msgctxt "marketing.gGZACV"
 msgid "In a language, we find the pattern."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "FxicCO"
+msgctxt "marketing.FxicCO"
 msgid "My mistakes are always the same grammar."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "7mBtU2"
+msgctxt "marketing.7mBtU2"
 msgid "Zoonk saves every question you miss, works out why you missed it and brings it back another day until you get it right. Part of every study plan. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "sxYU17"
+msgctxt "marketing.sxYU17"
 msgid "We save each question you miss, work out why you missed it and bring it back another day. It leaves your notebook only when you answer it right."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "0mzj7t"
+msgctxt "marketing.0mzj7t"
 msgid "I keep making the same mistake."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "KkekIS"
+msgctxt "marketing.KkekIS"
 msgid "Review each mistake until it's fixed."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "iD6hMA"
+msgctxt "marketing.iD6hMA"
 msgid "When you answer it right on a later day. The same day doesn't count, because we want to know it stuck."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "O6b_lt"
+msgctxt "marketing.O6b_lt"
 msgid "When does a mistake count as fixed?"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "SEF7U8"
+msgctxt "marketing.SEF7U8"
 msgid "Yes: wrong answers in lessons, in practice and on practice exams all go to your notebook."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "7A2ReB"
+msgctxt "marketing.7A2ReB"
 msgid "Does every wrong answer get saved?"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "YzrlKQ"
+msgctxt "marketing.YzrlKQ"
 msgid "No. It's saved when you check your answer, and it comes back in your day on its own. You can also open your notebook and practice whenever you want."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "v4X0MD"
+msgctxt "marketing.v4X0MD"
 msgid "Do I have to do anything to save a mistake?"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "_uVLLT"
+msgctxt "marketing._uVLLT"
 msgid "Yes. It's part of every plan."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "Lxq0OB"
+msgctxt "marketing.Lxq0OB"
 msgid "Is mistake review free?"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "-QvBMT"
+msgctxt "marketing.-QvBMT"
 msgid "Where your mistakes come from, and where they go"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "veGOeC"
+msgctxt "marketing.veGOeC"
 msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "nmaLBw"
+msgctxt "marketing.nmaLBw"
 msgid "Take the full exam, half of it or one subject. The timer runs like the real one, and you see your result at the end."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "mwXC6w"
+msgctxt "marketing.mwXC6w"
 msgid "The same sections, the same clock, the same breaks."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "TI_TjB"
+msgctxt "marketing.TI_TjB"
 msgid "Practice questions aren't the exam."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "Vpor5M"
+msgctxt "marketing.Vpor5M"
 msgid "Your estimated score is a range, with each section under it, and you see what's going well and what to review."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "9nW9i7"
+msgctxt "marketing.9nW9i7"
 msgid "A score range, and what it's made of."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "C1Q_Vl"
+msgctxt "marketing.C1Q_Vl"
 msgid "A number alone doesn't tell me what to fix."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "q_mhuB"
+msgctxt "marketing.q_mhuB"
 msgid "What you missed comes sooner, and your wrong answers go to your notebook to practice. Where you clearly know a topic, we offer to skip its lessons."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "Nq3pH1"
+msgctxt "marketing.Nq3pH1"
 msgid "Your plan changes with the result."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "S829v-"
+msgctxt "marketing.S829v-"
 msgid "I take a mock, then go back to the same plan."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "BmQHGX"
+msgctxt "marketing.BmQHGX"
 msgid "Your plan puts one on the same day of the week every few weeks, with full-length ones in the final stretch. Each one adds a bar, so you see where you're heading."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "7qDK8J"
+msgctxt "marketing.7qDK8J"
 msgid "Mock exams on your calendar, all the way to exam day."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "wrhlGe"
+msgctxt "marketing.wrhlGe"
 msgid "One mock isn't enough to know."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "rHOAmT"
+msgctxt "marketing.rHOAmT"
 msgid "Take a full practice exam with the real exam's sections and clock. Zoonk gives you an estimated score range, section by section, and moves what you missed sooner in your plan."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "Nh5ekG"
+msgctxt "marketing.Nh5ekG"
 msgid "A full practice exam with the real exam's sections and clock. Hand it in and get an estimated score range, section by section, and what to study next."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "uhVVmM"
+msgctxt "marketing.uhVVmM"
 msgid "I'll find out if I'm ready on exam day."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "s-e5GB"
+msgctxt "marketing.s-e5GB"
 msgid "Mock exams timed like the real one."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "zagaFJ"
+msgctxt "marketing.zagaFJ"
 msgid "Mock exams come with a subscription. You can build your plan and study free first."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "nP0J7g"
+msgctxt "marketing.nP0J7g"
 msgid "Are mock exams free?"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "gMaMlL"
+msgctxt "marketing.gMaMlL"
 msgid "No. It's our estimate from your answers, shown as a range. It isn't an official score."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "otvkNL"
+msgctxt "marketing.otvkNL"
 msgid "Is the estimated score official?"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "73Q4xV"
+msgctxt "marketing.73Q4xV"
 msgid "Any exam whose official format we can read: its sections, its number of questions and its time. If the format isn't published, you can upload the exam's guide."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "hsEAUe"
+msgctxt "marketing.hsEAUe"
 msgid "Which exams have mock exams?"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "ZmORC7"
+msgctxt "marketing.ZmORC7"
 msgid "Yes. Take half the exam, one subject, or a shorter one with multiple-choice questions only."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "Bfo6w8"
+msgctxt "marketing.Bfo6w8"
 msgid "Can I take a shorter one?"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "j5ZLdt"
+msgctxt "marketing.j5ZLdt"
 msgid "If your exam has a written test, you write it under the same clock and we score it by the exam's own criteria."
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "31mzWl"
+msgctxt "marketing.31mzWl"
 msgid "Does the written part count?"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "UMu81q"
+msgctxt "marketing.UMu81q"
 msgid "What a mock exam works with"
 msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "NddFuf"
+msgctxt "marketing.NddFuf"
 msgid "Mock exams timed like the real exam | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "VEvlsp"
+msgctxt "marketing.VEvlsp"
 msgid "The question, your answer and the lesson are already there when you ask, so you don't have to explain."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "hOIncQ"
+msgctxt "marketing.hOIncQ"
 msgid "Ask about the exact question you're on."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "AKmeAX"
+msgctxt "marketing.AKmeAX"
 msgid "Searching online gives me answers to other questions."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "BIFGQ5"
+msgctxt "marketing.BIFGQ5"
 msgid "After you check an answer, ask why yours was wrong, or for another way to see it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "clrhsq"
+msgctxt "marketing.clrhsq"
 msgid "Ask why, in your own words."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "goxceh"
+msgctxt "marketing.goxceh"
 msgid "I read the explanation and still don't get it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "NyTqs1"
+msgctxt "marketing.NyTqs1"
 msgid "Ask what comes next, why a topic is in your plan or how two ideas connect."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "dVN2Fi"
+msgctxt "marketing.dVN2Fi"
 msgid "Ask about the chapter, or your whole plan."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "u8lRI_"
+msgctxt "marketing.u8lRI_"
 msgid "I don't know how this fits with the rest."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "oPH4eM"
+msgctxt "marketing.oPH4eM"
 msgid "Tell it about your exam, your job or what you find hard, and it keeps that in mind. You can see what it remembers and undo any of it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "DMDVm4"
+msgctxt "marketing.DMDVm4"
 msgid "It remembers what you tell it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "FXyG4t"
+msgctxt "marketing.FXyG4t"
 msgid "I have to explain myself every time."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "Pl88tA"
+msgctxt "marketing.Pl88tA"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "jYy_6V"
+msgctxt "marketing.jYy_6V"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "Jhkblz"
+msgctxt "marketing.Jhkblz"
 msgid "I'm stuck, and there's nobody to ask."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "N7w7bS"
+msgctxt "marketing.N7w7bS"
 msgid "A personal tutor for the question you're on."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "ccbhNU"
+msgctxt "marketing.ccbhNU"
 msgid "A free account can ask {day} questions a day, up to {month} a month. More come with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "28lky1"
+msgctxt "marketing.28lky1"
 msgid "Is asking free?"
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "xaZmqf"
+msgctxt "marketing.xaZmqf"
 msgid "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "yjcm6g"
+msgctxt "marketing.yjcm6g"
 msgid "Is it a real person?"
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "KI2UFs"
+msgctxt "marketing.KI2UFs"
 msgid "Yes. You see what it remembers, and you can undo any of it."
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "XNDwp1"
+msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "2IJ7R4"
+msgctxt "marketing.2IJ7R4"
 msgid "What asking works with"
 msgstr ""
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "Qrit1U"
+msgctxt "marketing.Qrit1U"
 msgid "Personal tutor: ask about the question you're on | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "fh8nt7"
+msgctxt "marketing.fh8nt7"
 msgid "Upload a PDF, slides, photos of your notes or a link. The plan follows what your class covers, sized to the days before the exam."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "CJ12Jn"
+msgctxt "marketing.CJ12Jn"
 msgid "Your class material, turned into lessons."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "p5TdpY"
+msgctxt "marketing.p5TdpY"
 msgid "How your own material works"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "_5uc0Y"
+msgctxt "marketing._5uc0Y"
 msgid "My teacher's slides make no sense to me."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "P36ZFq"
+msgctxt "marketing.P36ZFq"
 msgid "Every lesson and every chapter has a mind map, so you see the big idea and its parts before the details."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "ruMDZG"
+msgctxt "marketing.ruMDZG"
 msgid "A whole chapter on one page."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "HeErbK"
+msgctxt "marketing.HeErbK"
 msgid "How mind maps work"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "P60FYQ"
+msgctxt "marketing.P60FYQ"
 msgid "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "3wx6AV"
+msgctxt "marketing.3wx6AV"
 msgid "Ask the question you didn't ask in class."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "4RpnbC"
+msgctxt "marketing.4RpnbC"
 msgid "I'm too embarrassed to ask in class."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "piIZS3"
+#: src/components/marketing/pages/your-own-material.tsx
+#: src/components/marketing/scenes/plan-scenes.tsx
+msgctxt "marketing.kw-23O"
+msgid "Determinants"
+msgstr ""
+
+#: src/components/marketing/pages/school-and-college.tsx
+#: src/components/marketing/pages/your-own-material.tsx
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+#: src/components/marketing/scenes/plan-scenes.tsx
+msgctxt "marketing.XyDDbR"
+msgid "Matrix multiplication"
+msgstr ""
+
+#: src/components/marketing/pages/school-and-college.tsx
+msgctxt "marketing.piIZS3"
 msgid "A wrong answer is saved with the reason you missed it. It comes back another day and leaves only when you get it right."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "rp_X4U"
+msgctxt "marketing.rp_X4U"
 msgid "I study the night before and go blank on the test."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "MVhleK"
+msgctxt "marketing.MVhleK"
 msgid "Upload your class slides, notes or syllabus and tell Zoonk your exam date. It builds a study plan from your own material, sized to the days you have left. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "DXbEM7"
+msgctxt "marketing.DXbEM7"
 msgid "Upload your slides, notes or syllabus and tell us the exam date. We build a plan from them, sized to the days you have left."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "L9spXo"
+msgctxt "marketing.L9spXo"
 msgid "School and college, with a plan from your own class material."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "OQH807"
+msgctxt "marketing.OQH807"
 msgid "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "1MjImZ"
+msgctxt "marketing.1MjImZ"
 msgid "What can I upload?"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "0eGUwd"
+msgctxt "marketing.0eGUwd"
 msgid "Yes. High school, college and university courses all work, from your own material or from the subject's name."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "EHgJMG"
+msgctxt "marketing.EHgJMG"
 msgid "Does it work for university?"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "CfKyjX"
+msgctxt "marketing.CfKyjX"
 msgid "You start free, no account needed. A free account gives you {lessons} lessons a month and {uploads} uploads a day."
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "bOFTrN"
+msgctxt "marketing.bOFTrN"
 msgid "Everything your class plan comes with"
 msgstr ""
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "6ynLKW"
+msgctxt "marketing.6ynLKW"
 msgid "School and college: a study plan from your class material | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/shared-questions.ts
-msgctxt "EIuoJH"
+msgctxt "marketing.EIuoJH"
 msgid "Lessons are made with the latest AI models and pass automatic checks before they reach you. Then another AI model reviews them and fixes the mistakes it finds. AI can still make mistakes. See one? Tell us from the lesson and we'll look into it."
 msgstr ""
 
 #: src/components/marketing/pages/shared-questions.ts
-msgctxt "RcBICI"
+msgctxt "marketing.RcBICI"
 msgid "Can I trust lessons made by AI?"
-msgstr "AI가 만든 레슨을 믿어도 되나요?"
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "y_3eor"
+msgctxt "marketing.y_3eor"
 msgid "You read a little, then you answer. Each screen asks something of you, so you learn by doing."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "7aA1aM"
+msgctxt "marketing.7aA1aM"
 msgid "Something to do on every screen."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "nv2xew"
+msgctxt "marketing.nv2xew"
 msgid "Videos put me to sleep."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "plMUjY"
+msgctxt "marketing.plMUjY"
 msgid "You see right away whether you got it, the right answer and one line of why. A miss is saved to come back another day."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "4F3a0J"
+msgctxt "marketing.4F3a0J"
 msgid "Check each answer as you go."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "ogowqn"
+msgctxt "marketing.ogowqn"
 msgid "I never know if I got it."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "L27L0C"
+msgctxt "marketing.L27L0C"
 msgid "Your plan puts a few lessons in each day, with the minutes each one takes, so you know before you start."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "LEibVp"
+msgctxt "marketing.LEibVp"
 msgid "A few lessons make a day."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "Ga3Fo5"
+msgctxt "marketing.Ga3Fo5"
 msgid "I can't fit a course into my day."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "PcSLgH"
+msgctxt "marketing.PcSLgH"
 msgid "Every lesson has a mind map: the idea and its parts, to look back at any time."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "HNy0rl"
+msgctxt "marketing.HNy0rl"
 msgid "Each lesson on one page."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "JMM3l5"
+msgctxt "marketing.JMM3l5"
 msgid "I finish a lesson and it's a blur."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "wY8_3N"
+msgctxt "marketing.wY8_3N"
 msgid "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. A few of them make your day. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "QXCkgh"
+msgctxt "marketing.QXCkgh"
 msgid "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "vJfXOo"
+msgctxt "marketing.vJfXOo"
 msgid "I don't have an hour to study."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "HWJ2lL"
+msgctxt "marketing.HWJ2lL"
 msgid "Short lessons, a few minutes each."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "Er-57s"
+msgctxt "marketing.Er-57s"
 msgid "A few minutes. Your plan shows the minutes for each one."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "ONIzu8"
+msgctxt "marketing.ONIzu8"
 msgid "How long is a lesson?"
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "gombzJ"
+msgctxt "marketing.gombzJ"
 msgid "Yes. Zoonk works in your phone's browser. The iPhone and Android apps are coming soon."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "t-TjSY"
+msgctxt "marketing.t-TjSY"
 msgid "Can I study on my phone?"
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "pKeMGa"
+msgctxt "marketing.pKeMGa"
 msgid "You can try {guest} lessons with no account. A free account gives you {lessons} lessons a month."
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "O-Bvuk"
+msgctxt "marketing.O-Bvuk"
 msgid "Are lessons free?"
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "UMv0jR"
+msgctxt "marketing.UMv0jR"
 msgid "What short lessons work with"
 msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "PDwXyZ"
+msgctxt "marketing.PDwXyZ"
 msgid "Short lessons: learn in a few minutes a day | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "6IxjKo"
+msgctxt "marketing.6IxjKo"
 msgid "Answer a few questions at the start and we skip the parts you already know, so your first lesson is something new."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "UrO96_"
+msgctxt "marketing.UrO96_"
 msgid "A short test at the start."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "0FVs2H"
+msgctxt "marketing.0FVs2H"
 msgid "I already know half of this."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "6DiRp_"
+msgctxt "marketing.6DiRp_"
 msgid "For a language, a level test places you on the CEFR scale, from A1 to C2, and your plan starts there."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "CEdrM2"
+msgctxt "marketing.CEdrM2"
 msgid "A level test puts you where you are."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "r2h6ZD"
+msgctxt "marketing.r2h6ZD"
 msgid "I'm not a beginner in this language."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "g2e8_5"
+msgctxt "marketing.g2e8_5"
 msgid "Any part of your plan can be skipped with a short test. Pass it and you move past it."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "zKznnU"
+msgctxt "marketing.zKznnU"
 msgid "Test out of any part, any time."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "mR6p9x"
+msgctxt "marketing.mR6p9x"
 msgid "I learned this at work. Do I have to do the lessons?"
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "aNcVe3"
+msgctxt "marketing.aNcVe3"
 msgid "After a practice exam, the topics you clearly know get an offer to skip their lessons."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "KWootU"
+msgctxt "marketing.KWootU"
 msgid "A practice exam offers to skip what you know."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "YVtJvD"
+msgctxt "marketing.YVtJvD"
 msgid "I ace a practice test, then study the same thing again."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "IH_ccW"
+msgctxt "marketing.IH_ccW"
 msgid "A short test at the start of your Zoonk plan finds what you already know and skips it, and you can test out of any part of your plan later. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "Ec-gLP"
+msgctxt "marketing.Ec-gLP"
 msgid "Every course makes me start from chapter one."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "NXoix6"
+msgctxt "marketing.NXoix6"
 msgid "Skip what you know with a short test."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "dYwLr9"
+msgctxt "marketing.dYwLr9"
 msgid "Yes. The test at the start and testing out of a part are in every plan."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "C3716J"
+msgctxt "marketing.C3716J"
 msgid "Is the short test free?"
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "gnWxjM"
+msgctxt "marketing.gnWxjM"
 msgid "Yes. A level test places you from A1 to C2, and your plan starts at your level."
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "KAUvDu"
+msgctxt "marketing.KAUvDu"
 msgid "Does it work for languages?"
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "iN8AVt"
+msgctxt "marketing.iN8AVt"
 msgid "What skipping works with"
 msgstr ""
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "WIwbaO"
+msgctxt "marketing.WIwbaO"
 msgid "Skip what you know: a short test finds your level | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "zRtByz"
+msgctxt "marketing.zRtByz"
 msgid "Get one right and its next review is further away. Miss it and it's back sooner. There's nothing to schedule."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "0t3M2N"
+msgctxt "marketing.0t3M2N"
 msgid "We work out when each one comes back."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "ewh4Ed"
+msgctxt "marketing.ewh4Ed"
 msgid "I don't know when to review."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "CfzvNh"
+msgctxt "marketing.CfzvNh"
 msgid "Your day has a short review of what's due, next to what's new."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "wRlERV"
+msgctxt "marketing.wRlERV"
 msgid "A few minutes of review in each day."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "jgVMM1"
+msgctxt "marketing.jgVMM1"
 msgid "Reviewing takes all my time."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "AYHO4n"
+msgctxt "marketing.AYHO4n"
 msgid "A wrong answer also goes to your notebook, and leaves it only when you get it right on a later day."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "K7VAGi"
+msgctxt "marketing.K7VAGi"
 msgid "What you miss gets its own practice."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "rb1dqw"
+msgctxt "marketing.rb1dqw"
 msgid "The ones I miss are the ones I never review."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "rMsx1R"
+msgctxt "marketing.rMsx1R"
 msgid "A review asks you a question, like a lesson does, so you remember by using it."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "rdsBVL"
+msgctxt "marketing.rdsBVL"
 msgid "Reviews ask, they don't just show."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "oc_isX"
+msgctxt "marketing.oc_isX"
 msgid "Flashcards feel like a chore."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "HFss1s"
+msgctxt "marketing.HFss1s"
 msgid "Zoonk brings back what you learned in days, then weeks, then months, and sooner when you miss it. Reviews are already in your study plan. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "L44ly0"
+msgctxt "marketing.L44ly0"
 msgid "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your day."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "RbqTgC"
+msgctxt "marketing.RbqTgC"
 msgid "Spaced review, right before you'd forget."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "Ub9iDA"
+msgctxt "marketing.Ub9iDA"
 msgid "It depends on how well you know it: days at first, then weeks, then months, up to a year apart."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "Q3Ei8G"
+msgctxt "marketing.Q3Ei8G"
 msgid "How often does something come back?"
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "a2r9ZJ"
+msgctxt "marketing.a2r9ZJ"
 msgid "Yes. Words and grammar come back the same way."
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "q0dyqp"
+msgctxt "marketing.q0dyqp"
 msgid "Is spaced review free?"
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "FV_xcJ"
+msgctxt "marketing.FV_xcJ"
 msgid "What spaced review works with"
 msgstr ""
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "j0vKdM"
+msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "yDKA1_"
+msgctxt "marketing.yDKA1_"
 msgid "Each day is a short list of what's new, what to review and what to practice, with the minutes each one takes."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "453j3b"
+msgctxt "marketing.453j3b"
 msgid "Today is planned before you open it."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "gqHVsT"
+msgctxt "marketing.gqHVsT"
 msgid "Planning takes longer than studying."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "h4zbzZ"
+msgctxt "marketing.h4zbzZ"
 msgid "What's left moves into the next days. If you fall behind, you choose: add time, keep your time, or see what changes first."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "EIU2nl"
+msgctxt "marketing.EIU2nl"
 msgid "Miss a day and what's left comes first."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "sUu6_x"
+msgctxt "marketing.sUu6_x"
 msgid "One bad day and the whole plan falls apart."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "taZlbv"
+msgctxt "marketing.taZlbv"
 msgid "Pick the minutes you have each day, and the plan fits your goal into them, part by part."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "UBNYci"
+msgctxt "marketing.UBNYci"
 msgid "Sized to the minutes you have."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "EnHb_q"
+msgctxt "marketing.EnHb_q"
 msgid "Every plan I find assumes I have all day."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "Azy-ZJ"
+msgctxt "marketing.Azy-ZJ"
 msgid "Your days mix in short reviews of what you learned before, timed for right before you'd forget it."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "hcr2VR"
+msgctxt "marketing.hcr2VR"
 msgid "Reviews are part of the plan."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "DRmHde"
+msgctxt "marketing.DRmHde"
 msgid "I forget what I studied last month."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "EqzW3O"
+msgctxt "marketing.EqzW3O"
 msgid "Tell Zoonk your goal and the minutes you have. It builds a study plan for each day that moves when you miss one and shows every change before it makes it. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "AOcNwx"
+msgctxt "marketing.AOcNwx"
 msgid "Tell us your goal and the minutes you have each day. We plan each day, and when you miss one, the plan moves with you."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "4Eymwn"
+msgctxt "marketing.4Eymwn"
 msgid "I make a study plan on Sunday. By Wednesday it's dead."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "CZVqAJ"
+msgctxt "marketing.CZVqAJ"
 msgid "A study plan that moves when your week does."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "LO59XF"
+msgctxt "marketing.LO59XF"
 msgid "Yes. Change your minutes a day whenever you want, and your plan fits to them."
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "SsmDYK"
+msgctxt "marketing.SsmDYK"
 msgid "Can I change how much time I study?"
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "OWfbws"
+msgctxt "marketing.OWfbws"
 msgid "Can I have more than one plan for free?"
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "y42rpc"
+msgctxt "marketing.y42rpc"
 msgid "What your study plan works with"
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "5aBPzo"
+msgctxt "marketing.5aBPzo"
 msgid "Study plan: a plan for each day that fits your time | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "XF1rgW"
+msgctxt "marketing.XF1rgW"
 msgid "Pick the time, to the quarter hour, and the email comes then. After a week without studying, reminders pause until you're back."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "BuloHz"
+msgctxt "marketing.BuloHz"
 msgid "An email at the time you pick."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "6C0Gkk"
+msgctxt "marketing.6C0Gkk"
 msgid "I forget until it's too late."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "9GLq8M"
+msgctxt "marketing.9GLq8M"
 msgid "Open Zoonk and today's lessons are already there, with the minutes each one takes."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "nIDDz6"
+msgctxt "marketing.nIDDz6"
 msgid "Today is already planned."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "wPHImP"
+msgctxt "marketing.wPHImP"
 msgid "When I sit down, I don't know where to start."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "XwaoMr"
+msgctxt "marketing.XwaoMr"
 msgid "Lessons take a few minutes each, so a bus ride or a coffee is enough."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "U6ITMU"
+msgctxt "marketing.U6ITMU"
 msgid "A few minutes is enough."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "yLjEaH"
+msgctxt "marketing.yLjEaH"
 msgid "I only have a few minutes here and there."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "m9k-8x"
+msgctxt "marketing.m9k-8x"
 msgid "What's left comes first the next day. Fall behind, and you choose whether to add time or keep yours."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "HihUN_"
+msgctxt "marketing.HihUN_"
 msgid "Miss a day and the plan moves with you."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "MfBaRr"
+msgctxt "marketing.MfBaRr"
 msgid "I skip one day and feel too far behind to come back."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "mjfj5k"
+msgctxt "marketing.mjfj5k"
 msgid "Pick a time and Zoonk emails you when it's time to study, with your day already planned. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "--SPu9"
+msgctxt "marketing.--SPu9"
 msgid "Pick a time and we email you when it's time to study. When you open Zoonk, today is already planned."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "nueDWk"
+msgctxt "marketing.nueDWk"
 msgid "I mean to study. Then the day is over."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "d7vuv2"
+msgctxt "marketing.d7vuv2"
 msgid "Study reminders at the time you pick."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "RousSm"
+msgctxt "marketing.RousSm"
 msgid "Not yet. Reminders come by email for now. The iPhone and Android apps, coming soon, will bring notifications."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "D1zdso"
+msgctxt "marketing.D1zdso"
 msgid "Do you send notifications to my phone?"
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "EXKYYb"
+msgctxt "marketing.EXKYYb"
 msgid "At the time you pick. After a week without studying, they pause until you're back."
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "v5pslu"
+msgctxt "marketing.v5pslu"
 msgid "How often will you email me?"
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "u6X4xB"
+msgctxt "marketing.u6X4xB"
 msgid "Are reminders free?"
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "9Rp5IG"
+msgctxt "marketing.9Rp5IG"
 msgid "What reminders work with"
 msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "aUW6BE"
+msgctxt "marketing.aUW6BE"
 msgid "Study reminders: an email at the time you pick | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "sfnGLL"
+msgctxt "marketing.sfnGLL"
 msgid "Each of the exam's criteria gets its score and a comment on what to do next."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "2M6If1"
+msgctxt "marketing.2M6If1"
 msgid "Scored by the criteria graders use."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "ojRRbl"
+msgctxt "marketing.ojRRbl"
 msgid "I don't know what the graders look for."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "dLEyrn"
+msgctxt "marketing.dLEyrn"
 msgid "We quote each language error from your text and show the fix."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "CBLw_4"
+msgctxt "marketing.CBLw_4"
 msgid "Language errors, quoted and fixed."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "2vDo_d"
+msgctxt "marketing.2vDo_d"
 msgid "My grammar loses me points."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "RCHCGl"
+msgctxt "marketing.RCHCGl"
 msgid "Hand in a new version and see which criteria went up."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "BKf_lx"
+msgctxt "marketing.BKf_lx"
 msgid "See what changed since your last version."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "vfW7Fn"
+msgctxt "marketing.vfW7Fn"
 msgid "I rewrite it and can't tell if it's better."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "LRsPqh"
+msgctxt "marketing.LRsPqh"
 msgid "In a practice exam, the written part runs on the same clock and is scored the same way. Mock exams come with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "OW6xxU"
+msgctxt "marketing.OW6xxU"
 msgid "Write under the exam's clock."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "0B0s-V"
+msgctxt "marketing.0B0s-V"
 msgid "Under the clock, my essays fall apart."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "JKf8Oo"
+msgctxt "marketing.JKf8Oo"
 msgid "Write your essay and Zoonk scores it by your exam's own criteria, with a comment on each and the language errors marked. Rewrite it and see what changed. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "QXN2F7"
+msgctxt "marketing.QXN2F7"
 msgid "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "k12zhD"
+msgctxt "marketing.k12zhD"
 msgid "I write essays and nobody marks them."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "j_eqHw"
+msgctxt "marketing.j_eqHw"
 msgid "Writing feedback by your exam's own criteria."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "P3U2XF"
+msgctxt "marketing.P3U2XF"
 msgid "Exams with a written part whose criteria we can read, from national exams to language exams."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "Z5WKAO"
+msgctxt "marketing.Z5WKAO"
 msgid "Which exams does it work for?"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "ZgqVl1"
+msgctxt "marketing.ZgqVl1"
 msgid "No. It's our estimate by the exam's criteria, to show what to work on. It isn't an official score."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "aAzhBR"
+msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "L-bgXT"
+msgctxt "marketing.L-bgXT"
 msgid "Writing feedback is part of every plan. Mock exams, where you write under the clock, come with a subscription."
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "FEYb06"
+msgctxt "marketing.FEYb06"
 msgid "Is writing feedback free?"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "QkhEGd"
+msgctxt "marketing.QkhEGd"
 msgid "What writing feedback works with"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "fui3JK"
+msgctxt "marketing.fui3JK"
 msgid "Writing feedback by your exam's own criteria | Zoonk"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "MCyet7"
+msgctxt "marketing.MCyet7"
 msgid "PDF, Word and PowerPoint files, photos, text or a link. The plan teaches what they cover."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "S_b0wQ"
+msgctxt "marketing.S_b0wQ"
 msgid "Hand them in, get a plan."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "e_mm-L"
+msgctxt "marketing.e_mm-L"
 msgid "My files are everywhere."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "d2VSor"
+msgctxt "marketing.d2VSor"
 msgid "Tell us the date, and the plan fits what your material covers into the days before it."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "qsjif0"
+msgctxt "marketing.qsjif0"
 msgid "Sized to the days you have."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "PY-P11"
+msgctxt "marketing.PY-P11"
 msgid "How school and college plans work"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "BMCMek"
+msgctxt "marketing.BMCMek"
 msgid "The exam is in two weeks."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "3MvLVD"
+msgctxt "marketing.3MvLVD"
 msgid "Each lesson and chapter from your material gets a mind map, on one page."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "tLs1xy"
+msgctxt "marketing.tLs1xy"
 msgid "Each chapter on one page."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "HTNzEL"
+msgctxt "marketing.HTNzEL"
 msgid "My slides are a wall of text."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "ICBgfD"
+msgctxt "marketing.ICBgfD"
 msgid "Your material becomes lessons with questions, and every miss comes back until you get it right."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "Ojvuhi"
+msgctxt "marketing.Ojvuhi"
 msgid "Lessons that ask, and misses that come back."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "RW4pNC"
+msgctxt "marketing.RW4pNC"
 msgid "I reread my notes and nothing sticks."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "Wg7hVO"
+msgctxt "marketing.Wg7hVO"
 msgid "Upload your PDF, slides, photos of your notes or a link, and Zoonk builds a study plan from them with short lessons, mind maps and reviews. Start free."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "9AsWRy"
+msgctxt "marketing.9AsWRy"
 msgid "Upload your PDF, slides, photos of your notes or a link. We build a plan from them and teach what they cover."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "UpS7Cg"
+msgctxt "marketing.UpS7Cg"
 msgid "What's on my test is in my teacher's slides."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "2UV3ZI"
+msgctxt "marketing.2UV3ZI"
 msgid "A study plan from your own material."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "DiL-a_"
+msgctxt "marketing.DiL-a_"
 msgid "Yes. If we can't find an exam's official documents, upload its syllabus or guide and the plan follows it."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "M8c_SQ"
+msgctxt "marketing.M8c_SQ"
 msgid "Can I use an exam's syllabus?"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "S_vWbS"
+msgctxt "marketing.S_vWbS"
 msgid "A free account can upload {count} files a day."
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "6PcsMr"
+msgctxt "marketing.6PcsMr"
 msgid "Is uploading free?"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "Sz3MdU"
+msgctxt "marketing.Sz3MdU"
 msgid "What your own material works with"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "tyem9A"
+msgctxt "marketing.tyem9A"
 msgid "Your own material: a study plan from your PDFs and notes | Zoonk"
 msgstr ""
 
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.4ccrtO"
+msgid "Challenge · This week"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.3E1Hix"
+msgid "Challenge · End of Chapter 3"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.UqU5RO"
+msgid "of {count} to win"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.wgbX9o"
+msgid "The rival won this time"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.i14eEI"
+msgid "You keep the points you earned"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.FazwRl"
+msgid "Try again"
+msgstr ""
+
+#: src/components/marketing/scenes/challenge-scenes.tsx
+msgctxt "marketing.hkw1wO"
+msgid "Try again this week"
+msgstr ""
+
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "i4CkTc"
+msgctxt "marketing.i4CkTc"
 msgid "From yesterday"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "54haEF"
-msgid "Systems of equations"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-#: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "uWZ77n"
-msgid "Percentages"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "Oczvha"
-msgid "Transitions"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "sDQMoL"
+msgctxt "marketing.sDQMoL"
 msgid "You're 3 days behind"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "sS7-IQ"
+msgctxt "marketing.sS7-IQ"
 msgid "Add time"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "-0WD6T"
+msgctxt "marketing.-0WD6T"
 msgid "Keep my time"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "OgCCUY"
+msgctxt "marketing.OgCCUY"
 msgid "See what changes"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "NHy7nO"
-msgid "A price goes up 10%. What do you multiply it by?"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "RDZVQL"
-msgid "Check"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "8ccZbX"
+msgctxt "marketing.8ccZbX"
 msgid "Your 25 minutes for today are ready"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "jiYF9V"
+msgctxt "marketing.jiYF9V"
 msgid "Email me at"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "WCDjVh"
+msgctxt "marketing.WCDjVh"
 msgid "After a week without studying, we stop until you're back."
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "YjjbOd"
+msgctxt "marketing.YjjbOd"
 msgid "Changes in a row multiply"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "RKxtJn"
+msgctxt "marketing.RKxtJn"
 msgid "Discounts and markups"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "tbrWEM"
+msgctxt "marketing.tbrWEM"
 msgid "Percent of a percent"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr ""
-
-#: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "a8zu3c"
+msgctxt "marketing.a8zu3c"
 msgid "Last seen 2 weeks ago"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "44cypw"
+msgctxt "marketing.44cypw"
 msgid "Last seen 4 days ago"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "12euM9"
+msgctxt "marketing.12euM9"
 msgid "Missed yesterday"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "zFk9rm"
+msgctxt "marketing.R-J5ox"
+msgid "Review"
+msgstr ""
+
+#: src/components/marketing/scenes/day-scenes.tsx
+msgctxt "marketing.zFk9rm"
 msgid "3 days"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "kmrE95"
+msgctxt "marketing.kmrE95"
 msgid "2 weeks"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "j5ODYV"
+msgctxt "marketing.j5ODYV"
 msgid "2 months"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "3XCLrO"
+msgctxt "marketing.3XCLrO"
 msgid "Next day"
 msgstr ""
 
 #: src/components/marketing/scenes/day-scenes.tsx
-msgctxt "2BnaxB"
+msgctxt "marketing.2BnaxB"
 msgid "4 days"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "8tJQEp"
+msgctxt "marketing.8tJQEp"
 msgid "My study plan"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "xgMIZV"
+msgctxt "marketing.xgMIZV"
 msgid "Lecture 4 of 38"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "prsBc7"
+msgctxt "marketing.prsBc7"
 msgid "Chapter 1: The basics"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "dPDzyl"
+msgctxt "marketing.dPDzyl"
 msgid "Again"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "GcPFLS"
+msgctxt "marketing.GcPFLS"
 msgid "Work"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "cHO20-"
+msgctxt "marketing.cHO20-"
 msgid "Gym"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "a6n0ds"
+msgctxt "marketing.a6n0ds"
 msgid "Dinner"
 msgstr ""
 
 #: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "7rmjUd"
+msgctxt "marketing.7rmjUd"
 msgid "Errands"
+msgstr ""
+
+#: src/components/marketing/scenes/every-day-pains.tsx
+msgctxt "marketing.UTFsoN"
+msgid "Study"
 msgstr ""
 
 #. Follows a number of an exam's topics.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "K7IhVU"
+msgctxt "marketing.K7IhVU"
 msgid "topics"
 msgstr ""
 
 #. Follows a number of days until an exam.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "YA1Ydf"
+msgctxt "marketing.YA1Ydf"
 msgid "days left"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "cMaydB"
+msgctxt "marketing.cMaydB"
 msgid "Studied"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "VhvAlj"
+msgctxt "marketing.VhvAlj"
 msgid "By subject"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "afyg0w"
+msgctxt "marketing.afyg0w"
 msgid "8 lessons"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "lvUHbp"
+msgctxt "marketing.lvUHbp"
 msgid "5 lessons"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "T37cjj"
+msgctxt "marketing.T37cjj"
 msgid "9 lessons"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "3-2MvO"
+msgctxt "marketing.g3GlDw"
+msgid "Mistakes notebook"
+msgstr ""
+
+#: src/components/marketing/scenes/exam-scenes.tsx
+msgctxt "marketing.3-2MvO"
 msgid "Missed"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "sCWsHd"
+msgctxt "marketing.sCWsHd"
 msgid "Comes back"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "jzcSPW"
+msgctxt "marketing.jzcSPW"
 msgid "Fixed"
 msgstr ""
 
 #. Follows a number of mistakes.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "6Jrjil"
+msgctxt "marketing.6Jrjil"
 msgid "to fix"
 msgstr ""
 
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "1qzP4X"
+msgctxt "marketing.1qzP4X"
 msgid "1 fixed"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "hE2HeR"
+msgctxt "marketing.hE2HeR"
 msgid "apple"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "QkG5hq"
+msgctxt "marketing.QkG5hq"
 msgid "cat"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "B7J-pm"
-msgid "library"
+msgctxt "marketing.kmmXht"
+msgid "book"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "SaxARz"
+msgctxt "marketing.SaxARz"
 msgid "rent"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "9mLaI9"
+msgctxt "marketing.9mLaI9"
 msgid "deposit"
 msgstr ""
 
 #. A character's role in a practice call.
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "B3hjRR"
+msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "XjBB-G"
+msgctxt "marketing.XjBB-G"
 msgid "Say when you can move in"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "BvqpxD"
+msgctxt "marketing.BvqpxD"
 msgid "Ask what the rent includes"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "2pGfyd"
+msgctxt "marketing.2pGfyd"
 msgid "Ask about the deposit"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "OelCmv"
+msgctxt "marketing.OelCmv"
 msgid "Phrases you can use"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "2tCvkj"
+msgctxt "marketing.SENRqu"
+msgid "Help"
+msgstr ""
+
+#: src/components/marketing/scenes/language-scenes.tsx
+msgctxt "marketing.2tCvkj"
 msgid "2 of 3 stars"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "9URg6a"
+msgctxt "marketing.9URg6a"
 msgid "Said well:"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "Uevs3K"
+msgctxt "marketing.Uevs3K"
 msgid "Words to practice saying:"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "NAosBK"
+msgctxt "marketing.NAosBK"
 msgid "Ask for two of them."
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "YZMozj"
+msgctxt "marketing.YZMozj"
 msgid "After a number above one, the noun is plural."
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "ZZjlNy"
+msgctxt "marketing.ZZjlNy"
 msgid "See the rule"
 msgstr ""
 
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "xuIB8T"
+msgctxt "marketing.xuIB8T"
 msgid "A pattern: plurals after numbers"
 msgstr ""
 
 #. Asks to say a word again; {word} is the word, in the language being learned.
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "EKq8TI"
+msgctxt "marketing.EKq8TI"
 msgid "Say “{word}” again"
 msgstr ""
 
 #. What speech recognition heard; {word} is a word in the language being learned.
 #: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "CQmx2F"
+msgctxt "marketing.CQmx2F"
 msgid "We heard “{word}”"
 msgstr ""
 
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.RDZVQL"
+msgid "Check"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.NHy7nO"
+msgid "A price goes up 10%. What do you multiply it by?"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.dtX8Q-"
+msgid "A wave"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.HPSqJZ"
+msgid "A particle"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.3eHaba"
+msgid "Neither"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.O3o0IB"
+msgid "Light through two slits makes stripes on a wall. What is it acting like?"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.zX9pyF"
+msgid "Who you asked"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.t10Q7o"
+msgid "The price"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.DI80pm"
+msgid "The logo"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.BL8saA"
+msgid "Nobody answered your first offer. What do you check first?"
+msgstr ""
+
+#: src/components/marketing/scenes/lesson-step-scenes.tsx
+msgctxt "marketing.XvTDaC"
+msgid "Which word fits?"
+msgstr ""
+
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "_2hbCS"
+msgctxt "marketing._2hbCS"
 msgid "Up 20%: × 1.2"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "_FNu0o"
+msgctxt "marketing._FNu0o"
 msgid "Down 20%: × 0.8"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "DZEYjB"
+msgctxt "marketing.DZEYjB"
 msgid "A change is a multiplier"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "oQapkD"
+msgctxt "marketing.oQapkD"
 msgid "× 1.2 × 0.8 = 0.96"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "Ch_Ggf"
+msgctxt "marketing.Ch_Ggf"
 msgid "Same percent up, then down"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "wmMmJ5"
+msgctxt "marketing.wmMmJ5"
 msgid "Why it ends lower"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "qQiWb2"
+msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "n7utGq"
+msgctxt "marketing.n7utGq"
 msgid "Mind map · Percent change"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "tEHeA7"
+msgctxt "marketing.tEHeA7"
 msgid "A part of 100"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "K5RwoT"
+msgctxt "marketing.K5RwoT"
 msgid "Percent of a number"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "UpQgiN"
+msgctxt "marketing.UpQgiN"
 msgid "What a percent is"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "tUFX_a"
+msgctxt "marketing.tUFX_a"
 msgid "Up and down in a row"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "Ix569z"
+msgctxt "marketing.Ix569z"
 msgid "Sale prices"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "A2qiOp"
+msgctxt "marketing.A2qiOp"
 msgid "Markups"
 msgstr ""
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-msgctxt "k8O9KY"
+msgctxt "marketing.uWZ77n"
+msgid "Percentages"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.k8O9KY"
 msgid "Mind map · Chapter 2: Percentages"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.3EyNkw"
+msgid "(2×3)(3×2) gives a 2×2"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.3lPlTJ"
+msgid "The inside sizes must match"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.IjCz1L"
+msgid "Each entry is a row of the first times a column of the second"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.zFnZA_"
+msgid "Row times column"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.vsPyn9"
+msgid "AB is usually not BA"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.QXg3G6"
+msgid "Order matters"
+msgstr ""
+
+#: src/components/marketing/scenes/mind-map-scenes.tsx
+msgctxt "marketing.psp2Cj"
+msgid "Mind map · Matrix multiplication"
 msgstr ""
 
 #. An example practice exam's title; {exam} is the exam's name.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "nZv2h7"
+msgctxt "marketing.nZv2h7"
 msgid "Mock exam 2 · {exam}"
 msgstr ""
 
 #. Follows an estimated score range.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "iHytXv"
+msgctxt "marketing.iHytXv"
 msgid "estimated"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "zS88-Y"
+msgctxt "marketing.zS88-Y"
 msgid "By section"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "bhKWjV"
+msgctxt "marketing.bhKWjV"
 msgid "Going well:"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "rLk5RS"
+msgctxt "marketing.rLk5RS"
 msgid "To review:"
 msgstr ""
 
 #. A practice exam's result; {count} is a number of wrong answers.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "DTN13E"
+msgctxt "marketing.DTN13E"
 msgid "{count} mistakes saved for you to practice"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "rbqmIS"
+msgctxt "marketing.rbqmIS"
 msgid "Full exam"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "U0Z6Ut"
+msgctxt "marketing.U0Z6Ut"
 msgid "Half"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "t16ngm"
+msgctxt "marketing.t16ngm"
 msgid "One subject"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "gTq4jF"
+msgctxt "marketing.gTq4jF"
 msgid "Break"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "OJHKif"
+msgctxt "marketing.mOFG3K"
+msgid "Start"
+msgstr ""
+
+#: src/components/marketing/scenes/mock-scenes.tsx
+msgctxt "marketing.OJHKif"
 msgid "What changed after mock exam 2"
 msgstr ""
 
 #. A week of a study plan.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "k9wZw_"
+msgctxt "marketing.k9wZw_"
 msgid "Week 6"
 msgstr ""
 
 #. A week of a study plan.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "Uh9jtE"
+msgctxt "marketing.Uh9jtE"
 msgid "Week 5"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "PtxhIN"
+msgctxt "marketing.PtxhIN"
 msgid "This week"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "QfgG-Y"
+msgctxt "marketing.QfgG-Y"
 msgid "Skip 4 lessons you already know?"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "KV-O0y"
+msgctxt "marketing.KV-O0y"
 msgid "Practice"
 msgstr ""
 
 #. {count} is a number of wrong answers saved from a practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "VglbHX"
+msgctxt "marketing.VglbHX"
 msgid "{count} mistakes saved"
 msgstr ""
 
 #: src/components/marketing/scenes/mock-scenes.tsx
+msgctxt "marketing.yQlMuI"
+msgid "Right answers"
+msgstr ""
+
+#. Labels the bar of the practice exam still to come, as in “the next one” (German: “Nächster”), not a button that moves on.
+#: src/components/marketing/scenes/mock-scenes.tsx
+msgctxt "marketing.mockTrendNext"
+msgid "Next"
+msgstr ""
+
+#: src/components/marketing/scenes/mock-scenes.tsx
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "Q-aTo1"
+msgctxt "marketing.Q-aTo1"
 msgid "Exam day"
 msgstr ""
 
+#. A number of lessons in a part of a study plan.
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "djZCU5"
+msgctxt "marketing.n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr ""
+
+#: src/components/marketing/scenes/plan-scenes.tsx
+msgctxt "marketing.djZCU5"
 msgid "Skipped"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "9NzeMR"
+msgctxt "marketing.9NzeMR"
 msgid "Asking for the sale"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "7Sxkzt"
+msgctxt "marketing.7Sxkzt"
 msgid "Asking for referrals"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "g7oxXX"
+msgctxt "marketing.g7oxXX"
 msgid "Your first 10 customers"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "olmOT0"
+msgctxt "marketing.olmOT0"
 msgid "34 lessons"
 msgstr ""
 
 #. Ends a list of a course's chapters.
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "E7pYSQ"
+msgctxt "marketing.E7pYSQ"
 msgid "{count, plural, one {# more chapter} other {# more chapters}}"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "qZG-GZ"
+msgctxt "marketing.qZG-GZ"
 msgid "Short answer"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "wwX9Mu"
+msgctxt "marketing.wwX9Mu"
 msgid "Why is the sky blue?"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "8yHpJt"
+msgctxt "marketing.8yHpJt"
 msgid "Sunlight holds every color. Air scatters blue light far more than red, so blue reaches your eyes from every part of the sky."
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "7oWTpv"
+msgctxt "marketing.7oWTpv"
 msgid "Linear algebra exam"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "kxXAOm"
+msgctxt "marketing.kxXAOm"
 msgid "14 days left"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "B8gq5g"
+msgctxt "marketing.B8gq5g"
 msgid "From: lecture-slides.pdf, syllabus.pdf"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "Gtw-2W"
+msgctxt "marketing.Gtw-2W"
 msgid "Vectors and linear combinations"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "MtrTNy"
+msgctxt "marketing.MtrTNy"
 msgid "Tomorrow"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "XyDDbR"
-msgid "Matrix multiplication"
-msgstr ""
-
-#: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "LPifMC"
+msgctxt "marketing.LPifMC"
 msgid "Day 3"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "kw-23O"
-msgid "Determinants"
-msgstr ""
-
-#: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "N1HxAy"
+msgctxt "marketing.N1HxAy"
 msgid "Day 13"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "zk7c4E"
+msgctxt "marketing.zk7c4E"
 msgid "Practice exam"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "TNrOAJ"
+msgctxt "marketing.TNrOAJ"
 msgid "Photo of my notes"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "pF01SE"
+msgctxt "marketing.pF01SE"
 msgid "Link to the course page"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "2d2ZJ4"
+msgctxt "marketing.2d2ZJ4"
 msgid "Your material"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "7SmpPN"
+msgctxt "marketing.7SmpPN"
 msgid "A plan of 6 chapters, built from these"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "GjBZbD"
+msgctxt "marketing.GjBZbD"
 msgid "Short test"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "RKFVHR"
+msgctxt "marketing.RKFVHR"
 msgid "8 of 10 right"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "FFrf5Q"
+msgctxt "marketing.FFrf5Q"
 msgid "You know this"
-msgstr "이미 아는 내용"
+msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "5-s6we"
+msgctxt "marketing.5-s6we"
 msgid "Test out of a chapter"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "p3xJ23"
+msgctxt "marketing.Z05RU-"
+msgid "Level test"
+msgstr ""
+
+#: src/components/marketing/scenes/plan-scenes.tsx
+msgctxt "marketing.p3xJ23"
 msgid "your level"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "A4pQPd"
+msgctxt "marketing.A4pQPd"
 msgid "A1 and A2 skipped"
 msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "jqNO2m"
+msgctxt "marketing.jqNO2m"
 msgid "Your plan starts at B1"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "AJ_kr_"
+msgctxt "marketing.AJ_kr_"
 msgid "A jacket's price goes up 20%, then drops 20%. The final price is:"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "J23Try"
+msgctxt "marketing.J23Try"
 msgid "The same as before"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "E8LynM"
+msgctxt "marketing.E8LynM"
 msgid "4% lower"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "uQNuRh"
+msgctxt "marketing.uQNuRh"
 msgid "4% higher"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "--l7ni"
+msgctxt "marketing.--l7ni"
 msgid "Not quite"
 msgstr ""
 
 #. Says a missed question went into the mistakes notebook.
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "fsB_4p"
+msgctxt "marketing.fsB_4p"
 msgid "Saved"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "AmcmkV"
+msgctxt "marketing.AmcmkV"
 msgid "The drop is 20% of the higher price, so it takes off more than the raise added."
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "XDmcOO"
+msgctxt "marketing.HGnX5e"
+msgid "Practice mistakes"
+msgstr ""
+
+#: src/components/marketing/scenes/practice-scenes.tsx
+msgctxt "marketing.XDmcOO"
 msgid "1 of 3"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "g0vfFx"
+msgctxt "marketing.g0vfFx"
 msgid "Fell for a trap"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "QsqF6K"
+msgctxt "marketing.QsqF6K"
 msgid "There's a trap in here. Find it before you answer."
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "4h0AdG"
+msgctxt "marketing.4h0AdG"
 msgid "Combine percent changes in a row"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "zQSk8k"
+msgctxt "marketing.zQSk8k"
 msgid "Didn't know it"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "49QdsH"
+msgctxt "marketing.49QdsH"
 msgid "The idea first, then put it to use."
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "ujRRdp"
+msgctxt "marketing.ujRRdp"
 msgid "Solve series circuits"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "Wgnnu5"
+msgctxt "marketing.Wgnnu5"
 msgid "Guessed"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "rs59fn"
+msgctxt "marketing.rs59fn"
 msgid "Only answer when you're sure. Saying you're not sure is fine."
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "t2mkpL"
+msgctxt "marketing.t2mkpL"
 msgid "Read a value off a graph"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "Y3kDTK"
-msgid "About: A jacket's price goes up 20%, then drops 20%…"
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "nidgob"
-msgid "Why isn't it the same price? It went up 20 and down 20."
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "LwHgR-"
-msgid "The 20% off is taken from the higher price. Try it with $100: up to $120, then 20% of $120 is $24, so it ends at $96."
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "BsArbE"
-msgid "Oh. So the second change is always on the new price?"
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "xrhWq7"
-msgid "Remembered: you mix up percent changes in a row"
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr ""
-
-#: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "zGtk6A"
+msgctxt "marketing.zGtk6A"
 msgid "Studying for an exam in March"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "cv9H4S"
+msgctxt "marketing.cv9H4S"
 msgid "Finds word problems hard"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "Ilo9pT"
+msgctxt "marketing.Ilo9pT"
 msgid "Likes examples with money"
 msgstr ""
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "T7P6MV"
+msgctxt "marketing.T7P6MV"
 msgid "What it remembers"
 msgstr ""
 
+#: src/components/marketing/scenes/practice-scenes.tsx
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.JkS37H"
+msgid "Undo"
+msgstr ""
+
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "NYjiL1"
+msgctxt "marketing.NYjiL1"
 msgid "Your essay · Second version"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "oLkLww"
+msgctxt "marketing.oLkLww"
 msgid "Score"
-msgstr "점수"
+msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "ny3d0e"
+msgctxt "marketing.ny3d0e"
 msgid "By criterion"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "UptFhO"
+msgctxt "marketing.UptFhO"
 msgid "Thesis"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "nc7Brw"
+msgctxt "marketing.nc7Brw"
 msgid "Arguments"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "rihWTl"
+msgctxt "marketing.rihWTl"
 msgid "Structure"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "CC39eY"
+msgctxt "marketing.y1Z3or"
+msgid "Language"
+msgstr ""
+
+#: src/components/marketing/scenes/proof-scenes.tsx
+msgctxt "marketing.CC39eY"
 msgid "Their"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "k-cx0-"
+msgctxt "marketing.k-cx0-"
 msgid "on prices was small."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "w7UOV1"
+msgctxt "marketing.w7UOV1"
 msgid "“Effect” is the noun; “affect” is the verb."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "iXLaVW"
+msgctxt "marketing.iXLaVW"
 msgid "Since your last version:"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "Lc_FWY"
+msgctxt "marketing.Lc_FWY"
 msgid "Arguments 2 → 3"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "RwlK46"
+msgctxt "marketing.RwlK46"
 msgid "Since your last version"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "aBtdKk"
-msgid "Challenge · Chapter 3"
-msgstr ""
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "UqU5RO"
-msgid "of {count} to win"
-msgstr ""
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "9gEWHh"
-msgid "Lose, and you can ask for a rematch."
-msgstr ""
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "FMhPQ6"
+msgctxt "marketing.FMhPQ6"
 msgid "Certificate"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "uZ-eiI"
+msgctxt "marketing.uZ-eiI"
 msgid "Spanish, level B1"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "A83T09"
+msgctxt "marketing.A83T09"
 msgid "Your name · 96 lessons"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "OKhRC6"
+msgctxt "marketing.OKhRC6"
 msgid "Share"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "L2bkq_"
+msgctxt "marketing.L2bkq_"
 msgid "Add to LinkedIn"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "WN8c1h"
+msgctxt "marketing.WN8c1h"
 msgid "Opens with a subscription"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "fo6nxA"
+msgctxt "marketing.fo6nxA"
 msgid "was"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "yvUaSc"
+msgctxt "marketing.yvUaSc"
 msgid "were"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "4FD07G"
+msgctxt "marketing.4FD07G"
 msgid "published in 2020."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "7CWjal"
+msgctxt "marketing.7CWjal"
 msgid "“Each” takes a singular verb."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "wZQR9i"
+msgctxt "marketing.wZQR9i"
 msgid "Each of the studies"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "8zADMN"
+msgctxt "marketing.8zADMN"
 msgid "Its"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "g__PIP"
+msgctxt "marketing.g__PIP"
 msgid "It's"
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "Yn0jYx"
+msgctxt "marketing.Yn0jYx"
 msgid "impact grew every year."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "ENR5_C"
+msgctxt "marketing.ENR5_C"
 msgid "“Its” shows whose; “it's” means “it is”."
 msgstr ""
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "9fXIEL"
+msgctxt "marketing.9fXIEL"
 msgid "3 marked"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "0wm6dN"
+msgctxt "marketing.0wm6dN"
 msgid "your score"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "q2iq9d"
+msgctxt "marketing.q2iq9d"
 msgid "Does social media help democracy?"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "xsArMw"
+msgctxt "marketing.xsArMw"
 msgid "Handed in 3 weeks ago"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "qk7XcY"
-msgid "Chapter 1"
-msgstr ""
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "VYnkN9"
-msgid "Chapter 2"
-msgstr ""
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "Wz_Jhg"
-msgid "Chapter 3"
-msgstr ""
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "JXdbo8"
+msgctxt "marketing.JXdbo8"
 msgid "Done"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "VleH11"
+msgctxt "marketing.VleH11"
 msgid "Nothing to show"
 msgstr ""
 
 #: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "9QGaxm"
+msgctxt "marketing.9QGaxm"
 msgid "96 lessons"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "15r_bs"
+msgctxt "marketing.15r_bs"
 msgid "Which one first?"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "wgodRA"
+msgctxt "marketing.wgodRA"
 msgid "Post every day?"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "BLPC0K"
+msgctxt "marketing.BLPC0K"
 msgid "Run ads?"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "ITVOZe"
+msgctxt "marketing.ITVOZe"
 msgid "Lower my prices?"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "Yo4Jip"
+msgctxt "marketing.Yo4Jip"
 msgid "new customers this month"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "wN7tMP"
+msgctxt "marketing.wN7tMP"
 msgid "Lecture 12: Eigenvalues"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "45Q8QR"
+msgctxt "marketing.45Q8QR"
 msgid "days to the exam"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "mP3DlB"
+msgctxt "marketing.mP3DlB"
 msgid "12 lectures"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "GQnULh"
+msgctxt "marketing.GQnULh"
 msgid "Week 1"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "C9VEOO"
+msgctxt "marketing.C9VEOO"
 msgid "Week 2"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "UftJF-"
+msgctxt "marketing.UftJF-"
 msgid "Week 3"
 msgstr ""
 
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "XcSSaS"
+msgctxt "marketing.XcSSaS"
 msgid "Week 4"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "7j7K2C"
+msgctxt "marketing.7j7K2C"
 msgid "% change"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "RSJTqH"
+msgctxt "marketing.RSJTqH"
 msgid "Why is the answer 4% lower and not the same?"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "5TkF8m"
+msgctxt "marketing.5TkF8m"
 msgid "Anyone?"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "gntkI0"
+msgctxt "marketing.gntkI0"
 msgid "No replies"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "KCRilY"
+msgctxt "marketing.KCRilY"
 msgid "Multipliers?"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "cpe3zq"
+msgctxt "marketing.cpe3zq"
 msgid "Up 20%, down 20%"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "mg-aO7"
+msgctxt "marketing.mg-aO7"
 msgid "Compound interest"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "n-Gwbu"
+msgctxt "marketing.n-Gwbu"
 msgid "Discounts"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "IJXOe2"
+msgctxt "marketing.IJXOe2"
 msgid "Why lower??"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "hbmrza"
+msgctxt "marketing.hbmrza"
 msgid "notes-final-FINAL.docx"
 msgstr ""
 
 #: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "fqddz9"
+msgctxt "marketing.fqddz9"
 msgid "past-exam.pdf"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.ZT0z9z"
+msgid "Ask"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.Y3kDTK"
+msgid "About: A jacket's price goes up 20%, then drops 20%…"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.LwHgR-"
+msgid "The 20% off is taken from the higher price. Try it with $100: up to $120, then 20% of $120 is $24, so it ends at $96."
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.nidgob"
+msgid "Why isn't it the same price? It went up 20 and down 20."
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.BsArbE"
+msgid "Oh. So the second change is always on the new price?"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.xrhWq7"
+msgid "Remembered: you mix up percent changes in a row"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.8xTnhZ"
+msgid "About: Can a 2×3 matrix multiply another 2×3 matrix?"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.pmGcIZ"
+msgid "Each row of the first has 3 numbers, but each column of the second has only 2, so they can't pair up. A 2×3 times a 3×2 works: the inside sizes match."
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.3-KHg5"
+msgid "Why not? They're the same size."
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.jF13lq"
+msgid "So I check that the two inside numbers match first?"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.rzo_bn"
+msgid "Remembered: you check sizes after you start multiplying"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.c18TU6"
+msgid "About: Where your first customers already look…"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.ASuifs"
+msgid "Start where bakers already go: the supplier they buy flour from, local food groups, the Saturday market. Ask your supplier who else they deliver to."
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.lSGNqG"
+msgid "I sell to small bakeries. Where would they look?"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.c3NuKY"
+msgid "So I start with people they already trust?"
+msgstr ""
+
+#: src/components/marketing/scenes/tutor-chat-scenes.tsx
+msgctxt "marketing.gVN1Kk"
+msgid "Remembered: you sell to small bakeries"
 msgstr ""
 
 #. On the Free card, in the button's place, for a learner who has Plus: everything listed on this card is part of what they already have.
@@ -6856,13 +7160,6 @@ msgstr "마감일까지 매일 이어지는 전체 학습 계획"
 msgctxt "joZG7W"
 msgid "Every goal · every lesson"
 msgstr "모든 목표 · 모든 레슨"
-
-#: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/subscribe-button.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "gczcC5"
-msgid "Subscribe"
-msgstr "구독하기"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx
@@ -7120,6 +7417,18 @@ msgctxt "k7JNE3"
 msgid "© {year} Zoonk"
 msgstr "© {year} Zoonk"
 
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "asqGnV"
+msgid "Solutions"
+msgstr ""
+
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "ZXp0z1"
+msgid "Features"
+msgstr ""
+
 #. A line in the site's footer: the native apps aren't out yet.
 #: src/components/public/public-footer.tsx
 msgctxt "sUbK6C"
@@ -7135,6 +7444,11 @@ msgstr "자주 묻는 질문"
 msgctxt "vtHw2p"
 msgid "Still have questions? <link>Ask us</link>."
 msgstr "궁금한 점이 더 있나요? <link>문의</link>해 주세요."
+
+#: src/components/public/start-free-note.tsx
+msgctxt "iES0bT"
+msgid "See prices"
+msgstr "요금 보기"
 
 #: src/lib/belt-colors.ts
 #: src/lib/belt-label.ts
