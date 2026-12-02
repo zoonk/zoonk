@@ -4,6 +4,7 @@ import { type KitPieceId } from "@/design-system/kit";
 import { BeltSpecimen } from "./belt-specimen";
 import { DateLeafSpecimen } from "./date-leaf-specimen";
 import { DuelHeaderSpecimen } from "./duel-header-specimen";
+import { DuelSpecimen } from "./duel-specimen";
 import { EnergySpecimen } from "./energy-specimen";
 import { GainMeterSpecimen } from "./gain-meter-specimen";
 import { LimitRowSpecimen } from "./limit-row-specimen";
@@ -20,6 +21,7 @@ type Specimen = (props: { state: string }) => React.ReactNode;
 const SPECIMENS = {
   belt: BeltSpecimen,
   "date-leaf": DateLeafSpecimen,
+  duel: DuelSpecimen,
   "duel-header": DuelHeaderSpecimen,
   energy: EnergySpecimen,
   explain: ExplainSpecimen,

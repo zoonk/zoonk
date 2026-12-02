@@ -114,6 +114,8 @@
     "./certificates/certificates-screen": "./src/certificates/certificates-screen.tsx",
     "./challenge/challenge-screen": "./src/challenge/challenge-screen.tsx",
     "./chapter/chapter-screen": "./src/chapter/chapter-screen.tsx",
+    "./checkpoints/checkpoint-context": "./src/checkpoints/checkpoint-context.tsx",
+    "./checkpoints/checkpoint-duel-view": "./src/checkpoints/checkpoint-duel-view.tsx",
     "./checkpoints/checkpoint-screen": "./src/checkpoints/checkpoint-screen.tsx",
     "./checkpoints/trickster-art": "./src/checkpoints/trickster-art.tsx",
     "./checkpoints/trickster-shield": "./src/checkpoints/trickster-shield.tsx",

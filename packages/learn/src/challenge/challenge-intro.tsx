@@ -50,7 +50,7 @@ function TricksterIntro() {
 
   return (
     <StepCard>
-      <TricksterArt reacts />
+      <TricksterArt reaction={{ act: "sly" }} />
       <IntroHeading detail={detail} eyebrow={eyebrow} title={t("Beat the Trickster")} />
       <TaskMeta facts={[]} reward={challenge.reward.brainPower} />
       <DuelTopics />
