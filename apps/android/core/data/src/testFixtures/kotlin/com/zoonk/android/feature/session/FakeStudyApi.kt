@@ -14,6 +14,7 @@ import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,6 +33,7 @@ class FakeStudyApi : StudyApi {
     val added = mutableListOf<UUID>()
     val written = mutableListOf<String>()
     val summaryVisits = mutableListOf<UUID>()
+    val summaryVisitKinds = mutableListOf<StudySessionSummaryVisitInput.Kind>()
     var sessionReads = 0
     var summaryReads = 0
     var firstSummaryVisit = true
@@ -124,8 +126,10 @@ class FakeStudyApi : StudyApi {
         session: AuthenticatedSession,
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
     ): Boolean {
         summaryVisits += visitId
+        summaryVisitKinds += kind
         summaryVisitGate?.await()
         failures.removeFirstOrNull()?.let { throw it }
         return firstSummaryVisit

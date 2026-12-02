@@ -67,9 +67,10 @@ class LiveStudyApi(
         session: AuthenticatedSession,
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
     ): Boolean =
         perform {
-            api.clients(session).studySessions.createStudySessionSummaryVisit(sessionId, StudySessionSummaryVisitInput(visitId))
+            api.clients(session).studySessions.createStudySessionSummaryVisit(sessionId, StudySessionSummaryVisitInput(visitId, kind))
         }.first
 
     override suspend fun addExtraBlock(

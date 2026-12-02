@@ -18,6 +18,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.StudyBlockLesson
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -95,6 +96,7 @@ class SessionViewModel(
     internal fun recordSummaryVisit(
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
         requested: Boolean,
     ) {
         if (claimingSummary?.isActive == true || summaryExit.value != null) return
@@ -104,7 +106,7 @@ class SessionViewModel(
         val started = summaryOpening.number
         claimingSummary =
             viewModelScope.launch {
-                when (val result = sessions.recordSummaryVisit(sessionId, visitId)) {
+                when (val result = sessions.recordSummaryVisit(sessionId, visitId, kind)) {
                     is MutationResult.Done -> {
                         if (!result.value && !requested) {
                             summaryExit.send(started, SummaryExit.Repeat)

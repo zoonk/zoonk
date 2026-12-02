@@ -105,6 +105,7 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyReminderOffer
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import com.zoonk.api.models.TodayGoal
 import java.util.UUID
 
@@ -222,6 +223,8 @@ private fun SavedDay(
             val opened = session.opened(route.blockId)
             val step = opened ?: session.blocks.firstOrNull { it.id == session.nextBlockId }
             val summaryOfDoneDay = route.summaryRequested && opened == null && session.state == StudySession.State.DONE
+            // A Stop that settled the day shows the finished day's end, as main's `SessionSummary` does.
+            val stopped = route.stopped && (session.state != StudySession.State.DONE || session.nextBlockId != null)
             if (!route.stopped && !route.summaryRequested && step == null && (skips.busy || skips.completed.value != null)) {
                 SessionLoading(navigator::closeTask)
             } else if (route.stopped || summaryOfDoneDay || step == null) {
@@ -230,7 +233,7 @@ private fun SavedDay(
                     navigator,
                     viewModel,
                     session,
-                    stopped = route.stopped,
+                    stopped = stopped,
                     requested = route.summaryRequested && !route.stopped,
                     goalKind =
                         todayDay
@@ -295,7 +298,8 @@ private fun SessionSummaryContent(
         navigator.open(AppRoute.Today)
         if (reason == SummaryExit.DayChanged) app.today.today.invalidate()
     }
-    val visitId = rememberSaveable(session.id) { UUID.randomUUID() }
+    val kind = if (stopped) StudySessionSummaryVisitInput.Kind.STOPPED else StudySessionSummaryVisitInput.Kind.FINISHED
+    val visitId = rememberSaveable(session.id, kind) { UUID.randomUUID() }
     val resource = app.studySessions.summary[session.id]
     val read by resource.collectShown()
     val fresh by resource.freshState.collectAsStateWithLifecycle()
@@ -321,12 +325,12 @@ private fun SessionSummaryContent(
 
     val visit = viewModel.summaryVisit
     LaunchedEffect(visitId) {
-        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, requested)
+        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, kind, requested)
     }
     if (visit == SummaryVisit.Failed) {
         TaskScaffold(onClose = navigator::closeTask) { padding ->
             LoadFailedMessage(
-                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, requested) },
+                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, kind, requested) },
                 modifier = Modifier.padding(padding),
             )
         }
