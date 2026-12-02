@@ -260,7 +260,6 @@ fun LessonPlayer(
     bookmark: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     stepReport: FeedbackSheet? = null,
-    /** The Sounds switch in the "…" menu, while the learner's preference has loaded. */
     soundsEnabled: Boolean? = null,
 ) {
     val screen = remember(state) { state?.screen() }
@@ -1031,7 +1030,6 @@ private fun NoticeLine(
     }
 }
 
-/** What the learner said, under their spoken answer once it's checked: the verdict in the bar says the rest. */
 @Composable
 private fun HeardWords(
     state: LessonPlayerState,

@@ -139,7 +139,6 @@ data class ZoonkTypography(
     val compact: TextStyle,
     /** A checked answer's verdict (`FeedbackVerdict`), in its tone's word color. */
     val verdict: TextStyle,
-    /** The verdict bar's word, a small label beside its mark (`VerdictHeader`), in its tone's word color. */
     val verdictLabel: TextStyle,
     /** The word on a checked answer option (`ANSWER_TAG_CLASS`). */
     val tag: TextStyle,

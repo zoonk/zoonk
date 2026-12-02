@@ -540,7 +540,6 @@ val LocalAnswerPick = staticCompositionLocalOf<() -> Unit> { {} }
 
 private const val DIP_SCALE = 0.98f
 
-/** The mark's strokes drawn in from the line's start, as far as [progress] says. */
 private fun Modifier.drawnIn(progress: () -> Float): Modifier =
     drawWithContent {
         val shown = size.width * progress()

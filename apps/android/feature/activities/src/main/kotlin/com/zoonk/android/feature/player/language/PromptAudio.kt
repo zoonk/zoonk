@@ -57,7 +57,6 @@ class PromptAudio internal constructor(
 ) {
     val state: SpeechState get() = audio.state
 
-    /** Whether the take playing, or the last one, is the slowed one. */
     var slow by mutableStateOf(false)
         private set
 

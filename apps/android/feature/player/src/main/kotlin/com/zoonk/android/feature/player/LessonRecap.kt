@@ -43,7 +43,6 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.readWholeCodeFence
 import com.zoonk.android.ui.theme.withTabularFigures
 
-/** The explanation a question sits next to, unless "Explain first" can bring it. */
 internal fun LessonPlayerState.screenRecap(): LessonStep? = recap()?.takeIf { explanationsAfter().isEmpty() }
 
 /**
@@ -74,7 +73,6 @@ internal fun LessonRecap(
     }
 }
 
-/** The lesson's own screen behind a checked answer, in Explain; after a miss the sentence the question rests on is highlighted. */
 @Composable
 internal fun LessonRecapSection(
     state: LessonPlayerState,

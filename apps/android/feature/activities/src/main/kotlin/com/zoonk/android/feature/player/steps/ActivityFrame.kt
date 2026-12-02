@@ -454,7 +454,6 @@ private fun ActivityDataNote(frame: ActivityFrame) {
     }
 }
 
-/** What an activity's template adds to Explain after a check, such as the pairs a match first confused. */
 @Composable
 fun ActivityExplainParts(
     step: LessonStep,

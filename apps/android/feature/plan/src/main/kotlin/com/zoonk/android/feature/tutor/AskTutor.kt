@@ -106,7 +106,6 @@ fun TutorAskButton(
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
     ) {
-        // A dot while the buddy has another way to explain what the learner keeps missing ready.
         BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
             OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
                 TutorAskIcon(identity)

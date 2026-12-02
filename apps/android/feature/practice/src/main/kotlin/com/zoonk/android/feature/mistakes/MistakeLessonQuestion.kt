@@ -225,7 +225,6 @@ internal fun MistakeLessonQuestion(
                 IdeasPage(task.drill, asks = true, part, app, navigator)
                 return@CompositionLocalProvider
             }
-            // As in the lesson, the screen's column reaches the actions.
             FillingColumn(
                 Modifier
                     .heightIn(min = LocalStepViewHeight.current ?: 0.dp)

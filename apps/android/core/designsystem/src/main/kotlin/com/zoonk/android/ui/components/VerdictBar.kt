@@ -49,7 +49,6 @@ import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
-/** The tone of a [VerdictBar], for the marks and words inside it. */
 private val LocalVerdictTone = compositionLocalOf { FeedbackTone.Neutral }
 
 /**
@@ -69,10 +68,6 @@ fun VerdictBar(
     }
 }
 
-/**
- * The verdict's line: its mark, the [word] as a small label in the tone's color, and what ends it ([end]: a count, a streak, the
- * notebook's mark).
- */
 @Composable
 fun VerdictHeader(
     word: String,
@@ -117,7 +112,6 @@ private fun VerdictMark(tone: FeedbackTone) {
     }
 }
 
-/** A count at the verdict's end ("2 of 3"), in the data face. */
 @Composable
 fun VerdictCount(text: String) {
     Text(
@@ -127,7 +121,6 @@ fun VerdictCount(text: String) {
     )
 }
 
-/** Answers right in a row, as a bolt and its number. */
 @Composable
 fun VerdictStreak(count: Int) {
     val said = pluralStringResource(R.plurals.verdict_streak, count, count)
@@ -197,7 +190,6 @@ fun VerdictAnswer(
     )
 }
 
-/** [VerdictAnswer] for a sentence the learner wrote, built or said: the right sentence with their slip struck and its fix marked. */
 @Composable
 fun VerdictAnswer(
     parts: List<AnswerDiffPart>,
@@ -225,7 +217,6 @@ private fun Modifier.answerPrefix(
     text: String,
 ): Modifier = clearAndSetSemantics { contentDescription = "$prefix $text" }
 
-/** The struck words in the miss's color, the fix on a soft tint of the right one's. */
 @Composable
 fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     val struck =
@@ -272,7 +263,6 @@ fun VerdictReason(
     )
 }
 
-/** What follows the verdict's lines, under one hairline: the row that opens Explain, full width for the thumb. */
 @Composable
 fun VerdictExplainRow(
     onClick: () -> Unit,
@@ -332,7 +322,6 @@ fun FeedbackTone.barColor(): Color {
     }
 }
 
-/** The bar's top line and the verdict's mark. */
 @Composable
 fun FeedbackTone.markColor(): Color =
     when (this) {

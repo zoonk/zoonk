@@ -346,7 +346,6 @@ class LessonPlayerReducerTest {
         )
     }
 
-    /** A language answer still waiting for its one chance to fix itself comes back as the learner left it, open to fix. */
     @Test
     fun aScreenWaitingForItsSelfCorrectionComesBackOpenToFix() {
         val built = LessonAnswer.FillBlank(listOf("wrong"))

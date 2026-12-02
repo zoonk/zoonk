@@ -100,7 +100,6 @@ fun LessonPlayerState.shownVerdict(
     return ShownVerdict(shown, answers[step.id], result, fixing = false)
 }
 
-/** What the bar's heaviest line says. */
 @Immutable
 sealed interface BarAnswer {
     data class Diff(
@@ -164,14 +163,12 @@ fun ShownVerdict.barAnswer(): BarAnswer? =
         else -> missAnswer()
     }
 
-/** A verdict's one reason, and whether the feedback holds more, which Explain shows whole. */
 @Immutable
 data class VerdictReasonText(
     val more: Boolean,
     val reason: String?,
 )
 
-/** The longest reason that still reads as one line of thought under a verdict. */
 private const val REASON_LENGTH = 160
 
 private val BLOCK_START = Regex("^(?:[-*+] |\\d+[.)] |#{1,6} |\\||```|>|\\$\\$)")
@@ -315,13 +312,11 @@ fun ShownVerdict.explains(
         (!step.isLanguageStep && step.citation != null)
 }
 
-/** Where a missed question goes next, said with the verdict: its own segment in the header draws it. */
 data class ResultNext(
     val save: VerdictSave?,
     val willReturn: Boolean,
 )
 
-/** Where [stepId]'s checked [result] goes: a miss saved to the mistakes, and back later in the lesson. */
 fun resultNext(
     state: LessonPlayerState,
     stepId: String,

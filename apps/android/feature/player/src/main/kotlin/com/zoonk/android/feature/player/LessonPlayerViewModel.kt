@@ -580,7 +580,6 @@ class LessonPlayerViewModel(
         dispatch(LessonAction.SelectAnswer(step.id, answer))
     }
 
-    /** The learner's Sounds preference, which every lesson and the settings share. */
     fun setSoundsEnabled(enabled: Boolean) {
         val store = profile ?: return
         viewModelScope.launch { store.setSoundsEnabled(enabled) }

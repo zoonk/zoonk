@@ -38,7 +38,6 @@ data class LessonScreen(
     val struggleOffer: LessonStep?,
     val unsentAnswer: Boolean,
     val showProgress: Boolean,
-    /** A question missed earlier, asked again at the lesson's end. */
     val secondTry: Boolean = false,
 )
 

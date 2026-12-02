@@ -70,7 +70,6 @@ class LessonTutor(
 
 internal val SIMPLER_SUGGESTION = LessonTutorSuggestion.Id.SIMPLER.value
 
-/** Main's `AskBuddyOffer` after a long pause on an explanation. */
 @Composable
 internal fun AskBuddyOffer(
     identity: TutorIdentity,

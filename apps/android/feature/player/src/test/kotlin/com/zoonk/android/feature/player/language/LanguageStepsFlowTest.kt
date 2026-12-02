@@ -166,7 +166,6 @@ class LanguageStepsFlowTest {
             ),
             sent("pairs"),
         )
-        // The answer only counts the miss; Explain names it.
         tap("Explain")
         rule.onNodeWithText("You first matched:").assertExists()
         rule.onNodeWithText("hola → cat").assertExists()

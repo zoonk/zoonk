@@ -173,7 +173,6 @@ fun TaskScaffold(
     note: (@Composable () -> Unit)? = null,
     aside: TaskAside? = null,
     lonePage: Boolean = false,
-    /** After a check, the verdict over [bottomBar]'s buttons ([VerdictBar]), the bar taking [barTone]'s tint; [barArrives] plays its rise. */
     barBand: (@Composable () -> Unit)? = null,
     barTone: FeedbackTone? = null,
     barArrives: Boolean = false,

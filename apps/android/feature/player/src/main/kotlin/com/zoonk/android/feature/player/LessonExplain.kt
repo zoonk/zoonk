@@ -41,7 +41,6 @@ import com.zoonk.android.ui.components.answerDiffText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 
-/** The question a knowledge screen asked, said again at Explain's top; a language screen's is its own exercise. */
 private fun LessonStep.question(): String? {
     if (isLanguageStep) return null
     return when (val content = content) {

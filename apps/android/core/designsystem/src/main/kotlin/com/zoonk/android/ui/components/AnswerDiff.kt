@@ -33,7 +33,6 @@ private fun tokens(text: String): List<Token> =
         .filter(String::isNotEmpty)
         .map(::Token)
 
-/** The longest run of words the two share, counted from each pair of places to the sentences' ends. */
 private fun commonLengths(
     said: List<Token>,
     right: List<Token>,
@@ -88,7 +87,6 @@ private fun walk(
     return parts
 }
 
-/** A stretch of the sentence, glued to its neighbor where it's punctuation that belongs against a word. */
 private class Stretch(
     val kind: AnswerDiffKind,
     val text: String,
@@ -129,7 +127,6 @@ private fun stretches(parts: List<Pair<AnswerDiffKind, Token>>): List<Stretch> {
     }
 }
 
-/** The words of a changed stretch without the marks at its two ends. */
 private fun List<Token>.joinCores(): String? {
     if (isEmpty()) return null
     val text = joinToString(" ") { it.text }
@@ -178,7 +175,6 @@ fun diffAnswer(
     return spaced(stretches(parts))
 }
 
-/** One of a checker's corrections: the [wrong] part of the learner's sentence and its [right] fix. */
 @Immutable
 data class AnswerFix(
     val wrong: String,

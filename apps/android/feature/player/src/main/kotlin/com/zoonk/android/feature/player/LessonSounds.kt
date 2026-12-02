@@ -55,7 +55,6 @@ fun LessonSounds(
     }
 }
 
-/** A pick's sound and haptic, for [LocalAnswerPick] on the lesson's answers. */
 @Composable
 fun rememberPickSound(
     sounds: Sounds,

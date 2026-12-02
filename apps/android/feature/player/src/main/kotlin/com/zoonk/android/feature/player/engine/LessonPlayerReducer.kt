@@ -39,7 +39,6 @@ sealed interface LessonAction {
 
     data object ExplainFirst : LessonAction
 
-    /** Try again under a first miss the learner fixes themselves: the verdict goes and Check comes back. */
     data object TryAgain : LessonAction
 
     data object KnowThis : LessonAction
