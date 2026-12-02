@@ -9,7 +9,7 @@ The bottom bar answers a check: it grows upward, in the layout, in the verdict's
 - **The strongest line is what the learner reads to learn.** On a miss the right answer is the bar's heaviest line (`VerdictBarAnswer`), plain text with no ✓ or ✕ before it; a sentence the learner typed, built or said shows where it went wrong as a diff (`VerdictBarStruck`, `VerdictBarFix`). Then one reason, a whole sentence at reading size (`VerdictBarReason`).
 - **The verdict's word is a small label** (`VerdictBarVerdict`): the tone's mark at 20px and the word at `text-sm`, with a count, a streak or the notebook's mark ending its line. Never a title, never a disc. The bar's tint and rise, the marks on the learner's own answer, the sound and the haptic say the check is done.
 - **One row, Explain** (`VerdictExplainRow`), holds everything longer: worked steps, "From the lesson", hints, the citation. It opens as a full-height sheet on a phone and in the aside's place from `lg`, where the aside is empty until asked. Its foot is the task's own bar. On a short screen the reason leaves the bar only when Explain is there to hold it.
-- **Nothing above the bar moves, arrives or leaves** when a verdict comes or goes: a chip, a notice, a hint and "Turn back on" keep their room. Nothing is appended under a question and nothing scrolls to a result.
+- **Nothing above the bar moves, arrives or leaves** when a verdict comes or goes: a chip, a notice, a hint and "Turn back on" keep their room. Nothing is appended under a question and nothing scrolls to a result. A mark drawing on an answer and a missed pick's dip happen in place and change no box.
 - **Every option stays** after a check, in every list, with its mark on the thing it judges (the pick, the right one).
 - **A board draws the right state in place:** marks, positions and color on what is already there, with the learner's miss still visible where that teaches. Words a check used to add in the board go to the bar's reason or to Explain. The board holds its box: what must appear takes room the board held before the check.
 - Focus stays on the main action as it turns from Check to Continue, and a screen reader hears one announcement per accepted answer: the word, then the answer and the reason.
@@ -25,10 +25,10 @@ Every task (a lesson, a review, a practice, a call, a mock, a fight) ends as a s
 - **Done** shows Brain Power, the answers as marks and the time the task took, from what the server recorded.
 - **A drawing shows the fact it celebrates.** The object is the thing earned, drawn from the learner's real state: the buddy wearing the belt just earned (`BuddyArt`), the certificate with its real title, the mission that was done. A belt is the knotted `Belt` and Energy the `EnergyBattery`, wherever they're drawn. A picture that contradicts its title is a bug, in a specimen or a fixture too.
 - **Warmer, never busier.** Louder means a solid fill or a tint whose color is the reward and one short motion ([motion](../../zoonk-motion/SKILL.md)), never a new color. A graded result leads with its number, the words naming it small above.
-- **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen.
+- **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
 - While the result saves, the last button is busy and the story waits; a failed save says so in the bar's note with "Try again".
 
-**Up next** is one piece (`NextStop`) with the same controls wherever it's drawn: the day as a line of stops, the next one large with its kind and minutes, its title and one sentence, and Start beside "Stop for today". A wait, a write that failed and a limit are that same screen, shown before any tap. Outside a session it draws the chapter's line in the day's place.
+**Up next** is one piece (`NextStop`) with the same controls wherever it's drawn: the day as a line of stops, the next one large with its kind and minutes, its title and one sentence. Its bar holds Start with "Stop for today" as the second choice. A wait, a write that failed and a limit are that same screen, shown before any tap. Outside a session it draws the chapter's line in the day's place.
 
 **The day's end** follows the last task's story (`SessionSummary`): Done for today with the week's rings, the time studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, with the reminder as one row. A day stopped early is one screen, "Done for now", with Continue beside a quiet Finish.
 
@@ -42,7 +42,7 @@ A week has one challenge, the Trickster: a short fight each week and a bigger on
 
 ## One place per role
 
-- **The buddy's button is the bar's last item,** after the main action, on every screen with a bar: pass it as the bar's `ask` and the bar seats it. A tab root keeps the buddy in the tab bar. No screen draws a second way to ask.
+- **The buddy's button is the bar's last item,** after the main action, on every screen with a bar: pass it as the bar's `ask` and the bar seats it. Where a task's aside shows, that seat is the aside's foot, level with the bar: the same corner of the window. A tab root keeps the buddy in the tab bar. No screen draws a second way to ask.
 - **A step's second choice is the bar's outline button** (`QuestionSecondAction`), before the main action. Never a text link under the bar.
 - **A control used over and over stays in the thumb's reach.** A listening or speaking step keeps replay in the bar on a phone, after Check too, beside the controls at the top. Before moving or removing a control, ask what a learner holding a phone in one hand loses.
 
