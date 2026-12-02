@@ -70,6 +70,21 @@ class ExamScreenshots {
         capture("exam-phone-font200")
     }
 
+    /** The narrowest phone at the largest text, where a row's words and the day cards have least room. */
+    @Test
+    @Config(qualifiers = "w320dp-h5600dp-xhdpi")
+    fun smallPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h5600dp-xhdpi")
+    fun smallPhoneInPortugueseAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-pt-font200")
+    }
+
     @Test
     @Config(qualifiers = "de-w411dp-h2800dp-xxhdpi")
     fun phoneInGerman() = capture("exam-phone-de")

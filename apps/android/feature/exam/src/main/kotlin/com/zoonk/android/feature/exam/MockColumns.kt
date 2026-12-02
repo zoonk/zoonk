@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -372,19 +373,26 @@ private fun ColumnLabel(
     strong: Boolean = false,
     sans: Boolean = false,
 ) {
-    val style: TextStyle = if (sans) MaterialTheme.typography.labelMedium else MaterialTheme.zoonkType.data
-    val size = MaterialTheme.typography.labelSmall.fontSize
-    // A column is as narrow as a few letters: at a large font its words shrink to fit it, never cut.
-    Text(
-        text,
-        Modifier.heightIn(min = LABEL_HEIGHT),
-        color = if (strong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        style = style.copy(fontSize = size),
-        fontWeight = if (strong) FontWeight.Medium else null,
-        maxLines = 1,
-        softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = LABEL_MIN_SIZE, maxFontSize = size),
-    )
+    val weight = if (strong) FontWeight.Medium else null
+    val style: TextStyle =
+        (if (sans) MaterialTheme.typography.labelMedium else MaterialTheme.zoonkType.data)
+            .copy(fontSize = MaterialTheme.typography.labelSmall.fontSize, fontWeight = weight)
+    val measurer = rememberTextMeasurer()
+    // A column is as narrow as a few letters: at a large font its words shrink to fit it, and a label that
+    // can't fit whole even then is left off, as a crowded row's are; the column still names it for TalkBack.
+    BoxWithConstraints(Modifier.heightIn(min = LABEL_HEIGHT)) {
+        val fits =
+            measurer.measure(text, style.copy(fontSize = LABEL_MIN_SIZE), maxLines = 1, softWrap = false).size.width <=
+                constraints.maxWidth
+        Text(
+            if (fits) text else "",
+            color = if (strong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = LABEL_MIN_SIZE, maxFontSize = style.fontSize),
+        )
+    }
 }
 
 /** Past this many columns their labels would touch, so only the newest keeps its words. */
