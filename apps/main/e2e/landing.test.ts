@@ -59,7 +59,7 @@ test.describe("Solutions and features", () => {
     const response = await page.goto("/features/not-a-feature");
 
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
   });
 
   test("the header's menus open and close from the keyboard", async ({ page }) => {
