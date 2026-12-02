@@ -128,6 +128,12 @@ describe("Main's E2E service supervisor", () => {
 
     assert.equal(exit, 0);
     assert.equal(builds.length, 2);
+
+    assert.equal(
+      events.some((entry) => entry.args?.includes("i18n:extract")),
+      false,
+    );
+
     assert.equal(builds[0]?.provider, "http://provider.zoonk.test");
     assert.equal(builds[0]?.api, `http://localhost:${api?.port}`);
     assert.deepEqual(playwright?.args?.slice(3), ["e2e/plan.test.ts"]);

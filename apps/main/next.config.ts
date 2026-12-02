@@ -1,6 +1,7 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
+import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
@@ -9,6 +10,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
+const catalogs = getBuildCatalogs({ app: "main", e2e: isE2E });
 
 const e2eAliases: Record<string, string> = isE2E
   ? {
@@ -90,7 +92,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["mediabunny"],
   turbopack: {
     resolveAlias: { ...e2eAliases },
-    rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
@@ -110,7 +112,7 @@ const withNextIntl = createNextIntlPlugin({
     messages: {
       format: "po",
       locales: [],
-      path: ["./messages", "../../packages/player/messages", "../../packages/learn/messages"],
+      path: catalogs.paths,
       precompile: process.env.NODE_ENV !== "development",
       sourceLocale: "en",
     },
