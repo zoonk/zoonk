@@ -285,8 +285,8 @@ struct FocusTestCheckpoint: View {
           title: Text(
             "Your plan's focus", tableName: "FocusTest",
             comment: "A row on the Focus test's result: the subjects the plan gives more time"),
-          systemImage: "scope",
-          trailing: planFocusMark,
+          systemImage: "target",
+          tag: planFocusMark,
           isOpen: $showsFocus,
           onDismiss: leaveSheet
         ) {

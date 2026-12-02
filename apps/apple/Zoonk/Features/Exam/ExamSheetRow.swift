@@ -6,6 +6,8 @@ struct ExamSheetRow<Content: View>: View {
   let title: Text
   let systemImage: String
   var trailing: Text?
+  /// A state rather than a figure, as main's outline `Badge` beside the title.
+  var tag: Text?
   @Binding var isOpen: Bool
   var onDismiss: (() -> Void)?
   @ViewBuilder let content: Content
@@ -19,6 +21,8 @@ struct ExamSheetRow<Content: View>: View {
       } trailing: {
         if let trailing {
           trailing
+        } else if let tag {
+          tag.chip()
         }
       }
       .disclosureChevron()
