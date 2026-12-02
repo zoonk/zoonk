@@ -16218,7 +16218,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu konu yüklenemedi"
+            "value" : "Bu branş yüklenemedi"
           }
         }
       }
@@ -34933,7 +34933,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu konu planında yok. Önce diğer konulara yer veriliyor."
+            "value" : "Bu branş planında yok. Önce diğer branşlara yer veriliyor."
           }
         }
       }
@@ -37143,7 +37143,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wochenübersicht"
+            "value" : "Wochenrückblick"
           }
         },
         "es" : {

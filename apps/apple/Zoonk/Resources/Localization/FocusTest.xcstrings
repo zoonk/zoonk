@@ -1536,7 +1536,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diğer konular"
+            "value" : "Diğer branşlar"
           }
         }
       }
@@ -2495,7 +2495,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu konu"
+            "value" : "Bu branş"
           }
         }
       }

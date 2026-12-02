@@ -4070,7 +4070,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Karten"
+            "value" : "Neue Mindmaps"
           }
         },
         "es" : {
@@ -8264,7 +8264,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst diese Karte jetzt erstellen"
+            "value" : "Du kannst diese Mindmap jetzt erstellen"
           }
         },
         "es" : {
@@ -8673,7 +8673,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Später heute hast du genug Lektionen, oder du abonnierst, um die Karte jetzt zu erstellen."
+            "value" : "Später heute hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
           }
         },
         "es" : {
@@ -8732,7 +8732,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am %@ hast du genug Lektionen, oder du abonnierst, um die Karte jetzt zu erstellen."
+            "value" : "Am %@ hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
           }
         },
         "es" : {
@@ -8791,7 +8791,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgen hast du genug Lektionen, oder du abonnierst, um die Karte jetzt zu erstellen."
+            "value" : "Morgen hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
           }
         },
         "es" : {

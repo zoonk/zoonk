@@ -2287,7 +2287,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte"
+            "value" : "Mindmap"
           }
         },
         "es" : {
@@ -4299,7 +4299,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karten lernen"
+            "value" : "Mindmaps lernen"
           }
         },
         "es" : {
@@ -4417,7 +4417,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf die Karte, um sie zu vergrößern"
+            "value" : "Tippe auf die Mindmap, um sie zu vergrößern"
           }
         },
         "es" : {
@@ -5242,13 +5242,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Kapitel ohne Karte"
+                  "value" : "%lld Kapitel ohne Mindmap"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Kapitel ohne Karte"
+                  "value" : "%lld Kapitel ohne Mindmap"
                 }
               }
             }
